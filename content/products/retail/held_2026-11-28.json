@@ -36,10 +36,6 @@
       {
         "id": "32127",
         "name": "Гречка Националь Камолино, 800г"
-      },
-      {
-        "id": "32127",
-        "name": "Гречка Националь Камолино, 800г"
       }
     ]
   },
@@ -77,10 +73,6 @@
     "source_snapshot_sha256": "6e244c6da8fcde039047a8d23846e5dfa07574e0db826923d513b9d9477b156b",
     "hold_reason": "possible_same_product",
     "matches": [
-      {
-        "id": "33183",
-        "name": "Макароны Makfa улитки, 450г"
-      },
       {
         "id": "33183",
         "name": "Макароны Makfa улитки, 450г"
@@ -158,10 +150,6 @@
       {
         "id": "31326",
         "name": "Макароны Шебекинские три цвета №366.5 спирали, 450г"
-      },
-      {
-        "id": "31326",
-        "name": "Макароны Шебекинские три цвета №366.5 спирали, 450г"
       }
     ]
   },
@@ -202,10 +190,6 @@
       {
         "id": "389",
         "name": "Сыр Violette Сливочный творожный 70% БЗМЖ 140г"
-      },
-      {
-        "id": "389",
-        "name": "Сыр Violette Сливочный творожный 70% БЗМЖ 140г"
       }
     ]
   },
@@ -243,10 +227,6 @@
     "source_snapshot_sha256": "19581a041aaca2d7e230ad8cde1024c1f7fa1e18e2bdfd7127aa8ddd5a03f46e",
     "hold_reason": "possible_same_product",
     "matches": [
-      {
-        "id": "23428",
-        "name": "Сыр Сыробогатов Легкий 25% весовой 300г"
-      },
       {
         "id": "23428",
         "name": "Сыр Сыробогатов Легкий 25% весовой 300г"
@@ -358,10 +338,6 @@
       {
         "id": "39146",
         "name": "Макароны Шебекинские рожок полубублик №202, 450г"
-      },
-      {
-        "id": "39146",
-        "name": "Макароны Шебекинские рожок полубублик №202, 450г"
       }
     ]
   },
@@ -399,10 +375,6 @@
     "source_snapshot_sha256": "f0cf9b662a006b5e63adf98dab1b07255c3efa50bc32037e2799d4ad628db55f",
     "hold_reason": "possible_same_product",
     "matches": [
-      {
-        "id": "31300",
-        "name": "Хлопья Nordic 5 видов зерновых, 400г"
-      },
       {
         "id": "31300",
         "name": "Хлопья Nordic 5 видов зерновых, 400г"
@@ -446,10 +418,6 @@
       {
         "id": "33187",
         "name": "Макароны Шебекинские бабочки №400, 350г"
-      },
-      {
-        "id": "33187",
-        "name": "Макароны Шебекинские бабочки №400, 350г"
       }
     ]
   },
@@ -486,10 +454,6 @@
     "source_snapshot_sha256": "34de1713287e40637badb1328af6344915f0bcc653ecfcac72692aaa536bb243",
     "hold_reason": "possible_same_product",
     "matches": [
-      {
-        "id": "32346",
-        "name": "Сыр Тысяча Озёр Сливочный 50%, 180г"
-      },
       {
         "id": "32346",
         "name": "Сыр Тысяча Озёр Сливочный 50%, 180г"
@@ -564,10 +528,6 @@
     "source_snapshot_sha256": "36f33141ac149d6f727128186f5f00537998e5718e865624264c254a664d6e01",
     "hold_reason": "possible_same_product",
     "matches": [
-      {
-        "id": "33107",
-        "name": "Хлопья Мистраль пшённые, 400г"
-      },
       {
         "id": "33107",
         "name": "Хлопья Мистраль пшённые, 400г"
@@ -4818,6 +4778,85 @@
       {
         "id": "30588",
         "name": "Масло оливковое Filippo Berio Extra Virgin 500мл"
+      }
+    ]
+  },
+  {
+    "source_record_id": "magnit-1000134129",
+    "store": "Магнит",
+    "name": "Фарш Мираторг говяжий Black Angus 400г",
+    "brand": "Мираторг",
+    "manufacturer": "Брянская МК",
+    "category": "Мясо и птица",
+    "category_status": "provisional",
+    "kcal": 360.0,
+    "protein_g": 12.0,
+    "fat_g": 35.0,
+    "carbs_g": null,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://magnit.ru/product/1000134129-farsh_miratorg_govyazhiy_400g",
+    "observed_date": "2026-11-28",
+    "review_status": "incomplete",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Прямая карточка магазина. Значения на 100 г; публикация после проверки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "ккал": "360",
+      "белки": "12",
+      "жиры": "35"
+    },
+    "source_snapshot_sha256": "de7bc517e9f73049c45c654407de3d2ddd8cca4a5f8c7b00692ca59838e97840",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "lavka-93eccbc214d34ae19d7d6b1b5f6f67e0000300010000",
+        "name": "Фарш говяжий Black Angus «Мираторг», 400 г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "magnit-8000165116",
+    "store": "Магнит",
+    "name": "Стейк грудки индейки Индилайт 450г",
+    "brand": "Индилайт",
+    "manufacturer": "Пензамолинвест",
+    "category": "Мясо и птица",
+    "category_status": "provisional",
+    "kcal": 110.0,
+    "protein_g": 22.0,
+    "fat_g": 2.5,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://magnit.ru/product/8000165116-indilayt_steyk_grudki_ind_okhl_450g_lotok_penzamolinvest_",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Прямая карточка магазина. Значения на 100 г; публикация после проверки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "ккал": "110",
+      "белки": "22",
+      "жиры": "2.5",
+      "углеводы": "0"
+    },
+    "source_snapshot_sha256": "8e524b30490fdfeab7c7713f2618e77992bd878984fa07483d9116df9b9dfdc0",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "lavka-ae6997bd80da494b8690d9afb555959a000500020002",
+        "name": "Стейк грудки индейки «Индилайт», 450 г"
       }
     ]
   }

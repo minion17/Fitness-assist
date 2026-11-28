@@ -1,12 +1,12 @@
 {
   "snapshot_date": "2026-11-28",
   "file": "ru_core_2026-11-28.json",
-  "sha256": "a0e1b210d50cadd6052b755144e24610060d3c1dced6bed589f995ec6dd16171",
-  "record_count": 8229,
-  "distinct_source_url_count": 8022,
+  "sha256": "6f152734ccb67180ba8dbbead391a5d4416baa2a8d96770b1adf422ef37c5cdb",
+  "record_count": 8262,
+  "distinct_source_url_count": 8055,
   "records_by_store": {
     "ВкусВилл": 554,
-    "Магнит": 3011,
+    "Магнит": 3044,
     "Перекрёсток": 3967,
     "Пятёрочка": 38,
     "Лента": 26,
@@ -14,31 +14,31 @@
     "Яндекс Лавка": 618
   },
   "records_by_category": {
-    "Молоко и кисломолочные продукты": 1710,
+    "Молоко и кисломолочные продукты": 1711,
     "Яйца": 82,
-    "Сыры": 1020,
-    "Мясо и птица": 532,
-    "Крупы, макароны, мука и бобовые": 1239,
-    "Колбасы, ветчина и мясная гастрономия": 1037,
-    "Хлеб и хлебцы": 576,
-    "Овощи, фрукты, ягоды и грибы": 779,
-    "Рыба и морепродукты": 739,
-    "Масла и жиры": 297,
+    "Сыры": 1022,
+    "Мясо и птица": 551,
+    "Крупы, макароны, мука и бобовые": 1242,
+    "Колбасы, ветчина и мясная гастрономия": 1041,
+    "Хлеб и хлебцы": 577,
+    "Овощи, фрукты, ягоды и грибы": 780,
+    "Рыба и морепродукты": 740,
+    "Масла и жиры": 298,
     "Орехи, семена и сухофрукты": 218
   },
   "records_by_review_status": {
-    "pending": 7308,
-    "incomplete": 921
+    "pending": 7322,
+    "incomplete": 940
   },
   "records_with_confirmed_barcode": 178,
   "missing_nutrients": {
     "kcal": 1,
-    "protein_g": 155,
+    "protein_g": 156,
     "fat_g": 86,
-    "carbs_g": 822,
-    "sugar_g": 8194,
-    "salt_g": 8108,
-    "fiber_g": 8229
+    "carbs_g": 841,
+    "sugar_g": 8227,
+    "salt_g": 8141,
+    "fiber_g": 8262
   },
   "scope": "Основные продукты питания из ранее собранных российских розничных карточек. Категории предварительные.",
   "unit": "Nutrients are per 100 g as recorded by the collection pipeline; source basis requires review before publication.",
@@ -97,8 +97,27 @@
       },
       "held_separately": 95,
       "barcode_enrichments": 7
+    },
+    {
+      "id": "2026-11-28-05",
+      "record_count": 33,
+      "records_by_store": {
+        "Магнит": 33
+      },
+      "records_by_review_status": {
+        "pending": 14,
+        "incomplete": 19
+      },
+      "source_csv_sha256": "f64b9ab0c24001035151e014ba84870bf884abef72ec257de1620aa73267ae41",
+      "source_kinds": {
+        "direct_page": 33
+      },
+      "held_separately": 16,
+      "barcode_enrichments": 0
     }
   ],
   "held_file": "held_2026-11-28.json",
-  "held_record_count": 111
+  "held_record_count": 113,
+  "source_issues_file": "source_issues_2026-11-28.json",
+  "source_issues_count": 4
 }

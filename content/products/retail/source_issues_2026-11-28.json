@@ -1,0 +1,66 @@
+[
+  {
+    "source_record_id": "lavka-0ef0825315484eb5a6dba849af8888a4000400020002",
+    "store": "Яндекс Лавка",
+    "name": "Арахис жареный «Толк&польза» в кунжуте",
+    "source_quantity": "120 г",
+    "source_url": "https://lavka.yandex.ru/good/arahis-zharenyj-tolkandpolza-v-kunzhute-120-gram",
+    "source_nutrition": {
+      "calories": "527",
+      "protein": "15,7",
+      "fat": "27,3",
+      "carbohydrate": "58,4"
+    },
+    "source_snapshot_sha256": "7226d4de1a1e245d9986a591ce9322787444b2dc5a4f8f50548c98d582b52571",
+    "issue": "source_nutrition_conflict",
+    "observed_date": "2026-11-28"
+  },
+  {
+    "source_record_id": "lavka-8dec8e06dc7949c189acd9b1769a4255000100020000",
+    "store": "Яндекс Лавка",
+    "name": "Карбонад копчёно-варёный «Велес»",
+    "source_quantity": "300 г",
+    "source_url": "https://lavka.yandex.ru/good/karbonad-kopchyono-varyonyj-veles-300-gram",
+    "source_nutrition": {
+      "calories": "300",
+      "protein": "18",
+      "fat": "6",
+      "carbohydrate": "0"
+    },
+    "source_snapshot_sha256": "3af08749e7c5db7a3829b967446e9817275e964aa6fdec561134cf60874cc66d",
+    "issue": "source_nutrition_conflict",
+    "observed_date": "2026-11-28"
+  },
+  {
+    "source_record_id": "lavka-11a40e1211f041d885514684d12f61d9000500020002",
+    "store": "Яндекс Лавка",
+    "name": "Колбаски для жарки куриные «Берёзовские» замороженные",
+    "source_quantity": "500 г",
+    "source_url": "https://lavka.yandex.ru/good/kolbaski-dlya-zharki-kurinye-beryozovskie-zamorozhennye-500-gram",
+    "source_nutrition": {
+      "calories": "142",
+      "protein": "17,86",
+      "fat": "28,11",
+      "carbohydrate": "0,16"
+    },
+    "source_snapshot_sha256": "8887c1385c25f5e52b1aaeb0e040a5f9acd24e474fd7d0836ccc729b48a2532c",
+    "issue": "source_nutrition_conflict",
+    "observed_date": "2026-11-28"
+  },
+  {
+    "source_record_id": "lavka-cf78f7d33b9c4a03b99383a99e595687000200020001",
+    "store": "Яндекс Лавка",
+    "name": "Лапша яичная Misaki​",
+    "source_quantity": "300 г",
+    "source_url": "https://lavka.yandex.ru/good/lapsha-yaichnaya-misaki-300-gram",
+    "source_nutrition": {
+      "calories": "443",
+      "protein": "9",
+      "fat": "1,5",
+      "carbohydrate": "68"
+    },
+    "source_snapshot_sha256": "6f07d024501e356354d84fd532a3d0d10a7e59b5bba520dedf231b7cd9654367",
+    "issue": "source_nutrition_conflict",
+    "observed_date": "2026-11-28"
+  }
+]

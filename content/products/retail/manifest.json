@@ -1,42 +1,43 @@
 {
   "snapshot_date": "2026-11-28",
   "file": "ru_core_2026-11-28.json",
-  "sha256": "49a8a9bdb1b7af7aae5ac1ab89fe33a91ffd83f3c51a42420f5cf7637a8ba82e",
-  "record_count": 6964,
-  "distinct_source_url_count": 6757,
+  "sha256": "7e48a788d8eddbcf34f4e1bbd921123e55beae6ca39a1fd5c00fb872a7e3ea8d",
+  "record_count": 7611,
+  "distinct_source_url_count": 7404,
   "records_by_store": {
     "ВкусВилл": 554,
-    "Магнит": 2379,
+    "Магнит": 3011,
     "Перекрёсток": 3967,
     "Пятёрочка": 38,
-    "Лента": 26
+    "Лента": 26,
+    "Дикси": 15
   },
   "records_by_category": {
-    "Молоко и кисломолочные продукты": 1529,
-    "Яйца": 69,
-    "Сыры": 867,
-    "Мясо и птица": 467,
-    "Крупы, макароны, мука и бобовые": 1076,
-    "Колбасы, ветчина и мясная гастрономия": 802,
-    "Хлеб и хлебцы": 526,
-    "Овощи, фрукты, ягоды и грибы": 637,
-    "Рыба и морепродукты": 554,
-    "Масла и жиры": 268,
+    "Молоко и кисломолочные продукты": 1621,
+    "Яйца": 74,
+    "Сыры": 960,
+    "Мясо и птица": 483,
+    "Крупы, макароны, мука и бобовые": 1140,
+    "Колбасы, ветчина и мясная гастрономия": 976,
+    "Хлеб и хлебцы": 542,
+    "Овощи, фрукты, ягоды и грибы": 675,
+    "Рыба и морепродукты": 687,
+    "Масла и жиры": 284,
     "Орехи, семена и сухофрукты": 169
   },
   "records_by_review_status": {
-    "pending": 6422,
-    "incomplete": 542
+    "pending": 6737,
+    "incomplete": 874
   },
   "records_with_confirmed_barcode": 1,
   "missing_nutrients": {
     "kcal": 1,
-    "protein_g": 141,
-    "fat_g": 70,
-    "carbs_g": 462,
-    "sugar_g": 6929,
-    "salt_g": 6843,
-    "fiber_g": 6964
+    "protein_g": 155,
+    "fat_g": 81,
+    "carbs_g": 780,
+    "sugar_g": 7576,
+    "salt_g": 7490,
+    "fiber_g": 7611
   },
   "scope": "Основные продукты питания из ранее собранных российских розничных карточек. Категории предварительные.",
   "unit": "Nutrients are per 100 g as recorded by the collection pipeline; source basis requires review before publication.",
@@ -61,6 +62,25 @@
         "search_cache": 26
       },
       "possible_duplicates_held_separately": 3
+    },
+    {
+      "id": "2026-11-28-03",
+      "record_count": 647,
+      "records_by_store": {
+        "Магнит": 632,
+        "Дикси": 15
+      },
+      "records_by_review_status": {
+        "pending": 315,
+        "incomplete": 332
+      },
+      "source_csv_sha256": "c0d0abf4404b72a61fb5491dedde3df0704993eab831a1f439413e5a4b866fdd",
+      "source_kinds": {
+        "direct_page": 647
+      },
+      "held_separately": 16
     }
-  ]
+  ],
+  "held_file": "held_2026-11-28.json",
+  "held_record_count": 16
 }

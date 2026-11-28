@@ -1,0 +1,655 @@
+[
+  {
+    "source_record_id": "magnit-8000110438",
+    "store": "Магнит",
+    "name": "Гречка Камолино Националь 800г",
+    "brand": "Националь",
+    "manufacturer": "Компания Ангстрем Трейдинг",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 340.0,
+    "protein_g": 13.0,
+    "fat_g": 3.5,
+    "carbs_g": 64.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://magnit.ru/product/8000110438-natsional_grechka_kamolino_800g_p_up",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Прямая карточка магазина. Значения на 100 г; публикация после проверки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "ккал": "340",
+      "белки": "13",
+      "жиры": "3.5",
+      "углеводы": "64"
+    },
+    "source_snapshot_sha256": "64ad4f99ebd62de5ffe4826f2b6d1ef2e3b13992d715f16e37f72f32cf130ba2",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "32127",
+        "name": "Гречка Националь Камолино, 800г"
+      },
+      {
+        "id": "32127",
+        "name": "Гречка Националь Камолино, 800г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "magnit-1319600016",
+    "store": "Магнит",
+    "name": "Макароны Улитки Makfa 450г",
+    "brand": "Makfa",
+    "manufacturer": "Макфа",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 344.0,
+    "protein_g": 12.5,
+    "fat_g": 1.3,
+    "carbs_g": 70.5,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://magnit.ru/product/1319600016-makarony_makfa_ulitki_450g",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Прямая карточка магазина. Значения на 100 г; публикация после проверки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "ккал": "344",
+      "белки": "12.5",
+      "жиры": "1.3",
+      "углеводы": "70.5"
+    },
+    "source_snapshot_sha256": "6e244c6da8fcde039047a8d23846e5dfa07574e0db826923d513b9d9477b156b",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "33183",
+        "name": "Макароны Makfa улитки, 450г"
+      },
+      {
+        "id": "33183",
+        "name": "Макароны Makfa улитки, 450г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "magnit-8000109667",
+    "store": "Магнит",
+    "name": "Йогурт с клубникой и злаковыми шариками Растишка 3% 117г",
+    "brand": "Растишка",
+    "manufacturer": "Эйч энд Эн",
+    "category": "Молоко и кисломолочные продукты",
+    "category_status": "provisional",
+    "kcal": 530.0,
+    "protein_g": 5.5,
+    "fat_g": 28.0,
+    "carbs_g": 62.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://magnit.ru/product/8000109667-rastishka_yogurt_klubn_zlakovye_shariki_3_117g",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Прямая карточка магазина. Значения на 100 г; публикация после проверки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "ккал": "530",
+      "белки": "5.5",
+      "жиры": "28",
+      "углеводы": "62"
+    },
+    "source_snapshot_sha256": "1264908368a76b5e5de69066b45e08ed5dccd0bce008d50d02cf027aef0cd6fc",
+    "hold_reason": "fat_conflicts_with_name"
+  },
+  {
+    "source_record_id": "magnit-1000123395",
+    "store": "Магнит",
+    "name": "Макароны Шебекинские №366.5 Спирали Три цвета 450г",
+    "brand": "Шебекинские",
+    "manufacturer": "Италлинк",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 340.0,
+    "protein_g": 12.0,
+    "fat_g": 1.0,
+    "carbs_g": 71.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://magnit.ru/product/1000123395-makarony_shebekinskie_spirali_tri_tsveta_450g",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Прямая карточка магазина. Значения на 100 г; публикация после проверки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "ккал": "340",
+      "белки": "12",
+      "жиры": "1",
+      "углеводы": "71"
+    },
+    "source_snapshot_sha256": "c246581d315de33b5b89249e9cac8045ab234913b8c0731d9928a59740adeadc",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "31326",
+        "name": "Макароны Шебекинские три цвета №366.5 спирали, 450г"
+      },
+      {
+        "id": "31326",
+        "name": "Макароны Шебекинские три цвета №366.5 спирали, 450г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "magnit-1899910131",
+    "store": "Магнит",
+    "name": "Сыр творожный сливочный Violette 70% 140г",
+    "brand": "Violette",
+    "manufacturer": "Карат МЗПС",
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 260.0,
+    "protein_g": 7.1,
+    "fat_g": 24.5,
+    "carbs_g": 2.7,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://magnit.ru/product/1899910131-violette_syr_tvorozhn_sliv_70_0_14_kg_pl_st_karat_12",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Прямая карточка магазина. Значения на 100 г; публикация после проверки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "ккал": "260",
+      "белки": "7.1",
+      "жиры": "24.5",
+      "углеводы": "2.7"
+    },
+    "source_snapshot_sha256": "90c480708a5c16991c93d2e561a95c9eef1c95229e1de1b9ae283cf7aeef0c73",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "389",
+        "name": "Сыр Violette Сливочный творожный 70% БЗМЖ 140г"
+      },
+      {
+        "id": "389",
+        "name": "Сыр Violette Сливочный творожный 70% БЗМЖ 140г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "magnit-8000168574",
+    "store": "Магнит",
+    "name": "Сыр Легкий Сыробогатов 25% весовой 300г",
+    "brand": "Сыробогатов",
+    "manufacturer": "Орёл",
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 231.0,
+    "protein_g": 31.3,
+    "fat_g": 11.8,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://magnit.ru/product/8000168574-syrobogatov_syr_legkiy_25_v_",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Прямая карточка магазина. Значения на 100 г; публикация после проверки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "ккал": "231",
+      "белки": "31.3",
+      "жиры": "11.8",
+      "углеводы": "0"
+    },
+    "source_snapshot_sha256": "19581a041aaca2d7e230ad8cde1024c1f7fa1e18e2bdfd7127aa8ddd5a03f46e",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "23428",
+        "name": "Сыр Сыробогатов Легкий 25% весовой 300г"
+      },
+      {
+        "id": "23428",
+        "name": "Сыр Сыробогатов Легкий 25% весовой 300г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "magnit-1000354477",
+    "store": "Магнит",
+    "name": "Молоко Чабан Халяль 2.5% 930г",
+    "brand": "Чабан",
+    "manufacturer": "Нальчикский МК",
+    "category": "Молоко и кисломолочные продукты",
+    "category_status": "provisional",
+    "kcal": 53.0,
+    "protein_g": 2.5,
+    "fat_g": 4.7,
+    "carbs_g": 4.7,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://magnit.ru/product/1000354477-chaban_moloko_pitevoe_pasterizovannoe_massovaya_dolya_zhira_2_5_930g_plastikovaya_kanistra_ooo_nalch",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Прямая карточка магазина. Значения на 100 г; публикация после проверки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "ккал": "53",
+      "белки": "2.5",
+      "жиры": "4.7",
+      "углеводы": "4.7"
+    },
+    "source_snapshot_sha256": "e95739f8514bc73e000c5e786ee70beddb9ef6462442aa8de3dd3fd3d81ff66f",
+    "hold_reason": "fat_conflicts_with_name"
+  },
+  {
+    "source_record_id": "magnit-1000272455",
+    "store": "Магнит",
+    "name": "Йогурт Суперкид Клубника с шоколадными конфетами 2% 103г",
+    "brand": "Суперкид",
+    "manufacturer": "Савушкин Продукт",
+    "category": "Молоко и кисломолочные продукты",
+    "category_status": "provisional",
+    "kcal": 109.0,
+    "protein_g": 3.4,
+    "fat_g": 3.5,
+    "carbs_g": 16.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://magnit.ru/product/1000272455-superkid_yogurt_1976_2_s_3_kh_let_obogashchennyy_kaltsiem_i_vitaminom_d_yogurt_dlya_pitaniya_detey_d",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Прямая карточка магазина. Значения на 100 г; публикация после проверки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "ккал": "109",
+      "белки": "3.4",
+      "жиры": "3.5",
+      "углеводы": "16"
+    },
+    "source_snapshot_sha256": "a207bbcfc496173dfb7c692848bdbd36b9e6bfa982c9ff26ee60a915c64a0e59",
+    "hold_reason": "fat_conflicts_with_name"
+  },
+  {
+    "source_record_id": "magnit-3174070007",
+    "store": "Магнит",
+    "name": "Макароны Рожок полубублик Шебекинские №202 450г",
+    "brand": "Шебекинские",
+    "manufacturer": "Макпром",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 350.0,
+    "protein_g": 13.0,
+    "fat_g": 1.5,
+    "carbs_g": 72.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://magnit.ru/product/3174070007-makarony_shebekinskie_rozhki_450g",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Прямая карточка магазина. Значения на 100 г; публикация после проверки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "ккал": "350",
+      "белки": "13",
+      "жиры": "1.5",
+      "углеводы": "72"
+    },
+    "source_snapshot_sha256": "93dfa081cb34edb4ae53b9c1f473307473f0f38cc37409a714de0832ef1ef73f",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "39146",
+        "name": "Макароны Шебекинские рожок полубублик №202, 450г"
+      },
+      {
+        "id": "39146",
+        "name": "Макароны Шебекинские рожок полубублик №202, 450г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "magnit-8000075023",
+    "store": "Магнит",
+    "name": "Хлопья 5 видов зерновых Nordic 400г",
+    "brand": "Nordic",
+    "manufacturer": "Копэкер Агро",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 320.0,
+    "protein_g": 11.0,
+    "fat_g": 2.5,
+    "carbs_g": 62.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://magnit.ru/product/8000075023-nordic_khlopya_5_vidov_zernovykh_400g",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Прямая карточка магазина. Значения на 100 г; публикация после проверки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "ккал": "320",
+      "белки": "11",
+      "жиры": "2.5",
+      "углеводы": "62"
+    },
+    "source_snapshot_sha256": "f0cf9b662a006b5e63adf98dab1b07255c3efa50bc32037e2799d4ad628db55f",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "31300",
+        "name": "Хлопья Nordic 5 видов зерновых, 400г"
+      },
+      {
+        "id": "31300",
+        "name": "Хлопья Nordic 5 видов зерновых, 400г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "magnit-3174070010",
+    "store": "Магнит",
+    "name": "Макароны №400 Бабочки Шебекинские 350г",
+    "brand": "Шебекинские",
+    "manufacturer": "Италлинк",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 350.0,
+    "protein_g": 12.0,
+    "fat_g": 6.0,
+    "carbs_g": 62.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://magnit.ru/product/3174070010-makarony_shebekinskie_babochki_350g",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Прямая карточка магазина. Значения на 100 г; публикация после проверки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "ккал": "350",
+      "белки": "12",
+      "жиры": "6",
+      "углеводы": "62"
+    },
+    "source_snapshot_sha256": "b97bfe282e43a2706a680706e58311e15dada894294541260233d8916598e679",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "33187",
+        "name": "Макароны Шебекинские бабочки №400, 350г"
+      },
+      {
+        "id": "33187",
+        "name": "Макароны Шебекинские бабочки №400, 350г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "magnit-8000072731",
+    "store": "Магнит",
+    "name": "Сыр Сливочный 50% Тысяча Озёр 180г",
+    "brand": "Тысяча Озёр",
+    "manufacturer": "Невские Сыры",
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 350.0,
+    "protein_g": 24.5,
+    "fat_g": 28.0,
+    "carbs_g": null,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://magnit.ru/product/8000072731-tysyacha_ozyer_syr_slivochnyy_50_180g",
+    "observed_date": "2026-11-28",
+    "review_status": "incomplete",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Прямая карточка магазина. Значения на 100 г; публикация после проверки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "ккал": "350",
+      "белки": "24.5",
+      "жиры": "28"
+    },
+    "source_snapshot_sha256": "34de1713287e40637badb1328af6344915f0bcc653ecfcac72692aaa536bb243",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "32346",
+        "name": "Сыр Тысяча Озёр Сливочный 50%, 180г"
+      },
+      {
+        "id": "32346",
+        "name": "Сыр Тысяча Озёр Сливочный 50%, 180г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "magnit-1000583499",
+    "store": "Магнит",
+    "name": "Йогурт питьевой манго и малина с магнием и витамином B6 Neo 1.9% 260г",
+    "brand": "Neo",
+    "manufacturer": "Вимм-Билль-Данн",
+    "category": "Молоко и кисломолочные продукты",
+    "category_status": "provisional",
+    "kcal": 74.0,
+    "protein_g": 3.1,
+    "fat_g": 1.5,
+    "carbs_g": 12.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://magnit.ru/product/1000583499-neo_yogurt_mango_malina_1_5_260g_pl_but",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Прямая карточка магазина. Значения на 100 г; публикация после проверки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "ккал": "74",
+      "белки": "3.1",
+      "жиры": "1.5",
+      "углеводы": "12"
+    },
+    "source_snapshot_sha256": "7f2a2aadde52c2b0f50dc404715d37f98d11086a753732dddfc70498fc83306b",
+    "hold_reason": "fat_conflicts_with_name"
+  },
+  {
+    "source_record_id": "magnit-1000206820",
+    "store": "Магнит",
+    "name": "Хлопья Пшенные Мистраль 400г",
+    "brand": "Мистраль",
+    "manufacturer": "Мистраль Трейдинг",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 345.0,
+    "protein_g": 9.7,
+    "fat_g": 2.2,
+    "carbs_g": 76.9,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://magnit.ru/product/1000206820-mistral_khlopya_pshennye_400g_k_up_mistral_treyding_12",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Прямая карточка магазина. Значения на 100 г; публикация после проверки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "ккал": "345",
+      "белки": "9.7",
+      "жиры": "2.2",
+      "углеводы": "76.9"
+    },
+    "source_snapshot_sha256": "36f33141ac149d6f727128186f5f00537998e5718e865624264c254a664d6e01",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "33107",
+        "name": "Хлопья Мистраль пшённые, 400г"
+      },
+      {
+        "id": "33107",
+        "name": "Хлопья Мистраль пшённые, 400г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "dixy-2000415036",
+    "store": "Дикси",
+    "name": "Кефир Эковакино 3,2% 930мл",
+    "brand": "Эковакино",
+    "manufacturer": null,
+    "category": "Молоко и кисломолочные продукты",
+    "category_status": "provisional",
+    "kcal": 57.0,
+    "protein_g": 3.0,
+    "fat_g": 2.5,
+    "carbs_g": 4.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://dixy.ru/product/kefir-ekovakino-32-930ml-2000415036",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Прямая карточка Дикси. Значения на 100 г. Диапазон значения не подменяется средним.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "калории": "57",
+      "белки": "3 г",
+      "жиры": "2.5 г",
+      "углеводы": "4 г"
+    },
+    "source_snapshot_sha256": "58fd547352d876995f70d43b7c34db91a44daa92bc6bbe24879411f584dd158d",
+    "hold_reason": "fat_conflicts_with_name"
+  },
+  {
+    "source_record_id": "dixy-2000190809",
+    "store": "Дикси",
+    "name": "Сыр Galbani Моцарелла 45% 125г",
+    "brand": "Galbani",
+    "manufacturer": null,
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 251.0,
+    "protein_g": 18.0,
+    "fat_g": 19.0,
+    "carbs_g": 2.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://dixy.ru/product/syr-galbani-motsarella-45-125g-2000190809",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Прямая карточка Дикси. Значения на 100 г. Диапазон значения не подменяется средним.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "калории": "251",
+      "белки": "18 г",
+      "жиры": "19 г",
+      "углеводы": "2 г"
+    },
+    "source_snapshot_sha256": "7a3281e46f13faad06b9d36570ff2417aa5856278c37500d871317ed9331b03e",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "19854",
+        "name": "Сыр Galbani Моцарелла 45% 125г"
+      },
+      {
+        "id": "19854",
+        "name": "Сыр Galbani Моцарелла 45% 125г"
+      }
+    ]
+  }
+]

@@ -1,43 +1,44 @@
 {
   "snapshot_date": "2026-11-28",
   "file": "ru_core_2026-11-28.json",
-  "sha256": "7e48a788d8eddbcf34f4e1bbd921123e55beae6ca39a1fd5c00fb872a7e3ea8d",
-  "record_count": 7611,
-  "distinct_source_url_count": 7404,
+  "sha256": "a0e1b210d50cadd6052b755144e24610060d3c1dced6bed589f995ec6dd16171",
+  "record_count": 8229,
+  "distinct_source_url_count": 8022,
   "records_by_store": {
     "ВкусВилл": 554,
     "Магнит": 3011,
     "Перекрёсток": 3967,
     "Пятёрочка": 38,
     "Лента": 26,
-    "Дикси": 15
+    "Дикси": 15,
+    "Яндекс Лавка": 618
   },
   "records_by_category": {
-    "Молоко и кисломолочные продукты": 1621,
-    "Яйца": 74,
-    "Сыры": 960,
-    "Мясо и птица": 483,
-    "Крупы, макароны, мука и бобовые": 1140,
-    "Колбасы, ветчина и мясная гастрономия": 976,
-    "Хлеб и хлебцы": 542,
-    "Овощи, фрукты, ягоды и грибы": 675,
-    "Рыба и морепродукты": 687,
-    "Масла и жиры": 284,
-    "Орехи, семена и сухофрукты": 169
+    "Молоко и кисломолочные продукты": 1710,
+    "Яйца": 82,
+    "Сыры": 1020,
+    "Мясо и птица": 532,
+    "Крупы, макароны, мука и бобовые": 1239,
+    "Колбасы, ветчина и мясная гастрономия": 1037,
+    "Хлеб и хлебцы": 576,
+    "Овощи, фрукты, ягоды и грибы": 779,
+    "Рыба и морепродукты": 739,
+    "Масла и жиры": 297,
+    "Орехи, семена и сухофрукты": 218
   },
   "records_by_review_status": {
-    "pending": 6737,
-    "incomplete": 874
+    "pending": 7308,
+    "incomplete": 921
   },
-  "records_with_confirmed_barcode": 1,
+  "records_with_confirmed_barcode": 178,
   "missing_nutrients": {
     "kcal": 1,
     "protein_g": 155,
-    "fat_g": 81,
-    "carbs_g": 780,
-    "sugar_g": 7576,
-    "salt_g": 7490,
-    "fiber_g": 7611
+    "fat_g": 86,
+    "carbs_g": 822,
+    "sugar_g": 8194,
+    "salt_g": 8108,
+    "fiber_g": 8229
   },
   "scope": "Основные продукты питания из ранее собранных российских розничных карточек. Категории предварительные.",
   "unit": "Nutrients are per 100 g as recorded by the collection pipeline; source basis requires review before publication.",
@@ -79,8 +80,25 @@
         "direct_page": 647
       },
       "held_separately": 16
+    },
+    {
+      "id": "2026-11-28-04",
+      "record_count": 618,
+      "records_by_store": {
+        "Яндекс Лавка": 618
+      },
+      "records_by_review_status": {
+        "pending": 571,
+        "incomplete": 47
+      },
+      "source_csv_sha256": "db8c92581d132e0776b36993581a2e704584985de7ea2393fe19d0b731830918",
+      "source_kinds": {
+        "direct_page": 618
+      },
+      "held_separately": 95,
+      "barcode_enrichments": 7
     }
   ],
   "held_file": "held_2026-11-28.json",
-  "held_record_count": 16
+  "held_record_count": 111
 }

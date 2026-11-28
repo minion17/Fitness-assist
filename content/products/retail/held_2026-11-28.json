@@ -651,5 +651,4174 @@
         "name": "Сыр Galbani Моцарелла 45% 125г"
       }
     ]
+  },
+  {
+    "source_record_id": "lavka-714d6242e82941cab0b45a53a4a07960000200020001",
+    "store": "Яндекс Лавка",
+    "name": "Огурчики солёные Рязанские «Дядя Ваня», 950 г",
+    "brand": "Дядя Ваня",
+    "manufacturer": "ООО «Консервное Предприятие Русское Поле Албаши», Россия",
+    "category": "Овощи, фрукты, ягоды и грибы",
+    "category_status": "provisional",
+    "kcal": 8.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 2.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/ogurchiki-solyonye-dyadya-vanya-ryazanskie-iz-bochki-950-unit",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "8",
+      "protein": "0",
+      "fat": "0",
+      "carbohydrate": "2"
+    },
+    "source_snapshot_sha256": "abb24e7aaefd09006f6c6a6fc80137666efacd987373d764d16509f04ad770df",
+    "source_quantity": "950 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "13873",
+        "name": "Огурчики Дядя Ваня Рязанские соленые 950г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-6bcde9116fbb41b2a700f28873638fa0000200010000",
+    "store": "Яндекс Лавка",
+    "name": "Молоко 3,5% Parmalat ультрапастеризованное, 1 л",
+    "brand": "Parmalat",
+    "manufacturer": "АО «Белгородский молочный комбинат», Россия",
+    "category": "Молоко и кисломолочные продукты",
+    "category_status": "provisional",
+    "kcal": 62.0,
+    "protein_g": 3.0,
+    "fat_g": 3.5,
+    "carbs_g": 4.7,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": "4601662000016",
+    "barcode_source_url": "https://lavka.yandex.ru/good/moloko-35percent-parmalat-ultrapasterizovannoe-1-liter",
+    "source_url": "https://lavka.yandex.ru/good/moloko-35percent-parmalat-ultrapasterizovannoe-1-liter",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "62",
+      "protein": "3",
+      "fat": "3,5",
+      "carbohydrate": "4,7"
+    },
+    "source_snapshot_sha256": "193a59d1a5c419c050ec0227d764f9696b37eed40a31cc2bf4932e8ba3ee3674",
+    "source_quantity": "1 л",
+    "source_barcodes": [
+      "4601662000016"
+    ],
+    "barcode_validation": "retailer_gtin_checksum_valid",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "3105",
+        "name": "Молоко ультрапастеризованное Parmalat 3.5% 1л"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-e18e9fb47fa1495faf13e8e1ec4f2d8d000200010000",
+    "store": "Яндекс Лавка",
+    "name": "Молоко безлактозное 1,5% «Простоквашино» ультрапастеризованное, 970 мл",
+    "brand": "Простоквашино",
+    "manufacturer": "АО «Логика молока», Россия",
+    "category": "Молоко и кисломолочные продукты",
+    "category_status": "provisional",
+    "kcal": 44.0,
+    "protein_g": 3.0,
+    "fat_g": 1.5,
+    "carbs_g": 4.7,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": "4600605026533",
+    "barcode_source_url": "https://lavka.yandex.ru/good/moloko-bezlaktoznoe-prostokvashino-15percent-ultrapasterizovannoe-970-millilitre",
+    "source_url": "https://lavka.yandex.ru/good/moloko-bezlaktoznoe-prostokvashino-15percent-ultrapasterizovannoe-970-millilitre",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "44",
+      "protein": "3",
+      "fat": "1,5",
+      "carbohydrate": "4,7"
+    },
+    "source_snapshot_sha256": "ca47736217103556c13baddddb4fd57bf2e864847ca67513b5ac6fecaa1053f5",
+    "source_quantity": "970 мл",
+    "source_barcodes": [
+      "4600605026533"
+    ],
+    "barcode_validation": "retailer_gtin_checksum_valid",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "3116",
+        "name": "Молоко безлактозное ультрапастеризованное Простоквашино 1.5% 970мл"
+      },
+      {
+        "id": "31174",
+        "name": "Молоко Простоквашино безлактозное ультрапастеризованное 1.5%, 970мл"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-01c125650b2c4e0e9782b1f0b5227b40000200010000",
+    "store": "Яндекс Лавка",
+    "name": "Молоко сгущённое с сахаром «Алексеевское» 8,5%, 360 г",
+    "brand": "Алексеевское",
+    "manufacturer": "ЗАО «Алексеевский молочноконсервный комбинат», Россия",
+    "category": "Молоко и кисломолочные продукты",
+    "category_status": "provisional",
+    "kcal": 330.0,
+    "protein_g": 7.5,
+    "fat_g": 8.5,
+    "carbs_g": 56.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/moloko-sgushyonnoe-alekseevskoe-celnoe-s-saharom-85percent-360-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "330",
+      "protein": "7,5",
+      "fat": "8,5",
+      "carbohydrate": "56"
+    },
+    "source_snapshot_sha256": "5162699ba5b18337ca9f5b77893e4d5b9d7f6f7aa1eed89176e37b52a931766a",
+    "source_quantity": "360 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "2193",
+        "name": "Молоко сгущенное Алексеевское с сахаром 8.5% 360г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-b2e23ae14d3b450faad23849c4167a6a000200010000",
+    "store": "Яндекс Лавка",
+    "name": "Сливки 20% «Простоквашино» ультрапастеризованные, 200 г",
+    "brand": "Простоквашино",
+    "manufacturer": "АО «Логика молока», Россия",
+    "category": "Молоко и кисломолочные продукты",
+    "category_status": "provisional",
+    "kcal": 206.0,
+    "protein_g": 2.5,
+    "fat_g": 20.0,
+    "carbs_g": 4.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/slivki-20percent-prostokvashino-ultrapasterizovannye-200-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "206",
+      "protein": "2,5",
+      "fat": "20",
+      "carbohydrate": "4"
+    },
+    "source_snapshot_sha256": "5799726571fcb7daa8778c75ce2706ea37941cfaf3ea089ed598e5b844bcbd26",
+    "source_quantity": "200 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "898",
+        "name": "Сливки Простоквашино ультрапастеризованные 20% 200г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-0499bf74da8e44e18aa68f72cb510fc7000200010000",
+    "store": "Яндекс Лавка",
+    "name": "Сливки 10% «Простоквашино» ультрапастеризованные, 500 г",
+    "brand": "Простоквашино",
+    "manufacturer": "АО «Логика молока», Россия",
+    "category": "Молоко и кисломолочные продукты",
+    "category_status": "provisional",
+    "kcal": 118.0,
+    "protein_g": 2.6,
+    "fat_g": 10.0,
+    "carbs_g": 4.5,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/slivki-10percent-prostokvashino-ultrapasterizovannye-500-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "118",
+      "protein": "2,6",
+      "fat": "10",
+      "carbohydrate": "4,5"
+    },
+    "source_snapshot_sha256": "d6a70c10c42bdebc7732d95e8d9c83a9479f38d7f5c99a7d40ffaf26d7a4fa00",
+    "source_quantity": "500 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "2618",
+        "name": "Сливки Простоквашино ультрапастеризованные 10% 500г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-3812c507dd7d48c0add3b1a9040fc759000200020001",
+    "store": "Яндекс Лавка",
+    "name": "Молоко безлактозное 1,8% «Домик в деревне» ультрапастеризованное, 950 г",
+    "brand": "Домик в деревне",
+    "manufacturer": "АО «Вимм-Билль-Данн», Россия",
+    "category": "Молоко и кисломолочные продукты",
+    "category_status": "provisional",
+    "kcal": 47.0,
+    "protein_g": 3.1,
+    "fat_g": 1.8,
+    "carbs_g": 4.7,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": "4690228110924",
+    "barcode_source_url": "https://lavka.yandex.ru/good/moloko-bezlaktoznoe-18percent-domik-v-derevne-ultrapasterizovannoe-950-millilitre",
+    "source_url": "https://lavka.yandex.ru/good/moloko-bezlaktoznoe-18percent-domik-v-derevne-ultrapasterizovannoe-950-millilitre",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "47",
+      "protein": "3,1",
+      "fat": "1,8",
+      "carbohydrate": "4,7"
+    },
+    "source_snapshot_sha256": "8e9a875efa1d1224bc5648235287a2f8613b8bd7199edf6f9f729b078a59dc75",
+    "source_quantity": "950 г",
+    "source_barcodes": [
+      "4690228110924"
+    ],
+    "barcode_validation": "retailer_gtin_checksum_valid",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "584",
+        "name": "Молоко ультрапастеризованное безлактозное Домик в Деревне 1.8% 950г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-b0f45e55161d4edba66dc5ca8ce118a0000200010001",
+    "store": "Яндекс Лавка",
+    "name": "Молоко 1,8% Parmalat ультрапастеризованное, 1 л",
+    "brand": "Parmalat",
+    "manufacturer": "АО «Белгородский молочный комбинат», Россия",
+    "category": "Молоко и кисломолочные продукты",
+    "category_status": "provisional",
+    "kcal": 47.0,
+    "protein_g": 3.0,
+    "fat_g": 1.8,
+    "carbs_g": 4.7,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": "4601662000023",
+    "barcode_source_url": "https://lavka.yandex.ru/good/moloko-18percent-parmalat-ultrapasterizovannoe-1-liter",
+    "source_url": "https://lavka.yandex.ru/good/moloko-18percent-parmalat-ultrapasterizovannoe-1-liter",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "47",
+      "protein": "3",
+      "fat": "1,8",
+      "carbohydrate": "4,7"
+    },
+    "source_snapshot_sha256": "966b0262a2f60ee60af37dd60c3ea9752735a63086b64bb0ec11b9fa21dfc113",
+    "source_quantity": "1 л",
+    "source_barcodes": [
+      "4601662000023"
+    ],
+    "barcode_validation": "retailer_gtin_checksum_valid",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "32653",
+        "name": "Молоко Parmalat ультрапастеризованное 1.8%, 1л"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-bb42f96fb81d48ab8ff435f75d324976000100010001",
+    "store": "Яндекс Лавка",
+    "name": "Масло сливочное 82,5% «Экомилк», 180 г",
+    "brand": "Экомилк",
+    "manufacturer": "АО «Озерецкий молочный комбинат», Россия",
+    "category": "Масла и жиры",
+    "category_status": "provisional",
+    "kcal": 748.0,
+    "protein_g": 0.6,
+    "fat_g": 82.5,
+    "carbs_g": 0.8,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": "4606419022471",
+    "barcode_source_url": "https://lavka.yandex.ru/good/maslo-slivochnoe-825percent-ekomilk-vysshij-sort-180-gram",
+    "source_url": "https://lavka.yandex.ru/good/maslo-slivochnoe-825percent-ekomilk-vysshij-sort-180-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "748",
+      "protein": "0,6",
+      "fat": "82,5",
+      "carbohydrate": "0,8"
+    },
+    "source_snapshot_sha256": "b7f8859beca5b082eaba322e8b25ba1c59746122ba167caeed45ff7f83e4b426",
+    "source_quantity": "180 г",
+    "source_barcodes": [
+      "4606419022471"
+    ],
+    "barcode_validation": "retailer_gtin_checksum_valid",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "684",
+        "name": "Масло сливочное Экомилк 82.5% 180г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-13c3ca18bd52460fb7f511a32a971c64000200010001",
+    "store": "Яндекс Лавка",
+    "name": "Молоко кокосовое Aroy-D 17-19%, 250 мл",
+    "brand": "Aroy-D",
+    "manufacturer": "Thai Agri Foods Public Co.,Ltd, Таиланд",
+    "category": "Молоко и кисломолочные продукты",
+    "category_status": "provisional",
+    "kcal": 185.0,
+    "protein_g": 1.6,
+    "fat_g": 19.0,
+    "carbs_g": 2.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/moloko-kokosovoe-aroy-d-70percent-zhirnost-17-19percent-250-millilitre",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "185",
+      "protein": "1,6",
+      "fat": "19",
+      "carbohydrate": "2"
+    },
+    "source_snapshot_sha256": "f8dd8844462b46905f2fdb3c07f97d1f64afff47f78121fd93254d0c4d160dec",
+    "source_quantity": "250 мл",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "2299",
+        "name": "Кокосовое молоко Aroy-D 17-19% 250мл"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-674f50b2eef2426782af644ba530043a000200010000",
+    "store": "Яндекс Лавка",
+    "name": "Сливки 10% «Домик в деревне» стерилизованные, 480 г",
+    "brand": "Домик в деревне",
+    "manufacturer": "ВИММ-БИЛЛЬ-ДАНН, Россия",
+    "category": "Молоко и кисломолочные продукты",
+    "category_status": "provisional",
+    "kcal": 118.0,
+    "protein_g": 3.0,
+    "fat_g": 10.0,
+    "carbs_g": 4.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": "4607025396956",
+    "barcode_source_url": "https://lavka.yandex.ru/good/slivki-10percent-domik-v-derevne-sterilizovannye-480-gram",
+    "source_url": "https://lavka.yandex.ru/good/slivki-10percent-domik-v-derevne-sterilizovannye-480-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "118",
+      "protein": "3",
+      "fat": "10",
+      "carbohydrate": "4"
+    },
+    "source_snapshot_sha256": "12298c972107dce5d11a1f6081fc03844fb7da0c757246fe1fa5fdb28f8f86e5",
+    "source_quantity": "480 г",
+    "source_barcodes": [
+      "4607025396956"
+    ],
+    "barcode_validation": "retailer_gtin_checksum_valid",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "1923",
+        "name": "Сливки стерилизованные Домик в деревне 10% 480г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-d3a2068a028649fa8b3997a044719c8f000300010000",
+    "store": "Яндекс Лавка",
+    "name": "Сыр Российский «Брест-Литовск» 50%, 200 г",
+    "brand": "Брест-Литовск",
+    "manufacturer": "ОАО «Савушкин продукт», Беларусь",
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 340.5,
+    "protein_g": 21.0,
+    "fat_g": 28.5,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": "4810268035265",
+    "barcode_source_url": "https://lavka.yandex.ru/good/syr-rossijskij-brest-litovsk-50percent-200-gram",
+    "source_url": "https://lavka.yandex.ru/good/syr-rossijskij-brest-litovsk-50percent-200-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "340,5",
+      "protein": "21",
+      "fat": "28,5",
+      "carbohydrate": "0"
+    },
+    "source_snapshot_sha256": "dd19702b05f771c92b1ee8354f5bd255049ca2029998c8e9cbaa0871525f074b",
+    "source_quantity": "200 г",
+    "source_barcodes": [
+      "4810268035265"
+    ],
+    "barcode_validation": "retailer_gtin_checksum_valid",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "magnit-1000316962",
+        "name": "Сыр Брест-Литовск Российский 50% 200г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-0dcf63082d9446498200d552df199842000200010001",
+    "store": "Яндекс Лавка",
+    "name": "Сыр Маасдам «Брест-Литовск» 45%, 200 г",
+    "brand": "Брест-Литовск",
+    "manufacturer": "ООО «Савушкин Продукт», Беларусь",
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 337.0,
+    "protein_g": 25.4,
+    "fat_g": 26.1,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": "4810268039362",
+    "barcode_source_url": "https://lavka.yandex.ru/good/syr-maasdam-brest-litovsk-45percent-200-gram",
+    "source_url": "https://lavka.yandex.ru/good/syr-maasdam-brest-litovsk-45percent-200-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "337",
+      "protein": "25,4",
+      "fat": "26,1",
+      "carbohydrate": "0"
+    },
+    "source_snapshot_sha256": "5aafeb6043d0cbfdbc873c5f952ca9e87b247fc441aa236e99068e14d0713b74",
+    "source_quantity": "200 г",
+    "source_barcodes": [
+      "4810268039362"
+    ],
+    "barcode_validation": "retailer_gtin_checksum_valid",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "17137",
+        "name": "Сыр Брест-Литовск Маасдам 45% 200г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-998de7be4dc94fac848ae5cf09a64199000500020002",
+    "store": "Яндекс Лавка",
+    "name": "Сыр Маасдам «Брест-Литовск» 45% нарезка, 130 г",
+    "brand": "Брест-Литовск",
+    "manufacturer": "ОАО «Савушкин продукт», Россия",
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 337.0,
+    "protein_g": 25.4,
+    "fat_g": 26.1,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": "4810268035029",
+    "barcode_source_url": "https://lavka.yandex.ru/good/syr-maasdam-polutvyordyj-brest-litovsk-45percent-130-gram",
+    "source_url": "https://lavka.yandex.ru/good/syr-maasdam-polutvyordyj-brest-litovsk-45percent-130-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "337",
+      "protein": "25,4",
+      "fat": "26,1",
+      "carbohydrate": "0"
+    },
+    "source_snapshot_sha256": "c10e022c52d7626196493096fb03134b383bc9356dcafcca4ecd170ef3d364a5",
+    "source_quantity": "130 г",
+    "source_barcodes": [
+      "4810268035029"
+    ],
+    "barcode_validation": "retailer_gtin_checksum_valid",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "20129",
+        "name": "Сыр Маасдам нарезка Брест-Литовск 45% 130г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-d60c434ff41144db82e283d6dbf8657d000100010001",
+    "store": "Яндекс Лавка",
+    "name": "Сыр Рикотта Pretto 45%, 200 г",
+    "brand": "Pretto",
+    "manufacturer": "АО «Унагранде Компани», Россия",
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 137.1,
+    "protein_g": 7.1,
+    "fat_g": 10.3,
+    "carbs_g": 4.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": "4607052402996",
+    "barcode_source_url": "https://lavka.yandex.ru/good/syr-rikotta-pretto-45percent-200-gram",
+    "source_url": "https://lavka.yandex.ru/good/syr-rikotta-pretto-45percent-200-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "137,1",
+      "protein": "7,1",
+      "fat": "10,3",
+      "carbohydrate": "4"
+    },
+    "source_snapshot_sha256": "fa94a6eec91a203de3e1947f54d49a00f6b8e58444203e9238a1ff4f218ca4bf",
+    "source_quantity": "200 г",
+    "source_barcodes": [
+      "4607052402996"
+    ],
+    "barcode_validation": "retailer_gtin_checksum_valid",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "14416",
+        "name": "Сыр Pretto Рикотта 45% 200г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-83904ec759954a6882bc3390bc996422000200010001",
+    "store": "Яндекс Лавка",
+    "name": "Сыр плавленый Дружба «Карат» 45%, 90 г",
+    "brand": "Карат",
+    "manufacturer": "АО «Карат», Россия",
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 240.0,
+    "protein_g": 5.7,
+    "fat_g": 18.0,
+    "carbs_g": 13.9,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": "4600493964115",
+    "barcode_source_url": "https://lavka.yandex.ru/good/syr-plavlenyj-druzhba-karat-55percent-90-gram",
+    "source_url": "https://lavka.yandex.ru/good/syr-plavlenyj-druzhba-karat-55percent-90-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "240",
+      "protein": "5,7",
+      "fat": "18",
+      "carbohydrate": "13,9"
+    },
+    "source_snapshot_sha256": "81b983d52df667e904d3b0ba556d087391fb703f1b1ee5afef11ab7d80aa84af",
+    "source_quantity": "90 г",
+    "source_barcodes": [
+      "4600493964115"
+    ],
+    "barcode_validation": "retailer_gtin_checksum_valid",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "magnit-1000227071",
+        "name": "Сыр плавленый Карат Дружба 45% 90г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-2a55c2a3f8214c7181857b7adce781df000300010000",
+    "store": "Яндекс Лавка",
+    "name": "Сыр с белой плесенью Камамбер President 45%, 125 г",
+    "brand": "President",
+    "manufacturer": "АО «Ефремовский маслосыродельный комбинат», Россия",
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 244.0,
+    "protein_g": 17.0,
+    "fat_g": 19.5,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": "4607022662573",
+    "barcode_source_url": "https://lavka.yandex.ru/good/syr-kamamber-president-s-beloj-plesenyu-45percent-125-gram",
+    "source_url": "https://lavka.yandex.ru/good/syr-kamamber-president-s-beloj-plesenyu-45percent-125-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "244",
+      "protein": "17",
+      "fat": "19,5",
+      "carbohydrate": "0"
+    },
+    "source_snapshot_sha256": "5d48db0d9c077b67814ec4d80c9d6d3063de937ca801ee55f10b8c62285c2b63",
+    "source_quantity": "125 г",
+    "source_barcodes": [
+      "4607022662573"
+    ],
+    "barcode_validation": "retailer_gtin_checksum_valid",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "23174",
+        "name": "Сыр President Камамбер с белой плесенью 45% 125г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-980a98746209414db19e0e264253de1b000200010000",
+    "store": "Яндекс Лавка",
+    "name": "Сыр сливочный творожный Hochland 60%, 220 г",
+    "brand": "Hochland",
+    "manufacturer": "ООО «Хохланд Руссланд», Россия",
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 238.0,
+    "protein_g": 6.1,
+    "fat_g": 22.2,
+    "carbs_g": 3.5,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": "4607004891694",
+    "barcode_source_url": "https://lavka.yandex.ru/good/syr-tvorozhnyj-slivochnyj-hochland-60percent-220-gram",
+    "source_url": "https://lavka.yandex.ru/good/syr-tvorozhnyj-slivochnyj-hochland-60percent-220-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "238",
+      "protein": "6,1",
+      "fat": "22,2",
+      "carbohydrate": "3,5"
+    },
+    "source_snapshot_sha256": "85b0d2eeacb963fc549ec47ab648d9ebe8f9ea2b34810f0b9a2204a34b951ae0",
+    "source_quantity": "220 г",
+    "source_barcodes": [
+      "4607004891694"
+    ],
+    "barcode_validation": "retailer_gtin_checksum_valid",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "7080",
+        "name": "Сыр творожный Hochland сливочный 60% 220г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-6cbb0409c58b4edea9e9452987ba71e3000200010000",
+    "store": "Яндекс Лавка",
+    "name": "Сыр плавленый сливочный President 45%, 400 г",
+    "brand": "President",
+    "manufacturer": "ООО «Лакталис Истра», Россия",
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 230.0,
+    "protein_g": 8.5,
+    "fat_g": 18.0,
+    "carbs_g": 8.5,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": "4607037120839",
+    "barcode_source_url": "https://lavka.yandex.ru/good/syr-plavlenyj-slivochnyj-president-45percent-400-gram",
+    "source_url": "https://lavka.yandex.ru/good/syr-plavlenyj-slivochnyj-president-45percent-400-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "230",
+      "protein": "8,5",
+      "fat": "18",
+      "carbohydrate": "8,5"
+    },
+    "source_snapshot_sha256": "a1bf13ac20d4089cf9c9e5ee856fa4bffa23016cce22fe296e7863f2b39f8eff",
+    "source_quantity": "400 г",
+    "source_barcodes": [
+      "4607037120839"
+    ],
+    "barcode_validation": "retailer_gtin_checksum_valid",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "19892",
+        "name": "Сыр плавленый President Сливочный 45% 400г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-782188348ebf4e9999a7fee9321c4653000200010000",
+    "store": "Яндекс Лавка",
+    "name": "Сыр сливочный плавленый Hochland 55%, 200 г",
+    "brand": "Hochland",
+    "manufacturer": "ООО «Хохланд Руссланд», Россия",
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 291.0,
+    "protein_g": 9.8,
+    "fat_g": 25.8,
+    "carbs_g": 4.8,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": "4607004890147",
+    "barcode_source_url": "https://lavka.yandex.ru/good/syr-plavlenyj-slivochnyj-hochland-55percent-200-gram",
+    "source_url": "https://lavka.yandex.ru/good/syr-plavlenyj-slivochnyj-hochland-55percent-200-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "291",
+      "protein": "9,8",
+      "fat": "25,8",
+      "carbohydrate": "4,8"
+    },
+    "source_snapshot_sha256": "d7c310d3a7a63dd661339d54b574079567d6fcd2ab21dab232f094583e903a87",
+    "source_quantity": "200 г",
+    "source_barcodes": [
+      "4607004890147"
+    ],
+    "barcode_validation": "retailer_gtin_checksum_valid",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "16986",
+        "name": "Сыр плавленый Hochland сливочный 55% 200г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-448e6d1330e44c09ab0287c9e27e6076000300010000",
+    "store": "Яндекс Лавка",
+    "name": "Сыр творожный Almette с зеленью 60%, 150 г",
+    "brand": "Almette",
+    "manufacturer": "ООО «Хохланд Руссланд», Россия",
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 266.0,
+    "protein_g": 6.4,
+    "fat_g": 24.8,
+    "carbs_g": 4.3,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": "4607004890680",
+    "barcode_source_url": "https://lavka.yandex.ru/good/syr-tvorozhnyj-almette-60percent-s-zelenyu-150-gram",
+    "source_url": "https://lavka.yandex.ru/good/syr-tvorozhnyj-almette-60percent-s-zelenyu-150-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "266",
+      "protein": "6,4",
+      "fat": "24,8",
+      "carbohydrate": "4,3"
+    },
+    "source_snapshot_sha256": "57adafd6e31cec56eb6719282059784d2d7041209d05dcf7d99b9aa4f18567f8",
+    "source_quantity": "150 г",
+    "source_barcodes": [
+      "4607004890680"
+    ],
+    "barcode_validation": "retailer_gtin_checksum_valid",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "17040",
+        "name": "Сыр творожный с зеленью 60% Almette 150г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-2e16627565404a68aa3cc9a4b5d9a7f6000100010001",
+    "store": "Яндекс Лавка",
+    "name": "Сыр сливочный плавленый President 45%, 140 г",
+    "brand": "President",
+    "manufacturer": "ООО «Лакталис Истра», Россия",
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 204.0,
+    "protein_g": 7.8,
+    "fat_g": 17.0,
+    "carbs_g": 5.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": "4607037120013",
+    "barcode_source_url": "https://lavka.yandex.ru/good/syr-plavlenyj-slivochnyj-president-45percent-140-gram",
+    "source_url": "https://lavka.yandex.ru/good/syr-plavlenyj-slivochnyj-president-45percent-140-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "204",
+      "protein": "7,8",
+      "fat": "17",
+      "carbohydrate": "5"
+    },
+    "source_snapshot_sha256": "1394d96cf6802863c5eb06405536053f45a12bd0427c792196647063e3ece2b3",
+    "source_quantity": "140 г",
+    "source_barcodes": [
+      "4607037120013"
+    ],
+    "barcode_validation": "retailer_gtin_checksum_valid",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "23239",
+        "name": "Сыр плавленый President Сливочный 45% 140г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-a3102c11c70f48e1b82dc1fe4bc631ff000300010000",
+    "store": "Яндекс Лавка",
+    "name": "Сыр плавленый President с ветчиной 45%, 200 г",
+    "brand": "President",
+    "manufacturer": "ООО «Лакталис Истра», Россия",
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 230.0,
+    "protein_g": 8.5,
+    "fat_g": 18.0,
+    "carbs_g": 8.5,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": "4607037120068",
+    "barcode_source_url": "https://lavka.yandex.ru/good/syr-plavlenyj-s-vetchinoj-president-45percent-200-gram",
+    "source_url": "https://lavka.yandex.ru/good/syr-plavlenyj-s-vetchinoj-president-45percent-200-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "230",
+      "protein": "8,5",
+      "fat": "18",
+      "carbohydrate": "8,5"
+    },
+    "source_snapshot_sha256": "75c115d92c7ac32ffe5f28b79a1c85c92c4850741f28dd9d3e0f8b219fdecaf0",
+    "source_quantity": "200 г",
+    "source_barcodes": [
+      "4607037120068"
+    ],
+    "barcode_validation": "retailer_gtin_checksum_valid",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "20113",
+        "name": "Сыр плавленый President с ветчиной 45% 200г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-ee98195d6b9d40338ddf0120a8b03786000100020000",
+    "store": "Яндекс Лавка",
+    "name": "Сыр сливочный «Село Зеленое» 50%, 180 г",
+    "brand": "Село Зелёное",
+    "manufacturer": "АО «Кезский сырзавод», Россия",
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 350.0,
+    "protein_g": 26.7,
+    "fat_g": 27.0,
+    "carbs_g": null,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/syr-slivochnyj-selo-zelenoe-50percent-180-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "incomplete",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "350",
+      "protein": "26,7",
+      "fat": "27"
+    },
+    "source_snapshot_sha256": "5dddd4d97876618783cbd32561ae1a6bd40c87631071675d530248f445c07a15",
+    "source_quantity": "180 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "12147",
+        "name": "Сыр Сливочный Село Зеленое 50% 180г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-7ad45f9a93df444ca4ef2440ffab8457000200010000",
+    "store": "Яндекс Лавка",
+    "name": "Творог 2% «Простоквашино», 200 г",
+    "brand": "Простоквашино",
+    "manufacturer": "АО «Логика молока», Россия",
+    "category": "Молоко и кисломолочные продукты",
+    "category_status": "provisional",
+    "kcal": 99.0,
+    "protein_g": 17.0,
+    "fat_g": 2.0,
+    "carbs_g": 3.3,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": "4600605029343",
+    "barcode_source_url": "https://lavka.yandex.ru/good/tvorog-2percent-prostokvashino-200-gram",
+    "source_url": "https://lavka.yandex.ru/good/tvorog-2percent-prostokvashino-200-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "99",
+      "protein": "17",
+      "fat": "2",
+      "carbohydrate": "3,3"
+    },
+    "source_snapshot_sha256": "fefc99fb34e7f4d50fe466c01b843af7b8327e7b8f573cc41c30a96c7fb578e4",
+    "source_quantity": "200 г",
+    "source_barcodes": [
+      "4600605029343"
+    ],
+    "barcode_validation": "retailer_gtin_checksum_valid",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "magnit-1000372783",
+        "name": "Творог Простоквашино 2% 200г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-760b6da4c8404fb78ab615552428cdf5000100010001",
+    "store": "Яндекс Лавка",
+    "name": "Творог зернёный 5% «Савушкин» малина, 130 г",
+    "brand": "Савушкин",
+    "manufacturer": "ОАО «Савушкин продукт», Беларусь",
+    "category": "Молоко и кисломолочные продукты",
+    "category_status": "provisional",
+    "kcal": 156.0,
+    "protein_g": 10.0,
+    "fat_g": 5.0,
+    "carbs_g": 19.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": "4810268022647",
+    "barcode_source_url": "https://lavka.yandex.ru/good/tvorog-zernyonyj-malina-savushkin-5percent-130-gram",
+    "source_url": "https://lavka.yandex.ru/good/tvorog-zernyonyj-malina-savushkin-5percent-130-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "156",
+      "protein": "10",
+      "fat": "5",
+      "carbohydrate": "19"
+    },
+    "source_snapshot_sha256": "bc7e588025dbc19c4646815ca37275da4fbbea03818be053776631d6f4bf1449",
+    "source_quantity": "130 г",
+    "source_barcodes": [
+      "4810268022647"
+    ],
+    "barcode_validation": "retailer_gtin_checksum_valid",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "5",
+        "name": "Творог Савушкин Малина зерненый 5% БЗМЖ 130г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-05f413639af24b27bd6d6d3f2036f9f7000500020002",
+    "store": "Яндекс Лавка",
+    "name": "Творог мягкий 5% «Домик в деревне», 150 г",
+    "brand": "Домик в деревне",
+    "manufacturer": "АО «Вимм-Билль-Данн», Россия",
+    "category": "Молоко и кисломолочные продукты",
+    "category_status": "provisional",
+    "kcal": 91.0,
+    "protein_g": 7.9,
+    "fat_g": 5.0,
+    "carbs_g": 3.6,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": "4690228112072",
+    "barcode_source_url": "https://lavka.yandex.ru/good/tvorog-myagkij-5percent-domik-v-derevne-150-gram",
+    "source_url": "https://lavka.yandex.ru/good/tvorog-myagkij-5percent-domik-v-derevne-150-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "91",
+      "protein": "7,9",
+      "fat": "5",
+      "carbohydrate": "3,6"
+    },
+    "source_snapshot_sha256": "6c2124fb66a283a642e9d7896638d2b5a63b9334d0c64d2c0613070b636701fe",
+    "source_quantity": "150 г",
+    "source_barcodes": [
+      "4690228112072"
+    ],
+    "barcode_validation": "retailer_gtin_checksum_valid",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "32024",
+        "name": "Творог Домик в деревне Мягкий 5% БЗМЖ 150г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-34307da0067f43958fb0ae2ee4341fc8000100010001",
+    "store": "Яндекс Лавка",
+    "name": "Сметана 10% «Простоквашино», 300 г",
+    "brand": "Простоквашино",
+    "manufacturer": "АО «Логика молока», Россия",
+    "category": "Молоко и кисломолочные продукты",
+    "category_status": "provisional",
+    "kcal": 117.0,
+    "protein_g": 2.8,
+    "fat_g": 10.0,
+    "carbs_g": 3.9,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": "4600605029282",
+    "barcode_source_url": "https://lavka.yandex.ru/good/smetana-10percent-prostokvashino-300-gram",
+    "source_url": "https://lavka.yandex.ru/good/smetana-10percent-prostokvashino-300-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "117",
+      "protein": "2,8",
+      "fat": "10",
+      "carbohydrate": "3,9"
+    },
+    "source_snapshot_sha256": "76cbd5f64b24d3e2b994403038a36fab56cd8c63d12af70fa7a2e92fe6e15969",
+    "source_quantity": "300 г",
+    "source_barcodes": [
+      "4600605029282"
+    ],
+    "barcode_validation": "retailer_gtin_checksum_valid",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "675",
+        "name": "Сметана Простоквашино 10% 300г"
+      },
+      {
+        "id": "31260",
+        "name": "Сметана Простоквашино 10%, 300г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-77eafcbe31c14e2889b660432c512c5d000300020000",
+    "store": "Яндекс Лавка",
+    "name": "Йогурт греческий «Простоквашино» 2%, 235 г",
+    "brand": "Простоквашино",
+    "manufacturer": "АО «Логика молока», Россия",
+    "category": "Молоко и кисломолочные продукты",
+    "category_status": "provisional",
+    "kcal": 64.0,
+    "protein_g": 8.7,
+    "fat_g": 2.0,
+    "carbs_g": 2.8,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": "4600605033951",
+    "barcode_source_url": "https://lavka.yandex.ru/good/jogurt-grecheskij-prostokvashino-2percent-235-gram",
+    "source_url": "https://lavka.yandex.ru/good/jogurt-grecheskij-prostokvashino-2percent-235-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "64",
+      "protein": "8,7",
+      "fat": "2",
+      "carbohydrate": "2,8"
+    },
+    "source_snapshot_sha256": "d552032925ab1621b8c2f4b4ae792ec17f15d40b168e7d3ccda653465a81da7d",
+    "source_quantity": "235 г",
+    "source_barcodes": [
+      "4600605033951"
+    ],
+    "barcode_validation": "retailer_gtin_checksum_valid",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "31429",
+        "name": "Йогурт Простоквашино Греческий 2%, 235г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-f2fb88981e6a48738eadac6d5679d4fb000400020001",
+    "store": "Яндекс Лавка",
+    "name": "Йогурт питьевой Teos Active натуральный 2%, 260 г",
+    "brand": "Teos",
+    "manufacturer": "ОАО «Савушкин продукт», Беларусь",
+    "category": "Молоко и кисломолочные продукты",
+    "category_status": "provisional",
+    "kcal": 50.0,
+    "protein_g": 5.0,
+    "fat_g": 2.0,
+    "carbs_g": 3.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/jogurt-pitevoj-teos-active-naturalnyj-2percent-260-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "50",
+      "protein": "5",
+      "fat": "2",
+      "carbohydrate": "3"
+    },
+    "source_snapshot_sha256": "ce0ea1e9595ed720531869115553209ad43905fab6d2baa6cfcdbeb2bc2435ea",
+    "source_quantity": "260 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "3692",
+        "name": "Йогурт питьевой Teos Active натуральный 2% 260г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-d6b226c7da924ab692d9196d6f3401dd000200010000",
+    "store": "Яндекс Лавка",
+    "name": "Хлебцы многозерновые тонкие «Щедрые», 170 г",
+    "brand": "Щедрые",
+    "manufacturer": "ООО «Ориент Продактс», Россия",
+    "category": "Хлеб и хлебцы",
+    "category_status": "provisional",
+    "kcal": 355.0,
+    "protein_g": 14.3,
+    "fat_g": 3.0,
+    "carbs_g": 68.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/hlebcy-mnogozernovye-tonkie-shedrye-170-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "355",
+      "protein": "14,3",
+      "fat": "3",
+      "carbohydrate": "68"
+    },
+    "source_snapshot_sha256": "1018a2dfffd669fca8f112078a1ba67ec5b2937a4a458691484d5bb0aaf91fbf",
+    "source_quantity": "170 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "20008",
+        "name": "Хлебцы Щедрые многозерновые тонкие 170г"
+      },
+      {
+        "id": "32445",
+        "name": "Хлебцы Щедрые многозерновые тонкие, 170г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-0691a837cb5b4cea86dabc74b7a134f9000300010000",
+    "store": "Яндекс Лавка",
+    "name": "Хлебцы вафельные ржаные «Хлебцы Молодцы» Лайт, 70 г",
+    "brand": "Хлебцы-молодцы",
+    "manufacturer": "ЗАО «Молодец», Россия",
+    "category": "Хлеб и хлебцы",
+    "category_status": "provisional",
+    "kcal": 345.0,
+    "protein_g": 10.1,
+    "fat_g": 4.8,
+    "carbs_g": 65.3,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/hlebcy-vafelnye-rzhanye-lajt-hlebcy-molodcy-70-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "345",
+      "protein": "10,1",
+      "fat": "4,8",
+      "carbohydrate": "65,3"
+    },
+    "source_snapshot_sha256": "61239dd4b973e4e2a8a662f3ad47a85aab4a32868582bb4c832378cd3a2a5514",
+    "source_quantity": "70 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "19971",
+        "name": "Хлебцы вафельные ржаные Лайт Хлебцы-Молодцы 70г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-f213392c7cc745d6a3ee8fbf3fdf4686000500020002",
+    "store": "Яндекс Лавка",
+    "name": "Хлебцы кукурузные Dr. Korner с морской солью, 100 г",
+    "brand": "Dr. Korner",
+    "manufacturer": "ОАО «Хлебпром», Россия",
+    "category": "Хлеб и хлебцы",
+    "category_status": "provisional",
+    "kcal": 310.0,
+    "protein_g": 7.5,
+    "fat_g": 1.0,
+    "carbs_g": 67.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/hlebcy-kukuruznye-dr-korner-s-morskoj-solyu-100-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "310",
+      "protein": "7,5",
+      "fat": "1",
+      "carbohydrate": "67"
+    },
+    "source_snapshot_sha256": "2bf688c9819f27976366f907be8300f06c98866f27bb1f5cb1365bcedec9991c",
+    "source_quantity": "100 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "39125",
+        "name": "Хлебцы Dr. Korner Кукурузные с морской солью, 100г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-5483e0fab6204c72afa2d642b38de8b8000100010001",
+    "store": "Яндекс Лавка",
+    "name": "Хлебцы Бородинские «Щедрые», 100 г",
+    "brand": "Щедрые",
+    "manufacturer": "Ориент Продактс, Россия",
+    "category": "Хлеб и хлебцы",
+    "category_status": "provisional",
+    "kcal": 375.0,
+    "protein_g": 12.0,
+    "fat_g": 3.0,
+    "carbs_g": 75.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/hlebcy-borodinskie-shedrye-100-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "375",
+      "protein": "12",
+      "fat": "3",
+      "carbohydrate": "75"
+    },
+    "source_snapshot_sha256": "533b25d0abacd933a07cb86ed01da67925cbc8f8b52df1a61c96318075152010",
+    "source_quantity": "100 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "19950",
+        "name": "Хлебцы Бородинские Щедрые 100г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-ce635b4ce0ba425d8d0dba6c360e2300000300010000",
+    "store": "Яндекс Лавка",
+    "name": "Хлебцы ржаные «Щедрые», 100 г",
+    "brand": "Щедрые",
+    "manufacturer": "ООО «Ориент Продактс», Россия",
+    "category": "Хлеб и хлебцы",
+    "category_status": "provisional",
+    "kcal": 320.0,
+    "protein_g": 11.0,
+    "fat_g": 2.5,
+    "carbs_g": 64.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/hlebcy-rzhanye-shedrye-100-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "320",
+      "protein": "11",
+      "fat": "2,5",
+      "carbohydrate": "64"
+    },
+    "source_snapshot_sha256": "aeb7f3e6c97cd92aee017cd12a52e99cc6d582018b21125f3aece00915de5d7f",
+    "source_quantity": "100 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "19860",
+        "name": "Хлебцы ржаные Щедрые 100г"
+      },
+      {
+        "id": "31526",
+        "name": "Хлебцы Щедрые ржаные, 100г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-85597b34835c4199bab7c2068637ba08000200010000",
+    "store": "Яндекс Лавка",
+    "name": "Перец чёрный молотый Kotanyi, 20 г",
+    "brand": "Kotanyi",
+    "manufacturer": "Kotanyi GmbH, Австрия",
+    "category": "Овощи, фрукты, ягоды и грибы",
+    "category_status": "provisional",
+    "kcal": 281.0,
+    "protein_g": 10.9,
+    "fat_g": 3.3,
+    "carbs_g": 52.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/perec-chyornyj-kotanyi-molotyj-20-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "281",
+      "protein": "10,9",
+      "fat": "3,3",
+      "carbohydrate": "52"
+    },
+    "source_snapshot_sha256": "d605be437355eb852834895797fa527ff37edd976ad816eb21b9661e5b42f386",
+    "source_quantity": "20 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "14398",
+        "name": "Перец Kotanyi Черный молотый 20г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-6858d2b6b4064cf880de59cee7878068000200010001",
+    "store": "Яндекс Лавка",
+    "name": "Филе бедра индейки «Индилайт», 410 г",
+    "brand": "Индилайт",
+    "manufacturer": "ООО «ПензаМолИнвест», ООО «Индюшкин двор», Россия",
+    "category": "Мясо и птица",
+    "category_status": "provisional",
+    "kcal": 150.0,
+    "protein_g": 16.0,
+    "fat_g": 9.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/file-bedra-indejki-indilajt-410-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "150",
+      "protein": "16",
+      "fat": "9",
+      "carbohydrate": "0"
+    },
+    "source_snapshot_sha256": "2540dea57fe17a0eb28925fd06341977e9fb3c1a389356427c7e4598640a9b59",
+    "source_quantity": "410 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "5848",
+        "name": "Филе Индилайт бедра индейки 410г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-0424b31ddbc74566ab1d9278dc82660b000100020000",
+    "store": "Яндекс Лавка",
+    "name": "Стейк индейки «Индилайт» По-Мексикански, 515 г",
+    "brand": "Индилайт",
+    "manufacturer": "ООО «ПензаМолИнвест», Россия",
+    "category": "Мясо и птица",
+    "category_status": "provisional",
+    "kcal": 100.0,
+    "protein_g": 19.0,
+    "fat_g": 2.5,
+    "carbs_g": 1.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/stejk-indejki-indilajt-po-meksikanski-515-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "100",
+      "protein": "19",
+      "fat": "2,5",
+      "carbohydrate": "1"
+    },
+    "source_snapshot_sha256": "c6df418f95b964b5fe6297e259a0f0f8b9355d4eb3288b704350f82979232e41",
+    "source_quantity": "515 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "magnit-8000165117",
+        "name": "Стейк индейки по-мексикански Индилайт 515г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-ef3bfe9728574fbab1bc146fd09bafb8000300020000",
+    "store": "Яндекс Лавка",
+    "name": "Гуляш из филе бедра индейки «Индилайт», 300 г",
+    "brand": "Индилайт",
+    "manufacturer": "ООО «ПензаМолИнвест», ООО «Индюшкин двор», Россия",
+    "category": "Мясо и птица",
+    "category_status": "provisional",
+    "kcal": 150.0,
+    "protein_g": 19.0,
+    "fat_g": 8.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/gulyash-iz-file-bedra-indejki-indilajt-300-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "150",
+      "protein": "19",
+      "fat": "8",
+      "carbohydrate": "0"
+    },
+    "source_snapshot_sha256": "56777b6e5017f464d980d894411cfba46aa7a96b67b1ad8b7a9b894b35d31a16",
+    "source_quantity": "300 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "4885",
+        "name": "Гуляш из филе бедра индейки Индилайт 300г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-9914b218bb7e470f8dc488c628c84182000300020002",
+    "store": "Яндекс Лавка",
+    "name": "Колбаса Докторская «Мираторг» варёная, 400 г",
+    "brand": "Мираторг",
+    "manufacturer": "ООО «Мираторг-Курск», Россия",
+    "category": "Колбасы, ветчина и мясная гастрономия",
+    "category_status": "provisional",
+    "kcal": 228.0,
+    "protein_g": 12.0,
+    "fat_g": 20.0,
+    "carbs_g": null,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/kolbasa-doktorskaya-miratorg-varyonaya-400-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "incomplete",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "228",
+      "protein": "12",
+      "fat": "20"
+    },
+    "source_snapshot_sha256": "fd33f972db4ea2b25fb0cb8389179fa3dd5e3a1a139cc201bc74bd5c0b3a98bc",
+    "source_quantity": "400 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "30992",
+        "name": "Колбаса Мираторг Докторская вареная 400г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-28b2bd7485be450789e84769b71c1565000400020001",
+    "store": "Яндекс Лавка",
+    "name": "Ветчина из филе индейки «Индилайт», 400 г",
+    "brand": "Индилайт",
+    "manufacturer": "«Крестьянское хозяйство Макарова И.М.», Россия",
+    "category": "Колбасы, ветчина и мясная гастрономия",
+    "category_status": "provisional",
+    "kcal": 100.0,
+    "protein_g": 16.0,
+    "fat_g": 2.0,
+    "carbs_g": 4.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/vetchina-iz-file-indejki-indilajt-400-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "100",
+      "protein": "16",
+      "fat": "2",
+      "carbohydrate": "4"
+    },
+    "source_snapshot_sha256": "4204514fc8e16ee5867531947c68ed87c88e4228d7b3315e7f1ebce292705e19",
+    "source_quantity": "400 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "707",
+        "name": "Ветчина из филе индейки Индилайт 400г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-f480040ece84457ab0d76137835fc4ea000300020000",
+    "store": "Яндекс Лавка",
+    "name": "Филе грудки индейки «Индилайт» обжаренное на гриле, 300 г",
+    "brand": "Индилайт",
+    "manufacturer": "ООО «ПензаМолИнвест», Россия",
+    "category": "Мясо и птица",
+    "category_status": "provisional",
+    "kcal": 100.0,
+    "protein_g": 16.0,
+    "fat_g": 2.0,
+    "carbs_g": 4.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": "4640167412610",
+    "barcode_source_url": "https://lavka.yandex.ru/good/file-grudki-indejki-indilajt-obzharennoe-na-grile-300-gram",
+    "source_url": "https://lavka.yandex.ru/good/file-grudki-indejki-indilajt-obzharennoe-na-grile-300-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "100",
+      "protein": "16",
+      "fat": "2",
+      "carbohydrate": "4"
+    },
+    "source_snapshot_sha256": "3ac68fc8e07463b7e7ff13ed326b25af58742d5294f79ea336a5b2f02541662e",
+    "source_quantity": "300 г",
+    "source_barcodes": [
+      "4640167412610"
+    ],
+    "barcode_validation": "retailer_gtin_checksum_valid",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "magnit-1000547279",
+        "name": "Филе грудки индейки обжаренное на гриле Индилайт 300г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-2634b11683fb4968823a9f765eef848b000300020000",
+    "store": "Яндекс Лавка",
+    "name": "Сосиски Баварские «Папа может!», 350 г",
+    "brand": "Папа может!",
+    "manufacturer": "АО «ОМПК», Россия",
+    "category": "Колбасы, ветчина и мясная гастрономия",
+    "category_status": "provisional",
+    "kcal": 206.0,
+    "protein_g": 8.0,
+    "fat_g": 18.0,
+    "carbs_g": 3.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": "4607958076833",
+    "barcode_source_url": "https://lavka.yandex.ru/good/sosiki-bavarskie-papa-mozhet-350-gram",
+    "source_url": "https://lavka.yandex.ru/good/sosiki-bavarskie-papa-mozhet-350-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "206",
+      "protein": "8",
+      "fat": "18",
+      "carbohydrate": "3"
+    },
+    "source_snapshot_sha256": "917c302dfdf2cd84a69a49baffbd929f1c7c1d1551843fbc6f3dd6a6af6ea65a",
+    "source_quantity": "350 г",
+    "source_barcodes": [
+      "4607958076833"
+    ],
+    "barcode_validation": "retailer_gtin_checksum_valid",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "622",
+        "name": "Сосиски Папа может Баварские 350г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-9661257fa88c43f29d456889b2f89059000400020001",
+    "store": "Яндекс Лавка",
+    "name": "Колбаса Молокуша «Вязанка» варёная, 450 г",
+    "brand": "Вязанка",
+    "manufacturer": "ЗАО «Стародворские колбасы», Россия",
+    "category": "Колбасы, ветчина и мясная гастрономия",
+    "category_status": "provisional",
+    "kcal": 170.0,
+    "protein_g": 11.0,
+    "fat_g": 14.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/kolbasa-varyonaya-molokusha-vyazanka-450-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "170",
+      "protein": "11",
+      "fat": "14",
+      "carbohydrate": "0"
+    },
+    "source_snapshot_sha256": "131f33443be77c318703d55a026fd258e9c98ddb300d9b57ea3c71c7519603d2",
+    "source_quantity": "450 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "20178",
+        "name": "Колбаса Вязанка Молокуша вареная 450г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-b626018758294455a726082ed766c917000100010001",
+    "store": "Яндекс Лавка",
+    "name": "Сельдь в масле По-царски «Балтийский Берег» филе-кусочки с укропом, 400 г",
+    "brand": "Балтийский берег",
+    "manufacturer": "ООО «ТД «Балтийский берег», Россия",
+    "category": "Рыба и морепродукты",
+    "category_status": "provisional",
+    "kcal": 380.0,
+    "protein_g": 12.0,
+    "fat_g": 37.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/file-seldi-v-masle-po-carski-s-ukropom-baltijskij-bereg-kusochki-400-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "380",
+      "protein": "12",
+      "fat": "37",
+      "carbohydrate": "0"
+    },
+    "source_snapshot_sha256": "606aeb38ba12687ccf1bd702c46d087e0fcd7c9e93e734c348fcd35062a2bd91",
+    "source_quantity": "400 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "33496",
+        "name": "Сельдь Балтийский Берег По-царски филе-кусочки в масле с укропом, 400г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-9b2528f187b4407a816b97a7ad2b1eb7000200010000",
+    "store": "Яндекс Лавка",
+    "name": "Сайра тихоокеанская «5 морей» натуральная, 250 г",
+    "brand": "5 морей",
+    "manufacturer": "АО «Преображенский рыбокомбинат», Россия",
+    "category": "Рыба и морепродукты",
+    "category_status": "provisional",
+    "kcal": 261.0,
+    "protein_g": 18.0,
+    "fat_g": 21.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/sajra-naturalnaya-5-morej-tihookeanskaya-250-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "261",
+      "protein": "18",
+      "fat": "21",
+      "carbohydrate": "0"
+    },
+    "source_snapshot_sha256": "ff901216a638e97e17a34ad9b534ad469ab1fb3a3672d75efd45a740dea9eeab",
+    "source_quantity": "250 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "3306",
+        "name": "Сайра тихоокеанская натуральная 5 Морей 250г"
+      },
+      {
+        "id": "33478",
+        "name": "Сайра 5 Морей тихоокеанская натуральная 250г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-ada442371bc24ec98aa864014698b23d000200010000",
+    "store": "Яндекс Лавка",
+    "name": "Сёмга слабосолёная «Русское море» филе-кусок, 200 г",
+    "brand": "Русское море",
+    "manufacturer": "АО «Русское море», Беларусь",
+    "category": "Рыба и морепродукты",
+    "category_status": "provisional",
+    "kcal": 201.0,
+    "protein_g": 17.8,
+    "fat_g": 14.4,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/syomga-slabosolyonaya-russkoe-more-file-kusok-200-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "201",
+      "protein": "17,8",
+      "fat": "14,4",
+      "carbohydrate": "0"
+    },
+    "source_snapshot_sha256": "d4dfbcda84c3ed4fa1202cd491808631d5e256c4037f9a5c6c3c63646369e731",
+    "source_quantity": "200 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "39283",
+        "name": "Сёмга Русское Море филе-кусок слабосолёная, 200г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-2319e9a06b2a425cb4a0a0cc7c4d4ea5000300010000",
+    "store": "Яндекс Лавка",
+    "name": "Печень трески По-мурмански «Вкусные консервы», 185 г",
+    "brand": "Вкусные консервы",
+    "manufacturer": "ООО «Норд СиФуд», Россия",
+    "category": "Рыба и морепродукты",
+    "category_status": "provisional",
+    "kcal": 396.0,
+    "protein_g": 9.0,
+    "fat_g": 40.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/pechen-treski-po-murmanski-vkusnye-konservy-185-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "396",
+      "protein": "9",
+      "fat": "40",
+      "carbohydrate": "0"
+    },
+    "source_snapshot_sha256": "3d344efdde1bbbce58af264c0aaf2c216209067a98adbb5d9683a8919ac1401a",
+    "source_quantity": "185 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "11671",
+        "name": "Печень трески Вкусные консервы По-мурмански 185г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-acc8ac15a65345bcb3a69ac607f5c3fe000300020000",
+    "store": "Яндекс Лавка",
+    "name": "Печень трески «Капитан Вкусов» натуральная, 115 г",
+    "brand": "Капитан Вкусов",
+    "manufacturer": "ООО «Дальпромрыба», Россия",
+    "category": "Рыба и морепродукты",
+    "category_status": "provisional",
+    "kcal": 650.0,
+    "protein_g": 4.0,
+    "fat_g": 70.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/pechen-treski-kapitan-vkusov-naturalnaya-115-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "650",
+      "protein": "4",
+      "fat": "70",
+      "carbohydrate": "0"
+    },
+    "source_snapshot_sha256": "875b21c7b914cf3efe5a6d12a68f3da3f98ecc3015a98a2c70645a8f1a11860c",
+    "source_quantity": "115 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "4803",
+        "name": "Печень трески натуральная Капитан Вкусов 115г"
+      },
+      {
+        "id": "31370",
+        "name": "Печень трески Капитан Вкусов натуральная, 115г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-386340f2d5634ce485b20bd9ef8d22ea000100010001",
+    "store": "Яндекс Лавка",
+    "name": "Макароны Перья Makfa, 450 г",
+    "brand": "Makfa",
+    "manufacturer": "АО «Макфа», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 342.0,
+    "protein_g": 12.0,
+    "fat_g": 1.3,
+    "carbs_g": 70.5,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/makarony-perya-makfa-450-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "342",
+      "protein": "12",
+      "fat": "1,3",
+      "carbohydrate": "70,5"
+    },
+    "source_snapshot_sha256": "7d62b72debee54005da8797226779e118434ed64f569da90799e8fd35915b0c8",
+    "source_quantity": "450 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "3711",
+        "name": "Макароны Makfa Перья 450г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-6523d50b65c44b0da5138229e94b5037000300010000",
+    "store": "Яндекс Лавка",
+    "name": "Макароны Ракушки Makfa, 450 г",
+    "brand": "Makfa",
+    "manufacturer": "АО «Макфа», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 342.0,
+    "protein_g": 12.0,
+    "fat_g": 1.3,
+    "carbs_g": 70.5,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/makarony-rakushki-makfa-450-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "342",
+      "protein": "12",
+      "fat": "1,3",
+      "carbohydrate": "70,5"
+    },
+    "source_snapshot_sha256": "64331b078fdf612a79f3ec00fce9ec83b6f77f3d04023392cbe9d24e55aa6d46",
+    "source_quantity": "450 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "31469",
+        "name": "Макароны Makfa ракушки 450г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-59e1aa4e87154074b452a9b4f351eec5000200010000",
+    "store": "Яндекс Лавка",
+    "name": "Рис длиннозёрный «Увелка», 800 г",
+    "brand": "Увелка",
+    "manufacturer": "ООО «Ресурс», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 350.0,
+    "protein_g": 8.0,
+    "fat_g": 1.0,
+    "carbs_g": 78.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/ris-dlinnozernyj-uvelka-800-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "350",
+      "protein": "8",
+      "fat": "1",
+      "carbohydrate": "78"
+    },
+    "source_snapshot_sha256": "f643ead363773c9602b873de91897e296d80c44a24b6aada2c5be52ca0e32359",
+    "source_quantity": "800 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "10977",
+        "name": "Рис длиннозерный Увелка 800г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-1c5ac5c232a445dfb0ed9d8b037760a2000200010000",
+    "store": "Яндекс Лавка",
+    "name": "Макароны Рожок полубублик «Шебекинские» №202, 450 г",
+    "brand": "Шебекинские",
+    "manufacturer": "ООО «МакПром», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 344.0,
+    "protein_g": 10.4,
+    "fat_g": 1.1,
+    "carbs_g": 71.5,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/makarony-shebekinskie-rozhok-polubublik-202-450-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "344",
+      "protein": "10,4",
+      "fat": "1,1",
+      "carbohydrate": "71,5"
+    },
+    "source_snapshot_sha256": "fdddead379226dd2b915a8a15f848f18df7080de64c56482d12d095f08c55a85",
+    "source_quantity": "450 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "39146",
+        "name": "Макароны Шебекинские рожок полубублик №202, 450г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-335bcb840fc94211be2b79d850ead543000200010001",
+    "store": "Яндекс Лавка",
+    "name": "Макароны цельнозерновые Спирали Makfa, 450 г",
+    "brand": "Makfa",
+    "manufacturer": "ОАО «МАКФА», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 361.0,
+    "protein_g": 13.9,
+    "fat_g": 1.4,
+    "carbs_g": 73.1,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/makarony-spirali-makfa-celnozernovye-450-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "361",
+      "protein": "13,9",
+      "fat": "1,4",
+      "carbohydrate": "73,1"
+    },
+    "source_snapshot_sha256": "621fa2907a61f88599e03a51ff34d7fafdcd2e68a39386c4e48214ec63dcb572",
+    "source_quantity": "450 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "31472",
+        "name": "Макароны Makfa спирали цельнозерновые, 450г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-0054dd93db7f40d3a8a5192e7f6148e6000300020002",
+    "store": "Яндекс Лавка",
+    "name": "Рис Басмати Tamashae Miadi Premium Плов по-турецки, 900 г",
+    "brand": "Tamashae Miadi",
+    "manufacturer": "ООО «Скайфуд», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 355.0,
+    "protein_g": 7.0,
+    "fat_g": 0.5,
+    "carbs_g": 78.5,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/ris-basmati-tamashae-miadi-premium-plov-po-turecki-900-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "355",
+      "protein": "7",
+      "fat": "0,5",
+      "carbohydrate": "78,5"
+    },
+    "source_snapshot_sha256": "82300f6a8d113750c0da923f5305893f1788856d78c63064309a4f14b36cca6c",
+    "source_quantity": "900 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "2324",
+        "name": "Рис Басмати Плов по-турецки Tamashae Miadi Premium 900г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-73c257abbef2488786610a4fc12b9ecd000200010000",
+    "store": "Яндекс Лавка",
+    "name": "Хлопья рисовые «Увелка», 400 г",
+    "brand": "Увелка",
+    "manufacturer": "ООО «Ресурс», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 340.0,
+    "protein_g": 7.0,
+    "fat_g": 1.0,
+    "carbs_g": 74.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/hlopya-risovye-uvelka-400-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "340",
+      "protein": "7",
+      "fat": "1",
+      "carbohydrate": "74"
+    },
+    "source_snapshot_sha256": "9f24bdb33d5f03c1754ba2ba758a80b989e2e6629cd6d593a15448357d50290d",
+    "source_quantity": "400 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "14464",
+        "name": "Хлопья рисовые Увелка 400г"
+      },
+      {
+        "id": "33121",
+        "name": "Хлопья рисовые Увелка, 400г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-2375bcc9b0a448ad83d0b73145c15a4e000300010000",
+    "store": "Яндекс Лавка",
+    "name": "Макароны Витки Makfa, 450 г",
+    "brand": "Makfa",
+    "manufacturer": "АО «Макфа», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 342.0,
+    "protein_g": 12.0,
+    "fat_g": 1.3,
+    "carbs_g": 70.5,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/makarony-vitki-makfa-450-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "342",
+      "protein": "12",
+      "fat": "1,3",
+      "carbohydrate": "70,5"
+    },
+    "source_snapshot_sha256": "66fc766e022fc20d0c939502a1416d95d1520b12cdaaf33f4b9c599b210ca27b",
+    "source_quantity": "450 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "33214",
+        "name": "Макароны Makfa витки, 450г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-e4390a12fd424303b92dad2edb57fba6000200010000",
+    "store": "Яндекс Лавка",
+    "name": "Вермишель «Роллтон» с курицей на домашнем бульоне, 60 г",
+    "brand": "Роллтон",
+    "manufacturer": "ООО «Маревен Фуд Сэнтрал», Россия, Казахстан, Вьетнам",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 452.0,
+    "protein_g": 8.7,
+    "fat_g": 21.1,
+    "carbs_g": 56.7,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/vermishel-rollton-so-vkusom-kuricy-60-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "452",
+      "protein": "8,7",
+      "fat": "21,1",
+      "carbohydrate": "56,7"
+    },
+    "source_snapshot_sha256": "475e48b713c157f8aefc8f6f6c6594308387fff9a11495b391e3305aad9f44dc",
+    "source_quantity": "60 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "magnit-7667900001",
+        "name": "Вермишель На домашнем бульоне с курицей Роллтон 60г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-139449e91e554f5ead765b52c8fe3344000200010000",
+    "store": "Яндекс Лавка",
+    "name": "Мука пшеничная Makfa, 1 кг",
+    "brand": "Makfa",
+    "manufacturer": "АО «Макфа», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 340.0,
+    "protein_g": 12.0,
+    "fat_g": 1.1,
+    "carbs_g": 70.6,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/muka-pshenichnaya-makfa-vysshij-sort-1-kilogram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "340",
+      "protein": "12",
+      "fat": "1,1",
+      "carbohydrate": "70,6"
+    },
+    "source_snapshot_sha256": "305524e801089418c035d8564fb5c258612705f8e6461ad6e7a724c2a1f77a53",
+    "source_quantity": "1 кг",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "5867",
+        "name": "Мука Пшеничная Makfa 1кг"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-82814ea8b08d4f2eb49b504ef32c3eb0000300010000",
+    "store": "Яндекс Лавка",
+    "name": "Лапша гречневая Soba Sen Soy, 300 г",
+    "brand": "Sen Soy",
+    "manufacturer": "Jiangxi Chunsi Foods, Китай",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 350.0,
+    "protein_g": 15.0,
+    "fat_g": 1.0,
+    "carbs_g": 71.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/lapsha-soba-grechnevaya-sen-soy-300-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "350",
+      "protein": "15",
+      "fat": "1",
+      "carbohydrate": "71"
+    },
+    "source_snapshot_sha256": "60c704c034a9d20d0acba703bc567aac1cc534119b7c2cfd9b8e019f65f0c768",
+    "source_quantity": "300 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "2024",
+        "name": "Лапша Soba гречневая Sen Soy 300г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-c92a237d9fee47f0a3c2af1d91d20163000300010000",
+    "store": "Яндекс Лавка",
+    "name": "Макароны Спирали Makfa, 450 г",
+    "brand": "Makfa",
+    "manufacturer": "АО «Макфа», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 342.0,
+    "protein_g": 12.0,
+    "fat_g": 1.3,
+    "carbs_g": 70.5,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/makarony-spirali-makfa-450-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "342",
+      "protein": "12",
+      "fat": "1,3",
+      "carbohydrate": "70,5"
+    },
+    "source_snapshot_sha256": "c7bd08270cfaa956c05ef8f9f940bed05866b0e5c947caa00a7952f9df82c658",
+    "source_quantity": "450 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "31724",
+        "name": "Макароны Makfa спирали, 450г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-fda17f3e586847109d166b8b28986956000200010000",
+    "store": "Яндекс Лавка",
+    "name": "Макароны Улитки Makfa, 450 г",
+    "brand": "Makfa",
+    "manufacturer": "АО «Макфа», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 342.0,
+    "protein_g": 12.0,
+    "fat_g": 1.3,
+    "carbs_g": 70.5,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/makarony-ulitki-makfa-450-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "342",
+      "protein": "12",
+      "fat": "1,3",
+      "carbohydrate": "70,5"
+    },
+    "source_snapshot_sha256": "426f4e233dace57c89bfeab20e496c642f1b4daa290c69c14e281736320fbe38",
+    "source_quantity": "450 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "33183",
+        "name": "Макароны Makfa улитки, 450г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-73572f34faf54de4a93e4307d84ff235000300010000",
+    "store": "Яндекс Лавка",
+    "name": "Кускус «Мистраль», 450 г",
+    "brand": "Мистраль",
+    "manufacturer": "ООО «Мистраль Трейдинг», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 353.0,
+    "protein_g": 11.6,
+    "fat_g": 2.1,
+    "carbs_g": 72.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/kuskus-mistral-450-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "353",
+      "protein": "11,6",
+      "fat": "2,1",
+      "carbohydrate": "72"
+    },
+    "source_snapshot_sha256": "93a2fcbba9fd38bf73df68a6dc237e63fb2c93d21eaab5b5999eb3e96d356828",
+    "source_quantity": "450 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "942",
+        "name": "Кускус Мистраль 450г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-b0854c1920804ea38a8bd849eca5707c000200010000",
+    "store": "Яндекс Лавка",
+    "name": "Рис Краснодарский «Националь»​, 900 г",
+    "brand": "Националь",
+    "manufacturer": "ООО «Ангстрем Трейдинг», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 360.0,
+    "protein_g": 6.5,
+    "fat_g": 0.5,
+    "carbs_g": 83.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/ris-krasnodarskij-nacional-900-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "360",
+      "protein": "6,5",
+      "fat": "0,5",
+      "carbohydrate": "83"
+    },
+    "source_snapshot_sha256": "fed9135a184aebc231fdef4082d4c035c6a0f8eefb2f6374bfc5a1a620b70aa4",
+    "source_quantity": "900 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "31294",
+        "name": "Рис Националь Краснодарский, 900г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-683b4f014102451091a4571cf4153bcb000200010000",
+    "store": "Яндекс Лавка",
+    "name": "Рис для плова «Агро-Альянс», 900 г",
+    "brand": "Агро-Альянс",
+    "manufacturer": "ООО «Агро-Альянс», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 420.0,
+    "protein_g": 6.5,
+    "fat_g": 9.0,
+    "carbs_g": 79.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/ris-dlya-plova-agro-alyans-900-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "420",
+      "protein": "6,5",
+      "fat": "9",
+      "carbohydrate": "79"
+    },
+    "source_snapshot_sha256": "094f47f26b08fce5a0de20fb995d461f03c98f31ac051d8228b7ebaf1acef491",
+    "source_quantity": "900 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "36",
+        "name": "Рис Агро-альянс для плова 900г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-65d1b70ecf264966872a5e60d5713afa000300020002",
+    "store": "Яндекс Лавка",
+    "name": "Рис пропаренный Тайский «Агро-Альянс» экстра, 500 г",
+    "brand": "Агро-Альянс",
+    "manufacturer": "ООО «Южная рисовая компания», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 350.0,
+    "protein_g": 6.5,
+    "fat_g": 1.0,
+    "carbs_g": 79.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/ris-proparennyj-tajskij-agro-alyans-ekstra-500-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "350",
+      "protein": "6,5",
+      "fat": "1",
+      "carbohydrate": "79"
+    },
+    "source_snapshot_sha256": "aa42ea3c104ee2838b00bce2b9b538e7251ebd45e55fe7871b9db25b90f85c47",
+    "source_quantity": "500 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "1981",
+        "name": "Рис Агро-Альянс Экстра Тайский пропаренный 500г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-7bbe5ada96014673b14aaab1b969487e000200010000",
+    "store": "Яндекс Лавка",
+    "name": "Макароны Вермишелька лёгкая «Шебекинские» №111, 450 г",
+    "brand": "Шебекинские",
+    "manufacturer": "ПАО «MаКоПр», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 350.0,
+    "protein_g": 13.0,
+    "fat_g": 1.5,
+    "carbs_g": 72.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/makarony-shebekinskie-vermishelka-lyogkaya-111-450-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "350",
+      "protein": "13",
+      "fat": "1,5",
+      "carbohydrate": "72"
+    },
+    "source_snapshot_sha256": "7e9c6f696bc072acba91d8fc5d659639e18f97f06525c0ac8c2099cf953554ce",
+    "source_quantity": "450 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "magnit-1000165145",
+        "name": "Макароны №111 Вермишелька легкая Шебекинские 450г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-880a36f79f6147c4b11a8d812d93ae1e000100010001",
+    "store": "Яндекс Лавка",
+    "name": "Хлопья гречневые Nordic, 550 г",
+    "brand": "Nordic",
+    "manufacturer": "ООО «Копэкер Агро», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 360.0,
+    "protein_g": 9.5,
+    "fat_g": 2.5,
+    "carbs_g": 74.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/hlopya-grechnevye-nordic-550-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "360",
+      "protein": "9,5",
+      "fat": "2,5",
+      "carbohydrate": "74"
+    },
+    "source_snapshot_sha256": "24b7617e25ded4e275b403f4afdcbf5fe3feb0e09e4a4e02b595e1f72c87898f",
+    "source_quantity": "550 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "39220",
+        "name": "Хлопья гречневые Nordic, 550г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-d8cd30f6f0fe402fb7cff8ea27b1dc3e000100010001",
+    "store": "Яндекс Лавка",
+    "name": "Хлопья гречневые «Увелка», 400 г",
+    "brand": "Увелка",
+    "manufacturer": "ООО «Ресурс», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 370.0,
+    "protein_g": 10.0,
+    "fat_g": 2.0,
+    "carbs_g": 78.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/hlopya-grechnevye-uvelka-400-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "370",
+      "protein": "10",
+      "fat": "2",
+      "carbohydrate": "78"
+    },
+    "source_snapshot_sha256": "ab6564be49ff720f9264219453ea7dee13d555864470ccf609e7249a9bc4c9b3",
+    "source_quantity": "400 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "magnit-1000150293",
+        "name": "Хлопья Увелка Гречневые 400г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-4ba14aab183243f39e5040ae3b3845d2000300010000",
+    "store": "Яндекс Лавка",
+    "name": "Мука рисовая Garnec без глютена, 500 г",
+    "brand": "Garnec",
+    "manufacturer": "ООО «Гарнец», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 345.0,
+    "protein_g": 7.0,
+    "fat_g": 0.5,
+    "carbs_g": 78.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/muka-risovaya-garnec-bez-glyutena-500-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "345",
+      "protein": "7",
+      "fat": "0,5",
+      "carbohydrate": "78"
+    },
+    "source_snapshot_sha256": "bb48f931dce4a3f57edc17e7647174fa72982ce845268f14bb6e54a31c0845ca",
+    "source_quantity": "500 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "17052",
+        "name": "Мука Рисовая без глютена Garnec 500г"
+      },
+      {
+        "id": "32157",
+        "name": "Мука Garnec рисовая без глютена, 500г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-b46b8faf076441eda24fc4e9a656ffce000300010000",
+    "store": "Яндекс Лавка",
+    "name": "Чечевица красная «Агро-Альянс», 450 г",
+    "brand": "Агро-Альянс",
+    "manufacturer": "ООО «Агро-Альянс», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 350.0,
+    "protein_g": 26.0,
+    "fat_g": 2.0,
+    "carbs_g": 57.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/chechevica-krasnaya-agro-alyans-450-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "350",
+      "protein": "26",
+      "fat": "2",
+      "carbohydrate": "57"
+    },
+    "source_snapshot_sha256": "5208ae9f3dd38df58ed1c3b00e39ce3a22592c5e50264cc2709eb36c8d87a8d1",
+    "source_quantity": "450 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "32579",
+        "name": "Чечевица Агро-Альянс красная, 450г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-d2e2ed5429d640aca60c826ef9d471e5000300010000",
+    "store": "Яндекс Лавка",
+    "name": "Рис Басмати Tamashae Miadi пропаренный, 1 кг",
+    "brand": "Tamashae Miadi",
+    "manufacturer": "Bansal Finefoods Pvt. Ltd., Индия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 355.0,
+    "protein_g": 7.0,
+    "fat_g": 0.5,
+    "carbs_g": 78.5,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/ris-basmati-miadi-family-1-kilogram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "355",
+      "protein": "7",
+      "fat": "0,5",
+      "carbohydrate": "78,5"
+    },
+    "source_snapshot_sha256": "0ae342d2da57cdaf73a5a751e688a48110368838e356b7d4255b500cb3146ac8",
+    "source_quantity": "1 кг",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "10982",
+        "name": "Пропаренный рис Басмати Tamashae Miadi 1кг"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-7dc02f28f47448da8dd115503f58c4f0000300010000",
+    "store": "Яндекс Лавка",
+    "name": "Булгур из твёрдых сортов пшеницы «Агро-Альянс», 450 г",
+    "brand": "Агро-Альянс",
+    "manufacturer": "ООО «Агро-Альянс», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 360.0,
+    "protein_g": 12.0,
+    "fat_g": 1.5,
+    "carbs_g": 75.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/bulgur-agro-alyans-iz-tvyordyh-sortov-pshenicy-450-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "360",
+      "protein": "12",
+      "fat": "1,5",
+      "carbohydrate": "75"
+    },
+    "source_snapshot_sha256": "c4de5a6f438163e901dc290489ddf3f4c26c187f708c77e6c7c0446221f396c2",
+    "source_quantity": "450 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "magnit-8000050356",
+        "name": "Булгур из твёрдых сортов пшеницы Агро-альянс 450г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-45f90b3788724cd18a2d3db09c944753000300010000",
+    "store": "Яндекс Лавка",
+    "name": "Мука пшеничная Makfa, 2 кг",
+    "brand": "Makfa",
+    "manufacturer": "АО «МАКФА», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 340.0,
+    "protein_g": 12.0,
+    "fat_g": 1.1,
+    "carbs_g": 70.6,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/muka-pshenichnaya-makfa-vysshij-sort-2-kilogram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "340",
+      "protein": "12",
+      "fat": "1,1",
+      "carbohydrate": "70,6"
+    },
+    "source_snapshot_sha256": "93816b896425b8250297affb8379072200455316bb57ed7cc51a8a9887af4d19",
+    "source_quantity": "2 кг",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "magnit-9409611170",
+        "name": "Мука Пшеничная Makfa 2кг"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-d031693359864b1bb236223d2957c8fb000100010001",
+    "store": "Яндекс Лавка",
+    "name": "Макароны Спирали «Шебекинские» №366, 450 г",
+    "brand": "Шебекинские",
+    "manufacturer": "АО «МаКоПр», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 350.0,
+    "protein_g": 13.0,
+    "fat_g": 1.5,
+    "carbs_g": 72.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/makarony-shebekinskie-spirali-366-450-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "350",
+      "protein": "13",
+      "fat": "1,5",
+      "carbohydrate": "72"
+    },
+    "source_snapshot_sha256": "d496e9f6b9bdc2a0dcd23a885abde2eb111b9e43a4549e695260d5982ee32baf",
+    "source_quantity": "450 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "32569",
+        "name": "Макароны Шебекинские спирали №366, 450г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-c0d75aca81fe455ab4d98470c23687c0000200010000",
+    "store": "Яндекс Лавка",
+    "name": "Крупа гречневая ядрица «Мистраль», 900 г",
+    "brand": "Мистраль",
+    "manufacturer": "ООО «Мистраль Трейдинг», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 335.0,
+    "protein_g": 12.0,
+    "fat_g": 3.4,
+    "carbs_g": 64.2,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/krupa-grechnevaya-mistral-yadrica-900-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "335",
+      "protein": "12",
+      "fat": "3,4",
+      "carbohydrate": "64,2"
+    },
+    "source_snapshot_sha256": "028ba46bec9af497d2f1e9de15e54bf6d92817e6399a41e06400dcab2938ead2",
+    "source_quantity": "900 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "23168",
+        "name": "Крупа Мистраль Гречневая ядрица 900г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-cd7c581a5691464ca049c02b079b9955000300010000",
+    "store": "Яндекс Лавка",
+    "name": "Рис для плова «Националь», 900 г",
+    "brand": "Националь",
+    "manufacturer": "ООО «Компания «Ангстрем Трейдинг»/ООО «Националь», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 360.0,
+    "protein_g": 6.5,
+    "fat_g": 0.5,
+    "carbs_g": 83.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/ris-dlya-plova-nacional-900-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "360",
+      "protein": "6,5",
+      "fat": "0,5",
+      "carbohydrate": "83"
+    },
+    "source_snapshot_sha256": "813a16daf1db637c9b368591d26c9aa101bad72b576644c09dd7c81335282e68",
+    "source_quantity": "900 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "876",
+        "name": "Рис для плова Националь 900г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-cb22701fe574459ba9a5d317a6aede18000500020002",
+    "store": "Яндекс Лавка",
+    "name": "Мука пшеничная Nordic, 2 кг",
+    "brand": "Nordic",
+    "manufacturer": "ЗАО «Новомосковский мельничный комбинат», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 334.0,
+    "protein_g": 10.5,
+    "fat_g": 1.0,
+    "carbs_g": 71.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/muka-pshenichnaya-nordic-2-kilogram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "334",
+      "protein": "10,5",
+      "fat": "1",
+      "carbohydrate": "71"
+    },
+    "source_snapshot_sha256": "2eb97842c1fa11d6fb699edc3ca1b549d2150deedf37bfeeac00ef44439b36de",
+    "source_quantity": "2 кг",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "magnit-8000144233",
+        "name": "Мука пшеничная Nordic 2кг"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-40af1f2e78b9442fa057bad6ca390546000200010001",
+    "store": "Яндекс Лавка",
+    "name": "Макароны Бабочки «Шебекинские» №400, 350 г",
+    "brand": "Шебекинские",
+    "manufacturer": "ООО «МакПром», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 350.0,
+    "protein_g": 13.0,
+    "fat_g": 1.5,
+    "carbs_g": 72.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/makarony-shebekinskie-babochki-400-350-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "350",
+      "protein": "13",
+      "fat": "1,5",
+      "carbohydrate": "72"
+    },
+    "source_snapshot_sha256": "722028bd89f7b1180ee59af4e88e32564125002f2ead5bd23ece06c3abb1008c",
+    "source_quantity": "350 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "33187",
+        "name": "Макароны Шебекинские бабочки №400, 350г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-2525644d6702431fbf38f3a8ac9eb623000100010001",
+    "store": "Яндекс Лавка",
+    "name": "Хлопья кукурузные «Любятово» без сахара, 270 г",
+    "brand": "Любятово",
+    "manufacturer": "ООО «Любятово», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 369.0,
+    "protein_g": 8.0,
+    "fat_g": 1.3,
+    "carbs_g": 78.6,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/hlopya-kukuruznye-lyogkie-lyubyatovo-270-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "369",
+      "protein": "8",
+      "fat": "1,3",
+      "carbohydrate": "78,6"
+    },
+    "source_snapshot_sha256": "0ab84f55ae7ad90ab45a9e8ebd519ecb70a16df8e463467c0b805c7f0f75efd6",
+    "source_quantity": "270 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "1986",
+        "name": "Хлопья кукурузные без сахара Любятово 270г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-12ebec2193054d029d3a3c1958a534ba000200010001",
+    "store": "Яндекс Лавка",
+    "name": "Мюсли Matti малина и ежевика, 250 г",
+    "brand": "Matti",
+    "manufacturer": "ООО «Любятово», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 413.0,
+    "protein_g": 10.7,
+    "fat_g": 9.3,
+    "carbs_g": 69.2,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/myusli-matti-malina-i-ezhevika-250-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "413",
+      "protein": "10,7",
+      "fat": "9,3",
+      "carbohydrate": "69,2"
+    },
+    "source_snapshot_sha256": "9f9e78224675579def7b18429edf0ea408e77378ebf5f6145e74463b5932931c",
+    "source_quantity": "250 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "magnit-1000157060",
+        "name": "Мюсли ежевика и малина Matti 250г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-417b9881140846f8a2b63b0cbcc53535000200020001",
+    "store": "Яндекс Лавка",
+    "name": "Хлопья кукурузные «Хрутка» хрустящие, 290 г",
+    "brand": "Хрутка",
+    "manufacturer": "ООО «Сириал Партнерс Рус», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 373.0,
+    "protein_g": 6.3,
+    "fat_g": 2.4,
+    "carbs_g": 79.5,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": "4600680036762",
+    "barcode_source_url": "https://lavka.yandex.ru/good/hlopya-kukuruznye-hrutka-hrustyashie-290-gram",
+    "source_url": "https://lavka.yandex.ru/good/hlopya-kukuruznye-hrutka-hrustyashie-290-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "373",
+      "protein": "6,3",
+      "fat": "2,4",
+      "carbohydrate": "79,5"
+    },
+    "source_snapshot_sha256": "42a93c770479d2bf78de837a9a2a9509da9564a47a6a64d7db161b6292fbd32c",
+    "source_quantity": "290 г",
+    "source_barcodes": [
+      "4600680036762"
+    ],
+    "barcode_validation": "retailer_gtin_checksum_valid",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "17005",
+        "name": "Хлопья кукурузные хрустящие Хрутка 290г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-96c7f63e3b034b1f90268d08bf5712a5000300010000",
+    "store": "Яндекс Лавка",
+    "name": "Мюсли Matti солёная карамель, 250 г",
+    "brand": "Matti",
+    "manufacturer": "ООО «Любятово», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 413.0,
+    "protein_g": 10.1,
+    "fat_g": 9.4,
+    "carbs_g": 69.2,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/myusli-solyonaya-karamel-matti-250-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "413",
+      "protein": "10,1",
+      "fat": "9,4",
+      "carbohydrate": "69,2"
+    },
+    "source_snapshot_sha256": "24399eaa900aa68cf02cbab6bca91a1592b6084ba372c10add7ae5e277378547",
+    "source_quantity": "250 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "916",
+        "name": "Мюсли Соленая карамель Matti 250г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-f82fe6da630444e29faf63a475a28a0e000200010000",
+    "store": "Яндекс Лавка",
+    "name": "Хлопья овсяные Геркулес «Царь», 400 г",
+    "brand": "Царь",
+    "manufacturer": "ООО «Объединение»Союзпищепром», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 350.0,
+    "protein_g": 12.0,
+    "fat_g": 6.0,
+    "carbs_g": 62.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/hlopya-ovsyanye-gerkules-car-400-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "350",
+      "protein": "12",
+      "fat": "6",
+      "carbohydrate": "62"
+    },
+    "source_snapshot_sha256": "aa72040c9852d6607dbee5af37550b0fd281c04f0556806ec77344732a7338ac",
+    "source_quantity": "400 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "32136",
+        "name": "Хлопья овсяные Царь Геркулес, 400г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-b94b5660f4584920b943d1e95f6637bb000200010000",
+    "store": "Яндекс Лавка",
+    "name": "Мюсли Matti банан и шоколад, 250 г",
+    "brand": "Matti",
+    "manufacturer": "ООО «Любятово», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 413.0,
+    "protein_g": 10.5,
+    "fat_g": 9.4,
+    "carbs_g": 69.2,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/myusli-banan-i-shokolad-matti-250-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "413",
+      "protein": "10,5",
+      "fat": "9,4",
+      "carbohydrate": "69,2"
+    },
+    "source_snapshot_sha256": "8421d7eeae5d95abe7afaf5134875deac03051d3a2209499d66a595dbaf88d25",
+    "source_quantity": "250 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "3134",
+        "name": "Мюсли банан и шоколад Matti 250г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-348c7da7d57644a89f7730b245d6cabb000200010001",
+    "store": "Яндекс Лавка",
+    "name": "Хлопья овсяные Геркулес Традиционный «Русский продукт», 500 г",
+    "brand": "Русский продукт",
+    "manufacturer": "ПАО «Русский продукт», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 360.0,
+    "protein_g": 12.0,
+    "fat_g": 6.0,
+    "carbs_g": 62.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/hlopya-ovsyanye-gerkules-tradicionnyj-russkij-produkt-500-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "360",
+      "protein": "12",
+      "fat": "6",
+      "carbohydrate": "62"
+    },
+    "source_snapshot_sha256": "460644287c35d0d60407818281b4402b8e88cee33eb8c91fe50e03fdc76bb29f",
+    "source_quantity": "500 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "32131",
+        "name": "Хлопья овсяные Русский Продукт Геркулес традиционный, 500г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-f095715c243e425aa26b34423655e406000200010001",
+    "store": "Яндекс Лавка",
+    "name": "Хлопья 4 вида зерновых Nordic, 500 г",
+    "brand": "Nordic",
+    "manufacturer": "ООО «Копэкер Агро», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 315.0,
+    "protein_g": 11.0,
+    "fat_g": 3.0,
+    "carbs_g": 61.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/hlopya-4-vida-zernovyh-nordic-500-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "315",
+      "protein": "11",
+      "fat": "3",
+      "carbohydrate": "61"
+    },
+    "source_snapshot_sha256": "e3bcd86e7e46f292e2e7678ca1495b5b95f782e753f0dc31ea855cab51008f82",
+    "source_quantity": "500 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "31297",
+        "name": "Хлопья Nordic 4 вида зерновых, 500г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-7573a45dc9fe4e689c89c32192e149fb000200010000",
+    "store": "Яндекс Лавка",
+    "name": "Хлопья овсяные Геркулес Монастырский «Русский продукт», 500 г",
+    "brand": "Русский продукт",
+    "manufacturer": "ПАО «Русский продукт»/ООО «Мирфудс», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 350.0,
+    "protein_g": 12.0,
+    "fat_g": 6.0,
+    "carbs_g": 62.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/hlopya-ovsyanye-gerkules-monastyrskij-russkij-produkt-500-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "350",
+      "protein": "12",
+      "fat": "6",
+      "carbohydrate": "62"
+    },
+    "source_snapshot_sha256": "809d462d91e40e1ab2865068cc6b8fc9a790e385883e14f3166c4215bf4b18c7",
+    "source_quantity": "500 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "34960",
+        "name": "Хлопья овсяные Русский Продукт Геркулес Монастырский, 500г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-1eeadc989ba745798ba76ab3b0074147000200010000",
+    "store": "Яндекс Лавка",
+    "name": "Хлопья кукурузные «Любятово», 300 г",
+    "brand": "Любятово",
+    "manufacturer": "ООО «Любятово», Россия",
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 380.0,
+    "protein_g": 8.0,
+    "fat_g": 1.0,
+    "carbs_g": 82.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/hlopya-kukuruznye-lyubyatovo-300-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "380",
+      "protein": "8",
+      "fat": "1",
+      "carbohydrate": "82"
+    },
+    "source_snapshot_sha256": "d046d05db9cf6844cb6971ceb795c9f73bffa6df7fcdb048cbdaf02e0ec8294e",
+    "source_quantity": "300 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "3723",
+        "name": "Хлопья Кукурузные Любятово 300г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-2fec605ca88f449abf6f88b0a3879d6c000300010000",
+    "store": "Яндекс Лавка",
+    "name": "Масло подсолнечное «Слобода» рафинированное, 1 л",
+    "brand": "Слобода",
+    "manufacturer": "АО «ЭФКО», Россия",
+    "category": "Масла и жиры",
+    "category_status": "provisional",
+    "kcal": 899.0,
+    "protein_g": 0.0,
+    "fat_g": 99.9,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/maslo-podsolnechnoe-sloboda-rafinirovannoe-1-liter",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "899",
+      "protein": "0",
+      "fat": "99,9",
+      "carbohydrate": "0"
+    },
+    "source_snapshot_sha256": "6d6b93b658f2ca3b996183e4b597736c7079addfc88be27dabb07577aabdc904",
+    "source_quantity": "1 л",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "20126",
+        "name": "Масло подсолнечное Слобода рафинированное 1л"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-13e305c539294a5a8b2a7548ddc46cbb000200010000",
+    "store": "Яндекс Лавка",
+    "name": "Масло подсолнечное «Благо» нерафинированное, 650 мл",
+    "brand": "Благо",
+    "manufacturer": "ООО «Компания Благо», Россия",
+    "category": "Масла и жиры",
+    "category_status": "provisional",
+    "kcal": 898.0,
+    "protein_g": 0.0,
+    "fat_g": 99.8,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/maslo-podsolnechnoe-nerafinirovannoe-blago-650-millilitre",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "898",
+      "protein": "0",
+      "fat": "99,8",
+      "carbohydrate": "0"
+    },
+    "source_snapshot_sha256": "208f6fd2504d426d5498cbd8c3fa3c40255543cd252f053287bea61a0810cdce",
+    "source_quantity": "650 мл",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "17032",
+        "name": "Масло подсолнечное нерафинированное Благо 650мл"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-774d01e6c4a143a3b188ac2b658f65aa000200010001",
+    "store": "Яндекс Лавка",
+    "name": "Масло подсолнечное с добавлением оливкового Golden Altero, 810 мл",
+    "brand": "Altero",
+    "manufacturer": "АО «Эфко», Россия",
+    "category": "Масла и жиры",
+    "category_status": "provisional",
+    "kcal": 899.0,
+    "protein_g": 0.0,
+    "fat_g": 99.9,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/maslo-podsolnechnoe-s-dobavleniem-olivkovogo-altero-golden-810-millilitre",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "899",
+      "protein": "0",
+      "fat": "99,9",
+      "carbohydrate": "0"
+    },
+    "source_snapshot_sha256": "be0f3cf19845be2b99c792f1789534d1305c1dd1c817eea905760bba0f8c1400",
+    "source_quantity": "810 мл",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "20132",
+        "name": "Масло подсолнечное с добавлением оливкового Altero Golden 810мл"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-d946eddeaf004f5cbd7e82cebd14d54a000100010001",
+    "store": "Яндекс Лавка",
+    "name": "Томаты «Дядя Ваня» в томатном соке, 680 г",
+    "brand": "Дядя Ваня",
+    "manufacturer": "ООО «Консервное предприятие русское поле – Албаши», Россия",
+    "category": "Овощи, фрукты, ягоды и грибы",
+    "category_status": "provisional",
+    "kcal": 16.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 4.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/tomaty-v-tomatnom-soke-dyadya-vanya-680-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "16",
+      "protein": "0",
+      "fat": "0",
+      "carbohydrate": "4"
+    },
+    "source_snapshot_sha256": "2c51a70b8891230b590be32e67f80c67241ad53cb7e56c7076c2435cab4083c9",
+    "source_quantity": "680 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "13898",
+        "name": "Томаты в томатном соке Дядя Ваня 680г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-27fb3ff9f94c4fdf973f9b18456cc2e1000300010000",
+    "store": "Яндекс Лавка",
+    "name": "Мякоть томатов протёртая «Пиканта», 500 г",
+    "brand": "Пиканта",
+    "manufacturer": "ООО «Вкусный продукт», Россия",
+    "category": "Мясо и птица",
+    "category_status": "provisional",
+    "kcal": 30.0,
+    "protein_g": 1.5,
+    "fat_g": 0.0,
+    "carbs_g": 6.5,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lavka.yandex.ru/good/myakot-tomatov-protyortaya-pikanta-500-gram",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "30",
+      "protein": "1,5",
+      "fat": "0",
+      "carbohydrate": "6,5"
+    },
+    "source_snapshot_sha256": "8b1a1f2329b728f0927d7ff2b64ab6fce2153b4c1b26fd98d4184c019badfd75",
+    "source_quantity": "500 г",
+    "source_barcodes": [],
+    "barcode_validation": null,
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "9874",
+        "name": "Мякоть томатов Пиканта протертая 500г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lavka-88e279422deb48028e58775de5e494b7000200010001",
+    "store": "Яндекс Лавка",
+    "name": "Масло оливковое Extra Virgin Filippo Berio, 500 мл",
+    "brand": "Filippo Berio",
+    "manufacturer": "Salov SpA, Италия",
+    "category": "Масла и жиры",
+    "category_status": "provisional",
+    "kcal": 900.0,
+    "protein_g": 0.0,
+    "fat_g": 100.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": "8002210500204",
+    "barcode_source_url": "https://lavka.yandex.ru/good/maslo-olivkovoe-filippo-berio-extra-virgin-500-millilitre",
+    "source_url": "https://lavka.yandex.ru/good/maslo-olivkovoe-filippo-berio-extra-virgin-500-millilitre",
+    "observed_date": "2026-11-28",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Публичная карточка Яндекс Лавки. Использован блок per100g, не значения на упаковку. GTIN взят только из маркировки этой карточки.",
+    "reuse_rights": "unverified",
+    "source_kind": "direct_page",
+    "source_nutrition": {
+      "calories": "900",
+      "protein": "0",
+      "fat": "100",
+      "carbohydrate": "0"
+    },
+    "source_snapshot_sha256": "03a25c5ac40049cacf4d6cc1b2a189fe77d133a525cd2fd73932a033211ea7d8",
+    "source_quantity": "500 мл",
+    "source_barcodes": [
+      "8002210500204"
+    ],
+    "barcode_validation": "retailer_gtin_checksum_valid",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "30588",
+        "name": "Масло оливковое Filippo Berio Extra Virgin 500мл"
+      }
+    ]
   }
 ]

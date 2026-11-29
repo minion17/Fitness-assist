@@ -8,12 +8,21 @@ from pathlib import Path
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Response
 from PIL import Image
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from backend.api.deps import get_or_create_user, telegram_user
 from backend.core import clock
+from backend.core.nutrition import daily_targets
 from backend.database.db import AsyncSession, get_session
-from backend.database.models import Exercise, WorkoutLog, WorkoutSet
+from backend.database.models import (
+    DailyCheckin,
+    Exercise,
+    FoodLog,
+    Product,
+    Profile,
+    WorkoutLog,
+    WorkoutSet,
+)
 
 router = APIRouter(prefix="/api")
 SOURCE = "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/"
@@ -118,3 +127,16 @@ async def muscles_readiness(tg: dict = Depends(telegram_user), session: AsyncSes
         if passed < need:
             out[m] = {"ready": round(passed / need, 2), "hours_left": max(1, round(need - passed)), "sets": round(sets, 1)}
     return {"muscles": dict(sorted(out.items(), key=lambda x: x[1]["ready"]))}
+
+
+@router.get("/training/today")
+async def training_today(tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+    """What the diary says for today's workout: a short night (the check-in's «меньше 6 часов») means no weight increase;
+    the protein eaten so far against the norm, for «добери белок после тренировки»."""
+    user = await get_or_create_user(tg, session)
+    c = await session.get(DailyCheckin, (user.id, clock.today()))
+    eaten = await session.scalar(select(func.sum(FoodLog.amount_g * Product.protein_g / 100)).join(Product, Product.id == FoodLog.product_id)
+                                 .where(FoodLog.user_id == user.id, FoodLog.logged_at >= clock.local_start(clock.today())))
+    p = await session.get(Profile, user.id)
+    target = p and daily_targets(p.sex, p.birth_year, p.height_cm, p.weight_kg, p.activity, p.goal, p.kcal_override)["protein"]
+    return {"short_sleep": bool(c and c.sleep == 1), "protein": round(eaten or 0), "protein_target": target or None}

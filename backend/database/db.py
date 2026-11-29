@@ -52,6 +52,8 @@ ADDED_COLUMNS = [
     "ALTER TABLE program_exercises ADD COLUMN IF NOT EXISTS unit VARCHAR(10) NOT NULL DEFAULT 'reps'",
     "ALTER TABLE program_exercises ADD COLUMN IF NOT EXISTS superset INTEGER",
     "ALTER TABLE program_exercises ADD COLUMN IF NOT EXISTS planned_weights DOUBLE PRECISION[]",
+    "ALTER TABLE workout_sets ADD COLUMN IF NOT EXISTS effort VARCHAR(5)",
+    "ALTER TABLE teams ADD COLUMN IF NOT EXISTS results_for DATE",
     "ALTER TABLE workout_sets ALTER COLUMN reps DROP NOT NULL",
     "ALTER TABLE workout_sets ADD COLUMN IF NOT EXISTS duration_seconds INTEGER",
     "ALTER TABLE programs ADD COLUMN IF NOT EXISTS owner_user_id INTEGER REFERENCES users(id) ON DELETE CASCADE",

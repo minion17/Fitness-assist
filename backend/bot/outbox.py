@@ -1,15 +1,23 @@
 """Sends what the API queued in `outbox` (friend joined, duel news, share cards) and closes finished duels."""
 import asyncio
 import logging
+
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 
 from backend.api.challenges import finish_challenges
-from backend.api.leagues import finish_leagues
 from backend.api.coach import weekly_summaries
 from backend.api.groups import group_posts
+from backend.api.leagues import finish_leagues
 from backend.api.monthly import finish_months
-from backend.api.social import finish_duels, name, pending_messages, reward_invites, week_numbers
+from backend.api.social import (
+    finish_duels,
+    name,
+    pending_messages,
+    reward_invites,
+    week_numbers,
+)
+from backend.api.teams import team_results
 from backend.bot import cards
 from backend.core import alerts, barcode_misses, clock
 from backend.database.db import SessionLocal
@@ -200,6 +208,7 @@ async def run(bot, keyboard) -> None:
                     await reward_invites(session)
                     await finish_leagues(session)
                     await finish_challenges(session)
+                    await team_results(session)
                     await finish_months(session)
                     await group_posts(session)
                     await barcode_misses.weekly_report(session)

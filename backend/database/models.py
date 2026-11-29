@@ -381,6 +381,7 @@ class WorkoutSet(Base):
     reps: Mapped[int | None] = mapped_column(Integer)
     duration_seconds: Mapped[int | None] = mapped_column(Integer)
     weight_kg: Mapped[float] = mapped_column(Float, default=0)
+    effort: Mapped[str | None] = mapped_column(String(5))  # how this set felt: easy / ok / hard
 
 
 class BodyMeasurement(Base):
@@ -481,6 +482,7 @@ class Team(Base):
     goal_kind: Mapped[str] = mapped_column(String(10), default="workouts")  # workouts | tonnage (kg)
     goal: Mapped[int] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    results_for: Mapped[date | None] = mapped_column(Date)  # the Monday of the last week whose results were sent
 
 
 class TeamMember(Base):

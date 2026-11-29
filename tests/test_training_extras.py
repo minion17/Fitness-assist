@@ -1,5 +1,6 @@
 """Exercise swaps, muscle readiness, workout history import from CSV, and teams with a weekly goal."""
 import random
+from datetime import UTC
 
 from sqlalchemy import select
 
@@ -55,9 +56,10 @@ FORM = """Дата,Тренировка,Упражнение,Вес,Повтор
 
 def test_import_strong_hevy_and_russian_csv(client, seeded):
     from backend.database.db import SessionLocal
-    from backend.database.models import WorkoutLog
+    from backend.database.models import User, WorkoutLog
 
-    h = headers(random.randint(5 * 10**9, 6 * 10**9))
+    me = random.randint(5 * 10**9, 6 * 10**9)
+    h = headers(me)
     r = client.post("/api/import/workouts", headers=h, json={"csv": STRONG}).json()
     assert r["workouts"] == 2 and r["sets"] == 5 and r["new_exercises"] == ["Zottman Wiggle Curl"]
     again = client.post("/api/import/workouts", headers=h, json={"csv": STRONG}).json()
@@ -73,7 +75,7 @@ def test_import_strong_hevy_and_russian_csv(client, seeded):
 
     async def logs():
         async with SessionLocal() as s:
-            return list(await s.scalars(select(WorkoutLog).where(WorkoutLog.title.in_(["Push", "Legs", "Upper", "Ноги"]))))
+            return list(await s.scalars(select(WorkoutLog).join(User, User.id == WorkoutLog.user_id).where(User.telegram_id == me)))
     assert all(w.after and w.completed_at for w in client.portal.call(logs))  # written in afterwards: no XP, no ratings
     bad = client.post("/api/import/workouts", headers=h, json={"csv": "a,b,c\n1,2,3\n"})
     assert bad.status_code == 422 and "столбцы" in bad.json()["detail"]
@@ -115,3 +117,59 @@ def test_team_weekly_goal_and_table(client, seeded):
     client.post(f"/api/teams/{tid}/leave", headers=a)
     client.post(f"/api/teams/{tid}/leave", headers=b)
     assert client.get("/api/teams", headers=b).json() == []  # the last one out closes it
+
+
+def test_set_effort_sleep_and_protein(client, seeded):
+    h = headers(random.randint(7 * 10**9, 8 * 10**9))
+    client.put("/api/profile", headers=h, json=PROFILE)
+    bench = lib(client, h, "Жим штанги лежа")
+    log = client.post("/api/workout-logs", headers=h, json={"title": "Грудь"}).json()["id"]
+    ids = [client.post(f"/api/workout-logs/{log}/sets", headers=h, json={"exercise_id": bench["id"], "set_number": n, "reps": 8, "weight_kg": 60}).json()["id"]
+           for n in (1, 2)]
+    client.post(f"/api/workout-logs/{log}/effort", headers=h, json={"effort": "easy"})
+    assert client.get(f"/api/exercises/last?ids={bench['id']}", headers=h).json()[str(bench["id"])]["effort"] == "easy"  # no set marks: the workout's
+    client.post(f"/api/workout-logs/{log}/sets/{ids[0]}/effort", headers=h, json={"effort": "easy"})
+    client.post(f"/api/workout-logs/{log}/sets/{ids[1]}/effort", headers=h, json={"effort": "hard"})
+    assert client.get(f"/api/exercises/last?ids={bench['id']}", headers=h).json()[str(bench["id"])]["effort"] == "hard"  # the hardest set
+    other = headers(random.randint(7 * 10**9, 8 * 10**9))
+    assert client.post(f"/api/workout-logs/{log}/sets/{ids[0]}/effort", headers=other, json={"effort": "ok"}).status_code == 404
+
+    today = client.get("/api/training/today", headers=h).json()
+    assert today["short_sleep"] is False and today["protein"] == 0 and today["protein_target"] > 100
+    client.post("/api/checkin", headers=h, json={"sleep": 1, "energy": 2})
+    assert client.get("/api/training/today", headers=h).json()["short_sleep"] is True
+
+
+def test_team_monday_results(client, seeded):
+    from datetime import date, datetime, timedelta
+
+    from sqlalchemy import update
+
+    from backend.api.teams import team_results
+    from backend.database.db import SessionLocal
+    from backend.database.models import Outbox, Team, WorkoutLog
+
+    tid = random.randint(8 * 10**9, 9 * 10**9)
+    a = headers(tid, "Аня")
+    client.put("/api/profile", headers=a, json=PROFILE)
+    t = client.post("/api/teams", headers=a, json={"name": "Соло", "goal_kind": "workouts", "goal": 1}).json()
+    log = client.post("/api/workout-logs", headers=a, json={"title": "Тяга"}).json()["id"]
+    bench = lib(client, a, "Жим штанги лежа")
+    client.post(f"/api/workout-logs/{log}/sets", headers=a, json={"exercise_id": bench["id"], "set_number": 1, "reps": 5, "weight_kg": 40})
+    client.post(f"/api/workout-logs/{log}/complete", headers=a)
+
+    async def move_back_a_week():  # the team and the workout were last week
+        async with SessionLocal() as s:
+            week = timedelta(days=7)
+            await s.execute(update(Team).where(Team.id == t["id"]).values(created_at=datetime.now(UTC) - 2 * week))
+            await s.execute(update(WorkoutLog).where(WorkoutLog.id == log).values(started_at=WorkoutLog.started_at - week, completed_at=WorkoutLog.completed_at - week))
+            await s.commit()
+            await team_results(s)
+            await team_results(s)  # once a week
+            team = await s.get(Team, t["id"])
+            texts = list(await s.scalars(select(Outbox.text).where(Outbox.telegram_id == tid, Outbox.text.like("%Соло%"))))
+            return team.results_for, texts
+    results_for, texts = client.portal.call(move_back_a_week)
+    monday = date.today() - timedelta(days=date.today().weekday())
+    assert results_for == monday - timedelta(days=7)
+    assert len(texts) == 1 and "взяла цель недели: 1 трен. из 1 трен." in texts[0] and "Больше всех — Аня" in texts[0]

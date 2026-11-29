@@ -1,6 +1,6 @@
 """Teams of friends: one weekly goal for all (workouts or kilograms lifted) and a table of who added how much this week.
 Workouts written in afterwards and imported ones don't count, as in duels and group ratings."""
-from datetime import timedelta
+from datetime import date, timedelta
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -19,10 +19,11 @@ MAX_TEAMS = 3  # one person, at once
 GOALS = {"workouts": (1, 200), "tonnage": (100, 1_000_000)}
 
 
-async def week_numbers(session: AsyncSession, user_ids: list[int]) -> dict[int, tuple[int, int]]:
-    """user -> (finished workouts, kg lifted) since this Monday."""
-    since = clock.local_start(clock.today() - timedelta(days=clock.today().weekday()))
-    done = (WorkoutLog.user_id.in_(user_ids), WorkoutLog.started_at >= since, WorkoutLog.completed_at.is_not(None), WorkoutLog.after.is_(False))
+async def week_numbers(session: AsyncSession, user_ids: list[int], monday: date | None = None) -> dict[int, tuple[int, int]]:
+    """user -> (finished workouts, kg lifted) in the week from `monday` (this one by default)."""
+    monday = monday or clock.today() - timedelta(days=clock.today().weekday())
+    done = (WorkoutLog.user_id.in_(user_ids), WorkoutLog.started_at >= clock.local_start(monday),
+            WorkoutLog.started_at < clock.local_start(monday + timedelta(days=7)), WorkoutLog.completed_at.is_not(None), WorkoutLog.after.is_(False))
     counts = dict((await session.execute(select(WorkoutLog.user_id, func.count()).where(*done).group_by(WorkoutLog.user_id))).all())
     kg = dict((await session.execute(
         select(WorkoutLog.user_id, func.sum(WorkoutSet.weight_kg * func.coalesce(WorkoutSet.reps, 0)))
@@ -160,3 +161,29 @@ async def set_goal(tid: int, body: GoalIn, tg: dict = Depends(telegram_user), se
     t.goal_kind, t.goal = body.goal_kind, body.goal
     await session.commit()
     return await team_out(session, t, user)
+
+
+async def team_results(session: AsyncSession) -> int:
+    """On Monday each team gets last week's result in the bot: the total against the goal and who added the most.
+    Once per team and week (Team.results_for). Run by the bot every minute."""
+    monday = clock.today() - timedelta(days=clock.today().weekday())
+    last = monday - timedelta(days=7)
+    sent = 0
+    for t in list(await session.scalars(select(Team).where((Team.results_for.is_(None)) | (Team.results_for < last),
+                                                          Team.created_at < clock.local_start(monday)))):
+        ids = list(await session.scalars(select(TeamMember.user_id).where(TeamMember.team_id == t.id, TeamMember.joined.is_(True))))
+        numbers = await week_numbers(session, ids, last)
+        key = 0 if t.goal_kind == "workouts" else 1
+        total = sum(n[key] for n in numbers.values())
+        unit = (lambda n: f"{n} трен.") if key == 0 else (lambda n: f"{n:,} кг".replace(",", " "))
+        best = max(ids, key=lambda u: numbers[u][key], default=None)
+        users = {u.id: u for u in await session.scalars(select(User).where(User.id.in_(ids)))}
+        head = f"🏆 Команда «{t.name}» взяла цель недели: {unit(total)} из {unit(t.goal)}!" if total >= t.goal \
+            else f"🤝 Команда «{t.name}» за неделю: {unit(total)} из {unit(t.goal)}. На этой добьём!"
+        star = f" Больше всех — {name(users[best])}: {unit(numbers[best][key])}." if best and numbers[best][key] else ""
+        for uid in ids:
+            notify(session, users[uid], head + star)
+        t.results_for = last
+        sent += 1
+    await session.commit()
+    return sent

@@ -9,7 +9,8 @@ import translatedCatalog from '../../content/exercises/translated_exercises.json
 import exerciseCatalog from '../../content/exercises/exercises.json'
 import KettlebellExercise, { getExerciseGuideImage, hasExerciseGuide } from './KettlebellExercise'
 import ProgramBuilder, { type ExerciseOption, type ProgramDraft } from './ProgramBuilder'
-import { advice, nextWeight } from './progression'
+import { advice, deloadWeight, nextWeight, warmup } from './progression'
+import { trainingToday, type TrainingToday } from './trainingToday'
 import MuscleReadiness from './MuscleReadiness'
 import WorkoutImport from './WorkoutImport'
 import { Chevron, Sheet } from './ui'
@@ -373,17 +374,22 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
     setTimer({ phase: 'work', start, exercise, set })
   }
 
+  const [diary, setDiary] = useState<TrainingToday | null>(null) // today's sleep and protein from the diary
+  const [marks, setMarks] = useState<Record<number, Effort>>({}) // set id -> how it felt, tapped during the rest
   useEffect(() => {
     let stale = false
-    api<Last>(`/api/exercises/last?ids=${day.exercises.map((e) => e.exercise_id).join(',')}`).then((r) => {
+    Promise.all([api<Last>(`/api/exercises/last?ids=${day.exercises.map((e) => e.exercise_id).join(',')}`), trainingToday()]).then(([r, today]) => {
       if (stale || !r) return
       setLast(r)
+      setDiary(today)
       // empty weight fields take last time's weight for the same set (or the last set done)
       setSets((prev) => prev.map((row, ei) => {
-        const done = r[day.exercises[ei].exercise_id]?.sets
-        const up = nextWeight(done, day.exercises[ei].reps, r[day.exercises[ei].exercise_id]?.effort) // every set hit the top last time: a bit heavier
+        const entry = r[day.exercises[ei].exercise_id], done = entry?.sets
+        // every set hit the top last time: a bit heavier — not after a short night; a plateau: a lighter day
+        const up = today?.short_sleep ? null : nextWeight(done, day.exercises[ei].reps, entry?.effort)
+        const target = up ?? deloadWeight(entry, day.exercises[ei].reps)
         return !done?.length ? row : row.map((x, si) => x.saved || x.weight !== '' ? x
-          : { ...x, weight: String(up ?? ((done[si] ?? done[done.length - 1]).weight_kg || '')) })
+          : { ...x, weight: String(target ?? ((done[si] ?? done[done.length - 1]).weight_kg || '')) })
       }))
     }).catch(() => {})  // hint only: the workout works without it
     return () => { stale = true }
@@ -535,6 +541,8 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
       {summary.xp > 0 && <p className="pos">+{summary.xp} XP</p>}
       {!summary.xp && summary.note && <p className="sub">{summary.note}</p>}
       {summary.tip && <p className="workout-tip">{summary.tip}</p>}
+      {diary?.protein_target && diary.protein < diary.protein_target * 0.8 &&
+        <p className="workout-tip">Белка сегодня {diary.protein} из {diary.protein_target} г — добери {Math.round(diary.protein_target - diary.protein)} г после тренировки: творог, яйца, курица.</p>}
       {logId && <EffortPick logId={logId} />}
       <button className="btn" onClick={onExit}>Готово</button>
     </section>
@@ -572,6 +580,15 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
       {timer?.phase === 'rest' && <div className="session-clock rest-clock">
         <div><small><span>{timer.result}</span>{sets[timer.ei]?.[timer.si]?.id && <> · <button className="link inline-undo" disabled={busy} onClick={() => undoSet(timer.ei, timer.si)}>Отменить</button></>}</small><strong>{now < timer.end ? 'Отдых' : 'Отдых завершён'} <span role="timer">{clockLabel(Math.max(0, Math.ceil((timer.end - now) / 1000)))}</span></strong></div>
         <button className="link" onClick={() => { skipRest(); setTimer(null) }}>{now < timer.end ? 'Пропустить' : 'Готово'}</button>
+        {(() => {
+          const id = sets[timer.ei]?.[timer.si]?.id
+          if (!id || id < 0 || !logId || logId < 0 || timedOf(timer.ei)) return null // still on the phone: no mark
+          const mark = (effort: Effort) => { setMarks((m) => ({ ...m, [id]: effort })); api(`/api/workout-logs/${logId}/sets/${id}/effort`, postJson({ effort })).catch(() => {}) }
+          return <div className="set-effort" role="group" aria-label="Как прошёл подход">
+            {([['easy', 'Легко'], ['ok', 'Нормально'], ['hard', 'Тяжело']] as [Effort, string][]).map(([k, label]) =>
+              <button key={k} className="habit-chip" aria-pressed={marks[id] === k} onClick={() => mark(k)}>{label}</button>)}
+          </div>
+        })()}
       </div>}
       {shown.map(([e, ei]) => {
         const nextSet = sets[ei].findIndex(s => !s.saved)
@@ -622,9 +639,12 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
             {last[e.exercise_id]?.sets.length ? (
               <div className="sub session-last">В прошлый раз ({new Date(last[e.exercise_id].date + 'T12:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}): {lastLabel(last[e.exercise_id].sets)}</div>
             ) : null}
-            {nextWeight(last[e.exercise_id]?.sets, e.reps, last[e.exercise_id]?.effort) ? (
-              <div className="session-up">Все подходы были по {e.reps.match(/\d+/g)?.pop()} — сегодня попробуй {String(nextWeight(last[e.exercise_id]?.sets, e.reps, last[e.exercise_id]?.effort)).replace('.', ',')} кг</div>
+            {nextWeight(last[e.exercise_id]?.sets, e.reps, last[e.exercise_id]?.effort) ? (diary?.short_sleep
+              ? <div className="session-up">Ты спал меньше 6 часов — сегодня без прибавки, держим вес прошлой тренировки.</div>
+              : <div className="session-up">Все подходы были по {e.reps.match(/\d+/g)?.pop()} — сегодня попробуй {String(nextWeight(last[e.exercise_id]?.sets, e.reps, last[e.exercise_id]?.effort)).replace('.', ',')} кг</div>
             ) : advice(last[e.exercise_id], e.reps) && <div className="session-up">{advice(last[e.exercise_id], e.reps)}</div>}
+            {!timed && !sets[ei].some((x) => x.saved) && warmup(Number(sets[ei][0]?.weight.replace(',', '.'))).length > 0 &&
+              <div className="sub session-warmup">Разминка перед рабочим весом: {warmup(Number(sets[ei][0].weight.replace(',', '.'))).map((w) => `${String(w.weight).replace('.', ',')} кг × ${w.reps}`).join(', ')}</div>}
           </div>
           {timed ? <>
             {nextSet >= 0 && timer?.phase !== 'work' &&

@@ -14,6 +14,7 @@ export default function Teams({ friends }: { friends: { id: number; name: string
   const [list, setList] = useState<Team[] | null>(null)
   const [form, setForm] = useState<Form | null>(null)
   const [inviting, setInviting] = useState<{ team: number; ids: number[] } | null>(null)
+  const [editing, setEditing] = useState<{ team: number; goal_kind: Team['goal_kind']; goal: string } | null>(null)
   const [error, setError] = useState('')
   const load = useCallback(() => api<Team[]>('/api/teams').then((r) => setList(Array.isArray(r) ? r : [])).catch(() => setList([])), [])
   useEffect(() => { load() }, [load])
@@ -58,7 +59,18 @@ export default function Teams({ friends }: { friends: { id: number; name: string
           <div className="challenge" key={t.id}>
             <div className="challenge-head">
               <div><b>{t.name}</b><span className="sub">Цель недели: {amount(t, t.goal)}</span></div>
+              {t.mine && editing?.team !== t.id && <button className="link" onClick={() => setEditing({ team: t.id, goal_kind: t.goal_kind, goal: String(t.goal) })}>Изменить цель</button>}
             </div>
+            {editing?.team === t.id && <div className="challenge-form">
+              <div className="seg seg-row" role="group" aria-label="Новая цель">
+                <button aria-pressed={editing.goal_kind === 'workouts'} onClick={() => setEditing({ ...editing, goal_kind: 'workouts', goal: '10' })}>Тренировки</button>
+                <button aria-pressed={editing.goal_kind === 'tonnage'} onClick={() => setEditing({ ...editing, goal_kind: 'tonnage', goal: '10000' })}>Килограммы</button>
+              </div>
+              <div className="input-wrap"><input inputMode="numeric" aria-label="Новая цель на неделю" value={editing.goal} onChange={(e) => setEditing({ ...editing, goal: e.target.value.replace(/\D/g, '') })} />
+                <i>{editing.goal_kind === 'workouts' ? 'трен. в неделю' : 'кг в неделю'}</i></div>
+              <button className="btn" disabled={!Number(editing.goal)} onClick={() => act(() => api(`/api/teams/${t.id}/goal`, { ...postJson({ goal_kind: editing.goal_kind, goal: Number(editing.goal) }), method: 'PUT' })).then((ok) => ok && setEditing(null))}>Сохранить цель</button>
+              <button className="link" onClick={() => setEditing(null)}>Отмена</button>
+            </div>}
             {t.invited ? (
               <div className="row-actions">
                 <button className="btn" onClick={() => act(() => api(`/api/teams/${t.id}/join`, { method: 'POST' }))}>Вступить</button>

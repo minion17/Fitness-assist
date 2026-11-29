@@ -26,13 +26,29 @@ export function advice(entry: Last[string] | undefined, plan: string): string | 
   const top = topReps(plan)
   const weight = Math.max(...entry.sets.map((s) => s.weight_kg || 0))
   if (entry.effort === 'hard') return 'В прошлый раз было тяжело. Держим вес, добираем повторы.'
-  const h = entry.history ?? []
-  if (weight > 0 && h.length >= 3 && h[0].weight_kg <= h[2].weight_kg && (!top || h[0].reps < top)) {
-    const light = Math.round(weight * 0.9 * 2) / 2
-    return `Вес стоит три тренировки. Сделай лёгкую неделю: ${String(light).replace('.', ',')} кг, потом вернёмся с новыми силами.`
-  }
+  const light = deloadWeight(entry, plan)
+  if (light) return `Вес стоит три тренировки — сегодня лёгкий день: ${String(light).replace('.', ',')} кг (−10 %), потом вернёмся с новыми силами.`
   if (weight === 0 && top && entry.sets.every((s) => s.duration_seconds == null && (s.reps ?? 0) >= top))
     return `Все подходы были по ${top} — сегодня попробуй на 1–2 повтора больше.`
   if (entry.effort === 'easy' && weight > 0 && !nextWeight(entry.sets, plan)) return 'В прошлый раз было легко. Добавь по повтору в каждом подходе.'
   return null
+}
+
+/** A plateau — the best set hasn't grown for three workouts and the top reps aren't reached: today's weight is 10 % lighter
+ * (a deload), filled in on its own. Null otherwise. */
+export function deloadWeight(entry: Last[string] | undefined, plan: string): number | null {
+  if (!entry?.sets.length || entry.effort === 'hard') return null
+  const top = topReps(plan)
+  const weight = Math.max(...entry.sets.map((s) => s.weight_kg || 0))
+  const h = entry.history ?? []
+  return weight > 0 && h.length >= 3 && h[0].weight_kg <= h[2].weight_kg && (!top || h[0].reps < top) ? Math.round(weight * 0.9 * 2) / 2 : null
+}
+
+/** Warm-up sets before a working weight (a common ramp: 50 % × 8, 70 % × 5, 85 % × 2), rounded to 2,5 kg; a light
+ * working weight needs one set or none. Not logged — a hint over the first set. */
+export function warmup(weight: number): { weight: number; reps: number }[] {
+  if (!(weight >= 20)) return []
+  const ramp = weight >= 40 ? [[0.5, 8], [0.7, 5], [0.85, 2]] : [[0.5, 10]]
+  const sets = ramp.map(([k, reps]) => ({ weight: Math.round((weight * k) / 2.5) * 2.5, reps }))
+  return sets.filter((x, i) => x.weight > 0 && x.weight < weight && sets.findIndex((y) => y.weight === x.weight) === i)
 }

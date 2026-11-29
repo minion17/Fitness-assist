@@ -4,6 +4,9 @@ import { api } from './telegram'
 import type { Program } from './types'
 import Workouts from './Workouts'
 import Teams from './Teams'
+import { trainingToday } from './trainingToday'
+
+vi.mock('./trainingToday', () => ({ trainingToday: vi.fn(async () => null) }))
 
 vi.mock('./telegram', () => ({ api: vi.fn(), postJson: (b: unknown) => ({ method: 'POST', body: JSON.stringify(b) }), tg: undefined, tgUser: undefined }))
 const apiMock = vi.mocked(api)
@@ -66,9 +69,31 @@ test('a team: goal, the weekly table, an invite to answer', async () => {
   await waitFor(() => expect(apiMock).toHaveBeenCalledWith('/api/teams/3/invite', expect.objectContaining({ body: JSON.stringify({ friend_ids: [6] }) })))
   fireEvent.click(screen.getByRole('button', { name: 'Вступить' }))
   await waitFor(() => expect(apiMock).toHaveBeenCalledWith('/api/teams/5/join', { method: 'POST' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Изменить цель' }))
+  fireEvent.change(screen.getByLabelText('Новая цель на неделю'), { target: { value: '8000' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Сохранить цель' }))
+  await waitFor(() => expect(apiMock).toHaveBeenCalledWith('/api/teams/3/goal', expect.objectContaining({ method: 'PUT', body: JSON.stringify({ goal_kind: 'tonnage', goal: 8000 }) })))
   fireEvent.click(screen.getByRole('button', { name: '+ Новая' }))
   fireEvent.change(screen.getByLabelText('Название команды'), { target: { value: 'Зал' } })
   fireEvent.click(within(screen.getByRole('group', { name: 'Цель на неделю' })).getByRole('button', { name: 'Тренировки' }))
   fireEvent.click(screen.getByRole('button', { name: 'Создать команду' }))
   await waitFor(() => expect(apiMock).toHaveBeenCalledWith('/api/teams', expect.objectContaining({ body: JSON.stringify({ name: 'Зал', goal_kind: 'workouts', goal: 10, friend_ids: [] }) })))
+})
+
+test('per-set effort, warm-up, a short night and protein after the workout', async () => {
+  vi.mocked(trainingToday).mockResolvedValue({ short_sleep: true, protein: 40, protein_target: 130 })
+  apiMock.mockImplementation(async (url: string) =>
+    url.startsWith('/api/exercises/last') ? { 7: { date: '2026-11-20', sets: [{ reps: 8, weight_kg: 80, duration_seconds: null }, { reps: 8, weight_kg: 80, duration_seconds: null }], effort: 'ok', history: [] } }
+      : url === '/api/workout-logs' ? { id: 99 } : url.endsWith('/sets') ? { id: 5, record: null }
+      : url.endsWith('/complete') ? { ok: true, xp_awarded: 0 } : { ok: true })
+  render(<Workouts programs={[program]} logs={[]} programId={1} onSelectProgram={() => {}} canEdit onChanged={() => {}} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Начать тренировку' }))
+  expect(await screen.findByText(/спал меньше 6 часов — сегодня без прибавки/)).toBeTruthy()
+  expect((screen.getByLabelText('Жим штанги лежа, подход 1, вес') as HTMLInputElement).value).toBe('80') // not 82,5
+  expect(screen.getByText('Разминка перед рабочим весом: 40 кг × 8, 55 кг × 5, 67,5 кг × 2')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Сохранить подход 1' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Тяжело' }))
+  await waitFor(() => expect(apiMock).toHaveBeenCalledWith('/api/workout-logs/99/sets/5/effort', expect.objectContaining({ body: JSON.stringify({ effort: 'hard' }) })))
+  fireEvent.click(screen.getByRole('button', { name: /Завершить тренировку/ }))
+  expect(await screen.findByText(/Белка сегодня 40 из 130 г — добери 90 г/)).toBeTruthy()
 })

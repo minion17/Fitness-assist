@@ -36,6 +36,8 @@ from backend.api.leagues import router as leagues_router
 from backend.api.challenges import router as challenges_router
 from backend.api.report import router as report_router
 from backend.api.library import router as library_router
+from backend.api.workout_import import router as workout_import_router
+from backend.api.teams import router as teams_router
 from backend.api.feedback import router as feedback_router
 from backend.api.quick_food import product_out, router as quick_food_router
 from backend.api.quests import router as quests_router
@@ -1036,6 +1038,8 @@ app.include_router(leagues_router)
 app.include_router(challenges_router)
 app.include_router(report_router)
 app.include_router(library_router)
+app.include_router(workout_import_router)
+app.include_router(teams_router)
 app.include_router(account_router)
 app.include_router(meal_preferences_router)
 app.include_router(saved_meal_plan_router)

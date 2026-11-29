@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import Empty from './Empty'
 import Challenges from './Challenges'
+import Teams from './Teams'
 import { canStory, shareStory } from './story'
 import { api, postJson, tg } from './telegram'
 import { haptic } from './haptics'
@@ -102,6 +103,7 @@ export default function Friends() {
       )}
 
       <Challenges friends={friends.map((f) => ({ id: f.id, name: f.name }))} />
+      <Teams friends={friends.map((f) => ({ id: f.id, name: f.name }))} />
       {friends.length > 0 && (
         <section className="card">
           <div className="card-head"><h2>Рейтинг недели</h2><span className="sub">XP с понедельника</span></div>

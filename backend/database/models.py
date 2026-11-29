@@ -470,6 +470,27 @@ class ChallengeMember(Base):
     joined: Mapped[bool] = mapped_column(Boolean, default=False)  # False: invited, not answered yet
 
 
+class Team(Base):
+    """A team of friends with a shared weekly goal: workouts or kilograms lifted, everyone's part in one table (backend.api.teams)."""
+
+    __tablename__ = "teams"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    creator_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(40))
+    goal_kind: Mapped[str] = mapped_column(String(10), default="workouts")  # workouts | tonnage (kg)
+    goal: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class TeamMember(Base):
+    __tablename__ = "team_members"
+
+    team_id: Mapped[int] = mapped_column(ForeignKey("teams.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True, index=True)
+    joined: Mapped[bool] = mapped_column(Boolean, default=False)  # False: invited, not answered yet
+
+
 class ChallengeCheck(Base):
     __tablename__ = "challenge_checks"
 

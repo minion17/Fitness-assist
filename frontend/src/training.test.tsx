@@ -1,0 +1,74 @@
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { api } from './telegram'
+import type { Program } from './types'
+import Workouts from './Workouts'
+import Teams from './Teams'
+
+vi.mock('./telegram', () => ({ api: vi.fn(), postJson: (b: unknown) => ({ method: 'POST', body: JSON.stringify(b) }), tg: undefined, tgUser: undefined }))
+const apiMock = vi.mocked(api)
+beforeEach(() => { apiMock.mockReset(); apiMock.mockResolvedValue(null); localStorage.removeItem('setly-active-workout') })
+afterEach(cleanup)
+
+const program: Program = { id: 1, name: 'PPL', goal: 'Масса', level: 'intermediate', days_per_week: 3, description: null,
+  days: [{ id: 11, day_name: 'Push', day_order: 1, exercises: [{ exercise_id: 7, name: 'Жим штанги лежа', sets: 2, reps: '6-8', rest_seconds: 0, notes: null }] }] }
+
+test('an exercise is swapped for today when the rack is taken; its sets go to the new one', async () => {
+  apiMock.mockImplementation(async (url: string) =>
+    url.startsWith('/api/exercises/last') ? (url.endsWith('=8') ? { 8: { date: '2026-11-20', sets: [{ reps: 10, weight_kg: 24, duration_seconds: null }], effort: null, history: [] } } : {})
+      : url === '/api/exercises/7/alternatives' ? [{ id: 8, name: 'Жим гантелей лежа', equipment: ['Гантели', 'Скамья'] }]
+      : url === '/api/workout-logs' ? { id: 99 } : url.endsWith('/sets') ? { id: 1, record: null } : null)
+  render(<Workouts programs={[program]} logs={[]} programId={1} onSelectProgram={() => {}} canEdit onChanged={() => {}} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Начать тренировку' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Занято? Заменить упражнение' }))
+  fireEvent.click(await screen.findByRole('button', { name: /Жим гантелей лежа/ }))
+  expect(screen.getByText('На сегодня вместо «Жим штанги лежа»')).toBeTruthy()
+  // the new exercise's own history fills the set
+  await waitFor(() => expect((screen.getByLabelText('Жим гантелей лежа, подход 1, вес') as HTMLInputElement).value).toBe('26.5')) // 24 × 10 hit the top of 6-8: a bit heavier
+  fireEvent.click(screen.getByRole('button', { name: 'Сохранить подход 1' }))
+  await waitFor(() => expect(apiMock.mock.calls.some(([u]) => u === '/api/workout-logs/99/sets')).toBe(true))
+  const body = JSON.parse(apiMock.mock.calls.find(([u]) => u === '/api/workout-logs/99/sets')![1]!.body as string)
+  expect(body.exercise_id).toBe(8)
+  expect(screen.queryByRole('button', { name: 'Занято? Заменить упражнение' })).toBeNull() // after a set: no more swapping
+})
+
+test('readiness warns when the next workout hits a tired muscle; the CSV import reports what came over', async () => {
+  apiMock.mockImplementation(async (url: string) =>
+    url === '/api/muscles/readiness' ? { muscles: { chest: { ready: 0.3, hours_left: 33, sets: 9 } } }
+      : url === '/api/import/workouts' ? { workouts: 12, sets: 140, skipped_workouts: 0, matched: 9, new_exercises: ['Zottman Curl'] } : null)
+  const onChanged = vi.fn()
+  render(<Workouts programs={[program]} logs={[]} programId={1} onSelectProgram={() => {}} canEdit onChanged={onChanged} />)
+  const card = await screen.findByRole('region', { name: 'Готовность мышц' })
+  expect(card.textContent).toMatch(/30% · готова через 33 ч/)
+  expect(card.textContent).toMatch(/В следующей тренировке грудь — ещё не восстановились/)
+  const input = screen.getByLabelText('CSV-файл с тренировками') as HTMLInputElement
+  const file = new File(['Date;Exercise Name;Reps\n2026-10-01;Bench Press (Barbell);8\n'], 'strong.csv', { type: 'text/csv' })
+  fireEvent.change(input, { target: { files: [file] } })
+  expect(await screen.findByText(/Перенесли 12 трен., 140 подходов. Не нашли у нас и добавили как свои: Zottman Curl./)).toBeTruthy()
+  expect(onChanged).toHaveBeenCalledWith(0)
+  expect(JSON.parse(apiMock.mock.calls.find(([u]) => u === '/api/import/workouts')![1]!.body as string).csv).toMatch(/Bench Press/)
+})
+
+test('a team: goal, the weekly table, an invite to answer', async () => {
+  const team = { id: 3, name: 'Утро', goal_kind: 'tonnage', goal: 5000, total: 3200, mine: true, invited: false,
+    members: [{ id: 1, name: 'Боря', me: false, joined: true, workouts: 2, tonnage: 2000 }, { id: 2, name: 'Ты', me: true, joined: true, workouts: 1, tonnage: 1200 },
+      { id: 4, name: 'Вера', me: false, joined: false, workouts: 0, tonnage: 0 }] }
+  const invite = { ...team, id: 5, name: 'Вечер', invited: true, mine: false }
+  apiMock.mockImplementation(async (url: string) => url === '/api/teams' ? [team, invite] : null)
+  render(<Teams friends={[{ id: 1, name: 'Боря' }, { id: 4, name: 'Вера' }, { id: 6, name: 'Гена' }]} />)
+  expect((await screen.findByRole('status')).textContent).toMatch(/3\s200 кг из 5\s000 кг/)
+  const rows = screen.getAllByRole('row').map((r) => r.textContent)
+  expect(rows[1]).toMatch(/Боря 🏆.*2.*2\s000 кг/)
+  expect(screen.getByText('Ждём ответа: Вера')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Позвать друзей' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Гена' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Позвать' }))
+  await waitFor(() => expect(apiMock).toHaveBeenCalledWith('/api/teams/3/invite', expect.objectContaining({ body: JSON.stringify({ friend_ids: [6] }) })))
+  fireEvent.click(screen.getByRole('button', { name: 'Вступить' }))
+  await waitFor(() => expect(apiMock).toHaveBeenCalledWith('/api/teams/5/join', { method: 'POST' }))
+  fireEvent.click(screen.getByRole('button', { name: '+ Новая' }))
+  fireEvent.change(screen.getByLabelText('Название команды'), { target: { value: 'Зал' } })
+  fireEvent.click(within(screen.getByRole('group', { name: 'Цель на неделю' })).getByRole('button', { name: 'Тренировки' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Создать команду' }))
+  await waitFor(() => expect(apiMock).toHaveBeenCalledWith('/api/teams', expect.objectContaining({ body: JSON.stringify({ name: 'Зал', goal_kind: 'workouts', goal: 10, friend_ids: [] }) })))
+})

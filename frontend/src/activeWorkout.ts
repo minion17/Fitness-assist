@@ -1,3 +1,4 @@
+import type { PlannedExercise } from './types'
 // The workout in progress, kept on the phone: leave it to log food and come back to the same set, timer and records.
 // Saved sets are on the server already; this keeps what is only on screen (inputs, current exercise, rest).
 export type ActiveWorkout = {
@@ -5,6 +6,7 @@ export type ActiveWorkout = {
   sets: { reps: string; weight: string; saved: boolean; id?: number }[][]
   records: string[]; rest: { until: number; total: number; next: string } | null
   restClock?: { end: number; result: string; ei: number; si: number } | null // the «Отдых» clock over the set table
+  swapped?: Record<number, PlannedExercise> // exercises replaced for this workout only
 }
 
 const KEY = 'setly-active-workout'

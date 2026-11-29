@@ -17,6 +17,7 @@ vi.mock('./telegram', () => {
   class ApiError extends Error { status: number; constructor(status: number, msg: string) { super(msg); this.status = status } }
   return { api: vi.fn(), publicGet: vi.fn(), postJson: (b: unknown) => ({ method: 'POST', body: JSON.stringify(b) }), ApiError, tg: undefined, tgUser: undefined }
 })
+vi.mock('./MuscleReadiness', () => ({ default: () => null })) // its own request would shift the API calls these tests count (training.test.tsx)
 const apiMock = vi.mocked(api)
 const publicGetMock = vi.mocked(publicGet)
 

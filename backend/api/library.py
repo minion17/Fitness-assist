@@ -65,3 +65,56 @@ async def muscles_week(tg: dict = Depends(telegram_user), session: AsyncSession 
         for m in secondary or []:
             load[m] = load.get(m, 0) + 0.5
     return {"days": 7, "sets": {m: round(v, 1) for m, v in sorted(load.items(), key=lambda x: -x[1])}}
+
+
+@router.get("/exercises/{exercise_id}/alternatives")
+async def exercise_alternatives(exercise_id: int, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+    """What to do instead when the rack or the machine is taken: the same main muscle, other equipment first, then the
+    same kind of movement (compound / isolation). Six at most."""
+    user = await get_or_create_user(tg, session)
+    e = await session.get(Exercise, exercise_id)
+    if e is None or e.owner_user_id not in (None, user.id):
+        raise HTTPException(404, "Упражнение не найдено")
+    if not e.primary_muscles:
+        return []
+    rows = await session.scalars(select(Exercise).where(
+        Exercise.id != e.id, Exercise.owner_user_id.is_(None), Exercise.primary_muscles.any(e.primary_muscles[0]),
+        Exercise.category == (e.category or "strength")))
+    same_gear = set(e.equipment or [])
+
+    def score(x: Exercise) -> tuple:
+        return (set(x.equipment or []) != same_gear, x.mechanic == e.mechanic, x.primary_muscles == e.primary_muscles, -len(x.name))
+
+    best = sorted(rows, key=score, reverse=True)[:6]
+    return [{"id": x.id, "name": x.name, "equipment": x.equipment or [], "is_bodyweight": x.is_bodyweight} for x in best]
+
+
+RECOVERY_HOURS = (48, 72)  # a muscle after up to 6 hard sets / more (the usual 48–72 h guideline)
+
+
+@router.get("/muscles/readiness")
+async def muscles_readiness(tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+    """How rested each muscle trained in the last 4 days is: 0 — just worked, 1 — ready. From its last workout: the
+    sets it got there (main 1, helper ½) set how long it needs, 48 or 72 hours. Untrained muscles are not listed: ready."""
+    user = await get_or_create_user(tg, session)
+    now = clock.now()
+    rows = await session.execute(
+        select(WorkoutLog.id, WorkoutLog.started_at, Exercise.primary_muscles, Exercise.secondary_muscles)
+        .join(WorkoutSet, WorkoutSet.workout_log_id == WorkoutLog.id).join(Exercise, Exercise.id == WorkoutSet.exercise_id)
+        .where(WorkoutLog.user_id == user.id, WorkoutLog.started_at >= now - timedelta(days=4))
+        .order_by(WorkoutLog.started_at.desc()))
+    last: dict[str, tuple[int, object, float]] = {}  # muscle -> (its latest workout, when, sets there)
+    for log_id, at, primary, secondary in rows:
+        for muscles, weight in ((primary or [], 1.0), (secondary or [], 0.5)):
+            for m in muscles:
+                if m not in last:
+                    last[m] = (log_id, at, 0.0)
+                if last[m][0] == log_id:
+                    last[m] = (log_id, at, last[m][2] + weight)
+    out = {}
+    for m, (_, at, sets) in last.items():
+        need = RECOVERY_HOURS[sets > 6]
+        passed = (now - at).total_seconds() / 3600
+        if passed < need:
+            out[m] = {"ready": round(passed / need, 2), "hours_left": max(1, round(need - passed)), "sets": round(sets, 1)}
+    return {"muscles": dict(sorted(out.items(), key=lambda x: x[1]["ready"]))}

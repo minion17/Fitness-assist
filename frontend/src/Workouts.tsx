@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { repsLabel } from './reps'
 import type { ProfileData, Recommendation } from './profile'
 import Library from './Library'
@@ -10,6 +10,8 @@ import exerciseCatalog from '../../content/exercises/exercises.json'
 import KettlebellExercise, { getExerciseGuideImage, hasExerciseGuide } from './KettlebellExercise'
 import ProgramBuilder, { type ExerciseOption, type ProgramDraft } from './ProgramBuilder'
 import { advice, nextWeight } from './progression'
+import MuscleReadiness from './MuscleReadiness'
+import WorkoutImport from './WorkoutImport'
 import { Chevron, Sheet } from './ui'
 import { plural } from './plural'
 import { Icon } from './icons'
@@ -233,6 +235,8 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
           : <p className="sub">Демо-режим: чтобы записывать тренировки, открой приложение из Telegram.</p>}
       </section>
 
+      {canEdit && <MuscleReadiness upcoming={[...new Set(next.exercises.flatMap((e) => MUSCLES_BY_NAME.get(e.name.toLocaleLowerCase('ru-RU')) ?? []))]} />}
+
       {canEdit && program.days.length > 1 && (
         <section className="card">
           <h2>Другие дни программы</h2>
@@ -259,6 +263,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
             ))}
           </div>
         )}
+        {canEdit && <WorkoutImport onDone={() => onChanged(0)} />}
       </section>
       {historyLog && <Sheet title="Тренировка" onClose={() => setHistoryLog(null)}>
         <h2>{historyLog.title}</h2><p className="sub">{dateRu(historyLog.started_at)} · подходов: {historyLog.sets}</p>
@@ -280,7 +285,7 @@ type SetState = { reps: string; weight: string; saved: boolean; id?: number }
 
 type Rest = { until: number; total: number; next: string }
 
-function Session({ program, day, onExit, onChanged, onRecord, onMinimize }: {
+function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimize }: {
   program: Program
   day: ProgramDay
   onExit: () => void
@@ -288,7 +293,21 @@ function Session({ program, day, onExit, onChanged, onRecord, onMinimize }: {
   onChanged: (xp: number) => void
   onRecord?: (text: string) => void
 }) {
-  const [kept] = useState(() => { const a = loadActive(); return a && a.programId === program.id && a.dayId === day.id ? a : null })
+  const [kept] = useState(() => { const a = loadActive(); return a && a.programId === program.id && a.dayId === planned.id ? a : null })
+  // exercises swapped for today only («стойка занята»): by their place in the day; the program stays as it is
+  const [swapped, setSwapped] = useState<Record<number, PlannedExercise>>(kept?.swapped ?? {})
+  const day = useMemo(() => ({ ...planned, exercises: planned.exercises.map((e, i) => swapped[i] ?? e) }), [planned, swapped])
+  const [swapFor, setSwapFor] = useState<{ ei: number; options: { id: number; name: string; equipment: string[] }[] | null } | null>(null)
+  async function openSwap(ei: number) {
+    setSwapFor({ ei, options: null })
+    try { setSwapFor({ ei, options: await api<{ id: number; name: string; equipment: string[] }[]>(`/api/exercises/${day.exercises[ei].exercise_id}/alternatives`) ?? [] }) }
+    catch { setSwapFor({ ei, options: [] }) }
+  }
+  function swap(ei: number, to: { id: number; name: string } | null) {
+    setSwapped((prev) => { const next = { ...prev }; if (to) next[ei] = { ...planned.exercises[ei], exercise_id: to.id, name: to.name, notes: null, planned_weights: null }; else delete next[ei]; return next })
+    setSets((prev) => prev.map((row, i) => i !== ei ? row : row.map((x) => x.saved ? x : { ...x, weight: '' }))) // its own «в прошлый раз» fills them
+    setSwapFor(null)
+  }
   const [rest, setRest] = useState<Rest | null>(() => kept?.rest && kept.rest.until > Date.now() ? kept.rest : null)
   const [now, setNow] = useState(() => Date.now())
   const [startedAt] = useState(() => kept?.startedAt ?? Date.now())
@@ -480,8 +499,8 @@ function Session({ program, day, onExit, onChanged, onRecord, onMinimize }: {
   useEffect(() => { // kept on the phone as it goes; cleared on «Назад» and at the summary
     if (summary) return
     const restClock = timer?.phase === 'rest' ? { end: timer.end, result: timer.result, ei: timer.ei, si: timer.si } : null
-    saveActive({ programId: program.id, dayId: day.id, title: day.day_name, logId, startedAt, cur, sets, records, rest, restClock })
-  }, [program.id, day.id, day.day_name, logId, startedAt, cur, sets, records, rest, timer, summary])
+    saveActive({ programId: program.id, dayId: day.id, title: day.day_name, logId, startedAt, cur, sets, records, rest, restClock, swapped })
+  }, [program.id, day.id, day.day_name, logId, startedAt, cur, sets, records, rest, timer, summary, swapped])
 
   function exit() {
     if (rest) skipRest()
@@ -598,6 +617,8 @@ function Session({ program, day, onExit, onChanged, onRecord, onMinimize }: {
               {e.rest_seconds > 0 && <div><dt>Отдых</dt><dd>{e.rest_seconds} с</dd></div>}
             </dl>
             {e.notes && <details className="session-note"><summary>Подсказка</summary><p>{e.notes}</p></details>}
+            {!sets[ei].some((x) => x.saved) && <button className="link session-swap" onClick={() => openSwap(ei)}>Занято? Заменить упражнение</button>}
+            {swapped[ei] && <small className="sub">На сегодня вместо «{planned.exercises[ei].name}»</small>}
             {last[e.exercise_id]?.sets.length ? (
               <div className="sub session-last">В прошлый раз ({new Date(last[e.exercise_id].date + 'T12:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}): {lastLabel(last[e.exercise_id].sets)}</div>
             ) : null}
@@ -645,6 +666,15 @@ function Session({ program, day, onExit, onChanged, onRecord, onMinimize }: {
           {cur < total - 1 && <button className="link" onClick={() => setCur(cur + 1)}>{doneEx(cur) ? 'Следующее' : 'Дальше →'}</button>}
         </div>
       )}
+      {swapFor && <Sheet title="Чем заменить" onClose={() => setSwapFor(null)}>
+        <h2>Вместо «{day.exercises[swapFor.ei].name}»</h2>
+        <p className="sub">Те же мышцы, другое оборудование. Только на сегодня — программа не изменится.</p>
+        {swapFor.options === null ? <p className="sub">Подбираем…</p> : swapFor.options.length === 0 ? <p className="sub">Замены не нашлось.</p> :
+          <div className="list">{swapFor.options.map((o) => <button key={o.id} className="row row-btn" onClick={() => swap(swapFor.ei, o)}>
+            <div className="row-main"><div className="row-title">{o.name}</div><div className="row-sub">{o.equipment.join(', ') || 'Без оборудования'}</div></div>
+            <div className="row-end row-go">Выбрать</div></button>)}</div>}
+        {swapped[swapFor.ei] && <button className="link" onClick={() => swap(swapFor.ei, null)}>Вернуть «{planned.exercises[swapFor.ei].name}»</button>}
+      </Sheet>}
       {guideExercise && <KettlebellExercise exercise={guideExercise} onClose={() => setGuideExercise(null)} />}
       {error && <p className="error" role="alert">{error}</p>}
       {offline && <p className="queued" role="status">Нет связи. Подходы сохраняются на телефоне и отправятся сами</p>}

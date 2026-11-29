@@ -1,11 +1,11 @@
 {
   "snapshot_date": "2026-11-28",
   "file": "ru_core_2026-11-28.json",
-  "sha256": "6f152734ccb67180ba8dbbead391a5d4416baa2a8d96770b1adf422ef37c5cdb",
-  "record_count": 8262,
-  "distinct_source_url_count": 8055,
+  "sha256": "eb1a2ce8e1497221e6b92e74f9366bb2185ff2db203b7f7e9d64e74e317c60b7",
+  "record_count": 10506,
+  "distinct_source_url_count": 9933,
   "records_by_store": {
-    "ВкусВилл": 554,
+    "ВкусВилл": 2798,
     "Магнит": 3044,
     "Перекрёсток": 3967,
     "Пятёрочка": 38,
@@ -14,31 +14,31 @@
     "Яндекс Лавка": 618
   },
   "records_by_category": {
-    "Молоко и кисломолочные продукты": 1711,
-    "Яйца": 82,
-    "Сыры": 1022,
-    "Мясо и птица": 551,
-    "Крупы, макароны, мука и бобовые": 1242,
-    "Колбасы, ветчина и мясная гастрономия": 1041,
-    "Хлеб и хлебцы": 577,
-    "Овощи, фрукты, ягоды и грибы": 780,
-    "Рыба и морепродукты": 740,
-    "Масла и жиры": 298,
-    "Орехи, семена и сухофрукты": 218
+    "Молоко и кисломолочные продукты": 1937,
+    "Яйца": 87,
+    "Сыры": 1251,
+    "Мясо и птица": 767,
+    "Крупы, макароны, мука и бобовые": 1364,
+    "Колбасы, ветчина и мясная гастрономия": 1174,
+    "Хлеб и хлебцы": 700,
+    "Овощи, фрукты, ягоды и грибы": 1224,
+    "Рыба и морепродукты": 1253,
+    "Масла и жиры": 357,
+    "Орехи, семена и сухофрукты": 392
   },
   "records_by_review_status": {
-    "pending": 7322,
-    "incomplete": 940
+    "pending": 8840,
+    "incomplete": 1666
   },
   "records_with_confirmed_barcode": 178,
   "missing_nutrients": {
-    "kcal": 1,
-    "protein_g": 156,
-    "fat_g": 86,
-    "carbs_g": 841,
-    "sugar_g": 8227,
-    "salt_g": 8141,
-    "fiber_g": 8262
+    "kcal": 17,
+    "protein_g": 204,
+    "fat_g": 124,
+    "carbs_g": 1523,
+    "sugar_g": 10392,
+    "salt_g": 10160,
+    "fiber_g": 10506
   },
   "scope": "Основные продукты питания из ранее собранных российских розничных карточек. Категории предварительные.",
   "unit": "Nutrients are per 100 g as recorded by the collection pipeline; source basis requires review before publication.",
@@ -114,10 +114,27 @@
       },
       "held_separately": 16,
       "barcode_enrichments": 0
+    },
+    {
+      "id": "2026-11-28-06",
+      "record_count": 2244,
+      "records_by_store": {
+        "ВкусВилл": 2244
+      },
+      "records_by_review_status": {
+        "incomplete": 726,
+        "pending": 1518
+      },
+      "source_csv_sha256": "914dbd94945f2956f2875999464524e6d4007ae10b0f504a80e00f90b0ba4416",
+      "source_kinds": {
+        "direct_page": 2244
+      },
+      "held_separately": 6,
+      "barcode_enrichments": 0
     }
   ],
   "held_file": "held_2026-11-28.json",
-  "held_record_count": 113,
+  "held_record_count": 119,
   "source_issues_file": "source_issues_2026-11-28.json",
   "source_issues_count": 4
 }

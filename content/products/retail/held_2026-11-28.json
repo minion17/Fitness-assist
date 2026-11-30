@@ -7385,5 +7385,161 @@
         "name": "Молоко ультрапастеризованное Вкуснотеево 3.2% 200мл"
       }
     ]
+  },
+  {
+    "source_record_id": "lenta-643907",
+    "store": "Лента",
+    "name": "Творог КОРОВКА ИЗ КОРЕНОВКИ 9%, без змж, 650г",
+    "brand": "КОРОВКА ИЗ КОРЕНОВКИ",
+    "manufacturer": null,
+    "category": "Молоко и кисломолочные продукты",
+    "category_status": "provisional",
+    "kcal": 157.0,
+    "protein_g": 16.0,
+    "fat_g": 9.0,
+    "carbs_g": 3.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/tvorog-9-paket-bez-zmzh-rossiya-650g-643907/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n157\nКкал\n16\nБелки\n9\nЖиры\n3\nУглеводы",
+      "energy_value": "157 кКал/657 кДж"
+    },
+    "source_snapshot_sha256": "ee510977dc4f142681ea6ddeb47ca6eba7fec9ccd457fdf6460a89afa39be881",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "899",
+        "name": "Творог Коровка из Кореновки 9% 650г"
+      },
+      {
+        "id": "32767",
+        "name": "Творог Коровка Из Кореновки 9%, 650г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-710799",
+    "store": "Лента",
+    "name": "Творог DANKE безлактозный 5%, без змж, 350г",
+    "brand": "DANKE",
+    "manufacturer": null,
+    "category": "Молоко и кисломолочные продукты",
+    "category_status": "provisional",
+    "kcal": 110.0,
+    "protein_g": 15.0,
+    "fat_g": 5.0,
+    "carbs_g": 1.5,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/tvorog-bezlaktoznyjj-5-plenka-bez-zmzh-belarus-350g-710799/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n110\nКкал\n15\nБелки\n5\nЖиры\n1.5\nУглеводы",
+      "energy_value": "110 кКал/470 кДж"
+    },
+    "source_snapshot_sha256": "4831f020f696cd3a71e7ddca0148acc0b71c26b2ab8b4688f9f93f08bf5b4b43",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "23531",
+        "name": "Безлактозный творог Danke 5% 350г"
+      },
+      {
+        "id": "6",
+        "name": "Творог Danke безлактозный 5% БЗМЖ, 350г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-901943",
+    "store": "Лента",
+    "name": "Творог пластовой АНФИСКИНО обезжиренный менее 1,8%, без змж, 250г",
+    "brand": "АНФИСКИНО",
+    "manufacturer": null,
+    "category": "Молоко и кисломолочные продукты",
+    "category_status": "provisional",
+    "kcal": 96.0,
+    "protein_g": 18.0,
+    "fat_g": 1.2,
+    "carbs_g": 3.3,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/tvorog-plastovojj-obezzhirennyjj-menee-18-bez-zmzh-rossiya-250g-901943/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n96\nКкал\n18\nБелки\n1.2\nЖиры\n3.3\nУглеводы",
+      "energy_value": "96 ккал/406,5 кДж"
+    },
+    "source_snapshot_sha256": "7eec5771b169d6e70b0b82c8cb80a87cba935bb33f3aa2c6be7401cbb2937132",
+    "hold_reason": "fat_conflicts_with_name"
+  },
+  {
+    "source_record_id": "lenta-600192",
+    "store": "Лента",
+    "name": "Йогурт питьевой СЕЛО ЗЕЛЁНОЕ Персик, курага, орехи, мед 2,5%, без змж, 260г",
+    "brand": "СЕЛО ЗЕЛЕНОЕ",
+    "manufacturer": null,
+    "category": "Молоко и кисломолочные продукты",
+    "category_status": "provisional",
+    "kcal": 45.0,
+    "protein_g": 2.0,
+    "fat_g": 0.4,
+    "carbs_g": 2.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/jjogurt-pitevojj-persik-kuraga-orehi-med-25-bez-zmzh-rossiya-260g-600192/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n45\nКкал\n2\nБелки\n0.4\nЖиры\n2\nУглеводы",
+      "energy_value": "45 кКал/188 кДж"
+    },
+    "source_snapshot_sha256": "535e12cf53849f0fef3db87d2f451bf25358026abd09166773c6fa966bf301df",
+    "hold_reason": "fat_conflicts_with_name"
   }
 ]

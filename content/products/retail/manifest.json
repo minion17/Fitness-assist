@@ -1,33 +1,33 @@
 {
   "snapshot_date": "2026-11-28",
   "file": "ru_core_2026-11-28.json",
-  "sha256": "deddc5369081b16c93359c99c4f5b0acba01efbad1e999af85b3bc32dc43baee",
-  "record_count": 10923,
-  "distinct_source_url_count": 10350,
+  "sha256": "1f64d1c15aa3ba072bd64c4ef188f024997d346ded5cf5086ffd9d295eba8444",
+  "record_count": 11001,
+  "distinct_source_url_count": 10428,
   "records_by_store": {
     "ВкусВилл": 2798,
     "Магнит": 3044,
     "Перекрёсток": 3967,
     "Пятёрочка": 38,
-    "Лента": 443,
+    "Лента": 521,
     "Дикси": 15,
     "Яндекс Лавка": 618
   },
   "records_by_category": {
-    "Молоко и кисломолочные продукты": 2112,
-    "Яйца": 105,
+    "Молоко и кисломолочные продукты": 2147,
+    "Яйца": 108,
     "Сыры": 1273,
     "Мясо и птица": 806,
     "Крупы, макароны, мука и бобовые": 1371,
     "Колбасы, ветчина и мясная гастрономия": 1201,
     "Хлеб и хлебцы": 712,
-    "Овощи, фрукты, ягоды и грибы": 1257,
+    "Овощи, фрукты, ягоды и грибы": 1285,
     "Рыба и морепродукты": 1292,
-    "Масла и жиры": 399,
-    "Орехи, семена и сухофрукты": 395
+    "Масла и жиры": 401,
+    "Орехи, семена и сухофрукты": 405
   },
   "records_by_review_status": {
-    "pending": 9257,
+    "pending": 9335,
     "incomplete": 1666
   },
   "records_with_confirmed_barcode": 178,
@@ -36,9 +36,9 @@
     "protein_g": 204,
     "fat_g": 124,
     "carbs_g": 1523,
-    "sugar_g": 10809,
-    "salt_g": 10577,
-    "fiber_g": 10923
+    "sugar_g": 10887,
+    "salt_g": 10655,
+    "fiber_g": 11001
   },
   "scope": "Основные продукты питания из ранее собранных российских розничных карточек. Категории предварительные.",
   "unit": "Nutrients are per 100 g as recorded by the collection pipeline; source basis requires review before publication.",
@@ -147,10 +147,26 @@
       },
       "held_separately": 59,
       "barcode_enrichments": 0
+    },
+    {
+      "id": "2026-11-28-08",
+      "record_count": 78,
+      "records_by_store": {
+        "Лента": 78
+      },
+      "records_by_review_status": {
+        "pending": 78
+      },
+      "source_csv_sha256": "3481e4567b5cab94a9ac5e0f74146b684cacc196b8269035743f4a3c77ad34ad",
+      "source_kinds": {
+        "browser_page": 78
+      },
+      "held_separately": 63,
+      "barcode_enrichments": 0
     }
   ],
   "held_file": "held_2026-11-28.json",
-  "held_record_count": 178,
+  "held_record_count": 182,
   "source_issues_file": "source_issues_2026-11-28.json",
   "source_issues_count": 4
 }

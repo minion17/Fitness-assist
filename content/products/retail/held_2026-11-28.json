@@ -7541,5 +7541,2249 @@
     },
     "source_snapshot_sha256": "535e12cf53849f0fef3db87d2f451bf25358026abd09166773c6fa966bf301df",
     "hold_reason": "fat_conflicts_with_name"
+  },
+  {
+    "source_record_id": "lenta-347157",
+    "store": "Лента",
+    "name": "Сельдь РУССКОЕ МОРЕ Исландка, филе-кусочки в красновинной заливке, 115г",
+    "brand": "РУССКОЕ МОРЕ",
+    "manufacturer": null,
+    "category": "Рыба и морепродукты",
+    "category_status": "provisional",
+    "kcal": 220.0,
+    "protein_g": 15.0,
+    "fat_g": 16.0,
+    "carbs_g": 4.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/seld-islandka-file-kusochki-v-krasnovinnojj-zalivke-zhb-rossiya-115g-347157/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n220\nКкал\n15\nБелки\n16\nЖиры\n4\nУглеводы",
+      "energy_value": null
+    },
+    "source_snapshot_sha256": "19342d7a8abee7ff7692989f582631fba8605519015aa5970589598b5c75be2e",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "3135",
+        "name": "Сельдь Русское море Исландка филе-кусочки в красновинной заливке 115г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-452847",
+    "store": "Лента",
+    "name": "Форель слабосоленая МЕРИДИАН филе-кусок, 150г",
+    "brand": "МЕРИДИАН",
+    "manufacturer": null,
+    "category": "Рыба и морепродукты",
+    "category_status": "provisional",
+    "kcal": 290.0,
+    "protein_g": 20.0,
+    "fat_g": 23.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/forel-file-kusok-ss-rossiya-150g-452847/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n290\nКкал\n20\nБелки\n23\nЖиры\n0\nУглеводы",
+      "energy_value": "290 кКал/1190 кДж"
+    },
+    "source_snapshot_sha256": "3b0b25a715cc4e4c9eeacda76e68cdce331cf563fc0fcc8595cfd7c60e606a8c",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "lavka-813198958d7b4c15a0bc2dca623b58f0000200010001",
+        "name": "Форель слабосолёная «Меридиан» филе-кусок, 150 г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-388455",
+    "store": "Лента",
+    "name": "Килька ВКУСНЫЕ КОНСЕРВЫ в томатном соусе, обжаренная, 240г",
+    "brand": "ВКУСНЫЕ КОНСЕРВЫ",
+    "manufacturer": null,
+    "category": "Рыба и морепродукты",
+    "category_status": "provisional",
+    "kcal": 182.0,
+    "protein_g": 14.0,
+    "fat_g": 12.0,
+    "carbs_g": 4.5,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/rybnye-konservy-kilka-obzharennaya-v-tomatnom-souse-klyuch-rossiya-240g-388455/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n182\nКкал\n14\nБелки\n12\nЖиры\n4.5\nУглеводы",
+      "energy_value": "182 кКал/762 кДж"
+    },
+    "source_snapshot_sha256": "95380e2465b586683f2f092c5005eb769136cd53b195e5fb0207d43ec36d723c",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "lavka-5765d760a7274428b27d95cba8204e9c000200010000",
+        "name": "Килька обжаренная «Вкусные консервы» в томатном соусе, 240 г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-504921",
+    "store": "Лента",
+    "name": "Тунец натуральный ВКУСНЫЕ КОНСЕРВЫ филе, 185г",
+    "brand": "ВКУСНЫЕ КОНСЕРВЫ",
+    "manufacturer": null,
+    "category": "Рыба и морепродукты",
+    "category_status": "provisional",
+    "kcal": 100.0,
+    "protein_g": 25.0,
+    "fat_g": 0.8,
+    "carbs_g": 4.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/rybnye-konservy-tunec-file-naturalnoe-rossiya-185g-504921/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n100\nКкал\n25\nБелки\n0.8\nЖиры\n4\nУглеводы",
+      "energy_value": null
+    },
+    "source_snapshot_sha256": "a3b2ac5690a543a36e664e584afdabfcee4551e5532540e296ac527239c3a330",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "lavka-0c1e99d1d5ec4321b3626baadd81d95e000100020000",
+        "name": "Тунец филе «Вкусные консервы» натуральный, 185 г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-168768",
+    "store": "Лента",
+    "name": "Креветки Королевские варено-мороженые AGAMA XXL неразделанные 41/50, 700г",
+    "brand": "AGAMA",
+    "manufacturer": null,
+    "category": "Рыба и морепродукты",
+    "category_status": "provisional",
+    "kcal": 73.0,
+    "protein_g": 16.0,
+    "fat_g": 0.8,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/krevetki-xxl-korolevskaya-vm-sg4150zam-rossiya-700g-168768/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n73\nКкал\n16\nБелки\n0.8\nЖиры\n0\nУглеводы",
+      "energy_value": "73 кКал"
+    },
+    "source_snapshot_sha256": "8b91ea7efd7f15df866320fd2cce12b210399b5d936437976405ee6a5dfbb7b9",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "lavka-5c4824e3e8744475960b89d9309a8704000100010001",
+        "name": "Креветки королевские 41/50 XXL Agama неразделанные варёно-мороженые, 700 г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-641209",
+    "store": "Лента",
+    "name": "Форель слабосоленая РУССКОЕ МОРЕ филе-кусок, 200г",
+    "brand": "РУССКОЕ МОРЕ",
+    "manufacturer": null,
+    "category": "Рыба и морепродукты",
+    "category_status": "provisional",
+    "kcal": 180.0,
+    "protein_g": 18.0,
+    "fat_g": 12.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/forel-fk-sls-vu-rossiya-200g-641209/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n180\nКкал\n18\nБелки\n12\nЖиры\n0\nУглеводы",
+      "energy_value": "180 кКал/750 кДж"
+    },
+    "source_snapshot_sha256": "23108f0327ec3e67939174ce3934d111dc299502a69de664f0446927d245dbc2",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "magnit-3328360052",
+        "name": "Форель Русское море слабосоленая филе-кусок 200г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-518391",
+    "store": "Лента",
+    "name": "Форель слабосоленая МИРАМАР филе-кусок, 200г",
+    "brand": "МИРАМАР",
+    "manufacturer": null,
+    "category": "Рыба и морепродукты",
+    "category_status": "provisional",
+    "kcal": 110.0,
+    "protein_g": 17.3,
+    "fat_g": 4.7,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/forel-file-kusok-ss-rossiya-200g-518391/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n110\nКкал\n17.3\nБелки\n4.7\nЖиры\n0\nУглеводы",
+      "energy_value": "110 кКал/470 кДж"
+    },
+    "source_snapshot_sha256": "9749a7ce15d89acf07097f4c5b0f0d5adf9bd222552049a4ea45b8f218b431cf",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "39277",
+        "name": "Форель Мирамар филе-кусок слабосолёная, 200г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-128095",
+    "store": "Лента",
+    "name": "Сельдь VICI К картошке, филе в масле, 240г",
+    "brand": "VICI",
+    "manufacturer": null,
+    "category": "Рыба и морепродукты",
+    "category_status": "provisional",
+    "kcal": 191.0,
+    "protein_g": 11.8,
+    "fat_g": 16.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/seld-k-kartoshke-file-v-masle-rossiya-240g-128095/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n191\nКкал\n11.8\nБелки\n16\nЖиры\n0\nУглеводы",
+      "energy_value": null
+    },
+    "source_snapshot_sha256": "21f6d4f033983a17a1a106a305199e4ea95797e832704dc5f09da771b7a57a80",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "31008",
+        "name": "Сельдь Vici Филе к картошке в масле 240г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-218704",
+    "store": "Лента",
+    "name": "Сельдь VICI К картошке филе-кусочки в масле, 150г",
+    "brand": "VICI",
+    "manufacturer": null,
+    "category": "Рыба и морепродукты",
+    "category_status": "provisional",
+    "kcal": 192.0,
+    "protein_g": 11.8,
+    "fat_g": 16.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/seld-k-kartoshke-file-kusochki-v-masle-rossiya-150g-218704/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n192\nКкал\n11.8\nБелки\n16\nЖиры\n0\nУглеводы",
+      "energy_value": null
+    },
+    "source_snapshot_sha256": "f0d06726c78cb22c360a88c08d88edbfe92733593bd296eb3b5589794f71b6a5",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "23489",
+        "name": "Сельдь Vici к картошке филе-кусочки в масле 150г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-484545",
+    "store": "Лента",
+    "name": "Филе бедра индейки ИНДИЛАЙТ, 410г",
+    "brand": "ИНДИЛАЙТ",
+    "manufacturer": null,
+    "category": "Мясо и птица",
+    "category_status": "provisional",
+    "kcal": 150.0,
+    "protein_g": 16.0,
+    "fat_g": 9.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/file-bedra-indejjki-ohl-gvu-rossiya-410g-484545/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n150\nКкал\n16\nБелки\n9\nЖиры\n0\nУглеводы",
+      "energy_value": "150 кКал/640 кДж"
+    },
+    "source_snapshot_sha256": "f202727b034db990be8740148e28fbe83b23fc80e750f024ef91b5ccc3772d3d",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "5848",
+        "name": "Филе Индилайт бедра индейки 410г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-430753",
+    "store": "Лента",
+    "name": "Фарш из индейки ИНДИЛАЙТ Классический, 450г",
+    "brand": "ИНДИЛАЙТ",
+    "manufacturer": null,
+    "category": "Мясо и птица",
+    "category_status": "provisional",
+    "kcal": 230.0,
+    "protein_g": 16.0,
+    "fat_g": 18.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/farsh-iz-indejjki-klassicheskijj-lotok-gvu-rossiya-450g-430753/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n230\nКкал\n16\nБелки\n18\nЖиры\n0\nУглеводы",
+      "energy_value": null
+    },
+    "source_snapshot_sha256": "bf57db1397ec474779fb85efe02858aec12c00418c54c689f44d5331d99b579f",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "lavka-45eee795e7a0446c99b9161ee166a913000300010000",
+        "name": "Фарш из индейки «Индилайт» Классический, 450 г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-484629",
+    "store": "Лента",
+    "name": "Филе грудки индейки ИНДИЛАЙТ, 500г",
+    "brand": "ИНДИЛАЙТ",
+    "manufacturer": null,
+    "category": "Мясо и птица",
+    "category_status": "provisional",
+    "kcal": 100.0,
+    "protein_g": 20.0,
+    "fat_g": 2.5,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/file-grudki-indejjki-ohl-gvu-rossiya-500g-484629/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n100\nКкал\n20\nБелки\n2.5\nЖиры\n0\nУглеводы",
+      "energy_value": "100 ккал/430 кДж"
+    },
+    "source_snapshot_sha256": "8d1a794de3a5163fa2fd4cf532b68e5f5139966afa013c026cf334ba4bfd63e9",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "582",
+        "name": "Филе грудки индейки Индилайт 500г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-645481",
+    "store": "Лента",
+    "name": "Набор для бульона из утенка ОЗЁРКА, 400г",
+    "brand": "ОЗЁРКА",
+    "manufacturer": null,
+    "category": "Мясо и птица",
+    "category_status": "provisional",
+    "kcal": 240.0,
+    "protein_g": 15.0,
+    "fat_g": 20.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/nabor-dlya-bulona-iz-utenka-ohl-rossiya-400g-645481/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n240\nКкал\n15\nБелки\n20\nЖиры\n0\nУглеводы",
+      "energy_value": "240 ккал/1000 кДж"
+    },
+    "source_snapshot_sha256": "11fc1015472dcc2438f709528a47082468d6ee2e6d0199b80c9bd9f0600aa35b",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "4805",
+        "name": "Набор для бульона Озёрка из утенка 400г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-674987",
+    "store": "Лента",
+    "name": "Колбаса сыровяленая ИНДИЛАЙТ Sabroso Roso, нарезка, 70г",
+    "brand": "ИНДИЛАЙТ",
+    "manufacturer": null,
+    "category": "Колбасы, ветчина и мясная гастрономия",
+    "category_status": "provisional",
+    "kcal": 190.0,
+    "protein_g": 28.0,
+    "fat_g": 8.0,
+    "carbs_g": 1.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/kolbasa-sabroso-roso-sv-nar-rossiya-70g-674987/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n190\nКкал\n28\nБелки\n8\nЖиры\n1\nУглеводы",
+      "energy_value": null
+    },
+    "source_snapshot_sha256": "fdec36a1c6d6a01444daed0dd504d198c2e11de46fd09fd488d42b63df63f9e4",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "27049",
+        "name": "Колбаса Sabroso Roso сыровяленая нарезка Индилайт 70г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-702449",
+    "store": "Лента",
+    "name": "Сосиски ПАПА МОЖЕТ Сочные, 410г",
+    "brand": "ПАПА МОЖЕТ",
+    "manufacturer": null,
+    "category": "Колбасы, ветчина и мясная гастрономия",
+    "category_status": "provisional",
+    "kcal": 158.0,
+    "protein_g": 8.0,
+    "fat_g": 14.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/sosiski-sochnye-po-mgs-rossiya-410g-702449/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n158\nКкал\n8\nБелки\n14\nЖиры\n0\nУглеводы",
+      "energy_value": "158 ккал/654 кдж"
+    },
+    "source_snapshot_sha256": "3d5a3f5a9416f171295228fdc8e5b67ab5853da4066b426a1d16bd761514c003",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "828",
+        "name": "Сосиски Папа может Сочные 410г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-903081",
+    "store": "Лента",
+    "name": "Колбаса сыровяленая ОХОТНЫЙ РЯД Фрусто, 100г",
+    "brand": "ОХОТНЫЙ РЯД",
+    "manufacturer": null,
+    "category": "Колбасы, ветчина и мясная гастрономия",
+    "category_status": "provisional",
+    "kcal": 440.0,
+    "protein_g": 19.0,
+    "fat_g": 40.0,
+    "carbs_g": 1.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/kolbasa-frusto-sv-mgs-rossiya-100g-903081/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n440\nКкал\n19\nБелки\n40\nЖиры\n1\nУглеводы",
+      "energy_value": "440 кКал/1842 кДж"
+    },
+    "source_snapshot_sha256": "ddbda6160e5eeb4f2e1e08faaf4d0237d3aba516b7b4351f36a16087688adb83",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "2095",
+        "name": "Колбаса Фрусто сыровяленая Охотный ряд 100г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-716031",
+    "store": "Лента",
+    "name": "Колбаса вареная РЕМИТ Молочная, 500г",
+    "brand": "РЕМИТ",
+    "manufacturer": null,
+    "category": "Колбасы, ветчина и мясная гастрономия",
+    "category_status": "provisional",
+    "kcal": 240.0,
+    "protein_g": 11.0,
+    "fat_g": 22.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/kolbasa-molochnaya-bo-vu-srez-rossiya-500g-716031/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n240\nКкал\n11\nБелки\n22\nЖиры\n0\nУглеводы",
+      "energy_value": "240 ккал/1000 кДж"
+    },
+    "source_snapshot_sha256": "7c2179186e7fda0d0b35685e213354dac64cc749f1e8801bbdb07a94424f2e5f",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "31540",
+        "name": "Колбаса варёная Ремит Молочная, 500г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-570179",
+    "store": "Лента",
+    "name": "Колбаса полукопченая ЧЕРКИЗОВО Варшавская, 350г",
+    "brand": "ЧЕРКИЗОВО",
+    "manufacturer": null,
+    "category": "Колбасы, ветчина и мясная гастрономия",
+    "category_status": "provisional",
+    "kcal": 343.0,
+    "protein_g": 15.0,
+    "fat_g": 27.0,
+    "carbs_g": 10.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/kolbasa-varshavskaya-pk-vu-rossiya-350g-570179/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n343\nКкал\n15\nБелки\n27\nЖиры\n10\nУглеводы",
+      "energy_value": "343 кКал/1436 кДж"
+    },
+    "source_snapshot_sha256": "5ade4e55662856a97c011337df5244d945d4f61043b8a2e53d87d416272883ed",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "30990",
+        "name": "Колбаса Черкизово Варшавская полукопченая 350г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-864359",
+    "store": "Лента",
+    "name": "Колбаса вареная РУБЛЁВСКИЙ Докторская, 400г",
+    "brand": "РУБЛЁВСКИЙ",
+    "manufacturer": null,
+    "category": "Колбасы, ветчина и мясная гастрономия",
+    "category_status": "provisional",
+    "kcal": 230.0,
+    "protein_g": 12.0,
+    "fat_g": 20.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/kolbasa-doktorskaya-var-pa-rossiya-400g-864359/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n230\nКкал\n12\nБелки\n20\nЖиры\n0\nУглеводы",
+      "energy_value": "230 кКал/940 кДж"
+    },
+    "source_snapshot_sha256": "87e190fd09b779a3acef41b92a7911ea1882618db227a2e6750a28e900e7bfea",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "27019",
+        "name": "Колбаса Рублевский Докторская вареная 400г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-637457",
+    "store": "Лента",
+    "name": "Сыр полутвердый БРЕСТ-ЛИТОВСК Сливочный 50%, без змж, 180г",
+    "brand": "БРЕСТ-ЛИТОВСК",
+    "manufacturer": null,
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 288.6,
+    "protein_g": 22.5,
+    "fat_g": 29.5,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/syr-polutverdyjj-slivochnyjj-50-bez-zmzh-belarus-180g-637457/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n288.6\nКкал\n22.5\nБелки\n29.5\nЖиры\n0\nУглеводы",
+      "energy_value": "288,6 кКал/1203,8 кДж"
+    },
+    "source_snapshot_sha256": "d12adfbf4f59399f27a756d4ccd1109ca52cae21278d96123f2ff5d840ab0115",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "magnit-8000162561",
+        "name": "Сыр полутвердый сливочный Брест-Литовск 50% 180г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-218460",
+    "store": "Лента",
+    "name": "Сыр творожный HOCHLAND сливочный 60%, без змж, 140г",
+    "brand": "HOCHLAND",
+    "manufacturer": null,
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 238.0,
+    "protein_g": 6.1,
+    "fat_g": 22.2,
+    "carbs_g": 3.5,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/syr-tvorozhnyjj-slivochnyjj-60-bez-zmzh-rossiya-140g-218460/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n238\nКкал\n6.1\nБелки\n22.2\nЖиры\n3.5\nУглеводы",
+      "energy_value": "238 кКал/995 кДж"
+    },
+    "source_snapshot_sha256": "c101501dedb470d0f6a702c98248cdd443ae5d48f1b688673753f0e188318dc4",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "12993",
+        "name": "Сыр творожный Hochland сливочный 60% 140г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-299540",
+    "store": "Лента",
+    "name": "Сыр УМАЛАТ Сулугуни 45%, без змж, 280г",
+    "brand": "УМАЛАТ",
+    "manufacturer": null,
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 279.0,
+    "protein_g": 21.9,
+    "fat_g": 21.2,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/syr-suluguni-45-bez-zmzh-rossiya-280g-299540/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n279\nКкал\n21.9\nБелки\n21.2\nЖиры\n0\nУглеводы",
+      "energy_value": "279 кКал/1168 кДж"
+    },
+    "source_snapshot_sha256": "fdeeb70fedaa6b5d157e9caebf06e5e44d38fb59875599d67f7f40064995617b",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "23274",
+        "name": "Сыр Умалат Сулугуни 45% 280г"
+      },
+      {
+        "id": "32850",
+        "name": "Сыр Умалат Сулугуни 45% БЗМЖ 280г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-655591",
+    "store": "Лента",
+    "name": "Сыр СЕЛО ЗЕЛЕНОЕ Премиум Гауда 40%, нарезка, без змж, 130г",
+    "brand": "СЕЛО ЗЕЛЁНОЕ",
+    "manufacturer": null,
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 294.0,
+    "protein_g": 26.7,
+    "fat_g": 20.8,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/syr-gauda-premium-nar-40-bez-zmzh-rossiya-130g-655591/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n294\nКкал\n26.7\nБелки\n20.8\nЖиры\n0\nУглеводы",
+      "energy_value": null
+    },
+    "source_snapshot_sha256": "85a77498b517035eaf9eb54482fc066bf5f5c3e1dd2cb084fea9c513c04540a6",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "26634",
+        "name": "Сыр Гауда Премиум нарезка Село Зеленое 40% 130г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-529204",
+    "store": "Лента",
+    "name": "Сыр мягкий PRESIDENT Petit Brie с белой плесенью 60%, без змж, 125г",
+    "brand": "PRESIDENT",
+    "manufacturer": null,
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 360.0,
+    "protein_g": 17.0,
+    "fat_g": 32.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/syr-myagkijj-s-belojj-plesenyu-petit-brie-60-bez-zmzh-rossiya-125g-529204/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n360\nКкал\n17\nБелки\n32\nЖиры\n0\nУглеводы",
+      "energy_value": null
+    },
+    "source_snapshot_sha256": "c8e5d8ee143feeba78f40ee657634fb3703f6d58310f41327fd3da122719a2a3",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "20073",
+        "name": "Сыр President Petit Brie мягкий с белой плесенью 60% 125г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-176325",
+    "store": "Лента",
+    "name": "Сыр GALBANI Моцарелла 45%, без змж, 220г",
+    "brand": "GALBANI",
+    "manufacturer": null,
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 231.0,
+    "protein_g": 16.5,
+    "fat_g": 17.0,
+    "carbs_g": 3.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/syr-mocarella-45-bez-zmzh-rossiya-220g-176325/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n231\nКкал\n16.5\nБелки\n17\nЖиры\n3\nУглеводы",
+      "energy_value": "231 кКал"
+    },
+    "source_snapshot_sha256": "608bdf637df844b04bb32d0135573c514f122ac5c0fb8e6ffab93e30385e94a7",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "385",
+        "name": "Сыр Galbani Моцарелла 45% БЗМЖ 220г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-66270",
+    "store": "Лента",
+    "name": "Сыр плавленый PRESIDENT Сливочный 45%, без змж, 400г",
+    "brand": "PRESIDENT",
+    "manufacturer": null,
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 230.0,
+    "protein_g": 8.5,
+    "fat_g": 18.0,
+    "carbs_g": 8.5,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/syr-plavlenyjj-slivochnyjj-45-bez-zmzh-rossiya-400g-66270/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n230\nКкал\n8.5\nБелки\n18\nЖиры\n8.5\nУглеводы",
+      "energy_value": "230 кКал"
+    },
+    "source_snapshot_sha256": "f53a6d2b79a36377f16ad5fb27fb63f71a07d3f711c357d5c0734f7fd8ba8a0f",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "19892",
+        "name": "Сыр плавленый President Сливочный 45% 400г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-31878",
+    "store": "Лента",
+    "name": "Сыр плавленый HOCHLAND сливочный 55%, без змж, 200г",
+    "brand": "HOCHLAND",
+    "manufacturer": null,
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 291.0,
+    "protein_g": 9.8,
+    "fat_g": 25.8,
+    "carbs_g": 4.8,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/syr-plavlenyjj-slivochnyjj-55-vanna-bez-zmzh-rossiya-200g-31878/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n291\nКкал\n9.8\nБелки\n25.8\nЖиры\n4.8\nУглеводы",
+      "energy_value": "291 кКал/1217 кДж"
+    },
+    "source_snapshot_sha256": "626ea071a10d212bea0e4e399dc9f3edb4e55e19d11d9bc9734f2c67a30e3081",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "16986",
+        "name": "Сыр плавленый Hochland сливочный 55% 200г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-646119",
+    "store": "Лента",
+    "name": "Сыр СЕЛО ЗЕЛЕНОЕ Сливочный 50%, без змж, 180г",
+    "brand": "СЕЛО ЗЕЛЕНОЕ",
+    "manufacturer": null,
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 350.0,
+    "protein_g": 26.7,
+    "fat_g": 27.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/syr-slivochnyjj-50-bez-zmzh-rossiya-180g-646119/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n350\nКкал\n26.7\nБелки\n27\nЖиры\n0\nУглеводы",
+      "energy_value": "350 кКал/1465 кДж"
+    },
+    "source_snapshot_sha256": "caede254fc6256786db5d94781e91174bd11774e354df2cea685bcb698af8378",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "12147",
+        "name": "Сыр Сливочный Село Зеленое 50% 180г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-58202",
+    "store": "Лента",
+    "name": "Сыр плавленый HOCHLAND сливочный 55%, без змж, 400г",
+    "brand": "HOCHLAND",
+    "manufacturer": null,
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 291.0,
+    "protein_g": 9.8,
+    "fat_g": 25.8,
+    "carbs_g": 4.8,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/syr-plavlenyjj-slivochnyjj-55-vanna-bez-zmzh-rossiya-400g-58202/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n291\nКкал\n9.8\nБелки\n25.8\nЖиры\n4.8\nУглеводы",
+      "energy_value": "291 кКал/1217 кДж"
+    },
+    "source_snapshot_sha256": "2607216e35c729ea452246ae68f73d7cefab2c97fe9d48441de0cd574d44c9e8",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "23218",
+        "name": "Сыр плавленый Hochland сливочный 55% 400г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-79838",
+    "store": "Лента",
+    "name": "Сыр плавленый КАРАТ Дружба 45%, без змж, 400г",
+    "brand": "КАРАТ",
+    "manufacturer": null,
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 207.0,
+    "protein_g": 5.6,
+    "fat_g": 16.2,
+    "carbs_g": 9.8,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/syr-plavlenyjj-druzhba-45-vanna-bez-zmzh-rossiya-400g-79838/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n207\nКкал\n5.6\nБелки\n16.2\nЖиры\n9.8\nУглеводы",
+      "energy_value": null
+    },
+    "source_snapshot_sha256": "1f4d1dae851f473fb21ec560a0d3f0ed1298b8c323b26dc379c535fbb2f8df45",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "3708",
+        "name": "Сыр плавленый Карат Дружба 45% 400г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-719082",
+    "store": "Лента",
+    "name": "Сыр СЫРОБОГАТОВ Маасдам 45%, без змж, 180г",
+    "brand": "СЫРОБОГАТОВ",
+    "manufacturer": null,
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 334.0,
+    "protein_g": 26.8,
+    "fat_g": 25.2,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/syr-maasdam-45-bez-zmzh-rossiya-180g-719082/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n334\nКкал\n26.8\nБелки\n25.2\nЖиры\n0\nУглеводы",
+      "energy_value": "334 кКал/1388 кДж"
+    },
+    "source_snapshot_sha256": "8b3ed4e1d88901dac6d285f0412bd22ed6b1179aee7ef83ee69c2b60c3b6ffdf",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "lavka-cd1028e58b174e96a81afe9baa6e7987000400020001",
+        "name": "Сыр Маасдам «Сыробогатов» 45%, 180 г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-610440",
+    "store": "Лента",
+    "name": "Сыр плавленый PRESIDENT Чизбургер 40%, без змж, 150г",
+    "brand": "PRESIDENT",
+    "manufacturer": null,
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 227.0,
+    "protein_g": 12.5,
+    "fat_g": 17.0,
+    "carbs_g": 6.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/syr-plavlenyjj-lomtevojj-chizburger-40-bez-zmzh-rossiya-150g-610440/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n227\nКкал\n12.5\nБелки\n17\nЖиры\n6\nУглеводы",
+      "energy_value": null
+    },
+    "source_snapshot_sha256": "53d193729f385c5b928023f038db8472f769672fa07aa4522a29e69179bf6a51",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "lavka-e85a7c0ac912446b99bf3cd0d99752ec000300010000",
+        "name": "Сыр плавленый Чизбургер President 40%, 150 г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-701471",
+    "store": "Лента",
+    "name": "Сыр ЛАМБЕР Легкий 30%, без змж, 230г",
+    "brand": "ЛАМБЕР",
+    "manufacturer": null,
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 261.0,
+    "protein_g": 30.0,
+    "fat_g": 15.7,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/syr-legkijj-30-bez-zmzh-rossiya-230g-701471/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n261\nКкал\n30\nБелки\n15.7\nЖиры\n0\nУглеводы",
+      "energy_value": "261 кКал/1091 кДж"
+    },
+    "source_snapshot_sha256": "8ad6cbf5254371ff6ef5c8d340c751e3a31a4be2eb7b002b2b9d37a39dc97558",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "26646",
+        "name": "Сыр Ламбер легкий 30% 230г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-683651",
+    "store": "Лента",
+    "name": "Сыр СЫРОБОГАТОВ Тильзитер 45%, без змж, 180г",
+    "brand": "СЫРОБОГАТОВ",
+    "manufacturer": null,
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 334.0,
+    "protein_g": 26.8,
+    "fat_g": 25.2,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/syr-tilziter-45-fas-bez-zmzh-rossiya-180g-683651/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n334\nКкал\n26.8\nБелки\n25.2\nЖиры\n0\nУглеводы",
+      "energy_value": "334 кКал/1396 кДж"
+    },
+    "source_snapshot_sha256": "ba0bc18173c36beda5ea107a6e2b1e11310de51de60605f5c8d334773694e384",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "lavka-56f4a882f1704b07b866ccd238c23d98000400020001",
+        "name": "Сыр Тильзитер «Сыробогатов» 45%, 180 г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-31881",
+    "store": "Лента",
+    "name": "Сыр плавленый HOCHLAND с грибами 55%, без змж, 400г",
+    "brand": "HOCHLAND",
+    "manufacturer": null,
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 289.0,
+    "protein_g": 9.0,
+    "fat_g": 26.0,
+    "carbs_g": 5.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/syr-plavlenyjj-s-gribami-55-vanna-bez-zmzh-rossiya-400g-31881/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n289\nКкал\n9\nБелки\n26\nЖиры\n5\nУглеводы",
+      "energy_value": "289 кКал/1194 кДж"
+    },
+    "source_snapshot_sha256": "6a59dd3e00de6c08dd62d009755267e044eca5295e1f5906e7c3d4cebe8f7562",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "19775",
+        "name": "Сыр плавленый с грибами Hochland 55% 400г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-514549",
+    "store": "Лента",
+    "name": "Сыр плавленый ЭКОМИЛК Сливочный 55%, без змж, 350г",
+    "brand": "ЭКОМИЛК",
+    "manufacturer": null,
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 300.0,
+    "protein_g": 10.5,
+    "fat_g": 25.0,
+    "carbs_g": 8.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/syr-plavlenyjj-slivochnyjj-55-bez-zmzh-rossiya-350g-514549/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n300\nКкал\n10.5\nБелки\n25\nЖиры\n8\nУглеводы",
+      "energy_value": "300 кКал/1240 кДж"
+    },
+    "source_snapshot_sha256": "0c44bb5c3aac2b483b5e8f6f4579a413f2b83ea14341204ca4e3368ce10afa9e",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "20097",
+        "name": "Сыр Экомилк плавленый Сливочный 55% 350г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-692843",
+    "store": "Лента",
+    "name": "Сыр творожный SVEZA Сливочный 60%, без змж, 150г",
+    "brand": "SVEZA",
+    "manufacturer": null,
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 234.0,
+    "protein_g": 6.0,
+    "fat_g": 22.0,
+    "carbs_g": 3.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/syr-tvorozhnyjj-slivochnyjj-60--bez-zmzh-belarus-150g-692843/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n234\nКкал\n6\nБелки\n22\nЖиры\n3\nУглеводы",
+      "energy_value": "234 кКал/967 кДж"
+    },
+    "source_snapshot_sha256": "c9da497bf5f58a5d5cbc253f37ba5d5ef039fea2c7d4710569a96f6f3ddaf653",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "4474",
+        "name": "Сыр Sveza творожный Сливочный 60% 150г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-666498",
+    "store": "Лента",
+    "name": "Сыр VIOLA Российский 50% нарезка, без змж, 120г",
+    "brand": "VIOLA",
+    "manufacturer": null,
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 355.0,
+    "protein_g": 21.6,
+    "fat_g": 29.6,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/syr-rossijjskijj-50-nar-bez-zmzh-rossiya-120g-666498/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n355\nКкал\n21.6\nБелки\n29.6\nЖиры\n0\nУглеводы",
+      "energy_value": "355 кКал/1460 кДж"
+    },
+    "source_snapshot_sha256": "c8a637ffc2d7d2a5facba6de3cac2efd96bfbbfaee89f8850e79fd9909fe9467",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "26811",
+        "name": "Сыр Viola Российский нарезка 50% 120г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-218461",
+    "store": "Лента",
+    "name": "Сыр творожный HOCHLAND с зеленью 60%, без змж, 140г",
+    "brand": "HOCHLAND",
+    "manufacturer": null,
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 229.0,
+    "protein_g": 6.1,
+    "fat_g": 21.1,
+    "carbs_g": 3.7,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/syr-tvorozhnyjj-s-zelenyu-60-bez-zmzh-rossiya-140g-218461/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n229\nКкал\n6.1\nБелки\n21.1\nЖиры\n3.7\nУглеводы",
+      "energy_value": "229 кКал/958 кДж"
+    },
+    "source_snapshot_sha256": "d9fcc241757a8bb2b5cca6ebcb257ebb7079d3784fc89f2e894d7f64782f95ea",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "17090",
+        "name": "Сыр творожный Hochland с зеленью 60% 140г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-692822",
+    "store": "Лента",
+    "name": "Сыр творожный SVEZA с зеленью 60%, без змж, 150г",
+    "brand": "SVEZA",
+    "manufacturer": null,
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 216.0,
+    "protein_g": 6.0,
+    "fat_g": 20.0,
+    "carbs_g": 3.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/syr-tvorozhnyjj-s-zelenyu-60--bez-zmzh-belarus-150g-692822/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n216\nКкал\n6\nБелки\n20\nЖиры\n3\nУглеводы",
+      "energy_value": "216 кКал/893 кДж"
+    },
+    "source_snapshot_sha256": "72e0b9a3ea26f2ab5f0fa3bbcc5af005ab882363a68d7ec07d50e7865ee1060e",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "magnit-1000450005",
+        "name": "Сыр Sveza творожный с зеленью 60% 150г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-671855",
+    "store": "Лента",
+    "name": "Сыр HOCHLAND Сулугуни 45%, без змж, 300г",
+    "brand": "HOCHLAND",
+    "manufacturer": null,
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 279.0,
+    "protein_g": 21.9,
+    "fat_g": 21.2,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/syr-suluguni-45-bez-zmzh-rossiya-300g-671855/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n279\nКкал\n21.9\nБелки\n21.2\nЖиры\n0\nУглеводы",
+      "energy_value": "279 кКал/1168 кДж"
+    },
+    "source_snapshot_sha256": "624e5b5115feb46ee1ac5be32d1d2a9dc6374425d71d85d2a89ffe2f393bea7e",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "magnit-8000160075",
+        "name": "Сыр сулугуни Hochland 45% 300г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-302860",
+    "store": "Лента",
+    "name": "Сыр творожный HOCHLAND с лесными грибами 60%, без змж, 140г",
+    "brand": "HOCHLAND",
+    "manufacturer": null,
+    "category": "Сыры",
+    "category_status": "provisional",
+    "kcal": 217.0,
+    "protein_g": 6.6,
+    "fat_g": 19.5,
+    "carbs_g": 3.7,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/syr-tvorozhnyjj-s-lesnymi-gribami-60-bez-zmzh-rossiya-140g-302860/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n217\nКкал\n6.6\nБелки\n19.5\nЖиры\n3.7\nУглеводы",
+      "energy_value": "217 кКал"
+    },
+    "source_snapshot_sha256": "38b0d777bb1726688d597320159f42ecd310bc572a0290025ba98749aa106166",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "20032",
+        "name": "Сыр творожный с лесными грибами 60% Hochland 140г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-678226",
+    "store": "Лента",
+    "name": "Макароны PASTERONI Грандине птитим №122, 400г",
+    "brand": "PASTERONI",
+    "manufacturer": null,
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 350.0,
+    "protein_g": 13.0,
+    "fat_g": 1.5,
+    "carbs_g": 70.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/makarony-grandine-ptitim-122-rossiya-400g-678226/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n350\nКкал\n13\nБелки\n1.5\nЖиры\n70\nУглеводы",
+      "energy_value": null
+    },
+    "source_snapshot_sha256": "71dd1a74f830dd51ab08e3f1b8a2fb80cd3ae8e6ae03e1c9d825ec2e300b5a13",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "magnit-1000519930",
+        "name": "Макароны Pasteroni Грандине Птитим №122 400г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-608527",
+    "store": "Лента",
+    "name": "Мюсли MATTI Соленая карамель, 250г",
+    "brand": "MATTI",
+    "manufacturer": null,
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 414.0,
+    "protein_g": 10.1,
+    "fat_g": 9.4,
+    "carbs_g": 69.9,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/myusli-solenaya-karamel-dojj-pak-rossiya-250g-608527/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n414\nКкал\n10.1\nБелки\n9.4\nЖиры\n69.9\nУглеводы",
+      "energy_value": null
+    },
+    "source_snapshot_sha256": "c370c450554e6105b22dd76b209dd4fb2ad01d63a635d509effe4e7f6fc002ca",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "916",
+        "name": "Мюсли Соленая карамель Matti 250г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-831823",
+    "store": "Лента",
+    "name": "Макароны GRAND DI PASTA Фарфалле, 400г",
+    "brand": "GRAND DI PASTA",
+    "manufacturer": null,
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 346.0,
+    "protein_g": 13.0,
+    "fat_g": 1.3,
+    "carbs_g": 70.5,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/makarony-farfalle-rossiya-400g-831823/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n346\nКкал\n13\nБелки\n1.3\nЖиры\n70.5\nУглеводы",
+      "energy_value": null
+    },
+    "source_snapshot_sha256": "06289d47434b2cc9bb9455eef03976f483f42eb7f9f5f3b3044bf256ad60794e",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "magnit-8000173432",
+        "name": "Макароны Фарфалле Grand Di Pasta 400г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-378169",
+    "store": "Лента",
+    "name": "Хлебцы ржаные ЩЕДРЫЕ тонкие, 170г",
+    "brand": "ЩЕДРЫЕ",
+    "manufacturer": null,
+    "category": "Хлеб и хлебцы",
+    "category_status": "provisional",
+    "kcal": 323.0,
+    "protein_g": 12.0,
+    "fat_g": 3.0,
+    "carbs_g": 62.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/hlebcy-tonkie-rzhanye-rossiya-170g-378169/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n323\nКкал\n12\nБелки\n3\nЖиры\n62\nУглеводы",
+      "energy_value": "323 кКал/1352 кДж"
+    },
+    "source_snapshot_sha256": "0da12cded2f54f35b932230f621ea19bef3c72d75f2a3559e333347d7d4ed140",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "19850",
+        "name": "Хлебцы ржаные тонкие Щедрые 170г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-153996",
+    "store": "Лента",
+    "name": "Масло оливковое ITLV Extra Virgin, 250мл",
+    "brand": "ITLV",
+    "manufacturer": null,
+    "category": "Масла и жиры",
+    "category_status": "provisional",
+    "kcal": 900.0,
+    "protein_g": 0.0,
+    "fat_g": 100.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/maslo-olivkovoe-extra-virgen-stb-ispaniya-250ml-153996/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n900\nКкал\n0\nБелки\n100\nЖиры\n0\nУглеводы",
+      "energy_value": null
+    },
+    "source_snapshot_sha256": "2fbfc71af85298ca11417cd7c455c55c20e6f4510f7e19d652997e5fc63f51c1",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "32533",
+        "name": "Масло оливковое ITLV Extra Virgin, 250мл"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-631697",
+    "store": "Лента",
+    "name": "Шпроты ВКУСНЫЕ КОНСЕРВЫ в масле, Экстра, 270г",
+    "brand": "ВКУСНЫЕ КОНСЕРВЫ",
+    "manufacturer": null,
+    "category": "Рыба и морепродукты",
+    "category_status": "provisional",
+    "kcal": 356.0,
+    "protein_g": 17.0,
+    "fat_g": 32.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/rybnye-konservy-shproty-v-masle-ekstra-rossiya-270g-631697/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n356\nКкал\n17\nБелки\n32\nЖиры\n0\nУглеводы",
+      "energy_value": "356 кКал/1490 кДж"
+    },
+    "source_snapshot_sha256": "fcefedc68712c5c93c96bdd331dac0ee3e9c80fe23a6ab2b99556b693e764b33",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "2828",
+        "name": "Шпроты Вкусные консервы Экстра в масле 270г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-376161",
+    "store": "Лента",
+    "name": "Говядина тушеная ГРОДФУД, 338г",
+    "brand": "ГРОДФУД",
+    "manufacturer": null,
+    "category": "Мясо и птица",
+    "category_status": "provisional",
+    "kcal": 290.0,
+    "protein_g": 15.0,
+    "fat_g": 25.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/myasnye-konservy-govyadina-tushenaya-975-myasa-klyuch-belarus-338g-376161/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n290\nКкал\n15\nБелки\n25\nЖиры\n0\nУглеводы",
+      "energy_value": null
+    },
+    "source_snapshot_sha256": "97014d56cda590f97e54cdeee2c3fc9dda5096c8806318bb0b33817e04300b5b",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "13964",
+        "name": "Говядина Гродфуд тушеная 338г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-370068",
+    "store": "Лента",
+    "name": "Свинина тушеная СОВОК высший сорт, ГОСТ, 325г",
+    "brand": "СОВОК",
+    "manufacturer": null,
+    "category": "Мясо и птица",
+    "category_status": "provisional",
+    "kcal": 349.0,
+    "protein_g": 13.0,
+    "fat_g": 33.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/myasnye-konservy-svinina-tushenaya-gost-vs-sk-klyuch-rossiya-325g-370068/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n349\nКкал\n13\nБелки\n33\nЖиры\n0\nУглеводы",
+      "energy_value": null
+    },
+    "source_snapshot_sha256": "692ba4deaad54a04c4cb48402aac1abc9d17e58d68f297526eff976552cb4edf",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "34842",
+        "name": "Свинина Совок тушёная высший сорт, 325г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-580610",
+    "store": "Лента",
+    "name": "Молоко сгущенное КОРОВКА ИЗ КОРЕНОВКИ вареное с сахаром 8,5%, без змж, 360г",
+    "brand": "КОРОВКА ИЗ КОРЕНОВКИ",
+    "manufacturer": null,
+    "category": "Молоко и кисломолочные продукты",
+    "category_status": "provisional",
+    "kcal": 330.0,
+    "protein_g": 6.0,
+    "fat_g": 8.5,
+    "carbs_g": 57.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/moloko-sgushchennoe-s-saharom-varjnoe-mdzh-85-bez-zmzh-rossiya-360g-580610/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n330\nКкал\n6\nБелки\n8.5\nЖиры\n57\nУглеводы",
+      "energy_value": "330 кКал/1392 кДж"
+    },
+    "source_snapshot_sha256": "f7371946544cd2366477e28cdb7b3fd258d42d12c5cd8c98304900f6081aaf8d",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "2366",
+        "name": "Молоко варёное сгущённое Коровка из Кореновки с сахаром 8.5% 360г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-672972",
+    "store": "Лента",
+    "name": "Фасоль печеная ПИКАНТА в томатном соусе, 470г",
+    "brand": "ПИКАНТА",
+    "manufacturer": null,
+    "category": "Крупы, макароны, мука и бобовые",
+    "category_status": "provisional",
+    "kcal": 211.0,
+    "protein_g": 10.5,
+    "fat_g": 5.0,
+    "carbs_g": 31.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/fasol-pechenaya-v-tomatnom-souse-rossiya-470g-672972/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n211\nКкал\n10.5\nБелки\n5\nЖиры\n31\nУглеводы",
+      "energy_value": "211 кКал/880 кДж"
+    },
+    "source_snapshot_sha256": "8be4030c19522b79ea6aed903a4a5d5d74f6fd4d3de148bdc137142e5e2b92e0",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "5787",
+        "name": "Фасоль Пиканта печеная в томатном соусе 470г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-376162",
+    "store": "Лента",
+    "name": "Свинина тушеная ГРОДФУД, 338г",
+    "brand": "ГРОДФУД",
+    "manufacturer": null,
+    "category": "Мясо и птица",
+    "category_status": "provisional",
+    "kcal": 370.0,
+    "protein_g": 13.0,
+    "fat_g": 35.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/myasnye-konservy-svinina-tushenaya-975-myasa-klyuch-belarus-338g-376162/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n370\nКкал\n13\nБелки\n35\nЖиры\n0\nУглеводы",
+      "energy_value": null
+    },
+    "source_snapshot_sha256": "b06a2e692a4b7e38d4950b12cf061f79dd3e0ff2d2b957ee62878c889ebfbf30",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "13955",
+        "name": "Свинина Гродфуд тушеная 338г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-668085",
+    "store": "Лента",
+    "name": "Лечо ПИКАНТА, 450г",
+    "brand": "ПИКАНТА",
+    "manufacturer": null,
+    "category": "Овощи, фрукты, ягоды и грибы",
+    "category_status": "provisional",
+    "kcal": 40.0,
+    "protein_g": 1.0,
+    "fat_g": 0.0,
+    "carbs_g": 9.5,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/lecho-rossiya-450g-668085/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n40\nКкал\n1\nБелки\n0\nЖиры\n9.5\nУглеводы",
+      "energy_value": null
+    },
+    "source_snapshot_sha256": "4f7f3c2c6338a254e8390afc4ae13ce1ce84612a7acec83074b9cd7dca6002c5",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "4012",
+        "name": "Лечо Пиканта 450г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-78790",
+    "store": "Лента",
+    "name": "Сливки стерилизованные ДОМИК В ДЕРЕВНЕ 10%, без змж, 480г",
+    "brand": "ДОМИК В ДЕРЕВНЕ",
+    "manufacturer": null,
+    "category": "Молоко и кисломолочные продукты",
+    "category_status": "provisional",
+    "kcal": 118.0,
+    "protein_g": 2.8,
+    "fat_g": 10.0,
+    "carbs_g": 4.3,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/slivki-steril-pitevye-10-combi-slim-bez-zmzh-rossiya-480g-78790/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n118\nКкал\n2.8\nБелки\n10\nЖиры\n4.3\nУглеводы",
+      "energy_value": "118 кКал"
+    },
+    "source_snapshot_sha256": "7074869b209cd1e2e05539fae04476dbd6f72b3689fd5b8c7c56b2d0743d7fe6",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "1923",
+        "name": "Сливки стерилизованные Домик в деревне 10% 480г"
+      }
+    ]
+  },
+  {
+    "source_record_id": "lenta-715974",
+    "store": "Лента",
+    "name": "Сметана ДОМИК В ДЕРЕВНЕ 15%, без змж, 450г",
+    "brand": "ДОМИК В ДЕРЕВНЕ",
+    "manufacturer": null,
+    "category": "Молоко и кисломолочные продукты",
+    "category_status": "provisional",
+    "kcal": 160.0,
+    "protein_g": 2.6,
+    "fat_g": 15.0,
+    "carbs_g": 3.6,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "barcode_source_url": null,
+    "source_url": "https://lenta.com/product/smetana-15-pst-bez-zmzh-rossiya-450g-715974/",
+    "observed_date": "2026-11-30",
+    "review_status": "pending",
+    "possible_duplicate": null,
+    "duplicate_matches": null,
+    "source_note": "Обычная публичная карточка Ленты, видимый текст браузера. Значения на 100 г; отсутствующие показатели не заменены нулями. Артикул не является штрихкодом. Часть дополнительных характеристик не раскрыта.",
+    "source_characteristics_complete": false,
+    "reuse_rights": "unverified",
+    "source_kind": "browser_page",
+    "source_snapshot_type": "visible_dom_extract_json",
+    "source_nutrition": {
+      "nutrition_text": "Пищевая ценность\nНа 100г продукта\n160\nКкал\n2.6\nБелки\n15\nЖиры\n3.6\nУглеводы",
+      "energy_value": "160 кКал"
+    },
+    "source_snapshot_sha256": "442618745acb9645200f7cd84dc7ac2ca63746660902ecdaf101484c98f3ff7a",
+    "hold_reason": "possible_same_product",
+    "matches": [
+      {
+        "id": "31967",
+        "name": "Сметана Домик в деревне 15%, 450г"
+      }
+    ]
   }
 ]

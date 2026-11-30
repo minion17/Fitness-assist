@@ -1,44 +1,44 @@
 {
   "snapshot_date": "2026-11-28",
   "file": "ru_core_2026-11-28.json",
-  "sha256": "1f64d1c15aa3ba072bd64c4ef188f024997d346ded5cf5086ffd9d295eba8444",
-  "record_count": 11001,
-  "distinct_source_url_count": 10428,
+  "sha256": "62b3904447b90f18cefd58b6ed6f72905c90877ba4d8046b955be554568fe0ce",
+  "record_count": 11891,
+  "distinct_source_url_count": 11318,
   "records_by_store": {
     "ВкусВилл": 2798,
     "Магнит": 3044,
     "Перекрёсток": 3967,
     "Пятёрочка": 38,
-    "Лента": 521,
+    "Лента": 1411,
     "Дикси": 15,
     "Яндекс Лавка": 618
   },
   "records_by_category": {
-    "Молоко и кисломолочные продукты": 2147,
-    "Яйца": 108,
-    "Сыры": 1273,
-    "Мясо и птица": 806,
-    "Крупы, макароны, мука и бобовые": 1371,
-    "Колбасы, ветчина и мясная гастрономия": 1201,
-    "Хлеб и хлебцы": 712,
-    "Овощи, фрукты, ягоды и грибы": 1285,
-    "Рыба и морепродукты": 1292,
-    "Масла и жиры": 401,
-    "Орехи, семена и сухофрукты": 405
+    "Молоко и кисломолочные продукты": 2195,
+    "Яйца": 109,
+    "Сыры": 1429,
+    "Мясо и птица": 930,
+    "Крупы, макароны, мука и бобовые": 1454,
+    "Колбасы, ветчина и мясная гастрономия": 1328,
+    "Хлеб и хлебцы": 759,
+    "Овощи, фрукты, ягоды и грибы": 1405,
+    "Рыба и морепродукты": 1422,
+    "Масла и жиры": 442,
+    "Орехи, семена и сухофрукты": 418
   },
   "records_by_review_status": {
-    "pending": 9335,
-    "incomplete": 1666
+    "pending": 10224,
+    "incomplete": 1667
   },
   "records_with_confirmed_barcode": 178,
   "missing_nutrients": {
     "kcal": 17,
-    "protein_g": 204,
-    "fat_g": 124,
-    "carbs_g": 1523,
-    "sugar_g": 10887,
-    "salt_g": 10655,
-    "fiber_g": 11001
+    "protein_g": 205,
+    "fat_g": 125,
+    "carbs_g": 1524,
+    "sugar_g": 11777,
+    "salt_g": 11545,
+    "fiber_g": 11891
   },
   "scope": "Основные продукты питания из ранее собранных российских розничных карточек. Категории предварительные.",
   "unit": "Nutrients are per 100 g as recorded by the collection pipeline; source basis requires review before publication.",
@@ -163,10 +163,27 @@
       },
       "held_separately": 63,
       "barcode_enrichments": 0
+    },
+    {
+      "id": "2026-11-28-09",
+      "record_count": 890,
+      "records_by_store": {
+        "Лента": 890
+      },
+      "records_by_review_status": {
+        "pending": 889,
+        "incomplete": 1
+      },
+      "source_csv_sha256": "ca92cf4960f58cf9ed81872c2821d43ceaf8753c3c261cfb0eea9ccde52c36cf",
+      "source_kinds": {
+        "browser_page": 890
+      },
+      "held_separately": 119,
+      "barcode_enrichments": 0
     }
   ],
   "held_file": "held_2026-11-28.json",
-  "held_record_count": 182,
+  "held_record_count": 238,
   "source_issues_file": "source_issues_2026-11-28.json",
   "source_issues_count": 4
 }

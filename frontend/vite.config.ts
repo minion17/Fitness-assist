@@ -1,8 +1,23 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { readFileSync } from 'node:fs'
+import { defineConfig, type Plugin } from 'vite'
+
+// The 873 library exercises without their long descriptions (1,4 MB → ~80 KB): name → [source_id, main muscles, muscle
+// groups]. The workouts screen needs only these; a description loads with the full catalog when its guide opens.
+const exerciseIndex = (): Plugin => ({
+  name: 'exercise-index',
+  resolveId: (id) => (id === 'virtual:exercise-index' ? '\0exercise-index' : null),
+  load(id) {
+    if (id !== '\0exercise-index') return null
+    const file = new URL('../content/exercises/translated_exercises.json', import.meta.url)
+    this.addWatchFile(file.pathname)
+    const list = JSON.parse(readFileSync(file, 'utf8')) as { name: string; source_id: string; primary_muscles?: string[]; muscle_groups?: string[] }[]
+    return `export default ${JSON.stringify(Object.fromEntries(list.map((e) => [e.name, [e.source_id, e.primary_muscles ?? [], e.muscle_groups ?? []]])))}`
+  },
+})
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), exerciseIndex()],
   // older phones' Telegram (Android WebView, iOS Safari) choke on the newest syntax: lower it (??=, ?. …)
   // manifest: the list of built files, which public/sw.js keeps on the phone so every screen opens offline
   build: { target: ['es2019', 'chrome79', 'safari13'], manifest: true },

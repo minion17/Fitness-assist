@@ -1799,11 +1799,6 @@ details[open] > :not(summary) { animation: fade .22s ease-out; }
 .achievement-art-large { width: min(200px, 45vw); }
 .medal .achievement-art { width: 38px; }
 
-.achievement-art-additional {
-  background-image: url('/images/achievements/additional-badges.png');
-  background-size: 355.55555556% 213.33333333%;
-  clip-path: polygon(50% 1%, 99% 27%, 99% 73%, 50% 99%, 1% 73%, 1% 27%);
-}
 
 /* Achievement artwork: one-shot reveal, then a steady readable badge. */
 .achievement-reveal { position: relative; display: grid; place-items: center; isolation: isolate; margin-bottom: 12px; }

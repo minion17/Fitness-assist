@@ -327,7 +327,8 @@ async def search_products(
 
 
 @app.get("/api/exercises")
-async def list_exercises(tg: dict | None = Depends(optional_telegram_user), session: AsyncSession = Depends(get_session)):
+async def list_exercises(brief: bool = False, tg: dict | None = Depends(optional_telegram_user), session: AsyncSession = Depends(get_session)):
+    """The library and the user's own exercises. `brief`: without descriptions (1,3 MB → ~0,2 MB) — for pickers."""
     user = await get_or_create_user(tg, session) if tg else None
     access = Exercise.owner_user_id.is_(None)
     if user:
@@ -336,7 +337,7 @@ async def list_exercises(tg: dict | None = Depends(optional_telegram_user), sess
     return [
         {
             "id": e.id, "name": e.name, "muscle_groups": e.muscle_groups, "equipment": e.equipment,
-            "difficulty": e.difficulty, "description": e.description, "is_bodyweight": e.is_bodyweight,
+            "difficulty": e.difficulty, "description": None if brief else e.description, "is_bodyweight": e.is_bodyweight,
             "primary": e.primary_muscles or [], "secondary": e.secondary_muscles or [], "images": e.images or [],
             "category": e.category, "mechanic": e.mechanic, "mine": e.owner_user_id is not None,
         }
@@ -1003,10 +1004,12 @@ def exercise_effort(efforts: list[str]) -> str | None:
 
 
 @app.post("/api/bootstrap")
-async def bootstrap(tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+async def bootstrap(meal_type: str | None = None, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     """Everything the first screen needs in one round trip (through the tunnel each request costs ~0.2-0.5 s)."""
     from backend.api.ai import status as ai_status
     from backend.api.daily import get_water, week
+    from backend.api.fasting import get_fasting
+    from backend.api.kitchen import MEALS, usual_for
     from backend.api.quests import quests
     from backend.api.stats import achievements
 
@@ -1025,6 +1028,9 @@ async def bootstrap(tg: dict = Depends(telegram_user), session: AsyncSession = D
         "quests": week_tasks,
         "yesterday": await yesterday_meals(tg, session),
         "habits": await habit_list(session, await get_or_create_user(tg, session)),
+        # what Home asked for in two more requests right after this one
+        "fasting": await get_fasting(tg, session),
+        "usual": await usual_for(session, await get_or_create_user(tg, session), meal_type) if meal_type in MEALS else None,
     }
 
 

@@ -1,11 +1,9 @@
-import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Fragment, lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import './food-date.css'
 import Fasting from './Fasting'
 import type { ProfileData, Targets } from './profile'
 import AiMeal from './AiMeal'
 import RecipeEditor, { type RecipeData } from './Recipe'
-import MealPlan from './MealPlan'
-import { RecipeCard } from './MealDay'
 import type { Meal } from './mealPrototype'
 import { shrink } from './image'
 import type { FoodIntent } from './Home'
@@ -22,14 +20,21 @@ import { applyWanted, defaultAmount, fmtQty, parseQuery, unitWord, unitsFor, typ
 import { Bar, Chevron, Ring, Sheet, Tip } from './ui'
 import { plural } from './plural'
 import { Icon } from './icons'
-import { RECIPES } from './mealCatalog'
 import DishPhoto, { dishPhoto } from './DishPhoto'
 import { haptic } from './haptics'
 
 const DEFAULT_GOALS: Targets = { calories: 2000, protein: 120, fat: 70, carbs: 230 }
 // a rough split of the day for an empty meal's hint («≈ 550 ккал»)
 // dishes from the meal plan are logged under the recipe's name: the diary shows their photo
-const RECIPE_PHOTO = new Map(RECIPES.flatMap((r) => { const src = dishPhoto(r.id); return src ? [[r.name, src] as const] : [] }))
+// the meal planner (with its product catalog) loads when it's opened, not with the app
+const MealPlan = lazy(() => import('./MealPlan'))
+const RecipeCard = lazy(() => import('./MealDay').then((m) => ({ default: m.RecipeCard })))
+/** Photos of the planner's dishes by name, for food logged from a plan; filled once the catalog has loaded. */
+let RECIPE_PHOTO = new Map<string, string>()
+let recipePhotos: Promise<void> | null = null
+const loadRecipePhotos = () => recipePhotos ??= import('./mealCatalog').then(({ RECIPES }) => {
+  RECIPE_PHOTO = new Map(RECIPES.flatMap((r) => { const src = dishPhoto(r.id); return src ? [[r.name, src] as const] : [] }))
+})
 
 const MEAL_SHARE: Record<MealType, number> = { breakfast: 0.25, lunch: 0.35, dinner: 0.3, snack: 0.1 }
 
@@ -250,6 +255,8 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
   onLogBatch?: (meal: MealType, items: { product_id: number; amount_g: number }[]) => Promise<void>
   onPlanLogged?: () => Promise<void>
 }) {
+  const [, setPhotos] = useState(0) // the planner's dish photos arrive with its catalog: draw them then
+  useEffect(() => { loadRecipePhotos().then(() => setPhotos(1)).catch(() => {}) }, [])
   const goals = targets ?? DEFAULT_GOALS
   const isToday = date === today()
   const editable = canEdit && date >= shiftDay(today(), -BACKFILL_DAYS) // older days: read only
@@ -293,7 +300,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
     return () => { active = false }
   }, [canEdit, planning, day])
 
-  if (planning) return <MealPlan showSaved={planning === 'saved'} renew={planning === 'renew'} onClose={() => setPlanning(null)} canEdit={canEdit} healthConsent={healthConsent || !canEdit} profile={profile} />
+  if (planning) return <Suspense fallback={null}><MealPlan showSaved={planning === 'saved'} renew={planning === 'renew'} onClose={() => setPlanning(null)} canEdit={canEdit} healthConsent={healthConsent || !canEdit} profile={profile} /></Suspense>
 
   const groups = mealGroups(day)
   const firstSnack = groups.find(g => g.meal === 'snack')?.key
@@ -430,7 +437,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
       {canEdit && isToday && <Fasting protein={targets?.protein} refresh={day.items.length} />}
       {canEdit && isToday && targets && onLogBatch && <WhatToEat eaten={Math.round(day.totals.kcal)} onLog={onLogBatch} />}
       {!canEdit && <p className="sub">Демо-режим: чтобы вести дневник, открой приложение из Telegram.</p>}
-      {recipe && <RecipeCard meal={recipe} onClose={() => setRecipe(null)} />}
+      {recipe && <Suspense fallback={null}><RecipeCard meal={recipe} onClose={() => setRecipe(null)} /></Suspense>}
       {aiMode && <AiMeal mode={aiMode} initialText={aiText} onClose={() => { setAiMode(null); setAiText('') }} onDone={onAiDone} />}
       {saving && (
         <Sheet title="Сохранить как набор" onClose={() => setSaving(null)}>

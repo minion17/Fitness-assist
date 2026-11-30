@@ -33,7 +33,7 @@ test('дневник открывает рецепт без записи еды 
   const open = await screen.findByRole('button', { name: `Открыть Завтрак — ${breakfast.name}` })
   expect(open.querySelector('img')?.getAttribute('src')).toBe(`/images/recipes/${breakfast.id}.jpg`)
   fireEvent.click(open)
-  expect(screen.getByRole('dialog', { name: breakfast.name })).toBeTruthy()
+  expect(await screen.findByRole('dialog', { name: breakfast.name })).toBeTruthy() // the recipe card loads with the planner
   expect(screen.getByText('Как приготовить')).toBeTruthy()
   expect(screen.getByText('Ингредиенты на порцию')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Закрыть рецепт' }))

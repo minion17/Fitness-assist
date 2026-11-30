@@ -1,5 +1,8 @@
 import { emojiSrc, foodIcon } from './foodIcon'
-import { RECIPE_PHOTOS } from './mealCatalog'
+
+/** Recipes with a photo in public/images/recipes (MealPlan.test checks every recipe has one). Kept here, not in the
+ * catalog, so screens that only show a photo don't load the whole meal planner. */
+export const RECIPE_PHOTOS: ReadonlySet<string> = new Set(['apple-pancakes', 'apple-peanut', 'banana-oat-pancakes', 'bean-chili', 'beef-goulash', 'buckwheat-apple-peanut', 'buckwheat-vegetables-peanut', 'cheese-omelette', 'cheese-sandwich', 'chicken-broccoli', 'chicken-buckwheat', 'chicken-lentils', 'chicken-noodle-soup', 'chicken-pilaf', 'chicken-potato-salad', 'chicken-rice', 'chicken-stroganoff', 'chickpea-curry', 'chickpea-salad', 'cod-broccoli', 'cod-potato-carrot', 'curd-apple-peanut', 'curd-banana', 'curd-casserole', 'curd-honey', 'curd-omelette', 'curd-potato-tomato', 'edamame', 'egg-broccoli', 'egg-buckwheat-tomato', 'egg-potato-cucumber', 'egg-rice', 'eggs-cucumber', 'eggs-potato', 'feta-chickpea-salad', 'fish-buckwheat', 'fish-chowder', 'fish-potato', 'fish-rice', 'hummus-crispbread', 'hummus-toast', 'kefir-banana', 'lavash-tofu', 'lazy-cabbage-rolls', 'lentil-egg', 'lentil-pasta', 'lentil-soup', 'lentil-tofu', 'liver-buckwheat', 'millet-pumpkin', 'mujadara', 'mung-tofu', 'navy-pasta', 'oats-apple', 'oats-apple-peanut', 'oats-banana-peanut', 'oats-soy-protein', 'pea-soup', 'peanut-crispbread', 'potato-mince-bake', 'potato-vegetables', 'rice-broccoli-peanut', 'rice-vegetables', 'shakshuka', 'soy-banana', 'soy-protein-shake', 'stuffed-peppers', 'syrniki', 'tofu-buckwheat', 'tofu-rice', 'tofu-scramble', 'tuna-pasta', 'turkey-buckwheat', 'turkey-potato', 'turkey-rice', 'yogurt-berries', 'yogurt-oats'])
 
 export const dishPhoto = (id: string) => (RECIPE_PHOTOS.has(id) ? `/images/recipes/${id}.jpg` : null)
 

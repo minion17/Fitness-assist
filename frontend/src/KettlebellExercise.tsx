@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { repsLabel } from './reps'
 import './MealDay.css'
 import type { PlannedExercise } from './types'
-import translatedCatalog from '../../content/exercises/translated_exercises.json'
+import exerciseIndex from 'virtual:exercise-index'
 import exerciseCatalog from '../../content/exercises/exercises.json'
 import { useBack } from './back'
 
@@ -112,11 +112,11 @@ const catalogGuides = new Map<string, Guide>()
 // library photos come through the server's cached proxy instead of 183 MB of files in the repo
 const catalogFrames = (id: string) => ({ image: `/api/exercise-image/${id}/0.webp`, endImage: `/api/exercise-image/${id}/1.webp` })
 const guideSrc = (file: string) => file.startsWith('/') ? file : `/images/workout-guide/${file}`
-for (const exercise of translatedCatalog) {
-  const frames = exercise.source_id === 'Kettlebell_Halo_With_Overhead_Extension'
+for (const [name, [sourceId, , groups]] of Object.entries(exerciseIndex)) {
+  const frames = sourceId === 'Kettlebell_Halo_With_Overhead_Extension'
     ? { image: 'kb_halo.jpg', endImage: 'kb_overhead_triceps.jpg', endLabel: 'Разгибание рук' }
-    : catalogFrames(exercise.source_id)
-  catalogGuides.set(exercise.name, { ...frames, muscles: exercise.muscle_groups.join(', '), steps: exercise.description ?? '' })
+    : catalogFrames(sourceId)
+  catalogGuides.set(name, { ...frames, muscles: groups.join(', '), steps: '' }) // steps: with the full catalog, when opened
 }
 
 const kettlebellFrames: Record<string, string> = {
@@ -150,6 +150,14 @@ export default function KettlebellExercise({ exercise, onClose }: { exercise: Pl
   const guide = findGuide(name)!
   const [zoomed, setZoomed] = useState(false)
   const [position, setPosition] = useState<'start' | 'finish'>('start')
+  const [steps, setSteps] = useState(guide.steps)
+  useEffect(() => {
+    if (guide.steps) return
+    let live = true
+    import('../../content/exercises/translated_exercises.json')
+      .then((m) => { if (live) setSteps(m.default.find((e) => e.name === name)?.description ?? '') }).catch(() => {})
+    return () => { live = false }
+  }, [guide.steps, name])
   useEffect(() => {
     const element = dialog.current
     const trigger = document.activeElement
@@ -178,7 +186,7 @@ export default function KettlebellExercise({ exercise, onClose }: { exercise: Pl
           <div><dt>{exercise.unit === 'seconds' ? 'Секунды' : 'Повторы'}</dt><dd>{repsLabel(exercise.reps)}</dd></div>
           <div><dt>Отдых</dt><dd>{exercise.rest_seconds} с</dd></div>
         </dl>
-        <h3>Работают мышцы</h3><p>{guide.muscles}</p>{guide.steps && <><h3>Как выполнять</h3><p>{guide.steps}</p></>}{exercise.notes && <><h3>Рекомендации</h3><p>{exercise.notes}</p></>}</div>
+        <h3>Работают мышцы</h3><p>{guide.muscles}</p>{steps && <><h3>Как выполнять</h3><p>{steps}</p></>}{exercise.notes && <><h3>Рекомендации</h3><p>{exercise.notes}</p></>}</div>
     </div>
   </dialog>
 }

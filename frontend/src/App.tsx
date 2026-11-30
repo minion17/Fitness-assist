@@ -1,7 +1,8 @@
 import { Icon, type IconName } from './icons'
 import AchievementBadge from './AchievementBadge'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { demoFoodDay, demoMeasurements, demoPrograms, profile } from './demo'
+import { demoFoodDay, demoMeasurements, profile } from './demo'
+const demoPrograms = () => import('./demoPrograms').then((m) => m.demoPrograms)
 import AiSummary from './AiSummary'
 import { cancel, CHANGED, enqueue, flush, pending, unreachable } from './offline'
 import { known, syncCatalog } from './catalog'
@@ -9,6 +10,7 @@ import Body, { QuickWeight, type MeasurementInput } from './Body'
 import Food from './Food'
 import Home, { type FoodIntent, type Water, type WeekDay } from './Home'
 import Reminders from './Reminders'
+import { primeFasting, type FastingStatus } from './Fasting'
 import Confetti from './Confetti'
 import FirstSteps from './FirstSteps'
 import Quests, { type QuestWeek } from './Quests'
@@ -65,6 +67,7 @@ type Bootstrap = {
   achievements: { items: Achievement[]; new: Achievement[]; freezes: number }; ai: { enabled: boolean } | null
   programs: Program[] | null; quests: QuestWeek | null; habits?: Habit[]
   yesterday?: { date: string; meals: Partial<Record<MealType, { kcal: number; items: number }>> }
+  fasting?: FastingStatus; usual?: Usual | null // what Home would ask for right after (meal_type in the query)
 }
 /** Today in the phone's timezone as YYYY-MM-DD (same as the server's day for this user). */
 type Usual = { meal_type: MealType; title: string; kcal: number; items: { product_id: number; amount_g: number; unit: string | null; qty: number | null }[] }
@@ -259,6 +262,7 @@ function NextlyApp() {
   })
   const [toast, setToast] = useState<{ id: number; text: string; undo?: () => Promise<void> } | null>(null)
   const [usual, setUsual] = useState<Usual | null>(null) // "Как обычно" on Home
+  const usualFor = useRef<number | null>(null) // food entries count the bootstrap brought «Как обычно» for
   const [queued, setQueued] = useState(() => pending().length) // food logged offline, not sent yet
   const [dir, setDir] = useState(0) // the next screen slides in from the side of its tab
   const [xpFloat, setXpFloat] = useState<{ id: number; n: number } | null>(null)
@@ -319,12 +323,14 @@ function NextlyApp() {
     const goal = u.profile?.targets?.calories, before = kcalRef.current, now = b.food_day.totals.kcal
     kcalRef.current = now
     setFoodDay(withOptimistic(b.food_day, localDay())); setWater(b.water); setQuests(b.quests); setYesterday(b.yesterday); setHabits(b.habits ?? [])
+    if (b.fasting) primeFasting(b.fasting)
+    if ('usual' in b) { setUsual(b.usual ?? null); usualFor.current = b.food_day.items.length }
     if (b.quests?.xp_awarded) celebrate(`Задание недели выполнено, +${b.quests.xp_awarded} XP`)
     else if (goal && before !== null && before < goal * 0.9 && now >= goal * 0.9 && now <= goal * 1.1) celebrate('Калории в норме на сегодня')
   }, [withOptimistic])
 
   const refreshJournal = useCallback(async () => {
-    const b = await api<Bootstrap>('/api/bootstrap', { method: 'POST' })
+    const b = await api<Bootstrap>(`/api/bootstrap?meal_type=${mealNow()}`, { method: 'POST' })
     if (!b) return
     apply(b)
     saveSnapshot(b)
@@ -340,10 +346,10 @@ function NextlyApp() {
       if (snap.auth.settings.program_id) startup.current.selectProgram(snap.auth.settings.program_id, false)
     }
     if (!tg?.initData) {
-      publicGet<Program[]>('/api/programs').then(items => setPrograms([...items, ...demoPrograms.slice(1).filter(example => !items.some(item => item.name === example.name))])).catch(() => setPrograms(demoPrograms)).finally(() => setLoading(false))
+      publicGet<Program[]>('/api/programs').then(async items => { const demo = await demoPrograms(); setPrograms([...items, ...demo.slice(1).filter(example => !items.some(item => item.name === example.name))]) }).catch(async () => setPrograms(await demoPrograms())).finally(() => setLoading(false))
       return
     }
-    api<Bootstrap>('/api/bootstrap', { method: 'POST' })
+    api<Bootstrap>(`/api/bootstrap?meal_type=${mealNow()}`, { method: 'POST' })
       .then((b) => {
         if (!b) return
         const u = b.auth
@@ -359,7 +365,7 @@ function NextlyApp() {
         saveSnapshot(b)
         prefetchStats()
       })
-      .catch(() => { setSynced('Нет связи. Показываем сохранённое'); if (!snap) setPrograms(demoPrograms) })
+      .catch(() => { setSynced('Нет связи. Показываем сохранённое'); if (!snap) demoPrograms().then(setPrograms) })
       .finally(() => setLoading(false))
   }, [apply])
 
@@ -549,7 +555,7 @@ function NextlyApp() {
   }, [canEdit, refreshJournal])
 
   useEffect(() => {
-    if (!canEdit) return
+    if (!canEdit || usualFor.current === foodDay.items.length) return // the bootstrap brought it for this day
     let stale = false
     api<Usual | null>(`/api/usual?meal_type=${mealNow()}`).then((r) => { if (!stale) setUsual(r ?? null) }).catch(() => {})
     return () => { stale = true }

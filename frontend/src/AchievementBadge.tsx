@@ -9,6 +9,6 @@ export default function AchievementBadge({ code, fallback, large = false }: { co
   const name = code === 'iron_will' ? 'workouts_50' : code === 'like_water' ? 'water_7' : code
   const className = `achievement-art${large ? ' achievement-art-large' : ''}`
   return frames[name]
-    ? <img className={className} src={`/images/achievements/glass/${name}.png`} alt="" aria-hidden="true" />
+    ? <img className={className} src={`/images/achievements/glass/${name}.webp`} alt="" aria-hidden="true" />
     : <span className={`${className} achievement-art-fallback`} aria-hidden="true">{fallback}</span>
 }

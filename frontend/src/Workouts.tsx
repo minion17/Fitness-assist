@@ -5,7 +5,7 @@ import Library from './Library'
 import { api, postJson, publicGet } from './telegram'
 import { lastLabel, nextDay, type Effort, type Last, type Program, type ProgramDay, type PlannedExercise, type WorkoutLog } from './types'
 import Empty from './Empty'
-import translatedCatalog from '../../content/exercises/translated_exercises.json'
+import exerciseIndex from 'virtual:exercise-index'
 import exerciseCatalog from '../../content/exercises/exercises.json'
 import KettlebellExercise, { getExerciseGuideImage, hasExerciseGuide } from './KettlebellExercise'
 import ProgramBuilder, { type ExerciseOption, type ProgramDraft } from './ProgramBuilder'
@@ -82,9 +82,10 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   async function openBuilder(p: Program | 'new') {
     try {
       const list = canEdit
-        ? await api<ExerciseOption[]>('/api/exercises')
+        ? (exerciseCache ??= await api<ExerciseOption[]>('/api/exercises?brief=1'))
         : await publicGet<ExerciseOption[]>('/api/exercises').catch(() => (programs ?? []).flatMap(program => program.days.flatMap(day => day.exercises.map(exercise => ({ id: exercise.exercise_id, name: exercise.name })))))
 
+      const translatedCatalog = canEdit ? [] : (await import('../../content/exercises/translated_exercises.json')).default // demo only
       const localExercises = canEdit ? [] : [...exerciseCatalog, ...translatedCatalog].map((exercise, index) => ({
         id: -100000 - index, name: exercise.name, equipment: exercise.equipment, is_bodyweight: exercise.is_bodyweight,
       }))
@@ -124,6 +125,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
       return created
     }
     const created = await api<ExerciseOption>('/api/exercises', postJson({ name }))
+    exerciseCache = null
     if (!created) throw new Error('No account')
     setExercises(prev => [...prev.filter(e => e.id !== created.id), created])
     return created
@@ -705,9 +707,13 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
   )
 }
 
+/** The picker's exercise list, kept while the app is open: ~0,2 MB that doesn't change between openings. */
+let exerciseCache: ExerciseOption[] | null = null
+
 // main muscles by exercise name, from the bundled catalogs (the same names the programs use)
-const MUSCLES_BY_NAME = new Map<string, string[]>(
-  [...exerciseCatalog, ...translatedCatalog].map((e) => [e.name.toLocaleLowerCase('ru-RU'), (e as { primary_muscles?: string[] }).primary_muscles ?? []]))
+const MUSCLES_BY_NAME = new Map<string, string[]>([
+  ...exerciseCatalog.map((e) => [e.name.toLocaleLowerCase('ru-RU'), (e as { primary_muscles?: string[] }).primary_muscles ?? []] as [string, string[]]),
+  ...Object.entries(exerciseIndex).map(([name, [, primary]]) => [name.toLocaleLowerCase('ru-RU'), primary] as [string, string[]])])
 
 /** Before the start: about how long, how many sets, and which muscles work. */
 function WorkoutPreview({ day }: { day: ProgramDay }) {

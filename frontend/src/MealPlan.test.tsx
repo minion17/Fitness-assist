@@ -206,8 +206,8 @@ it('каждая карточка вкуса показывает фото бл�
   for (const recipe of RECIPES) {
     const image = screen.getByRole('img', { name: `Пример блюда: ${recipe.name}` })
     const photo = RECIPE_PHOTOS.has(recipe.id)
-    // A photo may be staged before its ID is enabled; enabled photos must always exist.
-    if (photo) expect(existsSync(`public/images/recipes/${recipe.id}.jpg`)).toBe(true)
+    expect(photo, recipe.id).toBe(true) // every dish has its photo
+    expect(existsSync(`public/images/recipes/${recipe.id}.jpg`)).toBe(true)
     if (photo) expect(image.getAttribute('src')).toBe(`/images/recipes/${recipe.id}.jpg`)
   }
   expect(RECIPES.filter(r => r.meal === 'snack').length).toBeGreaterThanOrEqual(6)

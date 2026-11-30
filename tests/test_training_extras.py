@@ -173,3 +173,13 @@ def test_team_monday_results(client, seeded):
     monday = date.today() - timedelta(days=date.today().weekday())
     assert results_for == monday - timedelta(days=7)
     assert len(texts) == 1 and "взяла цель недели: 1 трен. из 1 трен." in texts[0] and "Больше всех — Аня" in texts[0]
+
+
+def test_brief_exercise_list_and_bootstrap_extras(client, seeded):
+    h = headers(random.randint(9 * 10**9, 10**10))
+    client.put("/api/profile", headers=h, json=PROFILE)
+    full, brief = (client.get(u, headers=h).json() for u in ("/api/exercises", "/api/exercises?brief=1"))
+    assert len(full) == len(brief) and any(e["description"] for e in full) and not any(e["description"] for e in brief)
+    b = client.post("/api/bootstrap?meal_type=dinner", headers=h).json()
+    assert b["fasting"] == {"plan": None} and "usual" in b
+    assert client.post("/api/bootstrap?meal_type=nonsense", headers=h).json()["usual"] is None

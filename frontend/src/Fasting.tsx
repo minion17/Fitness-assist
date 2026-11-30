@@ -8,6 +8,7 @@ import './fasting-toggle.css'
 import { api, putJson } from './telegram'
 
 type Plan = { hours: number; eat_from: string; eat_to: string; remind: boolean }
+export type FastingStatus = Status
 type Status = { plan: null } | { plan: Plan; fast_start: string; kept: number; logged: number; series?: number }
 const PROTOCOLS: [number, string][] = [[12, 'мягкий старт'], [14, 'золотая середина'], [16, 'самая популярная'], [18, 'для опытных']]
 
@@ -26,11 +27,18 @@ const dur = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} ч ` : '') + `${m %
 /** Protein in 2 meals for an 18:6 window, 3 otherwise — 0.3–0.4 g/kg a meal is what muscle uses best. */
 export const proteinPerMeal = (protein: number, hours: number) => Math.round(protein / (hours >= 18 ? 2 : 3) / 5) * 5
 
+/** The status the app's first request brought: the first card shows it without asking again. */
+let primed: Status | null = null
+export const primeFasting = (s: Status) => { primed = s }
+
 export default function Fasting({ home = false, protein, refresh = 0 }: { home?: boolean; protein?: number; refresh?: number }) {
-  const [s, setS] = useState<Status | null>(null)
+  const [s, setS] = useState<Status | null>(primed)
   const [edit, setEdit] = useState(() => !home && new URLSearchParams(window.location.search).get('open') === 'fasting')
   const [now, setNow] = useState(() => new Date())
-  useEffect(() => { api<Status>('/api/fasting').then((r) => r && setS(r)).catch(() => {}) }, [refresh])
+  useEffect(() => {
+    if (primed) { primed = null; return } // fresh from the bootstrap
+    api<Status>('/api/fasting').then((r) => r && setS(r)).catch(() => {})
+  }, [refresh])
   useEffect(() => { const t = setInterval(() => setNow(new Date()), 30_000); return () => clearInterval(t) }, [])
   if (!s || (home && !s.plan)) return null
 

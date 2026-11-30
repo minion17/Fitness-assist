@@ -101,7 +101,7 @@ cd frontend && npm test
 | `content/programs/programs.json` | `name`, `goal`, `level`, `days_per_week`, `description`, `days[]` → `day_name`, `day_order`, `exercises[]` → `name` (из exercises.json), `sets`, `reps`, `rest_seconds`, `notes` |
 
 Дополнительно в [`content/products/retail/`](content/products/retail/README.md)
-сохранён срез из 10 506 записей основных продуктов российских магазинов
+сохранён срез из 10 923 записей основных продуктов российских магазинов
 со ссылками на источники и статусами проверки. Этот набор пока не участвует
 в автоматическом импорте в общий каталог.
 

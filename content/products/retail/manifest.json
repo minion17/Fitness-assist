@@ -1,33 +1,33 @@
 {
   "snapshot_date": "2026-11-28",
   "file": "ru_core_2026-11-28.json",
-  "sha256": "eb1a2ce8e1497221e6b92e74f9366bb2185ff2db203b7f7e9d64e74e317c60b7",
-  "record_count": 10506,
-  "distinct_source_url_count": 9933,
+  "sha256": "deddc5369081b16c93359c99c4f5b0acba01efbad1e999af85b3bc32dc43baee",
+  "record_count": 10923,
+  "distinct_source_url_count": 10350,
   "records_by_store": {
     "ВкусВилл": 2798,
     "Магнит": 3044,
     "Перекрёсток": 3967,
     "Пятёрочка": 38,
-    "Лента": 26,
+    "Лента": 443,
     "Дикси": 15,
     "Яндекс Лавка": 618
   },
   "records_by_category": {
-    "Молоко и кисломолочные продукты": 1937,
-    "Яйца": 87,
-    "Сыры": 1251,
-    "Мясо и птица": 767,
-    "Крупы, макароны, мука и бобовые": 1364,
-    "Колбасы, ветчина и мясная гастрономия": 1174,
-    "Хлеб и хлебцы": 700,
-    "Овощи, фрукты, ягоды и грибы": 1224,
-    "Рыба и морепродукты": 1253,
-    "Масла и жиры": 357,
-    "Орехи, семена и сухофрукты": 392
+    "Молоко и кисломолочные продукты": 2112,
+    "Яйца": 105,
+    "Сыры": 1273,
+    "Мясо и птица": 806,
+    "Крупы, макароны, мука и бобовые": 1371,
+    "Колбасы, ветчина и мясная гастрономия": 1201,
+    "Хлеб и хлебцы": 712,
+    "Овощи, фрукты, ягоды и грибы": 1257,
+    "Рыба и морепродукты": 1292,
+    "Масла и жиры": 399,
+    "Орехи, семена и сухофрукты": 395
   },
   "records_by_review_status": {
-    "pending": 8840,
+    "pending": 9257,
     "incomplete": 1666
   },
   "records_with_confirmed_barcode": 178,
@@ -36,9 +36,9 @@
     "protein_g": 204,
     "fat_g": 124,
     "carbs_g": 1523,
-    "sugar_g": 10392,
-    "salt_g": 10160,
-    "fiber_g": 10506
+    "sugar_g": 10809,
+    "salt_g": 10577,
+    "fiber_g": 10923
   },
   "scope": "Основные продукты питания из ранее собранных российских розничных карточек. Категории предварительные.",
   "unit": "Nutrients are per 100 g as recorded by the collection pipeline; source basis requires review before publication.",
@@ -131,10 +131,26 @@
       },
       "held_separately": 6,
       "barcode_enrichments": 0
+    },
+    {
+      "id": "2026-11-28-07",
+      "record_count": 417,
+      "records_by_store": {
+        "Лента": 417
+      },
+      "records_by_review_status": {
+        "pending": 417
+      },
+      "source_csv_sha256": "04c86b79f667e1eaa703aaabccc62065b68b7c2ac2421378cf0896ce9e5dbc36",
+      "source_kinds": {
+        "browser_page": 417
+      },
+      "held_separately": 59,
+      "barcode_enrichments": 0
     }
   ],
   "held_file": "held_2026-11-28.json",
-  "held_record_count": 119,
+  "held_record_count": 178,
   "source_issues_file": "source_issues_2026-11-28.json",
   "source_issues_count": 4
 }

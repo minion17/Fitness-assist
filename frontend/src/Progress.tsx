@@ -20,8 +20,9 @@ const fmt = (n: number, d = 0) => n.toLocaleString('ru-RU', { maximumFractionDig
 type Part = 'food' | 'body' | 'training' | 'awards'
 const PARTS: [Part, string][] = [['food', 'Питание'], ['body', 'Тело'], ['training', 'Тренировки'], ['awards', 'Награды']]
 
-export default function Progress({ canEdit, achievements, freezes, body, top, bodyTop, weightGoal, onShowcase, onTitle }: {
+export default function Progress({ canEdit, achievements, freezes, body, top, bodyTop, weightGoal, onShowcase, onTitle, start }: {
   canEdit: boolean; achievements: Achievement[]; freezes: number; body: React.ReactNode
+  start?: 'friends' // opened from Home's «Друзья ждут ответа»
   top?: React.ReactNode // this week + the AI summary: the «Питание» part
   bodyTop?: React.ReactNode // real expenditure: the «Тело» part
   onTitle?: (code: string | null) => Promise<void>
@@ -50,7 +51,7 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
   const [ex, setEx] = useState<number | null>(null)
   const [chart, setChart] = useState<'calories' | 'water'>('calories')
   // the bot's month-end message opens ?open=month
-  const [view, setView] = useState<'me' | 'friends' | 'league' | 'month'>(() => new URLSearchParams(window.location.search).get('open') === 'month' ? 'month' : 'me')
+  const [view, setView] = useState<'me' | 'friends' | 'league' | 'month'>(() => start ?? (new URLSearchParams(window.location.search).get('open') === 'month' ? 'month' : 'me'))
 
   useEffect(() => {
     if (!canEdit) return

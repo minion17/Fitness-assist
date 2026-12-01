@@ -104,7 +104,9 @@ def test_team_weekly_goal_and_table(client, seeded):
     assert [m["name"] for m in t["members"]] == ["Ты", "Боря"] and t["members"][1]["joined"] is False  # Vera isn't a friend
     tid = t["id"]
     assert client.get("/api/teams", headers=b).json()[0]["invited"] is True
+    assert client.post("/api/bootstrap", headers=b).json()["invites"]["teams"] == 1  # the Home card
     client.post(f"/api/teams/{tid}/join", headers=b)
+    assert client.post("/api/bootstrap", headers=b).json()["invites"]["teams"] == 0
 
     bench = lib(client, b, "Жим штанги лежа")
     log = client.post("/api/workout-logs", headers=b, json={"title": "Грудь"}).json()["id"]

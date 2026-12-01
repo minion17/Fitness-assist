@@ -68,7 +68,9 @@ type Bootstrap = {
   programs: Program[] | null; quests: QuestWeek | null; habits?: Habit[]
   yesterday?: { date: string; meals: Partial<Record<MealType, { kcal: number; items: number }>> }
   fasting?: FastingStatus; usual?: Usual | null // what Home would ask for right after (meal_type in the query)
+  invites?: Invites
 }
+type Invites = { teams: number; challenges: number; duels: number }
 /** Today in the phone's timezone as YYYY-MM-DD (same as the server's day for this user). */
 type Usual = { meal_type: MealType; title: string; kcal: number; items: { product_id: number; amount_g: number; unit: string | null; qty: number | null }[] }
 /** The same day with another list of entries, totals recounted. */
@@ -174,9 +176,12 @@ function Profile({ synced, progress, data, onEdit, top, share, help, privacy, th
   if (settings) return (
     <>
       <div className="card-head"><h1>Настройки</h1><button className="link" onClick={() => setSettings(false)}>← Профиль</button></div>
+      {share && <h3 className="profile-group">Поделиться прогрессом</h3>}
+      {share}
       {canEdit && <Reminders />}
       <ThemeCard t={theme} />
       {privacy}
+      {help}
       <p className="sub credits">Данные о продуктах: <a href="https://world.openfoodfacts.org" target="_blank" rel="noreferrer">Open Food Facts</a> (лицензия ODbL), USDA FoodData и пользователи Nextly.</p>
     </>
   )
@@ -226,12 +231,9 @@ function Profile({ synced, progress, data, onEdit, top, share, help, privacy, th
             углеводы {data.targets.carbs} г — это норма в «Питании» на сегодня.</p>}
         </section>
       )}
-      {share && <h3 className="profile-group">Поделиться прогрессом</h3>}
-      {share}
       <button className="card profile-settings-entry" onClick={() => setSettings(true)}>
-        <span><b>Настройки</b><small className="sub">Напоминания, оформление, данные и конфиденциальность</small></span><Chevron dir="right" />
+        <span><b>Настройки</b><small className="sub">{share ? 'Тренер, отчёт врачу, напоминания, оформление и данные' : 'Напоминания, оформление, данные и конфиденциальность'}</small></span><Chevron dir="right" />
       </button>
-      {help}
     </>
   )
 }
@@ -262,6 +264,8 @@ function NextlyApp() {
   })
   const [toast, setToast] = useState<{ id: number; text: string; undo?: () => Promise<void> } | null>(null)
   const [usual, setUsual] = useState<Usual | null>(null) // "Как обычно" on Home
+  const [invites, setInvites] = useState<Invites | null>(null) // friends' calls not answered yet
+  const [progressView, setProgressView] = useState<'friends' | undefined>(undefined)
   const usualFor = useRef<number | null>(null) // food entries count the bootstrap brought «Как обычно» for
   const [queued, setQueued] = useState(() => pending().length) // food logged offline, not sent yet
   const [dir, setDir] = useState(0) // the next screen slides in from the side of its tab
@@ -324,6 +328,7 @@ function NextlyApp() {
     kcalRef.current = now
     setFoodDay(withOptimistic(b.food_day, localDay())); setWater(b.water); setQuests(b.quests); setYesterday(b.yesterday); setHabits(b.habits ?? [])
     if (b.fasting) primeFasting(b.fasting)
+    if (b.invites) setInvites(b.invites)
     if ('usual' in b) { setUsual(b.usual ?? null); usualFor.current = b.food_day.items.length }
     if (b.quests?.xp_awarded) celebrate(`Задание недели выполнено, +${b.quests.xp_awarded} XP`)
     else if (goal && before !== null && before < goal * 0.9 && now >= goal * 0.9 && now <= goal * 1.1) celebrate('Калории в норме на сегодня')
@@ -711,7 +716,12 @@ function NextlyApp() {
             weight={canEdit && <QuickWeight measurements={measurements} onSave={saveMeasurement} goal={me?.target_weight_kg} />}
             repeat={canEdit && !usual ? repeatOffer() : null}
             usual={canEdit && usual ? { meal: MEALS[usual.meal_type], title: usual.title, kcal: usual.kcal, run: () => logUsual(usual).catch(() => flash('Не записалось. Попробуй ещё раз')) } : null}
-            intro={canEdit && <FirstSteps steps={[
+            intro={canEdit && <>{invites && invites.teams + invites.challenges + invites.duels > 0 && (
+              <button className="card invite-card" onClick={() => { setInvites(null); setProgressView('friends'); go('progress') }}>
+                <b>Друзья ждут ответа</b>
+                <span className="sub">{[invites.teams && `в команду: ${invites.teams}`, invites.challenges && `в челлендж: ${invites.challenges}`, invites.duels && `на дуэль: ${invites.duels}`].filter(Boolean).join(', ')}</span>
+              </button>)}
+              <FirstSteps steps={[
               { key: 'meal', title: 'Запиши первый приём пищи', hint: aiEnabled ? 'Можно просто сфотографировать тарелку' : 'Найди продукт или блюдо в поиске',
                 done: unlocked('first_meal') || foodDay.items.length > 0, action: () => { go('food'); setFoodIntent(aiEnabled ? 'photo' : 'search') } },
               { key: 'water', title: 'Отметь стакан воды', hint: 'Нажми — добавим 250 мл',
@@ -720,7 +730,7 @@ function NextlyApp() {
                 done: programId !== null, action: () => go('workouts') },
               { key: 'workout', title: 'Проведи первую тренировку', hint: 'Отмечай подходы прямо во время занятия',
                 done: unlocked('first_workout') || logs.some((l) => l.completed_at), action: () => go('workouts') },
-            ]} />} />
+            ]} /></>} />
         )}
         {tab === 'food' && <Food day={foodDate ? pastDay ?? { date: foodDate, items: [], totals: { kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0 } } : foodDay}
           date={foodDate || localDay()} onDate={openDay} queued={queued} onMove={moveFood} onCopyToday={copyToToday} targets={me?.targets} canEdit={canEdit} healthConsent={consent?.health} profile={me} onAdd={addFood} onDelete={deleteFood} onGrams={changeGrams} aiEnabled={aiEnabled} onAiDone={aiMealDone} intent={foodIntent} onCopy={copyMeal} onLogSet={logSet} onSaved={flash} onLogBatch={logBatch} onPlanLogged={refreshJournal} />}
@@ -732,7 +742,7 @@ function NextlyApp() {
           </Suspense>
         )}
         {tab === 'progress' && (
-          <Progress onTitle={async code => {
+          <Progress start={progressView} onTitle={async code => {
             await api('/api/achievements/title', putJson({ code }))
             setAch(a => ({ ...a, items: a.items.map(i => ({ ...i, title_selected: i.code === code })) }))
           }} onShowcase={async (codes, pinned) => {
@@ -770,7 +780,7 @@ function NextlyApp() {
       <nav className="nav">
         <div className="nav-inner">
           {TABS.map((t) => (
-            <button key={t.id} onClick={() => go(t.id)} aria-current={tab === t.id ? 'page' : undefined}>
+            <button key={t.id} onClick={() => { setProgressView(undefined); go(t.id) }} aria-current={tab === t.id ? 'page' : undefined}>
               <Icon name={ICONS[t.id]} size={24} />
               {t.label}
             </button>
@@ -791,14 +801,14 @@ function NextlyApp() {
           <button className="btn" onClick={() => { setStoryOffer(false); shareStory({ kind: 'week' }).catch(() => flash('Не получилось открыть истории')) }}>Опубликовать в истории</button>
         </Sheet>
       )}
-      {!reward && ach.new.length > 0 && (
+      {!reward && !recap && ach.new.length > 0 && ( // one window at a time: the badge waits for the recap to close
         <AchievementUnlocked {...ach.new[0]} more={ach.new.length - 1} onClose={() => {
           setAch((a) => ({ ...a, new: [] }))
           api('/api/achievements/seen', { method: 'POST' }).catch(() => {})
           refreshJournal().catch(() => {}) // +25 XP may have raised the level
         }} />
       )}
-      {reward && <Reward level={xp.level} levelXp={xp.level_xp} needed={xp.level_xp_needed} streak={week.streak} onClose={() => setReward(false)} />}
+      {reward && !recap && <Reward level={xp.level} levelXp={xp.level_xp} needed={xp.level_xp_needed} streak={week.streak} onClose={() => setReward(false)} />}
     </div>
   )
 }

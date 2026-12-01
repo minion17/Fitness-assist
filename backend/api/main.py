@@ -1031,7 +1031,18 @@ async def bootstrap(meal_type: str | None = None, tg: dict = Depends(telegram_us
         # what Home asked for in two more requests right after this one
         "fasting": await get_fasting(tg, session),
         "usual": await usual_for(session, await get_or_create_user(tg, session), meal_type) if meal_type in MEALS else None,
+        "invites": await invites(session, await get_or_create_user(tg, session)),
     }
+
+
+async def invites(session: AsyncSession, user: User) -> dict:
+    """Friends' calls not answered yet — a team, a challenge, a duel: Home shows them, the answer is in Прогресс → Друзья."""
+    from backend.database.models import ChallengeMember, Duel, TeamMember
+
+    count = lambda q: session.scalar(select(func.count()).select_from(q.subquery()))
+    return {"teams": await count(select(TeamMember.team_id).where(TeamMember.user_id == user.id, TeamMember.joined.is_(False))),
+            "challenges": await count(select(ChallengeMember.challenge_id).where(ChallengeMember.user_id == user.id, ChallengeMember.joined.is_(False))),
+            "duels": await count(select(Duel.id).where(Duel.opponent_id == user.id, Duel.status == "pending"))}
 
 
 async def yesterday_meals(tg: dict, session: AsyncSession) -> dict:

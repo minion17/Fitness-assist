@@ -2250,3 +2250,8 @@ span.plan-recipe-cover.dish-ph > img { width: 96px; }
 .workout-import { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
 .set-effort { display: flex; gap: 6px; flex-wrap: wrap; flex-basis: 100%; }
 .session-warmup { font-size: 13px; }
+.program-picks { display: flex; flex-direction: column; gap: 12px; }
+.program-pick { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.program-pick:first-of-type { border-top: 0; padding-top: 0; }
+.program-pick > div:first-child { display: flex; flex-direction: column; gap: 2px; }
+.invite-card { display: flex; flex-direction: column; gap: 2px; text-align: left; width: 100%; border: 1px solid var(--accent); font: inherit; color: var(--text); }

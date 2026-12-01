@@ -12,10 +12,13 @@ export function weekId(d = new Date()): string {
   return `${y}-${Math.ceil(((t.getTime() - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7)}`
 }
 
-/** Sunday from 18:00 or any time on Monday, if this week's recap wasn't seen and there is something to show. */
+/** Days with something logged before the recap is worth showing: a newcomer's «0 из 7» only discourages. */
+const ACTIVE_DAYS = 3
+
+/** Sunday from 18:00 or any time on Monday, if this week's recap wasn't seen and the week had ACTIVE_DAYS to show. */
 export function recapDue(days: WeekDay[], now = new Date()): boolean {
   const sundayEvening = now.getDay() === 0 && now.getHours() >= 18
-  if (!(sundayEvening || now.getDay() === 1) || !days.some((d) => d.kcal > 0 || d.workouts > 0)) return false
+  if (!(sundayEvening || now.getDay() === 1) || days.filter((d) => d.kcal > 0 || d.workouts > 0).length < ACTIVE_DAYS) return false
   // on Monday it's last week's recap
   const of = now.getDay() === 1 ? new Date(now.getTime() - 864e5) : now
   try { return localStorage.getItem(KEY) !== weekId(of) } catch { return false }

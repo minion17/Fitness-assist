@@ -210,7 +210,24 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
         <button className="card lib-entry" onClick={() => setLibrary('build')}><span className="lib-entry-icon" aria-hidden="true"><Icon name="target" size={22} /></span><b>Собрать тренировку</b><small>На нужные мышцы</small></button>
       </div>
 
-  if (!program) return <><h1>Тренировки</h1>{programsButton}{libraryEntries}<p className="sub">Выбери программу, чтобы начать тренировки.</p></>
+  if (!program) {
+    // a first visit: the programs that fit, right here, one tap to choose (the full list stays behind «Программы»)
+    const ready = (programs ?? []).filter((p) => !p.is_personal)
+    const picks = [...ready.filter((p) => p.id === recommended?.program_id), ...ready.filter((p) => p.id !== recommended?.program_id && p.level === 'beginner')].slice(0, 3)
+    return <><h1>Тренировки</h1>
+      {picks.length > 0 && <section className="card program-picks" aria-label="С чего начать">
+        <h2>С чего начать</h2>
+        {picks.map((p) => <div className="program-pick" key={p.id}>
+          <div><b>{p.name}</b><span className="sub">{p.days_per_week} {plural(p.days_per_week, 'тренировка', 'тренировки', 'тренировок')} в неделю{p.goal ? ` · ${p.goal}` : ''}</span>
+            {p.id === recommended?.program_id && <span className="sub">★ Подходит тебе{recommended.reasons.length ? `: ${recommended.reasons.slice(0, 2).join(', ').toLowerCase()}` : ''}</span>}</div>
+          <div className="program-card-actions"><button className="link" onClick={() => { setPersonalList(true); setPreviewProgramId(p.id) }}>Посмотреть</button>
+            <button className="program-select" onClick={() => onSelectProgram(p.id)}>Выбрать</button></div>
+        </div>)}
+      </section>}
+      {programsButton}{libraryEntries}
+      {!picks.length && <p className="sub">Выбери программу, чтобы начать тренировки.</p>}
+    </>
+  }
 
   const next = nextDay(program, logs)
   return (

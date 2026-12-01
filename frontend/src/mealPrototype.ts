@@ -330,10 +330,11 @@ function portionsOf(input: PlanInput, slot: Slot): Pick<Meal, 'portions' | 'chil
   return children ? { portions: Math.round((persons - children + children * CHILD) * 10) / 10, children } : { portions: persons }
 }
 /** `avoid`: dishes of the previous plan, so the next one (the same answers) brings new ones first. */
-export function createMealPlan(input: PlanInput, avoid: readonly string[] = []): MealPlan {
+/** `locked`: "dayIndex:slot" -> dish kept in its place (🔒 before «Перемешать»). */
+export function createMealPlan(input: PlanInput, avoid: readonly string[] = [], locked?: ReadonlyMap<string, string>): MealPlan {
   // Return the least expensive attempt with a warning if none fits.
   let best: MealPlan | undefined
-  for (const plan of attempts(input, avoid)) {
+  for (const plan of attempts(input, avoid, locked)) {
     if (plan.budgetRub === null || (plan.basketCostRub !== null && plan.basketCostRub <= plan.budgetRub)) return plan
     if (!best || (plan.basketCostRub ?? Infinity) < (best.basketCostRub ?? Infinity)) best = plan
   }
@@ -352,7 +353,7 @@ export function budgetRange(input: PlanInput): { cheapest: number; balanced: num
   return { cheapest: Math.min(...plans.map(cost)), balanced: Math.min(...(enough.length ? enough : plans.slice(0, 1)).map(cost)), full: cost(plans[0]) }
 }
 /** One plan per price weight. Price always counts a little: fewer half-used packs and a shorter list. Over budget, it counts more. */
-function* attempts(input: PlanInput, avoid: readonly string[]): Generator<MealPlan> {
+function* attempts(input: PlanInput, avoid: readonly string[], locked?: ReadonlyMap<string, string>): Generator<MealPlan> {
   const { choices, liked, selected, fr, notes } = setup(input)
   const ctx: Ctx = { selected, fr, notes }
   const breakfasts = BREAKFASTS[input.cookingMode ?? 'varied']
@@ -370,8 +371,10 @@ function* attempts(input: PlanInput, avoid: readonly string[]): Generator<MealPl
         if (!selected.includes(slot)) continue
         const key = groupKey(input, selected, day - 1, slot)
         const forced = key ? assigned.get(key) : undefined
+        const lock = locked?.get(`${day - 1}:${slot}`)
+        const fixed = lock && choices[s].some(m => m.id === lock) ? lock : undefined // a locked dish the answers still allow
         let pool = choices[s]
-        if (forced) pool = pool.filter(m => m.id === forced)
+        if (fixed || forced) pool = pool.filter(m => m.id === (fixed ?? forced))
         else {
           pool = distinct(pool, meals)
           // breakfasts take turns, each up to its share of the days; others up to MAX_COOKS times a week
@@ -384,7 +387,7 @@ function* attempts(input: PlanInput, avoid: readonly string[]): Generator<MealPl
         const target = targetFor(input, ctx, meals, fr[s] / fr.slice(s).reduce((a, b, i) => a + (selected.includes(slots[s + i]) ? b : 0), 0))
         let bestMeal = pool[0]
         let bestScore = Infinity
-        if (!forced) for (const m of pool) {
+        if (!forced && !fixed) for (const m of pool) {
           const candidate = { ...m, ...portionsOf(input, slot) }
           const delta = addedCost(weights, candidate, input.shop)
           const costScore = delta === null || m.costRub === null ? 10000 : (delta + m.costRub * .6) / 100
@@ -394,10 +397,11 @@ function* attempts(input: PlanInput, avoid: readonly string[]): Generator<MealPl
           const score = quality(input, m, target, liked, uses) - (input.likedRecipeIds?.includes(m.id) ? 1 : 0) + (previousDay ? .65 : 0) + priceWeight * (costScore + short * PROTEIN_K)
           if (score < bestScore) { bestScore = score; bestMeal = m }
         }
-        bestMeal = { ...bestMeal, ...portionsOf(input, slot), ...(forced ? { repeat: true } : {}) }
+        const repeat = Boolean(forced) && (!fixed || fixed === forced)
+        bestMeal = { ...bestMeal, ...portionsOf(input, slot), ...(repeat ? { repeat: true } : {}) }
         meals.push(bestMeal)
         if (key && !forced) assigned.set(key, bestMeal.id)
-        if (!forced) cooked.set(bestMeal.id, (cooked.get(bestMeal.id) ?? 0) + 1)
+        if (!repeat) cooked.set(bestMeal.id, (cooked.get(bestMeal.id) ?? 0) + 1)
         if (slot === 'breakfast') morning.add(bestMeal.id)
         uses.set(bestMeal.id, (uses.get(bestMeal.id) ?? 0) + 1)
         addMeal(weights, bestMeal)
@@ -406,6 +410,29 @@ function* attempts(input: PlanInput, avoid: readonly string[]): Generator<MealPl
     }
     yield compile(input, ctx, days)
   }
+}
+/** «Перемешать»: new dishes everywhere but the locked meals ("dayIndex:slot"), which stay as they are. */
+export function reshuffle(input: PlanInput, plan: MealPlan, locks: ReadonlySet<string>): MealPlan {
+  const kept = lockedDishes(plan, locks)
+  return createMealPlan(input, plan.days.flatMap(d => d.meals.map(m => m.id)).filter(id => ![...kept.values()].includes(id)), kept)
+}
+/** The locked meals of a plan as createMealPlan takes them: "dayIndex:slot" -> dish. */
+export function lockedDishes(plan: MealPlan, locks: ReadonlySet<string>): Map<string, string> {
+  const kept = new Map<string, string>()
+  plan.days.forEach((d, i) => d.meals.forEach(m => { if (locks.has(`${i}:${m.meal}`)) kept.set(`${i}:${m.meal}`, m.id) }))
+  return kept
+}
+/** Why a dish is in the plan, in a few words each: shown under it so the menu isn't a black box. */
+export function whyDish(meal: Meal, input: PlanInput | null): string[] {
+  if (meal.repeat) return []
+  const out: string[] = []
+  if (input?.likedRecipeIds?.includes(meal.id)) out.push('❤️ ты его отметил')
+  if (input?.proteinSnacks && meal.tags.includes('proteinSnack')) out.push('протеиновый перекус')
+  // protein-dense, not just big: a quarter of the dish's calories or more
+  if (meal.nutrition.protein_g >= 25 && meal.nutrition.protein_g * 4 >= meal.nutrition.kcal * .25) out.push(`много белка: ${meal.nutrition.protein_g} г`)
+  if ((meal.minutes ?? 99) <= 15) out.push(`быстро: ${meal.minutes} мин`)
+  if (meal.costRub !== null && meal.costRub <= 70) out.push(`недорого: ≈ ${Math.round(meal.costRub)} ₽`)
+  return out.slice(0, 2)
 }
 /** Other dishes for one meal of the plan, best first, each with the plan it would make. A dish cooked for several meals
  * (tonight's dinner and tomorrow's lunch, a batch) changes in all of them. */

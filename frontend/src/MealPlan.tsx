@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
+import { animate } from './motion'
+import TasteDeck from './TasteDeck'
 import { plural } from './plural'
-import { api, putJson } from './telegram'
+import { api, postJson, putJson } from './telegram'
 import { calculateTargets, type Goal, type ProfileData } from './profile'
-import { ALLERGY_CHIPS, budgetRange, CHILD, cookedFor, createMealPlan, DISLIKE_CHIPS, rebuildDay, replacementOptions, retime, swapIngredient, swapOptions, tagsOf, TRAINING, trainingFactors, type PlanInput, type MealPlan as GeneratedPlan } from './mealPrototype'
+import { ALLERGY_CHIPS, budgetRange, CHILD, cookedFor, createMealPlan, DISLIKE_CHIPS, lockedDishes, rebuildDay, reshuffle, replacementOptions, retime, swapIngredient, swapOptions, tagsOf, TRAINING, trainingFactors, type PlanInput, type MealPlan as GeneratedPlan } from './mealPrototype'
 import MealRange from './MealRange'
 import PlanShopping from './PlanShopping'
 import './MealOverview.css'
@@ -87,6 +89,11 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
   const [planMessage, setPlanMessage] = useState('')
   const [savingPlan, setSavingPlan] = useState(false)
   const [calorieOverride, setCalorieOverride] = useState('')
+  const [locks, setLocks] = useState<Set<string>>(new Set()) // "dayIndex:slot": dishes «Перемешать» keeps
+  const [previous, setPrevious] = useState<{ plan: GeneratedPlan; input: PlanInput } | null>(null) // «Вернуть как было»
+  const [variantNote, setVariantNote] = useState('')
+  const [building, setBuilding] = useState(-1) // the build animation's line on screen; -1: not building
+  const [allTastes, setAllTastes] = useState(false)
   const [today] = useState(() => iso(new Date()))
   /** Bigger portions on the profile's training days, for a plan starting on `first`. */
   const factorsFrom = (first: string, n: number) => trainingFactors(Array.from({ length: n }, (_, i) => (new Date(`${shift(first, i)}T12:00`).getDay() + 6) % 7), profile?.training_days ?? [])
@@ -197,6 +204,14 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
   // what a week of these answers costs, for the budget step; the key leaves out the budget, so dragging doesn't recount
   const draftKey = view === 'form' && current === 'budget' ? JSON.stringify({ ...inputFor(calorieOverride.trim() ? Number(calorieOverride) : null), budget: null }) : ''
   const range = useMemo(() => { try { return draftKey ? budgetRange(JSON.parse(draftKey)) : null } catch { return null } }, [draftKey])
+  // what these answers make right now: every answer changes the dishes and the sum at once
+  const previewKey = view === 'form' && current !== 'days' ? JSON.stringify(inputFor(calorieOverride.trim() ? Number(calorieOverride) : null)) : ''
+  const preview = useMemo(() => { try { return previewKey ? createMealPlan(JSON.parse(previewKey)) : null } catch { return null } }, [previewKey])
+  useEffect(() => {
+    if (building < 0) return
+    const id = setTimeout(() => setBuilding(b => b >= BUILD_LINES - 1 ? -1 : b + 1), 420)
+    return () => clearTimeout(id)
+  }, [building])
   const next = () => {
     if (current === 'meals' && selectedMeals.length === 0) { setError('Выбери хотя бы один приём пищи.'); return }
     if (current === 'limits' && healthConsent) {
@@ -224,10 +239,28 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
       if (override !== null && (!Number.isInteger(override) || override < 1200 || override > 6000)) { setError('Укажи целое значение от 1200 до 6000 ккал.'); return }
       const input = inputFor(override)
       setPlan(createMealPlan(input))
-      setPlanInput(input); setIsSaved(false)
+      setPlanInput(input); setIsSaved(false); setLocks(new Set()); setPrevious(null); setVariantNote('')
       setPlanMessage(''); setError(''); setView('result')
+      if (animate()) setBuilding(0)
     } catch (e) { setError(e instanceof Error ? e.message : 'Не удалось подобрать блюда.') }
   }
+  /** A plan with a leaning (cheaper, more protein, quicker) or reshuffled; locked dishes stay. What changed is said in a line. */
+  const rework = (kind: 'cheaper' | 'protein' | 'quick' | 'shuffle') => {
+    if (!plan || !planInput) return
+    const kcal = planInput.calories
+    const m = planInput.macros ?? { protein_g: Math.round(kcal * .2 / 4), fat_g: Math.round(kcal * .3 / 9), carbs_g: Math.round(kcal * .5 / 4) }
+    const week = plan.basketCostRub == null ? null : plan.basketCostRub / plan.days.length * 7
+    const input: PlanInput = kind === 'cheaper' ? { ...planInput, budget: week ? Math.floor(week * .85 / 100) * 100 : planInput.budget }
+      : kind === 'protein' ? { ...planInput, macros: { ...m, protein_g: Math.round(m.protein_g * 1.25), carbs_g: Math.max(60, Math.round(m.carbs_g - m.protein_g * .25)) } }
+      : kind === 'quick' ? { ...planInput, quick: true } : planInput
+    try {
+      const nextPlan = kind === 'shuffle' ? reshuffle(input, plan, locks) : createMealPlan(input, [], lockedDishes(plan, locks))
+      setVariantNote(changes(plan, nextPlan, kind))
+      setPrevious({ plan, input: planInput }); setPlan(nextPlan); setPlanInput(input); setIsSaved(false); setError('')
+    } catch (e) { setError(e instanceof Error ? e.message : 'Не удалось пересобрать.') }
+  }
+  const undo = () => { if (previous) { setPlan(previous.plan); setPlanInput(previous.input); setPrevious(null); setVariantNote('') } }
+  const toggleLock = (key: string) => setLocks(prev => { const next = new Set(prev); if (!next.delete(key)) next.add(key); return next })
   const back = () => {
     setError('')
     if (view === 'form') return step === 0 ? onClose() : setStep(s => s - 1)
@@ -238,7 +271,8 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
   if (view === 'loading') return <section className="meal-plan"><div className="meal-plan-heading"><h1>Весь рацион</h1><button className="link" onClick={onClose}>Назад</button></div>
     <p role="status">{planMessage || 'Открываем меню…'}</p></section>
   if (view === 'result' && dayIndex !== null && plan?.days[dayIndex] && planInput) {
-    return <MealDay day={plan.days[dayIndex]} batch={planInput.cookingMode === 'batch'} error={error}
+    return <MealDay day={plan.days[dayIndex]} batch={planInput.cookingMode === 'batch'} error={error} input={planInput}
+      locked={slot => locks.has(`${dayIndex}:${slot}`)} onLock={slot => toggleLock(`${dayIndex}:${slot}`)}
       onBack={() => { setDayIndex(null); setError('') }}
       options={index => replacementOptions(planInput, plan, dayIndex, index)}
       onPick={p => { setPlan(p); setIsSaved(false); setPlanMessage('') }} onClearError={() => setError('')}
@@ -265,8 +299,14 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
     ...(currentEnd && currentEnd >= today ? [[shift(currentEnd, 1), `После текущего, ${dayName(shift(currentEnd, 1))}`] as [string, string]] : []),
     [today, 'Сегодня'], [shift(today, 1), 'Завтра'], ...(monday !== shift(today, 1) ? [[monday, 'С понедельника'] as [string, string]] : []),
   ]
+  if (building >= 0 && plan && planInput) return <div className="meal-plan plan-building" role="status">
+    <h1>Собираю рацион</h1>
+    <ul>{buildLines(plan, planInput).slice(0, building + 1).map(line => <li key={line}>{line}</li>)}</ul>
+    <button className="link" onClick={() => setBuilding(-1)}>Показать сразу</button>
+  </div>
+  const left = flow.length - step
   return <div className="meal-plan">
-    <div className="meal-plan-heading"><div>{view === 'form' && <span className="sub">Шаг {step + 1} из {flow.length}</span>}<h1>{view === 'result' ? 'Рацион' : view === 'review' ? 'Проверь ответы' : 'Подбор рациона'}</h1></div><button className="link" onClick={back}>Назад</button></div>
+    <div className="meal-plan-heading"><div>{view === 'form' && <span className="sub">{left === 1 ? 'Последний вопрос' : `Осталось ${left} ${plural(left, 'вопрос', 'вопроса', 'вопросов')}`}</span>}<h1>{view === 'result' ? 'Рацион' : view === 'review' ? 'Проверь ответы' : 'Подбор рациона'}</h1></div><button className="link" onClick={back}>Назад</button></div>
     {view === 'form' && <div className="meal-plan-progress" aria-hidden="true"><span style={{ width: `${(step + 1) * (100 / flow.length)}%` }} /></div>}
     <section className={view === 'result' ? 'meal-plan-result' : view === 'review' ? 'meal-review-page' : 'card meal-plan-card'}>
       {view === 'form' && current === 'days' && <><img src="/images/meal-planning.jpg" className="meal-q-food-image" alt="Пример сервировки блюд" />{savedPlan && <button className="btn btn-ghost meal-plan-next" onClick={() => openSavedPlan(savedPlan)}>Открыть сохранённый рацион</button>}<h2>На сколько дней составить рацион?</h2><div className="meal-q-range-card"><strong className="meal-q-budget-value">{days}</strong>
@@ -282,8 +322,11 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
       {view === 'form' && current === 'sex' && <><h2>Твой пол</h2><p className="sub">Нужен для расчёта нормы. Остальные данные можно заполнить в профиле.</p><div className="meal-q-options">{([{ id: 'female', label: 'Женский' }, { id: 'male', label: 'Мужской' }] as const).map(v => <button className="meal-q-option" aria-pressed={sex === v.id} key={v.id} onClick={() => setSex(v.id)}><strong>{v.label}</strong></button>)}</div></>}
       {view === 'form' && current === 'diet' && <><h2>Какой у тебя тип питания?</h2><p className="sub">Подберём подходящие блюда.</p><div className="meal-q-options">{DIETS.map(v => <button className="meal-q-option" aria-pressed={diet === v.id} key={v.id} onClick={() => setDiet(v.id)}><img className="meal-q-diet-photo" src={`/images/diets/${v.id}.jpg`} alt="" /><span><strong>{v.label}</strong><small>{v.description}</small></span></button>)}</div>
         {diet !== 'vegan' && <label className="meal-plan-confirm"><input type="checkbox" checked={proteinSnacks} onChange={e => setProteinSnacks(e.target.checked)} /> Протеиновый перекус каждый день: батончики, йогурты, пудинги</label>}</>}
-      {view === 'form' && current === 'tastes' && <><h2>Что тебе нравится?</h2><p className="sub">Отметь блюда, которые хочешь есть, и они будут чаще. Ряды листаются вбок. Можно пропустить.</p>
-        {([['Завтраки', 'breakfast'], ['Обеды и ужины', 'main'], ['Перекусы', 'snack']] as const).map(([title, kind]) => (
+      {view === 'form' && current === 'tastes' && <><h2>Что тебе нравится?</h2><p className="sub">Смахни вправо — хочу чаще, влево — не моё. Можно пропустить.</p>
+        <TasteDeck recipes={RECIPES.filter(r => fitsDiet(r, diet))} liked={likedRecipes} disliked={dislikedRecipes}
+          onVote={(id, vote) => { setLikedRecipes(prev => [...prev.filter(v => v !== id), ...(vote === 'like' ? [id] : [])]); setDislikedRecipes(prev => [...prev.filter(v => v !== id), ...(vote === 'dislike' ? [id] : [])]) }} />
+        <button className="link taste-all" aria-expanded={allTastes} onClick={() => setAllTastes(!allTastes)}>{allTastes ? 'Скрыть список' : 'Все блюда списком'}</button>
+        {allTastes && ([['Завтраки', 'breakfast'], ['Обеды и ужины', 'main'], ['Перекусы', 'snack']] as const).map(([title, kind]) => (
           <section className="taste-group" key={title}><h3>{title}</h3>
             <div className="taste-row">{RECIPES.filter(r => fitsDiet(r, diet) && (kind === 'main' ? r.meal !== 'breakfast' && r.meal !== 'snack' : r.meal === kind)).map(r => {
               const on = likedRecipes.includes(r.id)
@@ -294,7 +337,7 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
             })}</div>
           </section>
         ))}
-        {likedRecipes.length > 0 && <p className="sub taste-count" role="status">Отмечено: {likedRecipes.length}</p>}
+        {(likedRecipes.length > 0 || dislikedRecipes.length > 0) && <p className="sub taste-count" role="status">Хочу: {likedRecipes.length} · не моё: {dislikedRecipes.length}</p>}
       </>}
       {view === 'form' && current === 'limits' && <><h2>Аллергии и что не ешь</h2><p className="sub">Отметь всё, чего не должно быть в меню.</p>
         {healthConsent ? <>
@@ -339,6 +382,14 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
             {plan.budgetRub != null && plan.basketCostRub <= plan.budgetRub && <span className="pos"> · в рамках бюджета</span>}
             {Number(currentSpend) > plan.basketCostRub / plan.days.length * 7 && <span className="pos"> · на {rub(Number(currentSpend) - plan.basketCostRub / plan.days.length * 7)} в неделю меньше, чем сейчас</span>}</p>}
           <div className="meal-result-disclaimer">Цены — обычные, без акций, по сайту сети «{SHOPS[planInput?.shop ?? 'magnit']}» на {pricesAge(planInput?.shop).date}{pricesAge(planInput?.shop).stale ? ' — с тех пор цены могли вырасти, держи запас 10–15%' : ''}{planInput?.shop && planInput.shop !== 'magnit' ? `, около ${Math.round(shopCoverage(planInput.shop) * 10) * 10}% продуктов; остальные — по «Магниту»` : ''}; в твоём магазине могут отличаться. Считаем целыми упаковками. {persons > 1 && `Общие блюда рассчитаны на порции по твоей норме${children ? `, детские — около ${Math.round(CHILD * 100)}% взрослой` : ''}. `}При аллергии проверяй состав и следы аллергенов.</div></div>
+        <div className="plan-variants" role="group" aria-label="Пересобрать рацион">
+          <button className="chip" onClick={() => rework('cheaper')}>💸 Дешевле</button>
+          <button className="chip" onClick={() => rework('protein')}>💪 Больше белка</button>
+          <button className="chip" disabled={Boolean(planInput?.quick)} onClick={() => rework('quick')}>⚡ Быстрее</button>
+          <button className="chip" onClick={() => rework('shuffle')}>🔀 Перемешать{locks.size ? ` · 🔒 ${locks.size}` : ''}</button>
+        </div>
+        {variantNote ? <p className="sub plan-variant-note" role="status">{variantNote}{previous && <> <button className="link" onClick={undo}>Вернуть как было</button></>}</p>
+          : !locks.size && <p className="sub">Понравилось блюдо — открой день и нажми 🔒: «Перемешать» его оставит, остальное подберёт заново.</p>}
         {planInput?.dayFactors && <p className="sub">В дни тренировок порции на {Math.round((TRAINING - 1) * 100)}% больше, в остальные — чуть меньше: за неделю выходит та же норма.</p>}
         {snack && <p className="sub">Добавили перекус: при {planInput?.calories} ккал три тарелки вышли бы слишком большими.</p>}
         {diet === 'vegan' && <p className="sub">Белок в растительном меню — из тофу, нута, чечевицы, маша, орехов и соевого протеина. Если протеин не нужен, напиши «протеин» в «Что не ешь».</p>}
@@ -359,6 +410,7 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
           </button>
         })}</div>
         <PlanShopping items={plan.shopping} canShare={canEdit} days={plan.days.length} home={home} onHome={toggleHome} shop={planInput?.shop} />
+        {canEdit && <AskFamily plan={plan} />}
       </>}
     </section>
     {error && <p role="alert">{error}</p>}
@@ -371,6 +423,8 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
     {view === 'result' && canEdit && isSaved && plan && planInput && <button className="btn meal-plan-next" onClick={() => nextPlan(planInput, plan)}>Составить следующий рацион</button>}
     {view === 'result' && canEdit && isSaved && savedPlan && !savedPlan.next_start && <button className="btn btn-ghost meal-plan-next" disabled={savingPlan} onClick={repeat}>Повторить эти блюда</button>}
     {view === 'result' && !canEdit && <p className="sub">В деморежиме рацион доступен до закрытия страницы. Чтобы сохранить, открой Nextly в своём аккаунте.</p>}
+    {view === 'form' && preview && <Preview plan={preview} />}
+    {view === 'form' && step < flow.length - 1 && current !== 'days' && <button className="link plan-skip" onClick={() => { setError(''); setStep(flow.length - 1) }}>Остальное по умолчанию</button>}
     {view === 'form' ? <button className="btn meal-plan-next" disabled={loading} onClick={next}>{step >= flow.length - 1 ? 'Посмотреть ответы' : 'Продолжить'}</button>
       : view === 'review' ? <><button className="btn meal-plan-next" onClick={generate}>Составить рацион</button>{canEdit && <button className="btn btn-ghost meal-plan-next" disabled={loadFailed} onClick={save}>Сохранить ответы</button>}<button className="btn btn-ghost meal-plan-next" onClick={() => { setSaved(false); setStep(0); setView('form') }}>Изменить ответы</button></>
       : <button className="btn btn-ghost meal-plan-next" onClick={() => setView('review')}>К ответам</button>}
@@ -446,4 +500,57 @@ function ChipField({ title, chips, value, onChange, other }: { title: string; ch
     })}</div>
     <label className="meal-plan-label">{other}<input value={extra} onChange={e => { setExtra(e.target.value); set(picked, e.target.value) }} placeholder="Через запятую" /></label>
   </section>
+}
+
+const BUILD_LINES = 4
+/** The build animation's lines: what the planner weighed, in this plan's numbers. */
+function buildLines(plan: GeneratedPlan, input: PlanInput): string[] {
+  const meals = new Set(plan.days.flatMap(d => d.meals.map(m => m.id))).size
+  const protein = Math.round(plan.days.reduce((n, d) => n + d.totals.protein_g, 0) / plan.days.length)
+  return [`Подбираю блюда под ${input.calories.toLocaleString('ru-RU')} ккал в день…`, `Добираю белок: ${protein} г в день…`,
+    `Считаю покупки по ценам ${SHOP_OF[input.shop ?? 'magnit']}…`, `Готово: ${meals} ${plural(meals, 'блюдо', 'блюда', 'блюд')} на ${plan.days.length} ${plural(plan.days.length, 'день', 'дня', 'дней')}`]
+}
+
+/** What a rework changed: the sum, the protein a day, the minutes at the stove. */
+function changes(before: GeneratedPlan, after: GeneratedPlan, kind: 'cheaper' | 'protein' | 'quick' | 'shuffle'): string {
+  const perDay = (p: GeneratedPlan, f: (d: GeneratedPlan['days'][number]) => number) => p.days.reduce((n, d) => n + f(d), 0) / p.days.length
+  const cooking = (d: GeneratedPlan['days'][number]) => d.meals.reduce((n, m) => n + (m.repeat ? 0 : m.minutes ?? 0), 0)
+  const cost = (after.basketCostRub ?? 0) - (before.basketCostRub ?? 0)
+  const protein = Math.round(perDay(after, d => d.totals.protein_g) - perDay(before, d => d.totals.protein_g))
+  const minutes = Math.round(perDay(after, cooking) - perDay(before, cooking))
+  const parts = [
+    Math.abs(cost) >= 50 && `${cost < 0 ? 'дешевле' : 'дороже'} на ${rub(Math.abs(cost))}`,
+    Math.abs(protein) >= 3 && `белок ${protein > 0 ? '+' : '−'}${Math.abs(protein)} г в день`,
+    Math.abs(minutes) >= 5 && `у плиты ${minutes > 0 ? '+' : '−'}${Math.abs(minutes)} мин в день`,
+  ].filter(Boolean)
+  if (kind === 'shuffle') return `Новые блюда${parts.length ? ': ' + parts.join(', ') : ''}.`
+  return parts.length ? `Готово: ${parts.join(', ')}.` : 'С твоими ответами лучше уже не собрать: рацион почти не изменился.'
+}
+
+/** The strip under the questions: what these answers make right now. */
+function Preview({ plan }: { plan: GeneratedPlan }) {
+  const dishes = [...new Map(plan.days.flatMap(d => d.meals).map(m => [m.id, m])).values()].slice(0, 3)
+  const kcal = Math.round(plan.days.reduce((n, d) => n + d.totals.kcal, 0) / plan.days.length)
+  const protein = Math.round(plan.days.reduce((n, d) => n + d.totals.protein_g, 0) / plan.days.length)
+  return <section className="plan-preview" aria-label="Что выходит сейчас">
+    <div className="plan-preview-dishes">{dishes.map(m => <DishPhoto key={m.id} id={m.id} name={m.name} />)}</div>
+    <span><b>{plan.basketCostRub != null ? `≈ ${rub(plan.basketCostRub / plan.days.length * 7)} в неделю` : 'Сейчас выходит'}</b>
+      <small>{kcal.toLocaleString('ru-RU')} ккал · белок {protein} г в день · {dishes.map(m => m.name).join(', ')}</small></span>
+  </section>
+}
+
+/** The menu to the family chat as a vote: everyone taps 👍 or 👎 under each dish; the next plan follows the answer. */
+function AskFamily({ plan }: { plan: GeneratedPlan }) {
+  const [chats, setChats] = useState<{ id: number; title: string }[] | null>(null)
+  const [state, setState] = useState('')
+  const dishes = [...new Map(plan.days.flatMap(d => d.meals).filter(m => !m.repeat).map(m => [m.id, { id: m.id, name: m.name }])).values()].slice(0, 30)
+  const send = (groupId: number) => api('/api/meal-plan/poll', postJson({ group_id: groupId, dishes }))
+    .then(() => setState('Меню отправлено: голоса семьи учтём в следующем рационе.')).catch(() => setState('Не отправилось. Попробуй ещё раз'))
+  if (state) return <p className="sub" role="status">{state}</p>
+  if (!chats) return <button className="btn btn-ghost meal-plan-next" onClick={() => api<{ id: number; title: string }[]>('/api/shopping/chats').then(r => setChats(r ?? [])).catch(() => setState('Нет связи. Попробуй ещё раз'))}>🗳 Спросить семью</button>
+  return <div className="share-list-to">
+    <p className="sub">В какой чат отправить? Каждый проголосует 👍 или 👎 за блюда.</p>
+    {chats.map(c => <button key={c.id} className="btn btn-ghost" onClick={() => send(c.id)}>{c.title}</button>)}
+    {!chats.length && <p className="sub">Добавь Nextly в семейный чат (команда /group в боте) и нажмите там «Участвую» — тогда меню можно будет отправить на голосование.</p>}
+  </div>
 }

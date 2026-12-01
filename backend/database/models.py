@@ -543,6 +543,19 @@ class GroupMember(Base):
     cheered_on: Mapped[date | None] = mapped_column(Date)  # one "закончил тренировку" post a day per member
 
 
+class MenuPoll(Base):
+    """A meal plan's dishes sent to the family chat for a vote: 👍 / 👎 under each, one vote per person and dish. The
+    balance of each dish goes into the sender's liked / disliked dishes, so the next plan follows the family."""
+    __tablename__ = "menu_polls"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    chat_id: Mapped[int] = mapped_column(BigInteger)
+    dishes: Mapped[list] = mapped_column(JSON)  # [{"id": recipe id, "name", "votes": {telegram id: "up" | "down"}}]
+    message_id: Mapped[int | None] = mapped_column(BigInteger)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class ShoppingList(Base):
     """A shopping list sent to a chat (a family group or the user's own chat with the bot): anyone there ticks items
     off with the buttons under the message, which is redrawn for everybody (backend.api.shopping)."""

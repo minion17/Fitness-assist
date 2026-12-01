@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ABSENT, ALLERGY_CHIPS, budgetRange, CHILD, cookedFor, createMealPlan, forWhom, DISLIKE_CHIPS, rebuildDay, replaceMeal, replacementOptions, retime, SNACK_FROM, swapIngredient, swapOptions, tagsOf, trainingFactors, type MealPlan } from './mealPrototype'
+import { ABSENT, ALLERGY_CHIPS, budgetRange, CHILD, cookedFor, createMealPlan, whyDish, forWhom, DISLIKE_CHIPS, rebuildDay, replaceMeal, replacementOptions, retime, SNACK_FROM, swapIngredient, swapOptions, tagsOf, trainingFactors, type MealPlan } from './mealPrototype'
 import { BUY, INGREDIENTS, packOf, RECIPES, toBuy } from './mealCatalog'
 
 describe('подбор блюд', () => {
@@ -353,4 +353,12 @@ it('protein snacks: a snack every day even below SNACK_FROM, mostly the ready pr
   // milk allergy: the dairy protein products are left out, the snack stays
   const noMilk = createMealPlan({ days: 3, calories: 2000, allergies: 'молоко', disliked: '', liked: '', proteinSnacks: true })
   expect(noMilk.days.every(d => d.meals.some(m => m.meal === 'snack' && !m.tags.includes('proteinSnack')))).toBe(true)
+})
+
+it('says why a dish is in the plan, two reasons at most, none for a repeat', () => {
+  const meal = { id: 'x', name: 'X', meal: 'snack' as const, instructions: '', tags: ['proteinSnack'], ingredients: [], portions: 1,
+    nutrition: { kcal: 300, protein_g: 32, fat_g: 5, carbs_g: 20 }, costRub: 60, minutes: 3 }
+  expect(whyDish(meal, { days: 1, calories: 2000, allergies: '', disliked: '', liked: '', likedRecipeIds: ['x'] })).toEqual(['❤️ ты его отметил', 'много белка: 32 г'])
+  expect(whyDish(meal, null)).toEqual(['много белка: 32 г', 'быстро: 3 мин'])
+  expect(whyDish({ ...meal, repeat: true }, null)).toEqual([])
 })

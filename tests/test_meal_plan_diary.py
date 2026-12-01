@@ -148,3 +148,57 @@ def test_smaller_portion_vote_and_adherence(client):
 
     plan = client.get('/api/stats?days=7', headers=headers).json()['plan']
     assert plan['planned'] == 1 and plan['done'] == 1 and plan['percent'] == 100
+
+
+def test_family_votes_on_the_menu_and_the_next_plan_follows(client):
+    import random
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    from sqlalchemy import select
+
+    from backend.api import groups
+    from backend.bot import chat, outbox
+    from backend.database.db import SessionLocal
+    from backend.database.models import MenuPoll, Outbox, User
+    from conftest import USER, make_init_data
+
+    me = random.randint(5 * 10**10, 6 * 10**10)
+    h = {"Authorization": f"tma {make_init_data({**USER, 'id': me, 'first_name': 'Мама'})}"}
+    client.post('/api/consent', headers=h, json={'health': False})
+    client.put('/api/profile', headers=h, json=PROFILE)
+    client.put('/api/meal-plan', headers=h, json={'input': {'allergies': ''}, 'plan': {'days': [], 'shopping': [], 'warnings': []}})
+    chat_id = -random.randint(10**12, 2 * 10**12)
+
+    async def family():
+        async with SessionLocal() as s:
+            return (await groups.added(s, chat_id, "Семья", await s.scalar(select(User).where(User.telegram_id == me)))).id
+    gid = client.portal.call(family)
+    dishes = [{'id': 'soup', 'name': 'Суп'}, {'id': 'stew', 'name': 'Рагу'}]
+    assert client.post('/api/meal-plan/poll', headers=new_user_headers(), json={'group_id': gid, 'dishes': dishes}).status_code == 404
+    poll = client.post('/api/meal-plan/poll', headers=h, json={'group_id': gid, 'dishes': dishes}).json()['id']
+
+    bot = SimpleNamespace(send_message=AsyncMock(return_value=SimpleNamespace(message_id=5)))
+
+    async def send():
+        async with SessionLocal() as s:
+            await outbox.send_poll(bot, s, await s.scalar(select(Outbox).where(Outbox.kind == 'menupoll', Outbox.text == str(poll))))
+            return (await s.get(MenuPoll, poll)).message_id
+    assert client.portal.call(send) == 5
+    args, kw = bot.send_message.call_args
+    assert args[0] == chat_id and 'Суп — 👍 0 · 👎 0' in args[1]
+    assert [b.callback_data for b in kw['reply_markup'].inline_keyboard[1]] == [f'mv:{poll}:1:up', f'mv:{poll}:1:down']
+
+    def tap(who, data):
+        call = SimpleNamespace(data=data, from_user=SimpleNamespace(id=who, first_name='x'),
+                               message=SimpleNamespace(chat=SimpleNamespace(id=chat_id), edit_text=AsyncMock()), answer=AsyncMock())
+        client.portal.call(chat.menu_vote, call)
+        return call
+    tap(1, f'mv:{poll}:0:up')
+    tap(2, f'mv:{poll}:1:down')
+    call = tap(3, f'mv:{poll}:1:down')
+    assert 'Рагу — 👍 0 · 👎 2' in call.message.edit_text.call_args.args[0]
+    saved = client.get('/api/meal-plan', headers=h).json()['input']
+    assert saved['likedRecipeIds'] == ['soup'] and saved['dislikedRecipeIds'] == ['stew']
+    assert tap(3, f'mv:{poll}:1:down').answer.call_args.args[0] == 'Голос снят'  # the same tap again takes it back
+    assert tap(3, f'mv:{poll + 999}:1:down').answer.call_args.args[0] == 'Это голосование уже не найти'

@@ -216,15 +216,20 @@ async def vote_dish(body: VoteIn, tg: dict = Depends(telegram_user), session: As
     """👍 / 👎 after a planned dish: liked ones come more often in the next plans, disliked ones not at all.
     Kept in the answers and in the saved plan's input (the next plan is made from it)."""
     user = await get_or_create_user(tg, session)
-    rid = body.recipe_id
+    await set_vote(session, user.id, body.recipe_id, body.vote)
+    await session.commit()
+    return {"vote": body.vote}
 
+
+async def set_vote(session: AsyncSession, user_id: int, rid: str, vote: str | None) -> None:
+    """A dish into the user's liked or disliked ones (or out of both): in the answers and the saved plan's input."""
     def apply(liked: list, disliked: list) -> tuple[list, list]:
         liked, disliked = [x for x in liked if x != rid], [x for x in disliked if x != rid]
-        return liked + [rid] * (body.vote == "like"), disliked + [rid] * (body.vote == "dislike")
+        return liked + [rid] * (vote == "like"), disliked + [rid] * (vote == "dislike")
 
-    if prefs := await session.get(MealPreferences, user.id):
+    if prefs := await session.get(MealPreferences, user_id):
         prefs.liked_recipe_ids, prefs.disliked_recipe_ids = apply(prefs.liked_recipe_ids or [], prefs.disliked_recipe_ids or [])
-    if row := await session.scalar(select(SavedMealPlan).where(SavedMealPlan.user_id == user.id).with_for_update()):
+    if row := await session.scalar(select(SavedMealPlan).where(SavedMealPlan.user_id == user_id).with_for_update()):
         payload = json.loads(json.dumps(row.payload))  # a fresh copy: in-place changes to the JSON wouldn't be saved
         for key in ("input", "queued"):
             part = payload.get(key)
@@ -232,8 +237,62 @@ async def vote_dish(body: VoteIn, tg: dict = Depends(telegram_user), session: As
             if isinstance(target, dict):
                 target["likedRecipeIds"], target["dislikedRecipeIds"] = apply(target.get("likedRecipeIds") or [], target.get("dislikedRecipeIds") or [])
         row.payload = payload
+
+
+class PollDish(BaseModel):
+    id: str = Field(min_length=1, max_length=64)
+    name: str = Field(min_length=1, max_length=80)
+
+
+class PollIn(BaseModel):
+    group_id: int
+    dishes: list[PollDish] = Field(min_length=1, max_length=30)
+
+
+@router.post("/poll")
+async def menu_poll(body: PollIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+    """The plan's dishes to the family chat for a vote (the bot sends it, see backend.bot.outbox)."""
+    from backend.database.models import GroupChat, GroupMember, MenuPoll
+
+    user = await get_or_create_user(tg, session)
+    g = await session.get(GroupChat, body.group_id)
+    if g is None or not g.active or not await session.get(GroupMember, (g.id, user.id)):
+        raise HTTPException(404, "Этого чата нет среди твоих — добавь бота в чат и нажми там «Участвую»")
+    poll = MenuPoll(user_id=user.id, chat_id=g.chat_id, dishes=[{"id": d.id, "name": d.name.strip(), "votes": {}} for d in body.dishes])
+    session.add(poll)
+    await session.flush()
+    session.add(Outbox(telegram_id=g.chat_id, kind="menupoll", text=str(poll.id), user_id=user.id))
     await session.commit()
-    return {"vote": body.vote}
+    return {"ok": True, "id": poll.id}
+
+
+def render_poll(poll, author: str) -> tuple[str, list[list[tuple[str, str]]]]:
+    """The vote message and its buttons: a row per dish, 👍 with the dish's name and 👎, each with its count."""
+    import html
+
+    count = lambda d, v: sum(1 for x in d["votes"].values() if x == v)
+    text = f"🗳 <b>Меню на неделю</b> · от {html.escape(author)}\n\nГолосуйте за блюда: что наберёт больше 👍, будет чаще, а с перевесом 👎 — уйдёт из следующего рациона.\n"
+    text += "\n".join(f"{html.escape(d['name'])} — 👍 {count(d, 'up')} · 👎 {count(d, 'down')}" for d in poll.dishes)
+    rows = [[(f"👍 {d['name'][:26]}", f"mv:{poll.id}:{k}:up"), (f"👎 {count(d, 'down') or ''}".strip(), f"mv:{poll.id}:{k}:down")]
+            for k, d in enumerate(poll.dishes)]
+    return text, rows
+
+
+async def cast(session: AsyncSession, poll, index: int, voter: int, vote: str) -> bool:
+    """One person's vote on a dish (the same tap again takes it back); the balance goes to the sender's tastes."""
+    if not 0 <= index < len(poll.dishes) or vote not in ("up", "down"):
+        return False
+    dishes = json.loads(json.dumps(poll.dishes))  # a fresh copy: in-place changes to the JSON wouldn't be saved
+    votes = dishes[index]["votes"]
+    if votes.get(str(voter)) == vote:
+        votes.pop(str(voter))
+    else:
+        votes[str(voter)] = vote
+    poll.dishes = dishes
+    balance = sum(1 if v == "up" else -1 for v in votes.values())
+    if balance:
+        await set_vote(session, poll.user_id, dishes[index]["id"], "like" if balance > 0 else "dislike")
+    return True
 
 
 async def adherence(session: AsyncSession, user_id: int) -> dict | None:

@@ -898,6 +898,30 @@ async def shopping_tick(call: CallbackQuery) -> None:
         pass
 
 
+@router.callback_query(F.data.startswith("mv:"))
+async def menu_vote(call: CallbackQuery) -> None:
+    """👍 / 👎 under a dish of a menu sent to the family chat: counted, redrawn, and the sender's tastes follow."""
+    from backend.api.saved_meal_plan import cast, render_poll
+    from backend.api.social import name
+    from backend.bot.outbox import shopping_markup
+    from backend.database.models import MenuPoll
+
+    _, poll_id, index, vote = (call.data.split(":") + ["", "", ""])[:4]
+    async with SessionLocal() as session:
+        poll = await session.get(MenuPoll, int(poll_id)) if poll_id.isdigit() else None
+        if poll is None or poll.chat_id != call.message.chat.id or not index.isdigit() or not await cast(session, poll, int(index), call.from_user.id, vote):
+            await call.answer("Это голосование уже не найти")
+            return
+        await session.commit()
+        text, rows = render_poll(poll, name(await session.get(User, poll.user_id)))
+    mine = poll.dishes[int(index)]["votes"].get(str(call.from_user.id))
+    await call.answer({"up": "👍 Учтём", "down": "👎 Учтём"}.get(mine, "Голос снят"))
+    try:
+        await call.message.edit_text(text, parse_mode="HTML", reply_markup=shopping_markup(rows))
+    except Exception:  # "message is not modified" or too old to edit
+        pass
+
+
 @router.callback_query(F.data.startswith("kc:"))
 async def norm_pick(call: CallbackQuery) -> None:
     """"Сделать норму 1950 ккал" under a plateau note: the accepted norm, as in the app's Реальный расход."""

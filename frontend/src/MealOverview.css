@@ -41,3 +41,44 @@ details.plan-basket { padding: 0; }
 .plan-basket li input { accent-color: var(--accent); width: 18px; height: 18px; flex-shrink: 0; }
 .plan-basket li.at-home label { color: var(--muted); text-decoration: line-through; }
 .plan-basket li.at-home strong { color: var(--muted); font-weight: 400; }
+
+/* rework the plan: cheaper / more protein / quicker / reshuffle */
+.plan-variants { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+.plan-variants .chip { min-height: 40px; padding: 0 14px; font-size: 14px; color: var(--text); border: 1px solid var(--card-border); cursor: pointer; }
+.plan-variants .chip:disabled { opacity: .45; cursor: default; }
+.plan-variant-note { color: var(--accent-text); }
+
+/* what the answers make right now, under the questions */
+.plan-preview { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 10px 12px; border-radius: 18px; background: var(--card); border: 1px solid var(--card-border); }
+.plan-preview-dishes { display: flex; flex-shrink: 0; }
+.plan-preview-dishes > * { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--card); margin-left: -10px; }
+.plan-preview-dishes > :first-child { margin-left: 0; }
+.plan-preview > span { min-width: 0; display: grid; gap: 2px; }
+.plan-preview b { font-size: 15px; }
+.plan-preview small { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plan-skip { display: block; margin: 12px auto 0; }
+
+/* the short build animation */
+.plan-building { min-height: 60vh; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+.plan-building ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.plan-building li { font-size: 16px; animation: build-in .35s ease-out both; }
+.plan-building li:last-child:not(:first-child) { color: var(--accent-text); }
+@keyframes build-in { from { opacity: 0; transform: translateY(6px); } }
+.plan-building .link { align-self: flex-start; }
+
+/* tastes as a deck of cards */
+.taste-deck { display: grid; gap: 14px; margin-top: 12px; }
+.taste-card { position: relative; border-radius: 22px; overflow: hidden; background: var(--card-2); touch-action: pan-y; user-select: none; cursor: grab; }
+.taste-card > img, .taste-card > .dish-ph { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; pointer-events: none; }
+.taste-card-copy { display: grid; gap: 2px; padding: 12px 14px; }
+.taste-card-copy small { color: var(--muted); font-size: 12px; }
+.taste-card-copy strong { font-size: 17px; }
+.taste-stamp { position: absolute; top: 14px; padding: 4px 12px; border-radius: 10px; font-style: normal; font-weight: 800; font-size: 18px; border: 3px solid; background: color-mix(in srgb, var(--card) 70%, transparent); }
+.taste-stamp.like { left: 14px; color: var(--accent-text); }
+.taste-stamp.nope { right: 14px; color: var(--warn); }
+.taste-actions { display: flex; align-items: center; justify-content: space-between; }
+.taste-btn { width: 60px; height: 60px; border-radius: 50%; border: 1px solid var(--card-border); background: var(--card); font-size: 24px; cursor: pointer; }
+.taste-btn.nope { color: var(--warn); }
+.taste-done { justify-items: start; }
+.taste-all { margin-top: 10px; }
+@media (prefers-reduced-motion: reduce) { .plan-building li { animation: none; } }

@@ -63,7 +63,7 @@ describe('анкета подбора рациона', () => {
 
 it('не спрашивает то, что есть в профиле, а цель меняется на проверке', () => {
   render(<MealPlan onClose={vi.fn()} profile={{ sex: 'male', birth_year: 1995, height_cm: 185, weight_kg: 93, activity: 'very_high', goal: 'maintenance' }} />)
-  expect(screen.getByText('Шаг 1 из 7')).toBeTruthy() // no goal, no sex
+  expect(screen.getByText('Осталось 7 вопросов')).toBeTruthy() // no goal, no sex
   toReview()
   fireEvent.click(screen.getByRole('button', { name: 'Набрать вес' }))
   expect(screen.getByText(/ориентир.*4[0-9]{3} ккал/i)).toBeTruthy()
@@ -208,6 +208,7 @@ const PHOTO_WANTED = ['protein-bar-apple', 'protein-pudding-berries', 'protein-y
 it('каждая карточка вкуса показывает фото блюда, а блюдо без фото — значок', () => {
   render(<MealPlan onClose={vi.fn()} />)
   for (let i = 0; i < 12 && !screen.queryByText('Что тебе нравится?'); i++) next()
+  fireEvent.click(screen.getByRole('button', { name: 'Все блюда списком' }))
   for (const recipe of RECIPES) {
     const image = screen.getByRole('img', { name: `Пример блюда: ${recipe.name}` })
     const photo = RECIPE_PHOTOS.has(recipe.id)
@@ -217,10 +218,10 @@ it('каждая карточка вкуса показывает фото бл�
   }
   expect(RECIPES.filter(r => r.meal === 'snack').length).toBeGreaterThanOrEqual(6)
   // a tap marks, a second tap unmarks
-  const tile = screen.getByRole('button', { name: new RegExp(RECIPES[0].name) })
+  const tile = within(document.querySelector('.taste-row') as HTMLElement).getByRole('button', { name: new RegExp(RECIPES[0].name) })
   fireEvent.click(tile)
   expect(tile.getAttribute('aria-pressed')).toBe('true')
-  expect(screen.getByText('Отмечено: 1')).toBeTruthy()
+  expect(screen.getByText('Хочу: 1 · не моё: 0')).toBeTruthy()
   fireEvent.click(tile)
   expect(tile.getAttribute('aria-pressed')).toBe('false')
 })
@@ -245,6 +246,7 @@ it('блюда для выбора идут рядами по видам и то
   for (let i = 0; i < 12 && !screen.queryByRole('button', { name: /Вегетарианство/ }); i++) next()
   fireEvent.click(screen.getByRole('button', { name: /Веганство/ }))
   for (let i = 0; i < 3 && !screen.queryByText('Что тебе нравится?'); i++) next()
+  fireEvent.click(screen.getByRole('button', { name: 'Все блюда списком' }))
   expect(document.querySelectorAll('.taste-row')).toHaveLength(3)
   expect(screen.queryByRole('button', { name: /Гуляш/ })).toBeNull()
   expect(screen.queryByRole('button', { name: /Сырники/ })).toBeNull()
@@ -405,4 +407,48 @@ it('магазин выбирается на шаге бюджета и меня
   expect(screen.getByRole('status').textContent).not.toBe(before)
   build()
   expect(screen.getByText(/по сайту сети «ВкусВилл».*остальные — по «Магниту»/)).toBeTruthy()
+})
+
+it('вкусы колодой: вправо — хочу, влево — не моё, «Назад» отменяет; только блюда своего типа питания', () => {
+  render(<MealPlan onClose={vi.fn()} />)
+  for (let i = 0; i < 12 && !screen.queryByRole('button', { name: /Вегетарианство/ }); i++) next()
+  fireEvent.click(screen.getByRole('button', { name: /Веганство/ }))
+  for (let i = 0; i < 3 && !screen.queryByText('Что тебе нравится?'); i++) next()
+  const first = screen.getByRole('img', { name: /^Блюдо: / }).getAttribute('aria-label') ?? screen.getByRole('img', { name: /^Блюдо: / }).getAttribute('alt')
+  expect(first).not.toMatch(/Сырники|Гуляш/)
+  fireEvent.click(screen.getByRole('button', { name: /^Хочу чаще: / }))
+  fireEvent.click(screen.getByRole('button', { name: /^Не моё: / }))
+  expect(screen.getByRole('status').textContent).toBe('Хочу: 1 · не моё: 1')
+  fireEvent.click(screen.getByRole('button', { name: 'Отменить' }))
+  expect(screen.getByRole('status').textContent).toBe('Хочу: 1 · не моё: 0')
+})
+
+it('пока отвечаешь, внизу видно, что выходит, а «Остальное по умолчанию» ведёт к последнему вопросу', () => {
+  render(<MealPlan onClose={vi.fn()} />)
+  expect(screen.queryByRole('region', { name: 'Что выходит сейчас' })).toBeNull() // the first question: nothing chosen yet
+  next()
+  expect(screen.getByRole('region', { name: 'Что выходит сейчас' }).textContent).toMatch(/в неделю.*ккал · белок \d+ г в день/)
+  fireEvent.click(screen.getByRole('button', { name: 'Остальное по умолчанию' }))
+  expect(screen.getByText('Последний вопрос')).toBeTruthy()
+  expect(screen.getByText('Аллергии и что не ешь')).toBeTruthy()
+})
+
+it('рацион пересобирается: дешевле, больше белка, перемешать с закреплённым блюдом, и можно вернуть', () => {
+  render(<MealPlan onClose={vi.fn()} />)
+  build()
+  const dishes = () => [...document.querySelectorAll('.plan-day-copy small')].map(e => e.textContent)
+  fireEvent.click(screen.getByRole('button', { name: 'Открыть день 1' }))
+  const breakfast = screen.getAllByRole('button', { name: /^Открыть Завтрак — / })[0].getAttribute('aria-label')!.replace('Открыть Завтрак — ', '')
+  fireEvent.click(screen.getByRole('button', { name: `Закрепить: ${breakfast}` }))
+  expect(screen.getByRole('button', { name: `Открепить: ${breakfast}` }).getAttribute('aria-pressed')).toBe('true')
+  fireEvent.click(screen.getByRole('button', { name: 'Назад' }))
+  const before = dishes()
+  fireEvent.click(screen.getByRole('button', { name: /Перемешать · 🔒 1/ }))
+  expect(dishes()[0]).toBe(`Завтрак: ${breakfast}`) // the locked one stays
+  expect(dishes()).not.toEqual(before)
+  expect(screen.getByRole('status').textContent).toMatch(/^Новые блюда/)
+  fireEvent.click(screen.getByRole('button', { name: 'Вернуть как было' }))
+  expect(dishes()).toEqual(before)
+  fireEvent.click(screen.getByRole('button', { name: '💪 Больше белка' }))
+  expect(screen.getByRole('status').textContent).toMatch(/белок \+\d+ г в день|лучше уже не собрать/)
 })

@@ -63,6 +63,19 @@ async def send_shopping(bot, session, m) -> None:
     await session.commit()
 
 
+async def send_poll(bot, session, m) -> None:
+    from backend.api.saved_meal_plan import render_poll
+    from backend.database.models import MenuPoll
+
+    poll = await session.get(MenuPoll, int(m.text))
+    if poll is None:
+        return
+    text, rows = render_poll(poll, name(await session.get(User, poll.user_id)))
+    sent = await bot.send_message(m.telegram_id, text, parse_mode="HTML", reply_markup=shopping_markup(rows))
+    poll.message_id = sent.message_id
+    await session.commit()
+
+
 async def send_group(bot, session, m) -> None:
     from aiogram.exceptions import TelegramBadRequest, TelegramForbiddenError
     from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
@@ -178,6 +191,8 @@ async def send_pending(bot, keyboard) -> None:
                     await bot.send_message(m.telegram_id, m.text, reply_markup=kb([button]) if button else None)
                 elif m.kind == "shoplist":  # a shopping list with a button per item; its message id is kept to redraw it
                     await send_shopping(bot, session, m)
+                elif m.kind == "menupoll":  # the plan's dishes for the family to vote on
+                    await send_poll(bot, session, m)
                 elif m.kind == "group":  # a group chat: no Mini App buttons there, a link to the bot instead
                     await send_group(bot, session, m)
                 elif m.kind == "report" and m.user_id:

@@ -1,33 +1,33 @@
 {
   "snapshot_date": "2026-11-28",
   "file": "ru_core_2026-11-28.json",
-  "sha256": "62b3904447b90f18cefd58b6ed6f72905c90877ba4d8046b955be554568fe0ce",
-  "record_count": 11891,
-  "distinct_source_url_count": 11318,
+  "sha256": "b82ddd0550f7f085fa9f9e9d437e285cbc9b1463efd2e2a8f9ecec3baead0261",
+  "record_count": 12958,
+  "distinct_source_url_count": 12385,
   "records_by_store": {
     "ВкусВилл": 2798,
     "Магнит": 3044,
     "Перекрёсток": 3967,
-    "Пятёрочка": 38,
+    "Пятёрочка": 1105,
     "Лента": 1411,
     "Дикси": 15,
     "Яндекс Лавка": 618
   },
   "records_by_category": {
-    "Молоко и кисломолочные продукты": 2195,
-    "Яйца": 109,
-    "Сыры": 1429,
-    "Мясо и птица": 930,
-    "Крупы, макароны, мука и бобовые": 1454,
-    "Колбасы, ветчина и мясная гастрономия": 1328,
-    "Хлеб и хлебцы": 759,
-    "Овощи, фрукты, ягоды и грибы": 1405,
-    "Рыба и морепродукты": 1422,
-    "Масла и жиры": 442,
-    "Орехи, семена и сухофрукты": 418
+    "Молоко и кисломолочные продукты": 2354,
+    "Яйца": 126,
+    "Сыры": 1490,
+    "Мясо и птица": 1029,
+    "Крупы, макароны, мука и бобовые": 1587,
+    "Колбасы, ветчина и мясная гастрономия": 1439,
+    "Хлеб и хлебцы": 831,
+    "Овощи, фрукты, ягоды и грибы": 1661,
+    "Рыба и морепродукты": 1499,
+    "Масла и жиры": 479,
+    "Орехи, семена и сухофрукты": 463
   },
   "records_by_review_status": {
-    "pending": 10224,
+    "pending": 11291,
     "incomplete": 1667
   },
   "records_with_confirmed_barcode": 178,
@@ -36,9 +36,9 @@
     "protein_g": 205,
     "fat_g": 125,
     "carbs_g": 1524,
-    "sugar_g": 11777,
-    "salt_g": 11545,
-    "fiber_g": 11891
+    "sugar_g": 12844,
+    "salt_g": 12612,
+    "fiber_g": 12958
   },
   "scope": "Основные продукты питания из ранее собранных российских розничных карточек. Категории предварительные.",
   "unit": "Nutrients are per 100 g as recorded by the collection pipeline; source basis requires review before publication.",
@@ -180,10 +180,31 @@
       },
       "held_separately": 119,
       "barcode_enrichments": 0
+    },
+    {
+      "id": "2026-11-28-10",
+      "record_count": 1067,
+      "records_by_store": {
+        "Пятёрочка": 1067
+      },
+      "records_by_review_status": {
+        "pending": 1067
+      },
+      "source_csv_sha256": "3d26f2c06f65a74f8b0aef544b1726859f5e66f3717fbb5fcdae77472c2fd1ad",
+      "source_kinds": {
+        "search_copy": 1067
+      },
+      "held_separately": 258,
+      "barcode_enrichments": 0,
+      "retrieved_dates": {
+        "2026-11-30": 663,
+        "2026-12-01": 404
+      }
     }
   ],
   "held_file": "held_2026-11-28.json",
-  "held_record_count": 238,
+  "held_record_count": 496,
   "source_issues_file": "source_issues_2026-11-28.json",
-  "source_issues_count": 4
+  "source_issues_count": 4,
+  "last_updated_date": "2026-12-01"
 }

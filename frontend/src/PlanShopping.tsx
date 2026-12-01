@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { haptic } from './haptics'
-import { INGREDIENTS, PIECES, shopSearch, SHOPS, type Shop } from './mealCatalog'
+import { INGREDIENTS, PIECES, SEARCH_SITES, shopSearch, type SearchSite, type Shop } from './mealCatalog'
 import type { MealPlan } from './mealPrototype'
 import { api, postJson } from './telegram'
 import { Chevron } from './ui'
@@ -39,12 +39,20 @@ const AISLES = ['Овощи', 'Фрукты и ягоды', 'Хлеб и вып�
   'Орехи и семена', 'Сухофрукты', 'Молочные продукты', 'Яйца', 'Мясо и птица', 'Рыба и морепродукты']
 const aisle = (c: string) => { const i = AISLES.indexOf(c); return i < 0 ? AISLES.length : i }
 
+/** The whole list as text, one product per line: pasted into a shop's chat or a notes app, or read to Алиса in Лавка. */
+function copyList(items: MealPlan['shopping'], done: (note: string) => void) {
+  const text = items.map(i => `${i.product} — ${qty(i.productId, i.grams)}`).join('\n')
+  navigator.clipboard?.writeText(text).then(() => done('Список скопирован: вставь его в заметки или в чат с магазином.'), () => done('Не получилось скопировать. Отправь список в чат кнопкой ниже.'))
+    ?? done('Не получилось скопировать. Отправь список в чат кнопкой ниже.')
+}
+
 export default function PlanShopping({ items: all, canShare = false, days, home = new Set(), onHome, shop = 'magnit' }: {
   items: MealPlan['shopping']; canShare?: boolean; days?: number; shop?: Shop // the plan's shop: its search is offered first
   home?: ReadonlySet<string>; onHome?: (productId: string) => void // what's already at home: off the bill and the shared list
 }) {
   const [category, setCategory] = useState('')
-  const [buyAt, setBuyAt] = useState<Shop>(shop)
+  const [buyAt, setBuyAt] = useState<SearchSite>(shop)
+  const [copied, setCopied] = useState('')
   const items = all.filter(i => !home.has(i.productId))
   const groups = new Map<string, typeof all>()
   for (const item of all) {
@@ -65,7 +73,7 @@ export default function PlanShopping({ items: all, canShare = false, days, home 
       </select></label>}
     <div className="buy-online" role="radiogroup" aria-label="Где искать продукты онлайн">
       <span className="sub">Найти в магазине:</span>
-      {(Object.keys(SHOPS) as Shop[]).map(s => <button type="button" key={s} role="radio" aria-checked={buyAt === s} onClick={() => setBuyAt(s)}>{SHOPS[s]}</button>)}
+      {(Object.keys(SEARCH_SITES) as SearchSite[]).map(s => <button type="button" key={s} role="radio" aria-checked={buyAt === s} onClick={() => setBuyAt(s)}>{SEARCH_SITES[s][0]}</button>)}
     </div>
     {categories.filter(c => !filter || c === filter).map(c => <section key={c}><h3>{c}</h3>
       <ul>{groups.get(c)!.map(item => {
@@ -73,10 +81,12 @@ export default function PlanShopping({ items: all, canShare = false, days, home 
         return <li key={item.product} className={have ? 'at-home' : undefined}>
           {onHome ? <label><input type="checkbox" checked={have} onChange={() => onHome(item.productId)} aria-label={`${item.product}: есть дома`} />{item.product}</label> : <span>{item.product}</span>}
           <strong>{have ? 'дома' : qty(item.productId, item.grams)}</strong>
-          {!have && <a className="buy-link" href={shopSearch(buyAt, item.product)} target="_blank" rel="noreferrer" aria-label={`Найти «${item.product}» в магазине ${SHOPS[buyAt]}`}>↗</a>}</li>
+          {!have && <a className="buy-link" href={shopSearch(buyAt, item.product)} target="_blank" rel="noreferrer" aria-label={`Найти «${item.product}»: ${SEARCH_SITES[buyAt][0]}`}>↗</a>}</li>
       })}</ul>
     </section>)}
     <p>Вес — для сырых продуктов, как в магазине. Яйца и фрукты — в штуках. ↗ открывает поиск продукта на сайте магазина: добавь нужный в корзину там.</p>
+    {items.length > 0 && <button type="button" className="btn btn-ghost copy-list" onClick={() => copyList(items, setCopied)}>Скопировать весь список</button>}
+    {copied && <p className="sub" role="status">{copied}</p>}
   </details>
   {canShare && items.length > 0 && <ShareList items={items} title={days ? `Покупки на ${days} ${days === 1 ? 'день' : days < 5 ? 'дня' : 'дней'}` : 'Список покупок'} />}
   </>

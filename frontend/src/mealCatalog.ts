@@ -33,6 +33,8 @@ const names: Record<string, [string, string[]]> = {
  // ready high-protein snacks; «proteinSnack»: preferred when the user asks for protein snacks
  proteinBar: ['Протеиновый батончик без сахара', ['dairy', 'proteinSnack']], proteinPudding: ['Пудинг протеиновый', ['dairy', 'proteinSnack']],
  proteinYogurt: ['Йогурт высокобелковый', ['dairy', 'proteinSnack']],
+ irbitYogurt: ['Йогурт Ирбитский с коллагеном 2,5%', ['dairy', 'proteinSnack']], proteinCurd: ['Продукт творожный высокобелковый 0%', ['dairy', 'proteinSnack']],
+ skyr: ['Скир исландский 1,5%', ['dairy', 'proteinSnack']], proteinDrink: ['Напиток кисломолочный высокобелковый', ['dairy', 'proteinSnack']],
 }
 /** What a pack costs and weighs (grams; drained weight for tins), from magnit.ru in November 2026: the regular price
  * without promotions, an ordinary brand. soyProtein and edamame aren't sold there (ozon / VkusVill). Ingredients weighed
@@ -41,6 +43,9 @@ export const PRICES_AS_OF = '2026-11-26' // magnit.ru, the day the prices were t
 const PRICES: Record<string, [number, number]> = {
  // groceries
  proteinBar: [60, 140], proteinPudding: [200, 155], proteinYogurt: [250, 130], // Bombbar, Hyper, Neo High Protein
+ proteinCurd: [250, 200], // Exponenta, without the promotion
+ // not at «Магнит»: Ирбитский from Yandex Lavka (regular price), skyr and the High-Pro drink from VkusVill
+ irbitYogurt: [500, 149], skyr: [150, 92], proteinDrink: [250, 222],
  oats: [500, 100], buckwheat: [900, 120], rice: [450, 170], millet: [900, 130], semolina: [800, 40], pasta: [450, 70],
  flour: [1000, 80], lentils: [450, 133], greenLentils: [400, 135], peas: [800, 32], mung: [450, 130], sesame: [150, 116],
  oil: [745, 220], tomatoPaste: [270, 110], chickpeas: [240, 70], beans: [240, 110], tuna: [135, 300], honey: [500, 300],
@@ -63,11 +68,16 @@ const PRICES: Record<string, [number, number]> = {
  * missing here costs as at «Магнит». Auchan's from its product pages as search engines show them, VkusVill's from its site. */
 export type Shop = 'magnit' | 'auchan' | 'vkusvill'
 export const SHOPS: Record<Shop, string> = { magnit: 'Магнит', auchan: 'Ашан', vkusvill: 'ВкусВилл' }
-/** The shop's own search for a product: a whole cart can't be filled from outside, so the list links each item.
- * shortcut: Auchan's address isn't checked (its site blocks automated visits), fix it if the link lands on a wrong page. */
-export const shopSearch = (shop: Shop, product: string) => ({
-  magnit: 'https://magnit.ru/search?term=', auchan: 'https://www.auchan.ru/search/?text=', vkusvill: 'https://vkusvill.ru/search/?type=products&q=',
-})[shop] + encodeURIComponent(product)
+/** Where the list can look a product up: a whole cart can't be filled from outside, so each item links to the site's
+ * search. Magnit, VkusVill and Lavka checked in a browser; Auchan and Ozon block automated visits, so their addresses
+ * aren't confirmed (shortcut: fix one if its link lands on a wrong page). */
+export const SEARCH_SITES = {
+  magnit: ['Магнит', 'https://magnit.ru/search?term='], auchan: ['Ашан', 'https://www.auchan.ru/search/?text='],
+  vkusvill: ['ВкусВилл', 'https://vkusvill.ru/search/?type=products&q='], lavka: ['Яндекс Лавка', 'https://lavka.yandex.ru/search?text='],
+  ozon: ['Ozon fresh', 'https://www.ozon.ru/search/?text='],
+} as const
+export type SearchSite = keyof typeof SEARCH_SITES
+export const shopSearch = (site: SearchSite, product: string) => SEARCH_SITES[site][1] + encodeURIComponent(product)
 export const SHOP_PRICES_AS_OF = '2026-11-27' // auchan.ru, vkusvill.ru
 /** When a shop's prices were taken, and whether they're old enough (2+ months) that the plan's sum may be low. */
 export function pricesAge(shop: Shop = 'magnit', now = new Date()): { date: string; stale: boolean } {
@@ -115,7 +125,8 @@ export const SHOP_NAME: Record<string, string> = {
  rawBroccoli: 'Брокколи', liver: 'Печень куриная', pepper: 'Перец болгарский', berries: 'Смородина или другие ягоды (можно замороженные)',
 }
 /** Bought by the piece: the list says «12 шт», not «660 г». */
-export const PIECES: Record<string, number> = { egg: 55, banana: 120, apple: 180, orange: 150, lemon: 100, pepper: 150, proteinBar: 60, proteinPudding: 200, proteinYogurt: 250 }
+export const PIECES: Record<string, number> = { egg: 55, banana: 120, apple: 180, orange: 150, lemon: 100, pepper: 150, proteinBar: 60, proteinPudding: 200, proteinYogurt: 250,
+ irbitYogurt: 500, proteinCurd: 250, skyr: 150, proteinDrink: 250 }
 export function toBuy(productId: string, grams: number): [string, number] {
  const [id, k] = BUY[productId] ?? [productId, 1]
  return [id, grams * k]
@@ -143,7 +154,8 @@ const MINUTES: Record<string, number> = {
  'lavash-tofu': 15, 'lentil-tofu': 30, edamame: 8, 'soy-banana': 3, 'curd-omelette': 15, 'yogurt-oats': 10, 'feta-chickpea-salad': 10,
  'soy-protein-shake': 3, 'oats-soy-protein': 10, 'mung-tofu': 35, 'liver-buckwheat': 30, 'lentil-egg': 25, 'chicken-lentils': 40,
  'protein-bar-apple': 2, 'protein-pudding-berries': 2, 'protein-yogurt-walnut': 2, 'protein-bar-kefir': 1, 'protein-yogurt-oats': 10,
- 'curd-protein-pudding': 3, 'turkey-pasta': 30, 'chicken-cabbage': 45, 'cod-rice-pepper': 30, 'beef-buckwheat': 80, 'egg-lavash-roll': 15,
+ 'curd-protein-pudding': 3, 'irbit-yogurt-banana': 2, 'irbit-overnight-oats': 5, 'protein-curd-berries': 2, 'protein-curd-crispbread': 5,
+ 'skyr-honey-walnut': 2, 'skyr-oats-apple': 8, 'protein-drink-banana': 1, 'turkey-pasta': 30, 'chicken-cabbage': 45, 'cod-rice-pepper': 30, 'beef-buckwheat': 80, 'egg-lavash-roll': 15,
 }
 const RECIPE_LIST = [
  recipe('syrniki', 'Сырники со смородиной и йогуртом', 'breakfast',
@@ -283,6 +295,13 @@ const RECIPE_LIST = [
  recipe('curd-protein-pudding','Творог с протеиновым пудингом','snack',[['curd',150],['proteinPudding',200]],'1. Выложи творог в миску. 2. Залей пудингом и перемешай до однородного крема, при желании взбей вилкой.'),
  recipe('protein-yogurt-oats','Овсянка с высокобелковым йогуртом и бананом','breakfast',[['oats',50],['proteinYogurt',250],['banana',100]],'1. Залей хлопья 100 мл кипятка, накрой и оставь на 5 минут. 2. Остуди пару минут и вмешай йогурт. 3. Нарежь банан кружками и выложи сверху.'),
  recipe('egg-lavash-roll','Ролл из лаваша с яйцом, сыром и овощами','breakfast',[['lavash',60],['egg',110],['cheese',25],['tomato',100],['cucumber',80],['oil',4]],'1. Взбей яйца с щепоткой соли и вылей на сковороду с маслом тонким блином. 2. Через минуту переверни, посыпь тёртым сыром. 3. Выложи на лаваш, добавь нарезанные помидор и огурец, сверни рулетом и разрежь пополам.'),
+ recipe('irbit-yogurt-banana','Йогурт Ирбитский с коллагеном и бананом','snack',[['irbitYogurt',250],['banana',120]],'1. Нарежь банан кружками. 2. Залей йогуртом или ешь банан, запивая йогуртом.'),
+ recipe('irbit-overnight-oats','Ленивая овсянка на йогурте с коллагеном и ягодами','breakfast',[['oats',50],['irbitYogurt',300],['berries',60]],'1. Вечером смешай хлопья с йогуртом в банке или контейнере. 2. Добавь ягоды, закрой и убери в холодильник на ночь. 3. Утром перемешай, можно есть холодной.'),
+ recipe('protein-curd-berries','Высокобелковый творожный продукт с ягодами','snack',[['proteinCurd',250],['berries',60]],'1. Если ягоды замороженные, разморозь их. 2. Выложи творожный продукт в миску и добавь ягоды.'),
+ recipe('protein-curd-crispbread','Хлебцы с творожным кремом, огурцом и укропом','breakfast',[['crispbread',30],['proteinCurd',200],['cucumber',120],['dill',5]],'1. Поруби укроп и вмешай в творожный продукт, посоли и поперчи. 2. Намажь на хлебцы. 3. Выложи сверху тонкие ломтики огурца.'),
+ recipe('skyr-honey-walnut','Скир с мёдом и грецким орехом','snack',[['skyr',150],['honey',10],['walnut',15]],'1. Выложи скир в миску. 2. Полей мёдом и посыпь порубленными орехами.'),
+ recipe('skyr-oats-apple','Скир с овсянкой и печёным яблоком','breakfast',[['skyr',300],['oats',40],['apple',150]],'1. Нарежь яблоко дольками и запеки в микроволновке 3–4 минуты. 2. Залей хлопья 80 мл кипятка на 5 минут. 3. Смешай овсянку со скиром и выложи сверху яблоко.'),
+ recipe('protein-drink-banana','Высокобелковый кисломолочный напиток и банан','snack',[['proteinDrink',250],['banana',120]],'1. Охлади напиток. 2. Выпей вместе с бананом — удобно сразу после тренировки.'),
  // more everyday lunches and dinners
  recipe('turkey-pasta','Паста с индейкой и томатами','main',[['pasta',80],['turkey',150],['tomato',150],['onion',40],['oil',8]],'1. Отвари макароны по инструкции на упаковке. 2. Нарежь лук и обжарь на масле 3 минуты. 3. Добавь нарезанную запечённую индейку и помидоры, туши 7 минут. 4. Смешай с макаронами, посоли и поперчи.'),
  recipe('chicken-cabbage','Тушёная капуста с курицей','main',[['chicken',160],['cabbage',250],['rawCarrot',60],['onion',40],['tomatoPaste',15],['oil',8]],'1. Нашинкуй капусту, натри морковь, нарежь лук. 2. Обжарь лук и морковь на масле 5 минут. 3. Добавь капусту и полстакана воды, туши под крышкой 25 минут. 4. Вмешай томатную пасту и нарезанную курицу, туши ещё 10 минут, посоли.'),

@@ -53,4 +53,5 @@ it('links a product to the shop search', async () => {
   const { shopSearch } = await import('./mealCatalog')
   expect(shopSearch('vkusvill', 'Гречка')).toBe('https://vkusvill.ru/search/?type=products&q=%D0%93%D1%80%D0%B5%D1%87%D0%BA%D0%B0')
   expect(shopSearch('magnit', 'Яйца С0')).toBe('https://magnit.ru/search?term=%D0%AF%D0%B9%D1%86%D0%B0%20%D0%A10')
+  expect(shopSearch('lavka', 'Кефир')).toBe('https://lavka.yandex.ru/search?text=%D0%9A%D0%B5%D1%84%D0%B8%D1%80')
 })

@@ -202,7 +202,8 @@ it('подготовлены фотографии для 25 блюд рацио�
 
 // new dishes whose photos are being made: shown with a food icon until then; take an id out once its photo is in
 const PHOTO_WANTED = ['protein-bar-apple', 'protein-pudding-berries', 'protein-yogurt-walnut', 'protein-bar-kefir', 'curd-protein-pudding',
-  'protein-yogurt-oats', 'egg-lavash-roll', 'turkey-pasta', 'chicken-cabbage', 'cod-rice-pepper', 'beef-buckwheat']
+  'protein-yogurt-oats', 'egg-lavash-roll', 'turkey-pasta', 'chicken-cabbage', 'cod-rice-pepper', 'beef-buckwheat',
+  'irbit-yogurt-banana', 'irbit-overnight-oats', 'protein-curd-berries', 'protein-curd-crispbread', 'skyr-honey-walnut', 'skyr-oats-apple', 'protein-drink-banana']
 
 it('каждая карточка вкуса показывает фото блюда, а блюдо без фото — значок', () => {
   render(<MealPlan onClose={vi.fn()} />)

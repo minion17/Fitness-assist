@@ -2261,3 +2261,9 @@ span.plan-recipe-cover.dish-ph > img { width: 96px; }
 .program-pick > div:first-child { display: flex; flex-direction: column; gap: 2px; }
 .invite-card { display: flex; flex-direction: column; gap: 2px; text-align: left; width: 100%; border: 1px solid var(--accent); font: inherit; color: var(--text); }
 .plan-adherence { display: grid; gap: 8px; }
+.buy-online { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 4px 0 8px; }
+.buy-online button { min-height: 36px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--card-border); background: var(--card-2); color: var(--text); font: inherit; font-size: 13px; }
+.buy-online button[aria-checked='true'] { border-color: var(--accent); color: var(--accent-text); background: color-mix(in srgb, var(--accent) 16%, var(--card-2)); }
+.meal-result-shopping li strong { margin-left: auto; }
+.meal-result-shopping li .buy-link { flex-shrink: 0; min-width: 32px; text-align: center; color: var(--accent-text); text-decoration: none; font-weight: 600; }
+.buy-online .sub { flex-basis: 100%; }

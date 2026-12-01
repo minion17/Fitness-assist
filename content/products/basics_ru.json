@@ -1487,6 +1487,16 @@
   "ml_g": 1.03
  },
  {
+  "name": "Йогурт высокобелковый",
+  "kcal": 61,
+  "protein_g": 8.0,
+  "fat_g": 0.1,
+  "carbs_g": 7.1,
+  "category": "Молочные продукты",
+  "piece_g": 250,
+  "piece_name": "шт"
+ },
+ {
   "name": "Ацидофилин",
   "kcal": 57,
   "protein_g": 2.8,
@@ -3832,6 +3842,26 @@
   "carbs_g": 40.0,
   "category": "Сладости",
   "piece_g": 60,
+  "piece_name": "шт"
+ },
+ {
+  "name": "Протеиновый батончик без сахара",
+  "kcal": 290,
+  "protein_g": 33.0,
+  "fat_g": 7.1,
+  "carbs_g": 5.8,
+  "category": "Сладости",
+  "piece_g": 60,
+  "piece_name": "шт"
+ },
+ {
+  "name": "Пудинг протеиновый",
+  "kcal": 78,
+  "protein_g": 10.0,
+  "fat_g": 1.5,
+  "carbs_g": 6.1,
+  "category": "Сладости",
+  "piece_g": 200,
   "piece_name": "шт"
  },
  {

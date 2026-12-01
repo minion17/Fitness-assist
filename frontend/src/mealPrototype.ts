@@ -21,6 +21,7 @@ export type PlanInput = {
   batchDays?: 2 | 7
   goalLabel?: string
   quick?: boolean // dishes up to QUICK minutes are preferred
+  proteinSnacks?: boolean // a snack every day, protein bars, yogurts and puddings first
   shop?: Shop // whose prices cost the plan; magnit by default
   dayFactors?: number[] // per plan day: how much bigger its portions are (training days), see trainingFactors
 }
@@ -225,7 +226,7 @@ function setup(input: PlanInput) {
       return tags.some(tag => excluded.has(tag)) ? [] : [portion(r, index, input.calories * fr[index], tags, input.shop)]
     }))
   }
-  let withSnack = input.calories >= SNACK_FROM && !chosen.includes('snack')
+  let withSnack = (input.calories >= SNACK_FROM || Boolean(input.proteinSnacks)) && !chosen.includes('snack')
   let choices = pick(withSnack)
   if (withSnack && !choices[slots.indexOf('snack')].length) { withSnack = false; choices = pick(false) } // every snack excluded
   const selected: Slot[] = slots.filter(s => chosen.includes(s) || (s === 'snack' && withSnack))
@@ -242,6 +243,7 @@ function quality(input: PlanInput, meal: Meal, target: Nutrients, liked: Set<str
   // too little protein costs more than too much: it's the macro people fall short of
   const short = Math.max(0, target.protein_g - meal.nutrition.protein_g) / Math.max(5, target.protein_g)
   return kcalError * 4 + macroError * .45 + short * 3.5 + (uses.get(meal.id) ?? 0) * .8 - meal.tags.filter(t => liked.has(t)).length * .55 + slow
+    - (input.proteinSnacks && meal.tags.includes('proteinSnack') ? 2 : 0)
 }
 type Ctx = { selected: readonly Slot[]; fr: number[]; notes: string[] }
 const selectedShare = (ctx: Ctx) => slots.reduce((sum, s, i) => sum + (ctx.selected.includes(s) ? ctx.fr[i] : 0), 0)

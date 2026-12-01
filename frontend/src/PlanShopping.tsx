@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { haptic } from './haptics'
-import { INGREDIENTS, PIECES } from './mealCatalog'
+import { INGREDIENTS, PIECES, shopSearch, SHOPS, type Shop } from './mealCatalog'
 import type { MealPlan } from './mealPrototype'
 import { api, postJson } from './telegram'
 import { Chevron } from './ui'
@@ -39,11 +39,12 @@ const AISLES = ['Овощи', 'Фрукты и ягоды', 'Хлеб и вып�
   'Орехи и семена', 'Сухофрукты', 'Молочные продукты', 'Яйца', 'Мясо и птица', 'Рыба и морепродукты']
 const aisle = (c: string) => { const i = AISLES.indexOf(c); return i < 0 ? AISLES.length : i }
 
-export default function PlanShopping({ items: all, canShare = false, days, home = new Set(), onHome }: {
-  items: MealPlan['shopping']; canShare?: boolean; days?: number
+export default function PlanShopping({ items: all, canShare = false, days, home = new Set(), onHome, shop = 'magnit' }: {
+  items: MealPlan['shopping']; canShare?: boolean; days?: number; shop?: Shop // the plan's shop: its search is offered first
   home?: ReadonlySet<string>; onHome?: (productId: string) => void // what's already at home: off the bill and the shared list
 }) {
   const [category, setCategory] = useState('')
+  const [buyAt, setBuyAt] = useState<Shop>(shop)
   const items = all.filter(i => !home.has(i.productId))
   const groups = new Map<string, typeof all>()
   for (const item of all) {
@@ -62,15 +63,20 @@ export default function PlanShopping({ items: all, canShare = false, days, home 
       <select value={filter} onChange={e => setCategory(e.target.value)}>
         <option value="">Все продукты</option>{categories.map(c => <option key={c}>{c}</option>)}
       </select></label>}
+    <div className="buy-online" role="radiogroup" aria-label="Где искать продукты онлайн">
+      <span className="sub">Найти в магазине:</span>
+      {(Object.keys(SHOPS) as Shop[]).map(s => <button type="button" key={s} role="radio" aria-checked={buyAt === s} onClick={() => setBuyAt(s)}>{SHOPS[s]}</button>)}
+    </div>
     {categories.filter(c => !filter || c === filter).map(c => <section key={c}><h3>{c}</h3>
       <ul>{groups.get(c)!.map(item => {
         const have = home.has(item.productId)
         return <li key={item.product} className={have ? 'at-home' : undefined}>
           {onHome ? <label><input type="checkbox" checked={have} onChange={() => onHome(item.productId)} aria-label={`${item.product}: есть дома`} />{item.product}</label> : <span>{item.product}</span>}
-          <strong>{have ? 'дома' : qty(item.productId, item.grams)}</strong></li>
+          <strong>{have ? 'дома' : qty(item.productId, item.grams)}</strong>
+          {!have && <a className="buy-link" href={shopSearch(buyAt, item.product)} target="_blank" rel="noreferrer" aria-label={`Найти «${item.product}» в магазине ${SHOPS[buyAt]}`}>↗</a>}</li>
       })}</ul>
     </section>)}
-    <p>Вес — для сырых продуктов, как в магазине. Яйца и фрукты — в штуках.</p>
+    <p>Вес — для сырых продуктов, как в магазине. Яйца и фрукты — в штуках. ↗ открывает поиск продукта на сайте магазина: добавь нужный в корзину там.</p>
   </details>
   {canShare && items.length > 0 && <ShareList items={items} title={days ? `Покупки на ${days} ${days === 1 ? 'день' : days < 5 ? 'дня' : 'дней'}` : 'Список покупок'} />}
   </>

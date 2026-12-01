@@ -200,14 +200,18 @@ it('подготовлены фотографии для 25 блюд рацио�
   for (const id of ids) expect(existsSync(`public/images/recipes/${id}.jpg`), id).toBe(true)
 })
 
+// new dishes whose photos are being made: shown with a food icon until then; take an id out once its photo is in
+const PHOTO_WANTED = ['protein-bar-apple', 'protein-pudding-berries', 'protein-yogurt-walnut', 'protein-bar-kefir', 'curd-protein-pudding',
+  'protein-yogurt-oats', 'egg-lavash-roll', 'turkey-pasta', 'chicken-cabbage', 'cod-rice-pepper', 'beef-buckwheat']
+
 it('каждая карточка вкуса показывает фото блюда, а блюдо без фото — значок', () => {
   render(<MealPlan onClose={vi.fn()} />)
   for (let i = 0; i < 12 && !screen.queryByText('Что тебе нравится?'); i++) next()
   for (const recipe of RECIPES) {
     const image = screen.getByRole('img', { name: `Пример блюда: ${recipe.name}` })
     const photo = RECIPE_PHOTOS.has(recipe.id)
-    expect(photo, recipe.id).toBe(true) // every dish has its photo
-    expect(existsSync(`public/images/recipes/${recipe.id}.jpg`)).toBe(true)
+    expect(photo, recipe.id).toBe(!PHOTO_WANTED.includes(recipe.id)) // every dish has its photo, but the ones being shot
+    expect(existsSync(`public/images/recipes/${recipe.id}.jpg`)).toBe(photo)
     if (photo) expect(image.getAttribute('src')).toBe(`/images/recipes/${recipe.id}.jpg`)
   }
   expect(RECIPES.filter(r => r.meal === 'snack').length).toBeGreaterThanOrEqual(6)

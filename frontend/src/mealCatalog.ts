@@ -30,6 +30,9 @@ const names: Record<string, [string, string[]]> = {
  lavash: ['Лаваш', ['gluten', 'wheat']], edamame: ['Эдамаме', ['soy', 'legumes']], soyMilk: ['Молоко соевое', ['soy']],
  feta: ['Сыр Фета', ['dairy']], rawCod: ['Треска', ['fish']], rawTurkey: ['Индейка филе', ['turkey', 'poultry', 'meat']],
  rawBroccoli: ['Брокколи', ['broccoli']], soyProtein: ['Протеин соевый', ['soy', 'proteinPowder']], mung: ['Маш', ['legumes']], liver: ['Куриная печень', ['chicken', 'poultry', 'meat', 'liver']],
+ // ready high-protein snacks; «proteinSnack»: preferred when the user asks for protein snacks
+ proteinBar: ['Протеиновый батончик без сахара', ['dairy', 'proteinSnack']], proteinPudding: ['Пудинг протеиновый', ['dairy', 'proteinSnack']],
+ proteinYogurt: ['Йогурт высокобелковый', ['dairy', 'proteinSnack']],
 }
 /** What a pack costs and weighs (grams; drained weight for tins), from magnit.ru in November 2026: the regular price
  * without promotions, an ordinary brand. soyProtein and edamame aren't sold there (ozon / VkusVill). Ingredients weighed
@@ -37,6 +40,7 @@ const names: Record<string, [string, string[]]> = {
 export const PRICES_AS_OF = '2026-11-26' // magnit.ru, the day the prices were taken
 const PRICES: Record<string, [number, number]> = {
  // groceries
+ proteinBar: [60, 140], proteinPudding: [200, 155], proteinYogurt: [250, 130], // Bombbar, Hyper, Neo High Protein
  oats: [500, 100], buckwheat: [900, 120], rice: [450, 170], millet: [900, 130], semolina: [800, 40], pasta: [450, 70],
  flour: [1000, 80], lentils: [450, 133], greenLentils: [400, 135], peas: [800, 32], mung: [450, 130], sesame: [150, 116],
  oil: [745, 220], tomatoPaste: [270, 110], chickpeas: [240, 70], beans: [240, 110], tuna: [135, 300], honey: [500, 300],
@@ -59,6 +63,11 @@ const PRICES: Record<string, [number, number]> = {
  * missing here costs as at «Магнит». Auchan's from its product pages as search engines show them, VkusVill's from its site. */
 export type Shop = 'magnit' | 'auchan' | 'vkusvill'
 export const SHOPS: Record<Shop, string> = { magnit: 'Магнит', auchan: 'Ашан', vkusvill: 'ВкусВилл' }
+/** The shop's own search for a product: a whole cart can't be filled from outside, so the list links each item.
+ * shortcut: Auchan's address isn't checked (its site blocks automated visits), fix it if the link lands on a wrong page. */
+export const shopSearch = (shop: Shop, product: string) => ({
+  magnit: 'https://magnit.ru/search?term=', auchan: 'https://www.auchan.ru/search/?text=', vkusvill: 'https://vkusvill.ru/search/?type=products&q=',
+})[shop] + encodeURIComponent(product)
 export const SHOP_PRICES_AS_OF = '2026-11-27' // auchan.ru, vkusvill.ru
 /** When a shop's prices were taken, and whether they're old enough (2+ months) that the plan's sum may be low. */
 export function pricesAge(shop: Shop = 'magnit', now = new Date()): { date: string; stale: boolean } {
@@ -75,6 +84,7 @@ const SHOP_PRICES: Record<Exclude<Shop, 'magnit'>, Record<string, [number, numbe
   pollock: [1000, 331], apple: [1000, 69], bread: [400, 30],
  },
  vkusvill: {
+  proteinBar: [60, 178], proteinPudding: [200, 173],
   chickpeas: [375, 185], beans: [400, 116], lentils: [450, 140], greenLentils: [450, 165], peas: [500, 78], tofu: [250, 172], mung: [400, 200],
   oats: [400, 54], rice: [500, 210], buckwheat: [900, 93], millet: [500, 48], oil: [920, 216], butter: [200, 265], milk: [900, 100],
   yogurt: [250, 118], sourCream: [200, 94], cheese: [200, 252], kefir: [900, 115], feta: [200, 257], rawChicken: [1000, 676],
@@ -105,7 +115,7 @@ export const SHOP_NAME: Record<string, string> = {
  rawBroccoli: 'Брокколи', liver: 'Печень куриная', pepper: 'Перец болгарский', berries: 'Смородина или другие ягоды (можно замороженные)',
 }
 /** Bought by the piece: the list says «12 шт», not «660 г». */
-export const PIECES: Record<string, number> = { egg: 55, banana: 120, apple: 180, orange: 150, lemon: 100, pepper: 150 }
+export const PIECES: Record<string, number> = { egg: 55, banana: 120, apple: 180, orange: 150, lemon: 100, pepper: 150, proteinBar: 60, proteinPudding: 200, proteinYogurt: 250 }
 export function toBuy(productId: string, grams: number): [string, number] {
  const [id, k] = BUY[productId] ?? [productId, 1]
  return [id, grams * k]
@@ -132,6 +142,8 @@ const MINUTES: Record<string, number> = {
  'hummus-crispbread': 3, 'curd-honey': 3, 'peanut-crispbread': 3, 'eggs-cucumber': 12, 'tofu-scramble': 15, 'chickpea-salad': 10,
  'lavash-tofu': 15, 'lentil-tofu': 30, edamame: 8, 'soy-banana': 3, 'curd-omelette': 15, 'yogurt-oats': 10, 'feta-chickpea-salad': 10,
  'soy-protein-shake': 3, 'oats-soy-protein': 10, 'mung-tofu': 35, 'liver-buckwheat': 30, 'lentil-egg': 25, 'chicken-lentils': 40,
+ 'protein-bar-apple': 2, 'protein-pudding-berries': 2, 'protein-yogurt-walnut': 2, 'protein-bar-kefir': 1, 'protein-yogurt-oats': 10,
+ 'curd-protein-pudding': 3, 'turkey-pasta': 30, 'chicken-cabbage': 45, 'cod-rice-pepper': 30, 'beef-buckwheat': 80, 'egg-lavash-roll': 15,
 }
 const RECIPE_LIST = [
  recipe('syrniki', 'Сырники со смородиной и йогуртом', 'breakfast',
@@ -263,6 +275,19 @@ const RECIPE_LIST = [
  recipe('oats-soy-protein','Овсянка на соевом молоке с протеином и ягодами','breakfast',[['oats',60],['soyMilk',250],['soyProtein',25],['berries',80]],'1. Свари хлопья на соевом молоке по инструкции на упаковке. 2. Сними с огня, дай остыть пару минут и вмешай протеин, чтобы не свернулся. 3. Добавь ягоды.'),
  recipe('mung-tofu','Маш с тофу и овощами','main',[['mung',70],['tofu',180],['rawCarrot',80],['onion',40],['oil',10]],'1. Промой маш и свари в подсоленной воде 25–30 минут до мягкости. 2. Обжарь на масле лук и тёртую морковь, добавь тофу кубиками и подрумянь 5 минут. 3. Смешай с машем и прогрей ещё 2 минуты.'),
  recipe('feta-chickpea-salad','Салат с фетой и нутом','main',[['feta',60],['chickpeas',160],['cucumber',150],['tomato',150],['oil',8],['bread',40]],'1. Слей жидкость с нута и промой его. 2. Нарежь огурец, помидоры и фету кубиками. 3. Смешай всё, заправь маслом и подай с хлебом.'),
+ // ready high-protein products: a snack in a minute, mostly from the shelf
+ recipe('protein-bar-apple','Протеиновый батончик с яблоком','snack',[['proteinBar',60],['apple',150]],'1. Вымой яблоко и нарежь дольками. 2. Съешь вместе с батончиком. Удобно взять с собой на работу или в зал.'),
+ recipe('protein-pudding-berries','Протеиновый пудинг с ягодами','snack',[['proteinPudding',200],['berries',60]],'1. Если ягоды замороженные, разморозь их в холодильнике или 1 минуту в микроволновке. 2. Выложи ягоды поверх пудинга прямо в стаканчике или в миске.'),
+ recipe('protein-yogurt-walnut','Высокобелковый йогурт с грецким орехом','snack',[['proteinYogurt',250],['walnut',15]],'1. Поруби орехи ножом. 2. Посыпь ими йогурт и перемешай.'),
+ recipe('protein-bar-kefir','Протеиновый батончик и кефир','snack',[['proteinBar',60],['kefir',250]],'1. Налей кефир в стакан. 2. Съешь батончик, запивая кефиром. Хорошо после тренировки.'),
+ recipe('curd-protein-pudding','Творог с протеиновым пудингом','snack',[['curd',150],['proteinPudding',200]],'1. Выложи творог в миску. 2. Залей пудингом и перемешай до однородного крема, при желании взбей вилкой.'),
+ recipe('protein-yogurt-oats','Овсянка с высокобелковым йогуртом и бананом','breakfast',[['oats',50],['proteinYogurt',250],['banana',100]],'1. Залей хлопья 100 мл кипятка, накрой и оставь на 5 минут. 2. Остуди пару минут и вмешай йогурт. 3. Нарежь банан кружками и выложи сверху.'),
+ recipe('egg-lavash-roll','Ролл из лаваша с яйцом, сыром и овощами','breakfast',[['lavash',60],['egg',110],['cheese',25],['tomato',100],['cucumber',80],['oil',4]],'1. Взбей яйца с щепоткой соли и вылей на сковороду с маслом тонким блином. 2. Через минуту переверни, посыпь тёртым сыром. 3. Выложи на лаваш, добавь нарезанные помидор и огурец, сверни рулетом и разрежь пополам.'),
+ // more everyday lunches and dinners
+ recipe('turkey-pasta','Паста с индейкой и томатами','main',[['pasta',80],['turkey',150],['tomato',150],['onion',40],['oil',8]],'1. Отвари макароны по инструкции на упаковке. 2. Нарежь лук и обжарь на масле 3 минуты. 3. Добавь нарезанную запечённую индейку и помидоры, туши 7 минут. 4. Смешай с макаронами, посоли и поперчи.'),
+ recipe('chicken-cabbage','Тушёная капуста с курицей','main',[['chicken',160],['cabbage',250],['rawCarrot',60],['onion',40],['tomatoPaste',15],['oil',8]],'1. Нашинкуй капусту, натри морковь, нарежь лук. 2. Обжарь лук и морковь на масле 5 минут. 3. Добавь капусту и полстакана воды, туши под крышкой 25 минут. 4. Вмешай томатную пасту и нарезанную курицу, туши ещё 10 минут, посоли.'),
+ recipe('cod-rice-pepper','Треска с рисом и болгарским перцем','main',[['cod',180],['rice',70],['pepper',120],['oil',8],['lemon',15]],'1. Отвари рис. 2. Выложи треску и нарезанный полосками перец на противень, сбрызни маслом, посоли. 3. Запекай 20 минут при 190 °C. 4. Подай с рисом, полей лимонным соком.'),
+ recipe('beef-buckwheat','Говядина, тушённая с гречкой и морковью','main',[['beef',150],['buckwheat',70],['onion',50],['rawCarrot',60],['oil',8]],'1. Нарежь говядину кубиками и обжарь на масле до корочки. 2. Добавь лук и морковь, жарь 5 минут. 3. Залей водой, чтобы покрыла мясо, туши под крышкой 50 минут. 4. Всыпь промытую гречку, долей 150 мл воды и туши ещё 20 минут, посоли.'),
 ]
 export const RECIPES = RECIPE_LIST.map(r => ({ ...r, minutes: MINUTES[r.id] ?? 30 }))
 /** Dishes with a photo in public/images/recipes; the rest (snacks, the tofu dishes for now) get a drawn icon. */

@@ -342,3 +342,15 @@ it('цены другой сети: свои, где есть, остально�
   expect(vv.basketCostRub!).toBeGreaterThan(magnit.basketCostRub!)
   expect(budgetRange({ ...input, shop: 'auchan' })!.full).not.toBe(budgetRange(input)!.full)
 })
+
+it('protein snacks: a snack every day even below SNACK_FROM, mostly the ready protein ones', () => {
+  const plain = createMealPlan({ days: 7, calories: 2000, allergies: '', disliked: '', liked: '' })
+  expect(plain.days.every(d => d.meals.every(m => m.meal !== 'snack'))).toBe(true)
+  const plan = createMealPlan({ days: 7, calories: 2000, allergies: '', disliked: '', liked: '', proteinSnacks: true })
+  const snacks = plan.days.map(d => d.meals.find(m => m.meal === 'snack'))
+  expect(snacks.every(Boolean)).toBe(true)
+  expect(snacks.filter(m => m!.tags.includes('proteinSnack')).length).toBeGreaterThanOrEqual(5)
+  // milk allergy: the dairy protein products are left out, the snack stays
+  const noMilk = createMealPlan({ days: 3, calories: 2000, allergies: 'молоко', disliked: '', liked: '', proteinSnacks: true })
+  expect(noMilk.days.every(d => d.meals.some(m => m.meal === 'snack' && !m.tags.includes('proteinSnack')))).toBe(true)
+})

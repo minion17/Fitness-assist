@@ -76,3 +76,11 @@ def test_quick_dishes_round_trip_and_survive_old_client(client):
     assert client.put('/api/meal-preferences', headers=headers, json={**base, 'quick': True}).json()['quick'] is True
     assert client.get('/api/meal-preferences', headers=headers).json()['quick'] is True
     assert client.put('/api/meal-preferences', headers=headers, json=base).json()['quick'] is True  # an old app doesn't reset it
+
+
+def test_protein_snacks_round_trip(client):
+    headers = new_user_headers()
+    client.post('/api/consent', headers=headers, json={'health': False})
+    base = {'days': 7, 'goal': 'maintenance', 'allergies': '', 'liked': '', 'disliked': ''}
+    assert client.put('/api/meal-preferences', headers=headers, json={**base, 'protein_snacks': True}).json()['protein_snacks'] is True
+    assert client.get('/api/meal-preferences', headers=headers).json()['protein_snacks'] is True

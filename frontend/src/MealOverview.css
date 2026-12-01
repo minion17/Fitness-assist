@@ -31,7 +31,7 @@ details.plan-basket { padding: 0; }
 .plan-basket-count { margin-left: auto; font-size: 13px; color: var(--muted); }
 .plan-basket-chevron { color: var(--accent-text); }
 .plan-basket[open] .plan-basket-chevron { transform: rotate(180deg); }
-.plan-basket section, .plan-basket > p, .basket-filter { margin: 0 17px 14px; }
+.plan-basket section, .plan-basket > p, .basket-filter, .plan-basket .buy-online { margin: 0 17px 14px; }
 .basket-filter { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); }
 .basket-filter select { min-width: 0; max-width: 72%; padding: 8px; color: var(--text); background: var(--card-2); border: 1px solid var(--line); border-radius: 9px; font: inherit; }
 .plan-basket section h3 { margin: 0; font-size: 14px; color: var(--accent-text); }

@@ -8,6 +8,7 @@ from sqlalchemy.dialects.postgresql import insert
 
 from backend.api.daily import is_active, local_start, streak_state, water_goal
 from backend.api.deps import get_or_create_user, telegram_user
+from backend.api.saved_meal_plan import adherence
 from backend.core.nutrition import cycle, daily_targets, day_goals
 from backend.core.gamification import EVOLUTIONS, level_progress
 from backend.core import clock
@@ -133,6 +134,7 @@ async def stats(
                  "water_ml": water_goal(profile)} if t else None,
         "weight": [{"date": d.isoformat(), "kg": kg} for d, kg in weight],
         "exercises": exercises,
+        "plan": await adherence(session, user.id),  # the meal plan kept so far
     }
 
 

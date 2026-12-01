@@ -221,12 +221,15 @@ async def plan_ending(session, user: User, today: date) -> tuple[str, str, Rende
         return None
     return (f"plan_end:{end}", "🥗 Завтра последний день рациона. Составлю следующий с теми же настройками и новыми блюдами, "
             "а список покупок отправишь себе или в чат семьи и купишь всё заранее.",
-            NO_CARD, [("Составить следующий рацион", "app:open=renew")])
+            NO_CARD, [("Составить следующий рацион", "app:open=renew"), ("Повторить эти блюда", "app:open=plan")])
 
 
 PLAN_MORNING_AT = "08:30"
 PLAN_COOK_AT = "20:30"
 SLOTS = {"breakfast": "Завтрак", "lunch": "Обед", "snack": "Перекус", "dinner": "Ужин"}
+# plan ingredients that are usually kept frozen: the evening before, they go to the fridge
+FROZEN = frozenset({"chicken", "rawChicken", "turkey", "rawTurkey", "beef", "mince", "liver", "fish", "pollock", "cod", "rawCod"})
+DEFROST = " Мясо или рыбу из морозилки переложи в холодильник."
 
 
 async def plan_reminders(session, user: User, now: datetime) -> list[tuple[str, str, Render, Buttons]]:
@@ -254,13 +257,15 @@ async def plan_reminders(session, user: User, now: datetime) -> list[tuple[str, 
             batch = row.payload.get("input", {}).get("cookingMode") == "batch"
             daily = row.payload.get("input", {}).get("cookingMode") == "daily"
             names = " и ".join(f"«{m.get('name')}»" for m in cook)
+            frozen = any(i.get("productId") in FROZEN for m in cook for i in m.get("ingredients", []) if isinstance(i, dict))
             if batch:
                 n = row.payload.get("input", {}).get("batchDays") or 2
-                text = f"🍳 Завтра готовим на {n} {'дня' if n < 5 else 'дней'} вперёд: {names}. Проверь, что продукты дома, а мясо или рыбу переложи из морозилки в холодильник."
+                text = f"🍳 Завтра готовим на {n} {'дня' if n < 5 else 'дней'} вперёд: {names}. Проверь, что продукты дома."
             elif daily and any(m.get("meal") == "dinner" for m in cook):
                 text = f"🍳 Завтра на ужин {names}. Готовь сразу 2 порции: вторая — обед на следующий день."
             else:
                 text = f"🍳 Завтра по рациону готовим {names}. Проверь, что продукты дома."
+            text += DEFROST if frozen else ""
             out.append((f"{today}:plancook", text, NO_CARD, [("Рецепт и продукты", "app:open=plan")]))
     return out
 

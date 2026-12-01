@@ -2,16 +2,17 @@
 import json
 import math
 from datetime import date, timedelta
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, ConfigDict, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 
 from backend.core import clock
 from backend.api.deps import get_or_create_user, telegram_user
 from backend.database.db import AsyncSession, get_session
-from backend.database.models import Outbox, SavedMealPlan, User, Product, FoodLog
+from backend.database.models import FoodLog, MealPreferences, Outbox, Product, SavedMealPlan, User
 
 router = APIRouter(prefix="/api/meal-plan")
 MAX_BYTES = 256 * 1024
@@ -116,6 +117,7 @@ SHOP_TIP = ("🛒 Рацион на семью сохранён, список п
 class MealConfirmation(BaseModel):
     completed: bool
     away: bool = False  # «ем вне дома»: not eaten from the plan, not counted as missed either
+    portion: float = Field(1, ge=0.3, le=2)  # the rest of the day re-balanced: a smaller or bigger plate than planned
 
 
 async def _current_plan(session: AsyncSession, user_id: int, lock: bool = False):
@@ -157,7 +159,9 @@ async def plan_today(tg: dict = Depends(telegram_user), session: AsyncSession = 
     logs = tracking.get("logs", {}).get(clock.today().isoformat(), {})
     existing = set((await session.scalars(select(FoodLog.id).where(FoodLog.user_id == user.id, FoodLog.id.in_(list(logs.values()))))).all()) if logs else set()
     away = set(tracking.get("away", {}).get(clock.today().isoformat(), []))
-    return {"finished": False, "day": day.get("day"), "meals": [{**meal, "completed": logs.get(str(i)) in existing, "away": str(i) in away}
+    taste = row.payload.get("input") or {}
+    vote = lambda rid: "like" if rid in (taste.get("likedRecipeIds") or []) else "dislike" if rid in (taste.get("dislikedRecipeIds") or []) else None
+    return {"finished": False, "day": day.get("day"), "meals": [{**meal, "completed": logs.get(str(i)) in existing, "away": str(i) in away, "vote": vote(meal.get("id"))}
                                                                for i, meal in enumerate(day.get("meals", []))]}
 
 
@@ -177,15 +181,15 @@ async def confirm_plan_meal(meal_index: int, body: MealConfirmation, tg: dict = 
         try:
             name = meal["name"]
             slot = meal["meal"]
-            grams = sum(float(item["grams"]) for item in meal["ingredients"])
-            nutrition = {k: float(meal["nutrition"][k]) for k in ("kcal", "protein_g", "fat_g", "carbs_g")}
+            grams = sum(float(item["grams"]) for item in meal["ingredients"]) * body.portion
+            nutrition = {k: float(meal["nutrition"][k]) * body.portion for k in ("kcal", "protein_g", "fat_g", "carbs_g")}
             if not isinstance(name, str) or not name.strip() or len(name) > 200 or slot not in ("breakfast", "lunch", "snack", "dinner") or not math.isfinite(grams) or not 0 < grams <= 5000 or any(not math.isfinite(v) or v < 0 or v > 10000 for v in nutrition.values()):
                 raise ValueError()
         except (TypeError, KeyError, ValueError, OverflowError):
             raise HTTPException(422, "В блюде не хватает корректных данных для записи")
         product = Product(name=name, owner_user_id=user.id, category="Блюда из рациона", portion_g=grams, portion_name="порция", **{k: v * 100 / grams for k, v in nutrition.items()})
         session.add(product); await session.flush()
-        entry = FoodLog(user_id=user.id, product_id=product.id, amount_g=grams, unit="порция", qty=1, meal_type=slot,
+        entry = FoodLog(user_id=user.id, product_id=product.id, amount_g=grams, unit="порция", qty=round(body.portion, 2), meal_type=slot,
                         snack_slot="16:00" if slot == "snack" else None)
         session.add(entry); await session.flush(); day_logs[key] = entry.id
     elif not body.completed:
@@ -200,6 +204,66 @@ async def confirm_plan_meal(meal_index: int, body: MealConfirmation, tg: dict = 
     row.payload = {**row.payload, "_tracking": tracking}
     await session.commit()
     return {"completed": body.completed, "away": body.away and not body.completed}
+
+
+class VoteIn(BaseModel):
+    recipe_id: str = Field(min_length=1, max_length=64)
+    vote: Literal["like", "dislike"] | None = None
+
+
+@router.post("/vote")
+async def vote_dish(body: VoteIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+    """👍 / 👎 after a planned dish: liked ones come more often in the next plans, disliked ones not at all.
+    Kept in the answers and in the saved plan's input (the next plan is made from it)."""
+    user = await get_or_create_user(tg, session)
+    rid = body.recipe_id
+
+    def apply(liked: list, disliked: list) -> tuple[list, list]:
+        liked, disliked = [x for x in liked if x != rid], [x for x in disliked if x != rid]
+        return liked + [rid] * (body.vote == "like"), disliked + [rid] * (body.vote == "dislike")
+
+    if prefs := await session.get(MealPreferences, user.id):
+        prefs.liked_recipe_ids, prefs.disliked_recipe_ids = apply(prefs.liked_recipe_ids or [], prefs.disliked_recipe_ids or [])
+    if row := await session.scalar(select(SavedMealPlan).where(SavedMealPlan.user_id == user.id).with_for_update()):
+        payload = json.loads(json.dumps(row.payload))  # a fresh copy: in-place changes to the JSON wouldn't be saved
+        for key in ("input", "queued"):
+            part = payload.get(key)
+            target = part if key == "input" else (part or {}).get("input")
+            if isinstance(target, dict):
+                target["likedRecipeIds"], target["dislikedRecipeIds"] = apply(target.get("likedRecipeIds") or [], target.get("dislikedRecipeIds") or [])
+        row.payload = payload
+    await session.commit()
+    return {"vote": body.vote}
+
+
+async def adherence(session: AsyncSession, user_id: int) -> dict | None:
+    """How the current plan is kept so far: planned dishes up to today (a day's whole menu once it's over, today's ones
+    already ticked), eaten from the plan, and «вне дома» ones that don't count either way."""
+    row = await session.get(SavedMealPlan, user_id)
+    tracking = (row.payload.get("_tracking") or {}) if row else {}
+    try:
+        start, days = date.fromisoformat(tracking["start"]), row.payload["plan"]["days"]
+    except (KeyError, TypeError, ValueError):
+        return None
+    today = clock.today()
+    logs, away_by_day = tracking.get("logs", {}), tracking.get("away", {})
+    ids = [i for d in logs.values() for i in d.values()]
+    alive = set(await session.scalars(select(FoodLog.id).where(FoodLog.user_id == user_id, FoodLog.id.in_(ids)))) if ids else set()
+    planned = done = away = 0
+    for i, day in enumerate(days):
+        d = start + timedelta(days=i)
+        if d > today:
+            break
+        key = d.isoformat()
+        eaten = sum(1 for x in logs.get(key, {}).values() if x in alive)
+        out = len(away_by_day.get(key, []))
+        planned += len(day.get("meals", [])) if d < today else eaten + out
+        done += eaten
+        away += out
+    if planned - away <= 0:
+        return None
+    return {"start": start.isoformat(), "days": len(days), "planned": planned - away, "done": done, "away": away,
+            "percent": round(100 * done / (planned - away))}
 
 
 def plan_end_day(payload: dict) -> date | None:

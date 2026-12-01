@@ -112,6 +112,13 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
 
       {part === 'food' && <>
         {top}
+        {s?.plan && <section className="card plan-adherence">
+          <div className="card-head"><h2>Рацион</h2><span className="sub">с {new Date(`${s.plan.start}T12:00`).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}</span></div>
+          <div className="stat">{s.plan.percent}%<small>по плану</small></div>
+          <Bar value={s.plan.done} goal={s.plan.planned} />
+          <span className="sub">Съедено по рациону {s.plan.done} из {s.plan.planned} блюд{s.plan.away ? `, вне дома — ${s.plan.away}` : ''}.
+            {s.plan.percent >= 80 ? ' Отлично держишься.' : s.plan.percent >= 50 ? ' Неплохо: каждое блюдо по плану приближает к цели.' : ' Если блюда не подходят — отметь их 👎, и в следующем рационе их не будет.'}</span>
+        </section>}
         {s && !logged.length && !waterDays.length && <Empty title="Здесь появится твоё питание по дням"
           text="Три дня с дневником, и здесь появятся средние калории и дни в норме." />}
         {s && (logged.length > 0 || waterDays.length > 0) && <>

@@ -22,6 +22,7 @@ import { plural } from './plural'
 import { Icon } from './icons'
 import DishPhoto, { dishPhoto } from './DishPhoto'
 import { haptic } from './haptics'
+import { repeatSaved, restOfDay } from './planDay'
 
 const DEFAULT_GOALS: Targets = { calories: 2000, protein: 120, fat: 70, carbs: 230 }
 // a rough split of the day for an empty meal's hint («≈ 550 ккал»)
@@ -46,7 +47,7 @@ const MACROS = [
 
 const r1 = (n: number) => (Math.round(n * 10) / 10).toLocaleString('ru-RU') // 35,5, not 35.5
 type RecentProduct = Product & { last_amount_g: number; meals?: Partial<Record<MealType, number>> }
-type TodayPlan = { finished: boolean; day?: number; upcoming?: string; next_start?: string | null; meals: (Meal & { completed: boolean; away?: boolean })[] }
+type TodayPlan = { finished: boolean; day?: number; upcoming?: string; next_start?: string | null; meals: (Meal & { completed: boolean; away?: boolean; vote?: 'like' | 'dislike' | null })[] }
 const planDay = (day: string) => new Date(`${day}T12:00`).toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })
 
 const MEAL_TIME: Record<MealType, string> = { breakfast: '07:00', lunch: '13:00', dinner: '19:00', snack: '16:00' }
@@ -268,15 +269,29 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
   const [todayPlan, setTodayPlan] = useState<TodayPlan | null>(null)
   const [planBusy, setPlanBusy] = useState<number | null>(null)
   const [planError, setPlanError] = useState('')
-  const togglePlanMeal = async (index: number, completed: boolean, away = false) => {
+  const togglePlanMeal = async (index: number, completed: boolean, away = false, portion = 1) => {
     if (planBusy !== null) return
     setPlanBusy(index); setPlanError('')
     try {
-      await api(`/api/meal-plan/today/${index}`, putJson({ completed, away }))
+      await api(`/api/meal-plan/today/${index}`, putJson({ completed, away, ...(portion !== 1 ? { portion } : {}) }))
       await onPlanLogged()
       setTodayPlan(await api<TodayPlan>('/api/meal-plan/today'))
     } catch { setPlanError('Приём пищи не обновился: нет связи. Попробуй ещё раз') }
     finally { setPlanBusy(null) }
+  }
+  const votePlanMeal = async (id: string, vote: 'like' | 'dislike' | null) => {
+    setTodayPlan(p => p && { ...p, meals: p.meals.map(m => m.id === id ? { ...m, vote } : m) })
+    try { await api('/api/meal-plan/vote', postJson({ recipe_id: id, vote })) } catch { setPlanError('Оценка не сохранилась: нет связи') }
+  }
+  const [repeated, setRepeated] = useState('')
+  const repeatPlan = async () => {
+    setPlanError('')
+    try {
+      const saved = await api<{ input: unknown; plan: { days: unknown[] }; start?: string | null }>('/api/meal-plan')
+      if (!saved) throw new Error()
+      setRepeated(await repeatSaved(saved))
+      setTodayPlan(await api<TodayPlan>('/api/meal-plan/today'))
+    } catch { setPlanError('Не получилось повторить рацион: нет связи') }
   }
   const [adding, setAdding] = useState<{ meal: MealType; slot?: string | null } | null>(intent === 'search' ? { meal: mealNow() } : null)
   const [collapsed, setCollapsed] = useState<string[]>([])
@@ -305,17 +320,24 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
   const groups = mealGroups(day)
   const firstSnack = groups.find(g => g.meal === 'snack')?.key
   const plannedSnack = isToday ? todayPlan?.meals.find(p => p.meal === 'snack') : undefined
+  const portion = isToday && todayPlan ? restOfDay(todayPlan.meals, t.kcal) : null // the day re-balanced after an off-plan meal
   const plannedBlock = (planned: TodayPlan['meals'][number], title: string) => todayPlan && (planned.away ? <div className="planned-meal planned-away">
     <span className="sub">{title} по рациону — {planned.name}. Сегодня вне дома.</span>
     <button className="link" disabled={planBusy !== null} onClick={() => togglePlanMeal(todayPlan.meals.indexOf(planned), false)}>Вернуть</button>
   </div> : <><div className="planned-meal">
     <button className="planned-recipe-link" aria-label={`Открыть ${title} — ${planned.name}`} onClick={() => setRecipe(planned)}>
       <DishPhoto id={planned.id} name={planned.name} />
-      <span className="planned-meal-info"><span className="plan-slot">{title}</span><strong>{planned.name}</strong><small>{Math.round(planned.nutrition.kcal)} ккал · Б {Math.round(planned.nutrition.protein_g)} · Ж {Math.round(planned.nutrition.fat_g)} · У {Math.round(planned.nutrition.carbs_g)}</small></span>
+      <span className="planned-meal-info"><span className="plan-slot">{title}</span><strong>{planned.name}</strong><small>{Math.round(planned.nutrition.kcal)} ккал · Б {Math.round(planned.nutrition.protein_g)} · Ж {Math.round(planned.nutrition.fat_g)} · У {Math.round(planned.nutrition.carbs_g)}</small>
+        {!planned.completed && portion && <small className="plan-portion">Сегодня порция {portion < 1 ? 'поменьше' : 'побольше'}: ×{r1(portion)}, ≈ {Math.round(planned.nutrition.kcal * portion)} ккал</small>}</span>
       <span className="plan-arrow" aria-hidden="true"><Chevron dir="right" /></span>
     </button>
-    <button className={planned.completed ? 'planned-meal-check is-done' : 'planned-meal-check'} role="checkbox" aria-checked={planned.completed} aria-label={`${planned.completed ? 'Отменить' : 'Отметить'}: ${planned.name}`} disabled={planBusy !== null} onClick={() => togglePlanMeal(todayPlan.meals.indexOf(planned), !planned.completed)}>{planned.completed ? '✓' : ''}</button>
+    <button className={planned.completed ? 'planned-meal-check is-done' : 'planned-meal-check'} role="checkbox" aria-checked={planned.completed} aria-label={`${planned.completed ? 'Отменить' : 'Отметить'}: ${planned.name}`} disabled={planBusy !== null} onClick={() => togglePlanMeal(todayPlan.meals.indexOf(planned), !planned.completed, false, planned.completed ? 1 : portion ?? 1)}>{planned.completed ? '✓' : ''}</button>
   </div>
+  {planned.completed && editable && <div className="plan-vote" role="group" aria-label={`Как тебе ${planned.name}?`}>
+    <span className="sub">{planned.vote === 'like' ? 'Будет чаще в рационах' : planned.vote === 'dislike' ? 'Больше не предложим' : 'Как блюдо?'}</span>
+    <button className="icon-btn" aria-pressed={planned.vote === 'like'} aria-label="Понравилось" onClick={() => votePlanMeal(planned.id, planned.vote === 'like' ? null : 'like')}>👍</button>
+    <button className="icon-btn" aria-pressed={planned.vote === 'dislike'} aria-label="Не понравилось" onClick={() => votePlanMeal(planned.id, planned.vote === 'dislike' ? null : 'dislike')}>👎</button>
+  </div>}
   {!planned.completed && editable && <button className="link planned-away-link" disabled={planBusy !== null}
     onClick={async () => { await togglePlanMeal(todayPlan.meals.indexOf(planned), false, true); setAdding({ meal: planned.meal, ...(planned.meal === 'snack' ? { slot: nowSlot() } : {}) }) }}>
     Ем вне дома</button>}</>)
@@ -388,7 +410,9 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
       {isToday && todayPlan?.finished && !todayPlan.next_start && editable && <div className="plan-finished">
         <p className="sub">Рацион закончился. Составим следующий с теми же настройками и новыми блюдами?</p>
         <button className="btn btn-ghost" onClick={() => setPlanning('renew')}>Составить следующий</button>
+        <button className="btn btn-ghost" onClick={repeatPlan}>Повторить те же блюда</button>
       </div>}
+      {isToday && repeated && <p className="sub plan-day-label" role="status">Рацион повторили, начало — {planDay(repeated)}.</p>}
       {planError && <p className="error" role="alert">{planError}</p>}
       {groups.map(({ key, meal, slot, title, items }) => {
         const kcal = items.reduce((s, i) => s + i.kcal, 0)

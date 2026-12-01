@@ -8,6 +8,7 @@ export type Stats = {
   goal: { calories: number; protein: number; fat: number; carbs: number; water_ml: number } | null
   weight: { date: string; kg: number }[]
   exercises: { id: number; name: string; points: { date: string; kg: number; reps: number }[] }[]
+  plan?: { start: string; days: number; planned: number; done: number; away: number; percent: number } | null // the meal plan kept so far
 }
 
 export const cachedStats = (days: number) => cached<Stats>(`stats${days}`)

@@ -34,7 +34,7 @@ const names: Record<string, [string, string[]]> = {
 /** What a pack costs and weighs (grams; drained weight for tins), from magnit.ru in November 2026: the regular price
  * without promotions, an ordinary brand. soyProtein and edamame aren't sold there (ozon / VkusVill). Ingredients weighed
  * cooked have no price of their own: they are bought raw (BUY). Check again every few months. */
-export const PRICES_AS_OF = 'ноябрь 2026'
+export const PRICES_AS_OF = '2026-11-26' // magnit.ru, the day the prices were taken
 const PRICES: Record<string, [number, number]> = {
  // groceries
  oats: [500, 100], buckwheat: [900, 120], rice: [450, 170], millet: [900, 130], semolina: [800, 40], pasta: [450, 70],
@@ -59,7 +59,12 @@ const PRICES: Record<string, [number, number]> = {
  * missing here costs as at «Магнит». Auchan's from its product pages as search engines show them, VkusVill's from its site. */
 export type Shop = 'magnit' | 'auchan' | 'vkusvill'
 export const SHOPS: Record<Shop, string> = { magnit: 'Магнит', auchan: 'Ашан', vkusvill: 'ВкусВилл' }
-export const SHOP_PRICES_AS_OF = 'ноябрь 2026'
+export const SHOP_PRICES_AS_OF = '2026-11-27' // auchan.ru, vkusvill.ru
+/** When a shop's prices were taken, and whether they're old enough (2+ months) that the plan's sum may be low. */
+export function pricesAge(shop: Shop = 'magnit', now = new Date()): { date: string; stale: boolean } {
+  const at = new Date(`${shop === 'magnit' ? PRICES_AS_OF : SHOP_PRICES_AS_OF}T12:00`)
+  return { date: at.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }), stale: now.getTime() - at.getTime() > 60 * 864e5 }
+}
 const SHOP_PRICES: Record<Exclude<Shop, 'magnit'>, Record<string, [number, number]>> = {
  auchan: {
   chickpeas: [400, 146], beans: [400, 77], lentils: [450, 102], greenLentils: [500, 60], peas: [900, 62], hummus: [200, 125], tofu: [250, 112],

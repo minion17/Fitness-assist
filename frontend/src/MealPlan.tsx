@@ -8,7 +8,8 @@ import PlanShopping from './PlanShopping'
 import './MealOverview.css'
 import MealDay, { labels } from './MealDay'
 import DishPhoto from './DishPhoto'
-import { INGREDIENTS, PRICES_AS_OF, RECIPES, shopCoverage, SHOPS, type Shop } from './mealCatalog'
+import { INGREDIENTS, pricesAge, RECIPES, shopCoverage, SHOPS, type Shop } from './mealCatalog'
+import { repeatSaved } from './planDay'
 import { useBack } from './back'
 import { Chevron } from './ui'
 
@@ -123,6 +124,17 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
       if (!result) throw new Error()
       setSavedPlan(result); setPlanMessage(first === today ? 'Рацион сохранён в твоём профиле.' : `Рацион сохранён и начнётся ${dayName(first)}.`); onClose()
     } catch { setPlanMessage('Не удалось сохранить рацион. Проверь подключение и согласие в профиле.') }
+    finally { setSavingPlan(false) }
+  }
+  /** The same dishes once more, right after this plan (a week that worked, without making a new one). */
+  const repeat = async () => {
+    if (!savedPlan || savingPlan) return
+    setSavingPlan(true); setPlanMessage('')
+    try {
+      const first = await repeatSaved(savedPlan, today)
+      setSavedPlan({ ...savedPlan, next_start: first > today ? first : null })
+      setPlanMessage(first > today ? `Те же блюда пойдут снова: ${dayName(first)}. Список покупок тот же.` : 'Рацион начат заново с сегодняшнего дня.')
+    } catch { setPlanMessage('Не удалось повторить рацион. Проверь подключение.') }
     finally { setSavingPlan(false) }
   }
   /** The same answers, new dishes first: for when the current plan has run out. */
@@ -324,7 +336,7 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
           {plan.basketCostRub != null && <p className="plan-cost">Продукты ≈ {rub(plan.basketCostRub)} на весь срок{plan.days.length > 7 || persons > 1 ? ` · ≈ ${rub(plan.basketCostRub / plan.days.length * 7 / persons)} в неделю на человека` : ''}
             {plan.budgetRub != null && plan.basketCostRub <= plan.budgetRub && <span className="pos"> · в рамках бюджета</span>}
             {Number(currentSpend) > plan.basketCostRub / plan.days.length * 7 && <span className="pos"> · на {rub(Number(currentSpend) - plan.basketCostRub / plan.days.length * 7)} в неделю меньше, чем сейчас</span>}</p>}
-          <div className="meal-result-disclaimer">Цены — обычные, без акций, по сайту сети «{SHOPS[planInput?.shop ?? 'magnit']}» ({PRICES_AS_OF}){planInput?.shop && planInput.shop !== 'magnit' ? `, около ${Math.round(shopCoverage(planInput.shop) * 10) * 10}% продуктов; остальные — по «Магниту»` : ''}; в твоём магазине могут отличаться. Считаем целыми упаковками. {persons > 1 && `Общие блюда рассчитаны на порции по твоей норме${children ? `, детские — около ${Math.round(CHILD * 100)}% взрослой` : ''}. `}При аллергии проверяй состав и следы аллергенов.</div></div>
+          <div className="meal-result-disclaimer">Цены — обычные, без акций, по сайту сети «{SHOPS[planInput?.shop ?? 'magnit']}» на {pricesAge(planInput?.shop).date}{pricesAge(planInput?.shop).stale ? ' — с тех пор цены могли вырасти, держи запас 10–15%' : ''}{planInput?.shop && planInput.shop !== 'magnit' ? `, около ${Math.round(shopCoverage(planInput.shop) * 10) * 10}% продуктов; остальные — по «Магниту»` : ''}; в твоём магазине могут отличаться. Считаем целыми упаковками. {persons > 1 && `Общие блюда рассчитаны на порции по твоей норме${children ? `, детские — около ${Math.round(CHILD * 100)}% взрослой` : ''}. `}При аллергии проверяй состав и следы аллергенов.</div></div>
         {planInput?.dayFactors && <p className="sub">В дни тренировок порции на {Math.round((TRAINING - 1) * 100)}% больше, в остальные — чуть меньше: за неделю выходит та же норма.</p>}
         {snack && <p className="sub">Добавили перекус: при {planInput?.calories} ккал три тарелки вышли бы слишком большими.</p>}
         {diet === 'vegan' && <p className="sub">Белок в растительном меню — из тофу, нута, чечевицы, маша, орехов и соевого протеина. Если протеин не нужен, напиши «протеин» в «Что не ешь».</p>}
@@ -355,6 +367,7 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
     </div>}
     {view === 'result' && canEdit && !isSaved && <button className="btn meal-plan-next" disabled={savingPlan} onClick={savePlan}>{savingPlan ? 'Сохраняем…' : 'Сохранить и использовать рацион'}</button>}
     {view === 'result' && canEdit && isSaved && plan && planInput && <button className="btn meal-plan-next" onClick={() => nextPlan(planInput, plan)}>Составить следующий рацион</button>}
+    {view === 'result' && canEdit && isSaved && savedPlan && !savedPlan.next_start && <button className="btn btn-ghost meal-plan-next" disabled={savingPlan} onClick={repeat}>Повторить эти блюда</button>}
     {view === 'result' && !canEdit && <p className="sub">В деморежиме рацион доступен до закрытия страницы. Чтобы сохранить, открой Nextly в своём аккаунте.</p>}
     {view === 'form' ? <button className="btn meal-plan-next" disabled={loading} onClick={next}>{step >= flow.length - 1 ? 'Посмотреть ответы' : 'Продолжить'}</button>
       : view === 'review' ? <><button className="btn meal-plan-next" onClick={generate}>Составить рацион</button>{canEdit && <button className="btn btn-ghost meal-plan-next" disabled={loadFailed} onClick={save}>Сохранить ответы</button>}<button className="btn btn-ghost meal-plan-next" onClick={() => { setSaved(false); setStep(0); setView('form') }}>Изменить ответы</button></>
@@ -395,7 +408,7 @@ function BudgetStep({ range, shop, onShop, persons, budget, currentSpend, limits
     <div className="shop-pick" role="radiogroup" aria-label="Где покупаешь продукты">
       {(Object.keys(SHOPS) as Shop[]).map(s => <button type="button" key={s} role="radio" aria-checked={shop === s} onClick={() => onShop(s)}>{SHOPS[s]}</button>)}
     </div>
-    <p className="sub">{persons > 1 ? `На всех, ${persons} чел.: подберём` : 'Подберём'} блюда под эту сумму по ценам «{SHOP_OF[shop]}». Можно пропустить.</p>
+    <p className="sub">{persons > 1 ? `На всех, ${persons} чел.: подберём` : 'Подберём'} блюда под эту сумму по ценам «{SHOP_OF[shop]}» на {pricesAge(shop).date}{pricesAge(shop).stale ? ' (цены могли вырасти)' : ''}. Можно пропустить.</p>
     <div className="budget-presets" role="group" aria-label="Готовые варианты">
       {presets.map(([label, sum]) => <button type="button" key={label} aria-pressed={b === sum} onClick={() => onBudget(String(sum))}><b>{label}</b><small>{rub(sum)}</small></button>)}
       <button type="button" aria-pressed={!budget} onClick={() => onBudget('')}><b>Без лимита</b><small>не важно</small></button>

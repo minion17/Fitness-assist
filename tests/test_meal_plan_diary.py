@@ -65,7 +65,7 @@ def test_plan_snack_goes_to_the_diary_and_the_bot_reminds_before_the_plan_ends(c
             return [(t, b) for c, t, _, b in await collect(s, at) if c == me['telegram_id']]
     sent = client.portal.call(run, evening)  # today is day 1 of 2: tomorrow is the last
     ending = [x for x in sent if 'последний день рациона' in x[0]]
-    assert ending and ending[0][1] == [('Составить следующий рацион', 'app:open=renew')]
+    assert ending and ending[0][1] == [('Составить следующий рацион', 'app:open=renew'), ('Повторить эти блюда', 'app:open=plan')]
     assert not [x for x in client.portal.call(run, evening + timedelta(minutes=5)) if 'последний день рациона' in x[0]]  # once
 
 
@@ -125,3 +125,26 @@ def test_eating_out_takes_a_plan_meal_off_today_without_a_diary_entry(client):
     assert client.get('/api/food-logs', headers=headers).json()['items'] == []  # the ticked portion went away with it
     client.put('/api/meal-plan/today/0', headers=headers, json={'completed': False})
     assert client.get('/api/meal-plan/today', headers=headers).json()['meals'][0]['away'] is False
+
+
+def test_smaller_portion_vote_and_adherence(client):
+    headers = new_user_headers()
+    client.post('/api/consent', headers=headers, json={'health': False})
+    lunch = {'id': 'soup', 'name': 'Суп', 'meal': 'lunch', 'ingredients': [{'grams': 400}], 'nutrition': {'kcal': 400, 'protein_g': 20, 'fat_g': 10, 'carbs_g': 50}}
+    dinner = {**lunch, 'id': 'stew', 'name': 'Рагу', 'meal': 'dinner'}
+    body = {'input': {'allergies': '', 'likedRecipeIds': ['stew']}, 'plan': {'days': [{'day': 1, 'meals': [lunch, dinner]}], 'shopping': [], 'warnings': []}}
+    client.put('/api/meal-plan', headers=headers, json=body)
+    assert client.get('/api/stats?days=7', headers=headers).json()['plan'] is None  # nothing eaten or due yet
+
+    assert client.put('/api/meal-plan/today/0', headers=headers, json={'completed': True, 'portion': 0.5}).status_code == 200
+    item = client.get('/api/food-logs', headers=headers).json()['items'][0]
+    assert item['amount_g'] == 200 and round(item['kcal']) == 200
+    assert client.put('/api/meal-plan/today/1', headers=headers, json={'completed': True, 'portion': 5}).status_code == 422
+
+    assert client.post('/api/meal-plan/vote', headers=headers, json={'recipe_id': 'stew', 'vote': 'dislike'}).json() == {'vote': 'dislike'}
+    assert [m['vote'] for m in client.get('/api/meal-plan/today', headers=headers).json()['meals']] == [None, 'dislike']
+    saved = client.get('/api/meal-plan', headers=headers).json()['input']
+    assert saved['likedRecipeIds'] == [] and saved['dislikedRecipeIds'] == ['stew']  # the next plan leaves it out
+
+    plan = client.get('/api/stats?days=7', headers=headers).json()['plan']
+    assert plan['planned'] == 1 and plan['done'] == 1 and plan['percent'] == 100

@@ -2276,3 +2276,34 @@ span.plan-recipe-cover.dish-ph > img { width: 96px; }
 /* contrast (WCAG AA) */
 [data-theme='light'] .home-actions .water-quick { color: color-mix(in srgb, var(--water) 80%, #000); }
 .planned-away-link { min-height: 40px; display: inline-flex; align-items: center; }
+/* Telegram full screen (the workout): content clears the status bar and Telegram's own close/menu buttons */
+.tg-fullscreen .app { padding-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)); }
+.tg-fullscreen .session-title { font-size: 28px; }
+.home-screen-offer { display: flex; align-items: center; gap: 10px; }
+.home-screen-offer > span { flex: 1; display: grid; gap: 2px; min-width: 0; }
+
+/* «Итоги месяца»: an entry card in Progress, then full-screen story slides */
+button.card.month-wrap-entry { display: flex; flex-direction: row; align-items: center; gap: 12px; width: 100%; text-align: left; color: var(--text);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, var(--card)), var(--card)); }
+.month-wrap-entry > span:first-child { font-size: 26px; }
+.month-wrap-entry > span:nth-child(2) { flex: 1; display: grid; gap: 2px; }
+.insights-card ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 8px; }
+.month-wrap { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; justify-content: center; padding: 56px 28px 40px;
+  color: var(--text); background: radial-gradient(120% 70% at 80% 10%, color-mix(in srgb, var(--accent) 35%, transparent), transparent 60%), var(--bg); }
+.month-wrap-bars { position: absolute; top: calc(14px + var(--tg-safe-area-inset-top, 0px)); left: 16px; right: 16px; display: flex; gap: 4px; }
+.month-wrap-bars i { flex: 1; height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--text) 18%, transparent); }
+.month-wrap-bars i.on { background: var(--accent); }
+.month-wrap-close { position: absolute; top: calc(26px + var(--tg-safe-area-inset-top, 0px)); right: 12px; z-index: 2; width: 44px; height: 44px; border: 0; background: none; color: var(--text); font-size: 20px; }
+.month-wrap-tap { position: absolute; top: 80px; bottom: 120px; width: 50%; border: 0; background: none; z-index: 1; }
+.month-wrap-tap.prev { left: 0; } .month-wrap-tap.next { right: 0; }
+.month-wrap-tap:disabled { pointer-events: none; }
+.month-wrap-slide { display: grid; gap: 10px; animation: wrap-in .4s ease-out both; }
+.month-wrap-emoji { font-size: 56px; }
+.month-wrap-slide strong { font-family: var(--font-display, inherit); font-size: 64px; line-height: 1.05; letter-spacing: -.02em; color: var(--accent-text); overflow-wrap: anywhere; }
+.month-wrap-slide strong.long { font-size: 34px; }
+.month-wrap-slide h2 { margin: 0; font-size: 24px; }
+.month-wrap-slide p { margin: 0; color: var(--muted); font-size: 17px; }
+.month-wrap-actions { position: relative; z-index: 2; display: grid; gap: 10px; margin-top: 36px; }
+.month-wrap-loading { text-align: center; color: var(--muted); }
+@keyframes wrap-in { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .month-wrap-slide { animation: none; } }

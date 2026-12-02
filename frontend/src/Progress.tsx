@@ -3,6 +3,8 @@ import AchievementBadge from './AchievementBadge'
 import { AchievementUnlocked } from './Reward'
 // "Прогресс": period summary, charts (calories, weight, water, macros, exercise records) and achievements.
 import { useEffect, useState } from 'react'
+import { insights } from './insights'
+import MonthWrap, { wrapMonth } from './MonthWrap'
 import { BarChart, LineChart } from './charts'
 import Empty from './Empty'
 import Friends from './Friends'
@@ -30,6 +32,7 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
   weightGoal?: number | null
 }) {
   // one part at a time: the screen had grown to ten blocks in a row
+  const [wrapOpen, setWrapOpen] = useState(false)
   const [part, setPart] = useState<Part>(() => { try { return (sessionStorage.getItem('setly-progress-part') as Part) || 'food' } catch { return 'food' } })
   const choosePart = (p: Part) => { setPart(p); try { sessionStorage.setItem('setly-progress-part', p) } catch { /* private mode */ } }
   const [selectedAward, setSelectedAward] = useState<Achievement | null>(null)
@@ -47,6 +50,7 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
   const [periodOpen, setPeriodOpen] = useState(false)
   const [days, setDays] = useState<number>(30)
   const [s, setS] = useState<Stats | null>(() => cachedStats(30))
+  const found = s ? insights(s.days) : [] // «Замечено»: patterns in the user's own days
   const [error, setError] = useState('')
   const [ex, setEx] = useState<number | null>(null)
   const [chart, setChart] = useState<'calories' | 'water'>('calories')
@@ -109,6 +113,14 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
       )}
       </div>
       {error && <p className="error">{error}</p>}
+      {canEdit && part !== 'awards' && <button className="card month-wrap-entry" onClick={() => setWrapOpen(true)}>
+        <span aria-hidden="true">✨</span><span><b>{new Date().getDate() <= 7 ? `Итоги: ${wrapMonth()}` : `Твой ${wrapMonth()}`}</b><small className="sub">Месяц в нескольких экранах — можно поделиться в истории</small></span><Chevron dir="right" />
+      </button>}
+      {wrapOpen && <MonthWrap onClose={() => setWrapOpen(false)} />}
+      {found.length > 0 && part !== 'awards' && <section className="card insights-card">
+        <h2>Замечено</h2>
+        <ul>{found.map(f => <li key={f}>{f}</li>)}</ul>
+      </section>}
 
       {part === 'food' && <>
         {top}

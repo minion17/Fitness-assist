@@ -23,6 +23,7 @@ from backend.core.programs import recommend
 from backend.api.ai import router as ai_router
 from backend.api.daily import router as daily_router
 from backend.api.monthly import router as monthly_router
+from backend.api.wrap import router as wrap_router
 from backend.api.fasting import router as fasting_router
 from backend.api.shopping import router as shopping_router
 from backend.api.coach import router as coach_router
@@ -1060,6 +1061,7 @@ async def yesterday_meals(tg: dict, session: AsyncSession) -> dict:
 app.include_router(ai_router)
 app.include_router(feedback_router)
 app.include_router(daily_router)
+app.include_router(wrap_router)
 app.include_router(monthly_router)
 app.include_router(fasting_router)
 app.include_router(shopping_router)

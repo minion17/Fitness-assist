@@ -403,7 +403,7 @@ _stories: dict[str, tuple[float, bytes]] = {}
 
 
 class StoryIn(BaseModel):
-    kind: Literal["week", "duel", "month"]
+    kind: Literal["week", "duel", "month", "wrap"]
     duel_id: int | None = None
 
 
@@ -422,6 +422,14 @@ async def story(body: StoryIn, tg: dict = Depends(telegram_user), session: Async
         png = await asyncio.to_thread(cards.story_duel, name(user), out["rival"], out["me"], out["them"], d.metric, d.days,
                                       d.rewarded, bot, theme, user.accent)
         text = f"Победа в дуэли в Nextly 🏆 {out['me']} : {out['them']}"
+    elif body.kind == "wrap":
+        from backend.api.wrap import tiles, wrap_numbers
+
+        w = await wrap_numbers(session, user, None)
+        if w is None:
+            raise HTTPException(404, "Итогов пока нет")
+        png = await asyncio.to_thread(cards.story_wrap, name(user), w["title"], tiles(w), bot, theme, user.accent)
+        text = f"Мой {w['title']} в Nextly: {w['workouts']} тренировок, {w['in_norm']} дней в норме"
     elif body.kind == "month":
         from backend.api.monthly import days, story_numbers
 

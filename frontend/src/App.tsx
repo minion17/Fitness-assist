@@ -5,6 +5,8 @@ import { demoFoodDay, demoMeasurements, profile } from './demo'
 const demoPrograms = () => import('./demoPrograms').then((m) => m.demoPrograms)
 import AiSummary from './AiSummary'
 import { cancel, CHANGED, enqueue, flush, pending, unreachable } from './offline'
+import { confirmClosing, keepAwake } from './device'
+import HomeScreenOffer from './HomeScreenOffer'
 import { known, syncCatalog } from './catalog'
 import Body, { QuickWeight, type MeasurementInput } from './Body'
 import Food from './Food'
@@ -376,6 +378,14 @@ function NextlyApp() {
       .finally(() => setLoading(false))
   }, [apply])
 
+  // a workout open (on any tab): the screen stays on and Telegram asks before closing, so sets aren't lost
+  useEffect(() => {
+    const sync = () => { const on = Boolean(loadActive()); keepAwake(on); confirmClosing(on) }
+    sync()
+    window.addEventListener(ACTIVE_EVENT, sync)
+    return () => { window.removeEventListener(ACTIVE_EVENT, sync); keepAwake(false); confirmClosing(false) }
+  }, [])
+
   // the network is back: start over, so everything on screen is the user's own and editable again
   useEffect(() => {
     if (!offline) return
@@ -730,7 +740,7 @@ function NextlyApp() {
             weight={canEdit && <QuickWeight measurements={measurements} onSave={saveMeasurement} goal={me?.target_weight_kg} />}
             repeat={canEdit && !usual ? repeatOffer() : null}
             usual={canEdit && usual ? { meal: MEALS[usual.meal_type], title: usual.title, kcal: usual.kcal, run: () => logUsual(usual).catch(() => flash('Не записалось. Попробуй ещё раз')) } : null}
-            intro={canEdit && <>{invites && invites.teams + invites.challenges + invites.duels > 0 && (
+            intro={canEdit && <><HomeScreenOffer />{invites && invites.teams + invites.challenges + invites.duels > 0 && (
               <button className="card invite-card" onClick={() => { setInvites(null); setProgressView('friends'); go('progress') }}>
                 <b>Друзья ждут ответа</b>
                 <span className="sub">{[invites.teams && `в команду: ${invites.teams}`, invites.challenges && `в челлендж: ${invites.challenges}`, invites.duels && `на дуэль: ${invites.duels}`].filter(Boolean).join(', ')}</span>

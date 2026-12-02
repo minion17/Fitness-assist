@@ -334,6 +334,20 @@ def story_week(name: str, streak: int, week_xp: int, workouts: int, level: int, 
     return c.png()
 
 
+def story_wrap(name: str, month: str, tiles: list[tuple[str, str]], bot: str = "", theme=None, accent=None) -> bytes:
+    """«Итоги месяца»: four big numbers in two rows."""
+    c = _story_base(theme, accent, (540, 900, "accent"))
+    c.text((90, 380), name[:24], 44, "muted", 600)
+    c.text((90, 440), f"Мой {month}", 92, "text", 700, "Unbounded")
+    for i, (value, label) in enumerate(tiles[:4]):
+        x, y = 90 + (i % 2) * 460, 700 + (i // 2) * 300
+        c.rect((x, y, x + 440, y + 260), 44, "card")
+        c.text((x + 40, y + 36), value, 84 if len(value) <= 6 else 60, "accent_text" if i == 0 else "text", 700, "Unbounded")
+        c.text((x + 40, y + 170), label, 32, "muted", 600)
+    _footer(c, bot)
+    return c.png()
+
+
 def story_duel(name: str, rival: str, me: int, them: int, metric: str, days: int, rewarded: bool, bot: str = "",
                theme=None, accent=None) -> bytes:
     """A won duel. metric: "xp" or "workouts"."""

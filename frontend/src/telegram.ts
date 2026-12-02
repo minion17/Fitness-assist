@@ -7,8 +7,8 @@ type WebApp = {
   ready(): void
   expand(): void
   colorScheme?: 'light' | 'dark'
-  onEvent?(event: 'themeChanged', cb: () => void): void
-  offEvent?(event: 'themeChanged', cb: () => void): void
+  onEvent?(event: 'themeChanged' | 'fullscreenChanged' | 'homeScreenAdded', cb: () => void): void
+  offEvent?(event: 'themeChanged' | 'fullscreenChanged' | 'homeScreenAdded', cb: () => void): void
   setHeaderColor?(color: string): void
   setBackgroundColor?(color: string): void
   setBottomBarColor?(color: string): void
@@ -17,6 +17,13 @@ type WebApp = {
   close?(): void
   shareToStory?(mediaUrl: string, params?: { text?: string; widget_link?: { url: string; name?: string } }): void
   disableVerticalSwipes?: () => void
+  enableClosingConfirmation?: () => void
+  disableClosingConfirmation?: () => void
+  requestFullscreen?: () => void
+  exitFullscreen?: () => void
+  isFullscreen?: boolean
+  addToHomeScreen?: () => void
+  checkHomeScreenStatus?: (cb: (status: 'unsupported' | 'unknown' | 'added' | 'missed') => void) => void
   BackButton?: { show(): void; hide(): void; onClick(cb: () => void): void; offClick(cb: () => void): void }
   HapticFeedback?: {
     selectionChanged(): void

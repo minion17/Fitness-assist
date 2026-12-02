@@ -227,7 +227,7 @@ export default function Home(props: {
   const [todayIso] = useState(() => new Date().toLocaleDateString('sv-SE'))
   const trained = props.logs.some((l) => l.completed_at && new Date(l.completed_at).toLocaleDateString('sv-SE') === todayIso)
   const parts = [
-    { label: 'Питание', value: foodProgress, note: foodRatio > 1.1 ? `на ${fmt(day.totals.kcal - goal)} ккал больше нормы` : foodRatio >= 0.9 ? 'в норме' : `ещё ${fmt(goal - day.totals.kcal)} ккал` },
+    { label: 'Питание', value: foodProgress, note: foodRatio > 1.1 ? `+${fmt(day.totals.kcal - goal)} ккал к норме, завтра обычный день` : foodRatio >= 0.9 ? 'в норме' : `ещё ${fmt(goal - day.totals.kcal)} ккал` },
     { label: 'Вода', value: waterProgress, note: water.ml >= water.goal_ml ? 'норма выполнена' : `ещё ${liters(water.goal_ml - water.ml)} л` },
     ...(hTotal ? [{ label: 'Привычки', value: hDone / hTotal, note: `${hDone} из ${hTotal}` }] : []),
     ...(trained ? [{ label: 'Тренировка', value: 1, note: 'сделана' }] : []),
@@ -286,7 +286,7 @@ export default function Home(props: {
           <button className="day-stat" onClick={props.onNutrition} aria-label="Питание: открыть дневник">
             <span className="sub">Питание</span>
             <span className="day-stat-value">{props.loading ? <span className="skeleton skeleton-line" /> : <>{fmt(shownKcal)} <small>/ {fmt(goal)} ккал</small></>}</span>
-            {foodRatio > 1.1 && <span className="sub warn">на {fmt(day.totals.kcal - goal)} больше нормы</span>}
+            {foodRatio > 1.1 && <span className="sub">+{fmt(day.totals.kcal - goal)} к норме — бывает</span>}
           </button>
           <button className="day-stat" aria-expanded={waterOpen} onClick={() => setWaterOpen(!waterOpen)} aria-label="Вода: подробнее">
             <span className="sub">Вода</span>

@@ -140,7 +140,8 @@ async def day_close(session, user: User, today) -> tuple[str, str, Render, Butto
     kcal, norm = round(t["kcal"]), goal["calories"]
     text = f"🌙 Итог дня: {kcal:,} из {norm:,} ккал".replace(",", " ")
     if kcal > norm * 1.1:
-        text += f" — выше нормы на {kcal - norm:,} ккал.".replace(",", " ") + " Завтра верни день в норму: запиши завтрак сразу, как поешь."
+        # no guilt: a heavy day is normal, people quit trackers over the blame, not over the calories
+        text += f" — на {kcal - norm:,} ккал больше.".replace(",", " ") + " Так бывает, один день ничего не решает. Завтра — обычный день 🙂"
     elif kcal >= norm * 0.9:
         text += " — в норме 👌"
     else:

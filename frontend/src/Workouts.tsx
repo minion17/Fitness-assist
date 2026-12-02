@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { repsLabel } from './reps'
 import type { ProfileData, Recommendation } from './profile'
 import Library from './Library'
-import { api, postJson, publicGet } from './telegram'
+import { api, postJson, publicGet, tg } from './telegram'
 import { lastLabel, nextDay, type Effort, type Last, type Program, type ProgramDay, type PlannedExercise, type WorkoutLog } from './types'
 import Empty from './Empty'
 import exerciseIndex from 'virtual:exercise-index'
@@ -18,6 +18,7 @@ import { plural } from './plural'
 import { Icon } from './icons'
 import { workoutMinutes } from './workoutTime'
 import { loadActive, saveActive } from './activeWorkout'
+import { canFullscreen, isFullscreen, setFullscreen } from './device'
 import MuscleMap from './MuscleMap'
 import PastWorkout from './PastWorkout'
 import { MUSCLES, type Muscle } from './muscles'
@@ -571,6 +572,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
     <>
       <div className="card-head">
         <h1 className="session-title" title={day.day_name}>{day.day_name}</h1>
+        {canFullscreen() && <FullscreenToggle />}
         {onMinimize && <button className="link" onClick={onMinimize} aria-label="Свернуть тренировку и открыть Главную">Свернуть</button>}
         <button className="link" onClick={exit}>Выйти</button>
       </div>
@@ -767,4 +769,16 @@ function EffortPick({ logId }: { logId: number }) {
       </div>
     </div>
   )
+}
+
+/** Full screen for the workout: no Telegram header, the timer and buttons get the whole phone. */
+function FullscreenToggle() {
+  const [on, setOn] = useState(isFullscreen)
+  useEffect(() => {
+    const sync = () => { setOn(isFullscreen()); document.documentElement.classList.toggle('tg-fullscreen', isFullscreen()) }
+    tg?.onEvent?.('fullscreenChanged', sync)
+    // leaving the workout screen (done, minimized, another tab) ends full screen too
+    return () => { tg?.offEvent?.('fullscreenChanged', sync); if (isFullscreen()) setFullscreen(false) }
+  }, [])
+  return <button className="link" aria-pressed={on} onClick={() => setFullscreen(!on)}>{on ? 'Обычный экран' : 'На весь экран'}</button>
 }

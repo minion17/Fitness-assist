@@ -38,7 +38,7 @@ test('the day ring counts habits and a workout done today, and shows its parts o
   // food 135% of the norm → 75%; water, habits, workout 100% → (75 + 300) / 4 = 94%
   const ring = screen.getByRole('button', { name: 'Прогресс дня: 94%. Из чего он сложился' })
   fireEvent.click(ring)
-  expect(screen.getByText('на 700 ккал больше нормы')).toBeTruthy()
+  expect(screen.getByText('+700 ккал к норме, завтра обычный день')).toBeTruthy()
   expect(screen.getByText('4 из 4')).toBeTruthy()
   expect(screen.getByText('сделана')).toBeTruthy()
 })

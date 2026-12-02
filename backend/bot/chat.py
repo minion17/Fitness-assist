@@ -659,7 +659,7 @@ async def day_greeting(session, user: User, profile: Profile, hello_name: str) -
 
     lines = [f"{word}, {hello_name}! {emoji}", ""]
     if away:
-        lines.append("Давно не виделись. Серия прервалась, собираем новую. План на месте: "
+        lines.append("Рад тебя видеть! Начнём новую серию с сегодняшнего дня, план на месте: "
                      "напиши, что ешь, я посчитаю.")
         title = ("С возвращением", "начнём с сегодня")
     elif not eaten:

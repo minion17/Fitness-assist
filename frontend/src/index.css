@@ -2268,3 +2268,11 @@ span.plan-recipe-cover.dish-ph > img { width: 96px; }
 .meal-result-shopping li .buy-link { flex-shrink: 0; min-width: 32px; text-align: center; color: var(--accent-text); text-decoration: none; font-weight: 600; }
 .buy-online .sub { flex-basis: 100%; }
 .copy-list { margin: 0 17px 14px; width: calc(100% - 34px); }
+/* the first load failed: said on every tab, not only in Profile */
+.offline-banner { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding: 12px 14px; border-radius: 16px; background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--warn) 55%, transparent); font-size: 14px; }
+.offline-banner span { flex: 1; }
+.offline-banner .link { flex-shrink: 0; min-height: 40px; }
+/* contrast (WCAG AA) */
+[data-theme='light'] .home-actions .water-quick { color: color-mix(in srgb, var(--water) 80%, #000); }
+.planned-away-link { min-height: 40px; display: inline-flex; align-items: center; }

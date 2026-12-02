@@ -249,6 +249,8 @@ function NextlyApp() {
   // the bot's buttons open the app on a tab: ?open=workout (today's workout), ?open=food (the diary)
   const [tab, setTab] = useState<Tab>(() => ({ workout: 'workouts', food: 'food', fasting: 'food', plan: 'food', renew: 'food', month: 'progress', coach: 'profile' } as Record<string, Tab>)[new URLSearchParams(window.location.search).get('open') ?? ''] ?? 'home')
   const [synced, setSynced] = useState('Демо-режим')
+  // the first load failed: 'saved' — the numbers are from the last visit; 'demo' — nothing saved on this phone, an example
+  const [offline, setOffline] = useState<'saved' | 'demo' | null>(null)
   const [xp, setXp] = useState<Progress>(boot?.auth.progress ?? NEW_USER)
   const [boostUntil, setBoostUntil] = useState<string | null>(boot?.auth.settings.boost_until ?? null) // x2 XP after a duel win
   const [me, setMe] = useState<ProfileData | null>(boot?.auth.profile ?? null)
@@ -370,9 +372,17 @@ function NextlyApp() {
         saveSnapshot(b)
         prefetchStats()
       })
-      .catch(() => { setSynced('Нет связи. Показываем сохранённое'); if (!snap) demoPrograms().then(setPrograms) })
+      .catch(() => { setSynced('Нет связи. Показываем сохранённое'); setOffline(snap ? 'saved' : 'demo'); if (!snap) demoPrograms().then(setPrograms) })
       .finally(() => setLoading(false))
   }, [apply])
+
+  // the network is back: start over, so everything on screen is the user's own and editable again
+  useEffect(() => {
+    if (!offline) return
+    const back = () => location.reload()
+    window.addEventListener('online', back)
+    return () => window.removeEventListener('online', back)
+  }, [offline])
 
   function flash(text: string) {
     flashUndo(text)
@@ -707,6 +717,10 @@ function NextlyApp() {
   return (
     <div className="app">
       <main className="screen" key={tab} style={{ '--dir': dir } as React.CSSProperties}>
+        {offline && <div className="offline-banner" role="alert">
+          <span>{offline === 'demo' ? 'Нет связи. Это пример — твои данные появятся, когда вернётся интернет.' : 'Нет связи. Показываем данные с прошлого входа, изменить их пока нельзя.'}</span>
+          <button className="link" onClick={() => location.reload()}>Повторить</button>
+        </div>}
         {tab === 'home' && (
           <Home loading={loading} name={name} level={xp.level} boostUntil={boostUntil} streak={week.streak} targets={me?.targets} day={foodDay} program={program} trainingDays={me?.training_days} yesterday={week.days.length > 1 ? week.days[week.days.length - 2] : null} logs={logs}
             water={water} aiEnabled={aiEnabled} canEdit={canEdit} tTip={me?.t_tip}

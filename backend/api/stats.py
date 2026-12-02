@@ -280,3 +280,31 @@ async def update_title(body: TitleSettings, tg: dict = Depends(telegram_user),
     user.selected_title = body.code
     await session.commit()
     return {"ok": True}
+
+
+@router.get("/strength")
+async def strength(tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+    """Level of the main barbell lifts the user does: the best estimated 1RM of the last half-year against strength
+    standards for the same sex and bodyweight (backend.core.strength). Empty without sex and weight in the profile."""
+    from backend.core.strength import LIFTS, level
+
+    user = await get_or_create_user(tg, session)
+    profile = await session.get(Profile, user.id)
+    if profile is None or profile.sex not in ("male", "female"):
+        return []
+    bodyweight = await session.scalar(select(BodyMeasurement.weight_kg).where(
+        BodyMeasurement.user_id == user.id, BodyMeasurement.weight_kg.is_not(None))
+        .order_by(BodyMeasurement.measured_on.desc()).limit(1)) or profile.weight_kg
+    lift_of = {sid: lift for lift, (ids, _) in LIFTS.items() for sid in ids}
+    rows = await session.execute(
+        select(Exercise.id, Exercise.source_id, WorkoutSet.weight_kg, WorkoutSet.reps)
+        .join(WorkoutLog, WorkoutLog.id == WorkoutSet.workout_log_id).join(Exercise, Exercise.id == WorkoutSet.exercise_id)
+        .where(WorkoutLog.user_id == user.id, Exercise.source_id.in_(lift_of), WorkoutSet.weight_kg > 0,
+               WorkoutSet.reps.between(1, 10), WorkoutLog.started_at >= local_start(clock.today() - timedelta(days=183))))
+    best: dict[str, tuple[float, int]] = {}
+    for ex_id, sid, kg, reps in rows:
+        one_rm = kg if reps == 1 else kg * (1 + reps / 30)  # Epley; up to 10 reps, beyond that it drifts
+        if one_rm > best.get(lift_of[sid], (0, 0))[0]:
+            best[lift_of[sid]] = (one_rm, ex_id)
+    return [{"lift": lift, "title": LIFTS[lift][1], "exercise_id": ex_id, "one_rm": round(one_rm, 1), "bodyweight": round(bodyweight, 1),
+             **level(lift, profile.sex, bodyweight, one_rm)} for lift, (one_rm, ex_id) in best.items()]

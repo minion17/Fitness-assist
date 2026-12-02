@@ -2307,3 +2307,15 @@ button.card.month-wrap-entry { display: flex; flex-direction: row; align-items: 
 .month-wrap-loading { text-align: center; color: var(--muted); }
 @keyframes wrap-in { from { opacity: 0; transform: translateY(14px) scale(.98); } }
 @media (prefers-reduced-motion: reduce) { .month-wrap-slide { animation: none; } }
+
+/* «Уровень силы» */
+.strength-levels { gap: 14px; }
+.strength-row { display: grid; gap: 6px; }
+.strength-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.strength-badge { padding: 3px 10px; border-radius: 99px; font-size: 13px; font-weight: 700; background: var(--card-2); color: var(--text); }
+.strength-badge.lvl-3, .strength-badge.lvl-4 { background: color-mix(in srgb, var(--accent) 20%, var(--card-2)); color: var(--accent-text); }
+.strength-badge.lvl-5 { background: var(--accent); color: var(--on-accent, #111); }
+.strength-scale { position: relative; height: 8px; border-radius: 4px; overflow: hidden;
+  background: linear-gradient(90deg, transparent 0 calc(5% - 1px), var(--bg) 0 5%, transparent 0 calc(25% - 1px), var(--bg) 0 25%, transparent 0 calc(50% - 1px), var(--bg) 0 50%, transparent 0 calc(75% - 1px), var(--bg) 0 75%, transparent 0 calc(95% - 1px), var(--bg) 0 95%, transparent 0), var(--card-2); }
+.strength-scale i { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 4px; }
+.strength-note { font-size: 12px; }

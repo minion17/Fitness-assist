@@ -11,6 +11,7 @@ import Friends from './Friends'
 import League from './League'
 import Month from './Month'
 import MuscleWeek from './MuscleWeek'
+import StrengthLevels from './StrengthLevels'
 import { cachedStats, loadStats, type Day, type Stats } from './stats'
 import { Bar, Chevron } from './ui'
 
@@ -204,6 +205,7 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
             </section>
           </div>
         </section>}
+        {canEdit && <StrengthLevels />}
         {canEdit && <MuscleWeek />}
         {exercise ? (
           <section className="card">

@@ -22,6 +22,10 @@ function Open-Window($title, $command) {
 
 Write-Host "== Nextly: запуск ==" -ForegroundColor Cyan
 
+# Developer mode (DEV_AUTH=1 in .env): no bot, no tunnel; the app opens in the browser at localhost with a test account
+$devMode = (Test-Path (Join-Path $root '.env')) -and ((Get-Content (Join-Path $root '.env')) -match '^\s*DEV_AUTH\s*=\s*(1|true)\s*$')
+if ($devMode) { Write-Host "Режим разработчика (DEV_AUTH=1): без бота и туннеля" -ForegroundColor Yellow }
+
 if (-not (Test-Path $py)) { throw "Нет .venv — сначала запустите update.bat" }
 if (-not (Test-Path (Join-Path $root 'frontend\dist\index.html'))) { throw "Интерфейс не собран — сначала запустите update.bat" }
 
@@ -46,7 +50,15 @@ if ($LASTEXITCODE -ne 0) { Write-Host "  ИМПОРТ НЕ УДАЛСЯ — но
 if (Running 'uvicorn backend.api.main') { Write-Host "Сервер: уже работает" }
 else {
     Write-Host "Сервер: запускаю (окно 'FA сервер')"
-    Open-Window 'FA сервер' "& '$py' -m uvicorn backend.api.main:app --port 8000"
+    Open-Window 'FA сервер' "& '$py' -m uvicorn backend.api.main:app --host 127.0.0.1 --port 8000"
+}
+
+if ($devMode) {
+    Write-Host ""
+    Write-Host "Готово. Открой в браузере: http://localhost:8000/?dev=1" -ForegroundColor Green
+    Write-Host "(?dev=2 — второй тестовый пользователь; данные только на этом компьютере.)"
+    Write-Host "Остановить — закрыть окно 'FA сервер'."
+    return
 }
 
 # 3. Tunnel (rewrites WEBAPP_URL in .env on every reconnect)

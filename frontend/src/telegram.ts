@@ -38,7 +38,19 @@ declare global {
   }
 }
 
-export const tg: WebApp | undefined = window.Telegram?.WebApp
+/** Developer mode: on localhost, `?dev=1` signs in as a test account without Telegram (the server must run with DEV_AUTH=1 and
+ *  checks everything itself; this is only the page's half). Accounts are negative ids, never real Telegram users. */
+function devWebApp(real: WebApp | undefined): WebApp | undefined {
+  try {
+    if (!['localhost', '127.0.0.1'].includes(location.hostname)) return real
+    const n = Number(new URLSearchParams(location.search).get('dev') ?? sessionStorage.getItem('fa.dev'))
+    if (!Number.isInteger(n) || n < 1 || n > 1000) return real
+    sessionStorage.setItem('fa.dev', String(n))
+    const user = { id: -n, first_name: 'Dev', username: `dev${n}`, language_code: 'ru' }
+    return new Proxy((real ?? {}) as WebApp, { get: (t, k) => k === 'initData' ? `dev=${-n}` : k === 'initDataUnsafe' ? { user } : (t as never)[k] })
+  } catch { return real }
+}
+export const tg: WebApp | undefined = devWebApp(window.Telegram?.WebApp)
 export const tgUser: TgUser | undefined = tg?.initDataUnsafe.user
 
 export function initTelegram() {

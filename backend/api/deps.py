@@ -1,5 +1,5 @@
 """Shared request dependencies."""
-from fastapi import Header, HTTPException
+from fastapi import Header, HTTPException, Request
 from datetime import datetime, timezone
 
 from sqlalchemy import select
@@ -7,16 +7,23 @@ from sqlalchemy.dialects.postgresql import insert
 
 from backend.core import clock
 from backend.core.config import settings
+from backend.core.dev_auth import dev_user
 from backend.core.telegram_auth import InitDataError, validate_init_data
 from backend.database.db import AsyncSession
 from backend.database.models import User, Visit
 
 
-def telegram_user(authorization: str = Header(default=""), x_timezone: str = Header(default="")) -> dict:
+def telegram_user(request: Request, authorization: str = Header(default=""), x_timezone: str = Header(default="")) -> dict:
     """Mini App sends `Authorization: tma <initData>`."""
     scheme, _, init_data = authorization.partition(" ")
     if scheme.lower() != "tma":
         raise HTTPException(401, "missing Telegram initData")
+    try:
+        dev = dev_user(init_data, request)
+    except ValueError as e:
+        raise HTTPException(401, f"dev sign-in refused: {e}")
+    if dev:
+        return {**dev, "tz": x_timezone}
     try:
         data = validate_init_data(init_data, settings.bot_token, settings.init_data_max_age)
     except InitDataError as e:
@@ -26,9 +33,9 @@ def telegram_user(authorization: str = Header(default=""), x_timezone: str = Hea
     return {**data["user"], "tz": x_timezone}  # the phone's zone (unverified, only used if it is a real zone name)
 
 
-def optional_telegram_user(authorization: str = Header(default="")) -> dict | None:
+def optional_telegram_user(request: Request, authorization: str = Header(default="")) -> dict | None:
     """Like telegram_user, but anonymous requests are allowed (public endpoints)."""
-    return telegram_user(authorization, "") if authorization else None
+    return telegram_user(request, authorization, "") if authorization else None
 
 
 async def get_or_create_user(tg: dict, session: AsyncSession) -> User:

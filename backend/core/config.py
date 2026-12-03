@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=Path(__file__).resolve().parents[2] / ".env", extra="ignore")
 
     bot_token: str = ""
+    dev_auth: bool = False  # sign-in without Telegram for a developer's own computer; see core/dev_auth.py (refuses to start next to a real token/URL/database)
     bot_proxy: str = ""
     bot_username: str = ""
     admin_ids: str = ""

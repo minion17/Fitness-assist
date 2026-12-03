@@ -15,6 +15,7 @@ from sqlalchemy import and_, delete, func, literal, or_, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import selectinload
 
+from backend.core import dev_auth
 from backend.core.config import settings
 from backend.core.search import alternatives, first_words, fuzzy_match, has_word, norm, starts_with_word, typo_pool, word_start
 from backend.core.gamification import MIN_WORKOUT_MINUTES, MIN_WORKOUT_SETS, level_progress
@@ -69,6 +70,7 @@ from backend.database.rewards import award_xp, revoke_xp, settle_meal_xp, sync_e
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    dev_auth.check_startup()
     await init_db()
     tasks = [asyncio.create_task(t()) for on, t in ((settings.off_sync, off_sync.forever),  # Russian products from Open Food Facts
                                                     (settings.off_sync, barcode_misses.forever),  # unknown barcodes, weekly

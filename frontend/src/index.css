@@ -2321,3 +2321,21 @@ button.card.month-wrap-entry { display: flex; flex-direction: row; align-items: 
   background: linear-gradient(90deg, transparent 0 calc(5% - 1px), var(--bg) 0 5%, transparent 0 calc(25% - 1px), var(--bg) 0 25%, transparent 0 calc(50% - 1px), var(--bg) 0 50%, transparent 0 calc(75% - 1px), var(--bg) 0 75%, transparent 0 calc(95% - 1px), var(--bg) 0 95%, transparent 0), var(--card-2); }
 .strength-scale i { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 4px; }
 .strength-note { font-size: 12px; }
+
+/* Denser screens: less air around and inside cards, one-line entries instead of two */
+.screen { gap: 12px; padding-top: 16px; }
+.card { padding: 14px; gap: 10px; }
+.meal-plan-entry, .fasting-entry, .month-wrap-entry, .profile-settings-entry { padding-top: 12px; padding-bottom: 12px; }
+.fasting-entry small { display: none; }
+.plan-adherence-line { display: flex; align-items: center; gap: 14px; }
+.plan-adherence-line .stat { white-space: nowrap; }
+.plan-adherence-line .bar { flex: 1; }
+.profile-metrics { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.profile-metrics > .card:last-child { grid-column: 1 / -1; flex-direction: row; align-items: baseline; gap: 8px; }
+.profile-norm { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
+.profile-norm > div { background: var(--card-2); border-radius: 12px; padding: 8px 4px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.profile-norm b { font-size: 16px; font-variant-numeric: tabular-nums; }
+.profile-norm small { color: var(--muted); font-size: 12px; }
+.profile-level { padding-top: 12px; }
+.profile-identity { gap: 10px; }
+.meal-plan-entry { min-height: 0; }

@@ -218,21 +218,19 @@ function Profile({ synced, progress, data, onEdit, top, share, help, privacy, th
         <section className="card"><span className="sub">Вес</span><div className="stat">{Number(shown.weight).toLocaleString("ru-RU", { maximumFractionDigits: 1 })}<small>кг</small></div></section>
         <section className="card"><span className="sub">Цель</span><div className="row-title" style={{ marginTop: 6 }}>{shown.goal}</div></section>
       </div>
+      {norm && <>
+        <div className="card-head"><h2>Дневная норма</h2><span className="sub">{data?.kcal_override ? 'по твоим данным' : 'по формуле'}</span></div>
+        <div className="profile-norm">
+          <div><b>{norm.calories.toLocaleString('ru-RU')}</b><small>ккал</small></div>
+          <div><b>{norm.protein}</b><small>белки, г</small></div>
+          <div><b>{norm.fat}</b><small>жиры, г</small></div>
+          <div><b>{norm.carbs}</b><small>углеводы, г</small></div>
+        </div>
+        {data?.targets?.day && data.targets.calories !== norm.calories && <p className="sub">
+          {data.targets.day === 'training' ? 'Сегодня день тренировки' : 'Сегодня день отдыха'}: {data.targets.calories.toLocaleString('ru-RU')} ккал,
+          углеводы {data.targets.carbs} г — это норма в «Питании» на сегодня.</p>}
+      </>}
       </section>
-      {norm && (
-        <section className="card profile-targets">
-          <div className="card-head"><h2>Дневная норма</h2>{data?.kcal_override ? <span className="sub">по твоим данным</span> : <span className="sub">по формуле</span>}</div>
-          <div className="list">
-            <div className="row"><div className="row-main row-title">Калории</div><div className="row-end">{norm.calories.toLocaleString('ru-RU')} ккал</div></div>
-            <div className="row"><div className="row-main row-title">Белки</div><div className="row-end">{norm.protein} г</div></div>
-            <div className="row"><div className="row-main row-title">Жиры</div><div className="row-end">{norm.fat} г</div></div>
-            <div className="row"><div className="row-main row-title">Углеводы</div><div className="row-end">{norm.carbs} г</div></div>
-          </div>
-          {data?.targets?.day && data.targets.calories !== norm.calories && <p className="sub">
-            {data.targets.day === 'training' ? 'Сегодня день тренировки' : 'Сегодня день отдыха'}: {data.targets.calories.toLocaleString('ru-RU')} ккал,
-            углеводы {data.targets.carbs} г — это норма в «Питании» на сегодня.</p>}
-        </section>
-      )}
       <button className="card profile-settings-entry" onClick={() => setSettings(true)}>
         <span><b>Настройки</b><small className="sub">{share ? 'Тренер, отчёт врачу, напоминания, оформление и данные' : 'Напоминания, оформление, данные и конфиденциальность'}</small></span><Chevron dir="right" />
       </button>

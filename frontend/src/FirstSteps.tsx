@@ -6,10 +6,10 @@ export type Step = { key: string; title: string; hint: string; done: boolean; ac
 const HIDDEN = 'fa.firstStepsHidden' // "1" = collapsed to the one-line bar
 
 export default function FirstSteps({ steps }: { steps: Step[] }) {
-  // not chosen yet: past half the steps it folds into the bar by itself, so the big card stops taking half the screen
+  // not chosen yet: after the first step it folds into the bar by itself, so the big card stops taking half the screen
   const [chosen, setChosen] = useState<boolean | null>(() => { try { const v = localStorage.getItem(HIDDEN); return v === null ? null : v === '1' } catch { return null } })
   const done = steps.filter((s) => s.done).length
-  const collapsed = chosen ?? done * 2 >= steps.length
+  const collapsed = chosen ?? done >= 1
   if (done === steps.length) return null
   const next = steps.find((s) => !s.done)
 

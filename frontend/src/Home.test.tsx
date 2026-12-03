@@ -61,6 +61,7 @@ test('first steps: shows progress, runs a step, collapses to a bar and reopens',
     { key: 'program', title: 'Выбери программу', hint: '', done: false, action: vi.fn() },
   ]
   render(<FirstSteps steps={steps} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Первые шаги: 1 из 3. Открыть' })) // after the first step it starts as the bar
   expect(screen.getByText('1 из 3')).toBeTruthy()
   expect((screen.getByRole('button', { name: 'Запиши, что съел — сделано' }) as HTMLButtonElement).disabled).toBe(true)
   fireEvent.click(screen.getByRole('button', { name: 'Отметь стакан воды' }))
@@ -72,7 +73,7 @@ test('first steps: shows progress, runs a step, collapses to a bar and reopens',
   localStorage.clear()
 })
 
-test('first steps fold into the bar by themselves past half', () => {
+test('first steps fold into the bar by themselves after the first step', () => {
   localStorage.clear()
   render(<FirstSteps steps={[{ key: 'a', title: 'A', hint: '', done: true, action: () => {} }, { key: 'b', title: 'Б', hint: '', done: false, action: () => {} }]} />)
   expect(screen.queryByLabelText('Первые шаги')).toBeNull()

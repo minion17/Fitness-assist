@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useCountUp } from './motion'
 import { useBack } from './back'
 
@@ -90,6 +90,7 @@ const tipSeen = (id: string) => { try { return Boolean(localStorage.getItem(tipK
 /** A one-time hint about a gesture; "Понятно" hides it for good. `after`: wait until that tip is dismissed (one at a time). */
 export function Tip({ id, after, children }: { id: string; after?: string; children: React.ReactNode }) {
   const [shown, setShown] = useState(() => !tipSeen(id) && (!after || tipSeen(after)))
+  useEffect(() => { if (shown) try { localStorage.setItem(tipKey(id), '1') } catch { /* private mode */ } }, [shown, id]) // seen once is enough: it won't come back next time
   if (!shown) return null
   return (
     <div className="tip" role="note">

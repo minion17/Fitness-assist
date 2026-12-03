@@ -68,6 +68,7 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
   }, [canEdit, days])
 
   const logged = s?.days.filter((d) => d.kcal > 0) ?? []
+  const chartDays = s && logged.length < 4 && s.days.length > 7 ? s.days.slice(-7) : s?.days ?? [] // a lone bar among empty days says nothing: show the last week
   const avg = (k: keyof Day) => (logged.length ? logged.reduce((a, d) => a + (d[k] as number), 0) / logged.length : 0)
   const goalOf = (d: Day) => d.goal ?? s?.goal?.calories ?? 0
   const inNorm = s?.goal ? logged.filter((d) => Math.abs(d.kcal - goalOf(d)) <= 0.1 * goalOf(d)).length : 0
@@ -115,7 +116,7 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
       </div>
       {error && <p className="error">{error}</p>}
       {canEdit && part !== 'awards' && <button className="card month-wrap-entry" onClick={() => setWrapOpen(true)}>
-        <span aria-hidden="true">✨</span><span><b>{new Date().getDate() <= 7 ? `Итоги: ${wrapMonth()}` : `Твой ${wrapMonth()}`}</b><small className="sub">Месяц в нескольких экранах — можно поделиться в истории</small></span><Chevron dir="right" />
+        <span aria-hidden="true">✨</span><span><b>{new Date().getDate() <= 7 ? `Итоги: ${wrapMonth()}` : `Твой ${wrapMonth()}`}</b></span><Chevron dir="right" />
       </button>}
       {wrapOpen && <MonthWrap onClose={() => setWrapOpen(false)} />}
       {found.length > 0 && part !== 'awards' && <section className="card insights-card">
@@ -127,8 +128,7 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
         {top}
         {s?.plan && <section className="card plan-adherence">
           <div className="card-head"><h2>Рацион</h2><span className="sub">с {new Date(`${s.plan.start}T12:00`).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}</span></div>
-          <div className="stat">{s.plan.percent}%<small>по плану</small></div>
-          <Bar value={s.plan.done} goal={s.plan.planned} />
+          <div className="plan-adherence-line"><div className="stat">{s.plan.percent}%<small>по плану</small></div><Bar value={s.plan.done} goal={s.plan.planned} /></div>
           <span className="sub">Съедено по рациону {s.plan.done} из {s.plan.planned} блюд{s.plan.away ? `, вне дома — ${s.plan.away}` : ''}.
             {s.plan.percent >= 80 ? ' Отлично держишься.' : s.plan.percent >= 50 ? ' Неплохо: каждое блюдо по плану приближает к цели.' : ' Если блюда не подходят — отметь их 👎, и в следующем рационе их не будет.'}</span>
         </section>}
@@ -156,8 +156,8 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
               <button aria-pressed={chart === 'calories'} onClick={() => setChart('calories')}>Калории</button>
               <button aria-pressed={chart === 'water'} onClick={() => setChart('water')}>Вода</button>
             </div>
-            {chart === 'calories' && <BarChart data={s.days.map((d) => ({ date: d.date, value: d.kcal }))} color="var(--accent)" goal={s.goal?.calories} unit="ккал" height={150} />}
-            {chart === 'water' && <BarChart data={s.days.map((d) => ({ date: d.date, value: d.water_ml }))} color="var(--water)" goal={s.goal?.water_ml} unit="мл" height={150} />}
+            {chart === 'calories' && <BarChart data={chartDays.map((d) => ({ date: d.date, value: d.kcal }))} color="var(--accent)" goal={s.goal?.calories} unit="ккал" height={150} />}
+            {chart === 'water' && <BarChart data={chartDays.map((d) => ({ date: d.date, value: d.water_ml }))} color="var(--water)" goal={s.goal?.water_ml} unit="мл" height={150} />}
             {chart === 'water' && <p className="sub">В среднем ≈ {fmt((waterDays.reduce((a, d) => a + d.water_ml, 0) / Math.max(1, waterDays.length)) / 1000, 1)} л в день</p>}
           </section>
           {s.goal && logged.length > 0 && (

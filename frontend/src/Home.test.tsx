@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import Home from './Home'
 import FirstSteps from './FirstSteps'
@@ -38,9 +38,11 @@ test('the day ring counts habits and a workout done today, and shows its parts o
   // food 135% of the norm → 75%; water, habits, workout 100% → (75 + 300) / 4 = 94%
   const ring = screen.getByRole('button', { name: 'Прогресс дня: 94%. Из чего он сложился' })
   fireEvent.click(ring)
-  expect(screen.getByText('+700 ккал к норме, завтра обычный день')).toBeTruthy()
-  expect(screen.getByText('4 из 4')).toBeTruthy()
-  expect(screen.getByText('сделана')).toBeTruthy()
+  const summary = screen.getByRole('region', { name: 'Итоги дня' })
+  expect(within(summary).getByText('75%')).toBeTruthy()
+  expect(within(summary).getAllByText('100%')).toHaveLength(3)
+  expect(within(summary).getByText('Привычки')).toBeTruthy()
+  expect(within(summary).getByText('Тренировка')).toBeTruthy()
 })
 
 test('shows the x2 XP booster after a duel win', () => {
@@ -93,14 +95,20 @@ test('offers to repeat yesterday\'s meal in one tap', () => {
 })
 
 
-test('in the evening the day card opens with what is left for today', () => {
+test('in the evening the day card shows compact results and can be collapsed', () => {
   vi.setSystemTime(new Date(2026, 10, 19, 21, 0))
   render(<Home name="Тест" level={1} streak={0} targets={{ calories: 2000, protein: 100, fat: 70, carbs: 200 }}
     day={{ date: '', items: [], totals: { kcal: 1500, protein_g: 60, fat_g: 0, carbs_g: 0 } }}
     logs={[]} water={{ ml: 2000, goal_ml: 2000 }} aiEnabled={false} canEdit onFood={() => {}} onNutrition={() => {}} onWorkouts={() => {}} onWater={() => {}} />)
   expect(screen.getByText('Итог дня')).toBeTruthy()
-  expect(screen.getByText('ещё 500 ккал')).toBeTruthy()
-  expect(screen.getByText('ещё 40 г')).toBeTruthy() // protein
+  const summary = screen.getByRole('region', { name: 'Итоги дня' })
+  expect(within(summary).getByText('75%')).toBeTruthy()
+  expect(within(summary).getByText('100%')).toBeTruthy()
+  expect(within(summary).getByText('60 г')).toBeTruthy()
+  expect(within(summary).getByText('📌')).toBeTruthy()
+  expect(summary.querySelector('.sub')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: /Прогресс дня/ }))
+  expect(screen.queryByRole('region', { name: 'Итоги дня' })).toBeNull()
 })
 
 test('on a day off from the questionnaire the workout row says rest and when the next one is', () => {

@@ -227,10 +227,10 @@ export default function Home(props: {
   const [todayIso] = useState(() => new Date().toLocaleDateString('sv-SE'))
   const trained = props.logs.some((l) => l.completed_at && new Date(l.completed_at).toLocaleDateString('sv-SE') === todayIso)
   const parts = [
-    { label: 'Питание', value: foodProgress, note: foodRatio > 1.1 ? `+${fmt(day.totals.kcal - goal)} ккал к норме, завтра обычный день` : foodRatio >= 0.9 ? 'в норме' : `ещё ${fmt(goal - day.totals.kcal)} ккал` },
-    { label: 'Вода', value: waterProgress, note: water.ml >= water.goal_ml ? 'норма выполнена' : `ещё ${liters(water.goal_ml - water.ml)} л` },
-    ...(hTotal ? [{ label: 'Привычки', value: hDone / hTotal, note: `${hDone} из ${hTotal}` }] : []),
-    ...(trained ? [{ label: 'Тренировка', value: 1, note: 'сделана' }] : []),
+    { label: 'Питание', value: foodProgress },
+    { label: 'Вода', value: waterProgress },
+    ...(hTotal ? [{ label: 'Привычки', value: hDone / hTotal }] : []),
+    ...(trained ? [{ label: 'Тренировка', value: 1 }] : []),
   ]
   const progress = Math.round((parts.reduce((n, p) => n + p.value, 0) / parts.length) * 100)
   // in the evening the card opens with the day's summary: what is done and what can still be made up
@@ -302,16 +302,15 @@ export default function Home(props: {
       {whyOpen && !props.loading && (
         <section className="card day-summary" aria-label="Итоги дня">
           <div className="day-summary-head">
-            <div><h2>{progress >= 100 ? 'День закрыт' : evening ? 'Итог дня' : 'Прогресс дня'}</h2>
-              <p className="sub">{progress >= 100 ? 'Всё по плану' : evening ? 'Ещё можно успеть' : 'Что уже сделано сегодня'}</p></div>
+            <h2><span className="day-summary-pin" aria-hidden="true">📌</span>{progress >= 100 ? 'День закрыт' : evening ? 'Итог дня' : 'Прогресс дня'}</h2>
             <span className="day-summary-total">{progress}%</span>
           </div>
           <ul className="day-summary-list">
             {parts.map((p) => (
-              <li key={p.label}><span className={`day-summary-dot ${p.value >= 1 ? 'done' : ''}`} aria-hidden="true" /><span className="day-summary-label">{p.label}</span><span className="sub">{p.note}</span><b>{Math.round(p.value * 100)}%</b></li>
+              <li key={p.label}><span className={`day-summary-dot ${p.value >= 1 ? 'done' : ''}`} aria-hidden="true" /><span className="day-summary-label">{p.label}</span><b>{Math.round(p.value * 100)}%</b></li>
             ))}
-            {!trained && <li><span className="day-summary-dot" aria-hidden="true" /><span className="day-summary-label">Тренировка</span><span className="sub">ещё не проведена</span><b>—</b></li>}
-            {targets?.protein ? <li><span className={`day-summary-dot ${day.totals.protein_g >= targets.protein * 0.9 ? 'done' : ''}`} aria-hidden="true" /><span className="day-summary-label">Белок</span><span className="sub">{day.totals.protein_g >= targets.protein * 0.9 ? 'в норме' : `ещё ${fmt(targets.protein - day.totals.protein_g)} г`}</span><b>{fmt(day.totals.protein_g)} г</b></li> : null}
+            {!trained && <li><span className="day-summary-dot" aria-hidden="true" /><span className="day-summary-label">Тренировка</span><b>—</b></li>}
+            {targets?.protein ? <li><span className={`day-summary-dot ${day.totals.protein_g >= targets.protein * 0.9 ? 'done' : ''}`} aria-hidden="true" /><span className="day-summary-label">Белок</span><b>{fmt(day.totals.protein_g)} г</b></li> : null}
           </ul>
         </section>
       )}

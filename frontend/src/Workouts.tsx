@@ -28,6 +28,12 @@ import { cancel, localId, real, sendOrQueue } from './offline'
 
 const draftNames = new Map<number, string>() // demo mode: names of library exercises put into a local program
 const LEVEL: Record<string, string> = { beginner: 'Новичок', intermediate: 'Средний', advanced: 'Продвинутый' }
+const PROGRAM_LABELS: Record<string, string> = {
+  'Гиря · всё тело': 'Гиря',
+  'Тренажёрный зал · всё тело': 'Тренажёрный зал',
+  'Дом · без оборудования': 'Дома со своим телом',
+}
+const programLabel = (program: Program) => program.is_personal ? program.name : PROGRAM_LABELS[program.name] ?? program.name
 const firstNumber = (s: string) => s.match(/\d+/)?.[0] ?? ''
 const dateRu = (iso: string) => new Date(iso).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })
 
@@ -78,7 +84,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   const [builderError, setBuilderError] = useState('')
   const [library, setLibrary] = useState<'browse' | 'build' | null>(null)
   const program = programs?.find((p) => p.id === programId)
-  const programsButton = <button className="programs-entry" aria-label="Программы" onClick={() => setPersonalList(true)}><span className="programs-entry-text"><strong>Программы</strong><span>{program ? `Выбрана: ${program.name}` : 'Программа не выбрана'}</span></span><span className="programs-entry-action">Открыть <span aria-hidden="true">→</span></span></button>
+  const programsButton = <button className="programs-entry" aria-label="Программы" onClick={() => setPersonalList(true)}><span className="programs-entry-text"><strong>Программы</strong><span>{program ? `Выбрана: ${programLabel(program)}` : 'Программа не выбрана'}</span></span><span className="programs-entry-action">Открыть <span aria-hidden="true">→</span></span></button>
 
   async function openBuilder(p: Program | 'new') {
     try {
@@ -146,7 +152,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   if (personalList && previewProgramId !== null) {
     const preview = programs.find(item => item.id === previewProgramId)
     if (preview) return <div className="ready-program-page">
-      <div className="card-head"><h1>{preview.name}</h1><button className="link" onClick={() => setPreviewProgramId(null)}>Назад</button></div>
+      <div className="card-head"><h1>{programLabel(preview)}</h1><button className="link" onClick={() => setPreviewProgramId(null)}>Назад</button></div>
       <span className="sub">{LEVEL[preview.level] ?? preview.level}</span>
       {preview.name.startsWith('Гиря · ') && preview.description && <p className="sub">{preview.description}</p>}
       {preview.days.map(day => <details className="card ready-program-day" key={day.id}>
@@ -170,7 +176,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
       <div className="programs-section-title"><h2>Мои программы</h2><span className="sub">{programs.filter(p => p.is_personal).length}</span></div>
       {!programs.some(p => p.is_personal) && <div className="programs-empty"><p>У тебя пока нет своих программ</p><span className="sub">Создай программу под свои тренировки</span></div>}
       {programs.filter(p => p.is_personal).map(p => <section className={p.id === programId ? 'card program-card is-selected' : 'card program-card'} key={p.id}>
-        <div className="card-head"><h2>{p.name}</h2>{p.id === programId && <span className="program-selected">✓ Выбрана</span>}</div>
+        <div className="card-head"><h2>{programLabel(p)}</h2>{p.id === programId && <span className="program-selected">✓ Выбрана</span>}</div>
         <span className="sub">Тренировок: {p.days.length}</span>
         <div className="program-card-actions"><button className="program-select" onClick={() => { onSelectProgram(p.id); setPersonalList(false) }}>{p.id === programId ? 'Открыть' : 'Выбрать'}</button>{(canEdit || p.id < 0) && <button className="link" onClick={() => openBuilder(p)}>Изменить</button>}</div>
       </section>)}
@@ -192,7 +198,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
             <div className="program-level-content">
               {items.length === 0 && <p className="sub">Программ пока нет</p>}
               {items.map(p => <section className={p.id === programId ? 'card program-card is-selected' : 'card program-card'} key={p.id}>
-                <div className="card-head"><h2>{p.name}</h2>{p.id === programId && <span className="program-selected">✓ Выбрана</span>}</div>
+                <div className="card-head"><h2>{programLabel(p)}</h2>{p.id === programId && <span className="program-selected">✓ Выбрана</span>}</div>
                 {p.id === recommended?.program_id && <span className="chip chip-accent">★ Подходит тебе</span>}
                 <div className="program-card-actions"><button className="link" onClick={() => setPreviewProgramId(p.id)}>Посмотреть тренировки</button><button className="program-select" onClick={() => { onSelectProgram(p.id); setPersonalList(false) }}>{p.id === programId ? 'Открыть' : 'Выбрать'}</button></div>
               </section>)}
@@ -220,7 +226,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
         <h2>С чего начать</h2>
         {picks.map((p) => <button className="card program-pick" key={p.id} onClick={() => { setPersonalList(true); setPreviewProgramId(p.id) }}>
           <span className="program-pick-icon" aria-hidden="true"><Icon name={/гир/i.test(p.name) ? 'kettlebell' : /дом/i.test(p.name) ? 'home' : 'dumbbell'} size={26} /></span>
-          <span className="program-pick-text"><b>{p.name}</b><span className="sub">{LEVEL[p.level] ?? p.level}{p.id === recommended?.program_id ? ' · Подходит тебе' : ''}</span></span>
+          <span className="program-pick-text"><b>{programLabel(p)}</b><span className="sub">{LEVEL[p.level] ?? p.level}{p.id === recommended?.program_id ? ' · Подходит тебе' : ''}</span></span>
           <Chevron dir="right" />
         </button>)}
       </section>}

@@ -226,7 +226,7 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
         <section className="card">
           <div className="card-head"><h2>Достижения</h2><span className="sub">{unlocked} из {achievements.length}</span></div>
           <p className="sub">Заморозок серии: {freezes} из 2 — даются за каждые 7 дней подряд и спасают серию, если день пропущен.</p>
-          <div className="badges">
+          <div className={canEdit ? 'badges' : 'badges badges-preview'}>
             {achievements.map((a) => (
               <button type="button" key={a.code} onClick={() => setSelectedAward(a)} aria-label={`Открыть достижение: ${a.title}`} className={a.unlocked_at ? 'badge-item on' : 'badge-item'} title={a.hint}>
                 <span data-stage={a.stage} className="badge-icon" aria-hidden="true"><AchievementBadge code={a.code} fallback={a.icon} /></span>

@@ -1,14 +1,17 @@
-const frames: Record<string, [number, number]> = {
-  workouts_10: [0, 0], level_5: [1, 0], first_workout: [2, 0], future_run: [3, 0],
-  first_meal: [0, 1], streak_7: [1, 1], future_sleep: [2, 1], first_water: [3, 1],
-  measure_4: [0, 2], streak_30: [1, 2], streak_3: [2, 2], streak_100: [3, 2],
-  water_7: [0, 3], glasses_100: [1, 3], norm_7: [2, 3], workouts_50: [3, 3],
+const artwork = new Set([
+  'first_water', 'first_meal', 'first_workout', 'streak_3', 'streak_7', 'streak_30', 'streak_100',
+  'water_7', 'glasses_100', 'norm_7', 'workouts_10', 'workouts_50', 'measure_4', 'level_5',
+  'iron_will_1', 'personal_best_1', 'food_habits_1', 'like_water_1',
+])
+const evolvingArtwork: Record<string, string> = {
+  iron_will: 'iron_will_1', personal_best: 'personal_best_1',
+  food_habits: 'food_habits_1', like_water: 'like_water_1',
 }
 
 export default function AchievementBadge({ code, fallback, large = false }: { code: string; fallback: string; large?: boolean }) {
-  const name = code === 'iron_will' ? 'workouts_50' : code === 'like_water' ? 'water_7' : code
+  const name = evolvingArtwork[code] ?? code
   const className = `achievement-art${large ? ' achievement-art-large' : ''}`
-  return frames[name]
-    ? <img className={className} src={`/images/achievements/glass/${name}.webp`} alt="" aria-hidden="true" />
-    : <span className={`${className} achievement-art-fallback`} aria-hidden="true">{fallback}</span>
+  if (artwork.has(name)) return <img className={className} src={`/images/achievements/individual/${name}.png`} alt="" aria-hidden="true" />
+  if (name === 'future_run' || name === 'future_sleep') return <img className={className} src={`/images/achievements/glass/${name}.webp`} alt="" aria-hidden="true" />
+  return <span className={`${className} achievement-art-fallback`} aria-hidden="true">{fallback}</span>
 }

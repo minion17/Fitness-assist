@@ -177,3 +177,21 @@ test('home water tracker, food shortcut and theme picker work in demo mode', asy
   expect(document.documentElement.style.getPropertyValue('--accent')).toBe('#a98bff')
   expect(document.documentElement.style.getPropertyValue('--accent-text')).toBe('')
 })
+
+
+test('guests can view all 18 PNG awards inside the app and open their details', async () => {
+  window.scrollTo = () => {}
+  sessionStorage.setItem('setly-progress-part', 'awards')
+  render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: 'Прогресс' }))
+  const awards = await screen.findAllByRole('button', { name: /^Открыть достижение:/ })
+  expect(awards).toHaveLength(18)
+  const paths = awards.map(button => button.querySelector('img')?.getAttribute('src'))
+  expect(new Set(paths).size).toBe(18)
+  expect(paths.every(path => path?.startsWith('/images/achievements/individual/') && path.endsWith('.png'))).toBe(true)
+  fireEvent.click(screen.getByRole('button', { name: 'Открыть достижение: Железная воля' }))
+  const dialog = screen.getByRole('dialog')
+  expect(dialog.querySelector('img')?.getAttribute('src')).toBe('/images/achievements/individual/iron_will_1.png')
+  expect(screen.queryByText('+25 XP')).toBeNull()
+  sessionStorage.removeItem('setly-progress-part')
+})

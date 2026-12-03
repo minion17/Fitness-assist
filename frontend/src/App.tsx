@@ -1,7 +1,7 @@
 import { Icon, type IconName } from './icons'
 import AchievementBadge from './AchievementBadge'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { demoFoodDay, demoMeasurements, profile } from './demo'
+import { demoAchievements, demoFoodDay, demoMeasurements, profile } from './demo'
 const demoPrograms = () => import('./demoPrograms').then((m) => m.demoPrograms)
 import AiSummary from './AiSummary'
 import { cancel, CHANGED, enqueue, flush, pending, unreachable } from './offline'
@@ -283,7 +283,7 @@ function NextlyApp() {
   const [recapClosed, setRecapClosed] = useState(false)
   // opens by itself once a week; not in unit tests, whose clock may be any day
   const recap = recapAsked || (!recapClosed && canEdit && import.meta.env.MODE !== 'test' && recapDue(week.days))
-  const [ach, setAch] = useState<{ items: Achievement[]; new: Achievement[]; freezes: number }>(boot ? { ...boot.achievements, new: [] } : { items: [], new: [], freezes: 0 })
+  const [ach, setAch] = useState<{ items: Achievement[]; new: Achievement[]; freezes: number }>(boot ? { ...boot.achievements, new: [] } : { items: tg?.initData ? [] : demoAchievements, new: [], freezes: 0 })
   const [foodIntent, setFoodIntent] = useState<FoodIntent | null>(null)
   const [foodDate, setFoodDate] = useState('') // a past day open in the diary; '' = today
   const [pastDay, setPastDay] = useState<FoodDay | null>(null)

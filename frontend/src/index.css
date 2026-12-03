@@ -360,7 +360,7 @@ label.link { cursor: pointer; }
 .badge-item .sub { font-size: 11px; line-height: 1.25; }
 .badge-item .bar { width: 100%; height: 4px; margin-top: 2px; }
 .badge-icon { display: grid; place-items: center; width: 100%; height: 88px; flex: none; font-size: 30px; line-height: 1; filter: grayscale(1); opacity: .45; }
-.badge-item.on .badge-icon { filter: none; opacity: 1; }
+.badge-item.on .badge-icon, .badges-preview .badge-icon { filter: none; opacity: 1; }
 .badge-item.on { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
 .badge-emoji span { font-size: 64px; }
 .nav button { font-size: 10px; }

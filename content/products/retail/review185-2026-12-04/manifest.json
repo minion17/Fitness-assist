@@ -1,0 +1,16 @@
+{
+  "sha256": {
+    "README.md": "3f0e7d7e1a0a98e3b08bc634ba3bd4998a7113de81e147742b3e4fa256462df2",
+    "audit-evidence.json": "243d0aa48cbca48366dbfbb5f48e45aa7139eccd4a8a3479a86158d1f0d92ca4",
+    "dispositions.json": "c828f85fd0753e6dc13ae01c0b5a8cce1fce50ca29b691fdd66ad0ce173212a5",
+    "live-validation.json": "519f2c949fd1cd85290d515ba2f22f148ed2b50ad1fb19d29a37de8f4f0542a4",
+    "new-approved-products.json": "5ef388f7f6c0faae525789e6f5dedc3d886ae93f7671b9b5164751d1f4170030",
+    "original-held.json": "f54e58a3a81e5c8bc1466321bafda04a4f44b1c964117dda29a7a23fdde61b9e",
+    "remaining-held.json": "c5074b836990ecc3671bdc98c05634cb40e2b9a09a093717ce3c33ef10c6ead8",
+    "report.html": "66dc6ebca1d1cab0d35e839edf0f11c4e136d4293f5942eebe9407424c63ac1d",
+    "reviewed-products.json": "c37477079549a9f78e68193bf57bba4bef2231769de8f365c1738d4184d5b1c3",
+    "source-evidence.json": "ae0165eda9f1c150673b75d0bc3005b7804bf0d169256e15704b1f5b1dba2b4c",
+    "summary.json": "df49d31ae2d292dca34df9f145d88dea26388f86984f102a21837c09d5dd4424",
+    "verify_review.py": "1e398696e551cb4d1e06b94c01e975b8d93091adaeb78e1c400999e978111c08"
+  }
+}

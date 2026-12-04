@@ -1,0 +1,935 @@
+{
+  "checked_date": "2026-12-04",
+  "new_products_found": 20,
+  "held_products_checked": 165,
+  "held_products_visible": 0,
+  "positive_checks": [
+    {
+      "retail_key": "batch350-b834ba050326086294e4",
+      "name": "Вода Сенежская питьевая негазированная 1.5л",
+      "rank": 1
+    },
+    {
+      "retail_key": "batch350-ddbdceeee031ae550789",
+      "name": "Вода негазированная Пилигрим 1.5л",
+      "rank": 1
+    },
+    {
+      "retail_key": "batch350-6ac3d6ac7a0633ae69c4",
+      "name": "Вода Легенда Гор Архыз природная негазированная 5л",
+      "rank": 1
+    },
+    {
+      "retail_key": "batch350-501232931dd93842ab5d",
+      "name": "Вода Серебряная Усть-Быстра питьевая природная негазированная 10л",
+      "rank": 1
+    },
+    {
+      "retail_key": "batch350-0623f5115edaa6416720",
+      "name": "Вода Черноголовка питьевая для детского питания негазированная 2.5л",
+      "rank": 1
+    },
+    {
+      "retail_key": "batch350-5e55309f5e77fe3d2669",
+      "name": "Вода питьевая негазированная Сенежская 500мл",
+      "rank": 1
+    },
+    {
+      "retail_key": "batch350-29f309bc5861a09f7259",
+      "name": "Вода Rare питьевая природная негазированная 800мл",
+      "rank": 1
+    },
+    {
+      "retail_key": "batch350-82cb55e11de35d878c14",
+      "name": "Вода Evian минеральная столовая природная негазированная 1.5л",
+      "rank": 1
+    },
+    {
+      "retail_key": "batch350-07fec454d82f7a4b0c79",
+      "name": "Вода газированная Святой Источник 1.5л",
+      "rank": 1
+    },
+    {
+      "retail_key": "batch350-c23d0817ea09bd366253",
+      "name": "Вода питьевая газированная Сенежская 1.5л",
+      "rank": 1
+    },
+    {
+      "retail_key": "batch350-70f8f71e3d8112ded52f",
+      "name": "Минеральная вода газированная Рычал-Су 500мл",
+      "rank": 1
+    },
+    {
+      "retail_key": "batch350-6b9569324e5b974c7655",
+      "name": "Вода минеральная газированная Borjomi 1.25л",
+      "rank": 1
+    },
+    {
+      "retail_key": "batch350-f88e60416dd1dfba7b1c",
+      "name": "Кофейный напиток малиновый Раф Monarch 15г",
+      "rank": 1
+    },
+    {
+      "retail_key": "batch350-f3018dedb7467590ff84",
+      "name": "Кетчуп Махеев томатный без сахара и крахмала 300г",
+      "rank": 1
+    },
+    {
+      "retail_key": "batch350-86260a86c61d9fa5e762",
+      "name": "Сок Яблоко Абрикос Сады Придонья 1л",
+      "rank": 1
+    },
+    {
+      "retail_key": "batch350-743013d08bcaf5fca9f2",
+      "name": "Нектар Добрый яблочный 2л",
+      "rank": 1
+    },
+    {
+      "retail_key": "batch350-117ece87e16d20633ce5",
+      "name": "Сок Сады Придонья Яблоко прямого отжима 1л",
+      "rank": 1
+    },
+    {
+      "retail_key": "batch350-9dff0b803d11d4a57895",
+      "name": "Нектар Добрый Ананас-яблоко 2л",
+      "rank": 1
+    },
+    {
+      "retail_key": "batch350-22b4fcfaf340711f3aff",
+      "name": "Сок Сады Придонья из зеленых яблок 2л",
+      "rank": 1
+    },
+    {
+      "retail_key": "batch350-e7bf3ce67028ed9c65be",
+      "name": "Кофе молотый Новогодний микс в дрип-пакетах Lebo 63г",
+      "rank": 1
+    }
+  ],
+  "negative_checks": [
+    {
+      "retail_key": "batch350-fecfd46d1e7c281e66e3",
+      "name": "Кофе растворимый Московская кофейня на паяхъ Коломбо 95г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-ee9265e612b134571193",
+      "name": "Кофе растворимый Черная карта Exclusive Brasillia Натуральный 95г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-74a9d56b52bee5132378",
+      "name": "Кофе растворимый сублимированный Inspirato Momento 70г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-2329de786da4c17d0775",
+      "name": "Кофе сублимированный Inspirato Black 95г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-e451fc56f7f536c2743b",
+      "name": "Кофе сублимированный Inspirato Black Arabica 190г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-2b5ce5d3d7387ba35309",
+      "name": "Кофе растворимый Jardin Deep Dark сублимированный 180г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-7c1d6fc0ba355acb7555",
+      "name": "Кофе жареный молотый капсулы Jardin Brazil 10шт 50г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-d5b8807c3a6533e6a735",
+      "name": "Кофе в капсулах Espresso lungo Московская Кофейня на Паяхъ 10шт",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-744954ea96eb1b3afefa",
+      "name": "Кофе растворимый Московская кофейня на паяхъ Суаре 95г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-55cd8f28829445425242",
+      "name": "Кофе в зернах натуральный жареный Премьер Крю Колумбия Carte Noire 200г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-60e4094ec36bfafa758e",
+      "name": "Кофе в зернах Fresco Uganda 900г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-cce98f9958bd01e39cee",
+      "name": "Кофе молотый в дрип-пакетах микс Jardin 6шт*10г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-543c96d6b75c57af5934",
+      "name": "Кофе молотый Жокей жареный традиционный 250г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-4fdae4dc53ea9bb3874d",
+      "name": "Кофе молотый Egoiste Noir натуральный 100г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-d292650a4675407b4b03",
+      "name": "Зерновой кофе натуральный Inspirato Momento 1кг",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-7f8b2eb905af17d7eece",
+      "name": "Кофе в зернах Egoiste Voyage 250г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-7adcb5fc31a1abf2874a",
+      "name": "Кофе в зернах Coffesso Allure 1кг",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-80c089e684a7c33ad853",
+      "name": "Кофе в зернах Coffesso Mokka 250г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-52f9c89b29a8ca455d04",
+      "name": "Кофе молотый Poetti Daily Mokka 250г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-8291d061fca9d3a6f211",
+      "name": "Кофе жареный молотый капсулы Jardin Peru 10шт 50г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-ddad103015e67c055843",
+      "name": "Кофе молотый натуральный Inspirato Momento 200г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-f170477863e987b40c6c",
+      "name": "Чай черный Richman India Assam 100г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-160b9b817f7cc2ba0fd5",
+      "name": "Чай черный Ahmad Tea Classic Black Tea 25пак",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-071d050b7d0acd2ab130",
+      "name": "Черный чай с персиком и земляникой Tess Nectarine 25пак 37.5г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-7246ec45edf348577856",
+      "name": "Чай черный Greenfield Lemon Spark 25пак",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-06fff2c38f30dd8da701",
+      "name": "Чай черный Greenfield Classic Breakfast 100пак",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-1d60efb2a5779cf099b0",
+      "name": "Напиток чайный Апельсиновое настроение Зожно Несложно 70г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-5bff27bdcd8ebf118078",
+      "name": "Напиток чайный Смородиновая нежность Зожно Несложно 70г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-8a97efb2e319a9b31276",
+      "name": "Напиток чайный Малиновое вдохновение Зожно Несложно 70г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-139554e037f210edab09",
+      "name": "Напиток чайный Вишневый поцелуй Зожно Несложно 70г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-917ae75642c244936be9",
+      "name": "Напиток чайный Летняя радость Зожно Несложно 70г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-3ea5ce2a1934414d5ffc",
+      "name": "Зеленый чай Teawood Classic Green 25пак 50г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-6e1ae1cfa42514acac76",
+      "name": "Чай черный Краснодарский Гост Ручной сбор Чабрец 25пак",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-3fb9dd499529d035d871",
+      "name": "Чёрный чай Earl Grey Teawood 100пак",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-fca3ba9911c1374985f1",
+      "name": "Черный чай Teawood Classic Ceylon 25пак 50г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-8c240d3cce8514added5",
+      "name": "Чёрный чай Secret Garden Teawood 25пак",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-145cd087f6be9231b9cf",
+      "name": "Черный чай Spring Thyme с чабрецом Teawood 25пак",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-2b1203041f0fc70988c9",
+      "name": "Чай зеленый Грейпфрут-лимон Принцесса Ява 20пир 36г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-79aac0f415754c856469",
+      "name": "Чай черный Greenfield Earl Grey Fantasy с бергамотом 100г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-6292ceaf3a68da8a5e0c",
+      "name": "Чай черный с черной смородиной Принцесса Нури 25пак",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-1b1c80729982c44e82f6",
+      "name": "Чай чёрный Richard Royal смородина яблоко 25пак 42.5г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-ac0aaac9e4b5a925c77c",
+      "name": "Зеленый чай Strawberry mojito Curtis 20пир 34г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-367c8cc9e3f3a92774e4",
+      "name": "Чай черный Greenfield Blueberry Nights 25пак",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-0cb954e53049d66c2f81",
+      "name": "Чай черный Curtis Elegant Earl Grey бергамот-цитрус 25саше 42.5г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-35b1a7a66bb65ba79448",
+      "name": "Чай черный Richard Royal English Breakfast 25пак",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-d9244b62ef6ad6ae69cc",
+      "name": "Чай зеленый Strawberry & Aloe Vera Richard Royal 25пак",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-129b8bac4c42f864d4db",
+      "name": "Чай черный Richard Peach&Mint байховый 25пак 42.5г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-ec5cd0a98f21f0e0ca71",
+      "name": "Чай зелёный байховый Tess Flirt с ароматом белого персика и клубники 100пак 150г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-3a01e8b0c413135a8319",
+      "name": "Чай зеленый Greenfield Oolong Spicy Mango 25пак",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-826e3808c2b26bc750cc",
+      "name": "Чай черный Greenfield Magic Yunnan 100пак",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-052e6638412e74324e14",
+      "name": "Чай черный Tess Earl Grey с бергамотом 100пак",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-35cae79d1c7fbda73065",
+      "name": "Чай черный Greenfield Golden Ceylon 100пак",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-76987ff01964063f067a",
+      "name": "Чай черный Tess Kenya 100пак",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-8de90d622ba33199c5a0",
+      "name": "Чай зеленый Принцесса Ява Клубничное настроение 25пак",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-b47f9d3dd49fcd17be4d",
+      "name": "Чай черный Curtis Perfect Brunch классический 100пак 170г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-a2fd645345ebb6e5b89c",
+      "name": "Чай черный Малиновое безе Ahmad Tea 20пир",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-0ed14f9aebe4d04b3493",
+      "name": "Чай черный Greenfield Kenyan Sunrise 100пак",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-f9e52fede578c02068ef",
+      "name": "Напиток чайный Tea of the Tomorrow Ruby Glow Curtis 20пак",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-03f4c12ee93a59a418e2",
+      "name": "Чай черный Azercay крупнолистовой 100г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-4950f0ce02f2325382b0",
+      "name": "Чай черный Greenfield Barberry Garden 25пак",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-3d7e2926f08dad7e6112",
+      "name": "Чай черный Tess Thyme Hhyme 100пак 150г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-a84de5c0fbd4eed05fec",
+      "name": "Чай зеленый Гавайский мохито Grand Supreme 20пак",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-150b07786c6348d089d1",
+      "name": "Чай зеленый Tess Get Detox 20пакетиков 30г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-52c0d35bb692d48217b3",
+      "name": "Чай зелёный Curtis Fantasy Peach Персик 25пак",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-c4266c76aeab6a735e06",
+      "name": "Чай зеленый Richard Royal Melissa мелисса мята лемонграсс 25пак 37.5г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-c7bf79c7b223d06b76d8",
+      "name": "Чай зеленый Greenfield Милки Оолонг 25пак",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-3ed77cddca195f1fb187",
+      "name": "Чай чёрный листовой с чабрецом и душицей Краснодарский 100г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-757c7d05cdd3766a602e",
+      "name": "Чай зеленый Tess Lime 100 пак",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-eb76ab569931917d2287",
+      "name": "Чай зеленый Greenfield Цитрус Бриз 25пак 37.5г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-f23e8fc4c889abb844cf",
+      "name": "Вода Ручеек Долина родников питьевая негазированная 5л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-2ea75abbc8900b81a161",
+      "name": "Вода питьевая негазированная Моя цена 5л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-41506ba0b4354bf945ba",
+      "name": "Вода Горячий ключ 2000 минеральная негазированная 5л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-21905810980748d08717",
+      "name": "Вода Горная вершина минеральная негазированная 5л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-2cac1b19e72ca74484bd",
+      "name": "Вода Моя цена питьевая негазированная 1.5л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-3762002d6a5abf772c51",
+      "name": "Вода детская негазированная Святой Источник 330мл в ассортименте",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-5c77861f37a857b6f042",
+      "name": "Вода Архыз Vita горная негазированная 1.5л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-4f7f1295d502380a1d0b",
+      "name": "Вода негазированная Святой Источник Спорт 750мл",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-b4d38127af8946d5cde4",
+      "name": "Вода Легенда гор Архыз минеральная природная негазированная 1л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-bcabced9c3dbb17bf72f",
+      "name": "Вода негазированная Святой Источник Спортик 330мл",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-1039b89b7ec8d95df76e",
+      "name": "Вода Кубай минеральная природная 19л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-5f236b78bc67845ed038",
+      "name": "Вода Bona Aqua питьевая негазированная 5л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-0f1c7cbd8d9b8a1a6587",
+      "name": "Вода Сенежская спорт негазированная 500мл",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-16ce951c7819269fcca5",
+      "name": "Вода питьевая Bona Aqua негазированная 1л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-0701a6e2c510cfbddc55",
+      "name": "Вода Stelmas питьевая негазированная 1.5л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-bbc3481a446175f953f4",
+      "name": "Вода Кристальный родник питьевая негазированная 500мл",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-f44204fdd7d4350641d4",
+      "name": "Вода 4 Воды природная питьевая негазированная 375мл",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-5aa9f27d26ea7d8939ed",
+      "name": "Вода Nord Pilgrim питьевая негазированная 500мл",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-ed9c0127132a80e85351",
+      "name": "Вода Arctic питьевая негазированная 1.25л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-21072ee5aaf87e8cc622",
+      "name": "Вода Petroglyph минеральная природная столовая питьевая негазированная 375мл",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-05dad5a7b5408e900868",
+      "name": "Вода Arctic питьевая артезианская негазированная 500мл",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-82d899096b7438272838",
+      "name": "Сок гранатовый Premiere of taste 1л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-c5a2b5cef90b5edc2674",
+      "name": "Сок Магнит гранатовый 1л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-ae27ada15dfd2bcb0b95",
+      "name": "Нектар тыквенный Магнит с мякотью 1л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-4bf2463d6e69e9028a1c",
+      "name": "Нектар Вишнёвый Premiere of Taste 950мл",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-ccb0ce18b9a9c47d9c38",
+      "name": "Нектар Магнит Морковный 1л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-b61e9a21382b20118dc7",
+      "name": "Нектар Грейпфрут-мандарин Premiere of Taste 950мл",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-b25b76545193184cada2",
+      "name": "Нектар Апельсиновый Premiere of Taste 1л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-b1f0099651907c5b4ea3",
+      "name": "Нектар манговый Premiere of taste 1л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-1799d749c587f1fedb4d",
+      "name": "Сок Яблочный Premiere of Taste 950мл",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-c785676512b7d0f64bfc",
+      "name": "Нектар Магнит банановый 950мл",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-e8cfe48f117e010e88f1",
+      "name": "Нектар Моя цена Томатный 950мл",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-ba7f938c923d8d588cc3",
+      "name": "Сок томатный с мякотью Магнит 950мл",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-730a2f4f28953b151437",
+      "name": "Нектар со вкусом апельсин-манго Premiere of Taste 950мл",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-29f496844bb4c3e3bbb6",
+      "name": "Нектар Магнит вишневый 950мл",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-ca705cac16e3d6840d7b",
+      "name": "Нектар Ананас Магнит 950мл",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-64d4f7ab3467ef8f8669",
+      "name": "Нектар Магнит Яблочный 200мл",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-fd272bb1d8d7ff87d5c2",
+      "name": "Нектар мультифрукт Магнит 200мл",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-b2e5e455e79dd77299bf",
+      "name": "Кетчуп Махеевъ томатный 300г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-c5f57263491b85e59534",
+      "name": "Кетчуп Шашлычный Махеевъ 300г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-f6be23761cf0a7704c0f",
+      "name": "Кетчуп Mr. Ricco Для гриля и шашлыка 300г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-71fafc28d56d02d2ae4f",
+      "name": "Кетчуп Лечо Слобода 300г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-0f579cebcc1d146e3608",
+      "name": "Кетчуп Махеевъ Лечо 300г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-625fb3e34c425f53e075",
+      "name": "Кетчуп Томатный высшей категории Слобода 300г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-b280e029bd1a6d5a5298",
+      "name": "Кетчуп №4 с халапеньо Кубаночка 260г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-990e967d7b4817cd7e40",
+      "name": "Кетчуп №5 баварский Кубаночка 260г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-5e6dc0e0172671f3492e",
+      "name": "Томатный кетчуп Mr. Ricco 800г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-f19fcb423e76d7bad993",
+      "name": "Кетчуп Острый Высшей категории Слобода 300г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-f171db515d100bb0d5d9",
+      "name": "Кетчуп Mr. Ricco Томатный 300г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-1e370212db5b94d4bd24",
+      "name": "Кетчуп Махеевъ Краснодарский 300г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-51ade20aae62be0a6540",
+      "name": "Кетчуп Махеевъ Чили 300г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-499a399077338489fee7",
+      "name": "Кетчуп Лечо с кусочками овощей Махеевъ 500г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-f7022c8f2291fefb0c5b",
+      "name": "Вареники с картофелем и грибами Сельская Ярмарка 350г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-1365b4be4f5f1a090ef2",
+      "name": "Пельмени мини Скрепыши 500г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-881f7af4fe3d648f0848",
+      "name": "Пельмени Чистый состав с говядиной и свининой 800г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-06d16b0926fe497fdd5e",
+      "name": "Вареники c сыром и зеленым луком Давняя Традиция 800г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-01031462f7a787c8259e",
+      "name": "Круассан с клубничной начинкой 75г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-e2e457b8d9e808641971",
+      "name": "Круассан Мини с кремом какао 7Days 265г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-4db8c3fcba447dcae39f",
+      "name": "Булочка в виде банана Eastrail 65г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-08f9daf9bcf7e843992c",
+      "name": "Вода Ручеек Долина родников питьевая газированная 1.5л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-129d739c1e4daebaa20f",
+      "name": "Вода негазированная со вкусом лимона Святой Источник 1.5л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-5caee55512b1eb4b28e4",
+      "name": "Вода Майкопская минеральная газированная 1.5л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-e4ed2fb7c52416c6f98b",
+      "name": "Вода Псыж минеральная лечебно-столовая природная газированная 1л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-c07ad9b4e07e1df11bfe",
+      "name": "Вода Gorji Минеральная газированная 1л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-4d54abeb7ac87639cc56",
+      "name": "Вода Кубай-1 питьевая газированная 1.5л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-0250f1f10449f901619f",
+      "name": "Сок Кубаночка Яблоко 750мл",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-398be305dd90c62ac1b9",
+      "name": "Нектар Rich Тропические фрукты 1л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-457fd5ab61f1aa8cf67a",
+      "name": "Сок Сады Придонья яблоко-виноград 2л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-7e3211d58c49df6332ec",
+      "name": "Нектар Il Primo Вишня 1л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-3427f68b807e126de500",
+      "name": "Нектар Добрый Апельсин 1л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-0cfe3347efe99cea4ebe",
+      "name": "Нектар Добрый Мультифрут 2л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-a4c7f84b2483ebc425d4",
+      "name": "Нектар Мой банан-клубника 950мл",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-13a7dd0e9f7dd7f0d85f",
+      "name": "Нектар Мультифрукт Добрый 1л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-32c7dbb3f9d76f189097",
+      "name": "Нектар Фермерский Сад Яблоко 2л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-712326eebdb202342c5a",
+      "name": "Нектар Фермерский Сад Мультифрукт 2л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-d9b08ef589591d79b0db",
+      "name": "Сок Сады Придонья мультифрукт с мякотью 2л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-6f0d13cfff956f6bc4e6",
+      "name": "Нектар Мой вишня-яблоко 950мл",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-c88888cd0e27bbc39e75",
+      "name": "Сок черной смородины Кубаночка 750мл",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-219eb44ea6fc018cf5fc",
+      "name": "Нектар Мой гранат-виноград 950мл",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-784fd4e14a5d9a073a1e",
+      "name": "Нектар Бери и пей Яблоко виноград 1л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-41197a69338a72353e95",
+      "name": "Нектар Сады Придонья Апельсиновый 2л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-92b9030d857350faca45",
+      "name": "Сок Сады Придонья яблоко-персик 2л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-f53c52dbaa0f8fd2001d",
+      "name": "Нектар Мой мультифруктовый 950мл",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-cbb800734029f6bb5e0a",
+      "name": "Сок Сады Придонья Томатный 1л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-dc2806e0dffa64001f94",
+      "name": "Сок со вкусом вишни и мяты Моя семья 950мл в ассортименте",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-421fce0101b2913792dd",
+      "name": "Нектар Добрый Яблоко-рябина-вишня 1л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-f879867fea2f92281faf",
+      "name": "Нектар Добрый Деревенские яблочки с мякотью 2л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-81a5b8b1b4c76d8c4fdb",
+      "name": "Нектар Добрый Деревенские яблочки 1л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-cf81d96d318bc93b5d9e",
+      "name": "Нектар Мой яблочный 950мл",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-329e8dbf15b0378941fe",
+      "name": "Нектар Мандарин-апельсин Добрый 1л",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-2e81bec6e432bbc5b529",
+      "name": "Кетчуп \"Томатный\"",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-2dd8d96b6f0860d004d0",
+      "name": "Кетчуп томатный детский",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-a25f515095ae906ef91d",
+      "name": "Кетчуп КУХМАСТЕР Лечо, 260г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-25ee7b60d9dfe8991d06",
+      "name": "Кетчуп БАЛТИМОР Татарский, 260г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-c213ec04f9822d299724",
+      "name": "Кетчуп КУХМАСТЕР По-грузински острый, 260г",
+      "rank": null
+    },
+    {
+      "retail_key": "batch350-bd5f99eee6e1bbf081b2",
+      "name": "Кетчуп томатный БАЛТИМОР-АМУР С зернами горчицы, 335г",
+      "rank": null
+    }
+  ]
+}

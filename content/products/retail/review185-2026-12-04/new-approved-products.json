@@ -1,0 +1,906 @@
+[
+  {
+    "retail_key": "batch350-b834ba050326086294e4",
+    "name": "Вода Сенежская питьевая негазированная 1.5л",
+    "brand": "Сенежская",
+    "manufacturer": "Бобимэкс",
+    "category": "Вода",
+    "barcode": null,
+    "kcal": 0.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Магнит",
+      "Перекрёсток"
+    ],
+    "sources": [
+      {
+        "source_record_id": "37168",
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/208/p/voda-pitevaa-senezskaa-negazirovannaa-1-5l-37168",
+        "observed_date": "2026-12-04",
+        "checked_date": "2026-12-04",
+        "basis": "100 g",
+        "kind": "retained_indexed_official_page",
+        "snapshot_sha256": "fe7240aa0650b334a553d5b2a561a69364dd1311aeed56e717c34f2923f08880"
+      }
+    ],
+    "review_state": "source_checked",
+    "collection_group": "water",
+    "held_reasons": [],
+    "source_nutrition": {},
+    "source_basis_text": null,
+    "discovery": {
+      "category_url": "https://magnit.ru/catalog/63803-testmmbez_gaza",
+      "position": 8,
+      "order": "store_default_order_not_verified_sales_rank"
+    },
+    "identity_family": "вода сенежская питьевая негазированная",
+    "resolved_from": "batch350-b834ba050326086294e4"
+  },
+  {
+    "retail_key": "batch350-ddbdceeee031ae550789",
+    "name": "Вода негазированная Пилигрим 1.5л",
+    "brand": "Пилигрим",
+    "manufacturer": "Меркурий",
+    "category": "Вода",
+    "barcode": null,
+    "kcal": 0.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Магнит",
+      "Перекрёсток"
+    ],
+    "sources": [
+      {
+        "source_record_id": "2139858",
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/208/p/voda-piligrim-mineralnaa-stolovaa-negazirovannaa-1-5l-2139858",
+        "observed_date": "2026-12-04",
+        "checked_date": "2026-12-04",
+        "basis": "100 g",
+        "kind": "retained_indexed_official_page",
+        "snapshot_sha256": "46bf41bab5db662a3c2c423de15647eb3367fdf8566a1a9897fdb3ae7f63f37f"
+      }
+    ],
+    "review_state": "source_checked",
+    "collection_group": "water",
+    "held_reasons": [],
+    "source_nutrition": {},
+    "source_basis_text": null,
+    "discovery": {
+      "category_url": "https://magnit.ru/catalog/63803-testmmbez_gaza",
+      "position": 6,
+      "order": "store_default_order_not_verified_sales_rank"
+    },
+    "identity_family": "вода негазированная пилигрим",
+    "resolved_from": "batch350-ddbdceeee031ae550789"
+  },
+  {
+    "retail_key": "batch350-6ac3d6ac7a0633ae69c4",
+    "name": "Вода Легенда Гор Архыз природная негазированная 5л",
+    "brand": "Легенда Гор Архыз",
+    "manufacturer": "Аквалайн",
+    "category": "Вода",
+    "barcode": null,
+    "kcal": 0.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Магнит",
+      "Перекрёсток"
+    ],
+    "sources": [
+      {
+        "source_record_id": "3635131",
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/208/p/voda-arhyz-legenda-gor-mineralnaa-prirodnaa-pitevaa-stolovaa-negazirovannaa-5l-3635131",
+        "observed_date": "2026-12-04",
+        "checked_date": "2026-12-04",
+        "basis": "100 g",
+        "kind": "retained_indexed_official_page",
+        "snapshot_sha256": "9208fbf7f45b9fdad763d17c86bf1bffdf9f8dcf289aa535b61aab14bc86057d"
+      }
+    ],
+    "review_state": "source_checked",
+    "collection_group": "water",
+    "held_reasons": [],
+    "source_nutrition": {},
+    "source_basis_text": null,
+    "discovery": {
+      "category_url": "https://magnit.ru/catalog/63803-testmmbez_gaza",
+      "position": 12,
+      "order": "store_default_order_not_verified_sales_rank"
+    },
+    "identity_family": "вода легенда гор архыз природная негазированная",
+    "resolved_from": "batch350-6ac3d6ac7a0633ae69c4"
+  },
+  {
+    "retail_key": "batch350-501232931dd93842ab5d",
+    "name": "Вода Серебряная Усть-Быстра питьевая природная негазированная 10л",
+    "brand": "Серебряная",
+    "manufacturer": "Аквадар",
+    "category": "Вода",
+    "barcode": null,
+    "kcal": 0.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Магнит",
+      "Перекрёсток"
+    ],
+    "sources": [
+      {
+        "source_record_id": "4192774",
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/208/p/voda-serebranaa-ust-bystra-prirodnaa-pitevaa-stolovaa-negazirovannaa-10l-4192774",
+        "observed_date": "2026-12-04",
+        "checked_date": "2026-12-04",
+        "basis": "100 g",
+        "kind": "retained_indexed_official_page",
+        "snapshot_sha256": "0a30d4b0df3786c89705873f3aaf0c25c05d7fc8e36720a9c6ebe0639057e7f8"
+      }
+    ],
+    "review_state": "source_checked",
+    "collection_group": "water",
+    "held_reasons": [],
+    "source_nutrition": {},
+    "source_basis_text": null,
+    "discovery": {
+      "category_url": "https://magnit.ru/catalog/63803-testmmbez_gaza",
+      "position": 19,
+      "order": "store_default_order_not_verified_sales_rank"
+    },
+    "identity_family": "вода серебряная усть быстра питьевая природная негазированная",
+    "resolved_from": "batch350-501232931dd93842ab5d"
+  },
+  {
+    "retail_key": "batch350-0623f5115edaa6416720",
+    "name": "Вода Черноголовка питьевая для детского питания негазированная 2.5л",
+    "brand": "Черноголовка",
+    "manufacturer": "Аквалайф",
+    "category": "Вода",
+    "barcode": null,
+    "kcal": 0.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Магнит",
+      "Перекрёсток"
+    ],
+    "sources": [
+      {
+        "source_record_id": "3971408",
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/276/p/voda-cernogolovka-artezianskaa-negazirovannaa-2-5l-3971408",
+        "observed_date": "2026-12-04",
+        "checked_date": "2026-12-04",
+        "basis": "100 g",
+        "kind": "retained_indexed_official_page",
+        "snapshot_sha256": "0a30d4b0df3786c89705873f3aaf0c25c05d7fc8e36720a9c6ebe0639057e7f8"
+      }
+    ],
+    "review_state": "source_checked",
+    "collection_group": "water",
+    "held_reasons": [],
+    "source_nutrition": {},
+    "source_basis_text": null,
+    "discovery": {
+      "category_url": "https://magnit.ru/catalog/63803-testmmbez_gaza",
+      "position": 20,
+      "order": "store_default_order_not_verified_sales_rank"
+    },
+    "identity_family": "вода черноголовка питьевая для детского питания негазированная",
+    "resolved_from": "batch350-0623f5115edaa6416720"
+  },
+  {
+    "retail_key": "batch350-5e55309f5e77fe3d2669",
+    "name": "Вода питьевая негазированная Сенежская 500мл",
+    "brand": "Сенежская",
+    "manufacturer": "Бобимэкс",
+    "category": "Вода",
+    "barcode": null,
+    "kcal": 0.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Магнит",
+      "Перекрёсток"
+    ],
+    "sources": [
+      {
+        "source_record_id": "70516",
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/208/p/voda-pitevaa-senezskaa-negazirovannaa-500ml-70516",
+        "observed_date": "2026-12-04",
+        "checked_date": "2026-12-04",
+        "basis": "100 g",
+        "kind": "retained_indexed_official_page",
+        "snapshot_sha256": "425def66a7f93a4648928fdc70a97d7d5928858b8b136e0e3a21df3d3d1ce06b"
+      }
+    ],
+    "review_state": "source_checked",
+    "collection_group": "water",
+    "held_reasons": [],
+    "source_nutrition": {},
+    "source_basis_text": null,
+    "discovery": {
+      "category_url": "https://magnit.ru/catalog/63803-testmmbez_gaza",
+      "position": 29,
+      "order": "store_default_order_not_verified_sales_rank"
+    },
+    "identity_family": "вода питьевая негазированная сенежская",
+    "resolved_from": "batch350-5e55309f5e77fe3d2669"
+  },
+  {
+    "retail_key": "batch350-29f309bc5861a09f7259",
+    "name": "Вода Rare питьевая природная негазированная 800мл",
+    "brand": "Rare",
+    "manufacturer": "Эй Энд Эм Рейр",
+    "category": "Вода",
+    "barcode": null,
+    "kcal": 0.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Магнит",
+      "Перекрёсток"
+    ],
+    "sources": [
+      {
+        "source_record_id": "4331089",
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/208/p/voda-negazirovannaa-rare-prirodnaa-rodnikovaa-800ml-4331089",
+        "observed_date": "2026-12-04",
+        "checked_date": "2026-12-04",
+        "basis": "100 g",
+        "kind": "retained_indexed_official_page",
+        "snapshot_sha256": "46bf41bab5db662a3c2c423de15647eb3367fdf8566a1a9897fdb3ae7f63f37f"
+      }
+    ],
+    "review_state": "source_checked",
+    "collection_group": "water",
+    "held_reasons": [],
+    "source_nutrition": {},
+    "source_basis_text": null,
+    "discovery": {
+      "category_url": "https://magnit.ru/catalog/63803-testmmbez_gaza?page=2",
+      "position": 52,
+      "order": "store_default_order_not_verified_sales_rank"
+    },
+    "identity_family": "вода rare питьевая природная негазированная",
+    "resolved_from": "batch350-29f309bc5861a09f7259"
+  },
+  {
+    "retail_key": "batch350-82cb55e11de35d878c14",
+    "name": "Вода Evian минеральная столовая природная негазированная 1.5л",
+    "brand": "Evian",
+    "manufacturer": "Pepsico",
+    "category": "Вода",
+    "barcode": null,
+    "kcal": 0.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Магнит",
+      "Перекрёсток"
+    ],
+    "sources": [
+      {
+        "source_record_id": "3020",
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/208/p/voda-evian-mineralnaa-stolovaa-negazirovannaa-1-5l-3020",
+        "observed_date": "2026-12-04",
+        "checked_date": "2026-12-04",
+        "basis": "100 g",
+        "kind": "retained_indexed_official_page",
+        "snapshot_sha256": "c1ffcdeaac409db4431ed3c90e446868518fb814a0c0c99662050c386f38bb02"
+      }
+    ],
+    "review_state": "source_checked",
+    "collection_group": "water",
+    "held_reasons": [],
+    "source_nutrition": {},
+    "source_basis_text": null,
+    "discovery": {
+      "category_url": "https://magnit.ru/catalog/63803-testmmbez_gaza?page=2",
+      "position": 53,
+      "order": "store_default_order_not_verified_sales_rank"
+    },
+    "identity_family": "вода evian минеральная столовая природная негазированная",
+    "resolved_from": "batch350-82cb55e11de35d878c14"
+  },
+  {
+    "retail_key": "batch350-07fec454d82f7a4b0c79",
+    "name": "Вода газированная Святой Источник 1.5л",
+    "brand": "Святой Источник",
+    "manufacturer": "IDS Borjomi",
+    "category": "Вода",
+    "barcode": null,
+    "kcal": 0.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Лента",
+      "Магнит"
+    ],
+    "sources": [
+      {
+        "source_record_id": "41713",
+        "store": "Лента",
+        "url": "https://lenta.com/product/voda-pitevaya-prirodnaya-gaz-pet-rossiya-15l-41713/",
+        "observed_date": "2026-12-04",
+        "checked_date": "2026-12-04",
+        "basis": "100 g",
+        "kind": "retained_indexed_official_page",
+        "snapshot_sha256": "1f98b123e5e7d450f061e05ad12f1d0c6c82f7f6b0bd7e0683cbd4d8d3fab0d5"
+      }
+    ],
+    "review_state": "source_checked",
+    "collection_group": "water",
+    "held_reasons": [],
+    "source_nutrition": {},
+    "source_basis_text": null,
+    "discovery": {
+      "category_url": "https://magnit.ru/catalog/63793-testmmvoda",
+      "position": 12,
+      "order": "store_default_order_not_verified_sales_rank"
+    },
+    "identity_family": "вода газированная святой источник",
+    "resolved_from": "batch350-07fec454d82f7a4b0c79"
+  },
+  {
+    "retail_key": "batch350-c23d0817ea09bd366253",
+    "name": "Вода питьевая газированная Сенежская 1.5л",
+    "brand": "Сенежская",
+    "manufacturer": "Бобимэкс",
+    "category": "Вода",
+    "barcode": null,
+    "kcal": 0.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Магнит",
+      "Перекрёсток"
+    ],
+    "sources": [
+      {
+        "source_record_id": "37169",
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/208/p/voda-pitevaa-senezskaa-gazirovannaa-1-5l-37169",
+        "observed_date": "2026-12-04",
+        "checked_date": "2026-12-04",
+        "basis": "100 g",
+        "kind": "retained_indexed_official_page",
+        "snapshot_sha256": "764e78ee89c9905fe7c431c1cfe7b3870a82314c1548770aa95e16c4d1fd043e"
+      }
+    ],
+    "review_state": "source_checked",
+    "collection_group": "water",
+    "held_reasons": [],
+    "source_nutrition": {},
+    "source_basis_text": null,
+    "discovery": {
+      "category_url": "https://magnit.ru/catalog/63793-testmmvoda",
+      "position": 19,
+      "order": "store_default_order_not_verified_sales_rank"
+    },
+    "identity_family": "вода питьевая газированная сенежская",
+    "resolved_from": "batch350-c23d0817ea09bd366253"
+  },
+  {
+    "retail_key": "batch350-70f8f71e3d8112ded52f",
+    "name": "Минеральная вода газированная Рычал-Су 500мл",
+    "brand": "Рычал-Су",
+    "manufacturer": "Рычал-Су ЗМВ",
+    "category": "Вода",
+    "barcode": null,
+    "kcal": 0.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Магнит",
+      "Перекрёсток"
+    ],
+    "sources": [
+      {
+        "source_record_id": "3340815",
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/208/p/voda-rycal-su-mineralnaa-pitevaa-gazirovannaa-500ml-3340815",
+        "observed_date": "2026-12-04",
+        "checked_date": "2026-12-04",
+        "basis": "100 g",
+        "kind": "retained_indexed_official_page",
+        "snapshot_sha256": "de27d1ceccdc4f87f3db128c4bf77425660ee3a991a5465d731788b5c96081e0"
+      }
+    ],
+    "review_state": "source_checked",
+    "collection_group": "water",
+    "held_reasons": [],
+    "source_nutrition": {},
+    "source_basis_text": null,
+    "discovery": {
+      "category_url": "https://magnit.ru/catalog/63793-testmmvoda",
+      "position": 10,
+      "order": "store_default_order_not_verified_sales_rank"
+    },
+    "identity_family": "минеральная вода газированная рычал су",
+    "resolved_from": "batch350-70f8f71e3d8112ded52f"
+  },
+  {
+    "retail_key": "batch350-6b9569324e5b974c7655",
+    "name": "Вода минеральная газированная Borjomi 1.25л",
+    "brand": "Borjomi",
+    "manufacturer": "IDS Borjomi",
+    "category": "Вода",
+    "barcode": null,
+    "kcal": 0.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Магнит",
+      "Перекрёсток"
+    ],
+    "sources": [
+      {
+        "source_record_id": "3943982",
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/208/p/mineralnaa-voda-borjomi-1-25l-3943982",
+        "observed_date": "2026-12-04",
+        "checked_date": "2026-12-04",
+        "basis": "100 g",
+        "kind": "retained_indexed_official_page",
+        "snapshot_sha256": "de27d1ceccdc4f87f3db128c4bf77425660ee3a991a5465d731788b5c96081e0"
+      }
+    ],
+    "review_state": "source_checked",
+    "collection_group": "water",
+    "held_reasons": [],
+    "source_nutrition": {},
+    "source_basis_text": null,
+    "discovery": {
+      "category_url": "https://magnit.ru/catalog/63793-testmmvoda",
+      "position": 11,
+      "order": "store_default_order_not_verified_sales_rank"
+    },
+    "identity_family": "вода минеральная газированная borjomi",
+    "resolved_from": "batch350-6b9569324e5b974c7655"
+  },
+  {
+    "retail_key": "batch350-f88e60416dd1dfba7b1c",
+    "name": "Кофейный напиток малиновый Раф Monarch 15г",
+    "brand": "Monarch",
+    "manufacturer": "Якобс Дау Эгбертс Рус",
+    "category": "Кофе",
+    "barcode": null,
+    "kcal": 440.0,
+    "protein_g": 1.9,
+    "fat_g": 12.0,
+    "carbs_g": 79.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Лента",
+      "Магнит"
+    ],
+    "sources": [
+      {
+        "source_record_id": "884368",
+        "store": "Лента",
+        "url": "https://lenta.com/product/napitok-kofejjnyjj-raf-so-vkusom-maliny-mu-rossiya-15g-884368/",
+        "observed_date": "2026-12-04",
+        "checked_date": "2026-12-04",
+        "basis": "100 g",
+        "kind": "retained_indexed_official_page",
+        "snapshot_sha256": "822f97773293c25268f07f772e05e6fdd3038aa516e6d9be35a80347011e1a57"
+      }
+    ],
+    "review_state": "source_checked",
+    "collection_group": "coffee",
+    "held_reasons": [],
+    "source_nutrition": {},
+    "source_basis_text": null,
+    "discovery": {
+      "category_url": "https://magnit.ru/catalog/63877-testmmkofe",
+      "position": 17,
+      "order": "store_default_order_not_verified_sales_rank"
+    },
+    "identity_family": "кофейный напиток малиновый раф monarch",
+    "resolved_from": "batch350-f88e60416dd1dfba7b1c"
+  },
+  {
+    "retail_key": "batch350-f3018dedb7467590ff84",
+    "name": "Кетчуп Махеев томатный без сахара и крахмала 300г",
+    "brand": "Махеевъ",
+    "manufacturer": "Эссен Продакшн АГ",
+    "category": "Кетчупы",
+    "barcode": null,
+    "kcal": 60.0,
+    "protein_g": 1.0,
+    "fat_g": 0.0,
+    "carbs_g": 11.6,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Лента",
+      "Магнит"
+    ],
+    "sources": [
+      {
+        "source_record_id": "515049",
+        "store": "Лента",
+        "url": "https://lenta.com/product/ketchup-tomatnyjj-bez-sahara-i-krahmala-dojj-pak-rossiya-300g-515049/",
+        "observed_date": "2026-12-04",
+        "checked_date": "2026-12-04",
+        "basis": "100 g",
+        "kind": "retained_indexed_official_page",
+        "snapshot_sha256": "fb6f5b122f2ec6d72cfda15f0d9fb31ceb4fd482864393538ab7c6fce88c261b"
+      }
+    ],
+    "review_state": "source_checked",
+    "collection_group": "ketchup",
+    "held_reasons": [],
+    "source_nutrition": {
+      "ккал": "60",
+      "белки": "1",
+      "углеводы": "11.6"
+    },
+    "source_basis_text": "На 100 г",
+    "discovery": {
+      "category_url": "https://magnit.ru/catalog/64163-testmmketchup_i_tomatnyy_sous",
+      "position": 1,
+      "order": "store_default_order_not_verified_sales_rank"
+    },
+    "identity_family": "кетчуп махеев томатный без сахара и крахмала",
+    "resolved_from": "batch350-f3018dedb7467590ff84"
+  },
+  {
+    "retail_key": "batch350-86260a86c61d9fa5e762",
+    "name": "Сок Яблоко Абрикос Сады Придонья 1л",
+    "brand": "Сады Придонья",
+    "manufacturer": "Сады Придонья",
+    "category": "Соки и нектары",
+    "barcode": null,
+    "kcal": 46.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 11.5,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Лента",
+      "Магнит"
+    ],
+    "sources": [
+      {
+        "source_record_id": "259891",
+        "store": "Лента",
+        "url": "https://lenta.com/product/sok-sady-pridonya-yablochnoabrikosovyjj-s-myak-vosst-tpak-rossiya-1l-259891/",
+        "observed_date": "2026-12-04",
+        "checked_date": "2026-12-04",
+        "basis": "100 g",
+        "kind": "retained_indexed_official_page",
+        "snapshot_sha256": "304143c47c753b7cc184f49ec583e2a94ea9e128b9c24c9858c53b7503e521ef"
+      }
+    ],
+    "review_state": "source_checked",
+    "collection_group": "juice",
+    "held_reasons": [],
+    "source_nutrition": {
+      "ккал": "46",
+      "углеводы": "11.5"
+    },
+    "source_basis_text": "На 100 г",
+    "discovery": {
+      "category_url": "https://magnit.ru/catalog/63791-testmmvoda_i_napitki?page=2",
+      "position": 8,
+      "order": "store_default_order_not_verified_sales_rank"
+    },
+    "identity_family": "сок яблоко абрикос сады придонья",
+    "resolved_from": "batch350-86260a86c61d9fa5e762"
+  },
+  {
+    "retail_key": "batch350-743013d08bcaf5fca9f2",
+    "name": "Нектар Добрый яблочный 2л",
+    "brand": "Добрый",
+    "manufacturer": "Мултон",
+    "category": "Соки и нектары",
+    "barcode": null,
+    "kcal": 42.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 10.5,
+    "sugar_g": 10.5,
+    "salt_g": 0.0,
+    "fiber_g": 0.0,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Лента",
+      "Магнит"
+    ],
+    "sources": [
+      {
+        "source_record_id": "709927",
+        "store": "Лента",
+        "url": "https://lenta.com/product/nektar-fermerskie-yablochki-tpak-rossiya-2l-709927/",
+        "observed_date": "2026-12-04",
+        "checked_date": "2026-12-04",
+        "basis": "100 g",
+        "kind": "retained_indexed_official_page",
+        "snapshot_sha256": "e5036d30869b7888bba4338d5155450a136271b7309a0b27aaa64fca936624fb"
+      }
+    ],
+    "review_state": "source_checked",
+    "collection_group": "juice",
+    "held_reasons": [],
+    "source_nutrition": {
+      "ккал": "42",
+      "углеводы": "10.5"
+    },
+    "source_basis_text": "На 100 г",
+    "discovery": {
+      "category_url": "https://magnit.ru/catalog/63791-testmmvoda_i_napitki?page=2",
+      "position": 10,
+      "order": "store_default_order_not_verified_sales_rank"
+    },
+    "identity_family": "нектар добрый яблочный",
+    "resolved_from": "batch350-743013d08bcaf5fca9f2"
+  },
+  {
+    "retail_key": "batch350-117ece87e16d20633ce5",
+    "name": "Сок Сады Придонья Яблоко прямого отжима 1л",
+    "brand": "Сады Придонья",
+    "manufacturer": "Сады Придонья",
+    "category": "Соки и нектары",
+    "barcode": null,
+    "kcal": 44.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 11.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Лента",
+      "Магнит"
+    ],
+    "sources": [
+      {
+        "source_record_id": "77894",
+        "store": "Лента",
+        "url": "https://lenta.com/product/sok-yablochnyjj-pryamogo-otzhima-tpak-rossiya-1l-77894/",
+        "observed_date": "2026-12-04",
+        "checked_date": "2026-12-04",
+        "basis": "100 g",
+        "kind": "retained_indexed_official_page",
+        "snapshot_sha256": "e872e4ceec7a7abc842fa84c70d018114dcbd12c9ba6c72b82a558d82b5863be"
+      }
+    ],
+    "review_state": "source_checked",
+    "collection_group": "juice",
+    "held_reasons": [],
+    "source_nutrition": {
+      "ккал": "44",
+      "углеводы": "11"
+    },
+    "source_basis_text": "На 100 г",
+    "discovery": {
+      "category_url": "https://magnit.ru/catalog/63791-testmmvoda_i_napitki?page=4",
+      "position": 26,
+      "order": "store_default_order_not_verified_sales_rank"
+    },
+    "identity_family": "сок сады придонья яблоко прямого отжима",
+    "resolved_from": "batch350-117ece87e16d20633ce5"
+  },
+  {
+    "retail_key": "batch350-9dff0b803d11d4a57895",
+    "name": "Нектар Добрый Ананас-яблоко 2л",
+    "brand": "Добрый",
+    "manufacturer": "Мултон",
+    "category": "Соки и нектары",
+    "barcode": null,
+    "kcal": 40.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 10.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Лента",
+      "Магнит"
+    ],
+    "sources": [
+      {
+        "source_record_id": "743821",
+        "store": "Лента",
+        "url": "https://lenta.com/product/nektar-dobryjj-ananas-yabloko-tpak-rossiya-2l-743821/",
+        "observed_date": "2026-12-04",
+        "checked_date": "2026-12-04",
+        "basis": "100 g",
+        "kind": "retained_indexed_official_page",
+        "snapshot_sha256": "9cd14f91b5ac8e671aad634fd4f822b106275d538e8c31afdbe63ca0e87584c7"
+      }
+    ],
+    "review_state": "source_checked",
+    "collection_group": "juice",
+    "held_reasons": [],
+    "source_nutrition": {
+      "ккал": "40",
+      "углеводы": "10"
+    },
+    "source_basis_text": "Пищевая ценность в 100 граммах",
+    "discovery": {
+      "category_url": "https://magnit.ru/catalog/63791-testmmvoda_i_napitki?page=6",
+      "position": 37,
+      "order": "store_default_order_not_verified_sales_rank"
+    },
+    "identity_family": "нектар добрый ананас яблоко",
+    "resolved_from": "batch350-9dff0b803d11d4a57895"
+  },
+  {
+    "retail_key": "batch350-22b4fcfaf340711f3aff",
+    "name": "Сок Сады Придонья из зеленых яблок 2л",
+    "brand": "Сады Придонья",
+    "manufacturer": "Сады Придонья",
+    "category": "Соки и нектары",
+    "barcode": null,
+    "kcal": 46.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 11.5,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Лента",
+      "Магнит"
+    ],
+    "sources": [
+      {
+        "source_record_id": "548973",
+        "store": "Лента",
+        "url": "https://lenta.com/product/sok-yablochnyjj-iz-zelenyh-yablok-osvetlennyjj-vosstanovlennyjj-tpak-rossiya-2l-548973/",
+        "observed_date": "2026-12-04",
+        "checked_date": "2026-12-04",
+        "basis": "100 g",
+        "kind": "retained_indexed_official_page",
+        "snapshot_sha256": "9cd14f91b5ac8e671aad634fd4f822b106275d538e8c31afdbe63ca0e87584c7"
+      }
+    ],
+    "review_state": "source_checked",
+    "collection_group": "juice",
+    "held_reasons": [],
+    "source_nutrition": {
+      "ккал": "46",
+      "углеводы": "11.5"
+    },
+    "source_basis_text": "На 100 г",
+    "discovery": {
+      "category_url": "https://magnit.ru/catalog/63791-testmmvoda_i_napitki?page=6",
+      "position": 38,
+      "order": "store_default_order_not_verified_sales_rank"
+    },
+    "identity_family": "сок сады придонья из зеленых яблок",
+    "resolved_from": "batch350-22b4fcfaf340711f3aff"
+  },
+  {
+    "retail_key": "batch350-e7bf3ce67028ed9c65be",
+    "name": "Кофе молотый Новогодний микс в дрип-пакетах Lebo 63г",
+    "brand": "Lebo",
+    "manufacturer": "Продукт Сервис",
+    "category": "Кофе",
+    "barcode": null,
+    "kcal": 93.0,
+    "protein_g": 15.5,
+    "fat_g": 2.5,
+    "carbs_g": 2.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Магнит"
+    ],
+    "sources": [
+      {
+        "source_record_id": "8000167331",
+        "store": "Магнит",
+        "url": "https://magnit.ru/product/8000167331-lebo_kofe_molotyy_drip_ng_miks_k_up",
+        "observed_date": "2026-12-04",
+        "checked_date": "2026-12-04",
+        "basis": "100 g",
+        "kind": "direct_page",
+        "snapshot_sha256": "8ef278d75d8c91e6856fc836a7e5cae4a6f17b0cdbced9df81888171a06f02be",
+        "snapshot_file": "fresh-pages/e7bf3ce67028ed9c65beac01260d36b46efd71faf373c1df1bad101b324a4594.html.gz"
+      }
+    ],
+    "review_state": "source_checked",
+    "collection_group": "coffee",
+    "held_reasons": [],
+    "source_nutrition": {
+      "ккал": "93",
+      "белки": "15.5",
+      "жиры": "2.5",
+      "углеводы": "2"
+    },
+    "source_basis_text": "На 100 г",
+    "discovery": {
+      "category_url": "original_held_recheck",
+      "position": 0,
+      "order": "store_default_order_not_verified_sales_rank"
+    },
+    "identity_family": "кофе молотый новогодний микс в дрип пакетах lebo",
+    "resolved_from": "batch350-e7bf3ce67028ed9c65be"
+  }
+]

@@ -1,0 +1,37 @@
+{
+  "checked_date": "2026-12-04",
+  "input_held": 185,
+  "queries_executed": 185,
+  "original_page_outcomes": {
+    "held": 164,
+    "ready": 15,
+    "page_captured_requires_indexed_cross_check": 2,
+    "HTTPError:401": 1,
+    "provider_stopped_after_access_denial": 3
+  },
+  "original_pages_captured": 181,
+  "source_excerpts_examined": 434,
+  "new_approved": 20,
+  "remaining_held": 165,
+  "batch_ready": 188,
+  "local_catalog_expected": 10274,
+  "disposition_counts": {
+    "missing_nutrition_unresolved": 99,
+    "approved": 20,
+    "conflicting_source_values": 5,
+    "preparation_basis_unresolved": 50,
+    "identity_or_source_conflict": 10,
+    "packaging_revision_requires_gtin": 1
+  },
+  "approved_by_category": {
+    "water": 12,
+    "coffee": 2,
+    "ketchup": 1,
+    "juice": 5
+  },
+  "all_185_have_individual_result": true,
+  "prior_168_unchanged": true,
+  "missing_to_zero": false,
+  "barcode_invented": false,
+  "production_imported": false
+}

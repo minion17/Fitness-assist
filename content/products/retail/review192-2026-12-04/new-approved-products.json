@@ -1,0 +1,310 @@
+[
+  {
+    "retail_key": "batch350-00762d37c33d88cfcba6",
+    "name": "Вода негазированная Святой Источник 1.5л",
+    "brand": "Святой Источник",
+    "manufacturer": "IDS Borjomi",
+    "category": "Вода",
+    "barcode": null,
+    "kcal": 0.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Лента",
+      "Магнит"
+    ],
+    "sources": [
+      {
+        "source_record_id": "47182",
+        "store": "Лента",
+        "url": "https://lenta.com/product/047182-47182/",
+        "observed_date": "2026-12-04",
+        "checked_date": "2026-12-04",
+        "basis": "100 g",
+        "kind": "retained_indexed_official_page",
+        "snapshot_sha256": "562c2538558a1f50ae7b26f2d822ca3487180899a73dc78d6197db278593ddd8"
+      }
+    ],
+    "review_state": "source_checked",
+    "collection_group": "water",
+    "held_reasons": [],
+    "source_nutrition": {},
+    "source_basis_text": null,
+    "discovery": {
+      "category_url": "https://magnit.ru/catalog/63803-testmmbez_gaza",
+      "position": 1,
+      "order": "store_default_order_not_verified_sales_rank"
+    },
+    "identity_family": "вода негазированная святой источник",
+    "resolved_from": "batch350-00762d37c33d88cfcba6"
+  },
+  {
+    "retail_key": "batch350-bddc5bcdcf0c20dc5abd",
+    "name": "Вода Шишкин лес питьевая негазированная 5л",
+    "brand": "Шишкин Лес",
+    "manufacturer": "Шишкин Лес",
+    "category": "Вода",
+    "barcode": null,
+    "kcal": 0.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Лента",
+      "Магнит"
+    ],
+    "sources": [
+      {
+        "source_record_id": "260565",
+        "store": "Лента",
+        "url": "https://lenta.com/product/voda-pitevaya-negaz-pet-rossiya-5l-260565/",
+        "observed_date": "2026-12-04",
+        "checked_date": "2026-12-04",
+        "basis": "100 g",
+        "kind": "retained_indexed_official_page",
+        "snapshot_sha256": "562c2538558a1f50ae7b26f2d822ca3487180899a73dc78d6197db278593ddd8"
+      }
+    ],
+    "review_state": "source_checked",
+    "collection_group": "water",
+    "held_reasons": [],
+    "source_nutrition": {},
+    "source_basis_text": null,
+    "discovery": {
+      "category_url": "https://magnit.ru/catalog/63803-testmmbez_gaza",
+      "position": 7,
+      "order": "store_default_order_not_verified_sales_rank"
+    },
+    "identity_family": "вода шишкин лес питьевая негазированная",
+    "resolved_from": "batch350-bddc5bcdcf0c20dc5abd"
+  },
+  {
+    "retail_key": "batch350-73b059d979a8c62b726f",
+    "name": "Вода Аквалайн Для Ляль питьевая для детского питания негазированная 5л",
+    "brand": "Для Ляль",
+    "manufacturer": "Аквалайн",
+    "category": "Вода",
+    "barcode": null,
+    "kcal": 0.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Магнит",
+      "Перекрёсток"
+    ],
+    "sources": [
+      {
+        "source_record_id": "4123374",
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/276/p/voda-pitevaa-akvalajn-dla-lal-dla-detskogo-pitania-negazirovannaa-5l-4123374",
+        "observed_date": "2026-12-04",
+        "checked_date": "2026-12-04",
+        "basis": "100 g",
+        "kind": "retained_indexed_official_page",
+        "snapshot_sha256": "925d080564682efc602a1da042b825a8f2ad6f243c0fe1243d446014df920ef1"
+      }
+    ],
+    "review_state": "source_checked",
+    "collection_group": "water",
+    "held_reasons": [],
+    "source_nutrition": {},
+    "source_basis_text": null,
+    "discovery": {
+      "category_url": "https://magnit.ru/catalog/63803-testmmbez_gaza",
+      "position": 5,
+      "order": "store_default_order_not_verified_sales_rank"
+    },
+    "identity_family": "вода аквалайн для ляль питьевая для детского питания негазированная",
+    "resolved_from": "batch350-73b059d979a8c62b726f"
+  },
+  {
+    "retail_key": "batch350-6f9343e4a45bd1146874",
+    "name": "Вода Шишкин Лес Спорт негазированная 1л",
+    "brand": "Шишкин Лес",
+    "manufacturer": "Шишкин Лес",
+    "category": "Вода",
+    "barcode": null,
+    "kcal": 0.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Магнит",
+      "Перекрёсток"
+    ],
+    "sources": [
+      {
+        "source_record_id": "69967",
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/208/p/voda-siskin-les-sport-pitevaa-negazirovannaa-1l-69967",
+        "observed_date": "2026-12-04",
+        "checked_date": "2026-12-04",
+        "basis": "100 g",
+        "kind": "retained_indexed_official_page",
+        "snapshot_sha256": "b3acc7cbee6e2c82114ec1357769af01defa815592ed04500ab7cd8cf75aecfb"
+      }
+    ],
+    "review_state": "source_checked",
+    "collection_group": "water",
+    "held_reasons": [],
+    "source_nutrition": {},
+    "source_basis_text": null,
+    "discovery": {
+      "category_url": "https://magnit.ru/catalog/63803-testmmbez_gaza",
+      "position": 30,
+      "order": "store_default_order_not_verified_sales_rank"
+    },
+    "identity_family": "вода шишкин лес спорт негазированная",
+    "resolved_from": "batch350-6f9343e4a45bd1146874"
+  },
+  {
+    "retail_key": "batch350-213eb23e5da4c7fe5008",
+    "name": "Вода Stelmas питьевая обогащенная кислородом негазированная 1.5л",
+    "brand": "Stelmas",
+    "manufacturer": "Воды Здоровья",
+    "category": "Вода",
+    "barcode": null,
+    "kcal": 0.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Магнит",
+      "Перекрёсток"
+    ],
+    "sources": [
+      {
+        "source_record_id": "3063654",
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/208/p/voda-stelmas-o2-obogasennaa-kislorodom-pitevaa-negazirovannaa-1-5l-3063654",
+        "observed_date": "2026-12-04",
+        "checked_date": "2026-12-04",
+        "basis": "100 g",
+        "kind": "retained_indexed_official_page",
+        "snapshot_sha256": "46e558d0040f41628cad3f1ecf9e067d8dbb66f54117498b3a39cf83985bd918"
+      }
+    ],
+    "review_state": "source_checked",
+    "collection_group": "water",
+    "held_reasons": [],
+    "source_nutrition": {},
+    "source_basis_text": null,
+    "discovery": {
+      "category_url": "https://magnit.ru/catalog/63803-testmmbez_gaza?page=2",
+      "position": 40,
+      "order": "store_default_order_not_verified_sales_rank"
+    },
+    "identity_family": "вода stelmas питьевая обогащенная кислородом негазированная",
+    "resolved_from": "batch350-213eb23e5da4c7fe5008"
+  },
+  {
+    "retail_key": "batch350-2acf58d5b1e479e86d20",
+    "name": "Вода Фрутоняня детская негазированная 1.5л",
+    "brand": "Фрутоняня",
+    "manufacturer": "Прогресс",
+    "category": "Вода",
+    "barcode": null,
+    "kcal": 0.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Магнит",
+      "Перекрёсток"
+    ],
+    "sources": [
+      {
+        "source_record_id": "3073335",
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/276/p/voda-frutonana-pitevaa-negazirovannaa-1-5l-3073335",
+        "observed_date": "2026-12-04",
+        "checked_date": "2026-12-04",
+        "basis": "100 g",
+        "kind": "retained_indexed_official_page",
+        "snapshot_sha256": "29085e21b5424a1828de82f3362ba2605687ce420847a9771391461efe02bc11"
+      }
+    ],
+    "review_state": "source_checked",
+    "collection_group": "water",
+    "held_reasons": [],
+    "source_nutrition": {},
+    "source_basis_text": null,
+    "discovery": {
+      "category_url": "https://magnit.ru/catalog/63803-testmmbez_gaza",
+      "position": 11,
+      "order": "store_default_order_not_verified_sales_rank"
+    },
+    "identity_family": "вода фрутоняня детская негазированная",
+    "resolved_from": "batch350-2acf58d5b1e479e86d20"
+  },
+  {
+    "retail_key": "batch350-a426760040acc260c218",
+    "name": "Вода детская негазированная Святой Источник Светлячок 1.5л",
+    "brand": "Святой Источник",
+    "manufacturer": "IDS Borjomi",
+    "category": "Вода",
+    "barcode": null,
+    "kcal": 0.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Магнит",
+      "Перекрёсток"
+    ],
+    "sources": [
+      {
+        "source_record_id": "3622284",
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/276/p/voda-detskaa-svatoj-istocnik-svetlacok-negazirovannaa-1-5l-3622284",
+        "observed_date": "2026-12-04",
+        "checked_date": "2026-12-04",
+        "basis": "100 g",
+        "kind": "retained_indexed_official_page",
+        "snapshot_sha256": "29085e21b5424a1828de82f3362ba2605687ce420847a9771391461efe02bc11"
+      }
+    ],
+    "review_state": "source_checked",
+    "collection_group": "water",
+    "held_reasons": [],
+    "source_nutrition": {},
+    "source_basis_text": null,
+    "discovery": {
+      "category_url": "https://magnit.ru/catalog/63803-testmmbez_gaza",
+      "position": 9,
+      "order": "store_default_order_not_verified_sales_rank"
+    },
+    "identity_family": "вода детская негазированная святой источник светлячок",
+    "resolved_from": "batch350-a426760040acc260c218"
+  }
+]

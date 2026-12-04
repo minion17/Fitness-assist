@@ -1,0 +1,121 @@
+[
+  {
+    "retail_key": "batch350-00762d37c33d88cfcba6",
+    "original_name": "Вода негазированная Святой Источник 1.5л",
+    "source_title": "Вода питьевая СВЯТОЙ ИСТОЧНИК, негазированная, 1.5L",
+    "source_url": "https://lenta.com/product/047182-47182/",
+    "identity_reason": "Перестановка слов; тот же бренд, негазированная вода без вкуса, 1.5 л.",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 0.0
+    },
+    "source_kind": "indexed_official_page_not_direct_fetch",
+    "evidence_sha256": "562c2538558a1f50ae7b26f2d822ca3487180899a73dc78d6197db278593ddd8",
+    "evidence_file": "evidence/water-1.json"
+  },
+  {
+    "retail_key": "batch350-bddc5bcdcf0c20dc5abd",
+    "original_name": "Вода Шишкин лес питьевая негазированная 5л",
+    "source_title": "Вода питьевая ШИШКИН ЛЕС негазированная, 5L",
+    "source_url": "https://lenta.com/product/voda-pitevaya-negaz-pet-rossiya-5l-260565/",
+    "identity_reason": "Тот же бренд, питьевая негазированная вода, 5 л.",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 0.0
+    },
+    "source_kind": "indexed_official_page_not_direct_fetch",
+    "evidence_sha256": "562c2538558a1f50ae7b26f2d822ca3487180899a73dc78d6197db278593ddd8",
+    "evidence_file": "evidence/water-1.json"
+  },
+  {
+    "retail_key": "batch350-73b059d979a8c62b726f",
+    "original_name": "Вода Аквалайн Для Ляль питьевая для детского питания негазированная 5л",
+    "source_title": "Вода питьевая Аквалайн Для Ляль для детского питания негазированная, 5л",
+    "source_url": "https://www.perekrestok.ru/cat/276/p/voda-pitevaa-akvalajn-dla-lal-dla-detskogo-pitania-negazirovannaa-5l-4123374",
+    "identity_reason": "Перестановка слов; сохранены Аквалайн, Для Ляль, детское питание, негазированная, 5 л.",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 0.0
+    },
+    "source_kind": "indexed_official_page_not_direct_fetch",
+    "evidence_sha256": "925d080564682efc602a1da042b825a8f2ad6f243c0fe1243d446014df920ef1",
+    "evidence_file": "search/batch-072.json"
+  },
+  {
+    "retail_key": "batch350-6f9343e4a45bd1146874",
+    "original_name": "Вода Шишкин Лес Спорт негазированная 1л",
+    "source_title": "Вода Шишкин лес Спорт питьевая негазированная, 1л ... В корзину",
+    "source_url": "https://www.perekrestok.ru/cat/208/p/voda-siskin-les-sport-pitevaa-negazirovannaa-1l-69967",
+    "identity_reason": "Сохранены бренд, вариант Спорт, отсутствие газа и 1 л; слово питьевая добавлено магазином.",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 0.0
+    },
+    "source_kind": "indexed_official_page_not_direct_fetch",
+    "evidence_sha256": "b3acc7cbee6e2c82114ec1357769af01defa815592ed04500ab7cd8cf75aecfb",
+    "evidence_file": "search/batch-092.json"
+  },
+  {
+    "retail_key": "batch350-213eb23e5da4c7fe5008",
+    "original_name": "Вода Stelmas питьевая обогащенная кислородом негазированная 1.5л",
+    "source_title": "Вода Stelmas О2 обогащённая кислородом питьевая негазированная, 1.5л",
+    "source_url": "https://www.perekrestok.ru/cat/208/p/voda-stelmas-o2-obogasennaa-kislorodom-pitevaa-negazirovannaa-1-5l-3063654",
+    "identity_reason": "О2 означает указанный в исходном названии кислород; сохранены бренд, обогащение кислородом, отсутствие газа и 1.5 л. Обычный Stelmas отдельно не принят.",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 0.0
+    },
+    "source_kind": "indexed_official_page_not_direct_fetch",
+    "evidence_sha256": "46e558d0040f41628cad3f1ecf9e067d8dbb66f54117498b3a39cf83985bd918",
+    "evidence_file": "search/batch-096.json"
+  },
+  {
+    "retail_key": "batch350-2acf58d5b1e479e86d20",
+    "original_name": "Вода Фрутоняня детская негазированная 1.5л",
+    "source_title": "Вода ФрутоНяня питьевая негазированная, 1.5л",
+    "source_url": "https://www.perekrestok.ru/cat/276/p/voda-frutonana-pitevaa-negazirovannaa-1-5l-3073335",
+    "identity_reason": "Бренд и 1.5 л совпадают; детское назначение и отсутствие газа явно указаны в карточке.",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 0.0
+    },
+    "source_kind": "indexed_official_page_not_direct_fetch",
+    "evidence_sha256": "29085e21b5424a1828de82f3362ba2605687ce420847a9771391461efe02bc11",
+    "evidence_file": "evidence/water-2.json"
+  },
+  {
+    "retail_key": "batch350-a426760040acc260c218",
+    "original_name": "Вода детская негазированная Святой Источник Светлячок 1.5л",
+    "source_title": "Вода детская Святой Источник Светлячок негазированная, 1.5л",
+    "source_url": "https://www.perekrestok.ru/cat/276/p/voda-detskaa-svatoj-istocnik-svetlacok-negazirovannaa-1-5l-3622284",
+    "identity_reason": "Перестановка слов; сохранены бренд, детский вариант Светлячок, отсутствие газа и 1.5 л.",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 0.0
+    },
+    "source_kind": "indexed_official_page_not_direct_fetch",
+    "evidence_sha256": "29085e21b5424a1828de82f3362ba2605687ce420847a9771391461efe02bc11",
+    "evidence_file": "evidence/water-2.json"
+  }
+]

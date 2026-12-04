@@ -1,0 +1,11 @@
+{
+  "sha256": {
+    "README.md": "5a1d816a30a45f95c5cbfdc318d9f836e3a42e5e7717ee778e1df2eebfc9a0df",
+    "new-approved-products.json": "fdacccff03fc7bd96971a7594f2eb7aa0a122ed1ab17a22aa95cf5273534f04c",
+    "remaining-held.json": "f54e58a3a81e5c8bc1466321bafda04a4f44b1c964117dda29a7a23fdde61b9e",
+    "report.html": "77420d1252b7bf6177797c7d115b8636ce75e8a1de35cb6fce4a074c77c0557c",
+    "reviewed-products.json": "b6c04eee798f4a9e40023e8a9aaba90e4cfa10e5eed5fa3b20b3028463aea60a",
+    "source-evidence.json": "27c9e84f29685c5bdaf147e59529c1eb4d7d3673700ee6e959a27f5e66f8b8a3",
+    "summary.json": "d40e79704980cf1945ad5d3650de1399da8dcc3176be702862243cdfa360a9c2"
+  }
+}

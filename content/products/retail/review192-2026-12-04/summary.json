@@ -1,0 +1,12 @@
+{
+  "checked_date": "2026-12-04",
+  "input_held": 192,
+  "new_approved": 7,
+  "remaining_held": 185,
+  "batch_ready": 168,
+  "local_catalog_expected": 10254,
+  "scope": "Targeted second review; the 185 remaining cards were not all rechecked in this round.",
+  "missing_to_zero": false,
+  "barcode_invented": false,
+  "production_imported": false
+}

@@ -1,0 +1,191 @@
+[
+  {
+    "retail_key": "batch350-43d6709300648ed93b80",
+    "source_kind": "retained_indexed_official_page",
+    "url": "https://www.perekrestok.ru/cat/208/p/voda-legend-of-baikal-pitevaa-negazirovannaa-500ml-4112407",
+    "title": "Вода Legend of Baikal питьевая негазированная, 500мл",
+    "nutrition_basis": "100 g",
+    "kcal": 0.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 0.0,
+    "conflicting_fields": [],
+    "evidence_file": "search/batch-100.json",
+    "evidence_sha256": "58b5bfa563ac4af09cc6ad04dabcbfb0865d1bf0a446a3f24821e05808b8aa4b",
+    "source_identity": [
+      "perekrestok.ru",
+      "4112407"
+    ],
+    "identity_match": "same_full_title"
+  },
+  {
+    "retail_key": "batch350-971e62e9081955abe574-785650d2",
+    "original_key": "batch350-971e62e9081955abe574",
+    "source_url": "https://vkusvill.ru/goods/bulochka-sverdlovskaya-78098/",
+    "source_title": "Булочка \"Свердловская\", слоено-дрожжевая",
+    "manufacturer": "ООО \"ПОЛЯНА\"",
+    "basis": "100 g",
+    "nutrition_text": "ООО \"ПОЛЯНА\": белки 7.8 г, жиры 10.3 г, углеводы 60.3 г, в том числе сахара (общие) - 15.9 г, соль - 0.3 г; 365.1 ккал",
+    "nutrition": {
+      "kcal": 365.1,
+      "protein_g": 7.8,
+      "fat_g": 10.3,
+      "carbs_g": 60.3,
+      "sugar_g": 15.9,
+      "salt_g": 0.3,
+      "fiber_g": null
+    },
+    "snapshot_sha256": "8f8c2e7a0a64d6c7424ae20d589be674d9c3636ef8bfc2c056f2d35601cbc158",
+    "checked_date": "2026-12-04",
+    "identity_match": "same_original_store_article_and_named_manufacturer",
+    "source_kind": "direct_page"
+  },
+  {
+    "retail_key": "batch350-971e62e9081955abe574-a9b7d31b",
+    "original_key": "batch350-971e62e9081955abe574",
+    "source_url": "https://vkusvill.ru/goods/bulochka-sverdlovskaya-78098/",
+    "source_title": "Булочка \"Свердловская\", слоено-дрожжевая",
+    "manufacturer": "ООО \"РУЗСКИЙ ХЛЕБОЗАВОД\"",
+    "basis": "100 g",
+    "nutrition_text": "ООО \"РУЗСКИЙ ХЛЕБОЗАВОД\": белки 7.8 г, жиры 7.7 г, углеводы 76.7 г, в том числе сахара (общие) - 21.2 г, соль - 1 г; 407.3 ккал",
+    "nutrition": {
+      "kcal": 407.3,
+      "protein_g": 7.8,
+      "fat_g": 7.7,
+      "carbs_g": 76.7,
+      "sugar_g": 21.2,
+      "salt_g": 1.0,
+      "fiber_g": null
+    },
+    "snapshot_sha256": "8f8c2e7a0a64d6c7424ae20d589be674d9c3636ef8bfc2c056f2d35601cbc158",
+    "checked_date": "2026-12-04",
+    "identity_match": "same_original_store_article_and_named_manufacturer",
+    "source_kind": "direct_page"
+  },
+  {
+    "retail_key": "batch350-30a3db51b004483e857a-ba9a1e93",
+    "original_key": "batch350-30a3db51b004483e857a",
+    "source_url": "https://vkusvill.ru/goods/vatrushki-mini-s-tvorogom-83507/",
+    "source_title": "Ватрушки-мини с творогом, 4 шт",
+    "manufacturer": "ООО \"ТПК НВН\"",
+    "basis": "100 g",
+    "nutrition_text": "ООО \"ТПК НВН\": белки 8.2 г, жиры 12 г, углеводы 36 г, в том числе сахара (общие) - 12.8 г, соль - 0.9 г; 284.8 ккал",
+    "nutrition": {
+      "kcal": 284.8,
+      "protein_g": 8.2,
+      "fat_g": 12.0,
+      "carbs_g": 36.0,
+      "sugar_g": 12.8,
+      "salt_g": 0.9,
+      "fiber_g": null
+    },
+    "snapshot_sha256": "15c1fca14d273964bf23d75fa32f0506617dce2aafb149b9bbdcf48c5a30d526",
+    "checked_date": "2026-12-04",
+    "identity_match": "same_original_store_article_and_named_manufacturer",
+    "source_kind": "direct_page"
+  },
+  {
+    "retail_key": "batch350-30a3db51b004483e857a-aaf6be37",
+    "original_key": "batch350-30a3db51b004483e857a",
+    "source_url": "https://vkusvill.ru/goods/vatrushki-mini-s-tvorogom-83507/",
+    "source_title": "Ватрушки-мини с творогом, 4 шт",
+    "manufacturer": "ООО \"ИДЕОЛОГИЯ ЕДЫ\"",
+    "basis": "100 g",
+    "nutrition_text": "ООО \"ИДЕОЛОГИЯ ЕДЫ\": белки 14.6 г, жиры 9.4 г, углеводы 44.4 г, в том числе сахара (общие) - 17.6 г, соль - 0.5 г; 320.6 ккал",
+    "nutrition": {
+      "kcal": 320.6,
+      "protein_g": 14.6,
+      "fat_g": 9.4,
+      "carbs_g": 44.4,
+      "sugar_g": 17.6,
+      "salt_g": 0.5,
+      "fiber_g": null
+    },
+    "snapshot_sha256": "15c1fca14d273964bf23d75fa32f0506617dce2aafb149b9bbdcf48c5a30d526",
+    "checked_date": "2026-12-04",
+    "identity_match": "same_original_store_article_and_named_manufacturer",
+    "source_kind": "direct_page"
+  },
+  {
+    "retail_key": "batch350-803fc9bf1d97598bb858-eca23cb0",
+    "original_key": "batch350-803fc9bf1d97598bb858",
+    "source_url": "https://vkusvill.ru/goods/bulochki-sdobnye-48604/",
+    "source_title": "Булочки сдобные, 2 шт",
+    "manufacturer": "ООО \"ХЛЕБОКОМБИНАТ ПЕКО\"",
+    "basis": "100 g",
+    "nutrition_text": "ООО \"ХЛЕБОКОМБИНАТ ПЕКО\": белки 7.2 г, жиры 8.7 г, углеводы 50.3 г, в том числе сахара (общие) - 19.6 г, соль - 1 г; 308.3 ккал",
+    "nutrition": {
+      "kcal": 308.3,
+      "protein_g": 7.2,
+      "fat_g": 8.7,
+      "carbs_g": 50.3,
+      "sugar_g": 19.6,
+      "salt_g": 1.0,
+      "fiber_g": null
+    },
+    "snapshot_sha256": "02c206e7661596add6899d1fc2a66bcc971492f31a6e9f9016c24878b8b68e9a",
+    "checked_date": "2026-12-04",
+    "identity_match": "same_original_store_article_and_named_manufacturer",
+    "source_kind": "direct_page"
+  },
+  {
+    "retail_key": "batch350-803fc9bf1d97598bb858-a9b7d31b",
+    "original_key": "batch350-803fc9bf1d97598bb858",
+    "source_url": "https://vkusvill.ru/goods/bulochki-sdobnye-48604/",
+    "source_title": "Булочки сдобные, 2 шт",
+    "manufacturer": "ООО \"РУЗСКИЙ ХЛЕБОЗАВОД\"",
+    "basis": "100 g",
+    "nutrition_text": "ООО \"РУЗСКИЙ ХЛЕБОЗАВОД\": белки 7 г, жиры 5.8 г, углеводы 58 г, в том числе сахара (общие) - 12.5 г, соль - 0.4 г; 312.2 ккал",
+    "nutrition": {
+      "kcal": 312.2,
+      "protein_g": 7.0,
+      "fat_g": 5.8,
+      "carbs_g": 58.0,
+      "sugar_g": 12.5,
+      "salt_g": 0.4,
+      "fiber_g": null
+    },
+    "snapshot_sha256": "02c206e7661596add6899d1fc2a66bcc971492f31a6e9f9016c24878b8b68e9a",
+    "checked_date": "2026-12-04",
+    "identity_match": "same_original_store_article_and_named_manufacturer",
+    "source_kind": "direct_page"
+  },
+  {
+    "retail_key": "batch350-a91a9b40877e3fb7ff85",
+    "source_kind": "same_article_indexed_complement",
+    "original_calories": 110.0,
+    "original_calorie_source": [
+      {
+        "source_record_id": "585755",
+        "store": "Лента",
+        "url": "https://lenta.com/product/ketchup-s-gorchicejj-dojj-pak-rossiya-320g-585755/",
+        "observed_date": "2026-12-03",
+        "checked_date": "2026-12-03",
+        "basis": null,
+        "kind": "retained_indexed_official_page",
+        "snapshot_sha256": "5428100e52c755617212313a6fff344103d4b32c6c2d3d7ff4d014a4f2c9cf5a",
+        "snapshot_file": "lenta-facts.json",
+        "evidence_files": [
+          "lenta-facts.json",
+          "lenta-final.json",
+          "lenta-open-2.json"
+        ]
+      }
+    ],
+    "url": "https://lenta.com/product/585755-585755/",
+    "title": "Кетчуп HEINZ с горчицей, 320г",
+    "nutrition_basis": "100 g",
+    "kcal": null,
+    "protein_g": 1.5,
+    "fat_g": 0.2,
+    "carbs_g": 25.0,
+    "conflicting_fields": [],
+    "evidence_file": "search/batch-192.json",
+    "evidence_sha256": "4126c4f868435f31cad3b672d4d8534825829bd9ec52001a5d21d6ab9ceadfed",
+    "source_identity": [
+      "lenta.com",
+      "585755"
+    ],
+    "identity_match": "same_store_article"
+  }
+]

@@ -1,0 +1,26 @@
+{
+  "checked_date": "2026-12-04",
+  "original_held_cards": 197,
+  "queries_executed": 197,
+  "matched_source_cards": 155,
+  "source_excerpts_examined": 314,
+  "resolved_original_cards": 5,
+  "new_approved_variants": 8,
+  "remaining_held_original_cards": 192,
+  "original_batch_ready": 153,
+  "reviewed_batch_ready": 161,
+  "local_catalog_before": 10239,
+  "local_catalog_expected_after": 10247,
+  "disposition_counts": {
+    "missing_nutrition_unresolved": 145,
+    "conflicting_source_values": 5,
+    "preparation_basis_unresolved": 41,
+    "recovered": 2,
+    "packaging_revision_requires_gtin": 1,
+    "split_by_manufacturer": 3
+  },
+  "production_imported": false,
+  "USDA_used": false,
+  "automatic_missing_to_zero": false,
+  "gtin_invented": false
+}

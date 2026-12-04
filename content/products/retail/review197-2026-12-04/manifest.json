@@ -1,0 +1,19 @@
+{
+  "checked_date": "2026-12-04",
+  "schema_version": 1,
+  "auto_import": false,
+  "production_imported": false,
+  "repository_package": "Standalone audited batch; not the entire 10k local catalog or a production deployment",
+  "full_search_snapshots": "work/catalog-review197-20261204/search/",
+  "sha256": {
+    "original-held.json": "fbc69957a7daf0d3aca47c731b493bd7f10fbe4b832a9bf67b4bef6fe5ad42ad",
+    "reviewed-products.json": "468b9f16a3e19b72bd8308f9ed1a56a8df1762f7ffaede6cc13367a8c898b10f",
+    "new-approved-products.json": "e417e60272e846c5c3a8b185a3e6fdb734ea79879579abff28a291edc7febd7c",
+    "dispositions.json": "fbf87b31acb2f5561b855879967302d0af007e51ee386650a02894ed229a2521",
+    "source-evidence.json": "ebfcdb55ff44cce6b2be8b98f061efcebe699d01382fcf4474f38c0d6b820958",
+    "summary.json": "e972c49afcbd336f04b38614ed48e1b3c9bd11cbfaa837d21f7a7bba7780e164",
+    "verify_review.py": "22f9f541cf9df369629ebd82d49f1e3b239008455b15adeffc9554527a44c40a",
+    "README.md": "797822f424b088ef76175c79dd59af7bc47856ca79a3a216975aeeb005b7d732",
+    "report.html": "b0e839febf16befb165d830d0620b8a7c96fd7c48db81870ac61a381149fe7da"
+  }
+}

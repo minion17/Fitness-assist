@@ -1,0 +1,53 @@
+[
+  {
+    "excluded_key": "batch350-5e55309f5e77fe3d2669",
+    "excluded_name": "Вода питьевая негазированная Сенежская 500мл",
+    "retained_key": "batch350-b834ba050326086294e4",
+    "retained_name": "Вода Сенежская питьевая негазированная 1.5л",
+    "reason": "Одна вода и один КБЖУ в двух фасовках. 500 мл исключены как отдельный продукт; 1.5 л сохранены.",
+    "excluded_original": {
+      "retail_key": "batch350-5e55309f5e77fe3d2669",
+      "name": "Вода питьевая негазированная Сенежская 500мл",
+      "brand": "Сенежская",
+      "manufacturer": "Бобимэкс",
+      "category": "Вода",
+      "barcode": null,
+      "kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 0.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null,
+      "nutrition_basis": "100 g",
+      "stores": [
+        "Магнит",
+        "Перекрёсток"
+      ],
+      "sources": [
+        {
+          "source_record_id": "70516",
+          "store": "Перекрёсток",
+          "url": "https://www.perekrestok.ru/cat/208/p/voda-pitevaa-senezskaa-negazirovannaa-500ml-70516",
+          "observed_date": "2026-12-04",
+          "checked_date": "2026-12-04",
+          "basis": "100 g",
+          "kind": "retained_indexed_official_page",
+          "snapshot_sha256": "425def66a7f93a4648928fdc70a97d7d5928858b8b136e0e3a21df3d3d1ce06b"
+        }
+      ],
+      "review_state": "source_checked",
+      "collection_group": "water",
+      "held_reasons": [],
+      "source_nutrition": {},
+      "source_basis_text": null,
+      "discovery": {
+        "category_url": "https://magnit.ru/catalog/63803-testmmbez_gaza",
+        "position": 29,
+        "order": "store_default_order_not_verified_sales_rank"
+      },
+      "identity_family": "вода питьевая негазированная сенежская",
+      "resolved_from": "batch350-5e55309f5e77fe3d2669"
+    }
+  }
+]

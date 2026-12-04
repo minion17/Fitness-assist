@@ -1,0 +1,43 @@
+{
+  "checked_date": "2026-12-04",
+  "requested_replacements": 165,
+  "confirmed_replacements": 165,
+  "previous_ready_cards": 188,
+  "previous_pack_duplicate_removed": 1,
+  "ready_cards": 352,
+  "local_catalog_before": 10274,
+  "local_catalog_expected_after": 10438,
+  "previous_held_cards_in_ready_list": 0,
+  "new_by_category": {
+    "juice": 42,
+    "coffee": 45,
+    "buns": 36,
+    "dumplings": 19,
+    "water": 13,
+    "tea": 8,
+    "ketchup": 2
+  },
+  "new_by_store": {
+    "Лента": 47,
+    "Магнит": 72,
+    "Перекрёсток": 12,
+    "ВкусВилл": 34
+  },
+  "ready_by_category": {
+    "coffee": 74,
+    "tea": 10,
+    "water": 35,
+    "ketchup": 32,
+    "dumplings": 65,
+    "buns": 86,
+    "juice": 50
+  },
+  "new_with_sugar": 1,
+  "new_with_salt": 1,
+  "new_with_fiber": 1,
+  "equal_50_per_category": false,
+  "gtin_invented": false,
+  "missing_to_zero": false,
+  "cafe_menu_added": false,
+  "production_imported": false
+}

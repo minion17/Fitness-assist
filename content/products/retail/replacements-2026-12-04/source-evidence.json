@@ -1,0 +1,4906 @@
+[
+  {
+    "retail_key": "replacement165-aae2f5299070d896fb83",
+    "name": "Сок RICH Апельсин, 1л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/sok-apelsinovyjj-tpak-rossiya-1l-013032/",
+    "source_document_sha256": "ece210640d86d3fa148e6136c6767d848673e1378d51ee7dec886f1c872ade97",
+    "source_document_file": "search/batch-001.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 36.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 9.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 36.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 9.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Сок RICH Апельсин, 1L"
+  },
+  {
+    "retail_key": "replacement165-ee628f81618ea9723c25",
+    "name": "Кофе молотый Жокей По-восточному 100г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1524200098-kofe_zhokey_molotyy_po_vostochnomu_100g",
+    "source_document_sha256": "14fae1768979c9131c916dbe289037aa4c39b12c85485cd6048efdca487f3c94",
+    "source_document_file": "magnit-pages/ee628f81618ea9723c255c25c30332d88b4d72cbb6f29d4c244b5b7d007439d6.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 218.0,
+      "protein_g": 13.9,
+      "fat_g": 14.4,
+      "carbs_g": 2.8,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "218",
+      "белки": "13.9",
+      "жиры": "14.4",
+      "углеводы": "2.8"
+    },
+    "source_title": "Кофе молотый Жокей По-восточному 100г"
+  },
+  {
+    "retail_key": "replacement165-ce6ff64f18669911b144",
+    "name": "Сдоба Ромашка ХК Лавина 300г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/2119639953-sdoba_romashka_0_3kg_p_up_lavina",
+    "source_document_sha256": "51d7a1e273ad5e589fa6f0f88f53aa4ac2e62b145df8e77ae59e10d0f65d38b7",
+    "source_document_file": "magnit-pages/ce6ff64f18669911b144446171a734ed147a1cd4d0597bda952a2e661af520ef.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 300.0,
+      "protein_g": 8.0,
+      "fat_g": 8.0,
+      "carbs_g": 50.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "300",
+      "белки": "8",
+      "жиры": "8",
+      "углеводы": "50"
+    },
+    "source_title": "Сдоба Ромашка ХК Лавина 300г"
+  },
+  {
+    "retail_key": "replacement165-164fbb85e40175541798",
+    "name": "Пельмени Цезарь Гордость Сибири 800г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000247962-tsezar_pelmeni_gordost_sibiri_gov_svin_0_8kg_morozko_8",
+    "source_document_sha256": "d391aa87ca63d88c6ae4750578be3231f9ccf1297a91dc4d648b62179a059363",
+    "source_document_file": "magnit-pages/164fbb85e4017554179800024bc7b96c149479f9eb8eb998cff0f10c1a67af3c.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 307.0,
+      "protein_g": 8.7,
+      "fat_g": 17.7,
+      "carbs_g": 28.3,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "307",
+      "белки": "8.7",
+      "жиры": "17.7",
+      "углеводы": "28.3"
+    },
+    "source_title": "Пельмени Цезарь Гордость Сибири 800г"
+  },
+  {
+    "retail_key": "replacement165-84168d491aecf3ff226e",
+    "name": "Вода питьевая AQUA MINERALE негазированная, 2л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/voda-pitevaya-negaz-pet-rossiya-2l-18905/",
+    "source_document_sha256": "276c98108f3021008610be7934c5e5312d2c71ab1daa319fa5c3609feeedc348",
+    "source_document_file": "search/batch-004.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 0.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 0.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Вода питьевая AQUA MINERALE негазированная, 2L"
+  },
+  {
+    "retail_key": "replacement165-a9c5e9153d1dfca31ff6",
+    "name": "Чай зеленый Tess Flirt 25пак 37.5г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1032420019-chay_tess_25pak",
+    "source_document_sha256": "634cfbd8f1508c4c82e5a7aceb0a92308757a0a1d98e8e9ea27a81920be864ad",
+    "source_document_file": "magnit-pages/a9c5e9153d1dfca31ff6f84325f2562c6b9728d6c5fa0dcd50a9971063e760b3.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 209.0,
+      "protein_g": 4.5,
+      "fat_g": 2.6,
+      "carbs_g": 41.5,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "209",
+      "белки": "4.5",
+      "жиры": "2.6",
+      "углеводы": "41.5"
+    },
+    "source_title": "Чай зеленый Tess Flirt 25пак 37.5г"
+  },
+  {
+    "retail_key": "replacement165-940a59596619a37fbcd5",
+    "name": "Кетчуп томатный ПОМИДОРКА Аджика, 350г",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/ketchup-adzhika-paster-rossiya-350g-794371/",
+    "source_document_sha256": "2177fba517b79db90876755037b952bc2648d9bfab7aabc6c933bf262df21411",
+    "source_document_file": "search/batch-042.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 110.0,
+      "protein_g": 1.5,
+      "fat_g": 0.0,
+      "carbs_g": 25.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 110.0,
+      "protein_g": 1.5,
+      "fat_g": 0.0,
+      "carbs_g": 25.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Кетчуп томатный ПОМИДОРКА Аджика, 350г"
+  },
+  {
+    "retail_key": "replacement165-b1a3ffdb74f188e61e73",
+    "name": "Сок J7 Яблоко и персик с мякотью, без сахара, 0.97л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/510426-510426/",
+    "source_document_sha256": "ece210640d86d3fa148e6136c6767d848673e1378d51ee7dec886f1c872ade97",
+    "source_document_file": "search/batch-001.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 40.0,
+      "protein_g": 0.3,
+      "fat_g": 0.0,
+      "carbs_g": 10.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 40.0,
+      "protein_g": 0.3,
+      "fat_g": 0.0,
+      "carbs_g": 10.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Сок J7 Яблоко и персик с мякотью, без сахара, 0.97L"
+  },
+  {
+    "retail_key": "replacement165-ab7af4b6df9ee664433e",
+    "name": "Кофе растворимый Жокей Gold сублимированный 75г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000458035-zhokey_gold_kofe_rastvorimyy_sublimirovannyy_75g_d_p",
+    "source_document_sha256": "7d92c0f4ea1645e5e4fc539d5db391eb2845ba99f6db14b868a663fb4fa3e494",
+    "source_document_file": "magnit-pages/ab7af4b6df9ee664433e63abc6f95d6d33eb1a16f3bf65cc15a761661377b4d2.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 202.0,
+      "protein_g": 14.0,
+      "fat_g": 16.0,
+      "carbs_g": 0.4,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "202",
+      "белки": "14",
+      "жиры": "16",
+      "углеводы": "0.4"
+    },
+    "source_title": "Кофе растворимый Жокей Gold сублимированный 75г"
+  },
+  {
+    "retail_key": "replacement165-994e3157fc6e75c151fa",
+    "name": "Булочка с шоколадной начинкой Золотой колос 65г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000187473-bulochka_s_shokoladnoy_nachink_0_065kg_fl_p_abacharaev_a_s",
+    "source_document_sha256": "51747b1449d2695b913f96dc67d9ed78af11c351ba241f2d21db9a024f84b6de",
+    "source_document_file": "magnit-pages/994e3157fc6e75c151fa7dc9c866975bcae2e3177f4538e71fcc8aae46aaf8ed.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 350.0,
+      "protein_g": 6.0,
+      "fat_g": 13.0,
+      "carbs_g": 51.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "350",
+      "белки": "6",
+      "жиры": "13",
+      "углеводы": "51"
+    },
+    "source_title": "Булочка с шоколадной начинкой Золотой колос 65г"
+  },
+  {
+    "retail_key": "replacement165-ba566366113522233009",
+    "name": "Пельмени Классические Мираторг 600г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/8000026407-miratorg_pelmeni_klassicheskie_0_6kg_fl_p",
+    "source_document_sha256": "06903d88a45e68c07ff29cb52bac339e7a5f985393e1c948a4e98b06550dcb93",
+    "source_document_file": "magnit-pages/ba566366113522233009e3c47ceed78f7fe99de6a89898efec308d5d304b803c.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 320.0,
+      "protein_g": 10.0,
+      "fat_g": 18.0,
+      "carbs_g": 29.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "320",
+      "белки": "10",
+      "жиры": "18",
+      "углеводы": "29"
+    },
+    "source_title": "Пельмени Классические Мираторг 600г"
+  },
+  {
+    "retail_key": "replacement165-f038db2ccd4d520155cd",
+    "name": "Вода Славяновская минеральная природная лечебно-столовая питьевая, 1л",
+    "store": "Перекрёсток",
+    "source_url": "https://www.perekrestok.ru/cat/208/p/voda-slavanovskaa-mineralnaa-prirodnaa-lecebno-stolovaa-pitevaa-1l-4241397",
+    "source_document_sha256": "abafe2c1b2fa8bb0dae36e900ec30e1d1693e09ac5f921340d0e9995733cb332",
+    "source_document_file": "search/batch-008.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 0.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 0.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Вода Славяновская минеральная природная лечебно-столовая питьевая, 1л"
+  },
+  {
+    "retail_key": "replacement165-bba9757b587e0a3babb3",
+    "name": "Чай черный Pleasure с шиповником и яблоком Tess 25пак*1.5г 37.5г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1039990273-chay_chernyy_tess_pleasure_s_shipovnikom_i_yablokom_25pak",
+    "source_document_sha256": "75bb539a0914e4d9d2994fdcb45d2ec8bb3d95f400d8eebfd10d2aa03891b806",
+    "source_document_file": "magnit-pages/bba9757b587e0a3babb32222418001d4480accae46e8183ef61dc259bfb09019.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 57.0,
+      "protein_g": 3.0,
+      "fat_g": 1.8,
+      "carbs_g": 8.7,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "57",
+      "белки": "3",
+      "жиры": "1.8",
+      "углеводы": "8.7"
+    },
+    "source_title": "Чай черный Pleasure с шиповником и яблоком Tess 25пак*1.5г 37.5г"
+  },
+  {
+    "retail_key": "replacement165-50b8709b8224e9d1839c",
+    "name": "Кетчуп ПОМИДОРКА Острый, 350г",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/ketchup-ostryjj-paster-dojj-pak-rossiya-350g-748664/",
+    "source_document_sha256": "2177fba517b79db90876755037b952bc2648d9bfab7aabc6c933bf262df21411",
+    "source_document_file": "search/batch-042.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 110.0,
+      "protein_g": 1.5,
+      "fat_g": 0.0,
+      "carbs_g": 25.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 110.0,
+      "protein_g": 1.5,
+      "fat_g": 0.0,
+      "carbs_g": 25.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Кетчуп ПОМИДОРКА Острый, 350г"
+  },
+  {
+    "retail_key": "replacement165-1896032e431aebc2cfa2",
+    "name": "Сок J7 Апельсин с мякотью, без сахара, 0.97л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/092183/",
+    "source_document_sha256": "46efff43d5367aa63cfde58e5fb218e4d1deabb18c58a1609885886438e97f69",
+    "source_document_file": "search/batch-002.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 35.0,
+      "protein_g": 0.7,
+      "fat_g": 0.0,
+      "carbs_g": 9.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 35.0,
+      "protein_g": 0.7,
+      "fat_g": 0.0,
+      "carbs_g": 9.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Сок J7 Апельсин с мякотью, без сахара, 0.97L"
+  },
+  {
+    "retail_key": "replacement165-2d7cf4a9614f9e01dec2",
+    "name": "Кофе молотый Jardin Original Oro Medium Roast 250г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000446778-jardin_original_oro_medium_roast_kofe_molotyy_250g_st_beg",
+    "source_document_sha256": "8a5cebb148937e4e22f8186fa6c7b35d75084a839fc26679cff283389501a437",
+    "source_document_file": "magnit-pages/2d7cf4a9614f9e01dec211dd1632e9cc950ef29c70e401134b6c0a640ff2c66d.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 331.0,
+      "protein_g": 14.0,
+      "fat_g": 14.0,
+      "carbs_g": 30.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "331",
+      "белки": "14",
+      "жиры": "14",
+      "углеводы": "30"
+    },
+    "source_title": "Кофе молотый Jardin Original Oro Medium Roast 250г"
+  },
+  {
+    "retail_key": "replacement165-72521e22d65be3dc483c",
+    "name": "Ватрушка с творогом и черникой, 130 г",
+    "store": "ВкусВилл",
+    "source_url": "https://vkusvill.ru/goods/vatrushka-s-tvorogom-i-chernikoy-123280/",
+    "source_document_sha256": "0c120243dfa5c6a9e3f8b5e0674749b7ba9b97a9b935ed0117fbe049fa839119",
+    "source_document_file": "vkusvill-pages/72521e22d65be3dc483ceec0b25e7f9f768b31a672e6be9859419f7e69778649.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 290.2,
+      "protein_g": 11.9,
+      "fat_g": 9.8,
+      "carbs_g": 38.6,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": [
+      {
+        "kcal": 290.2,
+        "protein_g": 11.9,
+        "fat_g": 9.8,
+        "carbs_g": 38.6,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 11.9, \"жиры\": 9.8, \"ккал\": 290.2, \"углеводы\": 38.6}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "source_title": "Ватрушка с творогом и черникой, 130 г"
+  },
+  {
+    "retail_key": "replacement165-39df6a722c7bea0fc51e",
+    "name": "Вареники с творогом 450г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000572643-vareniki_s_tvorogom_450g_k_up_derkach_n_i_",
+    "source_document_sha256": "02b2b9fd1cf6de4ee8b343f79bf25962cf66b64da1cc2f0d754af0778a27b040",
+    "source_document_file": "magnit-pages/39df6a722c7bea0fc51e8bf86f0035e3d73f09f930040699e60242c661722b3d.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 190.0,
+      "protein_g": 9.9,
+      "fat_g": 2.2,
+      "carbs_g": 25.1,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "190",
+      "белки": "9.9",
+      "жиры": "2.2",
+      "углеводы": "25.1"
+    },
+    "source_title": "Вареники с творогом 450г"
+  },
+  {
+    "retail_key": "replacement165-d8fc0216b544d2db1c77",
+    "name": "Вода Ессентуки №17 газированная лечебная 450мл",
+    "store": "Перекрёсток",
+    "source_url": "https://www.perekrestok.ru/cat/208/p/voda-essentuki-no17-gazirovannaa-lecebnaa-450ml-3977406",
+    "source_document_sha256": "a089dff2fa8e6aecc3787fbabb93512efeee1a8a35bdb52eb9562d60296cfb9c",
+    "source_document_file": "search/batch-010.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 0.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 0.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Вода Ессентуки №17 газированная лечебная 450мл"
+  },
+  {
+    "retail_key": "replacement165-19eb39350132798e1bfd",
+    "name": "Черный чай Вишневый сад Краснодарский Гост 100г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/8000073428-krasnodarskiy_gost_ruchnoy_sbor_chernyy_vishnevyy_sad_100g",
+    "source_document_sha256": "4ad394450e1fecf677581509ad500d9796596938410ecb34b4575b8b15a7c4e8",
+    "source_document_file": "magnit-pages/19eb39350132798e1bfd0ad31ce9eb7c788ff4dad53f482af6930ca530953dc9.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 141.0,
+      "protein_g": 20.0,
+      "fat_g": 5.1,
+      "carbs_g": 4.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "141",
+      "белки": "20",
+      "жиры": "5.1",
+      "углеводы": "4"
+    },
+    "source_title": "Черный чай Вишневый сад Краснодарский Гост 100г"
+  },
+  {
+    "retail_key": "replacement165-af2f1e486a586977557d",
+    "name": "Сок RICH Яблоко, 1л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/sok-yablochnyjj-osvet-tpak-rossiya-1l-42970/",
+    "source_document_sha256": "46efff43d5367aa63cfde58e5fb218e4d1deabb18c58a1609885886438e97f69",
+    "source_document_file": "search/batch-002.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 42.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 10.5,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 42.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 10.5,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Сок RICH Яблоко, 1L"
+  },
+  {
+    "retail_key": "replacement165-b77860a3c49f40de3eca",
+    "name": "Кофе растворимый Нескафе Латте 18г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000275503-nescafe_kofe_12385590_latte_18g_sashet_ooo_nestle_kuban_240",
+    "source_document_sha256": "2ebc752e818d3b17bba9fb4f424770b9c52cc1efcfe71866922d3d40d47cf2c9",
+    "source_document_file": "magnit-pages/b77860a3c49f40de3ecaca7b99f09974d4d1153ee03d81b3df5335846394e6db.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 434.0,
+      "protein_g": 2.3,
+      "fat_g": 11.0,
+      "carbs_g": 80.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "434",
+      "белки": "2.3",
+      "жиры": "11",
+      "углеводы": "80"
+    },
+    "source_title": "Кофе растворимый Нескафе Латте 18г"
+  },
+  {
+    "retail_key": "replacement165-58df0c956874dcbc664d",
+    "name": "Плюшка сдобная с посыпкой 2 шт",
+    "store": "ВкусВилл",
+    "source_url": "https://vkusvill.ru/goods/plyushka-sdobnaya-s-posypkoy-2-sht-77145/",
+    "source_document_sha256": "f894adfcf3b1725dd1fe82e2abe655d53ee86c93d80ccf8a9cac1ab08c9474d3",
+    "source_document_file": "vkusvill-pages/58df0c956874dcbc664da30eb80e6d8421f5a84df09db077d62017a961f5d1dd.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 341.6,
+      "protein_g": 8.0,
+      "fat_g": 8.4,
+      "carbs_g": 58.5,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": [
+      {
+        "kcal": 341.6,
+        "protein_g": 8.0,
+        "fat_g": 8.4,
+        "carbs_g": 58.5,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 8.0, \"жиры\": 8.4, \"ккал\": 341.6, \"углеводы\": 58.5}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "source_title": "Плюшка сдобная с посыпкой 2 шт"
+  },
+  {
+    "retail_key": "replacement165-92c2626f054774c6adfe",
+    "name": "Пельмени Мираторг со сливочным маслом с отборной говядиной 700г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000543297-miratorg_pelmeni_so_sliv_masl_s_otb_gov_0_7kg_miratorg",
+    "source_document_sha256": "d04cf223763398dd76607d24de024b37c46c176f7ddf4d0c290b3606168078b1",
+    "source_document_file": "magnit-pages/92c2626f054774c6adfea378b935470e46afa1dd1f753e60bcc1c605871165b3.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 320.0,
+      "protein_g": 10.0,
+      "fat_g": 18.0,
+      "carbs_g": 29.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "320",
+      "белки": "10",
+      "жиры": "18",
+      "углеводы": "29"
+    },
+    "source_title": "Пельмени Мираторг со сливочным маслом с отборной говядиной 700г"
+  },
+  {
+    "retail_key": "replacement165-31f7a635cee390d71c2e",
+    "name": "Вода Нарзан минеральная лечебно-столовая газированная, 500мл",
+    "store": "Перекрёсток",
+    "source_url": "https://www.perekrestok.ru/cat/208/p/voda-narzan-mineralnaa-lecebno-stolovaa-gazirovannaa-500ml-51503",
+    "source_document_sha256": "a089dff2fa8e6aecc3787fbabb93512efeee1a8a35bdb52eb9562d60296cfb9c",
+    "source_document_file": "search/batch-010.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 0.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 0.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Вода Нарзан минеральная лечебно-столовая газированная, 500мл"
+  },
+  {
+    "retail_key": "replacement165-9ab068b4913ee9598c0e",
+    "name": "Черный чай Земляника со сливками Краснодарский Гост 100г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/8000073425-krasnodarskiy_gost_ruchnoy_sbor_chern_zemlyanika_slivki_100g",
+    "source_document_sha256": "cef237038e31c1361c838e6a8b71b6b81dae743ce9f13ad79f49cbce6b4ca0fe",
+    "source_document_file": "magnit-pages/9ab068b4913ee9598c0ec77de6b7c87d92939067bc1f45a34c59171dd0534691.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 141.0,
+      "protein_g": 20.0,
+      "fat_g": 5.1,
+      "carbs_g": 4.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "141",
+      "белки": "20",
+      "жиры": "5.1",
+      "углеводы": "4"
+    },
+    "source_title": "Черный чай Земляника со сливками Краснодарский Гост 100г"
+  },
+  {
+    "retail_key": "replacement165-7f16fc58d330d9eabf1d",
+    "name": "Нектар J7 Ананас с мякотью, 0.97л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/nektar-ananasovyjj-s-myak-tpak-rossiya-097l-092185/",
+    "source_document_sha256": "46efff43d5367aa63cfde58e5fb218e4d1deabb18c58a1609885886438e97f69",
+    "source_document_file": "search/batch-002.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 45.0,
+      "protein_g": 0.3,
+      "fat_g": 0.0,
+      "carbs_g": 11.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 45.0,
+      "protein_g": 0.3,
+      "fat_g": 0.0,
+      "carbs_g": 11.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Нектар J7 Ананас с мякотью, 0.97L"
+  },
+  {
+    "retail_key": "replacement165-6b64c069fd53106e3866",
+    "name": "Кофе молотый Julius Meinl Jubilaum 220г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000548582-julius_meinl_jubilaum_kofe_molotyy_220g_v_up",
+    "source_document_sha256": "9ec03917ae8953de7602d634dd487a0875262b3d0db9988d66aeaf82607f06c8",
+    "source_document_file": "magnit-pages/6b64c069fd53106e38660639fbf4de0d02ea785f32b45f5496e3cda85569d9b5.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 287.0,
+      "protein_g": 10.4,
+      "fat_g": 15.4,
+      "carbs_g": 28.5,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "287",
+      "белки": "10.4",
+      "жиры": "15.4",
+      "углеводы": "28.5"
+    },
+    "source_title": "Кофе молотый Julius Meinl Jubilaum 220г"
+  },
+  {
+    "retail_key": "replacement165-b35c2d611a5a357df25a",
+    "name": "Улитка с творожным кремом и корицей",
+    "store": "ВкусВилл",
+    "source_url": "https://vkusvill.ru/goods/ulitka-s-tvorozhnym-kremom-i-koritsey-47299/",
+    "source_document_sha256": "68ec93d3a9cafedbf9379a0a04b74710877b5e4b3f86c2456dcdf4c6aaf6d68d",
+    "source_document_file": "vkusvill-pages/b35c2d611a5a357df25a84f0a24663f516522e06341e3a731609c34bc729379c.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 299.7,
+      "protein_g": 6.8,
+      "fat_g": 9.3,
+      "carbs_g": 47.2,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": [
+      {
+        "kcal": 299.7,
+        "protein_g": 6.8,
+        "fat_g": 9.3,
+        "carbs_g": 47.2,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 6.8, \"жиры\": 9.3, \"ккал\": 299.7, \"углеводы\": 47.2}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "source_title": "Улитка с творожным кремом и корицей"
+  },
+  {
+    "retail_key": "replacement165-b96d4a906485bfe826bd",
+    "name": "Пельмени Цезарь с телятиной 700г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000349473-tsezar_pelmeni_s_telyatinoy_700g_polietilenovaya_upakovka_ooo_morozko_12",
+    "source_document_sha256": "5890fc74e24fa5b5fe008f0f3bca53eb48773926310b948894e441e64ce0c0a9",
+    "source_document_file": "magnit-pages/b96d4a906485bfe826bd3fea9097c97ae410879cc72c11e4ce320a9641cd9bd8.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 335.0,
+      "protein_g": 12.0,
+      "fat_g": 23.1,
+      "carbs_g": 24.7,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "335",
+      "белки": "12",
+      "жиры": "23.1",
+      "углеводы": "24.7"
+    },
+    "source_title": "Пельмени Цезарь с телятиной 700г"
+  },
+  {
+    "retail_key": "replacement165-70ed22bd8b26f2167d36",
+    "name": "Вода Donat Mg минеральная лечебно-столовая газированная, 1л",
+    "store": "Перекрёсток",
+    "source_url": "https://www.perekrestok.ru/cat/208/p/voda-donat-mg-mineralnaa-lecebno-stolovaa-gazirovannaa-1l-54819",
+    "source_document_sha256": "a089dff2fa8e6aecc3787fbabb93512efeee1a8a35bdb52eb9562d60296cfb9c",
+    "source_document_file": "search/batch-010.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 0.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 0.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Вода Donat Mg минеральная лечебно-столовая газированная, 1л"
+  },
+  {
+    "retail_key": "replacement165-aa9aee6e9f4deaffb9c6",
+    "name": "Чай черный Tess Banana Split с ароматом клубники и банана 20пак",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000281643-chay_chernyy_tess_banana_split_s_aromatom_klubniki_i_banana_20pak",
+    "source_document_sha256": "20e1c9d43ed496927245a3cde8576b74b43f2de69d85aa3fcf187b2bbc6feeb7",
+    "source_document_file": "magnit-pages/aa9aee6e9f4deaffb9c6553e5138230ec6bb3e5ce6c43b83274c3c95d93ab3b5.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 549.0,
+      "protein_g": 9.2,
+      "fat_g": 35.1,
+      "carbs_g": 51.1,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "549",
+      "белки": "9.2",
+      "жиры": "35.1",
+      "углеводы": "51.1"
+    },
+    "source_title": "Чай черный Tess Banana Split с ароматом клубники и банана 20пак"
+  },
+  {
+    "retail_key": "replacement165-8bf1a8b7b6e2ecb9de44",
+    "name": "Нектар J7 из апельсинов и мандаринов с мякотью, 0.97л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/739699-739699/",
+    "source_document_sha256": "46efff43d5367aa63cfde58e5fb218e4d1deabb18c58a1609885886438e97f69",
+    "source_document_file": "search/batch-002.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 45.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 11.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 45.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 11.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Нектар J7 из апельсинов и мандаринов с мякотью, 0.97L"
+  },
+  {
+    "retail_key": "replacement165-db3cfbc76cba27e1fb77",
+    "name": "Кофе растворимый сублимированный Kaffa Fresco Espresso Style 100г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/8000163618-kaffa_fresco_espresso_style_kofe_rastvor_sublim_100g_pod_up",
+    "source_document_sha256": "b8e9abd5f8153313dd5fb2665519dbef3772e9a30a54fdc9963c68fd1c5279e6",
+    "source_document_file": "magnit-pages/db3cfbc76cba27e1fb77d20b0167048bb8ea0d075cf841fca8894193616f838e.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 230.0,
+      "protein_g": 20.0,
+      "fat_g": 0.6,
+      "carbs_g": 35.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "230",
+      "белки": "20",
+      "жиры": "0.6",
+      "углеводы": "35"
+    },
+    "source_title": "Кофе растворимый сублимированный Kaffa Fresco Espresso Style 100г"
+  },
+  {
+    "retail_key": "replacement165-cd12a51d4cabf34dd822",
+    "name": "Рогалик сдобный \"Абрикос-курага\"",
+    "store": "ВкусВилл",
+    "source_url": "https://vkusvill.ru/goods/rogalik-sdobnyy-abrikos-kuraga-80732/",
+    "source_document_sha256": "5b58aeb611c02824d1b0c9b11a741c15f69799aab5eb1b09524021ce83f92c21",
+    "source_document_file": "vkusvill-pages/cd12a51d4cabf34dd8225ff14adf5c97c237fd47c9abb3040dd90681fa72b8ca.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 335.4,
+      "protein_g": 6.4,
+      "fat_g": 3.8,
+      "carbs_g": 68.9,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": [
+      {
+        "kcal": 335.4,
+        "protein_g": 6.4,
+        "fat_g": 3.8,
+        "carbs_g": 68.9,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 6.4, \"жиры\": 3.8, \"ккал\": 335.4, \"углеводы\": 68.9}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "source_title": "Рогалик сдобный \"Абрикос-курага\""
+  },
+  {
+    "retail_key": "replacement165-ef75526c9caa0fe2b43f",
+    "name": "Пельмени Цезарь Император 800г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000342236-tsezar_pelmeni_gosudar_imperator_0_8kg_polietilenovaya_upakovka_ooo_morozko_8",
+    "source_document_sha256": "9b5c4eaac9960965e64c0ffd99c946bdf81fbc8f74f252d71198bfb60a5f84cc",
+    "source_document_file": "magnit-pages/ef75526c9caa0fe2b43f264726e490051b0a06501ae7bba18f3e5af3da610fa1.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 299.0,
+      "protein_g": 9.7,
+      "fat_g": 18.9,
+      "carbs_g": 22.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "299",
+      "белки": "9.7",
+      "жиры": "18.9",
+      "углеводы": "22"
+    },
+    "source_title": "Пельмени Цезарь Император 800г"
+  },
+  {
+    "retail_key": "replacement165-8c5a6531608b1d091d7c",
+    "name": "Вода Джермук минеральная лечебно-столовая газированная, 1л",
+    "store": "Перекрёсток",
+    "source_url": "https://www.perekrestok.ru/cat/208/p/voda-dzermuk-mineralnaa-lecebno-stolovaa-gazirovannaa-1l-3193325",
+    "source_document_sha256": "2106849295ec001c171ce5db16c7766ae908a78ceeb0b4148876d009e8f5ecc8",
+    "source_document_file": "search/batch-011.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 0.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 0.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Вода Джермук минеральная лечебно-столовая газированная, 1л"
+  },
+  {
+    "retail_key": "replacement165-27687d08ba4ad6c1c834",
+    "name": "Чай черный Краснодарский Гост Ручной сбор Бергамот 100г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000551008-krasnodarskiy_gost_chay_chern_ruchnoy_sbor_bergamot_100g",
+    "source_document_sha256": "c8a0e28fe34bc34328508a5a2b67797db9c47f6b3f4eb42688246e5c41a06f42",
+    "source_document_file": "magnit-pages/27687d08ba4ad6c1c8346e704d3241fc1cb4c51b499d7bd4d9a7ea00387dd7a3.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 140.9,
+      "protein_g": 20.0,
+      "fat_g": 5.1,
+      "carbs_g": 4.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "140.9",
+      "белки": "20",
+      "жиры": "5.1",
+      "углеводы": "4"
+    },
+    "source_title": "Чай черный Краснодарский Гост Ручной сбор Бергамот 100г"
+  },
+  {
+    "retail_key": "replacement165-9797eccf28f5c4f9f9a7",
+    "name": "Сок 365 ДНЕЙ Томатный, 0.95л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/sok-tomatnyjj-tpak-rossiya-095l-354404/",
+    "source_document_sha256": "c55fa70322dbc1a60c447a13e8723a6e571164ddf0a91f4dd635d1206510e910",
+    "source_document_file": "search/batch-003.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 20.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 5.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 20.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 5.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Сок 365 ДНЕЙ Томатный, 0.95L"
+  },
+  {
+    "retail_key": "replacement165-9a14c123aa4d7963fd14",
+    "name": "Кофе растворимый Нескафе Классик 60г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000271035-kofe_nescafe_classic_rastvorimyy_60g",
+    "source_document_sha256": "739fa9aaca7cb89912c7029dd2c2b39745d70c4d4d5cb92b4fcdf22fc462845d",
+    "source_document_file": "magnit-pages/9a14c123aa4d7963fd147f8921bbfee6807672cfcfdd3ae641c18795f5df6a54.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 318.0,
+      "protein_g": 13.2,
+      "fat_g": 0.4,
+      "carbs_g": 54.3,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "318",
+      "белки": "13.2",
+      "жиры": "0.4",
+      "углеводы": "54.3"
+    },
+    "source_title": "Кофе растворимый Нескафе Классик 60г"
+  },
+  {
+    "retail_key": "replacement165-a8aa7a19e17b3faac959",
+    "name": "Рогалик сдобный с вишневой начинкой",
+    "store": "ВкусВилл",
+    "source_url": "https://vkusvill.ru/goods/rogalik-sdobnyy-s-vishnevoy-nachinkoy-80342/",
+    "source_document_sha256": "1a1ff8f0a6f21b0d65baf51989b8f7a3e3b5ee79ad77fcbe5dd9e98f4e4763b2",
+    "source_document_file": "vkusvill-pages/a8aa7a19e17b3faac9591c40c28c63de63ef8749082bf2271eaa60238c5b8a9d.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 346.4,
+      "protein_g": 4.2,
+      "fat_g": 3.2,
+      "carbs_g": 75.2,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": [
+      {
+        "kcal": 346.4,
+        "protein_g": 4.2,
+        "fat_g": 3.2,
+        "carbs_g": 75.2,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 4.2, \"жиры\": 3.2, \"ккал\": 346.4, \"углеводы\": 75.2}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "source_title": "Рогалик сдобный с вишневой начинкой"
+  },
+  {
+    "retail_key": "replacement165-00b6b9dc0fa397ab5563",
+    "name": "Вареники с картофелем 450г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000572644-vareniki_s_kartofelem_450g_k_up_derkach_n_i_",
+    "source_document_sha256": "83f1b6007bcc4508877372d453fd545bbd732c5f62844bb66aee97e41564e559",
+    "source_document_file": "magnit-pages/00b6b9dc0fa397ab556358e0a68976a8c8dee959482fcaa686cda0e938b40b22.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 165.0,
+      "protein_g": 5.0,
+      "fat_g": 3.0,
+      "carbs_g": 30.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "165",
+      "белки": "5",
+      "жиры": "3",
+      "углеводы": "30"
+    },
+    "source_title": "Вареники с картофелем 450г"
+  },
+  {
+    "retail_key": "replacement165-c39845e0178d226abf1d",
+    "name": "Вода Новотерская Целебная минеральная лечебно-столовая газированная, 1.5л",
+    "store": "Перекрёсток",
+    "source_url": "https://www.perekrestok.ru/cat/208/p/voda-novoterskaa-celebnaa-mineralnaa-lecebno-stolovaa-gazirovannaa-1-5l-3584",
+    "source_document_sha256": "2106849295ec001c171ce5db16c7766ae908a78ceeb0b4148876d009e8f5ecc8",
+    "source_document_file": "search/batch-011.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 0.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 0.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Вода Новотерская Целебная минеральная лечебно-столовая газированная, 1.5л"
+  },
+  {
+    "retail_key": "replacement165-42d7c89091ad6f05bb15",
+    "name": "Напиток чайный ФАБРИКА ПРИРОДЫ с малиной и мятой, 50г",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/napitok-chajjnyjj-s-malinojj-i-myatojj-mu-rossiya-50g-882336/",
+    "source_document_sha256": "d629e3999122d4407d319eea0fb4498f0c3e3961effdb253676bf2c741722995",
+    "source_document_file": "search/batch-009.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 299.0,
+      "protein_g": 16.5,
+      "fat_g": 3.2,
+      "carbs_g": 55.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 299.0,
+      "protein_g": 16.5,
+      "fat_g": 3.2,
+      "carbs_g": 55.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Напиток чайный ФАБРИКА ПРИРОДЫ с малиной и мятой, 50г"
+  },
+  {
+    "retail_key": "replacement165-7704cde69f6606539a90",
+    "name": "Нектар RICH Персик, 1л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/062479-62479/",
+    "source_document_sha256": "40f6c89aa974bad718000b9b8c8d9fcda520db9d3662795c344f0cc433101063",
+    "source_document_file": "search/batch-006.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 48.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 12.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 48.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 12.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Нектар RICH Персик, 1L"
+  },
+  {
+    "retail_key": "replacement165-d51396c7d33b39f65114",
+    "name": "Кофе растворимый Milagro Gold Roast 95г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000273674-kofe_rastvorimyy_milagro_gold_roast_95g",
+    "source_document_sha256": "9db865715ff320d7dccc6c2d9593131c4cc8f9ab95172869ff823de728ad498c",
+    "source_document_file": "magnit-pages/d51396c7d33b39f6511452fde9df2a818a0c14dd244869b59bb0aacbc3bef71f.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 119.0,
+      "protein_g": 15.0,
+      "fat_g": 3.6,
+      "carbs_g": 7.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "119",
+      "белки": "15",
+      "жиры": "3.6",
+      "углеводы": "7"
+    },
+    "source_title": "Кофе растворимый Milagro Gold Roast 95г"
+  },
+  {
+    "retail_key": "replacement165-081e0616421aebaf7b50",
+    "name": "Плюшка \"Домашняя\" с маком, 150 г",
+    "store": "ВкусВилл",
+    "source_url": "https://vkusvill.ru/goods/plyushka-domashnyaya-s-makom-124528/",
+    "source_document_sha256": "b7cb41de3b0bb49a112a979dc588ca07443c4ea075ae8939e5a84db16afa3f04",
+    "source_document_file": "vkusvill-pages/081e0616421aebaf7b50b8b43c9f7ac89d8ff3ad78c2bb10b36de8bf4cae246f.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 336.5,
+      "protein_g": 6.8,
+      "fat_g": 10.1,
+      "carbs_g": 54.6,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": [
+      {
+        "kcal": 336.5,
+        "protein_g": 6.8,
+        "fat_g": 10.1,
+        "carbs_g": 54.6,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 6.8, \"жиры\": 10.1, \"ккал\": 336.5, \"углеводы\": 54.6}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "source_title": "Плюшка \"Домашняя\" с маком, 150 г"
+  },
+  {
+    "retail_key": "replacement165-c924a4e448d22b0483c0",
+    "name": "Вареники с клубникой чистый состав 450г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000569375-vareniki_s_klubnikoy_chistyy_sostav_450g",
+    "source_document_sha256": "9c2b98c1eec036c9d358c7e03637219b52cc05fc86206f7e15714ee40ed69c00",
+    "source_document_file": "magnit-pages/c924a4e448d22b0483c078aab4cbb91889d1ec163518fc3edce9431341fe1cea.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 180.0,
+      "protein_g": 4.0,
+      "fat_g": 1.0,
+      "carbs_g": 40.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "180",
+      "белки": "4",
+      "жиры": "1",
+      "углеводы": "40"
+    },
+    "source_title": "Вареники с клубникой чистый состав 450г"
+  },
+  {
+    "retail_key": "replacement165-4816d3a998f00a278534",
+    "name": "Вода Липецкий бювет минеральная природная лечебно-столовая газированная, 500мл",
+    "store": "Перекрёсток",
+    "source_url": "https://www.perekrestok.ru/cat/208/p/voda-lipeckij-buvet-mineralnaa-prirodnaa-lecebno-stolovaa-gazirovannaa-500ml-2084543",
+    "source_document_sha256": "2106849295ec001c171ce5db16c7766ae908a78ceeb0b4148876d009e8f5ecc8",
+    "source_document_file": "search/batch-011.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 0.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 0.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Вода Липецкий бювет минеральная природная лечебно-столовая газированная, 500мл"
+  },
+  {
+    "retail_key": "replacement165-957cab92fbfb07a541e1",
+    "name": "Напиток чайный ФАБРИКА ПРИРОДЫ Дубайский, 50г",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/napitok-chajjnyjj-dubajjskijj-mu-rossiya-50g-882335",
+    "source_document_sha256": "d629e3999122d4407d319eea0fb4498f0c3e3961effdb253676bf2c741722995",
+    "source_document_file": "search/batch-009.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 312.3,
+      "protein_g": 17.5,
+      "fat_g": 4.2,
+      "carbs_g": 51.6,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 312.3,
+      "protein_g": 17.5,
+      "fat_g": 4.2,
+      "carbs_g": 51.6,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Напиток чайный ФАБРИКА ПРИРОДЫ Дубайский, 50г"
+  },
+  {
+    "retail_key": "replacement165-e99e21836383c496ae12",
+    "name": "Нектар RICH Вишня, 0.3л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/nektar-vishnevyjj-pet-rossiya-03l-573079/",
+    "source_document_sha256": "40f6c89aa974bad718000b9b8c8d9fcda520db9d3662795c344f0cc433101063",
+    "source_document_file": "search/batch-006.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 46.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 11.5,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 46.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 11.5,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Нектар RICH Вишня, 0.3L"
+  },
+  {
+    "retail_key": "replacement165-10e6f4f133804c7e2896",
+    "name": "Кофе растворимый Tibio/Tchibo Exclusive сублимированный 150г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000013930-tchibo_exclusive_kofe_subl_150g_d_p_tchibo_12",
+    "source_document_sha256": "4a128cc49c7b0823985fa0d2aead06ddaf3c6a9df754e97f308a6c30358e6121",
+    "source_document_file": "magnit-pages/10e6f4f133804c7e2896d0768eb35f26034e75b702de9f3236d52d39a8d8e823.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 76.0,
+      "protein_g": 15.9,
+      "fat_g": 0.2,
+      "carbs_g": 2.6,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "76",
+      "белки": "15.9",
+      "жиры": "0.2",
+      "углеводы": "2.6"
+    },
+    "source_title": "Кофе растворимый Tibio/Tchibo Exclusive сублимированный 150г"
+  },
+  {
+    "retail_key": "replacement165-59b26459d8dd05fd33de",
+    "name": "Улитка с творогом и изюмом",
+    "store": "ВкусВилл",
+    "source_url": "https://vkusvill.ru/goods/ulitka-s-tvorogom-i-izyumom-98014/",
+    "source_document_sha256": "fe05c9b844d79eb47da2dc896a3ff6711f2db78e00493fc6f4bd421ac4f09e50",
+    "source_document_file": "vkusvill-pages/59b26459d8dd05fd33de1392693ad2f9b803bfba5f8a3e9a3521cbb1ffc814b9.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 286.1,
+      "protein_g": 10.3,
+      "fat_g": 9.7,
+      "carbs_g": 39.4,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": [
+      {
+        "kcal": 286.1,
+        "protein_g": 10.3,
+        "fat_g": 9.7,
+        "carbs_g": 39.4,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 10.3, \"жиры\": 9.7, \"ккал\": 286.1, \"углеводы\": 39.4}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "source_title": "Улитка с творогом и изюмом"
+  },
+  {
+    "retail_key": "replacement165-bf3bc954e82f2f68df6f",
+    "name": "Пельмени Цезарь Домашние 800г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000342143-tsezar_pelmeni_izgotovleno_po_gost_0_8kg_polietilenovaya_upakovka_ooo_morozko_12",
+    "source_document_sha256": "06a5c53c5d2ebd2782244d69b2be7da678d15a8e700a2b984ad4a8721347a0c5",
+    "source_document_file": "magnit-pages/bf3bc954e82f2f68df6f980b55adfaee3bc98bab5960150c9243d9930de23f87.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 258.0,
+      "protein_g": 12.3,
+      "fat_g": 12.8,
+      "carbs_g": 23.3,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "258",
+      "белки": "12.3",
+      "жиры": "12.8",
+      "углеводы": "23.3"
+    },
+    "source_title": "Пельмени Цезарь Домашние 800г"
+  },
+  {
+    "retail_key": "replacement165-e1e7403c61c5834590ba",
+    "name": "Вода Perrier минеральная природная газированная, 500мл",
+    "store": "Перекрёсток",
+    "source_url": "https://www.perekrestok.ru/cat/208/p/voda-perrier-mineralnaa-prirodnaa-gazirovannaa-500ml-4365793",
+    "source_document_sha256": "3224ec329cfe8b2e7400df82b2605e04fda4c1b737bae6393a28bd30ac5302be",
+    "source_document_file": "search/batch-046.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 0.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 0.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Вода Perrier минеральная природная газированная, 500мл"
+  },
+  {
+    "retail_key": "replacement165-e6273432c8a087046e90",
+    "name": "Сок J7 Яблоко осветленный, без сахара, 0.97л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/sok-yablochnyjj-osvetl-ddp-tpak-rossiya-097l-092182-92182/",
+    "source_document_sha256": "5a6f2d626ffefe7b59d538f2a417c370155af2ad4884a0c40040b28a108aa33e",
+    "source_document_file": "search/batch-007.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 45.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 11.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 45.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 11.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Сок J7 Яблоко осветленный, без сахара, 0.97L"
+  },
+  {
+    "retail_key": "replacement165-203f47feeb84e05a29bb",
+    "name": "Кофе молотый Gusto Di Roma Эфиопия 5шт",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000541049-gusto_di_roma_kofe_v_drip_paket_efiopiya_5_sht",
+    "source_document_sha256": "143eae59bd3d04330c900cb3316f161b915961ee6765f407126fd437eae9b1eb",
+    "source_document_file": "magnit-pages/203f47feeb84e05a29bbd55cc0cac63b36177ec5b3f226cb981d4af3980fb859.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 434.0,
+      "protein_g": 14.2,
+      "fat_g": 10.9,
+      "carbs_g": 69.7,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "434",
+      "белки": "14.2",
+      "жиры": "10.9",
+      "углеводы": "69.7"
+    },
+    "source_title": "Кофе молотый Gusto Di Roma Эфиопия 5шт"
+  },
+  {
+    "retail_key": "replacement165-35d534e31356543386f3",
+    "name": "Булочки для хот-дога, 3 шт",
+    "store": "ВкусВилл",
+    "source_url": "https://vkusvill.ru/goods/bulochki-dlya-khot-doga-121599/",
+    "source_document_sha256": "1b721c69c2f8c2128ecac470f9db587d0bc097a217be4e16e87a118dca43fab5",
+    "source_document_file": "vkusvill-pages/35d534e31356543386f38b16f0acb56e248ce9b5156aeda29140979c86907fce.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 299.4,
+      "protein_g": 7.5,
+      "fat_g": 2.2,
+      "carbs_g": 62.4,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": [
+      {
+        "kcal": 299.4,
+        "protein_g": 7.5,
+        "fat_g": 2.2,
+        "carbs_g": 62.4,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 7.5, \"жиры\": 2.2, \"ккал\": 299.4, \"углеводы\": 62.4}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "source_title": "Булочки для хот-дога, 3 шт"
+  },
+  {
+    "retail_key": "replacement165-70f8262d40dbead9d319",
+    "name": "Пельмени с говядиной Чистый состав 800г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000530553-pelmeni_s_govyadinoy_800gr",
+    "source_document_sha256": "0e24febda068d1f68ab2c318e367645a88036943cbea077062cd723f0e4606c6",
+    "source_document_file": "magnit-pages/70f8262d40dbead9d31928a6175cb750bc0561ebdcfaeea0ecc9a53f1d8fe08d.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 170.0,
+      "protein_g": 10.0,
+      "fat_g": 4.5,
+      "carbs_g": 24.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "170",
+      "белки": "10",
+      "жиры": "4.5",
+      "углеводы": "24"
+    },
+    "source_title": "Пельмени с говядиной Чистый состав 800г"
+  },
+  {
+    "retail_key": "replacement165-bef4736ada21eec2357a",
+    "name": "Вода Vittel минеральная столовая негазированная, 500мл",
+    "store": "Перекрёсток",
+    "source_url": "https://www.perekrestok.ru/cat/208/p/voda-vittel-mineralnaa-stolovaa-negazirovannaa-500ml-10857",
+    "source_document_sha256": "04d64464ec2b96e8f538c5d5b753a910d5f67eadee12fe187e4fe813676aa244",
+    "source_document_file": "search/batch-048.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 0.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 0.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Вода Vittel минеральная столовая негазированная, 500мл"
+  },
+  {
+    "retail_key": "replacement165-d3d2f432f00536939a72",
+    "name": "Сок Я Апельсин с мякотью восстановленный, 0.97л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/49673-49673/",
+    "source_document_sha256": "5a6f2d626ffefe7b59d538f2a417c370155af2ad4884a0c40040b28a108aa33e",
+    "source_document_file": "search/batch-007.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 35.0,
+      "protein_g": 0.7,
+      "fat_g": 0.0,
+      "carbs_g": 9.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 35.0,
+      "protein_g": 0.7,
+      "fat_g": 0.0,
+      "carbs_g": 9.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Сок Я Апельсин с мякотью восстановленный, 0.97L"
+  },
+  {
+    "retail_key": "replacement165-69f5387805d1069d8007",
+    "name": "Кофе растворимый Jardin Guatemala Atitlan сублимированный 75г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000149543-jardin_guatemala_atitlan_kofe_rast_sublimirov_75g_m_up",
+    "source_document_sha256": "7e09e2da217641146febda9b4e8be0139e9a9e6189b32b735ff32b2a939df53f",
+    "source_document_file": "magnit-pages/69f5387805d1069d8007bb7278554f55bffe978479601f2ae62b56f1ac5d3af8.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 119.0,
+      "protein_g": 15.0,
+      "fat_g": 3.6,
+      "carbs_g": 7.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "119",
+      "белки": "15",
+      "жиры": "3.6",
+      "углеводы": "7"
+    },
+    "source_title": "Кофе растворимый Jardin Guatemala Atitlan сублимированный 75г"
+  },
+  {
+    "retail_key": "replacement165-2aba1bb976f663c4361e",
+    "name": "Брецель на сливочном масле с кунжутом",
+    "store": "ВкусВилл",
+    "source_url": "https://vkusvill.ru/goods/bretsel-na-slivochnom-masle-s-kunzhutom-107823/",
+    "source_document_sha256": "1277ba9dd1bae94335cba6640244af8f468a5cdff02e1645dfc9b5a525953586",
+    "source_document_file": "vkusvill-pages/2aba1bb976f663c4361e65cc2abe93d00cbde9ef6acc5e05d9350412d351815f.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 321.3,
+      "protein_g": 12.2,
+      "fat_g": 5.3,
+      "carbs_g": 56.2,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": [
+      {
+        "kcal": 321.3,
+        "protein_g": 12.2,
+        "fat_g": 5.3,
+        "carbs_g": 56.2,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 12.2, \"жиры\": 5.3, \"ккал\": 321.3, \"углеводы\": 56.2}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "source_title": "Брецель на сливочном масле с кунжутом"
+  },
+  {
+    "retail_key": "replacement165-659621af97c71a042067",
+    "name": "Пельмени Sибирская коллекция 3 вида мяса 500г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000566765-sibirskaya_kollektsiya_pelmeni_3_vida_myasa_500g",
+    "source_document_sha256": "c172c62a7d25eaf5d4d270b2510db16e6592d16935c5f98a8f3329731c0f7e7c",
+    "source_document_file": "magnit-pages/659621af97c71a0420675a9cb769621558d1a719c2b481afbe3a3da474ec3e36.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 184.0,
+      "protein_g": 11.5,
+      "fat_g": 4.9,
+      "carbs_g": 23.5,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "184",
+      "белки": "11.5",
+      "жиры": "4.9",
+      "углеводы": "23.5"
+    },
+    "source_title": "Пельмени Sибирская коллекция 3 вида мяса 500г"
+  },
+  {
+    "retail_key": "replacement165-05b0e5fef33e5460bd6e",
+    "name": "Вода Acqua Panna минеральная природная столовая негазированная, 500мл",
+    "store": "Перекрёсток",
+    "source_url": "https://www.perekrestok.ru/cat/424/p/voda-acqua-panna-mineralnaa-prirodnaa-stolovaa-negazirovannaa-500ml-4367245",
+    "source_document_sha256": "eaa29b03bc537f7bd5947b18ca32aad4f74f1ef9c9a59474733b8ae02f7726a2",
+    "source_document_file": "search/batch-049.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 0.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 0.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Вода Acqua Panna минеральная природная столовая негазированная, 500мл"
+  },
+  {
+    "retail_key": "replacement165-b13cb4b03f6accc10eda",
+    "name": "Сок IL PRIMO Апельсиновый восстановленный, 1л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/sok-apelsinovyjj-vosst-tpak-rossiya-1l-725198/",
+    "source_document_sha256": "a279999197fa64804e770e370b14946c7b35d0f2540d0c3b80b553fd144b9bd3",
+    "source_document_file": "search/batch-012.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 40.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 9.5,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 40.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 9.5,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Сок IL PRIMO Апельсиновый восстановленный, 1L"
+  },
+  {
+    "retail_key": "replacement165-22a199fe47d1706bd6b7",
+    "name": "Кофе молотый Жокей Баварский шоколад 150г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/9924200001-zhokey_kofe_bavarskiy_shokolad_molot_150g_orimi_treyd_20",
+    "source_document_sha256": "63cc42b9fb52c70ec067ecb100d445866d6000dca70d296a354ae30bf897de59",
+    "source_document_file": "magnit-pages/22a199fe47d1706bd6b70da1e214d3f4c886f2f23fb96fbf9440f78f0004088d.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 218.0,
+      "protein_g": 13.9,
+      "fat_g": 14.4,
+      "carbs_g": 2.8,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "218",
+      "белки": "13.9",
+      "жиры": "14.4",
+      "углеводы": "2.8"
+    },
+    "source_title": "Кофе молотый Жокей Баварский шоколад 150г"
+  },
+  {
+    "retail_key": "replacement165-905520ded35e5e8e699b",
+    "name": "Брецель на сливочном масле с семечками",
+    "store": "ВкусВилл",
+    "source_url": "https://vkusvill.ru/goods/bretsel-na-slivochnom-masle-s-semechkami-107822/",
+    "source_document_sha256": "0fe9aeafd63b5acff4822930b94abfc200476ee2e9a17b8e589b081b7fdd9402",
+    "source_document_file": "vkusvill-pages/905520ded35e5e8e699b77a8c63ace83a3da302d23a389898aaa9844bc81cc3e.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 339.2,
+      "protein_g": 12.1,
+      "fat_g": 7.6,
+      "carbs_g": 55.6,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": [
+      {
+        "kcal": 339.2,
+        "protein_g": 12.1,
+        "fat_g": 7.6,
+        "carbs_g": 55.6,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 12.1, \"жиры\": 7.6, \"ккал\": 339.2, \"углеводы\": 55.6}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "source_title": "Брецель на сливочном масле с семечками"
+  },
+  {
+    "retail_key": "replacement165-d62ebb288600e1cc74d6",
+    "name": "Пельмени с растительным фаршем Hi Hipelly 700г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000484288-hi_pelmeni_s_rastitelnym_farshem_hipelly_700g_efko",
+    "source_document_sha256": "5dc9a865c5db30e8db2b4a2932eb1194354e5eeb8485abc67eaa51110c2b43f1",
+    "source_document_file": "magnit-pages/d62ebb288600e1cc74d6ea210b272d577b6f1cdfcb3f1da8e6fdc4d31b955fd6.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 244.0,
+      "protein_g": 9.0,
+      "fat_g": 10.0,
+      "carbs_g": 28.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "244",
+      "белки": "9",
+      "жиры": "10",
+      "углеводы": "28"
+    },
+    "source_title": "Пельмени с растительным фаршем Hi Hipelly 700г"
+  },
+  {
+    "retail_key": "replacement165-7d1998c249a78a10dfdc",
+    "name": "Вода Tassay минеральная природная газированная, 1.5л",
+    "store": "Перекрёсток",
+    "source_url": "https://www.perekrestok.ru/cat/208/p/voda-tassay-mineralnaa-prirodnaa-gazirovannaa-1-5l-4070631",
+    "source_document_sha256": "04aa1dc70b0d431e482a7f01eb9480490082bc257542245b9ce81fb1ab8e28bd",
+    "source_document_file": "search/batch-050.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 0.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 0.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Вода Tassay минеральная природная газированная, 1.5л"
+  },
+  {
+    "retail_key": "replacement165-303629fea70e8e5803d8",
+    "name": "Нектар BONVIDA Яблочно-персиковый, 2л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/nektar-yablochno-persikovyjj-tpak-rossiya-2l-854357/",
+    "source_document_sha256": "3c83829b5d852e77502cb3fb02b2bbce356b2e56d35e1d8ad7f7d35b4b76c855",
+    "source_document_file": "search/batch-013.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 43.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 10.8,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 43.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 10.8,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Нектар BONVIDA Яблочно-персиковый, 2L"
+  },
+  {
+    "retail_key": "replacement165-c55a2e6fb6ff8d29ef60",
+    "name": "Кофе растворимый Darte Original Taste 100г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1554600009-d_arte_original_kofe_rasstvorimyy_st_b_100g_8",
+    "source_document_sha256": "f93c116c3ff845d3f188c54af874baaa2016b856b88360b469a57548f23e3084",
+    "source_document_file": "magnit-pages/c55a2e6fb6ff8d29ef60bf0ccd7d80dfaec7db174f5cf7a08b2b3429d544843d.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 218.0,
+      "protein_g": 13.9,
+      "fat_g": 14.4,
+      "carbs_g": 2.8,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "218",
+      "белки": "13.9",
+      "жиры": "14.4",
+      "углеводы": "2.8"
+    },
+    "source_title": "Кофе растворимый Darte Original Taste 100г"
+  },
+  {
+    "retail_key": "replacement165-de06c50be1d02618cc3b",
+    "name": "Улитка слоеная сырная",
+    "store": "ВкусВилл",
+    "source_url": "https://vkusvill.ru/goods/ulitka-sloenaya-syrnaya-115133/",
+    "source_document_sha256": "7b227780b6058bcd5bfdc94e643bbde6b0a400a6695fa2863a45bc6882a3338b",
+    "source_document_file": "vkusvill-pages/de06c50be1d02618cc3b44d499c8b0c16afd9eecb2318a20de10ac41153346c0.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 348.1,
+      "protein_g": 8.2,
+      "fat_g": 21.3,
+      "carbs_g": 30.9,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": [
+      {
+        "kcal": 348.1,
+        "protein_g": 8.2,
+        "fat_g": 21.3,
+        "carbs_g": 30.9,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 8.2, \"жиры\": 21.3, \"ккал\": 348.1, \"углеводы\": 30.9}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "source_title": "Улитка слоеная сырная"
+  },
+  {
+    "retail_key": "replacement165-1a9ab309ba2ee305befc",
+    "name": "Вареники Цезарь с творогом 600г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000343361-tsezar_vareniki_s_tvorogom_600g_polietilenovaya_upakovka_ooo_morozko_12",
+    "source_document_sha256": "abb7a0ef9b5d2a35ec98ef5a4bab0cc6c58fc178c922b8370d9f9e0dc442f3b2",
+    "source_document_file": "magnit-pages/1a9ab309ba2ee305befc1a0cfaeff9f2785204cf7f5d675bb97a62010b24ff82.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 233.0,
+      "protein_g": 10.6,
+      "fat_g": 2.8,
+      "carbs_g": 41.3,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "233",
+      "белки": "10.6",
+      "жиры": "2.8",
+      "углеводы": "41.3"
+    },
+    "source_title": "Вареники Цезарь с творогом 600г"
+  },
+  {
+    "retail_key": "replacement165-60ec346a352ca3458746",
+    "name": "Вода Tassay питьевая негазированная, 0.5л",
+    "store": "Перекрёсток",
+    "source_url": "https://www.perekrestok.ru/cat/208/p/voda-tassay-pitevaa-negazirovannaa-0-5l-3655717",
+    "source_document_sha256": "04aa1dc70b0d431e482a7f01eb9480490082bc257542245b9ce81fb1ab8e28bd",
+    "source_document_file": "search/batch-050.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 0.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 0.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 0.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Вода Tassay питьевая негазированная, 0.5л"
+  },
+  {
+    "retail_key": "replacement165-6250c0fe2ada558cb74e",
+    "name": "Сок САДЫ ПРИДОНЬЯ Яблоко, ананас, с 6 месяцев, 200мл",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/detskoe-pitanie-sok-yabloko-ananas-s-6-mes-rossiya-200ml-453695/",
+    "source_document_sha256": "3c83829b5d852e77502cb3fb02b2bbce356b2e56d35e1d8ad7f7d35b4b76c855",
+    "source_document_file": "search/batch-013.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 46.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 11.5,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 46.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 11.5,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Сок САДЫ ПРИДОНЬЯ Яблоко, ананас, с 6 месяцев, 200мл"
+  },
+  {
+    "retail_key": "replacement165-9526ba2482d567131297",
+    "name": "Кофе в зёрнах Piazza del caffe Espresso Forte 900г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000446780-piazza_del_caffe_espresso_forte_kofe_v_zyernakh_1kg_st_beg",
+    "source_document_sha256": "db8f14afe8d4719a800fcdebb460205adee40999524c921bc8178f18a3911a71",
+    "source_document_file": "magnit-pages/9526ba2482d5671312978c056ccba0d04d1911d2083fc0de039c3e286ddfcee5.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 406.0,
+      "protein_g": 17.5,
+      "fat_g": 6.8,
+      "carbs_g": 68.7,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "406",
+      "белки": "17.5",
+      "жиры": "6.8",
+      "углеводы": "68.7"
+    },
+    "source_title": "Кофе в зёрнах Piazza del caffe Espresso Forte 900г"
+  },
+  {
+    "retail_key": "replacement165-09e18d81b25eea0c83fe",
+    "name": "Брецель с солью",
+    "store": "ВкусВилл",
+    "source_url": "https://vkusvill.ru/goods/bretsel-s-solyu-126446/",
+    "source_document_sha256": "a815ff590b9046c1de7fdc204b7e8ed564f0d4061c6cbf40b566907705d3dc98",
+    "source_document_file": "vkusvill-pages/09e18d81b25eea0c83fe71797154b878e8eb869b18777f4ccf78e44b47c6f49b.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 261.5,
+      "protein_g": 8.6,
+      "fat_g": 4.7,
+      "carbs_g": 46.2,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": [
+      {
+        "kcal": 261.5,
+        "protein_g": 8.6,
+        "fat_g": 4.7,
+        "carbs_g": 46.2,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 8.6, \"жиры\": 4.7, \"ккал\": 261.5, \"углеводы\": 46.2}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "source_title": "Брецель с солью"
+  },
+  {
+    "retail_key": "replacement165-c0288fbb4ba16435a1d5",
+    "name": "Вареники с картофелем и грибами 450г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000572641-vareniki_s_kartofelem_i_gribami_450g_k_up_derkach_n_i_",
+    "source_document_sha256": "80b18072b60c4dfa545086184e9405baa46601851885d135056ad688a00c4ca3",
+    "source_document_file": "magnit-pages/c0288fbb4ba16435a1d5a2a78ef566d754415e61ad1a0ccf546f9ae80045f044.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 167.0,
+      "protein_g": 5.0,
+      "fat_g": 2.5,
+      "carbs_g": 30.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "167",
+      "белки": "5",
+      "жиры": "2.5",
+      "углеводы": "30"
+    },
+    "source_title": "Вареники с картофелем и грибами 450г"
+  },
+  {
+    "retail_key": "replacement165-567fa1d1ec0c00609df6",
+    "name": "Сок RICH Грейпфрут, 1л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/sok-grejjpfrutovyjj-tpak-rossiya-1l-15977/",
+    "source_document_sha256": "9f6067ddc4c4d41e420a51efb98b730952fa66a152f64f96349bd823d748b63f",
+    "source_document_file": "search/batch-016.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 42.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 10.5,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 42.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 10.5,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Сок RICH Грейпфрут, 1L"
+  },
+  {
+    "retail_key": "replacement165-d73d37c47da09bd73d75",
+    "name": "Кофе растворимый Tchibo Gold Selection 95г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1532000040-tchibo_gold_selection_kofe_sublim_95g_st_b_chibo_6",
+    "source_document_sha256": "e92f9e70fd82ff16c6364ccac84dce9f9cd61a66e98cc17949713df06f2caf4c",
+    "source_document_file": "magnit-pages/d73d37c47da09bd73d750e0c043197f6ccda99895e7e13921b9298c8c7415ca8.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 76.0,
+      "protein_g": 15.9,
+      "fat_g": 0.2,
+      "carbs_g": 2.6,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "76",
+      "белки": "15.9",
+      "жиры": "0.2",
+      "углеводы": "2.6"
+    },
+    "source_title": "Кофе растворимый Tchibo Gold Selection 95г"
+  },
+  {
+    "retail_key": "replacement165-b959f7e6abda55000322",
+    "name": "Улитка с лимоном. Пекарня",
+    "store": "ВкусВилл",
+    "source_url": "https://vkusvill.ru/goods/ulitka-s-limonom-pekarnya-57967/",
+    "source_document_sha256": "736d3a7f5f268be282de599c289e546ed8403d83ca22ee9be56872c021de6267",
+    "source_document_file": "vkusvill-pages/b959f7e6abda55000322b3f86e9fbbbc8ad5d53b7d1d84d758be4594ce952c6d.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 245.6,
+      "protein_g": 3.1,
+      "fat_g": 10.4,
+      "carbs_g": 34.9,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": [
+      {
+        "kcal": 245.6,
+        "protein_g": 3.1,
+        "fat_g": 10.4,
+        "carbs_g": 34.9,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 3.1, \"жиры\": 10.4, \"ккал\": 245.6, \"углеводы\": 34.9}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "source_title": "Улитка с лимоном. Пекарня"
+  },
+  {
+    "retail_key": "replacement165-47650df6a80f201a0f61",
+    "name": "Пельмени Цезарь с мясом бычков 750г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000195129-pelmeni_tsezar_s_myasom_bychkov_750g",
+    "source_document_sha256": "e9d05b8be3a73582b6f02396c878e1b7e64782dba6c363210003ce80abdf94b5",
+    "source_document_file": "magnit-pages/47650df6a80f201a0f617227703f23464779cf4b234f368a5f860cdf77d971ee.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 355.0,
+      "protein_g": 12.0,
+      "fat_g": 23.1,
+      "carbs_g": 24.7,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "355",
+      "белки": "12",
+      "жиры": "23.1",
+      "углеводы": "24.7"
+    },
+    "source_title": "Пельмени Цезарь с мясом бычков 750г"
+  },
+  {
+    "retail_key": "replacement165-fc3c6c338f86fa46c814",
+    "name": "Нектар ДОБРЫЙ Томат, 2л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/nektar-tomatnyjj-s-saharom-i-solyu-tpak-rossiya-2l-710137/",
+    "source_document_sha256": "9f6067ddc4c4d41e420a51efb98b730952fa66a152f64f96349bd823d748b63f",
+    "source_document_file": "search/batch-016.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 12.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 3.0,
+      "sugar_g": 3.0,
+      "salt_g": 0.0,
+      "fiber_g": 0.0
+    },
+    "source_observations": {
+      "kcal": 12.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 3.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Нектар ДОБРЫЙ Томат, 2L"
+  },
+  {
+    "retail_key": "replacement165-dd2f912e46259025af8e",
+    "name": "Кофе в зернах Piazza Del Cafe Gusto Classico 900г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000505848-piazza_del_cafe_gusto_classico_kofe_v_zernakh_1kg_st_beg",
+    "source_document_sha256": "6419080792c770f048af0262b03f823e56283959bce048a00533c3241c26c052",
+    "source_document_file": "magnit-pages/dd2f912e46259025af8edc8110757d60a865c3524993251d24a8022e0347e195.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 331.0,
+      "protein_g": 13.9,
+      "fat_g": 14.4,
+      "carbs_g": 29.5,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "331",
+      "белки": "13.9",
+      "жиры": "14.4",
+      "углеводы": "29.5"
+    },
+    "source_title": "Кофе в зернах Piazza Del Cafe Gusto Classico 900г"
+  },
+  {
+    "retail_key": "replacement165-eedf4b0483503ec10ebd",
+    "name": "Розан с творогом и вишней",
+    "store": "ВкусВилл",
+    "source_url": "https://vkusvill.ru/goods/rozan-s-tvorogom-i-vishney-124265/",
+    "source_document_sha256": "d149813ea7d428b5f63243511ffdbd1e7ef843a447ab4eab423a763c56864ab9",
+    "source_document_file": "vkusvill-pages/eedf4b0483503ec10ebd1f16107b1de8249e38e39ef0ff566f963aee56623b18.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 335.4,
+      "protein_g": 10.8,
+      "fat_g": 14.2,
+      "carbs_g": 41.1,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": [
+      {
+        "kcal": 335.4,
+        "protein_g": 10.8,
+        "fat_g": 14.2,
+        "carbs_g": 41.1,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 10.8, \"жиры\": 14.2, \"ккал\": 335.4, \"углеводы\": 41.1}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "source_title": "Розан с творогом и вишней"
+  },
+  {
+    "retail_key": "replacement165-abd4251f9e40f8af91b7",
+    "name": "Пельмени Цезарь Царское Застолье 750г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000228506-tsezar_pelmeni_tsar_zast_gov_svin_0_75kg_p_up_morozko_8",
+    "source_document_sha256": "61968532472cc0129f107cae6dbc404bc064d2d6fc4ff7fd26b0c279a132f2e9",
+    "source_document_file": "magnit-pages/abd4251f9e40f8af91b78a7cda5f3d59a406bdabb1d09d8ab82d2f9f73ecd825.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 346.0,
+      "protein_g": 9.7,
+      "fat_g": 23.1,
+      "carbs_g": 24.7,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "346",
+      "белки": "9.7",
+      "жиры": "23.1",
+      "углеводы": "24.7"
+    },
+    "source_title": "Пельмени Цезарь Царское Застолье 750г"
+  },
+  {
+    "retail_key": "replacement165-8361da048f35e156aa3c",
+    "name": "Сок PREMIUM CLUB Гранат, яблоко прямого отжима, 0.93л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/sok-granat-yabloko-pryamogo-otzhima-st-armeniya-093l-686751/",
+    "source_document_sha256": "ba1a79ac347bec3f92c97077b6cc50c0b30d96cd9cd5f76facfc7b3b59fc4894",
+    "source_document_file": "search/batch-017.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 46.8,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 11.4,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 46.8,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 11.4,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Сок PREMIUM CLUB Гранат, яблоко прямого отжима, 0.93L"
+  },
+  {
+    "retail_key": "replacement165-19bae349d3d1fb9fc1cd",
+    "name": "Кофе молотый Barista Mio вкус года 225г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000447921-barista_mio_vkus_goda_kofe_molotyy_225g_st_beg",
+    "source_document_sha256": "248612a7c5814304d974dda9860cf6cedf01d73a5fc91b37d9f266895df639e9",
+    "source_document_file": "magnit-pages/19bae349d3d1fb9fc1cd9ee4e8afec1a0330237c792a2e1132b418008f08bee0.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 201.0,
+      "protein_g": 13.9,
+      "fat_g": 14.4,
+      "carbs_g": 4.1,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "201",
+      "белки": "13.9",
+      "жиры": "14.4",
+      "углеводы": "4.1"
+    },
+    "source_title": "Кофе молотый Barista Mio вкус года 225г"
+  },
+  {
+    "retail_key": "replacement165-49584182a26c6c9a0f2d",
+    "name": "Улитка миндальная с чёрной смородиной. Пекарня",
+    "store": "ВкусВилл",
+    "source_url": "https://vkusvill.ru/goods/ulitka-mindalnaya-s-chyernoy-smorodinoy-pekarnya-105098/",
+    "source_document_sha256": "cc7460cb9497732454ab963aa01358a4cbc0507d7f16366bbd365568771850b8",
+    "source_document_file": "vkusvill-pages/49584182a26c6c9a0f2d38d6472ebca1c29a724b0587b233c254d6a8636a1a26.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 392.6,
+      "protein_g": 6.3,
+      "fat_g": 23.0,
+      "carbs_g": 40.1,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": [
+      {
+        "kcal": 392.6,
+        "protein_g": 6.3,
+        "fat_g": 23.0,
+        "carbs_g": 40.1,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 6.3, \"жиры\": 23.0, \"ккал\": 392.6, \"углеводы\": 40.1}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "source_title": "Улитка миндальная с чёрной смородиной. Пекарня"
+  },
+  {
+    "retail_key": "replacement165-119d801425399b72372d",
+    "name": "Пельмени Sибирская Коллекция Классические 700г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000262599-pelmeni_sibirskaya_kollektsiya_klassicheskie_govyadina_i_svinina_700g",
+    "source_document_sha256": "f7864e07f559a8b9c63d3d2f4cf28f887bdf96eeeaf4ef0b6647eb7c5d8b4250",
+    "source_document_file": "magnit-pages/119d801425399b72372dcd8b8f8a6c65c8c5e38e15e4475ceff225ff4d84283a.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 270.0,
+      "protein_g": 10.0,
+      "fat_g": 14.0,
+      "carbs_g": 25.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "270",
+      "белки": "10",
+      "жиры": "14",
+      "углеводы": "25"
+    },
+    "source_title": "Пельмени Sибирская Коллекция Классические 700г"
+  },
+  {
+    "retail_key": "replacement165-61632a9365514cbd3e0d",
+    "name": "Нектар ЛЮБИМЫЙ Яблоко, вишня, черноплодная рябина, 0.97л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/706773-706773/",
+    "source_document_sha256": "e863c124868b7700ff9ea8c134743bee877150b8f6ff88c45b8ea564895068a5",
+    "source_document_file": "search/batch-019.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 50.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 12.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 50.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 12.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Нектар ЛЮБИМЫЙ Яблоко, вишня, черноплодная рябина, 0.97L"
+  },
+  {
+    "retail_key": "replacement165-4cfecead822dd3d49407",
+    "name": "Кофе в капсулах молотый жареный Jardin Allonge 50г 10шт",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000385762-zhardin_kapsuly_allonge_kofe_1356_10_molotyy_srednyaya_obzharka_50g_kartonnaya_upakovka_orimi_ooo_10",
+    "source_document_sha256": "156e9a5175ad89f24247cb722f49e3e033371235a580a976b042332ddbcebe05",
+    "source_document_file": "magnit-pages/4cfecead822dd3d4940705b3ecf86f95a814f3454413b985c1578df26c8749cf.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 69.0,
+      "protein_g": 4.5,
+      "fat_g": 2.7,
+      "carbs_g": 8.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "69",
+      "белки": "4.5",
+      "жиры": "2.7",
+      "углеводы": "8"
+    },
+    "source_title": "Кофе в капсулах молотый жареный Jardin Allonge 50г 10шт"
+  },
+  {
+    "retail_key": "replacement165-b0123161ea8695ddcbc9",
+    "name": "Улитка миндальная с вишней. Пекарня",
+    "store": "ВкусВилл",
+    "source_url": "https://vkusvill.ru/goods/ulitka-mindalnaya-s-vishney-pekarnya-57962/",
+    "source_document_sha256": "12f8ea30d8e8a697bc203efeb305bd723feac63671510197d604de7e8f94af76",
+    "source_document_file": "vkusvill-pages/b0123161ea8695ddcbc9b5011a84a5aa9fedb7e3f61092382687628d9cb05b2d.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 294.6,
+      "protein_g": 5.2,
+      "fat_g": 18.6,
+      "carbs_g": 26.6,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": [
+      {
+        "kcal": 294.6,
+        "protein_g": 5.2,
+        "fat_g": 18.6,
+        "carbs_g": 26.6,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 5.2, \"жиры\": 18.6, \"ккал\": 294.6, \"углеводы\": 26.6}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "source_title": "Улитка миндальная с вишней. Пекарня"
+  },
+  {
+    "retail_key": "replacement165-b13936847afb485fe130",
+    "name": "Пельмени Labinsk Biff из мраморной говядины 800г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000235031-labinsk_biff_pelmeni_mramorn_govyad_0_8kg_agrokompleks_6",
+    "source_document_sha256": "b396354090c276e8352baf9867eaa2d89f0e47564b2f7bd165d56e04e9b6c745",
+    "source_document_file": "magnit-pages/b13936847afb485fe1301925c63df8bdef1083b017c221c5b414240b1fbf17bf.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 330.0,
+      "protein_g": 22.0,
+      "fat_g": 6.0,
+      "carbs_g": 46.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "330",
+      "белки": "22",
+      "жиры": "6",
+      "углеводы": "46"
+    },
+    "source_title": "Пельмени Labinsk Biff из мраморной говядины 800г"
+  },
+  {
+    "retail_key": "replacement165-4da4f31eb71b329aa365",
+    "name": "Сок ЛЮБИМЫЙ Томатный с мякотью, солью и сахаром, 0.97л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/sok-tomatnyjj-s-myakotyu-solyu-i-saharom-ddp-tpak-rossiya-097l-655076/",
+    "source_document_sha256": "e863c124868b7700ff9ea8c134743bee877150b8f6ff88c45b8ea564895068a5",
+    "source_document_file": "search/batch-019.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 15.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 3.5,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 15.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 3.5,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Сок ЛЮБИМЫЙ Томатный с мякотью, солью и сахаром, 0.97L"
+  },
+  {
+    "retail_key": "replacement165-c2536b1231e758da1f95",
+    "name": "Кофе молотый Черная Карта для заваривания в чашке 250г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1515000010-kofe_chernaya_karta_molotyy_dlya_zavarivaniya_250g",
+    "source_document_sha256": "543f4783f429d006a946a932251119e44405c52f5c47aeddc7e4c5419ae790b9",
+    "source_document_file": "magnit-pages/c2536b1231e758da1f95043e81cfd0debf33cfc71c4d0358192c93bc4cb8165f.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 218.0,
+      "protein_g": 13.9,
+      "fat_g": 14.4,
+      "carbs_g": 2.8,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "218",
+      "белки": "13.9",
+      "жиры": "14.4",
+      "углеводы": "2.8"
+    },
+    "source_title": "Кофе молотый Черная Карта для заваривания в чашке 250г"
+  },
+  {
+    "retail_key": "replacement165-ee07cd77b9232ba085c7",
+    "name": "Плюшка сдобная с маком. Пекарня",
+    "store": "ВкусВилл",
+    "source_url": "https://vkusvill.ru/goods/plyushka-sdobnaya-s-makom-pekarnya-36747/",
+    "source_document_sha256": "96282b3f0d7aa59a1e8f271067c652d8a7f0384c2a5e7b55cfd3634b4fc61b00",
+    "source_document_file": "vkusvill-pages/ee07cd77b9232ba085c7ee61a3bdc256ac92061b8b5761e1584bbe84bf2cc9c7.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 385.1,
+      "protein_g": 6.6,
+      "fat_g": 14.7,
+      "carbs_g": 56.6,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": [
+      {
+        "kcal": 385.1,
+        "protein_g": 6.6,
+        "fat_g": 14.7,
+        "carbs_g": 56.6,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 6.6, \"жиры\": 14.7, \"ккал\": 385.1, \"углеводы\": 56.6}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "source_title": "Плюшка сдобная с маком. Пекарня"
+  },
+  {
+    "retail_key": "replacement165-2f7d031dfeaf2f9843d2",
+    "name": "Пельмени Иркутские традиции Sибирская коллекция 700г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/8000051125-sibirskaya_kollektsiya_pelmeni_irkutskie_traditsii_0_7kg_shchmpk",
+    "source_document_sha256": "7be2705bb5dd0d8ae7c64862d5066c8e10cf17a0130c273a9fab669361666d94",
+    "source_document_file": "magnit-pages/2f7d031dfeaf2f9843d2dbbe8f9e0523cbc6da0a781e02bf88f793d9445cda58.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 266.0,
+      "protein_g": 10.0,
+      "fat_g": 14.0,
+      "carbs_g": 25.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "266",
+      "белки": "10",
+      "жиры": "14",
+      "углеводы": "25"
+    },
+    "source_title": "Пельмени Иркутские традиции Sибирская коллекция 700г"
+  },
+  {
+    "retail_key": "replacement165-f88fcaab26ec50a73e4e",
+    "name": "Нектар BARINOFF из манго с мякотью, 1л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/nektar-iz-mango-s-myakotyu-rossiya-1l-613904/",
+    "source_document_sha256": "da60f647fd1943344e6bcdd2786aea94030b1b77c051e66742bd411dec4cb56b",
+    "source_document_file": "search/batch-020.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 52.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 13.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 52.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 13.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Нектар BARINOFF из манго с мякотью, 1L"
+  },
+  {
+    "retail_key": "replacement165-742e2ca2edf8d8ea7a40",
+    "name": "Кофе растворимый Нескафеголд Арома Интенсо 170г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000380454-nescafe_gold_aroma_intenso_kofe_12458762_sublimirovannyy_170g_steklyannaya_banka_ooo_nestle_kuban_6",
+    "source_document_sha256": "5821d62cb5a42d143f96cbff318eca59846af30e24ce3c011f2af33c4c6acef0",
+    "source_document_file": "magnit-pages/742e2ca2edf8d8ea7a4080821e06d32bb530a44de637811f02439343b68e9ffc.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 326.0,
+      "protein_g": 12.0,
+      "fat_g": 1.3,
+      "carbs_g": 56.2,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "326",
+      "белки": "12",
+      "жиры": "1.3",
+      "углеводы": "56.2"
+    },
+    "source_title": "Кофе растворимый Нескафеголд Арома Интенсо 170г"
+  },
+  {
+    "retail_key": "replacement165-514c9c71eb87cd9b085c",
+    "name": "Улитка с шоколадом, Пекарня",
+    "store": "ВкусВилл",
+    "source_url": "https://vkusvill.ru/goods/ulitka-s-shokoladom-73712/",
+    "source_document_sha256": "8f81c025b8b6daf75de42978c843e61ccd61d86c8015b75f51b064a26c9db128",
+    "source_document_file": "vkusvill-pages/514c9c71eb87cd9b085c7dcedcda886d76689a2a6f380ee348c4b299a204a875.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 407.0,
+      "protein_g": 5.7,
+      "fat_g": 22.6,
+      "carbs_g": 45.2,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": [
+      {
+        "kcal": 407.0,
+        "protein_g": 5.7,
+        "fat_g": 22.6,
+        "carbs_g": 45.2,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 5.7, \"жиры\": 22.6, \"ккал\": 407.0, \"углеводы\": 45.2}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "source_title": "Улитка с шоколадом, Пекарня"
+  },
+  {
+    "retail_key": "replacement165-8bfc48243a6376f5a9ce",
+    "name": "Нектар RICH Апельсин, манго, 1л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/340735-340735/",
+    "source_document_sha256": "d1ba495d9124b8bf2a8fb2afc087dfa435a0604945b3c5eace9dc8fdddd75951",
+    "source_document_file": "search/batch-031.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 52.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 13.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 52.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 13.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Нектар RICH Апельсин, манго, 1L"
+  },
+  {
+    "retail_key": "replacement165-6ba1e5ffe6c68e60a08e",
+    "name": "Кофе в капсулах Эспрессо Интенсо Monarch 10шт",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000321531-jacobs_kofe_espresso_10_intenso_v_kapsulakh_naturalnyy_molotyy_10sht_52g_kartonnaya_upakovka_10",
+    "source_document_sha256": "59ae9912758b7ef60fd80e64082f88738fadd477f099ce38bde539cd6433fbbd",
+    "source_document_file": "magnit-pages/6ba1e5ffe6c68e60a08eca4ea978d30b4db3208929ebf7c757fc2a217b7d40ff.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 218.0,
+      "protein_g": 13.9,
+      "fat_g": 14.4,
+      "carbs_g": 2.8,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "218",
+      "белки": "13.9",
+      "жиры": "14.4",
+      "углеводы": "2.8"
+    },
+    "source_title": "Кофе в капсулах Эспрессо Интенсо Monarch 10шт"
+  },
+  {
+    "retail_key": "replacement165-1cff6e034d122005a007",
+    "name": "Улитка с изюмом, Пекарня",
+    "store": "ВкусВилл",
+    "source_url": "https://vkusvill.ru/goods/ulitka-s-izyumom-50769/",
+    "source_document_sha256": "c4b5e9d115f0895534a2252782c04c41532c04e6e1212179e3e3b496efaf847d",
+    "source_document_file": "vkusvill-pages/1cff6e034d122005a007b4f5e210bd0631b6bfa7c5a15a955c0866395085a46f.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 464.1,
+      "protein_g": 8.6,
+      "fat_g": 29.7,
+      "carbs_g": 40.6,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": [
+      {
+        "kcal": 464.1,
+        "protein_g": 8.6,
+        "fat_g": 29.7,
+        "carbs_g": 40.6,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 8.6, \"жиры\": 29.7, \"ккал\": 464.1, \"углеводы\": 40.6}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "source_title": "Улитка с изюмом, Пекарня"
+  },
+  {
+    "retail_key": "replacement165-c6bfe1b556c9ed452843",
+    "name": "Нектар 365 ДНЕЙ Мультифрукт, 0.2л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/nektar-multifrukt-tpak-rossiya-02l-455636/",
+    "source_document_sha256": "47ad4547dfab60d2c9e74c4355d712d348a10e6127058de94343c50eced741b2",
+    "source_document_file": "search/batch-034.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 50.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 12.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 50.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 12.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Нектар 365 ДНЕЙ Мультифрукт, 0.2L"
+  },
+  {
+    "retail_key": "replacement165-7b3bb4b4dc5325251288",
+    "name": "Кофе молотый Gusto Di Roma Перу 5шт",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000541048-gusto_di_roma_kofe_v_drip_paket_peru_5_sht",
+    "source_document_sha256": "6173ad749e65944ad103fad8f26a8f2c28c7c63ff5a3c4217202d4ee12f0f247",
+    "source_document_file": "magnit-pages/7b3bb4b4dc53252512881751e86977d1cf4bb9a6f09709bc4bc1e0792dc96b5d.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 434.0,
+      "protein_g": 14.2,
+      "fat_g": 10.9,
+      "carbs_g": 69.7,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "434",
+      "белки": "14.2",
+      "жиры": "10.9",
+      "углеводы": "69.7"
+    },
+    "source_title": "Кофе молотый Gusto Di Roma Перу 5шт"
+  },
+  {
+    "retail_key": "replacement165-353771806f0b05c5e412",
+    "name": "Улитка с маком. Пекарня",
+    "store": "ВкусВилл",
+    "source_url": "https://vkusvill.ru/goods/ulitka-s-makom-pekarnya-57974/",
+    "source_document_sha256": "f47307583140636e4a36e00e3ce181e2d1f7c2057325c2fc8085414a25766cbc",
+    "source_document_file": "vkusvill-pages/353771806f0b05c5e4128f1852920ffb74ee2a7f381772575d7c30fdcccdda21.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 347.8,
+      "protein_g": 7.6,
+      "fat_g": 19.0,
+      "carbs_g": 36.6,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": [
+      {
+        "kcal": 347.8,
+        "protein_g": 7.6,
+        "fat_g": 19.0,
+        "carbs_g": 36.6,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 7.6, \"жиры\": 19.0, \"ккал\": 347.8, \"углеводы\": 36.6}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "source_title": "Улитка с маком. Пекарня"
+  },
+  {
+    "retail_key": "replacement165-4d7be596ab43487d2c36",
+    "name": "Нектар 365 ДНЕЙ Мультифруктовый, 0.95л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/nektar-multifruktovyjj-tpak-rossiya-095l-354403/",
+    "source_document_sha256": "47ad4547dfab60d2c9e74c4355d712d348a10e6127058de94343c50eced741b2",
+    "source_document_file": "search/batch-034.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 45.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 11.2,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 45.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 11.2,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Нектар 365 ДНЕЙ Мультифруктовый, 0.95L"
+  },
+  {
+    "retail_key": "replacement165-de95acf4a281ca07c539",
+    "name": "Кофе растворимый Lebo Coffee Gold Арабика 75г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000480011-lebo_coffee_gold_arabika_kofe_rastvorimyy_75g",
+    "source_document_sha256": "18c1e4bf09b523a79f99929c638fbe017e9c0e879f7081f964090a7009bf3209",
+    "source_document_file": "magnit-pages/de95acf4a281ca07c5390269dc3187ba0bd8687ceca8d4e047d1aa5677e7c7a3.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 89.0,
+      "protein_g": 18.5,
+      "fat_g": 1.0,
+      "carbs_g": 1.5,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "89",
+      "белки": "18.5",
+      "жиры": "1",
+      "углеводы": "1.5"
+    },
+    "source_title": "Кофе растворимый Lebo Coffee Gold Арабика 75г"
+  },
+  {
+    "retail_key": "replacement165-45e55bb78b57f325deed",
+    "name": "Улитка миндальная \"Манго-маракуйя\". Пекарня",
+    "store": "ВкусВилл",
+    "source_url": "https://vkusvill.ru/goods/ulitka-mindalnaya-mango-marakuyya-pekarnya-120091/",
+    "source_document_sha256": "8c49d10ab8792e62aa16925bebb07c0e4e51b6c7fcf71a49f1cd3bbcbdf8c2eb",
+    "source_document_file": "vkusvill-pages/45e55bb78b57f325deedb42a35cd9ade30da5d16e1615c5e5881ca34b2cf0e73.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 384.6,
+      "protein_g": 6.3,
+      "fat_g": 19.0,
+      "carbs_g": 47.1,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": [
+      {
+        "kcal": 384.6,
+        "protein_g": 6.3,
+        "fat_g": 19.0,
+        "carbs_g": 47.1,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 6.3, \"жиры\": 19.0, \"ккал\": 384.6, \"углеводы\": 47.1}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "source_title": "Улитка миндальная \"Манго-маракуйя\". Пекарня"
+  },
+  {
+    "retail_key": "replacement165-c630d79d0b3e3944876a",
+    "name": "Нектар 365 ДНЕЙ Апельсиновый, 1.95л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/nektar-apelsinovyjj-tpak-rossiya-195l-720863/",
+    "source_document_sha256": "fc7793670cd1d0f8829c7373f9ca5184fe41fd7371eb235cda9767341e88f4c2",
+    "source_document_file": "search/batch-036.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 45.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 11.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 45.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 11.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Нектар 365 ДНЕЙ Апельсиновый, 1.95L"
+  },
+  {
+    "retail_key": "replacement165-e41d513c7e7733a11dbc",
+    "name": "Кофе растворимый MacCoffee 3в1 25пак*20г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1199993731-kofe_maccoffee_3v1_25pak_20g",
+    "source_document_sha256": "9de39b258e422f89ee1769f47e4f133363ddf45f9171d0933595a3db34d9e342",
+    "source_document_file": "magnit-pages/e41d513c7e7733a11dbcfcaece40bd2f507ea7ff4a16986a43fe8e8baa915765.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 420.0,
+      "protein_g": 3.0,
+      "fat_g": 8.0,
+      "carbs_g": 86.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "420",
+      "белки": "3",
+      "жиры": "8",
+      "углеводы": "86"
+    },
+    "source_title": "Кофе растворимый MacCoffee 3в1 25пак*20г"
+  },
+  {
+    "retail_key": "replacement165-3502a231230089e0e7fa",
+    "name": "Булочка \"Дантель\" с маком",
+    "store": "ВкусВилл",
+    "source_url": "https://vkusvill.ru/goods/bulochka-dantel-s-makom-103971/",
+    "source_document_sha256": "311c73b73001815507a5c31cec4cbc26ecae49a8f232e6e7959adaea2d04d9fc",
+    "source_document_file": "vkusvill-pages/3502a231230089e0e7faba45be988f3793234bf2bf49b3ac70dc8fb3b157c4e8.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 398.9,
+      "protein_g": 9.1,
+      "fat_g": 15.7,
+      "carbs_g": 55.3,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": [
+      {
+        "kcal": 398.9,
+        "protein_g": 9.1,
+        "fat_g": 15.7,
+        "carbs_g": 55.3,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 9.1, \"жиры\": 15.7, \"ккал\": 398.9, \"углеводы\": 55.3}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "source_title": "Булочка \"Дантель\" с маком"
+  },
+  {
+    "retail_key": "replacement165-7a26499e941650488a7f",
+    "name": "Нектар 365 ДНЕЙ Яблочно-апельсиновый, 0.2л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/nektar-yablochno-apelsinovyjj-tpak-rossiya-02l-533427/",
+    "source_document_sha256": "fc7793670cd1d0f8829c7373f9ca5184fe41fd7371eb235cda9767341e88f4c2",
+    "source_document_file": "search/batch-036.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 45.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 11.2,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 45.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 11.2,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Нектар 365 ДНЕЙ Яблочно-апельсиновый, 0.2L"
+  },
+  {
+    "retail_key": "replacement165-4f6c5be2cdf19dbb0a6d",
+    "name": "Кофе молотый Жокей Классический 250г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1524200081-zhokey_kofe_klassicheskiy_mol_v_s_0_25kg_v_u_orimi_treyd_12",
+    "source_document_sha256": "cd2907b564ae8111667b1e019b2bdec0652cd88c17a2f71883ec009b1d0c8ac8",
+    "source_document_file": "magnit-pages/4f6c5be2cdf19dbb0a6da7845987069065f47a6bd92b7fe226bac43e2bf045bb.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 218.0,
+      "protein_g": 13.9,
+      "fat_g": 14.4,
+      "carbs_g": 2.8,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "218",
+      "белки": "13.9",
+      "жиры": "14.4",
+      "углеводы": "2.8"
+    },
+    "source_title": "Кофе молотый Жокей Классический 250г"
+  },
+  {
+    "retail_key": "replacement165-e29726a5fb0b570e2b9a",
+    "name": "Булочка с творогом и маком, 2 шт",
+    "store": "ВкусВилл",
+    "source_url": "https://vkusvill.ru/goods/bulochka-s-tvorogom-i-makom-123255/",
+    "source_document_sha256": "e7d78ee7fd6a3e38e3aff63218898ddec12211c9cdb3affc6ce8ef9fff55de82",
+    "source_document_file": "vkusvill-pages/e29726a5fb0b570e2b9aebd2793b3bb1930717e0bceb4cab557302f047e40a28.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 342.3,
+      "protein_g": 13.0,
+      "fat_g": 14.3,
+      "carbs_g": 40.4,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": [
+      {
+        "kcal": 342.3,
+        "protein_g": 13.0,
+        "fat_g": 14.3,
+        "carbs_g": 40.4,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 13.0, \"жиры\": 14.3, \"ккал\": 342.3, \"углеводы\": 40.4}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "source_title": "Булочка с творогом и маком, 2 шт"
+  },
+  {
+    "retail_key": "replacement165-636b8887ed43c89d9104",
+    "name": "Нектар 365 ДНЕЙ Яблочный, 0.2л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/nektar-yablochnyjj-tpak-rossiya-02l-166376/",
+    "source_document_sha256": "e23ba0fc6b2f1ac1eea14407bf0f466e566f7539136e3bea2f9347881fe4bf90",
+    "source_document_file": "search/batch-037.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 45.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 11.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 45.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 11.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Нектар 365 ДНЕЙ Яблочный, 0.2L"
+  },
+  {
+    "retail_key": "replacement165-61047a7088cff2966205",
+    "name": "Кофе растворимый Lalibela Coffee Gold сублимированный 95г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000535315-lalibela_coffee_gold_kofe_rastvorimyy_sublim_95g",
+    "source_document_sha256": "cf7c25ee078ec74fc6003d0bffbef6a9bff980d0992f024351ca128e79b45dfd",
+    "source_document_file": "magnit-pages/61047a7088cff2966205b1807365b8e37994198b4913fab248ef8c2c4ac990ae.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 331.0,
+      "protein_g": 13.9,
+      "fat_g": 14.4,
+      "carbs_g": 29.5,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "331",
+      "белки": "13.9",
+      "жиры": "14.4",
+      "углеводы": "29.5"
+    },
+    "source_title": "Кофе растворимый Lalibela Coffee Gold сублимированный 95г"
+  },
+  {
+    "retail_key": "replacement165-ac30e7bc87863ac7511c",
+    "name": "Круассан миндальный с черной смородиной",
+    "store": "ВкусВилл",
+    "source_url": "https://vkusvill.ru/goods/kruassan-mindalnyy-s-chernoy-smorodinoy-127235/",
+    "source_document_sha256": "426c505d18a0b67e9f6e082a90131faeed70a61a1adf92483f33554ab007513d",
+    "source_document_file": "vkusvill-pages/ac30e7bc87863ac7511c2efe3d93c5a41beb3117f178f458d74b6debeaddb320.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 359.6,
+      "protein_g": 6.4,
+      "fat_g": 18.0,
+      "carbs_g": 43.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": [
+      {
+        "kcal": 359.6,
+        "protein_g": 6.4,
+        "fat_g": 18.0,
+        "carbs_g": 43.0,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 6.4, \"жиры\": 18.0, \"ккал\": 359.6, \"углеводы\": 43.0}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "source_title": "Круассан миндальный с черной смородиной"
+  },
+  {
+    "retail_key": "replacement165-1b558343c275e8ac5466",
+    "name": "Нектар BONVIDA Вишня, 3л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/nektar-vishnya-st-rossiya-3l-717629/",
+    "source_document_sha256": "4fe7d0fc42c7098089a2d0532db31754c66329b128045f7dff0387c46813b6dd",
+    "source_document_file": "search/batch-038.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 20.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 5.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 20.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 5.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Нектар BONVIDA Вишня, 3L"
+  },
+  {
+    "retail_key": "replacement165-d7f926ab053075ed948c",
+    "name": "Кофе молотый Barista Mio Крепкий натуральный жареный 225г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000413459-barista_mio_kofe_krepkiy_nat_zharenyy_molotyy_225g_st_beg",
+    "source_document_sha256": "a0aecc722f1088b276921ec09939f9183a70c21531d235799782a2130a9c901d",
+    "source_document_file": "magnit-pages/d7f926ab053075ed948c21fcb0ce8f97172cd77f4338a33d9d680c45d4ecf65c.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 201.0,
+      "protein_g": 13.9,
+      "fat_g": 14.4,
+      "carbs_g": 4.1,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "201",
+      "белки": "13.9",
+      "жиры": "14.4",
+      "углеводы": "4.1"
+    },
+    "source_title": "Кофе молотый Barista Mio Крепкий натуральный жареный 225г"
+  },
+  {
+    "retail_key": "replacement165-7806f73f8b4247fc62cf",
+    "name": "Круассан с начинкой \"Пралине - Какао\"",
+    "store": "ВкусВилл",
+    "source_url": "https://vkusvill.ru/goods/kruassan-s-nachinkoy-praline-kakao-125071/",
+    "source_document_sha256": "661062d0f85920d5c72a0a7fba0eedef7a28126e092878ff262db3d627533c82",
+    "source_document_file": "vkusvill-pages/7806f73f8b4247fc62cf25fdacb41025667cdecf0c5fcbfd166c76e327851346.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 455.5,
+      "protein_g": 9.1,
+      "fat_g": 28.3,
+      "carbs_g": 41.1,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": [
+      {
+        "kcal": 455.5,
+        "protein_g": 9.1,
+        "fat_g": 28.3,
+        "carbs_g": 41.1,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 9.1, \"жиры\": 28.3, \"ккал\": 455.5, \"углеводы\": 41.1}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "source_title": "Круассан с начинкой \"Пралине - Какао\""
+  },
+  {
+    "retail_key": "replacement165-b8d890b7fac11a381ea1",
+    "name": "Нектар BONVIDA Яблочно-вишневый, 2л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/nektar-yablochno-vishnevyjj-tpak-rossiya-2l-612390/",
+    "source_document_sha256": "4fe7d0fc42c7098089a2d0532db31754c66329b128045f7dff0387c46813b6dd",
+    "source_document_file": "search/batch-038.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 45.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 11.2,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 45.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 11.2,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Нектар BONVIDA Яблочно-вишневый, 2L"
+  },
+  {
+    "retail_key": "replacement165-e3a98cda54df83ddc89a",
+    "name": "Кофейный напиток 3 в 1 Крепкий Monarch 50шт",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/8000008686-kofeynyy_napitok_monarch_strong_3v1_50_ports_fl_p_yakobs_rus",
+    "source_document_sha256": "35a878c1516cc4bbe700d9762f6a7f84eca70c908018a18092d72767b081ab9b",
+    "source_document_file": "magnit-pages/e3a98cda54df83ddc89abc3828ec19285af8569366e3da5e18b6dc5f1ed40b23.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 385.0,
+      "protein_g": 2.4,
+      "fat_g": 5.0,
+      "carbs_g": 84.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "385",
+      "белки": "2.4",
+      "жиры": "5",
+      "углеводы": "84"
+    },
+    "source_title": "Кофейный напиток 3 в 1 Крепкий Monarch 50шт"
+  },
+  {
+    "retail_key": "replacement165-d770fd2d308141725086",
+    "name": "Круассан миндальный с яблоком и корицей",
+    "store": "ВкусВилл",
+    "source_url": "https://vkusvill.ru/goods/kruassan-mindalnyy-s-yablokom-i-koritsey-127143/",
+    "source_document_sha256": "baf0cd1bd7948ec27713ad944f45232b1de241cc3a3e98405d6c90a977c8211a",
+    "source_document_file": "vkusvill-pages/d770fd2d3081417250869260ef124c10b1a776606d058159d67617734350abc2.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 350.8,
+      "protein_g": 6.3,
+      "fat_g": 19.6,
+      "carbs_g": 37.3,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": [
+      {
+        "kcal": 350.8,
+        "protein_g": 6.3,
+        "fat_g": 19.6,
+        "carbs_g": 37.3,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 6.3, \"жиры\": 19.6, \"ккал\": 350.8, \"углеводы\": 37.3}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "source_title": "Круассан миндальный с яблоком и корицей"
+  },
+  {
+    "retail_key": "replacement165-cbbd867e1dced9a6e90d",
+    "name": "Нектар BONVIDA Апельсиновый, 1.6л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/nektar-apelsinovyjj-armeniya-16l-635335/",
+    "source_document_sha256": "11b2ec1e90e2afc9f9c3a325e168b7e7653c7be38289496cbfc8a043a2f72c17",
+    "source_document_file": "search/batch-039.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 49.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 12.2,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 49.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 12.2,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Нектар BONVIDA Апельсиновый, 1.6L"
+  },
+  {
+    "retail_key": "replacement165-27babf4b36ff24fff54f",
+    "name": "Кофе в капсулах Absolut Drive Раф Брауни Dolce Gusto 204г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000553349-drive_absolut_kofe_v_kapsulakh_raf_brauni_dolce_gusto_204g",
+    "source_document_sha256": "403f0c0c2eb4092aa24bd78c427332a49004c068b9029e4bf2cab9289b609a9b",
+    "source_document_file": "magnit-pages/27babf4b36ff24fff54fd6802c80efb58a9eb9f178598257a3ceef1f86edd9a5.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 422.0,
+      "protein_g": 19.0,
+      "fat_g": 10.2,
+      "carbs_g": 63.5,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "422",
+      "белки": "19",
+      "жиры": "10.2",
+      "углеводы": "63.5"
+    },
+    "source_title": "Кофе в капсулах Absolut Drive Раф Брауни Dolce Gusto 204г"
+  },
+  {
+    "retail_key": "replacement165-3871ca0bc1e940146b28",
+    "name": "Круассаны-мини на масле, 6 шт",
+    "store": "ВкусВилл",
+    "source_url": "https://vkusvill.ru/goods/kruassany-mini-na-masle-77559/",
+    "source_document_sha256": "7c9a8654894e72fa339e9ef8b1f12ce3b28fe9fc5e6df919617c0fc661d6c06f",
+    "source_document_file": "vkusvill-pages/3871ca0bc1e940146b289c8b94f8600bcf7ecce33bd0b1b45d592db952dd8787.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 416.6,
+      "protein_g": 8.8,
+      "fat_g": 19.0,
+      "carbs_g": 52.6,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": [
+      {
+        "kcal": 416.6,
+        "protein_g": 8.8,
+        "fat_g": 19.0,
+        "carbs_g": 52.6,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 8.8, \"жиры\": 19.0, \"ккал\": 416.6, \"углеводы\": 52.6}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "source_title": "Круассаны-мини на масле, 6 шт"
+  },
+  {
+    "retail_key": "replacement165-96462c64319d9a68a8ba",
+    "name": "Нектар BONVIDA Апельсиново-манговый, 2л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/nektar-apelsinovo-mangovyjj-s-kryshkojj-dpit-tpak-rossiya-2l-713060/",
+    "source_document_sha256": "11b2ec1e90e2afc9f9c3a325e168b7e7653c7be38289496cbfc8a043a2f72c17",
+    "source_document_file": "search/batch-039.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 45.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 11.2,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 45.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 11.2,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Нектар BONVIDA Апельсиново-манговый, 2L"
+  },
+  {
+    "retail_key": "replacement165-61ac721f876d21924c80",
+    "name": "Кофе растворимый Belagio Deluxe 95г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000273675-belagio_deluxe_kofe_rastvorimyy_9103242_naturalnyy_sublimirovannyy_rastvorimyy_srednyaya_obzharka_95",
+    "source_document_sha256": "348492c5a0df893bbba1cababf320b119d6fa40ff0248e36a91b6cc75714b2b0",
+    "source_document_file": "magnit-pages/61ac721f876d21924c807e222296d12457385e4a9158d39ab37c69c6ff7b6f7c.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 119.0,
+      "protein_g": 15.0,
+      "fat_g": 3.6,
+      "carbs_g": 7.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "119",
+      "белки": "15",
+      "жиры": "3.6",
+      "углеводы": "7"
+    },
+    "source_title": "Кофе растворимый Belagio Deluxe 95г"
+  },
+  {
+    "retail_key": "replacement165-e7f57fe41a38b23135f9",
+    "name": "Круассан миндальный с малиной",
+    "store": "ВкусВилл",
+    "source_url": "https://vkusvill.ru/goods/kruassan-mindalnyy-s-malinoy-65835/",
+    "source_document_sha256": "ce7236d23a69e3476ae5d6baf35a26b046f916df3ec8513730346904caf512e8",
+    "source_document_file": "vkusvill-pages/e7f57fe41a38b23135f92c88f49285122f0bc6c4e56fca825973d9e58715344e.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 371.5,
+      "protein_g": 5.5,
+      "fat_g": 17.9,
+      "carbs_g": 47.1,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": [
+      {
+        "kcal": 371.5,
+        "protein_g": 5.5,
+        "fat_g": 17.9,
+        "carbs_g": 47.1,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 5.5, \"жиры\": 17.9, \"ккал\": 371.5, \"углеводы\": 47.1}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "source_title": "Круассан миндальный с малиной"
+  },
+  {
+    "retail_key": "replacement165-9138f0342a70f9d92bc5",
+    "name": "Нектар BONVIDA Мультифруктовый, 2л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/nektar-prochie-tovary-multifruktovyjj-tpak-rossiya-2l-612381/",
+    "source_document_sha256": "d913d6648d8ee63a6ba7ee7a6180d95bd1291402da89857583801db864a040fb",
+    "source_document_file": "search/batch-040.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 45.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 11.2,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 45.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 11.2,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Нектар BONVIDA Мультифруктовый, 2L"
+  },
+  {
+    "retail_key": "replacement165-c7b91038cae36224c7c6",
+    "name": "Кофе в зернах Jubilaum Julius Meinl 500г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000069602-yubileynyy_kofe_zerno_500g_1s_m_p_yulius_maynl_russland_12",
+    "source_document_sha256": "602c958834b8ae1cbfa7e2b6a8ca1902489006cb349de8e0b809c619b219e123",
+    "source_document_file": "magnit-pages/c7b91038cae36224c7c6f25156ff315d1ee5df1d6c94110f4d04677bbfc348ea.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 331.0,
+      "protein_g": 13.9,
+      "fat_g": 14.4,
+      "carbs_g": 29.5,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "331",
+      "белки": "13.9",
+      "жиры": "14.4",
+      "углеводы": "29.5"
+    },
+    "source_title": "Кофе в зернах Jubilaum Julius Meinl 500г"
+  },
+  {
+    "retail_key": "replacement165-8efd14c702ef459bf212",
+    "name": "Круассан с сыром",
+    "store": "ВкусВилл",
+    "source_url": "https://vkusvill.ru/goods/kruassan-s-syrom-65996/",
+    "source_document_sha256": "62ddb8dfd565e53f21c5a84fd12869510e7a5fb85452ba94d5ee31e3e0601e90",
+    "source_document_file": "vkusvill-pages/8efd14c702ef459bf212096ba497cf50f58996cf719f279ad002172f90bf5710.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 403.5,
+      "protein_g": 14.9,
+      "fat_g": 19.1,
+      "carbs_g": 43.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": [
+      {
+        "kcal": 403.5,
+        "protein_g": 14.9,
+        "fat_g": 19.1,
+        "carbs_g": 43.0,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 14.9, \"жиры\": 19.1, \"ккал\": 403.5, \"углеводы\": 43.0}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "source_title": "Круассан с сыром"
+  },
+  {
+    "retail_key": "replacement165-7bdd23e48d490e656036",
+    "name": "Нектар BONVIDA Гранатовый, 1.6л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/nektar-granatovyjj-armeniya-16l-635334/",
+    "source_document_sha256": "2a8f7714888a1f8c8b60830137bbfc6dd134d17f2d65509dc1f1fb8125555959",
+    "source_document_file": "search/batch-041.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 46.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 12.2,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 46.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 12.2,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Нектар BONVIDA Гранатовый, 1.6L"
+  },
+  {
+    "retail_key": "replacement165-79753e8516c63fede283",
+    "name": "Кофе в зернах Barista Pro Bar 1кг",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000282817-barista_pro_bar_kofe_7349_robusta_arabika_naturalnyy_zharenyy_v_zernakh_1kg_stabilo_beg_avd_prodaksh",
+    "source_document_sha256": "78696b1795a9590a8428821bdd0e0f7e6c4f4acc9b1d390a7e3156293345ea1f",
+    "source_document_file": "magnit-pages/79753e8516c63fede283e6a6d392cae9da191409eb86b9c6ddcb6bcf6fdb5b5f.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 331.0,
+      "protein_g": 13.9,
+      "fat_g": 14.4,
+      "carbs_g": 29.5,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "331",
+      "белки": "13.9",
+      "жиры": "14.4",
+      "углеводы": "29.5"
+    },
+    "source_title": "Кофе в зернах Barista Pro Bar 1кг"
+  },
+  {
+    "retail_key": "replacement165-74a34346b392dba327b7",
+    "name": "Круассан с фисташковой начинкой",
+    "store": "ВкусВилл",
+    "source_url": "https://vkusvill.ru/goods/kruassan-s-fistashkovoy-nachinkoy-92590/",
+    "source_document_sha256": "0a6b2ffc66964af1f296adf31602ced7ac21d1ecfb811b73daf8411835eb6269",
+    "source_document_file": "vkusvill-pages/74a34346b392dba327b76bcb27651875621c07a020d515ab9f234327f600bed8.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 421.2,
+      "protein_g": 9.0,
+      "fat_g": 24.0,
+      "carbs_g": 42.3,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": [
+      {
+        "kcal": 421.2,
+        "protein_g": 9.0,
+        "fat_g": 24.0,
+        "carbs_g": 42.3,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 9.0, \"жиры\": 24.0, \"ккал\": 421.2, \"углеводы\": 42.3}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "source_title": "Круассан с фисташковой начинкой"
+  },
+  {
+    "retail_key": "replacement165-597467dcd8302b72d4eb",
+    "name": "Нектар детский ВАУ МЯУ! Морковь, яблоко, банан с мякотью, 0.33л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/683858-683858/",
+    "source_document_sha256": "d184baa74c427e7bada5f279c8b365ed1702a909a113fe7b35e3400947337883",
+    "source_document_file": "search/batch-054.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 44.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 11.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 44.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 11.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Нектар детский ВАУ МЯУ! Морковь, яблоко, банан с мякотью, 0.33L"
+  },
+  {
+    "retail_key": "replacement165-3d9dde02bffba81d3563",
+    "name": "Кофе в зернах Barista pro Crema 1кг",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000385514-barista_pro_crema_kofe_zharenyy_7859_arabika_robusta_1000g_stabilo_beg_avd_prodakshen_ooo_6",
+    "source_document_sha256": "6577f314120d9667682846db2664e7d00fb6ea62ec7097a6d4df45399bb2b79a",
+    "source_document_file": "magnit-pages/3d9dde02bffba81d356307a39fee799f07f9aaf09918031e34326ae4066377fd.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 301.0,
+      "protein_g": 17.2,
+      "fat_g": 16.4,
+      "carbs_g": 26.3,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "301",
+      "белки": "17.2",
+      "жиры": "16.4",
+      "углеводы": "26.3"
+    },
+    "source_title": "Кофе в зернах Barista pro Crema 1кг"
+  },
+  {
+    "retail_key": "replacement165-16a7a5db9026b18cb98c",
+    "name": "Круассан миндальный, 120 г",
+    "store": "ВкусВилл",
+    "source_url": "https://vkusvill.ru/goods/kruassan-mindalnyy-80362/",
+    "source_document_sha256": "7c8af66326f3f5b98a1f5fd9e6394f580f9ed17279b5a7ad75a1b1c443c3e9ef",
+    "source_document_file": "vkusvill-pages/16a7a5db9026b18cb98c4f74681bf9745b67f22e3193e166851d389ea0e5b426.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 405.6,
+      "protein_g": 6.4,
+      "fat_g": 20.0,
+      "carbs_g": 50.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": [
+      {
+        "kcal": 405.6,
+        "protein_g": 6.4,
+        "fat_g": 20.0,
+        "carbs_g": 50.0,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 6.4, \"жиры\": 20.0, \"ккал\": 405.6, \"углеводы\": 50.0}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "source_title": "Круассан миндальный, 120 г"
+  },
+  {
+    "retail_key": "replacement165-4fa06f9d55a0f18de9f2",
+    "name": "Нектар СМЕШАРИКИ Груша, с 3 лет, 200мл",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/dp-nektar-grusha-s-3-h-let-rossiya-200ml-604969/",
+    "source_document_sha256": "06d2e94b74258351ad423509383dd129203b1d8547a6394693585b3323aedf8b",
+    "source_document_file": "search/batch-055.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 48.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 12.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 48.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 12.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Нектар СМЕШАРИКИ Груша, с 3 лет, 200мл"
+  },
+  {
+    "retail_key": "replacement165-2c2f1c4e3dba1580c181",
+    "name": "Кофе в зернах Julius Meinl Президент 500г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/9919990036-julius_meinl_prasident_kofe_zern_v_s_500g_dzhuliusmeynl_12",
+    "source_document_sha256": "837cfc21b0b219b25e9cc645985144bd6266b8fd892a2c0509e3f7e04f148771",
+    "source_document_file": "magnit-pages/2c2f1c4e3dba1580c181696a2d5b5163dce6a05cd7f2dfc4d0bd971ed756e424.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 218.0,
+      "protein_g": 13.9,
+      "fat_g": 14.4,
+      "carbs_g": 2.8,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "218",
+      "белки": "13.9",
+      "жиры": "14.4",
+      "углеводы": "2.8"
+    },
+    "source_title": "Кофе в зернах Julius Meinl Президент 500г"
+  },
+  {
+    "retail_key": "replacement165-0252d6ee3497df0b8bef",
+    "name": "Круассан \"Калининградский\" с марципановой начинкой",
+    "store": "ВкусВилл",
+    "source_url": "https://vkusvill.ru/goods/kruassan-kaliningradskiy-s-martsipanovoy-nachinkoy-125068/",
+    "source_document_sha256": "75dd0f3dc45409693b91fc506cef63840bf83aec0cd3c4b678d787b7a2c706f3",
+    "source_document_file": "vkusvill-pages/0252d6ee3497df0b8bef37aa8f62df5f7c30170d8d22ec5f64a1d16d733c3d7d.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 442.7,
+      "protein_g": 7.0,
+      "fat_g": 26.3,
+      "carbs_g": 44.5,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": [
+      {
+        "kcal": 442.7,
+        "protein_g": 7.0,
+        "fat_g": 26.3,
+        "carbs_g": 44.5,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 7.0, \"жиры\": 26.3, \"ккал\": 442.7, \"углеводы\": 44.5}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "source_title": "Круассан \"Калининградский\" с марципановой начинкой"
+  },
+  {
+    "retail_key": "replacement165-7d01b9cca98185f7f312",
+    "name": "Нектар МОЙ Яблочно-абрикосовый с мякотью, 0.95л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/nektar-yablochno-abrikosovyjj-s-myakotyu-kup-rossiya-095l-686514/",
+    "source_document_sha256": "abc6f1d7ba695f616bd5b346061ef504eb57fc0b95506fd19659e2ae3f71a2c5",
+    "source_document_file": "search/batch-056.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 48.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 12.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 48.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 12.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Нектар МОЙ Яблочно-абрикосовый с мякотью, 0.95L"
+  },
+  {
+    "retail_key": "replacement165-8b792a992dab73416ba0",
+    "name": "Кофе в капсулах Делисиозо Lor 10шт",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000289565-lor_espresso_delizioso_kofe_naturalnyy_zharenyy_molotyy_kapsuly_52g_kartonnaya_upakovka_10",
+    "source_document_sha256": "93344deadddc20e58f498565cd85d4fa589c857269877015a51693af080a9bf9",
+    "source_document_file": "magnit-pages/8b792a992dab73416ba0e3d9fde779f2664ae5e7bb993b5f7f76339cd73d6187.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 218.0,
+      "protein_g": 14.4,
+      "fat_g": 13.9,
+      "carbs_g": 2.8,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "218",
+      "белки": "14.4",
+      "жиры": "13.9",
+      "углеводы": "2.8"
+    },
+    "source_title": "Кофе в капсулах Делисиозо Lor 10шт"
+  },
+  {
+    "retail_key": "replacement165-44a738f6b4a360680396",
+    "name": "Круассан классический. Пекарня",
+    "store": "ВкусВилл",
+    "source_url": "https://vkusvill.ru/goods/kruassan-klassicheskiy-pekarnya-49975/",
+    "source_document_sha256": "22fd0cde4c6e1ea740eb16548962307d2f419d0f2ceb57c3859086922078eeaa",
+    "source_document_file": "vkusvill-pages/44a738f6b4a360680396f313986de694956270d2847b7ae61e9633fcb1ad35eb.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 427.06,
+      "protein_g": 8.5,
+      "fat_g": 18.34,
+      "carbs_g": 57.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": [
+      {
+        "kcal": 427.06,
+        "protein_g": 8.5,
+        "fat_g": 18.34,
+        "carbs_g": 57.0,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 8.5, \"жиры\": 18.34, \"ккал\": 427.06, \"углеводы\": 57.0}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "source_title": "Круассан классический. Пекарня"
+  },
+  {
+    "retail_key": "replacement165-8abe3484cc524eb3b0f2",
+    "name": "Сок САДЫ ПРИДОНЬЯ Мультиовощной восстановленный с солью, 1л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/sok-multiovoshchnojj-vosst-s-solyu-tpak-rossiya-1l-354177/",
+    "source_document_sha256": "f8b3d146e98c2e73be47e8d69ea75f9244c3d19c121934f9bf5b1f4f595ea1ea",
+    "source_document_file": "search/batch-057.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 20.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 5.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 20.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 5.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Сок САДЫ ПРИДОНЬЯ Мультиовощной восстановленный с солью, 1L"
+  },
+  {
+    "retail_key": "replacement165-4fd4cdb04554f6aeaca1",
+    "name": "Кофе молотый Prasident Julius Meinl 220г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000548581-julius_meinl_prasident_kofe_molotyy_220g_v_up",
+    "source_document_sha256": "94a581f7a432c0f8535c5d5fe3a9ee24b46e430f4ed0901dbe5e30c95e72cfe9",
+    "source_document_file": "magnit-pages/4fd4cdb04554f6aeaca14b0c703c93bde2ea1c9e178943278ba58197b109923a.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 287.0,
+      "protein_g": 10.4,
+      "fat_g": 15.4,
+      "carbs_g": 28.5,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "287",
+      "белки": "10.4",
+      "жиры": "15.4",
+      "углеводы": "28.5"
+    },
+    "source_title": "Кофе молотый Prasident Julius Meinl 220г"
+  },
+  {
+    "retail_key": "replacement165-8e7bbc7732a22b79ecbb",
+    "name": "Круассан на сливочном масле",
+    "store": "ВкусВилл",
+    "source_url": "https://vkusvill.ru/goods/kruassan-na-slivochnom-masle-84804/",
+    "source_document_sha256": "fb036a79f2663b747450db3b0e92d0d772ee12eac306b6131b29d911d22ce47c",
+    "source_document_file": "vkusvill-pages/8e7bbc7732a22b79ecbb7ad093d88da0aa3116b44c775060a651467adfa7ed36.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 397.3,
+      "protein_g": 6.2,
+      "fat_g": 21.3,
+      "carbs_g": 45.2,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": [
+      {
+        "kcal": 397.3,
+        "protein_g": 6.2,
+        "fat_g": 21.3,
+        "carbs_g": 45.2,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 6.2, \"жиры\": 21.3, \"ккал\": 397.3, \"углеводы\": 45.2}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "source_title": "Круассан на сливочном масле"
+  },
+  {
+    "retail_key": "replacement165-ea8cf791719672c9df93",
+    "name": "Сок ЛЕНТА Гранат, черная смородина восстановленный, 1л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/554311-554311/",
+    "source_document_sha256": "e1876c9433eadc7433a0975ad300775761df615ef56811497666cf8263843bba",
+    "source_document_file": "search/batch-059.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 50.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 12.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 50.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 12.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Сок ЛЕНТА Гранат, черная смородина восстановленный, 1L"
+  },
+  {
+    "retail_key": "replacement165-6479b6414696c33e1df4",
+    "name": "Кофе Lor Espresso Caramel в капсулах Карамель 10шт",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000445766-lor_espresso_caramel_kofe_v_kapsulakh_karamel_10_sht_k_up",
+    "source_document_sha256": "0228ee132cb1a6993fc422d7870805304d7275c9413f7c601ef199e7e7c06968",
+    "source_document_file": "magnit-pages/6479b6414696c33e1df4561882ee230f2b794469f0aa2a0c538ae112447daa93.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 218.0,
+      "protein_g": 13.9,
+      "fat_g": 14.4,
+      "carbs_g": 2.8,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "218",
+      "белки": "13.9",
+      "жиры": "14.4",
+      "углеводы": "2.8"
+    },
+    "source_title": "Кофе Lor Espresso Caramel в капсулах Карамель 10шт"
+  },
+  {
+    "retail_key": "replacement165-a59ace0aedf84db91c96",
+    "name": "Нектар SIYA Гранатовый, 0.95л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/nektar-granatovyjj-tpak-armeniya-095l-725117/",
+    "source_document_sha256": "0a15be38e38e18f24cd4fb710fde3b9968ccd3d077e83ca459b8aead2be057b0",
+    "source_document_file": "search/batch-060.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 46.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 12.2,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 46.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 12.2,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Нектар SIYA Гранатовый, 0.95L"
+  },
+  {
+    "retail_key": "replacement165-1a7ec0f1a71be65b7fb9",
+    "name": "Кофе молотый Чебоко Savanna 200г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/8000162204-cheboko_savanna_kofe_molotyy_200g",
+    "source_document_sha256": "72bf529db2285e1db8f45415fe73b1107f9171b0ab817b531bcacaa67a7de6b1",
+    "source_document_file": "magnit-pages/1a7ec0f1a71be65b7fb99b9a8dde2e7aff03a56263cae2ad3e6e007478c3f592.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 331.0,
+      "protein_g": 13.9,
+      "fat_g": 14.4,
+      "carbs_g": 29.5,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "331",
+      "белки": "13.9",
+      "жиры": "14.4",
+      "углеводы": "29.5"
+    },
+    "source_title": "Кофе молотый Чебоко Savanna 200г"
+  },
+  {
+    "retail_key": "replacement165-93ea22059c9ae67d44c5",
+    "name": "Нектар J7 Гранат, черноплодная рябина осветленный, 0.97л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/nektar-granat-chernoplodnaya-ryabina-tpak-rossiya-097l-336750/",
+    "source_document_sha256": "0a15be38e38e18f24cd4fb710fde3b9968ccd3d077e83ca459b8aead2be057b0",
+    "source_document_file": "search/batch-060.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 50.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 13.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 50.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 13.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Нектар J7 Гранат, черноплодная рябина осветленный, 0.97L"
+  },
+  {
+    "retail_key": "replacement165-88d3c10f4b52bf36361e",
+    "name": "Кофе растворимый Черная карта Gold натуральный 95г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000111111-kofe_chernaya_karta_gold_rastvorimyy_95g",
+    "source_document_sha256": "db548d8319d944a769d9e92b1177143ac0689d959c90754243ddc90d44927a3d",
+    "source_document_file": "magnit-pages/88d3c10f4b52bf36361e1e63c70b8d64532ca22a2765425e70fe7588d323c1a4.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 218.0,
+      "protein_g": 13.9,
+      "fat_g": 14.4,
+      "carbs_g": 2.8,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "218",
+      "белки": "13.9",
+      "жиры": "14.4",
+      "углеводы": "2.8"
+    },
+    "source_title": "Кофе растворимый Черная карта Gold натуральный 95г"
+  },
+  {
+    "retail_key": "replacement165-f35fa58c969ef09371dd",
+    "name": "Нектар ARTSHANI Гранатовый, 1л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/nektar-granatovyjj-st-rossiya-1l-734495/",
+    "source_document_sha256": "0a15be38e38e18f24cd4fb710fde3b9968ccd3d077e83ca459b8aead2be057b0",
+    "source_document_file": "search/batch-060.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 45.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 11.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 45.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 11.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Нектар ARTSHANI Гранатовый, 1L"
+  },
+  {
+    "retail_key": "replacement165-8cf504e47849166436d5",
+    "name": "Кофе молотый Ambassador Platinum Crema 200г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000434389-1500296519",
+    "source_document_sha256": "290b2b841ec9eb4b60b80a7f27c22d2553008183c9ca1a18f43adbc3ffd31ccf",
+    "source_document_file": "magnit-pages/8cf504e47849166436d5844ecf745fcf063086a53970eab2d8f767330d63bca9.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 446.0,
+      "protein_g": 7.0,
+      "fat_g": 26.0,
+      "carbs_g": 45.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "446",
+      "белки": "7",
+      "жиры": "26",
+      "углеводы": "45"
+    },
+    "source_title": "Кофе молотый Ambassador Platinum Crema 200г"
+  },
+  {
+    "retail_key": "replacement165-3d5b64833b0c875f1a3d",
+    "name": "Сок PREMIUM CLUB Грейпфрутовый, 1л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/689199-689199/",
+    "source_document_sha256": "29c3913f4cbe2027ad139cfa1b02e8a66d1779c1007fef294755b0e2f7222826",
+    "source_document_file": "search/batch-061.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 40.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 10.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 40.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 10.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Сок PREMIUM CLUB Грейпфрутовый, 1L"
+  },
+  {
+    "retail_key": "replacement165-b8f3a574c1698df04539",
+    "name": "Кофе молотый Lavazza Crema e Gusto 250г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000125929-kofe_molotyy_lavazza_crema_e_gusto_250g",
+    "source_document_sha256": "5646d53482cd012829295a4afbc3b66be0dfce84df9e605a8094c62a0cd05961",
+    "source_document_file": "magnit-pages/b8f3a574c1698df045391138048bf5028c566a263297d46f73fa07f91e35c2fc.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 244.0,
+      "protein_g": 13.9,
+      "fat_g": 14.4,
+      "carbs_g": 12.6,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "244",
+      "белки": "13.9",
+      "жиры": "14.4",
+      "углеводы": "12.6"
+    },
+    "source_title": "Кофе молотый Lavazza Crema e Gusto 250г"
+  },
+  {
+    "retail_key": "replacement165-4c58bea0cd7a2ff942ce",
+    "name": "Нектар J7 Грейпфрут с мякотью, 0.97л",
+    "store": "Лента",
+    "source_url": "https://lenta.com/product/nektar-grejjpfrut-s-myak-tpak-rossiya-097l-123613/",
+    "source_document_sha256": "29c3913f4cbe2027ad139cfa1b02e8a66d1779c1007fef294755b0e2f7222826",
+    "source_document_file": "search/batch-061.json",
+    "source_kind": "retained_indexed_official_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 45.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 11.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "kcal": 45.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 11.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_title": "Нектар J7 Грейпфрут с мякотью, 0.97L"
+  },
+  {
+    "retail_key": "replacement165-bf9f56abd4c9eb7b00e5",
+    "name": "Кофе в капсулах Absolut Drive Раф Халва Dolce Gusto 204г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000553348-drive_absolut_kofe_v_kapsulakh_raf_khalva_dolce_gusto_204g",
+    "source_document_sha256": "be040f6f2abb37ccd0a9cfc44d2df6d2aae4195f9e2c52deef798227338d2a47",
+    "source_document_file": "magnit-pages/bf9f56abd4c9eb7b00e5a1f4544da278b26d66f875f2f4055483d29048e6fef8.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 422.0,
+      "protein_g": 19.0,
+      "fat_g": 10.2,
+      "carbs_g": 63.5,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "422",
+      "белки": "19",
+      "жиры": "10.2",
+      "углеводы": "63.5"
+    },
+    "source_title": "Кофе в капсулах Absolut Drive Раф Халва Dolce Gusto 204г"
+  },
+  {
+    "retail_key": "replacement165-c07ff183a19c89c5d410",
+    "name": "Кофе молотый Coffee Extra Арабика для турки Lebo 75г",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000503047-lebo_coffee_extra_kofe_molotyy_arabika_dlya_turki_75g",
+    "source_document_sha256": "1b2dcc5c192a8aabe1b22af367306b39dc41fcfcbd7b3ccc0981c2d3bce828d6",
+    "source_document_file": "magnit-pages/c07ff183a19c89c5d41033c4236de72750b075ecafa84d8a124cac39e6fa12b9.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 92.0,
+      "protein_g": 15.5,
+      "fat_g": 2.5,
+      "carbs_g": 2.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "92",
+      "белки": "15.5",
+      "жиры": "2.5",
+      "углеводы": "2"
+    },
+    "source_title": "Кофе молотый Coffee Extra Арабика для турки Lebo 75г"
+  },
+  {
+    "retail_key": "replacement165-ba3b90399a6ff80e1152",
+    "name": "Кофе в зернах Piazza Del Cafe Crema Vellutata 900г/1кг",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/1000505846-piazza_del_cafe_crema_vellutata_kofe_v_zernakh_1kg_st_beg",
+    "source_document_sha256": "19aa6aee55a76d6c1ecb53c6705c631f9d9a1e038327768e8fd9dcd618639c13",
+    "source_document_file": "magnit-pages/ba3b90399a6ff80e1152a4a4da25d180453d80ae716ce49ab939b38118f15922.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 331.0,
+      "protein_g": 13.9,
+      "fat_g": 14.4,
+      "carbs_g": 29.5,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "331",
+      "белки": "13.9",
+      "жиры": "14.4",
+      "углеводы": "29.5"
+    },
+    "source_title": "Кофе в зернах Piazza Del Cafe Crema Vellutata 900г/1кг"
+  },
+  {
+    "retail_key": "replacement165-a7e44137d07c0cdc9045",
+    "name": "Кофе в зернах Crema Oro Italco 1кг",
+    "store": "Магнит",
+    "source_url": "https://magnit.ru/product/8000166340-italco_crema_oro_kofe_v_zernakh_1kg_stab_beg",
+    "source_document_sha256": "e8b45e79c281b5add56d6d8c2f261fe363c4989646438395162ba9611c8687be",
+    "source_document_file": "magnit-pages/a7e44137d07c0cdc904586917fd61fd7b49692ca7684b379f881ae8a4e63bdf8.html.gz",
+    "source_kind": "direct_page",
+    "checked_date": "2026-12-04",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 201.0,
+      "protein_g": 13.9,
+      "fat_g": 14.4,
+      "carbs_g": 4.1,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "source_observations": {
+      "ккал": "201",
+      "белки": "13.9",
+      "жиры": "14.4",
+      "углеводы": "4.1"
+    },
+    "source_title": "Кофе в зернах Crema Oro Italco 1кг"
+  }
+]

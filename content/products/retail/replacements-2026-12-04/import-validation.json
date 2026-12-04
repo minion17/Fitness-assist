@@ -1,0 +1,19 @@
+{
+  "checked_date": "2026-12-04",
+  "active_retail_products": 10438,
+  "first_import": {
+    "added": 165,
+    "updated": 0,
+    "unchanged": 10273,
+    "hidden": 1,
+    "conflicts": 0
+  },
+  "repeat_import": {
+    "added": 0,
+    "updated": 0,
+    "unchanged": 10438,
+    "hidden": 0,
+    "conflicts": 0
+  },
+  "database": "local_quality_preview_only"
+}

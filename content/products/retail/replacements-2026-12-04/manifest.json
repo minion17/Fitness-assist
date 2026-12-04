@@ -1,0 +1,18 @@
+{
+  "sha256": {
+    "README.md": "d7ae4e1727d550ced8ed55734632f290d8bb8d7d26aaf3e409f17006bb985f40",
+    "deduplication.json": "a266d582c00ba89a3f33e4d16011bf318c24a7f2fb5eda3c47f9125c41404251",
+    "import-validation.json": "3de58295038f0cf80cffba6e46c89933c242d3accab39a2adba4e9d8424c530f",
+    "live-validation.json": "d8ec039ac5f5eef11bc3fad6af994868a9aab0e74dbeb78e26d4d5bd7ba9cb92",
+    "name-normalization.json": "5365deab431e252ef5c16d6eaefa627422dd4cb19d21b16710f103ad3063dd29",
+    "new-replacements.json": "c494c542be281a24472e3983b1d9fc6361c86cebe18aa53098e53c251402a039",
+    "quality.py": "b665106f7a517d3f1bdf1af4264f92917d4a996807c3e2432fb534fae818221b",
+    "ready-products.json": "a16398f25022d2f2c38d535db87b6f2ddf43749dacd139f8a84f5b45308d1a61",
+    "replacement-map.json": "032fa5f4704ef6ca693fe9fa842ddcd617d1a8de6a55816f97a897da7eca833f",
+    "report.html": "01863a471bbcd6cb4b14af08fe9b2e3de35f528fd658efee5b45eeb503c1aa3e",
+    "source-evidence.json": "fb80d3a078bf09dd1091cda2fd36177746d44a3199e736bab13a4b65a8bc1220",
+    "source-validation.json": "23b9129d574bfe3eeed02290fd3c9c4782a8ebe2fa936aa96a1acf3f9ac9f7d5",
+    "summary.json": "2d0cced02def14b2c7b5b9fc77b017e0b13d4e61e24bc731d9704ee97c6e602b",
+    "verify_review.py": "c383087115db6d007f59c657bb7973dccf5c2f56cdc22ae5017b4c2fe23a3020"
+  }
+}

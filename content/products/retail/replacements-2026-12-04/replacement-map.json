@@ -1,0 +1,1652 @@
+[
+  {
+    "previous_key": "batch350-b2e5e455e79dd77299bf",
+    "previous_name": "Кетчуп Махеевъ томатный 300г",
+    "previous_group": "ketchup",
+    "replacement_key": "replacement165-940a59596619a37fbcd5",
+    "replacement_name": "Кетчуп томатный ПОМИДОРКА Аджика, 350г",
+    "replacement_group": "ketchup",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-c5f57263491b85e59534",
+    "previous_name": "Кетчуп Шашлычный Махеевъ 300г",
+    "previous_group": "ketchup",
+    "replacement_key": "replacement165-50b8709b8224e9d1839c",
+    "replacement_name": "Кетчуп ПОМИДОРКА Острый, 350г",
+    "replacement_group": "ketchup",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-f6be23761cf0a7704c0f",
+    "previous_name": "Кетчуп Mr. Ricco Для гриля и шашлыка 300г",
+    "previous_group": "ketchup",
+    "replacement_key": "replacement165-aae2f5299070d896fb83",
+    "replacement_name": "Сок RICH Апельсин, 1л",
+    "replacement_group": "juice",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-71fafc28d56d02d2ae4f",
+    "previous_name": "Кетчуп Лечо Слобода 300г",
+    "previous_group": "ketchup",
+    "replacement_key": "replacement165-ee628f81618ea9723c25",
+    "replacement_name": "Кофе молотый Жокей По-восточному 100г",
+    "replacement_group": "coffee",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-0f579cebcc1d146e3608",
+    "previous_name": "Кетчуп Махеевъ Лечо 300г",
+    "previous_group": "ketchup",
+    "replacement_key": "replacement165-ce6ff64f18669911b144",
+    "replacement_name": "Сдоба Ромашка ХК Лавина 300г",
+    "replacement_group": "buns",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-625fb3e34c425f53e075",
+    "previous_name": "Кетчуп Томатный высшей категории Слобода 300г",
+    "previous_group": "ketchup",
+    "replacement_key": "replacement165-164fbb85e40175541798",
+    "replacement_name": "Пельмени Цезарь Гордость Сибири 800г",
+    "replacement_group": "dumplings",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-b280e029bd1a6d5a5298",
+    "previous_name": "Кетчуп №4 с халапеньо Кубаночка 260г",
+    "previous_group": "ketchup",
+    "replacement_key": "replacement165-84168d491aecf3ff226e",
+    "replacement_name": "Вода питьевая AQUA MINERALE негазированная, 2л",
+    "replacement_group": "water",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-990e967d7b4817cd7e40",
+    "previous_name": "Кетчуп №5 баварский Кубаночка 260г",
+    "previous_group": "ketchup",
+    "replacement_key": "replacement165-a9c5e9153d1dfca31ff6",
+    "replacement_name": "Чай зеленый Tess Flirt 25пак 37.5г",
+    "replacement_group": "tea",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-5e6dc0e0172671f3492e",
+    "previous_name": "Томатный кетчуп Mr. Ricco 800г",
+    "previous_group": "ketchup",
+    "replacement_key": "replacement165-b1a3ffdb74f188e61e73",
+    "replacement_name": "Сок J7 Яблоко и персик с мякотью, без сахара, 0.97л",
+    "replacement_group": "juice",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-f19fcb423e76d7bad993",
+    "previous_name": "Кетчуп Острый Высшей категории Слобода 300г",
+    "previous_group": "ketchup",
+    "replacement_key": "replacement165-ab7af4b6df9ee664433e",
+    "replacement_name": "Кофе растворимый Жокей Gold сублимированный 75г",
+    "replacement_group": "coffee",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-f171db515d100bb0d5d9",
+    "previous_name": "Кетчуп Mr. Ricco Томатный 300г",
+    "previous_group": "ketchup",
+    "replacement_key": "replacement165-994e3157fc6e75c151fa",
+    "replacement_name": "Булочка с шоколадной начинкой Золотой колос 65г",
+    "replacement_group": "buns",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-1e370212db5b94d4bd24",
+    "previous_name": "Кетчуп Махеевъ Краснодарский 300г",
+    "previous_group": "ketchup",
+    "replacement_key": "replacement165-ba566366113522233009",
+    "replacement_name": "Пельмени Классические Мираторг 600г",
+    "replacement_group": "dumplings",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-51ade20aae62be0a6540",
+    "previous_name": "Кетчуп Махеевъ Чили 300г",
+    "previous_group": "ketchup",
+    "replacement_key": "replacement165-f038db2ccd4d520155cd",
+    "replacement_name": "Вода Славяновская минеральная природная лечебно-столовая питьевая, 1л",
+    "replacement_group": "water",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-499a399077338489fee7",
+    "previous_name": "Кетчуп Лечо с кусочками овощей Махеевъ 500г",
+    "previous_group": "ketchup",
+    "replacement_key": "replacement165-bba9757b587e0a3babb3",
+    "replacement_name": "Чай черный Pleasure с шиповником и яблоком Tess 25пак*1.5г 37.5г",
+    "replacement_group": "tea",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-2e81bec6e432bbc5b529",
+    "previous_name": "Кетчуп \"Томатный\"",
+    "previous_group": "ketchup",
+    "replacement_key": "replacement165-1896032e431aebc2cfa2",
+    "replacement_name": "Сок J7 Апельсин с мякотью, без сахара, 0.97л",
+    "replacement_group": "juice",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-2dd8d96b6f0860d004d0",
+    "previous_name": "Кетчуп томатный детский",
+    "previous_group": "ketchup",
+    "replacement_key": "replacement165-2d7cf4a9614f9e01dec2",
+    "replacement_name": "Кофе молотый Jardin Original Oro Medium Roast 250г",
+    "replacement_group": "coffee",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-a25f515095ae906ef91d",
+    "previous_name": "Кетчуп КУХМАСТЕР Лечо, 260г",
+    "previous_group": "ketchup",
+    "replacement_key": "replacement165-72521e22d65be3dc483c",
+    "replacement_name": "Ватрушка с творогом и черникой, 130 г",
+    "replacement_group": "buns",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-25ee7b60d9dfe8991d06",
+    "previous_name": "Кетчуп БАЛТИМОР Татарский, 260г",
+    "previous_group": "ketchup",
+    "replacement_key": "replacement165-39df6a722c7bea0fc51e",
+    "replacement_name": "Вареники с творогом 450г",
+    "replacement_group": "dumplings",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-c213ec04f9822d299724",
+    "previous_name": "Кетчуп КУХМАСТЕР По-грузински острый, 260г",
+    "previous_group": "ketchup",
+    "replacement_key": "replacement165-d8fc0216b544d2db1c77",
+    "replacement_name": "Вода Ессентуки №17 газированная лечебная 450мл",
+    "replacement_group": "water",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-bd5f99eee6e1bbf081b2",
+    "previous_name": "Кетчуп томатный БАЛТИМОР-АМУР С зернами горчицы, 335г",
+    "previous_group": "ketchup",
+    "replacement_key": "replacement165-19eb39350132798e1bfd",
+    "replacement_name": "Черный чай Вишневый сад Краснодарский Гост 100г",
+    "replacement_group": "tea",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-f170477863e987b40c6c",
+    "previous_name": "Чай черный Richman India Assam 100г",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-9ab068b4913ee9598c0e",
+    "replacement_name": "Черный чай Земляника со сливками Краснодарский Гост 100г",
+    "replacement_group": "tea",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-160b9b817f7cc2ba0fd5",
+    "previous_name": "Чай черный Ahmad Tea Classic Black Tea 25пак",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-aa9aee6e9f4deaffb9c6",
+    "replacement_name": "Чай черный Tess Banana Split с ароматом клубники и банана 20пак",
+    "replacement_group": "tea",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-071d050b7d0acd2ab130",
+    "previous_name": "Черный чай с персиком и земляникой Tess Nectarine 25пак 37.5г",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-27687d08ba4ad6c1c834",
+    "replacement_name": "Чай черный Краснодарский Гост Ручной сбор Бергамот 100г",
+    "replacement_group": "tea",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-7246ec45edf348577856",
+    "previous_name": "Чай черный Greenfield Lemon Spark 25пак",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-42d7c89091ad6f05bb15",
+    "replacement_name": "Напиток чайный ФАБРИКА ПРИРОДЫ с малиной и мятой, 50г",
+    "replacement_group": "tea",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-06fff2c38f30dd8da701",
+    "previous_name": "Чай черный Greenfield Classic Breakfast 100пак",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-957cab92fbfb07a541e1",
+    "replacement_name": "Напиток чайный ФАБРИКА ПРИРОДЫ Дубайский, 50г",
+    "replacement_group": "tea",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-1d60efb2a5779cf099b0",
+    "previous_name": "Напиток чайный Апельсиновое настроение Зожно Несложно 70г",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-af2f1e486a586977557d",
+    "replacement_name": "Сок RICH Яблоко, 1л",
+    "replacement_group": "juice",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-5bff27bdcd8ebf118078",
+    "previous_name": "Напиток чайный Смородиновая нежность Зожно Несложно 70г",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-b77860a3c49f40de3eca",
+    "replacement_name": "Кофе растворимый Нескафе Латте 18г",
+    "replacement_group": "coffee",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-8a97efb2e319a9b31276",
+    "previous_name": "Напиток чайный Малиновое вдохновение Зожно Несложно 70г",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-58df0c956874dcbc664d",
+    "replacement_name": "Плюшка сдобная с посыпкой 2 шт",
+    "replacement_group": "buns",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-139554e037f210edab09",
+    "previous_name": "Напиток чайный Вишневый поцелуй Зожно Несложно 70г",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-92c2626f054774c6adfe",
+    "replacement_name": "Пельмени Мираторг со сливочным маслом с отборной говядиной 700г",
+    "replacement_group": "dumplings",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-917ae75642c244936be9",
+    "previous_name": "Напиток чайный Летняя радость Зожно Несложно 70г",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-31f7a635cee390d71c2e",
+    "replacement_name": "Вода Нарзан минеральная лечебно-столовая газированная, 500мл",
+    "replacement_group": "water",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-3ea5ce2a1934414d5ffc",
+    "previous_name": "Зеленый чай Teawood Classic Green 25пак 50г",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-7f16fc58d330d9eabf1d",
+    "replacement_name": "Нектар J7 Ананас с мякотью, 0.97л",
+    "replacement_group": "juice",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-6e1ae1cfa42514acac76",
+    "previous_name": "Чай черный Краснодарский Гост Ручной сбор Чабрец 25пак",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-6b64c069fd53106e3866",
+    "replacement_name": "Кофе молотый Julius Meinl Jubilaum 220г",
+    "replacement_group": "coffee",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-3fb9dd499529d035d871",
+    "previous_name": "Чёрный чай Earl Grey Teawood 100пак",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-b35c2d611a5a357df25a",
+    "replacement_name": "Улитка с творожным кремом и корицей",
+    "replacement_group": "buns",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-fca3ba9911c1374985f1",
+    "previous_name": "Черный чай Teawood Classic Ceylon 25пак 50г",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-b96d4a906485bfe826bd",
+    "replacement_name": "Пельмени Цезарь с телятиной 700г",
+    "replacement_group": "dumplings",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-8c240d3cce8514added5",
+    "previous_name": "Чёрный чай Secret Garden Teawood 25пак",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-70ed22bd8b26f2167d36",
+    "replacement_name": "Вода Donat Mg минеральная лечебно-столовая газированная, 1л",
+    "replacement_group": "water",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-145cd087f6be9231b9cf",
+    "previous_name": "Черный чай Spring Thyme с чабрецом Teawood 25пак",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-8bf1a8b7b6e2ecb9de44",
+    "replacement_name": "Нектар J7 из апельсинов и мандаринов с мякотью, 0.97л",
+    "replacement_group": "juice",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-2b1203041f0fc70988c9",
+    "previous_name": "Чай зеленый Грейпфрут-лимон Принцесса Ява 20пир 36г",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-db3cfbc76cba27e1fb77",
+    "replacement_name": "Кофе растворимый сублимированный Kaffa Fresco Espresso Style 100г",
+    "replacement_group": "coffee",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-79aac0f415754c856469",
+    "previous_name": "Чай черный Greenfield Earl Grey Fantasy с бергамотом 100г",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-cd12a51d4cabf34dd822",
+    "replacement_name": "Рогалик сдобный \"Абрикос-курага\"",
+    "replacement_group": "buns",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-6292ceaf3a68da8a5e0c",
+    "previous_name": "Чай черный с черной смородиной Принцесса Нури 25пак",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-ef75526c9caa0fe2b43f",
+    "replacement_name": "Пельмени Цезарь Император 800г",
+    "replacement_group": "dumplings",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-1b1c80729982c44e82f6",
+    "previous_name": "Чай чёрный Richard Royal смородина яблоко 25пак 42.5г",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-8c5a6531608b1d091d7c",
+    "replacement_name": "Вода Джермук минеральная лечебно-столовая газированная, 1л",
+    "replacement_group": "water",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-ac0aaac9e4b5a925c77c",
+    "previous_name": "Зеленый чай Strawberry mojito Curtis 20пир 34г",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-9797eccf28f5c4f9f9a7",
+    "replacement_name": "Сок 365 ДНЕЙ Томатный, 0.95л",
+    "replacement_group": "juice",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-367c8cc9e3f3a92774e4",
+    "previous_name": "Чай черный Greenfield Blueberry Nights 25пак",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-9a14c123aa4d7963fd14",
+    "replacement_name": "Кофе растворимый Нескафе Классик 60г",
+    "replacement_group": "coffee",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-0cb954e53049d66c2f81",
+    "previous_name": "Чай черный Curtis Elegant Earl Grey бергамот-цитрус 25саше 42.5г",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-a8aa7a19e17b3faac959",
+    "replacement_name": "Рогалик сдобный с вишневой начинкой",
+    "replacement_group": "buns",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-35b1a7a66bb65ba79448",
+    "previous_name": "Чай черный Richard Royal English Breakfast 25пак",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-00b6b9dc0fa397ab5563",
+    "replacement_name": "Вареники с картофелем 450г",
+    "replacement_group": "dumplings",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-d9244b62ef6ad6ae69cc",
+    "previous_name": "Чай зеленый Strawberry & Aloe Vera Richard Royal 25пак",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-c39845e0178d226abf1d",
+    "replacement_name": "Вода Новотерская Целебная минеральная лечебно-столовая газированная, 1.5л",
+    "replacement_group": "water",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-129b8bac4c42f864d4db",
+    "previous_name": "Чай черный Richard Peach&Mint байховый 25пак 42.5г",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-7704cde69f6606539a90",
+    "replacement_name": "Нектар RICH Персик, 1л",
+    "replacement_group": "juice",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-ec5cd0a98f21f0e0ca71",
+    "previous_name": "Чай зелёный байховый Tess Flirt с ароматом белого персика и клубники 100пак 150г",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-d51396c7d33b39f65114",
+    "replacement_name": "Кофе растворимый Milagro Gold Roast 95г",
+    "replacement_group": "coffee",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-3a01e8b0c413135a8319",
+    "previous_name": "Чай зеленый Greenfield Oolong Spicy Mango 25пак",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-081e0616421aebaf7b50",
+    "replacement_name": "Плюшка \"Домашняя\" с маком, 150 г",
+    "replacement_group": "buns",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-826e3808c2b26bc750cc",
+    "previous_name": "Чай черный Greenfield Magic Yunnan 100пак",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-c924a4e448d22b0483c0",
+    "replacement_name": "Вареники с клубникой чистый состав 450г",
+    "replacement_group": "dumplings",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-052e6638412e74324e14",
+    "previous_name": "Чай черный Tess Earl Grey с бергамотом 100пак",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-4816d3a998f00a278534",
+    "replacement_name": "Вода Липецкий бювет минеральная природная лечебно-столовая газированная, 500мл",
+    "replacement_group": "water",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-35cae79d1c7fbda73065",
+    "previous_name": "Чай черный Greenfield Golden Ceylon 100пак",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-e99e21836383c496ae12",
+    "replacement_name": "Нектар RICH Вишня, 0.3л",
+    "replacement_group": "juice",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-76987ff01964063f067a",
+    "previous_name": "Чай черный Tess Kenya 100пак",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-10e6f4f133804c7e2896",
+    "replacement_name": "Кофе растворимый Tibio/Tchibo Exclusive сублимированный 150г",
+    "replacement_group": "coffee",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-8de90d622ba33199c5a0",
+    "previous_name": "Чай зеленый Принцесса Ява Клубничное настроение 25пак",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-59b26459d8dd05fd33de",
+    "replacement_name": "Улитка с творогом и изюмом",
+    "replacement_group": "buns",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-b47f9d3dd49fcd17be4d",
+    "previous_name": "Чай черный Curtis Perfect Brunch классический 100пак 170г",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-bf3bc954e82f2f68df6f",
+    "replacement_name": "Пельмени Цезарь Домашние 800г",
+    "replacement_group": "dumplings",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-a2fd645345ebb6e5b89c",
+    "previous_name": "Чай черный Малиновое безе Ahmad Tea 20пир",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-e1e7403c61c5834590ba",
+    "replacement_name": "Вода Perrier минеральная природная газированная, 500мл",
+    "replacement_group": "water",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-0ed14f9aebe4d04b3493",
+    "previous_name": "Чай черный Greenfield Kenyan Sunrise 100пак",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-e6273432c8a087046e90",
+    "replacement_name": "Сок J7 Яблоко осветленный, без сахара, 0.97л",
+    "replacement_group": "juice",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-f9e52fede578c02068ef",
+    "previous_name": "Напиток чайный Tea of the Tomorrow Ruby Glow Curtis 20пак",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-203f47feeb84e05a29bb",
+    "replacement_name": "Кофе молотый Gusto Di Roma Эфиопия 5шт",
+    "replacement_group": "coffee",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-03f4c12ee93a59a418e2",
+    "previous_name": "Чай черный Azercay крупнолистовой 100г",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-35d534e31356543386f3",
+    "replacement_name": "Булочки для хот-дога, 3 шт",
+    "replacement_group": "buns",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-4950f0ce02f2325382b0",
+    "previous_name": "Чай черный Greenfield Barberry Garden 25пак",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-70f8262d40dbead9d319",
+    "replacement_name": "Пельмени с говядиной Чистый состав 800г",
+    "replacement_group": "dumplings",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-3d7e2926f08dad7e6112",
+    "previous_name": "Чай черный Tess Thyme Hhyme 100пак 150г",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-bef4736ada21eec2357a",
+    "replacement_name": "Вода Vittel минеральная столовая негазированная, 500мл",
+    "replacement_group": "water",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-a84de5c0fbd4eed05fec",
+    "previous_name": "Чай зеленый Гавайский мохито Grand Supreme 20пак",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-d3d2f432f00536939a72",
+    "replacement_name": "Сок Я Апельсин с мякотью восстановленный, 0.97л",
+    "replacement_group": "juice",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-150b07786c6348d089d1",
+    "previous_name": "Чай зеленый Tess Get Detox 20пакетиков 30г",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-69f5387805d1069d8007",
+    "replacement_name": "Кофе растворимый Jardin Guatemala Atitlan сублимированный 75г",
+    "replacement_group": "coffee",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-52c0d35bb692d48217b3",
+    "previous_name": "Чай зелёный Curtis Fantasy Peach Персик 25пак",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-2aba1bb976f663c4361e",
+    "replacement_name": "Брецель на сливочном масле с кунжутом",
+    "replacement_group": "buns",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-c4266c76aeab6a735e06",
+    "previous_name": "Чай зеленый Richard Royal Melissa мелисса мята лемонграсс 25пак 37.5г",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-659621af97c71a042067",
+    "replacement_name": "Пельмени Sибирская коллекция 3 вида мяса 500г",
+    "replacement_group": "dumplings",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-c7bf79c7b223d06b76d8",
+    "previous_name": "Чай зеленый Greenfield Милки Оолонг 25пак",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-05b0e5fef33e5460bd6e",
+    "replacement_name": "Вода Acqua Panna минеральная природная столовая негазированная, 500мл",
+    "replacement_group": "water",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-3ed77cddca195f1fb187",
+    "previous_name": "Чай чёрный листовой с чабрецом и душицей Краснодарский 100г",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-b13cb4b03f6accc10eda",
+    "replacement_name": "Сок IL PRIMO Апельсиновый восстановленный, 1л",
+    "replacement_group": "juice",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-757c7d05cdd3766a602e",
+    "previous_name": "Чай зеленый Tess Lime 100 пак",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-22a199fe47d1706bd6b7",
+    "replacement_name": "Кофе молотый Жокей Баварский шоколад 150г",
+    "replacement_group": "coffee",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-eb76ab569931917d2287",
+    "previous_name": "Чай зеленый Greenfield Цитрус Бриз 25пак 37.5г",
+    "previous_group": "tea",
+    "replacement_key": "replacement165-905520ded35e5e8e699b",
+    "replacement_name": "Брецель на сливочном масле с семечками",
+    "replacement_group": "buns",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-f23e8fc4c889abb844cf",
+    "previous_name": "Вода Ручеек Долина родников питьевая негазированная 5л",
+    "previous_group": "water",
+    "replacement_key": "replacement165-7d1998c249a78a10dfdc",
+    "replacement_name": "Вода Tassay минеральная природная газированная, 1.5л",
+    "replacement_group": "water",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-2ea75abbc8900b81a161",
+    "previous_name": "Вода питьевая негазированная Моя цена 5л",
+    "previous_group": "water",
+    "replacement_key": "replacement165-60ec346a352ca3458746",
+    "replacement_name": "Вода Tassay питьевая негазированная, 0.5л",
+    "replacement_group": "water",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-41506ba0b4354bf945ba",
+    "previous_name": "Вода Горячий ключ 2000 минеральная негазированная 5л",
+    "previous_group": "water",
+    "replacement_key": "replacement165-d62ebb288600e1cc74d6",
+    "replacement_name": "Пельмени с растительным фаршем Hi Hipelly 700г",
+    "replacement_group": "dumplings",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-21905810980748d08717",
+    "previous_name": "Вода Горная вершина минеральная негазированная 5л",
+    "previous_group": "water",
+    "replacement_key": "replacement165-303629fea70e8e5803d8",
+    "replacement_name": "Нектар BONVIDA Яблочно-персиковый, 2л",
+    "replacement_group": "juice",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-2cac1b19e72ca74484bd",
+    "previous_name": "Вода Моя цена питьевая негазированная 1.5л",
+    "previous_group": "water",
+    "replacement_key": "replacement165-c55a2e6fb6ff8d29ef60",
+    "replacement_name": "Кофе растворимый Darte Original Taste 100г",
+    "replacement_group": "coffee",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-3762002d6a5abf772c51",
+    "previous_name": "Вода детская негазированная Святой Источник 330мл в ассортименте",
+    "previous_group": "water",
+    "replacement_key": "replacement165-de06c50be1d02618cc3b",
+    "replacement_name": "Улитка слоеная сырная",
+    "replacement_group": "buns",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-5c77861f37a857b6f042",
+    "previous_name": "Вода Архыз Vita горная негазированная 1.5л",
+    "previous_group": "water",
+    "replacement_key": "replacement165-1a9ab309ba2ee305befc",
+    "replacement_name": "Вареники Цезарь с творогом 600г",
+    "replacement_group": "dumplings",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-4f7f1295d502380a1d0b",
+    "previous_name": "Вода негазированная Святой Источник Спорт 750мл",
+    "previous_group": "water",
+    "replacement_key": "replacement165-6250c0fe2ada558cb74e",
+    "replacement_name": "Сок САДЫ ПРИДОНЬЯ Яблоко, ананас, с 6 месяцев, 200мл",
+    "replacement_group": "juice",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-b4d38127af8946d5cde4",
+    "previous_name": "Вода Легенда гор Архыз минеральная природная негазированная 1л",
+    "previous_group": "water",
+    "replacement_key": "replacement165-9526ba2482d567131297",
+    "replacement_name": "Кофе в зёрнах Piazza del caffe Espresso Forte 900г",
+    "replacement_group": "coffee",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-bcabced9c3dbb17bf72f",
+    "previous_name": "Вода негазированная Святой Источник Спортик 330мл",
+    "previous_group": "water",
+    "replacement_key": "replacement165-09e18d81b25eea0c83fe",
+    "replacement_name": "Брецель с солью",
+    "replacement_group": "buns",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-1039b89b7ec8d95df76e",
+    "previous_name": "Вода Кубай минеральная природная 19л",
+    "previous_group": "water",
+    "replacement_key": "replacement165-c0288fbb4ba16435a1d5",
+    "replacement_name": "Вареники с картофелем и грибами 450г",
+    "replacement_group": "dumplings",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-5f236b78bc67845ed038",
+    "previous_name": "Вода Bona Aqua питьевая негазированная 5л",
+    "previous_group": "water",
+    "replacement_key": "replacement165-567fa1d1ec0c00609df6",
+    "replacement_name": "Сок RICH Грейпфрут, 1л",
+    "replacement_group": "juice",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-0f1c7cbd8d9b8a1a6587",
+    "previous_name": "Вода Сенежская спорт негазированная 500мл",
+    "previous_group": "water",
+    "replacement_key": "replacement165-d73d37c47da09bd73d75",
+    "replacement_name": "Кофе растворимый Tchibo Gold Selection 95г",
+    "replacement_group": "coffee",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-16ce951c7819269fcca5",
+    "previous_name": "Вода питьевая Bona Aqua негазированная 1л",
+    "previous_group": "water",
+    "replacement_key": "replacement165-b959f7e6abda55000322",
+    "replacement_name": "Улитка с лимоном. Пекарня",
+    "replacement_group": "buns",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-0701a6e2c510cfbddc55",
+    "previous_name": "Вода Stelmas питьевая негазированная 1.5л",
+    "previous_group": "water",
+    "replacement_key": "replacement165-47650df6a80f201a0f61",
+    "replacement_name": "Пельмени Цезарь с мясом бычков 750г",
+    "replacement_group": "dumplings",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-bbc3481a446175f953f4",
+    "previous_name": "Вода Кристальный родник питьевая негазированная 500мл",
+    "previous_group": "water",
+    "replacement_key": "replacement165-fc3c6c338f86fa46c814",
+    "replacement_name": "Нектар ДОБРЫЙ Томат, 2л",
+    "replacement_group": "juice",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-f44204fdd7d4350641d4",
+    "previous_name": "Вода 4 Воды природная питьевая негазированная 375мл",
+    "previous_group": "water",
+    "replacement_key": "replacement165-dd2f912e46259025af8e",
+    "replacement_name": "Кофе в зернах Piazza Del Cafe Gusto Classico 900г",
+    "replacement_group": "coffee",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-5aa9f27d26ea7d8939ed",
+    "previous_name": "Вода Nord Pilgrim питьевая негазированная 500мл",
+    "previous_group": "water",
+    "replacement_key": "replacement165-eedf4b0483503ec10ebd",
+    "replacement_name": "Розан с творогом и вишней",
+    "replacement_group": "buns",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-ed9c0127132a80e85351",
+    "previous_name": "Вода Arctic питьевая негазированная 1.25л",
+    "previous_group": "water",
+    "replacement_key": "replacement165-abd4251f9e40f8af91b7",
+    "replacement_name": "Пельмени Цезарь Царское Застолье 750г",
+    "replacement_group": "dumplings",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-21072ee5aaf87e8cc622",
+    "previous_name": "Вода Petroglyph минеральная природная столовая питьевая негазированная 375мл",
+    "previous_group": "water",
+    "replacement_key": "replacement165-8361da048f35e156aa3c",
+    "replacement_name": "Сок PREMIUM CLUB Гранат, яблоко прямого отжима, 0.93л",
+    "replacement_group": "juice",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-05dad5a7b5408e900868",
+    "previous_name": "Вода Arctic питьевая артезианская негазированная 500мл",
+    "previous_group": "water",
+    "replacement_key": "replacement165-19bae349d3d1fb9fc1cd",
+    "replacement_name": "Кофе молотый Barista Mio вкус года 225г",
+    "replacement_group": "coffee",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-08f9daf9bcf7e843992c",
+    "previous_name": "Вода Ручеек Долина родников питьевая газированная 1.5л",
+    "previous_group": "water",
+    "replacement_key": "replacement165-49584182a26c6c9a0f2d",
+    "replacement_name": "Улитка миндальная с чёрной смородиной. Пекарня",
+    "replacement_group": "buns",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-129d739c1e4daebaa20f",
+    "previous_name": "Вода негазированная со вкусом лимона Святой Источник 1.5л",
+    "previous_group": "water",
+    "replacement_key": "replacement165-119d801425399b72372d",
+    "replacement_name": "Пельмени Sибирская Коллекция Классические 700г",
+    "replacement_group": "dumplings",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-5caee55512b1eb4b28e4",
+    "previous_name": "Вода Майкопская минеральная газированная 1.5л",
+    "previous_group": "water",
+    "replacement_key": "replacement165-61632a9365514cbd3e0d",
+    "replacement_name": "Нектар ЛЮБИМЫЙ Яблоко, вишня, черноплодная рябина, 0.97л",
+    "replacement_group": "juice",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-e4ed2fb7c52416c6f98b",
+    "previous_name": "Вода Псыж минеральная лечебно-столовая природная газированная 1л",
+    "previous_group": "water",
+    "replacement_key": "replacement165-4cfecead822dd3d49407",
+    "replacement_name": "Кофе в капсулах молотый жареный Jardin Allonge 50г 10шт",
+    "replacement_group": "coffee",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-c07ad9b4e07e1df11bfe",
+    "previous_name": "Вода Gorji Минеральная газированная 1л",
+    "previous_group": "water",
+    "replacement_key": "replacement165-b0123161ea8695ddcbc9",
+    "replacement_name": "Улитка миндальная с вишней. Пекарня",
+    "replacement_group": "buns",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-4d54abeb7ac87639cc56",
+    "previous_name": "Вода Кубай-1 питьевая газированная 1.5л",
+    "previous_group": "water",
+    "replacement_key": "replacement165-b13936847afb485fe130",
+    "replacement_name": "Пельмени Labinsk Biff из мраморной говядины 800г",
+    "replacement_group": "dumplings",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-f7022c8f2291fefb0c5b",
+    "previous_name": "Вареники с картофелем и грибами Сельская Ярмарка 350г",
+    "previous_group": "dumplings",
+    "replacement_key": "replacement165-2f7d031dfeaf2f9843d2",
+    "replacement_name": "Пельмени Иркутские традиции Sибирская коллекция 700г",
+    "replacement_group": "dumplings",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-1365b4be4f5f1a090ef2",
+    "previous_name": "Пельмени мини Скрепыши 500г",
+    "previous_group": "dumplings",
+    "replacement_key": "replacement165-4da4f31eb71b329aa365",
+    "replacement_name": "Сок ЛЮБИМЫЙ Томатный с мякотью, солью и сахаром, 0.97л",
+    "replacement_group": "juice",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-881f7af4fe3d648f0848",
+    "previous_name": "Пельмени Чистый состав с говядиной и свининой 800г",
+    "previous_group": "dumplings",
+    "replacement_key": "replacement165-c2536b1231e758da1f95",
+    "replacement_name": "Кофе молотый Черная Карта для заваривания в чашке 250г",
+    "replacement_group": "coffee",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-06d16b0926fe497fdd5e",
+    "previous_name": "Вареники c сыром и зеленым луком Давняя Традиция 800г",
+    "previous_group": "dumplings",
+    "replacement_key": "replacement165-ee07cd77b9232ba085c7",
+    "replacement_name": "Плюшка сдобная с маком. Пекарня",
+    "replacement_group": "buns",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-01031462f7a787c8259e",
+    "previous_name": "Круассан с клубничной начинкой 75г",
+    "previous_group": "buns",
+    "replacement_key": "replacement165-514c9c71eb87cd9b085c",
+    "replacement_name": "Улитка с шоколадом, Пекарня",
+    "replacement_group": "buns",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-e2e457b8d9e808641971",
+    "previous_name": "Круассан Мини с кремом какао 7Days 265г",
+    "previous_group": "buns",
+    "replacement_key": "replacement165-1cff6e034d122005a007",
+    "replacement_name": "Улитка с изюмом, Пекарня",
+    "replacement_group": "buns",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-4db8c3fcba447dcae39f",
+    "previous_name": "Булочка в виде банана Eastrail 65г",
+    "previous_group": "buns",
+    "replacement_key": "replacement165-353771806f0b05c5e412",
+    "replacement_name": "Улитка с маком. Пекарня",
+    "replacement_group": "buns",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-82d899096b7438272838",
+    "previous_name": "Сок гранатовый Premiere of taste 1л",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-f88fcaab26ec50a73e4e",
+    "replacement_name": "Нектар BARINOFF из манго с мякотью, 1л",
+    "replacement_group": "juice",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-c5a2b5cef90b5edc2674",
+    "previous_name": "Сок Магнит гранатовый 1л",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-8bfc48243a6376f5a9ce",
+    "replacement_name": "Нектар RICH Апельсин, манго, 1л",
+    "replacement_group": "juice",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-ae27ada15dfd2bcb0b95",
+    "previous_name": "Нектар тыквенный Магнит с мякотью 1л",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-c6bfe1b556c9ed452843",
+    "replacement_name": "Нектар 365 ДНЕЙ Мультифрукт, 0.2л",
+    "replacement_group": "juice",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-4bf2463d6e69e9028a1c",
+    "previous_name": "Нектар Вишнёвый Premiere of Taste 950мл",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-4d7be596ab43487d2c36",
+    "replacement_name": "Нектар 365 ДНЕЙ Мультифруктовый, 0.95л",
+    "replacement_group": "juice",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-ccb0ce18b9a9c47d9c38",
+    "previous_name": "Нектар Магнит Морковный 1л",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-c630d79d0b3e3944876a",
+    "replacement_name": "Нектар 365 ДНЕЙ Апельсиновый, 1.95л",
+    "replacement_group": "juice",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-b61e9a21382b20118dc7",
+    "previous_name": "Нектар Грейпфрут-мандарин Premiere of Taste 950мл",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-7a26499e941650488a7f",
+    "replacement_name": "Нектар 365 ДНЕЙ Яблочно-апельсиновый, 0.2л",
+    "replacement_group": "juice",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-b25b76545193184cada2",
+    "previous_name": "Нектар Апельсиновый Premiere of Taste 1л",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-636b8887ed43c89d9104",
+    "replacement_name": "Нектар 365 ДНЕЙ Яблочный, 0.2л",
+    "replacement_group": "juice",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-b1f0099651907c5b4ea3",
+    "previous_name": "Нектар манговый Premiere of taste 1л",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-1b558343c275e8ac5466",
+    "replacement_name": "Нектар BONVIDA Вишня, 3л",
+    "replacement_group": "juice",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-1799d749c587f1fedb4d",
+    "previous_name": "Сок Яблочный Premiere of Taste 950мл",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-b8d890b7fac11a381ea1",
+    "replacement_name": "Нектар BONVIDA Яблочно-вишневый, 2л",
+    "replacement_group": "juice",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-c785676512b7d0f64bfc",
+    "previous_name": "Нектар Магнит банановый 950мл",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-cbbd867e1dced9a6e90d",
+    "replacement_name": "Нектар BONVIDA Апельсиновый, 1.6л",
+    "replacement_group": "juice",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-e8cfe48f117e010e88f1",
+    "previous_name": "Нектар Моя цена Томатный 950мл",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-96462c64319d9a68a8ba",
+    "replacement_name": "Нектар BONVIDA Апельсиново-манговый, 2л",
+    "replacement_group": "juice",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-ba7f938c923d8d588cc3",
+    "previous_name": "Сок томатный с мякотью Магнит 950мл",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-9138f0342a70f9d92bc5",
+    "replacement_name": "Нектар BONVIDA Мультифруктовый, 2л",
+    "replacement_group": "juice",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-730a2f4f28953b151437",
+    "previous_name": "Нектар со вкусом апельсин-манго Premiere of Taste 950мл",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-7bdd23e48d490e656036",
+    "replacement_name": "Нектар BONVIDA Гранатовый, 1.6л",
+    "replacement_group": "juice",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-29f496844bb4c3e3bbb6",
+    "previous_name": "Нектар Магнит вишневый 950мл",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-597467dcd8302b72d4eb",
+    "replacement_name": "Нектар детский ВАУ МЯУ! Морковь, яблоко, банан с мякотью, 0.33л",
+    "replacement_group": "juice",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-ca705cac16e3d6840d7b",
+    "previous_name": "Нектар Ананас Магнит 950мл",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-4fa06f9d55a0f18de9f2",
+    "replacement_name": "Нектар СМЕШАРИКИ Груша, с 3 лет, 200мл",
+    "replacement_group": "juice",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-64d4f7ab3467ef8f8669",
+    "previous_name": "Нектар Магнит Яблочный 200мл",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-7d01b9cca98185f7f312",
+    "replacement_name": "Нектар МОЙ Яблочно-абрикосовый с мякотью, 0.95л",
+    "replacement_group": "juice",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-fd272bb1d8d7ff87d5c2",
+    "previous_name": "Нектар мультифрукт Магнит 200мл",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-8abe3484cc524eb3b0f2",
+    "replacement_name": "Сок САДЫ ПРИДОНЬЯ Мультиовощной восстановленный с солью, 1л",
+    "replacement_group": "juice",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-0250f1f10449f901619f",
+    "previous_name": "Сок Кубаночка Яблоко 750мл",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-ea8cf791719672c9df93",
+    "replacement_name": "Сок ЛЕНТА Гранат, черная смородина восстановленный, 1л",
+    "replacement_group": "juice",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-398be305dd90c62ac1b9",
+    "previous_name": "Нектар Rich Тропические фрукты 1л",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-a59ace0aedf84db91c96",
+    "replacement_name": "Нектар SIYA Гранатовый, 0.95л",
+    "replacement_group": "juice",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-457fd5ab61f1aa8cf67a",
+    "previous_name": "Сок Сады Придонья яблоко-виноград 2л",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-93ea22059c9ae67d44c5",
+    "replacement_name": "Нектар J7 Гранат, черноплодная рябина осветленный, 0.97л",
+    "replacement_group": "juice",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-7e3211d58c49df6332ec",
+    "previous_name": "Нектар Il Primo Вишня 1л",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-f35fa58c969ef09371dd",
+    "replacement_name": "Нектар ARTSHANI Гранатовый, 1л",
+    "replacement_group": "juice",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-3427f68b807e126de500",
+    "previous_name": "Нектар Добрый Апельсин 1л",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-3d5b64833b0c875f1a3d",
+    "replacement_name": "Сок PREMIUM CLUB Грейпфрутовый, 1л",
+    "replacement_group": "juice",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-0cfe3347efe99cea4ebe",
+    "previous_name": "Нектар Добрый Мультифрут 2л",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-4c58bea0cd7a2ff942ce",
+    "replacement_name": "Нектар J7 Грейпфрут с мякотью, 0.97л",
+    "replacement_group": "juice",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-a4c7f84b2483ebc425d4",
+    "previous_name": "Нектар Мой банан-клубника 950мл",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-742e2ca2edf8d8ea7a40",
+    "replacement_name": "Кофе растворимый Нескафеголд Арома Интенсо 170г",
+    "replacement_group": "coffee",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-13a7dd0e9f7dd7f0d85f",
+    "previous_name": "Нектар Мультифрукт Добрый 1л",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-6ba1e5ffe6c68e60a08e",
+    "replacement_name": "Кофе в капсулах Эспрессо Интенсо Monarch 10шт",
+    "replacement_group": "coffee",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-32c7dbb3f9d76f189097",
+    "previous_name": "Нектар Фермерский Сад Яблоко 2л",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-7b3bb4b4dc5325251288",
+    "replacement_name": "Кофе молотый Gusto Di Roma Перу 5шт",
+    "replacement_group": "coffee",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-712326eebdb202342c5a",
+    "previous_name": "Нектар Фермерский Сад Мультифрукт 2л",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-de95acf4a281ca07c539",
+    "replacement_name": "Кофе растворимый Lebo Coffee Gold Арабика 75г",
+    "replacement_group": "coffee",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-d9b08ef589591d79b0db",
+    "previous_name": "Сок Сады Придонья мультифрукт с мякотью 2л",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-45e55bb78b57f325deed",
+    "replacement_name": "Улитка миндальная \"Манго-маракуйя\". Пекарня",
+    "replacement_group": "buns",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-6f0d13cfff956f6bc4e6",
+    "previous_name": "Нектар Мой вишня-яблоко 950мл",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-e41d513c7e7733a11dbc",
+    "replacement_name": "Кофе растворимый MacCoffee 3в1 25пак*20г",
+    "replacement_group": "coffee",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-c88888cd0e27bbc39e75",
+    "previous_name": "Сок черной смородины Кубаночка 750мл",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-3502a231230089e0e7fa",
+    "replacement_name": "Булочка \"Дантель\" с маком",
+    "replacement_group": "buns",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-219eb44ea6fc018cf5fc",
+    "previous_name": "Нектар Мой гранат-виноград 950мл",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-4f6c5be2cdf19dbb0a6d",
+    "replacement_name": "Кофе молотый Жокей Классический 250г",
+    "replacement_group": "coffee",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-784fd4e14a5d9a073a1e",
+    "previous_name": "Нектар Бери и пей Яблоко виноград 1л",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-e29726a5fb0b570e2b9a",
+    "replacement_name": "Булочка с творогом и маком, 2 шт",
+    "replacement_group": "buns",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-41197a69338a72353e95",
+    "previous_name": "Нектар Сады Придонья Апельсиновый 2л",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-61047a7088cff2966205",
+    "replacement_name": "Кофе растворимый Lalibela Coffee Gold сублимированный 95г",
+    "replacement_group": "coffee",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-92b9030d857350faca45",
+    "previous_name": "Сок Сады Придонья яблоко-персик 2л",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-ac30e7bc87863ac7511c",
+    "replacement_name": "Круассан миндальный с черной смородиной",
+    "replacement_group": "buns",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-f53c52dbaa0f8fd2001d",
+    "previous_name": "Нектар Мой мультифруктовый 950мл",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-d7f926ab053075ed948c",
+    "replacement_name": "Кофе молотый Barista Mio Крепкий натуральный жареный 225г",
+    "replacement_group": "coffee",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-cbb800734029f6bb5e0a",
+    "previous_name": "Сок Сады Придонья Томатный 1л",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-7806f73f8b4247fc62cf",
+    "replacement_name": "Круассан с начинкой \"Пралине - Какао\"",
+    "replacement_group": "buns",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-dc2806e0dffa64001f94",
+    "previous_name": "Сок со вкусом вишни и мяты Моя семья 950мл в ассортименте",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-e3a98cda54df83ddc89a",
+    "replacement_name": "Кофейный напиток 3 в 1 Крепкий Monarch 50шт",
+    "replacement_group": "coffee",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-421fce0101b2913792dd",
+    "previous_name": "Нектар Добрый Яблоко-рябина-вишня 1л",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-d770fd2d308141725086",
+    "replacement_name": "Круассан миндальный с яблоком и корицей",
+    "replacement_group": "buns",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-f879867fea2f92281faf",
+    "previous_name": "Нектар Добрый Деревенские яблочки с мякотью 2л",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-27babf4b36ff24fff54f",
+    "replacement_name": "Кофе в капсулах Absolut Drive Раф Брауни Dolce Gusto 204г",
+    "replacement_group": "coffee",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-81a5b8b1b4c76d8c4fdb",
+    "previous_name": "Нектар Добрый Деревенские яблочки 1л",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-3871ca0bc1e940146b28",
+    "replacement_name": "Круассаны-мини на масле, 6 шт",
+    "replacement_group": "buns",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-cf81d96d318bc93b5d9e",
+    "previous_name": "Нектар Мой яблочный 950мл",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-61ac721f876d21924c80",
+    "replacement_name": "Кофе растворимый Belagio Deluxe 95г",
+    "replacement_group": "coffee",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-329e8dbf15b0378941fe",
+    "previous_name": "Нектар Мандарин-апельсин Добрый 1л",
+    "previous_group": "juice",
+    "replacement_key": "replacement165-e7f57fe41a38b23135f9",
+    "replacement_name": "Круассан миндальный с малиной",
+    "replacement_group": "buns",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-fecfd46d1e7c281e66e3",
+    "previous_name": "Кофе растворимый Московская кофейня на паяхъ Коломбо 95г",
+    "previous_group": "coffee",
+    "replacement_key": "replacement165-c7b91038cae36224c7c6",
+    "replacement_name": "Кофе в зернах Jubilaum Julius Meinl 500г",
+    "replacement_group": "coffee",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-ee9265e612b134571193",
+    "previous_name": "Кофе растворимый Черная карта Exclusive Brasillia Натуральный 95г",
+    "previous_group": "coffee",
+    "replacement_key": "replacement165-79753e8516c63fede283",
+    "replacement_name": "Кофе в зернах Barista Pro Bar 1кг",
+    "replacement_group": "coffee",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-74a9d56b52bee5132378",
+    "previous_name": "Кофе растворимый сублимированный Inspirato Momento 70г",
+    "previous_group": "coffee",
+    "replacement_key": "replacement165-3d9dde02bffba81d3563",
+    "replacement_name": "Кофе в зернах Barista pro Crema 1кг",
+    "replacement_group": "coffee",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-2329de786da4c17d0775",
+    "previous_name": "Кофе сублимированный Inspirato Black 95г",
+    "previous_group": "coffee",
+    "replacement_key": "replacement165-2c2f1c4e3dba1580c181",
+    "replacement_name": "Кофе в зернах Julius Meinl Президент 500г",
+    "replacement_group": "coffee",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-e451fc56f7f536c2743b",
+    "previous_name": "Кофе сублимированный Inspirato Black Arabica 190г",
+    "previous_group": "coffee",
+    "replacement_key": "replacement165-8b792a992dab73416ba0",
+    "replacement_name": "Кофе в капсулах Делисиозо Lor 10шт",
+    "replacement_group": "coffee",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-2b5ce5d3d7387ba35309",
+    "previous_name": "Кофе растворимый Jardin Deep Dark сублимированный 180г",
+    "previous_group": "coffee",
+    "replacement_key": "replacement165-4fd4cdb04554f6aeaca1",
+    "replacement_name": "Кофе молотый Prasident Julius Meinl 220г",
+    "replacement_group": "coffee",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-7c1d6fc0ba355acb7555",
+    "previous_name": "Кофе жареный молотый капсулы Jardin Brazil 10шт 50г",
+    "previous_group": "coffee",
+    "replacement_key": "replacement165-6479b6414696c33e1df4",
+    "replacement_name": "Кофе Lor Espresso Caramel в капсулах Карамель 10шт",
+    "replacement_group": "coffee",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-d5b8807c3a6533e6a735",
+    "previous_name": "Кофе в капсулах Espresso lungo Московская Кофейня на Паяхъ 10шт",
+    "previous_group": "coffee",
+    "replacement_key": "replacement165-1a7ec0f1a71be65b7fb9",
+    "replacement_name": "Кофе молотый Чебоко Savanna 200г",
+    "replacement_group": "coffee",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-744954ea96eb1b3afefa",
+    "previous_name": "Кофе растворимый Московская кофейня на паяхъ Суаре 95г",
+    "previous_group": "coffee",
+    "replacement_key": "replacement165-88d3c10f4b52bf36361e",
+    "replacement_name": "Кофе растворимый Черная карта Gold натуральный 95г",
+    "replacement_group": "coffee",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-55cd8f28829445425242",
+    "previous_name": "Кофе в зернах натуральный жареный Премьер Крю Колумбия Carte Noire 200г",
+    "previous_group": "coffee",
+    "replacement_key": "replacement165-8cf504e47849166436d5",
+    "replacement_name": "Кофе молотый Ambassador Platinum Crema 200г",
+    "replacement_group": "coffee",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-60e4094ec36bfafa758e",
+    "previous_name": "Кофе в зернах Fresco Uganda 900г",
+    "previous_group": "coffee",
+    "replacement_key": "replacement165-b8f3a574c1698df04539",
+    "replacement_name": "Кофе молотый Lavazza Crema e Gusto 250г",
+    "replacement_group": "coffee",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-cce98f9958bd01e39cee",
+    "previous_name": "Кофе молотый в дрип-пакетах микс Jardin 6шт*10г",
+    "previous_group": "coffee",
+    "replacement_key": "replacement165-bf9f56abd4c9eb7b00e5",
+    "replacement_name": "Кофе в капсулах Absolut Drive Раф Халва Dolce Gusto 204г",
+    "replacement_group": "coffee",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-543c96d6b75c57af5934",
+    "previous_name": "Кофе молотый Жокей жареный традиционный 250г",
+    "previous_group": "coffee",
+    "replacement_key": "replacement165-c07ff183a19c89c5d410",
+    "replacement_name": "Кофе молотый Coffee Extra Арабика для турки Lebo 75г",
+    "replacement_group": "coffee",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-4fdae4dc53ea9bb3874d",
+    "previous_name": "Кофе молотый Egoiste Noir натуральный 100г",
+    "previous_group": "coffee",
+    "replacement_key": "replacement165-ba3b90399a6ff80e1152",
+    "replacement_name": "Кофе в зернах Piazza Del Cafe Crema Vellutata 900г/1кг",
+    "replacement_group": "coffee",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-d292650a4675407b4b03",
+    "previous_name": "Зерновой кофе натуральный Inspirato Momento 1кг",
+    "previous_group": "coffee",
+    "replacement_key": "replacement165-a7e44137d07c0cdc9045",
+    "replacement_name": "Кофе в зернах Crema Oro Italco 1кг",
+    "replacement_group": "coffee",
+    "same_category": true,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-7f8b2eb905af17d7eece",
+    "previous_name": "Кофе в зернах Egoiste Voyage 250г",
+    "previous_group": "coffee",
+    "replacement_key": "replacement165-8efd14c702ef459bf212",
+    "replacement_name": "Круассан с сыром",
+    "replacement_group": "buns",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-7adcb5fc31a1abf2874a",
+    "previous_name": "Кофе в зернах Coffesso Allure 1кг",
+    "previous_group": "coffee",
+    "replacement_key": "replacement165-74a34346b392dba327b7",
+    "replacement_name": "Круассан с фисташковой начинкой",
+    "replacement_group": "buns",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-80c089e684a7c33ad853",
+    "previous_name": "Кофе в зернах Coffesso Mokka 250г",
+    "previous_group": "coffee",
+    "replacement_key": "replacement165-16a7a5db9026b18cb98c",
+    "replacement_name": "Круассан миндальный, 120 г",
+    "replacement_group": "buns",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-52f9c89b29a8ca455d04",
+    "previous_name": "Кофе молотый Poetti Daily Mokka 250г",
+    "previous_group": "coffee",
+    "replacement_key": "replacement165-0252d6ee3497df0b8bef",
+    "replacement_name": "Круассан \"Калининградский\" с марципановой начинкой",
+    "replacement_group": "buns",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-8291d061fca9d3a6f211",
+    "previous_name": "Кофе жареный молотый капсулы Jardin Peru 10шт 50г",
+    "previous_group": "coffee",
+    "replacement_key": "replacement165-44a738f6b4a360680396",
+    "replacement_name": "Круассан классический. Пекарня",
+    "replacement_group": "buns",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  },
+  {
+    "previous_key": "batch350-ddad103015e67c055843",
+    "previous_name": "Кофе молотый натуральный Inspirato Momento 200г",
+    "previous_group": "coffee",
+    "replacement_key": "replacement165-8e7bbc7732a22b79ecbb",
+    "replacement_name": "Круассан на сливочном масле",
+    "replacement_group": "buns",
+    "same_category": false,
+    "reason": "Замена отложенного кандидата самостоятельным проверенным товаром. Подборка не заявляется равной по 50 на категорию."
+  }
+]

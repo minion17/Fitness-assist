@@ -25,7 +25,7 @@ from backend.api.daily import GLASS_ML, WaterIn, add_water, local_start, water_g
 from backend.api.deps import get_or_create_user
 from backend.api.quests import plural
 from backend.api.stats import today_targets
-from backend.bot import cards
+from backend.bot import cards, tidy
 from backend.core import alerts, clock
 from backend.core.config import Settings
 from backend.core.search import norm, stem
@@ -326,6 +326,8 @@ async def log_food(message: Message, text: str = "", image: dict | None = None) 
             ids = card[2] + ids
         await settle_meal_xp(session, user.id, clock.today(), meal)
         await show_card(message, session, user, profile, meal, ids, note, card)
+    if not image:  # the card shows what was understood; a photo of a plate is the user's to keep
+        await tidy.later(message.chat.id, message.message_id, tidy.SOON)
 
 
 async def show_card(message: Message, session, user: User, profile: Profile | None, meal: str, ids: list[int], note: str = "",
@@ -343,6 +345,7 @@ async def show_card(message: Message, session, user: User, profile: Profile | No
         return
     sent = await message.answer(text, parse_mode="HTML", reply_markup=logged_keyboard(meal, ids))
     _cards[message.chat.id] = (sent.message_id, meal, ids, time.time() + CARD_WINDOW)
+    await tidy.later(message.chat.id, sent.message_id, tidy.DAY)
 
 
 @router.callback_query(F.data == "fm:same")
@@ -499,7 +502,9 @@ async def water(message: Message, ml: int) -> None:
     async with SessionLocal() as session:
         await me(session, message.from_user)
         res = await add_ml(session, message.from_user, ml)
-    await message.answer(water_line(ml, res), reply_markup=water_keyboard(ml))
+    sent = await message.answer(water_line(ml, res), reply_markup=water_keyboard(ml))
+    await tidy.later(message.chat.id, sent.message_id)
+    await tidy.later(message.chat.id, message.message_id, tidy.SOON)
 
 
 @router.callback_query(F.data.startswith("w:"))
@@ -511,7 +516,8 @@ async def water_button(call: CallbackQuery) -> None:
     if delta < 0:
         await call.message.edit_text(f"↩ Убрал {-delta} мл. 💧 {liters(res['ml'])} из {liters(res['goal_ml'])} л.")
     else:
-        await call.message.answer(water_line(delta, res), reply_markup=water_keyboard(delta))
+        sent = await call.message.answer(water_line(delta, res), reply_markup=water_keyboard(delta))
+        await tidy.later(call.message.chat.id, sent.message_id)
     await call.answer()
 
 
@@ -541,7 +547,9 @@ async def weight(message: Message, kg: float) -> None:
         text += f" {'+' if d > 0 else '−' if d < 0 else '±'}{dec(abs(d))} кг с {prev[0]:%d.%m}."
     if goal and abs(kg - goal) >= 0.1:
         text += f" До цели {dec(abs(kg - goal))} кг."
-    await message.answer(text)
+    sent = await message.answer(text)
+    await tidy.later(message.chat.id, sent.message_id)
+    await tidy.later(message.chat.id, message.message_id, tidy.SOON)
 
 
 @router.message(Command("water"))
@@ -832,7 +840,8 @@ async def eat_cmd(message: Message, tg_user) -> None:
     elif not sug["options"]:
         await message.answer(f"Пока не из чего выбирать. Запиши пару дней еды, и начну подсказывать. Осталось {n(sug['kcal_left'])} ккал.")
     else:
-        await message.answer(ideas_text(sug), parse_mode="HTML", reply_markup=ideas_keyboard(sug))
+        sent = await message.answer(ideas_text(sug), parse_mode="HTML", reply_markup=ideas_keyboard(sug))
+        await tidy.later(message.chat.id, sent.message_id)
 
 
 async def log_items(message: Message, tg_user, meal: str, items: list[dict]) -> None:

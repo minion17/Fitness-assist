@@ -307,6 +307,7 @@ class ReminderSettings(Base):
     weekly_at: Mapped[str] = mapped_column(String(5), default="19:00", server_default="19:00")
     workout: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")  # morning of a training day
     workout_at: Mapped[str] = mapped_column(String(5), default="09:00", server_default="09:00")
+    tidy: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")  # the bot removes its short-lived messages (backend/bot/tidy.py)
     checkin: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")  # "Как спалось?" in the morning
     checkin_at: Mapped[str] = mapped_column(String(5), default="09:00", server_default="09:00")
 
@@ -346,6 +347,15 @@ class UserAchievement(Base):
     code: Mapped[str] = mapped_column(String(32), primary_key=True)
     unlocked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     seen: Mapped[bool] = mapped_column(Boolean, default=False)  # the unlock celebration was shown
+
+
+class ChatCleanup(Base):
+    """A bot-chat message to delete later (Telegram allows it for 48 hours only); swept by backend/bot/tidy.py."""
+    __tablename__ = "chat_cleanup"
+
+    chat_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    message_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    delete_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
 
 
 class ReminderSent(Base):

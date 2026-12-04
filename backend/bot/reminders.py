@@ -15,7 +15,7 @@ from functools import partial
 from backend.api import fasting
 from backend.api.daily import is_active, local_start, streak_state, water_goal
 from backend.api.kitchen import usual_for
-from backend.bot import cards
+from backend.bot import cards, tidy
 from backend.core import alerts, clock
 from backend.api.stats import today_targets
 from backend.database.db import SessionLocal
@@ -484,7 +484,8 @@ async def run(bot, keyboard, app_url=lambda: "") -> None:
                     if png:
                         await bot.send_photo(chat_id, BufferedInputFile(png, "card.png"), caption=text, reply_markup=kb)
                     else:
-                        await bot.send_message(chat_id, text, reply_markup=kb)
+                        sent = await bot.send_message(chat_id, text, reply_markup=kb)
+                        await tidy.later(chat_id, sent.message_id)  # a plain reminder is stale in a few hours; cards (weekly, shared) stay
                 except TelegramForbiddenError:
                     log.info("user %s blocked the bot", chat_id)  # nothing to do; they can /start again
                 except Exception:

@@ -4,7 +4,7 @@ import { api, ApiError, postJson } from './telegram'
 import { Chevron } from './ui'
 
 type Settings = {
-  meals: boolean; water: boolean; streak: boolean; weekly: boolean; workout: boolean; checkin?: boolean
+  meals: boolean; water: boolean; streak: boolean; weekly: boolean; workout: boolean; checkin?: boolean; tidy?: boolean
   breakfast_at: string; lunch_at: string; dinner_at: string; streak_at: string; weekly_at: string; workout_at: string; checkin_at?: string
 }
 
@@ -112,6 +112,13 @@ export default function Reminders() {
           <Switch on={s.weekly} label="Присылать итоги недели" onChange={(v) => save({ weekly: v })} />
         </div>
         {s.weekly && <div className="time-row"><Time label="В воскресенье в" value={s.weekly_at} onChange={(v) => save({ weekly_at: v })} /></div>}
+        <div className="row">
+          <div className="row-main">
+            <div className="row-title">Чистить чат с ботом</div>
+            <div className="row-sub">Напоминания и ответы бота пропадают через пару часов, записанные «гречка 50 г» — сразу</div>
+          </div>
+          <Switch on={s.tidy ?? true} label="Чистить чат с ботом" onChange={(v) => save({ tidy: v })} />
+        </div>
       </div>
       <div className="reminders-test">
         {next && <p className="sub">Ближайшее: {next.what} {next.tomorrow ? 'завтра' : 'сегодня'} в {next.at} — придёт, только если это ещё не сделано.</p>}

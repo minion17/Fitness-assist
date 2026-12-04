@@ -26,7 +26,7 @@ from sqlalchemy.dialects.postgresql import insert
 from backend.api.account import delete_account
 from backend.api.habits import tick_from_bot
 from backend.api.social import USERNAME_FILE, befriend, name
-from backend.bot import admin, cards, chat, groups, outbox, profile, reminders
+from backend.bot import admin, cards, chat, groups, outbox, profile, reminders, tidy
 from backend.core import alerts
 from backend.database.db import SessionLocal
 from backend.database.models import ReminderSent, User
@@ -308,6 +308,7 @@ async def main() -> None:
     # runs alongside polling; the reference keeps the task from being garbage-collected
     reminder_task = asyncio.create_task(reminders.run(bot, reminder_keyboard, current_webapp_url))
     outbox_task = asyncio.create_task(outbox.run(bot, reminder_keyboard))
+    tidy_task = asyncio.create_task(tidy.forever(bot))
     menu_task = asyncio.create_task(keep_menu_button(bot))
     # start_polling fails right away if Telegram is unreachable at startup; keep retrying instead of exiting.
     profile_synced = False

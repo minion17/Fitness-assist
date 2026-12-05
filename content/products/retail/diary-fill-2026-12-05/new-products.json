@@ -1,0 +1,252 @@
+[
+  {
+    "retail_key": "diary-c8edf591552fa5a46453",
+    "name": "Маш сухой, 400 г",
+    "category": "Крупы и бобовые",
+    "manufacturer": null,
+    "kcal": 290,
+    "protein_g": 21,
+    "fat_g": 2,
+    "carbs_g": 47,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "sources": [
+      {
+        "store": "ВкусВилл",
+        "url": "https://vkusvill.ru/goods/mash-36142/",
+        "basis": "100 g",
+        "checked_date": "2026-12-05"
+      }
+    ],
+    "diary_case": "q224"
+  },
+  {
+    "retail_key": "diary-4411954d14a5d6414b3d",
+    "name": "Лапша гречневая Соба сухая",
+    "category": "Макароны",
+    "manufacturer": null,
+    "kcal": 357.3,
+    "protein_g": 13.4,
+    "fat_g": 0.9,
+    "carbs_g": 73.9,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "sources": [
+      {
+        "store": "ВкусВилл",
+        "url": "https://vkusvill.ru/goods/lapsha-grechnevaya-soba-27867/",
+        "basis": "100 g",
+        "checked_date": "2026-12-05"
+      }
+    ],
+    "diary_case": "q339"
+  },
+  {
+    "retail_key": "diary-e34e2f4659e5afc60e67",
+    "name": "Какао-порошок Золотой ярлык 185 г",
+    "category": "Какао",
+    "manufacturer": null,
+    "kcal": 330,
+    "protein_g": 24,
+    "fat_g": 12,
+    "carbs_g": 10,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": 35.3,
+    "barcode": null,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "sources": [
+      {
+        "store": "ВкусВилл",
+        "url": "https://vkusvill.ru/goods/kakao-poroshok-zolotoy-yarlyk-185-g-116869/",
+        "basis": "100 g",
+        "checked_date": "2026-12-05"
+      }
+    ],
+    "diary_case": "q325"
+  },
+  {
+    "retail_key": "diary-b0b61c9207562c0e7d06",
+    "name": "Сахар Dr. Bakers ванильный 8 г",
+    "category": "Сахар, соль и приправы",
+    "manufacturer": null,
+    "kcal": 398,
+    "protein_g": 0,
+    "fat_g": 0,
+    "carbs_g": 99.5,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "sources": [
+      {
+        "store": "ВкусВилл",
+        "url": "https://vkusvill.ru/goods/sakhar-dr-bakers-vanilnyy-8-g-50303/",
+        "basis": "100 g",
+        "checked_date": "2026-12-05"
+      }
+    ],
+    "diary_case": "q320"
+  },
+  {
+    "retail_key": "diary-94b1dd02ea62e9637215",
+    "name": "Халва подсолнечная на фруктозе",
+    "category": "Сладости и десерты",
+    "manufacturer": null,
+    "kcal": 499.7,
+    "protein_g": 11.6,
+    "fat_g": 30.1,
+    "carbs_g": 45.64,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "sources": [
+      {
+        "store": "ВкусВилл",
+        "url": "https://vkusvill.ru/goods/khalva-podsolnechnaya-14515/",
+        "basis": "100 g",
+        "checked_date": "2026-12-05"
+      }
+    ],
+    "diary_case": "q314"
+  },
+  {
+    "retail_key": "diary-e7fdc03acebfb07a05ef",
+    "name": "Отруби овсяные ОГО! с топинамбуром 200 г",
+    "category": "Отруби",
+    "manufacturer": null,
+    "kcal": 350,
+    "protein_g": 13,
+    "fat_g": 4.5,
+    "carbs_g": 59,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": 11,
+    "barcode": null,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "sources": [
+      {
+        "store": "ВкусВилл",
+        "url": "https://vkusvill.ru/goods/otrubi-ogo-ovsyanye-s-topinamburom-ekstrudirovannye-200-g-116694/",
+        "basis": "100 g",
+        "checked_date": "2026-12-05"
+      }
+    ],
+    "diary_case": "q189"
+  },
+  {
+    "retail_key": "diary-2e19a78ee94e0fac2ee4",
+    "name": "Булочка с корицей «Завиток» — Буланже Профессиональ Русь",
+    "category": "Булочки и сдоба",
+    "manufacturer": "ООО «Буланже Профессиональ Русь»",
+    "kcal": 389.3,
+    "protein_g": 5.8,
+    "fat_g": 21.3,
+    "carbs_g": 43.6,
+    "sugar_g": 11.5,
+    "salt_g": 0.8,
+    "fiber_g": null,
+    "barcode": null,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "sources": [
+      {
+        "store": "ВкусВилл",
+        "url": "https://vkusvill.ru/goods/zavitok-s-koritsey-44544/",
+        "basis": "100 g",
+        "checked_date": "2026-12-05"
+      }
+    ],
+    "diary_case": "q324"
+  },
+  {
+    "retail_key": "diary-eb40dfe68f8b37bf9624",
+    "name": "Булочка с корицей «Завиток» — Слойбери",
+    "category": "Булочки и сдоба",
+    "manufacturer": "ООО «Слойбери»",
+    "kcal": 423.2,
+    "protein_g": 6.9,
+    "fat_g": 26.4,
+    "carbs_g": 39.5,
+    "sugar_g": 15,
+    "salt_g": 0.7,
+    "fiber_g": null,
+    "barcode": null,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "sources": [
+      {
+        "store": "ВкусВилл",
+        "url": "https://vkusvill.ru/goods/zavitok-s-koritsey-44544/",
+        "basis": "100 g",
+        "checked_date": "2026-12-05"
+      }
+    ],
+    "diary_case": "q324"
+  },
+  {
+    "retail_key": "diary-6a707c77cfce192979e4",
+    "name": "Печенье овсяное Классическое — Полёт",
+    "category": "Сладости и десерты",
+    "manufacturer": "ООО КП «Полёт»",
+    "kcal": 431.8,
+    "protein_g": 6,
+    "fat_g": 12.6,
+    "carbs_g": 73.6,
+    "sugar_g": 22.7,
+    "salt_g": 0.3,
+    "fiber_g": null,
+    "barcode": null,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "sources": [
+      {
+        "store": "ВкусВилл",
+        "url": "https://vkusvill.ru/goods/pechene-ovsyanoe-klassicheskoe-21178/",
+        "basis": "100 g",
+        "checked_date": "2026-12-05"
+      }
+    ],
+    "diary_case": "q104"
+  },
+  {
+    "retail_key": "diary-d94ea538a348ef55f11d",
+    "name": "Печенье овсяное Классическое — Агроспецкомплект",
+    "category": "Сладости и десерты",
+    "manufacturer": "ООО «Агроспецкомплект»",
+    "kcal": 436.4,
+    "protein_g": 6.2,
+    "fat_g": 13.6,
+    "carbs_g": 72.3,
+    "sugar_g": 39.1,
+    "salt_g": 0.4,
+    "fiber_g": null,
+    "barcode": null,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "sources": [
+      {
+        "store": "ВкусВилл",
+        "url": "https://vkusvill.ru/goods/pechene-ovsyanoe-klassicheskoe-21178/",
+        "basis": "100 g",
+        "checked_date": "2026-12-05"
+      }
+    ],
+    "diary_case": "q104"
+  }
+]

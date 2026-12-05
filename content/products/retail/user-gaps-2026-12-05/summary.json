@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-05",
+  "active_local_cards": 10507,
+  "added_cards": 5,
+  "original_unique_queries_rerun": 168,
+  "original_diary_entries": 240,
+  "newly_answered_previously_missing_intents": 7,
+  "newly_answered_diary_entries": 9,
+  "legacy_brand_results_require_label_choice": true,
+  "additional_rephrase_fixed": "сгущенка",
+  "still_unresolved": [
+    "Готовый чёрный чай без сахара",
+    "Lay’s сметана и лук"
+  ],
+  "still_needs_rephrase": [
+    "творожный сырок чудо → сырок чудо"
+  ],
+  "previous_direct_selections_lost": [],
+  "checked_direct_search_handler": true,
+  "checked_http_or_browser": false,
+  "production_modified": false,
+  "tests": {
+    "gap_contracts": 6,
+    "existing_import_tests": 8
+  }
+}

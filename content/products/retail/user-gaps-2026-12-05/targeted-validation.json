@@ -1,0 +1,123 @@
+[
+  {
+    "id": "activia",
+    "query": "биойогурт активиа клубника",
+    "target": "Биойогурт Активиа с клубникой",
+    "before": "missing",
+    "after": "top5",
+    "rank": 1,
+    "selected_name": "Биойогурт Активиа питьевой клубника-зегяника 2%, 260г",
+    "note": "Существующая карточка Активиа клубника-земляника 2%; варианты Актибио показаны отдельно. Конкретную упаковку следует сопоставить по этикетке.",
+    "entries_in_diary": 1
+  },
+  {
+    "id": "coffee",
+    "query": "кофе без сахара",
+    "target": "Готовый чёрный кофе без молока и сахара",
+    "before": "missing",
+    "after": "top5",
+    "rank": 1,
+    "selected_name": "Кофе чёрный без сахара — американо ВкусВилл 300мл",
+    "note": "",
+    "entries_in_diary": 3
+  },
+  {
+    "id": "condensed",
+    "query": "сгущенка",
+    "target": "Цельное сгущённое молоко с сахаром",
+    "before": "rephrase",
+    "after": "top5",
+    "rank": 1,
+    "selected_name": "Молоко сгущенное цельное с сахаром, 100 г",
+    "note": "",
+    "entries_in_diary": 1
+  },
+  {
+    "id": "crisp",
+    "query": "чипсы lays сметана лук",
+    "target": "Чипсы Lay’s сметана и лук",
+    "before": "missing",
+    "after": "unresolved",
+    "rank": null,
+    "selected_name": null,
+    "note": "",
+    "entries_in_diary": 1
+  },
+  {
+    "id": "dessert",
+    "query": "творожный сырок чудо",
+    "target": "Глазированный творожный сырок Чудо",
+    "before": "rephrase",
+    "after": "rephrase",
+    "rank": null,
+    "selected_name": "Сырок глазированный Чудо Шоколад 25.6% 40г",
+    "note": "",
+    "entries_in_diary": 1
+  },
+  {
+    "id": "peanutbutterbrand",
+    "query": "арахисовая паста dopdrops",
+    "target": "Арахисовая паста DopDrops без сахара",
+    "before": "missing",
+    "after": "top5",
+    "rank": 1,
+    "selected_name": "Арахисовая паста DopDrops кремовая без сахара 1000г",
+    "note": "",
+    "entries_in_diary": 1
+  },
+  {
+    "id": "protein",
+    "query": "протеин сывороточный",
+    "target": "Порошковый сывороточный протеин",
+    "before": "missing",
+    "after": "top5",
+    "rank": 1,
+    "selected_name": "Протеин сывороточный ВкусВилл Ваниль",
+    "note": "",
+    "entries_in_diary": 1
+  },
+  {
+    "id": "salmon",
+    "query": "семга филе",
+    "target": "Сырое филе сёмги",
+    "before": "missing",
+    "after": "top5",
+    "rank": 1,
+    "selected_name": "Сёмга (лосось атлантический) Мурманск филе без костей охлаждённое",
+    "note": "",
+    "entries_in_diary": 1
+  },
+  {
+    "id": "tea",
+    "query": "чай черный",
+    "target": "Готовый чёрный чай без сахара",
+    "before": "missing",
+    "after": "unresolved",
+    "rank": null,
+    "selected_name": null,
+    "note": "",
+    "entries_in_diary": 3
+  },
+  {
+    "id": "vegancheese",
+    "query": "сыр веганский",
+    "target": "Растительный сыр без молока",
+    "before": "missing",
+    "after": "top5",
+    "rank": 1,
+    "selected_name": "Сыр веганский АйсКро ВегЧиз из кешью с грибами 200г",
+    "note": "",
+    "entries_in_diary": 1
+  },
+  {
+    "id": "yogurtbrand",
+    "query": "йогурт активиа натуральный",
+    "target": "Йогурт Активиа натуральный без наполнителя",
+    "before": "missing",
+    "after": "top5",
+    "rank": 1,
+    "selected_name": "Биойогурт Актибио питьевой натуральный 1.8% 870г",
+    "note": "Найден актуальный Актибио: результат для выбора пользователем, не утверждение о неизменности прежней рецептуры Активиа.",
+    "entries_in_diary": 1
+  }
+]

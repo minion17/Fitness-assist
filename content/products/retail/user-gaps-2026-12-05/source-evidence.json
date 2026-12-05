@@ -1,0 +1,71 @@
+{
+  "checked_date": "2026-12-05",
+  "direct_html": [
+    {
+      "intent": "protein",
+      "url": "https://vkusvill.ru/goods/protein-syvorotochnyy-vanil-53140/",
+      "sha256": "914f0089db54886426d87ed0f960579553a5bb55aeb6147853b7486b48e99419"
+    },
+    {
+      "intent": "peanutbutterbrand",
+      "url": "https://dopdrops.ru/product/arahisovaya-pasta-kremovaya-bez-sahara-1000-g",
+      "sha256": "91af2e6da3007561fdbc0de259c92303e54bb273774a73d341f6f76cef51b429"
+    }
+  ],
+  "indexed_sources": [
+    {
+      "intent": "peanutbutterbrand",
+      "url": "https://dopdrops.ru/product/arahisovaya-pasta-kremovaya-bez-sahara-1000-g",
+      "official_name": "Арахисовая паста кремовая без сахара 1000 г",
+      "kbju": [
+        550,
+        24,
+        45,
+        6
+      ],
+      "basis": "100 g"
+    },
+    {
+      "intent": "vegancheese",
+      "url": "https://www.perekrestok.ru/cat/122/p/rastitelnyj-produkt-ajskro-vegciz-iz-kesu-s-gribami-200g-4124079",
+      "official_name": "Растительный продукт АйсКро ВегЧиз из кешью с грибами, 200г",
+      "kbju": [
+        280.9,
+        5.9,
+        23.9,
+        10.6
+      ],
+      "basis": "100 g"
+    },
+    {
+      "intent": "salmon",
+      "url": "https://www.perekrestok.ru/cat/812/p/losos-murmansk-file-bez-kostej-57596",
+      "official_name": "Лосось Мурманск филе без костей",
+      "kbju": [
+        153,
+        20,
+        8.1,
+        0
+      ],
+      "basis": "100 g"
+    },
+    {
+      "intent": "coffee",
+      "url": "https://vkusvill.ru/offlinemenu/8176/",
+      "official_name": "Американо 0,3, кафе",
+      "kbju": [
+        0.8,
+        0,
+        0,
+        0.2
+      ],
+      "basis": "100 g"
+    }
+  ],
+  "notes": [
+    "Нулевые белки и жиры американо явно указаны в официальном меню, не выведены из отсутствующих значений на отдельной карточке.",
+    "DopDrops: 0 г добавленных сахаров не перенесены в общий сахар; sugar_g остаётся null.",
+    "Сёмга 4252427 отклонена: состав содержит соль и консерванты. Использован сырой Salmo Salar 57596.",
+    "АйсКро: официальный тип — растительный аналог сыра; веганский — да. Официальное имя сохранено отдельно."
+  ]
+}

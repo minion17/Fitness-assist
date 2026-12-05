@@ -1,0 +1,20 @@
+--- a/backend/core/search.py
++++ b/backend/core/search.py
+@@ -13,0 +14,3 @@
++    # Lookup aliases only: a renamed brand does not imply identical recipes.
++    "активиа": ["актибио"], "activia": ["активиа", "актибио"],
++    "йогурт": ["биойогурт"], "сгущенка": ["сгущенное"],
+@@ -142 +145 @@
+-    """Fat is matched separately with an exact percentage; black drinks don't need the phrase 'без сахара'."""
++    """Match fat separately; preserve coffee's explicit 'без сахара' qualifier."""
+@@ -151 +154 @@
+-    if words and words[0] in ('кофе', 'чай'):
++    if words and words[0] == 'чай':
+@@ -220 +223 @@
+-    preparation = r'варен|отварн|запеч|копчен|жарен|гриль|маринад|вялен|соус|собственном соку'
++    preparation = r'варен|отварн|запеч|копчен|жарен|гриль|маринад|солен|вялен|соус|собственном соку'
+--- a/backend/seed/retail_import.py
++++ b/backend/seed/retail_import.py
+@@ -19 +19 @@
+-        hosts={'Магнит':'magnit.ru','Перекрёсток':'perekrestok.ru','Пятёрочка':'5ka.ru','ВкусВилл':'vkusvill.ru','Лента':'lenta.com','Дикси':'dixy.ru','Яндекс Лавка':'lavka.yandex.ru'}
++        hosts={'Магнит':'magnit.ru','Перекрёсток':'perekrestok.ru','Пятёрочка':'5ka.ru','ВкусВилл':'vkusvill.ru','Лента':'lenta.com','Дикси':'dixy.ru','Яндекс Лавка':'lavka.yandex.ru','DopDrops':'dopdrops.ru'}

@@ -1,0 +1,15 @@
+{
+  "sha256": {
+    "summary.json": "f08de6a1df1aaa2aaaf8698412150466b5a3e3df67d2bb21d0bdc943e72620d9",
+    "input-manifest.json": "3f21f01c1912347e783628e86944a2393fa90c9f3fa2e66ea34055f39db67823",
+    "README.md": "73b8f042bb36fbfba36d284355f3a03476095f2120f0ca5739be2aa168b4fab0",
+    "import-validation.json": "828b5b1092c031f044961041dc6e68f68fae0517aefa42c016d13e546089ef31",
+    "new-products.json": "4e644ceba7a4201ee204187ba801a8edee8f84740e13cda1fb20e99ae07f3c4a",
+    "test_gap_contracts.py": "d0f0067fd43215bd48c238efc31ca8aaa76ca4f213db5006aa14ff0f15b25396",
+    "source-evidence.json": "ba2e51877e59b2410551445ffe57aabbc4bbff25802f90f5f49917e72d0632b5",
+    "application-changes.patch": "a0c21736186a2ec54afc92c09aa260c946344cf32b862f4027ca37d7f0738623",
+    "report.html": "b70c374e72fdd93c86bf72e2b073e77589413e889dc37b4000c3b56c6a0ae115",
+    "held.json": "be9fd97c70ded06d15e9ae36982468ddfa7c45033c6be2ad7551675a46de8c26",
+    "targeted-validation.json": "294ed3566f48b377c7aea2ab554543cfcac2492586930d952cc7af94c7072e4c"
+  }
+}

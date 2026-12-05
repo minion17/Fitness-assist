@@ -1,0 +1,21 @@
+{
+  "before_count": 10502,
+  "files": [
+    {
+      "path": "quality-2026-12-02/search-products.json",
+      "sha256": "9f2696db9717db47aefb45a2ce43244b3fd92918a8c8382a3554b5cbdd4a429a"
+    },
+    {
+      "path": "usability-2026-12-03/supplement.json",
+      "sha256": "fbd5abfb0deea9601a746426aa3698913b9a6b7f2fd5c7563140ea6506d55bd2"
+    },
+    {
+      "path": "usability-2026-12-03/supplement-round2.json",
+      "sha256": "a28a103652f2d6476be0175ad52efa5ac20a6b3722bec9c1c3e1ac4a5bd91acc"
+    },
+    {
+      "path": "gap-fill-2026-12-05/ready-products.json",
+      "sha256": "0fe06c703afa8b2d5dab3fd05fbcac9d289cb966a2266943b8ac1033b8bcf505"
+    }
+  ]
+}

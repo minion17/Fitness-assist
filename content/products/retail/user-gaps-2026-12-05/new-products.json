@@ -1,0 +1,146 @@
+[
+  {
+    "retail_key": "user-gap-fd7db07896b6a2592035",
+    "name": "Протеин сывороточный ВкусВилл Ваниль",
+    "official_product_name": "Протеин сывороточный «Ваниль»",
+    "brand": "ВкусВилл",
+    "manufacturer": null,
+    "category": "Спортивное питание",
+    "kcal": 391.7,
+    "protein_g": 80,
+    "fat_g": 3.3,
+    "carbs_g": 10,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "sources": [
+      {
+        "store": "ВкусВилл",
+        "url": "https://vkusvill.ru/goods/protein-syvorotochnyy-vanil-53140/",
+        "basis": "100 g",
+        "checked_date": "2026-12-05"
+      }
+    ],
+    "closes_intent": "protein",
+    "evidence_origin": "fresh_official_html"
+  },
+  {
+    "retail_key": "user-gap-77b75cae0440c910f234",
+    "name": "Арахисовая паста DopDrops кремовая без сахара 1000г",
+    "official_product_name": "Арахисовая паста кремовая без сахара 1000 г",
+    "brand": "DopDrops",
+    "manufacturer": null,
+    "category": "Ореховые пасты",
+    "kcal": 550,
+    "protein_g": 24,
+    "fat_g": 45,
+    "carbs_g": 6,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": 9,
+    "barcode": null,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "sources": [
+      {
+        "store": "DopDrops",
+        "url": "https://dopdrops.ru/product/arahisovaya-pasta-kremovaya-bez-sahara-1000-g",
+        "basis": "100 g",
+        "checked_date": "2026-12-05"
+      }
+    ],
+    "closes_intent": "peanutbutterbrand",
+    "evidence_origin": "fresh_manufacturer_shop_html",
+    "added_sugars_g": 0
+  },
+  {
+    "retail_key": "user-gap-8a62aef4efab39096752",
+    "name": "Сыр веганский АйсКро ВегЧиз из кешью с грибами 200г",
+    "official_product_name": "Растительный продукт АйсКро ВегЧиз из кешью с грибами, 200г",
+    "brand": "АйсКро",
+    "manufacturer": null,
+    "category": "Растительные аналоги сыра",
+    "kcal": 280.9,
+    "protein_g": 5.9,
+    "fat_g": 23.9,
+    "carbs_g": 10.6,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/122/p/rastitelnyj-produkt-ajskro-vegciz-iz-kesu-s-gribami-200g-4124079",
+        "basis": "100 g",
+        "checked_date": "2026-12-05"
+      }
+    ],
+    "closes_intent": "vegancheese",
+    "evidence_origin": "official_search_index",
+    "display_name_note": "Название дополнено подтверждёнными свойствами: тип — растительный аналог сыра; веганский — да."
+  },
+  {
+    "retail_key": "user-gap-82d021af86e2ed5c3340",
+    "name": "Сёмга (лосось атлантический) Мурманск филе без костей охлаждённое",
+    "official_product_name": "Лосось Мурманск филе без костей",
+    "brand": null,
+    "manufacturer": null,
+    "category": "Рыба",
+    "kcal": 153,
+    "protein_g": 20,
+    "fat_g": 8.1,
+    "carbs_g": 0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/812/p/losos-murmansk-file-bez-kostej-57596",
+        "basis": "100 g",
+        "checked_date": "2026-12-05"
+      }
+    ],
+    "closes_intent": "salmon",
+    "evidence_origin": "official_search_index",
+    "display_name_note": "В источнике: вид рыбы — сёмга; состав — лосось атлантический Salmo Salar охлаждённый."
+  },
+  {
+    "retail_key": "user-gap-e5cfb321606420166669",
+    "name": "Кофе чёрный без сахара — американо ВкусВилл 300мл",
+    "official_product_name": "Американо 0,3, кафе",
+    "brand": "ВкусВилл",
+    "manufacturer": null,
+    "category": "Готовые напитки",
+    "kcal": 0.8,
+    "protein_g": 0,
+    "fat_g": 0,
+    "carbs_g": 0.2,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "sources": [
+      {
+        "store": "ВкусВилл",
+        "url": "https://vkusvill.ru/offlinemenu/8176/",
+        "basis": "100 g",
+        "checked_date": "2026-12-05"
+      }
+    ],
+    "closes_intent": "coffee",
+    "evidence_origin": "official_menu_checked_today",
+    "display_name_note": "Готовый напиток по рецептуре ВкусВилл; без добавления сиропа, сахара и молока. Не универсальная оценка любого домашнего кофе."
+  }
+]

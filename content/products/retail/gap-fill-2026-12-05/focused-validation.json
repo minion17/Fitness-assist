@@ -1,0 +1,344 @@
+{
+  "date": "2026-12-05",
+  "cases": 48,
+  "before_found": 16,
+  "after_found": 41,
+  "results": [
+    {
+      "id": "focus-ketchup",
+      "query": "кетчуп томатный",
+      "before_rank": 1,
+      "after_rank": 1,
+      "selected_name": "Кетчуп Томатный Heinz 320г"
+    },
+    {
+      "id": "focus-heinz",
+      "query": "кетчуп heinz томатный",
+      "before_rank": 1,
+      "after_rank": 1,
+      "selected_name": "Кетчуп Томатный Heinz 320г"
+    },
+    {
+      "id": "focus-cheese",
+      "query": "соус сырный",
+      "before_rank": null,
+      "after_rank": 1,
+      "selected_name": "Соус майонезный Astoria сырный 42%, 384г"
+    },
+    {
+      "id": "focus-garlic",
+      "query": "соус чесночный",
+      "before_rank": null,
+      "after_rank": 1,
+      "selected_name": "Соус майонезный АСТОРИЯ Сливочно-чесночный 42%, 233г"
+    },
+    {
+      "id": "focus-bbq",
+      "query": "соус барбекю",
+      "before_rank": null,
+      "after_rank": 1,
+      "selected_name": "Соус UNI DAN Барбекю, 230г"
+    },
+    {
+      "id": "focus-sweet-sour",
+      "query": "соус кисло сладкий",
+      "before_rank": null,
+      "after_rank": 1,
+      "selected_name": "Соус деликатесный HEINZ Кисло-сладкий, 200г"
+    },
+    {
+      "id": "focus-chili",
+      "query": "соус сладкий чили",
+      "before_rank": null,
+      "after_rank": 1,
+      "selected_name": "Соус HEINZ Сладкий чили, 200г"
+    },
+    {
+      "id": "focus-caesar",
+      "query": "соус цезарь",
+      "before_rank": null,
+      "after_rank": 1,
+      "selected_name": "Соус майонезный МАХЕЕВЪ Цезарь 50,5%, 200г"
+    },
+    {
+      "id": "focus-teriyaki",
+      "query": "соус терияки",
+      "before_rank": null,
+      "after_rank": 1,
+      "selected_name": "Соус соевый SEN SOY Терияки, 315г"
+    },
+    {
+      "id": "focus-soy",
+      "query": "соевый соус",
+      "before_rank": 1,
+      "after_rank": 1,
+      "selected_name": "Соус соевый SEN SOY Терияки, 315г"
+    },
+    {
+      "id": "focus-mayo",
+      "query": "майонез провансаль",
+      "before_rank": 1,
+      "after_rank": 1,
+      "selected_name": "Майонез Махеевъ Провансаль 50.5%, 820мл"
+    },
+    {
+      "id": "focus-mayo67",
+      "query": "майонез 67%",
+      "before_rank": null,
+      "after_rank": 1,
+      "selected_name": "Майонез ЛЕНТА Оливковый 67%, 380мл"
+    },
+    {
+      "id": "focus-dijon",
+      "query": "горчица дижонская",
+      "before_rank": null,
+      "after_rank": 1,
+      "selected_name": "Горчица PREMIUM CLUB Дижонская, 180г"
+    },
+    {
+      "id": "focus-paste",
+      "query": "томатная паста",
+      "before_rank": 1,
+      "after_rank": 1,
+      "selected_name": "Томатная паста Помидорка 140г"
+    },
+    {
+      "id": "focus-adjika",
+      "query": "аджика",
+      "before_rank": null,
+      "after_rank": 1,
+      "selected_name": "Аджика ФЭГ, 200г"
+    },
+    {
+      "id": "focus-tkemali",
+      "query": "ткемали",
+      "before_rank": null,
+      "after_rank": 1,
+      "selected_name": "Соус IORI Ткемали Шашлычный, 285г"
+    },
+    {
+      "id": "focus-pesto",
+      "query": "соус песто",
+      "before_rank": null,
+      "after_rank": 1,
+      "selected_name": "Соус FILIPPO BERIO Песто с томатами, 190г"
+    },
+    {
+      "id": "focus-salsa",
+      "query": "соус сальса",
+      "before_rank": null,
+      "after_rank": 1,
+      "selected_name": "Соус для чипсов UNI DAN Сальса, 280г"
+    },
+    {
+      "id": "focus-burger",
+      "query": "соус для бургеров",
+      "before_rank": null,
+      "after_rank": 1,
+      "selected_name": "Соус для бургеров KUHNE Made for Meat Chipotle Burger Style, с копченым перцем Халапеньо, 235мл"
+    },
+    {
+      "id": "focus-pasta",
+      "query": "соус для пасты томатный",
+      "before_rank": null,
+      "after_rank": null,
+      "selected_name": null
+    },
+    {
+      "id": "focus-pelmeni",
+      "query": "пельмени",
+      "before_rank": 1,
+      "after_rank": 1,
+      "selected_name": "Пельмени Домашние 450г"
+    },
+    {
+      "id": "focus-beef",
+      "query": "пельмени с говядиной",
+      "before_rank": 1,
+      "after_rank": 1,
+      "selected_name": "Пельмени с говядиной Чистый состав 800г"
+    },
+    {
+      "id": "focus-mix",
+      "query": "пельмени свинина говядина",
+      "before_rank": 1,
+      "after_rank": 1,
+      "selected_name": "Пельмени с отборной говядины и свинины Ложкаревъ 700г"
+    },
+    {
+      "id": "focus-chicken",
+      "query": "пельмени с курицей",
+      "before_rank": 1,
+      "after_rank": 1,
+      "selected_name": "Пельмени Тавр Тавровские с курицей 1кг"
+    },
+    {
+      "id": "focus-turkey",
+      "query": "пельмени с индейкой",
+      "before_rank": null,
+      "after_rank": 1,
+      "selected_name": "Пельмени У ПАЛЫЧА с индейкой, 450г"
+    },
+    {
+      "id": "focus-siberian",
+      "query": "пельмени сибирская коллекция",
+      "before_rank": 1,
+      "after_rank": 1,
+      "selected_name": "Пельмени Сибирская Коллекция Домашние 700г"
+    },
+    {
+      "id": "focus-caesar-pel",
+      "query": "пельмени цезарь",
+      "before_rank": 1,
+      "after_rank": 1,
+      "selected_name": "Пельмени Отборные Цезарь 700г"
+    },
+    {
+      "id": "focus-miratorg",
+      "query": "пельмени мираторг",
+      "before_rank": 1,
+      "after_rank": 1,
+      "selected_name": "Пельмени Мираторг Домашние 700г"
+    },
+    {
+      "id": "focus-palych",
+      "query": "пельмени у палыча",
+      "before_rank": null,
+      "after_rank": 1,
+      "selected_name": "Пельмени У ПАЛЫЧА с индейкой, 450г"
+    },
+    {
+      "id": "focus-ermolino",
+      "query": "пельмени ермолино",
+      "before_rank": null,
+      "after_rank": null,
+      "selected_name": null
+    },
+    {
+      "id": "focus-sam",
+      "query": "пельмени сам самыч",
+      "before_rank": null,
+      "after_rank": null,
+      "selected_name": null
+    },
+    {
+      "id": "focus-ostankino",
+      "query": "пельмени останкинские",
+      "before_rank": null,
+      "after_rank": 1,
+      "selected_name": "Пельмени ОМПК Останкинские категории В, 500г"
+    },
+    {
+      "id": "focus-potato",
+      "query": "вареники с картофелем",
+      "before_rank": 1,
+      "after_rank": 1,
+      "selected_name": "Вареники с картофелем 450г"
+    },
+    {
+      "id": "focus-curd",
+      "query": "вареники с творогом",
+      "before_rank": 1,
+      "after_rank": 1,
+      "selected_name": "Вареники с творогом 450г"
+    },
+    {
+      "id": "focus-cherry",
+      "query": "вареники с вишней",
+      "before_rank": 1,
+      "after_rank": 1,
+      "selected_name": "Вареники Бабушка Аня с вишней 430г"
+    },
+    {
+      "id": "focus-mushroom",
+      "query": "вареники картофель грибы",
+      "before_rank": 1,
+      "after_rank": 1,
+      "selected_name": "Вареники с картофелем и грибами 450г"
+    },
+    {
+      "id": "focus-nuggets",
+      "query": "наггетсы",
+      "before_rank": null,
+      "after_rank": 2,
+      "selected_name": "Наггетсы из мяса цыпленка Мираторг Сочные 250г"
+    },
+    {
+      "id": "focus-nug-chicken",
+      "query": "наггетсы куриные",
+      "before_rank": null,
+      "after_rank": 1,
+      "selected_name": "Наггетсы Вязанка Из печи куриные 1 сорт замороженные, 250г"
+    },
+    {
+      "id": "focus-nug-cheese",
+      "query": "наггетсы с сыром",
+      "before_rank": null,
+      "after_rank": 1,
+      "selected_name": "Наггетсы CHIKON с сыром, 300г"
+    },
+    {
+      "id": "focus-nug-spicy",
+      "query": "наггетсы острые",
+      "before_rank": null,
+      "after_rank": null,
+      "selected_name": null
+    },
+    {
+      "id": "focus-nug-miratorg",
+      "query": "наггетсы мираторг",
+      "before_rank": null,
+      "after_rank": 2,
+      "selected_name": "Наггетсы из мяса цыпленка Мираторг Сочные 250г"
+    },
+    {
+      "id": "focus-nug-gold",
+      "query": "наггетсы золотой петушок",
+      "before_rank": null,
+      "after_rank": 1,
+      "selected_name": "Наггетсы Золотой петушок Хрустящие из мяса цыплёнка, 300г"
+    },
+    {
+      "id": "focus-nug-troekurovo",
+      "query": "наггетсы троекурово",
+      "before_rank": null,
+      "after_rank": null,
+      "selected_name": null
+    },
+    {
+      "id": "focus-nug-petelinka",
+      "query": "наггетсы петелинка",
+      "before_rank": null,
+      "after_rank": null,
+      "selected_name": null
+    },
+    {
+      "id": "focus-strips",
+      "query": "стрипсы куриные",
+      "before_rank": null,
+      "after_rank": 1,
+      "selected_name": "Стрипсы Троекурово острые куриные, 350г"
+    },
+    {
+      "id": "focus-cutlets",
+      "query": "котлеты куриные",
+      "before_rank": null,
+      "after_rank": null,
+      "selected_name": null
+    },
+    {
+      "id": "focus-schnitzel",
+      "query": "шницель куриный",
+      "before_rank": null,
+      "after_rank": 1,
+      "selected_name": "Шницель куриный КУРАТЬЕ натуральный, 300г"
+    },
+    {
+      "id": "focus-fish-fingers",
+      "query": "рыбные палочки",
+      "before_rank": null,
+      "after_rank": 1,
+      "selected_name": "Рыбные палочки ПУТИНА из белой рыбы, 120г"
+    }
+  ]
+}

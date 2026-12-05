@@ -1,0 +1,518 @@
+{
+  "date": "2026-12-05",
+  "verified_products": 64,
+  "results": [
+    {
+      "retail_key": "gap251205-5f09ffbc09782bf598dd",
+      "source_url": "https://lenta.com/product/sous-majjoneznyjj-slivochno-chesnochnyjj-42-dp-s-doz-rossiya-233g-113160/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-4fea4597b55e95f40dc9",
+      "source_url": "https://lenta.com/product/sous-kislo-sladkijj-delikatesnyjj-dojj-pak-rossiya-200g-679845/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-0aa31db86df7f913b35d",
+      "source_url": "https://lenta.com/product/sous-premium-chili-sweet-sladkijj-st-rossiya-320g-317545/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-3a88fb0311f4e0781cf4",
+      "source_url": "https://lenta.com/product/sous-sladkijj-chili-dojj-pak-rossiya-200g-679861/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-8fa253bb4c577d8f187a",
+      "source_url": "https://lenta.com/product/sous-sladkijj-chili-rossiya-230g-742846/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-9a93642cfad561fe14c9",
+      "source_url": "https://lenta.com/product/sous-sladkijj-chili-dojj-pak-rossiya-230g-794137/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-701cabcab5425597b92e",
+      "source_url": "https://lenta.com/product/sous-chili-sladkijj-rossiya-275g-747964/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-f805979556911462d3a6",
+      "source_url": "https://lenta.com/product/sous-majjoneznyjj-cezar-505-rossiya-200g-492839/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-1c7d945166fea099ab64",
+      "source_url": "https://lenta.com/product/sous-teriyaki-dprigotovleniya-rossiya-95g-677359/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-451403729103ff289eea",
+      "source_url": "https://lenta.com/product/sous-teriyaki-pet-rossiya-315g-763878/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-2d63d0f252a8411abb3f",
+      "source_url": "https://lenta.com/product/sous-teriyaki-dvtoryh-blyud-rossiya-230g-721873/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-44582efd2b7e94fe12b7",
+      "source_url": "https://lenta.com/product/sous-dlya-kuricy-teriyaki-rossiya-150g-391752/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-5fe0d06f55a059b2896a",
+      "source_url": "https://lenta.com/product/sous-teriyaki-ponizhennojj-kalorijjnosti-rossiya-330g-729463/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-889f7e17742b0dc9afd6",
+      "source_url": "https://lenta.com/product/majjonez-na-perepel-yajjce-67-rossiya-380ml-663150/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-c79a50a9eb09a636dec3",
+      "source_url": "https://lenta.com/product/majjonez-na-perepelinyh-yajjcah-67-rossiya-400ml-308632/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-5c2a329ea4ba8047a447",
+      "source_url": "https://lenta.com/product/majjonez-olivkovyjj-67-rossiya-380ml-663027/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-6b07547be46dfb2dd15b",
+      "source_url": "https://lenta.com/product/gorchica-dizhonskaya-stb-rossiya-180g-713226/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-121c2dbd7fe60cc38ea7",
+      "source_url": "https://lenta.com/product/adzhika-rossiya-200g-195455/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-a82fc3d429d3a198f99a",
+      "source_url": "https://lenta.com/product/adzhika-gruzinskaya-gost-stb-rossiya-170g-509684/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-3d4b1d365b0715820a23",
+      "source_url": "https://lenta.com/product/sous-sous-tkemali-shashlychnyjj-gruziya-285g-707720/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-5431e077d0ee5132d79c",
+      "source_url": "https://lenta.com/product/sous-kislo-pryanyjj-sous-iz-slivy-tkemali-klassicheskijj-gruziya-270g-493615/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-92a4fd0a7bfd6cdfebc8",
+      "source_url": "https://lenta.com/product/sous-pesto-klassicheskijj-italiya-190g-429660/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-ae32eac931a1ccb65ee3",
+      "source_url": "https://lenta.com/product/sous-pesto-dzhenoveze-italiya-190g-305508/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-9be0fc5b9382d8c79dce",
+      "source_url": "https://lenta.com/product/429661-429661/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-43b15e9a670160a8fe6d",
+      "source_url": "https://lenta.com/product/sous-ovoshchnojj-salsa-pikantnaya-rossiya-200g-885315/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-8d841ae9d04f7c590911",
+      "source_url": "https://lenta.com/product/sous-uni-dan-tomatnyjj-originalnyjj-salsa-stb-rossiya-280g-709884/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-3d6af2d7843623a68987",
+      "source_url": "https://lenta.com/product/sous-gustoria-relish-iska-iz-solenyh-ogurcov-rossiya-350g-729539/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-f71e2f59347fd48dd779",
+      "source_url": "https://lenta.com/product/sous-burger-rossiya-200ml-774130/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-1e2ad1cc268bca1defca",
+      "source_url": "https://lenta.com/product/sous-made-for-meat-chipotle-burger-style-dburger-s-kopchjn-perc-h-germaniya-235ml-520868/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-3d615f8dd4c85e59b3f5",
+      "source_url": "https://lenta.com/product/sous-tomatnyjj-arrabbyata-st-italiya-340g-656330/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-3d5b5b9b53f96a92a2dc",
+      "source_url": "https://lenta.com/product/sous-barilla-napoletana-tomatnyjj-s-ovoshchami-italiya-400g-427749/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-d406b4dded8153f8c32a",
+      "source_url": "https://lenta.com/product/sous-tomatnyjj-basilico-s-bazilikom-armeniya-350g-713442/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-45e73a157c9a45ced445",
+      "source_url": "https://lenta.com/product/sous-tomatnyjj-s-bazilikom-rossiya-350g-720751/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-8d9a5e3d21b852001814",
+      "source_url": "https://lenta.com/product/sous-arrabbyata-italiya-400g-97929/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-631fed286d59ecd1cca8",
+      "source_url": "https://www.perekrestok.ru/cat/60/p/naggetsy-zolotoj-petusok-hrustasie-iz-masa-cyplenka-300g-3477363",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-a4e9750ddadd3a6009ba",
+      "source_url": "https://www.perekrestok.ru/cat/60/p/naggetsy-zolotoj-petusok-tradicionnye-iz-masa-cyplenka-300g-3219069",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-a9f8df57627ce96c2062",
+      "source_url": "https://www.perekrestok.ru/cat/60/p/naggetsy-zolotoj-petusok-vkusnaski-iz-masa-pticy-zamorozennye-300g-3419534",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-7f5c07a497afa94ad6e4",
+      "source_url": "https://www.perekrestok.ru/cat/60/p/naggetsy-zolotoj-petusok-iz-masa-cyplenka-s-syrom-300g-3219068",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-8071e84356421d9f7b35",
+      "source_url": "https://lenta.com/product/naggetsy-s-syrom-rossiya-300g-595812/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-1a6dd820f9c1ccdd1f02",
+      "source_url": "https://lenta.com/product/shnicel-kurinyjj-naturalnyjj-ohl-lotok-rossiya-300g-710392/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-1ec3f991497a7c542a52",
+      "source_url": "https://lenta.com/product/rybnye-palochki-iz-belojj-ryby-rossiya-120g-889807",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-a2ba9bd896658b7f7f49",
+      "source_url": "https://lenta.com/product/rybnye-palochki-iz-file-mintaya-v-panirovke-c-risovymi-sharikami-rossiya-250g-904257/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-7ca4cd8aae157ffe9c1a",
+      "source_url": "https://magnit.ru/product/8000170372-miratorg_naggetsy_iz_myasa_tsyplenka_slivochnye_250g",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-3ad70ff665065de31b24",
+      "source_url": "https://magnit.ru/product/1000526257-miratorg_naggetsy_iz_myasa_tsyplenka_sochnye_250g",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-7d76787346d437aa83a8",
+      "source_url": "https://magnit.ru/product/8000170373-miratorg_naggetsy_iz_myasa_tsyplenka_v_khrust_panirovke_500g?catalogType=3&shopCode=992301&shopType=dostavka",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-86d114d4eee31fd56ef8",
+      "source_url": "https://magnit.ru/product/1000480501-miratorg_naggetsy_kartofelnye_0_25kg",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-05d4eba1ff6f0c320915",
+      "source_url": "https://lenta.com/product/naggetsy-klassicheskie-zam-rossiya-220g-662509/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-eb5c0e398f81b992775d",
+      "source_url": "https://lenta.com/product/naggetsy-hrustyashchie-rossiya-300g-595811/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-c789c9c60302056974b2",
+      "source_url": "https://lenta.com/product/pelmeni-fitnes-s-indejjkojj-bez-glyutena-zam-rossiya-350g-744099",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-7aa337794bce4f311e87",
+      "source_url": "https://lenta.com/product/pelmeni-s-indejjkojj-rossiya-450g-542891/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-9a8c99184be9fe9195a2",
+      "source_url": "https://lenta.com/product/pelmeni-s-indejjkojj-mini-rossiya-500g-746986/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-8881059a06427e718b39",
+      "source_url": "https://lenta.com/product/pelmeni-u-palycha-govyadinasvinina-rossiya-450g-542894/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-83376772fb4d2c760af7",
+      "source_url": "https://lenta.com/product/pelmeni-sibirskie-gost-zam-rossiya-800g-655911/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-862ba589b982219e4ce9",
+      "source_url": "https://lenta.com/product/pelmeni-u-palycha-s-govyadinojj-i-sousom-demiglas-rossiya-450g-730280/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-96fbe7db798028b03719",
+      "source_url": "https://lenta.com/product/pelmeni-russkie-gost-rossiya-800g-685312",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-818dc4a5dd55f8bb94d8",
+      "source_url": "https://www.perekrestok.ru/cat/58/p/pelmeni-ompk-ostankinskie-kategorii-v-500g-4351531",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-a8d41c597a47a2f54b56",
+      "source_url": "https://lenta.com/product/sous-majjoneznyjj-tar-tar-30-rossiya-200g-591008/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-be3b791ff11ff4f30c97",
+      "source_url": "https://www.perekrestok.ru/cat/218/p/sous-majoneznyj-astoria-syrnyj-42-384g-3672152",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-744f4e8e4c9f31d3cf42",
+      "source_url": "https://www.perekrestok.ru/cat/1320/p/stripsy-troekurovo-ostrye-kurinye-350g-4191065",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-a9892c61ac0875054919",
+      "source_url": "https://lenta.com/product/sous-barbekyu-dojj-pak-rossiya-230g-794135/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-d64f59cda716a104e954",
+      "source_url": "https://lenta.com/product/sous-tomatnyjj-barbekyu-originalnyjj-rossiya-200g-885316/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-281589141d56b271dcd2",
+      "source_url": "https://lenta.com/product/sous-barbekyu-nizkokalorijjnyjj-bsah-rossiya-330g-623017/",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-374c46aaf9362e53330a",
+      "source_url": "https://www.perekrestok.ru/cat/60/p/naggetsy-vazanka-iz-peci-kurinye-1-sort-zamorozennye-250g-4008878",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    },
+    {
+      "retail_key": "gap251205-a3ea29e656d7770cfd5e",
+      "source_url": "https://www.perekrestok.ru/cat/56/p/stripsy-iz-masa-cyplenka-miratorg-350g-4428766",
+      "source_hash_verified": true,
+      "official_name_verified": true,
+      "KBJU_verified": true,
+      "basis": "100 g"
+    }
+  ]
+}

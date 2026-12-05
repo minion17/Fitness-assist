@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-05",
+  "before_cards": 10438,
+  "added": 64,
+  "expected_after": 10502,
+  "by_group": {
+    "sauces": 39,
+    "nuggets": 11,
+    "other_frozen": 6,
+    "dumplings": 8
+  },
+  "by_store": {
+    "Лента": 51,
+    "Перекрёсток": 9,
+    "Магнит": 4
+  },
+  "rejected_reasons": {
+    "incomplete_KBJU": 57,
+    "unconfirmed_basis": 24,
+    "energy_conflict": 4,
+    "energy_requires_further_confirmation": 5,
+    "prepared_or_weighted_item_outside_current_batch": 9,
+    "unconfirmed_preparation_state": 1,
+    "conflicting_recipe_or_pack_versions": 13
+  },
+  "metadata_present": {
+    "sugar_g": 0,
+    "salt_g": 2,
+    "fiber_g": 0
+  },
+  "production_changed": false,
+  "missing_to_zero": false,
+  "barcode_invented": false,
+  "focused_cases": 48,
+  "focused_found_before": 16,
+  "focused_found_after": 41,
+  "remaining_control_queries": [
+    "соус для пасты томатный",
+    "пельмени ермолино",
+    "пельмени сам самыч",
+    "наггетсы острые",
+    "наггетсы троекурово",
+    "наггетсы петелинка",
+    "котлеты куриные"
+  ]
+}

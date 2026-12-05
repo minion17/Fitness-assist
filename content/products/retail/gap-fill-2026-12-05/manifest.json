@@ -1,0 +1,16 @@
+{
+  "sha256": {
+    "README.md": "9a85406c5e572b406c4c162dc320393feaba6aa7e4946f1c1eb14558cf230705",
+    "focused-validation.json": "ad28989718376f36a88d0be4bb8e2b66bb194f99cfcf24d4296f1dd950f368fa",
+    "import-validation.json": "c4cfa1fcaa49a55042043a1e5b934f6407f2c74e6ae08eedde23d25feff32584",
+    "input-manifest.json": "f36f17d2bf5f99f7f44a9a1b67beb237d5f9d8685c1e547488f63454874a32a4",
+    "new-products.json": "c062e99d200bbf03f2926697e92458f76b3264dd2de6d3fbf4c3efd54a902be9",
+    "ready-products.json": "0fe06c703afa8b2d5dab3fd05fbcac9d289cb966a2266943b8ac1033b8bcf505",
+    "report.html": "fc90d6d06a735f6172a245406b7f01431684ac389b67fb8f420eba84d82ffeb7",
+    "search-validation.json": "39555d5daba7bc8a0e4adcf6ff1687b98008caf46ef2fd82ece03dbb4ec81a8e",
+    "source-evidence.json": "eedf617942c78693a043b2162844f60d32afae6f51b0766467b8ade0b646de9c",
+    "source-validation.json": "4e89335e7c90875b89d144d8eb18a3cd2afdce864f7279ed5890aee24dc5775a",
+    "summary.json": "b31d9235c5a9d86130db29ea5471231abda96def826f6120ec50181d19870ac8",
+    "verify_review.py": "6d3d53c0875cfb9e08d60017f487946cb0f8f1ac4a6f04aa8f3be7ff740612e0"
+  }
+}

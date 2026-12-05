@@ -1,0 +1,393 @@
+{
+  "date": "2026-12-05",
+  "direct_search_handler_checked": true,
+  "HTTP_or_UI_tested": false,
+  "active_catalog": 10502,
+  "new_products_found": 64,
+  "checks": [
+    {
+      "retail_key": "gap251205-5f09ffbc09782bf598dd",
+      "query": "Соус майонезный АСТОРИЯ Сливочно-чесночный 42%, 233г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-4fea4597b55e95f40dc9",
+      "query": "Соус деликатесный HEINZ Кисло-сладкий, 200г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-0aa31db86df7f913b35d",
+      "query": "Соус SEN SOY Premium Сладкий чили, 320г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-3a88fb0311f4e0781cf4",
+      "query": "Соус HEINZ Сладкий чили, 200г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-8fa253bb4c577d8f187a",
+      "query": "Соус МАХЕЕВЪ Сладкий чили, 230г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-9a93642cfad561fe14c9",
+      "query": "Соус UNI DAN Сладкий чили, 230г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-701cabcab5425597b92e",
+      "query": "Соус SANBONSAI Чили, сладкий, 275г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-f805979556911462d3a6",
+      "query": "Соус майонезный МАХЕЕВЪ Цезарь 50,5%, 200г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-1c7d945166fea099ab64",
+      "query": "Соус для приготовления PAN-ASIAN Терияки, 95г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-451403729103ff289eea",
+      "query": "Соус соевый SEN SOY Терияки, 315г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-2d63d0f252a8411abb3f",
+      "query": "Соус для вторых блюд UNI DAN Терияки, 230г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-44582efd2b7e94fe12b7",
+      "query": "Соус для курицы ЧИМ ЧИМ Терияки, 150г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-5fe0d06f55a059b2896a",
+      "query": "Соус MR.DJEMIUS ZERO Терияки, с пониженной калорийностью, 330г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-889f7e17742b0dc9afd6",
+      "query": "Майонез ЛЕНТА на перепелиных яйцах 67%, 380мл",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-c79a50a9eb09a636dec3",
+      "query": "Майонез СЛОБОДА на перепелиных яйцах 67%, 400мл",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-5c2a329ea4ba8047a447",
+      "query": "Майонез ЛЕНТА Оливковый 67%, 380мл",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-6b07547be46dfb2dd15b",
+      "query": "Горчица PREMIUM CLUB Дижонская, 180г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-121c2dbd7fe60cc38ea7",
+      "query": "Аджика ФЭГ, 200г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-a82fc3d429d3a198f99a",
+      "query": "Аджика ГЛАВПРОДУКТ Грузинская, 170г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-3d4b1d365b0715820a23",
+      "query": "Соус IORI Ткемали Шашлычный, 285г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-5431e077d0ee5132d79c",
+      "query": "Соус MADLI Ткемали сливовый классический кисло-пряный, 270г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-92a4fd0a7bfd6cdfebc8",
+      "query": "Соус FILIPPO BERIO Песто классический, 190г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-ae32eac931a1ccb65ee3",
+      "query": "Соус BARILLA Pesto alla Genovese, с базиликом, 190г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-9be0fc5b9382d8c79dce",
+      "query": "Соус FILIPPO BERIO Песто с томатами, 190г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-43b15e9a670160a8fe6d",
+      "query": "Соус овощной DELICADOS Сальса пикантная, 200г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-8d841ae9d04f7c590911",
+      "query": "Соус для чипсов UNI DAN Сальса, 280г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-3d6af2d7843623a68987",
+      "query": "Соус ISKA Релиш из соленых огурцов, 350г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-f71e2f59347fd48dd779",
+      "query": "Соус MASTER GURME Бургер 30%, 200мл",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-1e2ad1cc268bca1defca",
+      "query": "Соус для бургеров KUHNE Made for Meat Chipotle Burger Style, с копченым перцем Халапеньо, 235мл",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-3d615f8dd4c85e59b3f5",
+      "query": "Соус томатный FILIPPO BERIO Арраббьята, 340г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-3d5b5b9b53f96a92a2dc",
+      "query": "Соус томатный BARILLA Napoletana, с овощами, 400г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-d406b4dded8153f8c32a",
+      "query": "Соус томатный PORTO PIATTI Basilico, с базиликом, 350г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-45e73a157c9a45ced445",
+      "query": "Соус томатный ЛЕНТА с базиликом, 350г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-8d9a5e3d21b852001814",
+      "query": "Соус томатный BARILLA Arrabbiata, с перцем чили, 400г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-631fed286d59ecd1cca8",
+      "query": "Наггетсы Золотой петушок Хрустящие из мяса цыплёнка, 300г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-a4e9750ddadd3a6009ba",
+      "query": "Наггетсы Золотой петушок Традиционные из мяса цыплёнка, 300г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-a9f8df57627ce96c2062",
+      "query": "Наггетсы Золотой петушок Вкусняшки из мяса птицы замороженные, 300г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-7f5c07a497afa94ad6e4",
+      "query": "Наггетсы Золотой петушок из мяса цыплёнка с сыром, 300г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-8071e84356421d9f7b35",
+      "query": "Наггетсы CHIKON с сыром, 300г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-1a6dd820f9c1ccdd1f02",
+      "query": "Шницель куриный КУРАТЬЕ натуральный, 300г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-1ec3f991497a7c542a52",
+      "query": "Рыбные палочки ПУТИНА из белой рыбы, 120г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-a2ba9bd896658b7f7f49",
+      "query": "Рыбные палочки РЫББИТСЫ из филе минтая в панировке c рисовыми шариками, 250г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-7ca4cd8aae157ffe9c1a",
+      "query": "Наггетсы из мяса цыпленка сливочные Мираторг 250г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-3ad70ff665065de31b24",
+      "query": "Наггетсы из мяса цыпленка Мираторг Сочные 250г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-7d76787346d437aa83a8",
+      "query": "Наггетсы из мяса цыпленка в хрустящей панировке Мираторг 500г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-86d114d4eee31fd56ef8",
+      "query": "Наггетсы картофельные Мираторг 250г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-05d4eba1ff6f0c320915",
+      "query": "Наггетсы SИБИРСКАЯ КОЛЛЕКЦИЯ Классические, 220г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-eb5c0e398f81b992775d",
+      "query": "Наггетсы CHIKON Хрустящие, 300г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-c789c9c60302056974b2",
+      "query": "Пельмени безглютеновые ЛЕНТА LIFE Фитнес, с индейкой, 350г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-7aa337794bce4f311e87",
+      "query": "Пельмени У ПАЛЫЧА с индейкой, 450г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-9a8c99184be9fe9195a2",
+      "query": "Пельмени-мини SИБИРСКАЯ КОЛЛЕКЦИЯ с индейкой, 500г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-8881059a06427e718b39",
+      "query": "Пельмени У ПАЛЫЧА с говядиной и свининой, категория Б, 450г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-83376772fb4d2c760af7",
+      "query": "Пельмени У ПАЛЫЧА Сибирские, ГОСТ, 800г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-862ba589b982219e4ce9",
+      "query": "Пельмени У ПАЛЫЧА с говядиной и соусом Демиглас, 450г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-96fbe7db798028b03719",
+      "query": "Пельмени У ПАЛЫЧА Русские, ГОСТ, 800г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-818dc4a5dd55f8bb94d8",
+      "query": "Пельмени ОМПК Останкинские категории В, 500г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-a8d41c597a47a2f54b56",
+      "query": "Соус майонезный АСТОРИЯ Тар-тар 30%, 200г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-be3b791ff11ff4f30c97",
+      "query": "Соус майонезный Astoria сырный 42%, 384г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-744f4e8e4c9f31d3cf42",
+      "query": "Стрипсы Троекурово острые куриные, 350г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-a9892c61ac0875054919",
+      "query": "Соус UNI DAN Барбекю, 230г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-d64f59cda716a104e954",
+      "query": "Соус томатный DELICADOS Барбекю оригинальный, 200г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-281589141d56b271dcd2",
+      "query": "Соус MR.DJEMIUS ZERO Барбекю, низкокалорийный без сахара, 330г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-374c46aaf9362e53330a",
+      "query": "Наггетсы Вязанка Из печи куриные 1 сорт замороженные, 250г",
+      "rank": 1,
+      "KBJU_matches": true
+    },
+    {
+      "retail_key": "gap251205-a3ea29e656d7770cfd5e",
+      "query": "Стрипсы из мяса цыплёнка Мираторг, 350г",
+      "rank": 1,
+      "KBJU_matches": true
+    }
+  ]
+}

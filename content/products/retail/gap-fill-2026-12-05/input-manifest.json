@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-05",
+  "baseline_files": [
+    {
+      "path": "quality-2026-12-02/search-products.json",
+      "sha256": "9f2696db9717db47aefb45a2ce43244b3fd92918a8c8382a3554b5cbdd4a429a"
+    },
+    {
+      "path": "usability-2026-12-03/supplement.json",
+      "sha256": "fbd5abfb0deea9601a746426aa3698913b9a6b7f2fd5c7563140ea6506d55bd2"
+    },
+    {
+      "path": "usability-2026-12-03/supplement-round2.json",
+      "sha256": "a28a103652f2d6476be0175ad52efa5ac20a6b3722bec9c1c3e1ac4a5bd91acc"
+    },
+    {
+      "path": "replacements-2026-12-04/ready-products.json",
+      "sha256": "a16398f25022d2f2c38d535db87b6f2ddf43749dacd139f8a84f5b45308d1a61"
+    }
+  ],
+  "before_products": 10438
+}

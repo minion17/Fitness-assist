@@ -1,0 +1,1282 @@
+[
+  {
+    "retail_key": "gap251205-5f09ffbc09782bf598dd",
+    "name": "Соус майонезный АСТОРИЯ Сливочно-чесночный 42%, 233г",
+    "source_url": "https://lenta.com/product/sous-majjoneznyjj-slivochno-chesnochnyjj-42-dp-s-doz-rossiya-233g-113160/",
+    "source_title": "Соус майонезный АСТОРИЯ Сливочно-чесночный 42%, 233г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-001.json",
+    "source_sha256": "b345e2a57df1c3ca5a56ea17b3075c40e75b028414327086914bbc8c6ac8ff39",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 400.0,
+      "protein_g": 0.3,
+      "fat_g": 42.0,
+      "carbs_g": 4.5,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-4fea4597b55e95f40dc9",
+    "name": "Соус деликатесный HEINZ Кисло-сладкий, 200г",
+    "source_url": "https://lenta.com/product/sous-kislo-sladkijj-delikatesnyjj-dojj-pak-rossiya-200g-679845/",
+    "source_title": "Соус деликатесный HEINZ Кисло-сладкий, 200г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-003.json",
+    "source_sha256": "6e617222be7d735681d8dd5a4e3905e94cf4b8f1988f2097b271d2fddbba2009",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 180.0,
+      "protein_g": 0.5,
+      "fat_g": 0.1,
+      "carbs_g": 44.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-0aa31db86df7f913b35d",
+    "name": "Соус SEN SOY Premium Сладкий чили, 320г",
+    "source_url": "https://lenta.com/product/sous-premium-chili-sweet-sladkijj-st-rossiya-320g-317545/",
+    "source_title": "Соус SEN SOY Premium Сладкий чили, 320г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-004.json",
+    "source_sha256": "ce1323bc3ecf760396a77821b64140e5de48056d8afae041a6b1f562c74c96d6",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 160.0,
+      "protein_g": 0.2,
+      "fat_g": 0.0,
+      "carbs_g": 39.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-3a88fb0311f4e0781cf4",
+    "name": "Соус HEINZ Сладкий чили, 200г",
+    "source_url": "https://lenta.com/product/sous-sladkijj-chili-dojj-pak-rossiya-200g-679861/",
+    "source_title": "Соус HEINZ Сладкий чили, 200г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-004.json",
+    "source_sha256": "ce1323bc3ecf760396a77821b64140e5de48056d8afae041a6b1f562c74c96d6",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 170.0,
+      "protein_g": 0.3,
+      "fat_g": 0.3,
+      "carbs_g": 42.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-8fa253bb4c577d8f187a",
+    "name": "Соус МАХЕЕВЪ Сладкий чили, 230г",
+    "source_url": "https://lenta.com/product/sous-sladkijj-chili-rossiya-230g-742846/",
+    "source_title": "Соус МАХЕЕВЪ Сладкий чили, 230г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-004.json",
+    "source_sha256": "ce1323bc3ecf760396a77821b64140e5de48056d8afae041a6b1f562c74c96d6",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 152.0,
+      "protein_g": 0.1,
+      "fat_g": 0.0,
+      "carbs_g": 37.9,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-9a93642cfad561fe14c9",
+    "name": "Соус UNI DAN Сладкий чили, 230г",
+    "source_url": "https://lenta.com/product/sous-sladkijj-chili-dojj-pak-rossiya-230g-794137/",
+    "source_title": "Соус UNI DAN Сладкий чили, 230г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-004.json",
+    "source_sha256": "ce1323bc3ecf760396a77821b64140e5de48056d8afae041a6b1f562c74c96d6",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 140.0,
+      "protein_g": 0.2,
+      "fat_g": 0.3,
+      "carbs_g": 35.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-701cabcab5425597b92e",
+    "name": "Соус SANBONSAI Чили, сладкий, 275г",
+    "source_url": "https://lenta.com/product/sous-chili-sladkijj-rossiya-275g-747964/",
+    "source_title": "Соус SANBONSAI Чили, сладкий, 275г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-004.json",
+    "source_sha256": "ce1323bc3ecf760396a77821b64140e5de48056d8afae041a6b1f562c74c96d6",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 170.0,
+      "protein_g": 0.3,
+      "fat_g": 0.2,
+      "carbs_g": 42.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-f805979556911462d3a6",
+    "name": "Соус майонезный МАХЕЕВЪ Цезарь 50,5%, 200г",
+    "source_url": "https://lenta.com/product/sous-majjoneznyjj-cezar-505-rossiya-200g-492839/",
+    "source_title": "Соус майонезный МАХЕЕВЪ Цезарь 50,5%, 200г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-005.json",
+    "source_sha256": "1f9319c372211c2513be00b1e1d60c45a4c848df641e9da4a31c084a34b347d1",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 460.0,
+      "protein_g": 0.0,
+      "fat_g": 50.5,
+      "carbs_g": 1.5,
+      "sugar_g": null,
+      "salt_g": 1.2,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-1c7d945166fea099ab64",
+    "name": "Соус для приготовления PAN-ASIAN Терияки, 95г",
+    "source_url": "https://lenta.com/product/sous-teriyaki-dprigotovleniya-rossiya-95g-677359/",
+    "source_title": "Соус для приготовления PAN-ASIAN Терияки, 95г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-006.json",
+    "source_sha256": "10cd7a26a7c7780185af8a7ae5e8c59e38a2d8763ba4a89ce677f1114fe883eb",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 155.0,
+      "protein_g": 3.0,
+      "fat_g": 0.0,
+      "carbs_g": 36.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-451403729103ff289eea",
+    "name": "Соус соевый SEN SOY Терияки, 315г",
+    "source_url": "https://lenta.com/product/sous-teriyaki-pet-rossiya-315g-763878/",
+    "source_title": "Соус соевый SEN SOY Терияки, 315г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-006.json",
+    "source_sha256": "10cd7a26a7c7780185af8a7ae5e8c59e38a2d8763ba4a89ce677f1114fe883eb",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 125.0,
+      "protein_g": 3.2,
+      "fat_g": 0.02,
+      "carbs_g": 28.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-2d63d0f252a8411abb3f",
+    "name": "Соус для вторых блюд UNI DAN Терияки, 230г",
+    "source_url": "https://lenta.com/product/sous-teriyaki-dvtoryh-blyud-rossiya-230g-721873/",
+    "source_title": "Соус для вторых блюд UNI DAN Терияки, 230г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-006.json",
+    "source_sha256": "10cd7a26a7c7780185af8a7ae5e8c59e38a2d8763ba4a89ce677f1114fe883eb",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 140.0,
+      "protein_g": 1.0,
+      "fat_g": 0.5,
+      "carbs_g": 35.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-44582efd2b7e94fe12b7",
+    "name": "Соус для курицы ЧИМ ЧИМ Терияки, 150г",
+    "source_url": "https://lenta.com/product/sous-dlya-kuricy-teriyaki-rossiya-150g-391752/",
+    "source_title": "Соус для курицы ЧИМ ЧИМ Терияки, 150г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-006.json",
+    "source_sha256": "10cd7a26a7c7780185af8a7ae5e8c59e38a2d8763ba4a89ce677f1114fe883eb",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 220.0,
+      "protein_g": 1.0,
+      "fat_g": 0.1,
+      "carbs_g": 54.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-5fe0d06f55a059b2896a",
+    "name": "Соус MR.DJEMIUS ZERO Терияки, с пониженной калорийностью, 330г",
+    "source_url": "https://lenta.com/product/sous-teriyaki-ponizhennojj-kalorijjnosti-rossiya-330g-729463/",
+    "source_title": "Соус MR.DJEMIUS ZERO Терияки, с пониженной калорийностью, 330г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-006.json",
+    "source_sha256": "10cd7a26a7c7780185af8a7ae5e8c59e38a2d8763ba4a89ce677f1114fe883eb",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 35.0,
+      "protein_g": 3.0,
+      "fat_g": 0.3,
+      "carbs_g": 3.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-889f7e17742b0dc9afd6",
+    "name": "Майонез ЛЕНТА на перепелиных яйцах 67%, 380мл",
+    "source_url": "https://lenta.com/product/majjonez-na-perepel-yajjce-67-rossiya-380ml-663150/",
+    "source_title": "Майонез ЛЕНТА на перепелиных яйцах 67%, 380мл",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-007.json",
+    "source_sha256": "f18100252e8f3665c701a8dfa6d257a5c6ecf599ba27554546b44f00a697061f",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 610.0,
+      "protein_g": 0.14,
+      "fat_g": 67.0,
+      "carbs_g": 2.3,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-c79a50a9eb09a636dec3",
+    "name": "Майонез СЛОБОДА на перепелиных яйцах 67%, 400мл",
+    "source_url": "https://lenta.com/product/majjonez-na-perepelinyh-yajjcah-67-rossiya-400ml-308632/",
+    "source_title": "Майонез СЛОБОДА на перепелиных яйцах 67%, 400мл",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-007.json",
+    "source_sha256": "f18100252e8f3665c701a8dfa6d257a5c6ecf599ba27554546b44f00a697061f",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 610.0,
+      "protein_g": 0.5,
+      "fat_g": 67.0,
+      "carbs_g": 1.2,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-5c2a329ea4ba8047a447",
+    "name": "Майонез ЛЕНТА Оливковый 67%, 380мл",
+    "source_url": "https://lenta.com/product/majjonez-olivkovyjj-67-rossiya-380ml-663027/",
+    "source_title": "Майонез ЛЕНТА Оливковый 67%, 380мл",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-007.json",
+    "source_sha256": "f18100252e8f3665c701a8dfa6d257a5c6ecf599ba27554546b44f00a697061f",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 610.0,
+      "protein_g": 0.14,
+      "fat_g": 67.0,
+      "carbs_g": 2.3,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-6b07547be46dfb2dd15b",
+    "name": "Горчица PREMIUM CLUB Дижонская, 180г",
+    "source_url": "https://lenta.com/product/gorchica-dizhonskaya-stb-rossiya-180g-713226/",
+    "source_title": "Горчица PREMIUM CLUB Дижонская, 180г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-008.json",
+    "source_sha256": "1c59d49edcb42b1f6530b18bab38b9453c0aa90abf085043b0abe1223e646bf3",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 230.0,
+      "protein_g": 5.8,
+      "fat_g": 14.3,
+      "carbs_g": 20.6,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-121c2dbd7fe60cc38ea7",
+    "name": "Аджика ФЭГ, 200г",
+    "source_url": "https://lenta.com/product/adzhika-rossiya-200g-195455/",
+    "source_title": "Аджика ФЭГ, 200г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-009.json",
+    "source_sha256": "41c7fd52d40b45188ea4be0d4e488bba4acdfdf7ae7b051978184be52d1c9879",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 80.0,
+      "protein_g": 1.8,
+      "fat_g": 0.0,
+      "carbs_g": 18.2,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-a82fc3d429d3a198f99a",
+    "name": "Аджика ГЛАВПРОДУКТ Грузинская, 170г",
+    "source_url": "https://lenta.com/product/adzhika-gruzinskaya-gost-stb-rossiya-170g-509684/",
+    "source_title": "Аджика ГЛАВПРОДУКТ Грузинская, 170г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-009.json",
+    "source_sha256": "41c7fd52d40b45188ea4be0d4e488bba4acdfdf7ae7b051978184be52d1c9879",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 60.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 15.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-3d4b1d365b0715820a23",
+    "name": "Соус IORI Ткемали Шашлычный, 285г",
+    "source_url": "https://lenta.com/product/sous-sous-tkemali-shashlychnyjj-gruziya-285g-707720/",
+    "source_title": "Соус IORI Ткемали Шашлычный, 285г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-010.json",
+    "source_sha256": "63e3801a31f14438ba5551f42ed467eb4b2e8f6ff03b04978ef9228377f75741",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 91.75,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 22.49,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-5431e077d0ee5132d79c",
+    "name": "Соус MADLI Ткемали сливовый классический кисло-пряный, 270г",
+    "source_url": "https://lenta.com/product/sous-kislo-pryanyjj-sous-iz-slivy-tkemali-klassicheskijj-gruziya-270g-493615/",
+    "source_title": "Соус MADLI Ткемали сливовый классический кисло-пряный, 270г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-010.json",
+    "source_sha256": "63e3801a31f14438ba5551f42ed467eb4b2e8f6ff03b04978ef9228377f75741",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 38.0,
+      "protein_g": 0.19,
+      "fat_g": 0.2,
+      "carbs_g": 9.31,
+      "sugar_g": null,
+      "salt_g": 2.1,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-92a4fd0a7bfd6cdfebc8",
+    "name": "Соус FILIPPO BERIO Песто классический, 190г",
+    "source_url": "https://lenta.com/product/sous-pesto-klassicheskijj-italiya-190g-429660/",
+    "source_title": "Соус FILIPPO BERIO Песто классический, 190г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-011.json",
+    "source_sha256": "4c264dc3ed4ea3433da18ff7e1f902652bbae79446434a51f07d93d424c82401",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 460.0,
+      "protein_g": 5.3,
+      "fat_g": 46.0,
+      "carbs_g": 5.5,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-ae32eac931a1ccb65ee3",
+    "name": "Соус BARILLA Pesto alla Genovese, с базиликом, 190г",
+    "source_url": "https://lenta.com/product/sous-pesto-dzhenoveze-italiya-190g-305508/",
+    "source_title": "Соус BARILLA Pesto alla Genovese, с базиликом, 190г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-011.json",
+    "source_sha256": "4c264dc3ed4ea3433da18ff7e1f902652bbae79446434a51f07d93d424c82401",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 482.0,
+      "protein_g": 4.7,
+      "fat_g": 46.0,
+      "carbs_g": 9.8,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-9be0fc5b9382d8c79dce",
+    "name": "Соус FILIPPO BERIO Песто с томатами, 190г",
+    "source_url": "https://lenta.com/product/429661-429661/",
+    "source_title": "Соус FILIPPO BERIO Песто с томатами, 190г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-011.json",
+    "source_sha256": "4c264dc3ed4ea3433da18ff7e1f902652bbae79446434a51f07d93d424c82401",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 487.0,
+      "protein_g": 7.3,
+      "fat_g": 42.7,
+      "carbs_g": 18.2,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-43b15e9a670160a8fe6d",
+    "name": "Соус овощной DELICADOS Сальса пикантная, 200г",
+    "source_url": "https://lenta.com/product/sous-ovoshchnojj-salsa-pikantnaya-rossiya-200g-885315/",
+    "source_title": "Соус овощной DELICADOS Сальса пикантная, 200г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-012.json",
+    "source_sha256": "97059a8858cddb462071f3e49c2f0a23738cd1064d0edee312c5a9a551359138",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 50.0,
+      "protein_g": 1.0,
+      "fat_g": 0.1,
+      "carbs_g": 11.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-8d841ae9d04f7c590911",
+    "name": "Соус для чипсов UNI DAN Сальса, 280г",
+    "source_url": "https://lenta.com/product/sous-uni-dan-tomatnyjj-originalnyjj-salsa-stb-rossiya-280g-709884/",
+    "source_title": "Соус для чипсов UNI DAN Сальса, 280г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-012.json",
+    "source_sha256": "97059a8858cddb462071f3e49c2f0a23738cd1064d0edee312c5a9a551359138",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 25.0,
+      "protein_g": 1.0,
+      "fat_g": 0.5,
+      "carbs_g": 5.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-3d6af2d7843623a68987",
+    "name": "Соус ISKA Релиш из соленых огурцов, 350г",
+    "source_url": "https://lenta.com/product/sous-gustoria-relish-iska-iz-solenyh-ogurcov-rossiya-350g-729539/",
+    "source_title": "Соус ISKA Релиш из соленых огурцов, 350г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-013.json",
+    "source_sha256": "b3bb8eb645c8c98dc51d274f0fab131cdf35e219a7602068ce9c77c1110a77d8",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 90.0,
+      "protein_g": 0.0,
+      "fat_g": 0.0,
+      "carbs_g": 23.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-f71e2f59347fd48dd779",
+    "name": "Соус MASTER GURME Бургер 30%, 200мл",
+    "source_url": "https://lenta.com/product/sous-burger-rossiya-200ml-774130/",
+    "source_title": "Соус MASTER GURME Бургер 30%, 200мл",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-013.json",
+    "source_sha256": "b3bb8eb645c8c98dc51d274f0fab131cdf35e219a7602068ce9c77c1110a77d8",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 320.0,
+      "protein_g": 0.3,
+      "fat_g": 30.0,
+      "carbs_g": 12.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-1e2ad1cc268bca1defca",
+    "name": "Соус для бургеров KUHNE Made for Meat Chipotle Burger Style, с копченым перцем Халапеньо, 235мл",
+    "source_url": "https://lenta.com/product/sous-made-for-meat-chipotle-burger-style-dburger-s-kopchjn-perc-h-germaniya-235ml-520868/",
+    "source_title": "Соус для бургеров KUHNE Made for Meat Chipotle Burger Style, с копченым перцем Халапеньо, 235мл",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-013.json",
+    "source_sha256": "b3bb8eb645c8c98dc51d274f0fab131cdf35e219a7602068ce9c77c1110a77d8",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 293.0,
+      "protein_g": 1.0,
+      "fat_g": 24.0,
+      "carbs_g": 17.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-3d615f8dd4c85e59b3f5",
+    "name": "Соус томатный FILIPPO BERIO Арраббьята, 340г",
+    "source_url": "https://lenta.com/product/sous-tomatnyjj-arrabbyata-st-italiya-340g-656330/",
+    "source_title": "Соус томатный FILIPPO BERIO Арраббьята, 340г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-014.json",
+    "source_sha256": "e8c09baee87b41a6b1ef187dcdedbc39c2955994f453e0013cc8f0410ae4d954",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 57.0,
+      "protein_g": 1.1,
+      "fat_g": 3.4,
+      "carbs_g": 5.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-3d5b5b9b53f96a92a2dc",
+    "name": "Соус томатный BARILLA Napoletana, с овощами, 400г",
+    "source_url": "https://lenta.com/product/sous-barilla-napoletana-tomatnyjj-s-ovoshchami-italiya-400g-427749/",
+    "source_title": "Соус томатный BARILLA Napoletana, с овощами, 400г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-014.json",
+    "source_sha256": "e8c09baee87b41a6b1ef187dcdedbc39c2955994f453e0013cc8f0410ae4d954",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 67.0,
+      "protein_g": 1.3,
+      "fat_g": 3.7,
+      "carbs_g": 6.2,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-d406b4dded8153f8c32a",
+    "name": "Соус томатный PORTO PIATTI Basilico, с базиликом, 350г",
+    "source_url": "https://lenta.com/product/sous-tomatnyjj-basilico-s-bazilikom-armeniya-350g-713442/",
+    "source_title": "Соус томатный PORTO PIATTI Basilico, с базиликом, 350г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-014.json",
+    "source_sha256": "e8c09baee87b41a6b1ef187dcdedbc39c2955994f453e0013cc8f0410ae4d954",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 97.0,
+      "protein_g": 2.1,
+      "fat_g": 1.0,
+      "carbs_g": 20.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-45e73a157c9a45ced445",
+    "name": "Соус томатный ЛЕНТА с базиликом, 350г",
+    "source_url": "https://lenta.com/product/sous-tomatnyjj-s-bazilikom-rossiya-350g-720751/",
+    "source_title": "Соус томатный ЛЕНТА с базиликом, 350г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-014.json",
+    "source_sha256": "e8c09baee87b41a6b1ef187dcdedbc39c2955994f453e0013cc8f0410ae4d954",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 90.0,
+      "protein_g": 2.0,
+      "fat_g": 3.0,
+      "carbs_g": 13.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-8d9a5e3d21b852001814",
+    "name": "Соус томатный BARILLA Arrabbiata, с перцем чили, 400г",
+    "source_url": "https://lenta.com/product/sous-arrabbyata-italiya-400g-97929/",
+    "source_title": "Соус томатный BARILLA Arrabbiata, с перцем чили, 400г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-014.json",
+    "source_sha256": "e8c09baee87b41a6b1ef187dcdedbc39c2955994f453e0013cc8f0410ae4d954",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 64.0,
+      "protein_g": 1.4,
+      "fat_g": 3.1,
+      "carbs_g": 6.9,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-631fed286d59ecd1cca8",
+    "name": "Наггетсы Золотой петушок Хрустящие из мяса цыплёнка, 300г",
+    "source_url": "https://www.perekrestok.ru/cat/60/p/naggetsy-zolotoj-petusok-hrustasie-iz-masa-cyplenka-300g-3477363",
+    "source_title": "Наггетсы Золотой петушок Хрустящие из мяса цыплёнка, 300г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-016.json",
+    "source_sha256": "886589b94952fbf4bbf0febd552d5759d8193d5d5196c5eb289ba4a9cfe375ce",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 184.0,
+      "protein_g": 10.9,
+      "fat_g": 8.8,
+      "carbs_g": 16.3,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-a4e9750ddadd3a6009ba",
+    "name": "Наггетсы Золотой петушок Традиционные из мяса цыплёнка, 300г",
+    "source_url": "https://www.perekrestok.ru/cat/60/p/naggetsy-zolotoj-petusok-tradicionnye-iz-masa-cyplenka-300g-3219069",
+    "source_title": "Наггетсы Золотой петушок Традиционные из мяса цыплёнка, 300г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-016.json",
+    "source_sha256": "886589b94952fbf4bbf0febd552d5759d8193d5d5196c5eb289ba4a9cfe375ce",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 238.0,
+      "protein_g": 10.1,
+      "fat_g": 12.4,
+      "carbs_g": 21.5,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-a9f8df57627ce96c2062",
+    "name": "Наггетсы Золотой петушок Вкусняшки из мяса птицы замороженные, 300г",
+    "source_url": "https://www.perekrestok.ru/cat/60/p/naggetsy-zolotoj-petusok-vkusnaski-iz-masa-pticy-zamorozennye-300g-3419534",
+    "source_title": "Наггетсы Золотой петушок Вкусняшки из мяса птицы замороженные, 300г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-016.json",
+    "source_sha256": "886589b94952fbf4bbf0febd552d5759d8193d5d5196c5eb289ba4a9cfe375ce",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 211.2,
+      "protein_g": 11.0,
+      "fat_g": 11.6,
+      "carbs_g": 15.7,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-7f5c07a497afa94ad6e4",
+    "name": "Наггетсы Золотой петушок из мяса цыплёнка с сыром, 300г",
+    "source_url": "https://www.perekrestok.ru/cat/60/p/naggetsy-zolotoj-petusok-iz-masa-cyplenka-s-syrom-300g-3219068",
+    "source_title": "Наггетсы Золотой петушок из мяса цыплёнка с сыром, 300г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-016.json",
+    "source_sha256": "886589b94952fbf4bbf0febd552d5759d8193d5d5196c5eb289ba4a9cfe375ce",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 217.0,
+      "protein_g": 10.4,
+      "fat_g": 12.0,
+      "carbs_g": 16.8,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-8071e84356421d9f7b35",
+    "name": "Наггетсы CHIKON с сыром, 300г",
+    "source_url": "https://lenta.com/product/naggetsy-s-syrom-rossiya-300g-595812/",
+    "source_title": "Наггетсы CHIKON с сыром, 300г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-018.json",
+    "source_sha256": "0ee6f81cc3ae0a84967fc22eb17abf247354ee907afe720172933b4fa8166840",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 293.0,
+      "protein_g": 9.0,
+      "fat_g": 16.0,
+      "carbs_g": 28.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-1a6dd820f9c1ccdd1f02",
+    "name": "Шницель куриный КУРАТЬЕ натуральный, 300г",
+    "source_url": "https://lenta.com/product/shnicel-kurinyjj-naturalnyjj-ohl-lotok-rossiya-300g-710392/",
+    "source_title": "Шницель куриный КУРАТЬЕ натуральный, 300г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-021.json",
+    "source_sha256": "1335db0da692cf2d1917188c1ff691af4a1cda909050d37e571c0b904744767c",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 230.0,
+      "protein_g": 13.0,
+      "fat_g": 14.0,
+      "carbs_g": 14.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-1ec3f991497a7c542a52",
+    "name": "Рыбные палочки ПУТИНА из белой рыбы, 120г",
+    "source_url": "https://lenta.com/product/rybnye-palochki-iz-belojj-ryby-rossiya-120g-889807",
+    "source_title": "Рыбные палочки ПУТИНА из белой рыбы, 120г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-023.json",
+    "source_sha256": "dd90a9646a7e8d66b5dbaf8b7f3dbe28c0d716ade0904c41225e4125ff1d7ece",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 110.0,
+      "protein_g": 6.5,
+      "fat_g": 4.0,
+      "carbs_g": 13.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-a2ba9bd896658b7f7f49",
+    "name": "Рыбные палочки РЫББИТСЫ из филе минтая в панировке c рисовыми шариками, 250г",
+    "source_url": "https://lenta.com/product/rybnye-palochki-iz-file-mintaya-v-panirovke-c-risovymi-sharikami-rossiya-250g-904257/",
+    "source_title": "Рыбные палочки РЫББИТСЫ из филе минтая в панировке c рисовыми шариками, 250г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-023.json",
+    "source_sha256": "dd90a9646a7e8d66b5dbaf8b7f3dbe28c0d716ade0904c41225e4125ff1d7ece",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 175.0,
+      "protein_g": 11.1,
+      "fat_g": 9.5,
+      "carbs_g": 12.2,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-7ca4cd8aae157ffe9c1a",
+    "name": "Наггетсы из мяса цыпленка сливочные Мираторг 250г",
+    "source_url": "https://magnit.ru/product/8000170372-miratorg_naggetsy_iz_myasa_tsyplenka_slivochnye_250g",
+    "source_title": "Наггетсы из мяса цыпленка сливочные Мираторг 250г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-024.json",
+    "source_sha256": "53e2ee9d27f09df63d56c541972cd985f941024abd2e4253195f4c74a5e5292e",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 194.0,
+      "protein_g": 9.9,
+      "fat_g": 9.3,
+      "carbs_g": 17.4,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-3ad70ff665065de31b24",
+    "name": "Наггетсы из мяса цыпленка Мираторг Сочные 250г",
+    "source_url": "https://magnit.ru/product/1000526257-miratorg_naggetsy_iz_myasa_tsyplenka_sochnye_250g",
+    "source_title": "Наггетсы из мяса цыпленка Мираторг Сочные 250г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-024.json",
+    "source_sha256": "53e2ee9d27f09df63d56c541972cd985f941024abd2e4253195f4c74a5e5292e",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 191.0,
+      "protein_g": 10.5,
+      "fat_g": 7.6,
+      "carbs_g": 20.2,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-7d76787346d437aa83a8",
+    "name": "Наггетсы из мяса цыпленка в хрустящей панировке Мираторг 500г",
+    "source_url": "https://magnit.ru/product/8000170373-miratorg_naggetsy_iz_myasa_tsyplenka_v_khrust_panirovke_500g?catalogType=3&shopCode=992301&shopType=dostavka",
+    "source_title": "Наггетсы из мяса цыпленка в хрустящей панировке Мираторг 500г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-024.json",
+    "source_sha256": "53e2ee9d27f09df63d56c541972cd985f941024abd2e4253195f4c74a5e5292e",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 196.0,
+      "protein_g": 10.4,
+      "fat_g": 7.8,
+      "carbs_g": 21.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-86d114d4eee31fd56ef8",
+    "name": "Наггетсы картофельные Мираторг 250г",
+    "source_url": "https://magnit.ru/product/1000480501-miratorg_naggetsy_kartofelnye_0_25kg",
+    "source_title": "Наггетсы картофельные Мираторг 250г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-024.json",
+    "source_sha256": "53e2ee9d27f09df63d56c541972cd985f941024abd2e4253195f4c74a5e5292e",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 159.0,
+      "protein_g": 3.0,
+      "fat_g": 8.5,
+      "carbs_g": 17.6,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-05d4eba1ff6f0c320915",
+    "name": "Наггетсы SИБИРСКАЯ КОЛЛЕКЦИЯ Классические, 220г",
+    "source_url": "https://lenta.com/product/naggetsy-klassicheskie-zam-rossiya-220g-662509/",
+    "source_title": "Наггетсы SИБИРСКАЯ КОЛЛЕКЦИЯ Классические, 220г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-028.json",
+    "source_sha256": "7b5a2a150fb260e4263acbed5cb3d80a7beffdbd4d7c14134e82c884b2de21b4",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 261.0,
+      "protein_g": 7.3,
+      "fat_g": 20.0,
+      "carbs_g": 13.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-eb5c0e398f81b992775d",
+    "name": "Наггетсы CHIKON Хрустящие, 300г",
+    "source_url": "https://lenta.com/product/naggetsy-hrustyashchie-rossiya-300g-595811/",
+    "source_title": "Наггетсы CHIKON Хрустящие, 300г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-029.json",
+    "source_sha256": "ab6cf0860d9cda241ad0a61d1ebf4b47f7a6fb5b863064c7462dc5325ab417f5",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 283.0,
+      "protein_g": 9.0,
+      "fat_g": 14.0,
+      "carbs_g": 30.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-c789c9c60302056974b2",
+    "name": "Пельмени безглютеновые ЛЕНТА LIFE Фитнес, с индейкой, 350г",
+    "source_url": "https://lenta.com/product/pelmeni-fitnes-s-indejjkojj-bez-glyutena-zam-rossiya-350g-744099",
+    "source_title": "Пельмени безглютеновые ЛЕНТА LIFE Фитнес, с индейкой, 350г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-030.json",
+    "source_sha256": "6aa2e011fcdc017cc38f6a4b6e32d855a825e05c23032bb324c7876a37c9d9a3",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 200.0,
+      "protein_g": 8.0,
+      "fat_g": 6.0,
+      "carbs_g": 28.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-7aa337794bce4f311e87",
+    "name": "Пельмени У ПАЛЫЧА с индейкой, 450г",
+    "source_url": "https://lenta.com/product/pelmeni-s-indejjkojj-rossiya-450g-542891/",
+    "source_title": "Пельмени У ПАЛЫЧА с индейкой, 450г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-030.json",
+    "source_sha256": "6aa2e011fcdc017cc38f6a4b6e32d855a825e05c23032bb324c7876a37c9d9a3",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 160.0,
+      "protein_g": 14.0,
+      "fat_g": 3.0,
+      "carbs_g": 20.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-9a8c99184be9fe9195a2",
+    "name": "Пельмени-мини SИБИРСКАЯ КОЛЛЕКЦИЯ с индейкой, 500г",
+    "source_url": "https://lenta.com/product/pelmeni-s-indejjkojj-mini-rossiya-500g-746986/",
+    "source_title": "Пельмени-мини SИБИРСКАЯ КОЛЛЕКЦИЯ с индейкой, 500г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-030.json",
+    "source_sha256": "6aa2e011fcdc017cc38f6a4b6e32d855a825e05c23032bb324c7876a37c9d9a3",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 206.0,
+      "protein_g": 11.1,
+      "fat_g": 7.6,
+      "carbs_g": 23.5,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-8881059a06427e718b39",
+    "name": "Пельмени У ПАЛЫЧА с говядиной и свининой, категория Б, 450г",
+    "source_url": "https://lenta.com/product/pelmeni-u-palycha-govyadinasvinina-rossiya-450g-542894/",
+    "source_title": "Пельмени У ПАЛЫЧА с говядиной и свининой, категория Б, 450г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-031.json",
+    "source_sha256": "bf8cceb750070a50dab76d6fb594500b14262dc443c86bb976ae25eac2a0ff0d",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 270.0,
+      "protein_g": 11.0,
+      "fat_g": 14.0,
+      "carbs_g": 25.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-83376772fb4d2c760af7",
+    "name": "Пельмени У ПАЛЫЧА Сибирские, ГОСТ, 800г",
+    "source_url": "https://lenta.com/product/pelmeni-sibirskie-gost-zam-rossiya-800g-655911/",
+    "source_title": "Пельмени У ПАЛЫЧА Сибирские, ГОСТ, 800г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-031.json",
+    "source_sha256": "bf8cceb750070a50dab76d6fb594500b14262dc443c86bb976ae25eac2a0ff0d",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 260.0,
+      "protein_g": 8.5,
+      "fat_g": 14.0,
+      "carbs_g": 26.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-862ba589b982219e4ce9",
+    "name": "Пельмени У ПАЛЫЧА с говядиной и соусом Демиглас, 450г",
+    "source_url": "https://lenta.com/product/pelmeni-u-palycha-s-govyadinojj-i-sousom-demiglas-rossiya-450g-730280/",
+    "source_title": "Пельмени У ПАЛЫЧА с говядиной и соусом Демиглас, 450г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-031.json",
+    "source_sha256": "bf8cceb750070a50dab76d6fb594500b14262dc443c86bb976ae25eac2a0ff0d",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 250.0,
+      "protein_g": 10.8,
+      "fat_g": 5.5,
+      "carbs_g": 39.4,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-96fbe7db798028b03719",
+    "name": "Пельмени У ПАЛЫЧА Русские, ГОСТ, 800г",
+    "source_url": "https://lenta.com/product/pelmeni-russkie-gost-rossiya-800g-685312",
+    "source_title": "Пельмени У ПАЛЫЧА Русские, ГОСТ, 800г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-031.json",
+    "source_sha256": "bf8cceb750070a50dab76d6fb594500b14262dc443c86bb976ae25eac2a0ff0d",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 270.0,
+      "protein_g": 8.5,
+      "fat_g": 15.0,
+      "carbs_g": 26.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-818dc4a5dd55f8bb94d8",
+    "name": "Пельмени ОМПК Останкинские категории В, 500г",
+    "source_url": "https://www.perekrestok.ru/cat/58/p/pelmeni-ompk-ostankinskie-kategorii-v-500g-4351531",
+    "source_title": "Пельмени ОМПК Останкинские категории В, 500г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-033.json",
+    "source_sha256": "3a8d29f5311899eb9a17ea71a44224c368f78d7293157164d2d3f4a797b2e2eb",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 236.0,
+      "protein_g": 10.0,
+      "fat_g": 8.0,
+      "carbs_g": 31.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-a8d41c597a47a2f54b56",
+    "name": "Соус майонезный АСТОРИЯ Тар-тар 30%, 200г",
+    "source_url": "https://lenta.com/product/sous-majjoneznyjj-tar-tar-30-rossiya-200g-591008/",
+    "source_title": "Соус майонезный АСТОРИЯ Тар-тар 30%, 200г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-035.json",
+    "source_sha256": "8cf68a3d33f0c704f114c28e83a5d3ba21614a4bd33c8673a93a158c2bc1b34d",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 300.0,
+      "protein_g": 0.3,
+      "fat_g": 30.0,
+      "carbs_g": 7.5,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-be3b791ff11ff4f30c97",
+    "name": "Соус майонезный Astoria сырный 42%, 384г",
+    "source_url": "https://www.perekrestok.ru/cat/218/p/sous-majoneznyj-astoria-syrnyj-42-384g-3672152",
+    "source_title": "Соус майонезный Astoria сырный 42%, 384г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-040.json",
+    "source_sha256": "3dab5e1aa09565c0b8428d774be74c06b1d32524e921283b2a6d079bb7d6d037",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 400.0,
+      "protein_g": 0.5,
+      "fat_g": 42.0,
+      "carbs_g": 5.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-744f4e8e4c9f31d3cf42",
+    "name": "Стрипсы Троекурово острые куриные, 350г",
+    "source_url": "https://www.perekrestok.ru/cat/1320/p/stripsy-troekurovo-ostrye-kurinye-350g-4191065",
+    "source_title": "Стрипсы Троекурово острые куриные, 350г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-042.json",
+    "source_sha256": "105b9591017120da8655f0789bf3d624f6adc63d9694bbc59258784a17be736d",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 110.0,
+      "protein_g": 18.0,
+      "fat_g": 0.5,
+      "carbs_g": 9.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-a9892c61ac0875054919",
+    "name": "Соус UNI DAN Барбекю, 230г",
+    "source_url": "https://lenta.com/product/sous-barbekyu-dojj-pak-rossiya-230g-794135/",
+    "source_title": "Соус UNI DAN Барбекю, 230г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-044.json",
+    "source_sha256": "cfe423c89b76afaeba34d3a832264884db2278a9344d62d9b5aa4790f2099cad",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 105.0,
+      "protein_g": 1.0,
+      "fat_g": 0.2,
+      "carbs_g": 25.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-d64f59cda716a104e954",
+    "name": "Соус томатный DELICADOS Барбекю оригинальный, 200г",
+    "source_url": "https://lenta.com/product/sous-tomatnyjj-barbekyu-originalnyjj-rossiya-200g-885316/",
+    "source_title": "Соус томатный DELICADOS Барбекю оригинальный, 200г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-044.json",
+    "source_sha256": "cfe423c89b76afaeba34d3a832264884db2278a9344d62d9b5aa4790f2099cad",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 130.0,
+      "protein_g": 1.0,
+      "fat_g": 0.0,
+      "carbs_g": 32.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-281589141d56b271dcd2",
+    "name": "Соус MR.DJEMIUS ZERO Барбекю, низкокалорийный без сахара, 330г",
+    "source_url": "https://lenta.com/product/sous-barbekyu-nizkokalorijjnyjj-bsah-rossiya-330g-623017/",
+    "source_title": "Соус MR.DJEMIUS ZERO Барбекю, низкокалорийный без сахара, 330г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-044.json",
+    "source_sha256": "cfe423c89b76afaeba34d3a832264884db2278a9344d62d9b5aa4790f2099cad",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 40.0,
+      "protein_g": 1.5,
+      "fat_g": 0.5,
+      "carbs_g": 6.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-374c46aaf9362e53330a",
+    "name": "Наггетсы Вязанка Из печи куриные 1 сорт замороженные, 250г",
+    "source_url": "https://www.perekrestok.ru/cat/60/p/naggetsy-vazanka-iz-peci-kurinye-1-sort-zamorozennye-250g-4008878",
+    "source_title": "Наггетсы Вязанка Из печи куриные 1 сорт замороженные, 250г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-046.json",
+    "source_sha256": "44d2f0df1b8969a45ddf8b90b3ffe9035d562de74858c159562fc14438ac8bcf",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 205.0,
+      "protein_g": 10.0,
+      "fat_g": 13.0,
+      "carbs_g": 12.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  },
+  {
+    "retail_key": "gap251205-a3ea29e656d7770cfd5e",
+    "name": "Стрипсы из мяса цыплёнка Мираторг, 350г",
+    "source_url": "https://www.perekrestok.ru/cat/56/p/stripsy-iz-masa-cyplenka-miratorg-350g-4428766",
+    "source_title": "Стрипсы из мяса цыплёнка Мираторг, 350г",
+    "source_kind": "retained_indexed_official_page",
+    "source_file": "search/batch-047.json",
+    "source_sha256": "68c11c6cedf7181ddc0370698dc1d50bb75d82f899dbb31744df28405b0277b6",
+    "nutrition_basis": "100 g",
+    "nutrition": {
+      "kcal": 140.0,
+      "protein_g": 24.0,
+      "fat_g": 2.0,
+      "carbs_g": 7.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null
+    },
+    "checked_date": "2026-12-05"
+  }
+]

@@ -1,0 +1,185 @@
+[
+  {
+    "target": "рис вареный",
+    "group": "Готовые основы и заваренные напитки",
+    "kind": "profile_gap",
+    "priority": "P1",
+    "case_ids": [
+      "q017"
+    ],
+    "diary_entries": 1,
+    "action": "Проверить российский источник либо рассчитать прозрачный рецепт по ингредиентам и фактическому выходу; указать состояние и добавки.",
+    "verified_missing_in_active_snapshot": true,
+    "market_availability_checked": false
+  },
+  {
+    "target": "Готовый чёрный чай без сахара",
+    "group": "Готовые основы и заваренные напитки",
+    "kind": "profile_gap",
+    "priority": "P1",
+    "case_ids": [
+      "q141",
+      "q295"
+    ],
+    "diary_entries": 2,
+    "action": "Проверить российский источник либо рассчитать прозрачный рецепт по ингредиентам и фактическому выходу; указать состояние и добавки.",
+    "verified_missing_in_active_snapshot": true,
+    "market_availability_checked": false
+  },
+  {
+    "target": "картофель печеный",
+    "group": "Готовые основы и заваренные напитки",
+    "kind": "profile_gap",
+    "priority": "P1",
+    "case_ids": [
+      "q153"
+    ],
+    "diary_entries": 1,
+    "action": "Проверить российский источник либо рассчитать прозрачный рецепт по ингредиентам и фактическому выходу; указать состояние и добавки.",
+    "verified_missing_in_active_snapshot": true,
+    "market_availability_checked": false
+  },
+  {
+    "target": "каша овсяная готовая",
+    "group": "Готовые основы и заваренные напитки",
+    "kind": "profile_gap",
+    "priority": "P1",
+    "case_ids": [
+      "q166"
+    ],
+    "diary_entries": 1,
+    "action": "Проверить российский источник либо рассчитать прозрачный рецепт по ингредиентам и фактическому выходу; указать состояние и добавки.",
+    "verified_missing_in_active_snapshot": true,
+    "market_availability_checked": false
+  },
+  {
+    "target": "чай зеленый",
+    "group": "Готовые основы и заваренные напитки",
+    "kind": "profile_gap",
+    "priority": "P1",
+    "case_ids": [
+      "q176"
+    ],
+    "diary_entries": 1,
+    "action": "Проверить российский источник либо рассчитать прозрачный рецепт по ингредиентам и фактическому выходу; указать состояние и добавки.",
+    "verified_missing_in_active_snapshot": true,
+    "market_availability_checked": false
+  },
+  {
+    "target": "курица филе вареное",
+    "group": "Готовые основы и заваренные напитки",
+    "kind": "profile_gap",
+    "priority": "P1",
+    "case_ids": [
+      "q203"
+    ],
+    "diary_entries": 1,
+    "action": "Проверить российский источник либо рассчитать прозрачный рецепт по ингредиентам и фактическому выходу; указать состояние и добавки.",
+    "verified_missing_in_active_snapshot": true,
+    "market_availability_checked": false
+  },
+  {
+    "target": "пудинг ehrmann high protein",
+    "group": "Спортивное питание и белковые перекусы",
+    "kind": "catalog_gap",
+    "priority": "P2",
+    "case_ids": [
+      "q206"
+    ],
+    "diary_entries": 1,
+    "action": "Найти конкретный продукт с полным проверяемым КБЖУ и источником; проверить дубль. Не заменять другим вкусом, брендом или состоянием.",
+    "verified_missing_in_active_snapshot": true,
+    "market_availability_checked": false
+  },
+  {
+    "target": "творог каждый день 5%",
+    "group": "Молочные продукты и десерты",
+    "kind": "catalog_gap",
+    "priority": "P2",
+    "case_ids": [
+      "q232"
+    ],
+    "diary_entries": 1,
+    "action": "Найти конкретный продукт с полным проверяемым КБЖУ и источником; проверить дубль. Не заменять другим вкусом, брендом или состоянием.",
+    "verified_missing_in_active_snapshot": true,
+    "market_availability_checked": false
+  },
+  {
+    "target": "цуккини",
+    "group": "Овощи, фрукты, зелень и консервы",
+    "kind": "catalog_gap",
+    "priority": "P1",
+    "case_ids": [
+      "q249"
+    ],
+    "diary_entries": 1,
+    "action": "Найти конкретный продукт с полным проверяемым КБЖУ и источником; проверить дубль. Не заменять другим вкусом, брендом или состоянием.",
+    "verified_missing_in_active_snapshot": true,
+    "market_availability_checked": false
+  },
+  {
+    "target": "сок богатый мультифрукт",
+    "group": "Соки и напитки",
+    "kind": "catalog_gap",
+    "priority": "P2",
+    "case_ids": [
+      "q252"
+    ],
+    "diary_entries": 1,
+    "action": "Найти конкретный продукт с полным проверяемым КБЖУ и источником; проверить дубль. Не заменять другим вкусом, брендом или состоянием.",
+    "verified_missing_in_active_snapshot": true,
+    "market_availability_checked": false
+  },
+  {
+    "target": "напиток alpro миндальный без сахара",
+    "group": "Растительные продукты",
+    "kind": "catalog_gap",
+    "priority": "P2",
+    "case_ids": [
+      "q276"
+    ],
+    "diary_entries": 1,
+    "action": "Найти конкретный продукт с полным проверяемым КБЖУ и источником; проверить дубль. Не заменять другим вкусом, брендом или состоянием.",
+    "verified_missing_in_active_snapshot": true,
+    "market_availability_checked": false
+  },
+  {
+    "target": "котлеты растительные welldone",
+    "group": "Растительные продукты",
+    "kind": "catalog_gap",
+    "priority": "P2",
+    "case_ids": [
+      "q285"
+    ],
+    "diary_entries": 1,
+    "action": "Найти конкретный продукт с полным проверяемым КБЖУ и источником; проверить дубль. Не заменять другим вкусом, брендом или состоянием.",
+    "verified_missing_in_active_snapshot": true,
+    "market_availability_checked": false
+  },
+  {
+    "target": "яйца вареные",
+    "group": "Готовые основы и заваренные напитки",
+    "kind": "profile_gap",
+    "priority": "P1",
+    "case_ids": [
+      "q288"
+    ],
+    "diary_entries": 1,
+    "action": "Проверить российский источник либо рассчитать прозрачный рецепт по ингредиентам и фактическому выходу; указать состояние и добавки.",
+    "verified_missing_in_active_snapshot": true,
+    "market_availability_checked": false
+  },
+  {
+    "target": "перловка вареная",
+    "group": "Готовые основы и заваренные напитки",
+    "kind": "profile_gap",
+    "priority": "P1",
+    "case_ids": [
+      "q308"
+    ],
+    "diary_entries": 1,
+    "action": "Проверить российский источник либо рассчитать прозрачный рецепт по ингредиентам и фактическому выходу; указать состояние и добавки.",
+    "verified_missing_in_active_snapshot": true,
+    "market_availability_checked": false
+  }
+]

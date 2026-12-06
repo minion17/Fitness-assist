@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-06",
+  "added": 146,
+  "stores": {
+    "Пятёрочка": 88,
+    "Перекрёсток": 58
+  },
+  "brand_new": 89,
+  "brand_total": 109,
+  "active_cards": 10663,
+  "exact_names_searchable": 146,
+  "original_queries_rerun": 340,
+  "status_counts": {
+    "deeper": 3,
+    "top5": 248,
+    "search_gap": 47,
+    "profile_gap": 9,
+    "needs_label": 11,
+    "recipe": 16,
+    "catalog_gap": 6
+  },
+  "diary_entry_counts": {
+    "deeper": 3,
+    "top5": 267,
+    "search_gap": 48,
+    "profile_gap": 9,
+    "needs_label": 11,
+    "recipe": 16,
+    "catalog_gap": 6
+  },
+  "diary_top5_percent": 74.2,
+  "old_targets_with_new_inventory": 29,
+  "remaining_old_targets": 14,
+  "full_brand_line_verified": false,
+  "completeness_blockers": [
+    "Региональный каталог Пятёрочки зависит от адреса; полная выгрузка SKU недоступна, переход на страницу2 вернул ошибку.",
+    "Для части известных карточек отсутствуют КБЖУ или недоступна страница. Подтверждение полноты всей линейки требует полного реестра ассортимента."
+  ],
+  "HTTP_or_UI_tested": false,
+  "validation": "Локальный импорт с сохранением базовых10517 карточек, повторный импорт без изменений, значения новых карточек сверены с файлом, все146 находятся по названию. Общие запросы из дневника проверены отдельно."
+}

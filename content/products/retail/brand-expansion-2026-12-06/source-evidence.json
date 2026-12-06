@@ -1,0 +1,2875 @@
+[
+  {
+    "retail_key": "expand-ab300cb66b52a9130073",
+    "name": "Сыр Вкус & Польза Моцарелла шарики 45% БЗМЖ 180г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/syr-vkus-polza-motsarella-shariki-45-bzmzh-180g--4361172/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "snapshot_sha256": "e3756ad162f4ff50c000bce438db50c9cb2a7eea74c4762c40ee32c4b0516fdd",
+        "evidence_path": "work/brand-expansion-20261206/dairy/pages1.json"
+      }
+    ],
+    "kcal": 238,
+    "protein_g": 16,
+    "fat_g": 18,
+    "carbs_g": 3,
+    "nutrition_basis": "100 g",
+    "sha256": "e3756ad162f4ff50c000bce438db50c9cb2a7eea74c4762c40ee32c4b0516fdd"
+  },
+  {
+    "retail_key": "expand-bd3a8cabd66121efb839",
+    "name": "Скир Вкус & Польза Исландский с печеным яблоком 1.2% 150г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/skir-vkus-polza-islandskiy-s-pechenym-yablokom-1-2--4363441/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "snapshot_sha256": "e3756ad162f4ff50c000bce438db50c9cb2a7eea74c4762c40ee32c4b0516fdd",
+        "evidence_path": "work/brand-expansion-20261206/dairy/pages1.json"
+      }
+    ],
+    "kcal": 96,
+    "protein_g": 9.3,
+    "fat_g": 1.2,
+    "carbs_g": 11.9,
+    "nutrition_basis": "100 g",
+    "sha256": "e3756ad162f4ff50c000bce438db50c9cb2a7eea74c4762c40ee32c4b0516fdd"
+  },
+  {
+    "retail_key": "expand-bbae8c375ed4f3cb5041",
+    "name": "Йогурт Вкус & Польза греческий двухслойный с печеным яблоком и карамелью 3% БЗМЖ 190г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/yogurt-vkus-polza-grecheskiy-dvukhsloynyy-s-pechen--4396607/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "snapshot_sha256": "e3756ad162f4ff50c000bce438db50c9cb2a7eea74c4762c40ee32c4b0516fdd",
+        "evidence_path": "work/brand-expansion-20261206/dairy/pages1.json"
+      }
+    ],
+    "kcal": 111.8,
+    "protein_g": 6,
+    "fat_g": 3,
+    "carbs_g": 15.2,
+    "nutrition_basis": "100 g",
+    "sha256": "e3756ad162f4ff50c000bce438db50c9cb2a7eea74c4762c40ee32c4b0516fdd"
+  },
+  {
+    "retail_key": "expand-92bb68db204e3436a6af",
+    "name": "Молоко Вкус & Польза козье ультрапастеризованное 2.8-5.6% БЗМЖ 200мл",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/moloko-vkus-polza-koze-ultrapasterizovannoe-2-8-5--4399410/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "snapshot_sha256": "e3756ad162f4ff50c000bce438db50c9cb2a7eea74c4762c40ee32c4b0516fdd",
+        "evidence_path": "work/brand-expansion-20261206/dairy/pages1.json"
+      }
+    ],
+    "kcal": 78,
+    "protein_g": 3,
+    "fat_g": 5.6,
+    "carbs_g": 4,
+    "nutrition_basis": "100 g",
+    "sha256": "e3756ad162f4ff50c000bce438db50c9cb2a7eea74c4762c40ee32c4b0516fdd"
+  },
+  {
+    "retail_key": "expand-313f5074fb406e9bf8f2",
+    "name": "Молоко Вкус & Польза безлактозное пастеризованное 1.5% БЗМЖ, 400мл",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/moloko-vkus-polza-bezlaktoznoe-pasterizovannoe-1-5--4439523/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "snapshot_sha256": "e3756ad162f4ff50c000bce438db50c9cb2a7eea74c4762c40ee32c4b0516fdd",
+        "evidence_path": "work/brand-expansion-20261206/dairy/pages1.json"
+      }
+    ],
+    "kcal": 45,
+    "protein_g": 2.9,
+    "fat_g": 1.5,
+    "carbs_g": 4.8,
+    "nutrition_basis": "100 g",
+    "sha256": "e3756ad162f4ff50c000bce438db50c9cb2a7eea74c4762c40ee32c4b0516fdd"
+  },
+  {
+    "retail_key": "expand-b164d48905f172f0bcb2",
+    "name": "Напиток кисломолочный Вкус & Польза Протеин Малина безлактозный 0.5%, 210г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/napitok-kislomolochnyy-vkus-polza-protein-malina-b--4454847/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "snapshot_sha256": "6a15d4babcb9f0ca99cf052fc9b1379b29d7123417c7b1d0780d117ad5022441",
+        "evidence_path": "work/brand-expansion-20261206/dairy/pages2.json"
+      }
+    ],
+    "kcal": 86.1,
+    "protein_g": 12,
+    "fat_g": 0.5,
+    "carbs_g": 8.4,
+    "nutrition_basis": "100 g",
+    "sha256": "6a15d4babcb9f0ca99cf052fc9b1379b29d7123417c7b1d0780d117ad5022441"
+  },
+  {
+    "retail_key": "expand-9272ae781d8442c5ea41",
+    "name": "Творог Вкус & Польза 5% БЗМЖ 200г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/tvorog-vkus-polza-5-bzmzh-200g--4395087/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "snapshot_sha256": "675489fe8393f3deb604a728502340f74622920ed477816eba87ad2b09802171",
+        "evidence_path": "work/brand-expansion-20261206/dairy/pages3.json"
+      }
+    ],
+    "kcal": 121,
+    "protein_g": 16,
+    "fat_g": 5,
+    "carbs_g": 3,
+    "nutrition_basis": "100 g",
+    "sha256": "675489fe8393f3deb604a728502340f74622920ed477816eba87ad2b09802171"
+  },
+  {
+    "retail_key": "expand-7d09de2fe7853c4dee96",
+    "name": "Творог Вкус & Польза Пластовой 5% 250г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/tvorog-vkus-polza-plastovoy-5-250g--4434512/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "snapshot_sha256": "675489fe8393f3deb604a728502340f74622920ed477816eba87ad2b09802171",
+        "evidence_path": "work/brand-expansion-20261206/dairy/pages3.json"
+      }
+    ],
+    "kcal": 121,
+    "protein_g": 16,
+    "fat_g": 5,
+    "carbs_g": 3,
+    "nutrition_basis": "100 g",
+    "sha256": "675489fe8393f3deb604a728502340f74622920ed477816eba87ad2b09802171"
+  },
+  {
+    "retail_key": "expand-436b7ac38d45c78910bc",
+    "name": "Ряженка Вкус & Польза термостатная 2.5% БЗМЖ 450г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/ryazhenka-vkus-polza-termostatnaya-2-5-bzmzh-450g--4363069/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "snapshot_sha256": "675489fe8393f3deb604a728502340f74622920ed477816eba87ad2b09802171",
+        "evidence_path": "work/brand-expansion-20261206/dairy/pages3.json"
+      }
+    ],
+    "kcal": 51,
+    "protein_g": 3,
+    "fat_g": 2.5,
+    "carbs_g": 4.2,
+    "nutrition_basis": "100 g",
+    "sha256": "675489fe8393f3deb604a728502340f74622920ed477816eba87ad2b09802171"
+  },
+  {
+    "retail_key": "expand-e3dab265341cb8dbdc0d",
+    "name": "Кефир Вкус & Польза термостатный 3.2% БЗМЖ 450г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/kefir-vkus-polza-termostatnyy-3-2-bzmzh-450g--4363054/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "snapshot_sha256": "675489fe8393f3deb604a728502340f74622920ed477816eba87ad2b09802171",
+        "evidence_path": "work/brand-expansion-20261206/dairy/pages3.json"
+      }
+    ],
+    "kcal": 57,
+    "protein_g": 3,
+    "fat_g": 3.2,
+    "carbs_g": 4,
+    "nutrition_basis": "100 g",
+    "sha256": "675489fe8393f3deb604a728502340f74622920ed477816eba87ad2b09802171"
+  },
+  {
+    "retail_key": "expand-c4e2ec28adf95901c4f5",
+    "name": "Сырники Вкус & Польза творожные 340г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/syrniki-vkus-polza-tvorozhnye-340g--4362582/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "snapshot_sha256": "675489fe8393f3deb604a728502340f74622920ed477816eba87ad2b09802171",
+        "evidence_path": "work/brand-expansion-20261206/dairy/pages3.json"
+      }
+    ],
+    "kcal": 180,
+    "protein_g": 10,
+    "fat_g": 6,
+    "carbs_g": 21,
+    "nutrition_basis": "100 g",
+    "sha256": "675489fe8393f3deb604a728502340f74622920ed477816eba87ad2b09802171"
+  },
+  {
+    "retail_key": "expand-acb630a00cfa47b3e016",
+    "name": "Сырнички Вкус & Польза с вишней 120г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/syrnichki-vkus-polza-s-vishney-120g--4362581/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "snapshot_sha256": "675489fe8393f3deb604a728502340f74622920ed477816eba87ad2b09802171",
+        "evidence_path": "work/brand-expansion-20261206/dairy/pages3.json"
+      }
+    ],
+    "kcal": 180,
+    "protein_g": 10,
+    "fat_g": 5,
+    "carbs_g": 23,
+    "nutrition_basis": "100 g",
+    "sha256": "675489fe8393f3deb604a728502340f74622920ed477816eba87ad2b09802171"
+  },
+  {
+    "retail_key": "expand-aa8bd6110520425aabab",
+    "name": "Йогурт Вкус & Польза натуральный греческий 4% 190г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/yogurt-vkus-polza-naturalnyy-grecheskiy-4-190g--4362498/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "snapshot_sha256": "e79c5fe25168627af97abdf7715d8ed60be3a34a71925616eafaed17351f5ab7",
+        "evidence_path": "work/brand-expansion-20261206/dairy/pages4.json"
+      }
+    ],
+    "kcal": 76,
+    "protein_g": 7.5,
+    "fat_g": 4,
+    "carbs_g": 2.5,
+    "nutrition_basis": "100 g",
+    "sha256": "e79c5fe25168627af97abdf7715d8ed60be3a34a71925616eafaed17351f5ab7"
+  },
+  {
+    "retail_key": "expand-4106c6ca10a070091926",
+    "name": "Йогурт Вкус & Польза греческий с малиной 3% 190г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/yogurt-vkus-polza-grecheskiy-s-malinoy-3-190g--4362499/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "snapshot_sha256": "e79c5fe25168627af97abdf7715d8ed60be3a34a71925616eafaed17351f5ab7",
+        "evidence_path": "work/brand-expansion-20261206/dairy/pages4.json"
+      }
+    ],
+    "kcal": 99,
+    "protein_g": 6,
+    "fat_g": 3,
+    "carbs_g": 12,
+    "nutrition_basis": "100 g",
+    "sha256": "e79c5fe25168627af97abdf7715d8ed60be3a34a71925616eafaed17351f5ab7"
+  },
+  {
+    "retail_key": "expand-326d9c7d94142dec8524",
+    "name": "Продукт кисломолочный Вкус & Польза Исландский скир с манго и апельсином 1.2% БЗМЖ 140г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/produkt-kislomolochnyy-vkus-polza-islandskiy-skir--4430716/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "snapshot_sha256": "e79c5fe25168627af97abdf7715d8ed60be3a34a71925616eafaed17351f5ab7",
+        "evidence_path": "work/brand-expansion-20261206/dairy/pages4.json"
+      }
+    ],
+    "kcal": 85,
+    "protein_g": 9.3,
+    "fat_g": 1.2,
+    "carbs_g": 9.2,
+    "nutrition_basis": "100 g",
+    "sha256": "e79c5fe25168627af97abdf7715d8ed60be3a34a71925616eafaed17351f5ab7"
+  },
+  {
+    "retail_key": "expand-f8158ceecff9a0a33d0f",
+    "name": "Сырнички Вкус & Польза с грушей и персиком 120г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/syrnichki-vkus-polza-s-grushey-i-persikom-120g--4362579/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "snapshot_sha256": "e79c5fe25168627af97abdf7715d8ed60be3a34a71925616eafaed17351f5ab7",
+        "evidence_path": "work/brand-expansion-20261206/dairy/pages4.json"
+      }
+    ],
+    "kcal": 180,
+    "protein_g": 10,
+    "fat_g": 5,
+    "carbs_g": 22,
+    "nutrition_basis": "100 g",
+    "sha256": "e79c5fe25168627af97abdf7715d8ed60be3a34a71925616eafaed17351f5ab7"
+  },
+  {
+    "retail_key": "expand-bac25fd8c79f864df6db",
+    "name": "Сырники творожные охлаждённые Вкус & Польза, 120г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/syrniki-tvorozhnye-okhlazhdyonnye-vkus-polza-120g--4454442/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "snapshot_sha256": "e79c5fe25168627af97abdf7715d8ed60be3a34a71925616eafaed17351f5ab7",
+        "evidence_path": "work/brand-expansion-20261206/dairy/pages4.json"
+      }
+    ],
+    "kcal": 170,
+    "protein_g": 13,
+    "fat_g": 4,
+    "carbs_g": 19,
+    "nutrition_basis": "100 g",
+    "sha256": "e79c5fe25168627af97abdf7715d8ed60be3a34a71925616eafaed17351f5ab7"
+  },
+  {
+    "retail_key": "expand-506fa55e880e6fef928e",
+    "name": "Сыр Вкус & Польза Голландский 45% БЗМЖ",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/syr-vkus-polza-gollandskiy-45-bzmzh--4362608/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "snapshot_sha256": "e79c5fe25168627af97abdf7715d8ed60be3a34a71925616eafaed17351f5ab7",
+        "evidence_path": "work/brand-expansion-20261206/dairy/pages4.json"
+      }
+    ],
+    "kcal": 334,
+    "protein_g": 26.8,
+    "fat_g": 25.2,
+    "carbs_g": 0,
+    "nutrition_basis": "100 g",
+    "sha256": "e79c5fe25168627af97abdf7715d8ed60be3a34a71925616eafaed17351f5ab7"
+  },
+  {
+    "retail_key": "expand-5caac482d12dcf35f9a3",
+    "name": "Биотворог Вкус & Польза с манго без добавления сахара для питания детей раннего возраста с 6 месяцев 4.2% 100г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/biotvorog-vkus-polza-s-mango-bez-dobavleniya-sakha--4435876/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "snapshot_sha256": "8497b7e765724d422a9397cd5487610558a9a2a625e3be6db3051a8616e9f407",
+        "evidence_path": "work/brand-expansion-20261206/dairy/pages5.json"
+      }
+    ],
+    "kcal": 106,
+    "protein_g": 9,
+    "fat_g": 4.2,
+    "carbs_g": 8,
+    "nutrition_basis": "100 g",
+    "sha256": "8497b7e765724d422a9397cd5487610558a9a2a625e3be6db3051a8616e9f407"
+  },
+  {
+    "retail_key": "expand-1d5c613799f919d30031",
+    "name": "Запеканка Вкус & Польза творожная с яблоком и корицей 200г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/zapekanka-vkus-polza-tvorozhnaya-s-yablokom-i-kori--4362369/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "snapshot_sha256": "8497b7e765724d422a9397cd5487610558a9a2a625e3be6db3051a8616e9f407",
+        "evidence_path": "work/brand-expansion-20261206/dairy/pages5.json"
+      }
+    ],
+    "kcal": 187,
+    "protein_g": 12,
+    "fat_g": 5,
+    "carbs_g": 23.5,
+    "nutrition_basis": "100 g",
+    "sha256": "8497b7e765724d422a9397cd5487610558a9a2a625e3be6db3051a8616e9f407"
+  },
+  {
+    "retail_key": "expand-075d171f60f852be6695",
+    "name": "Биотворог Вкус & Польза с клубникой, бананом без добавления сахара для питания детей с раннего возраста с 6 месяцев 4.2% 100г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/biotvorog-vkus-polza-s-klubnikoy-bananom-bez-dobav--4435782/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "snapshot_sha256": "8497b7e765724d422a9397cd5487610558a9a2a625e3be6db3051a8616e9f407",
+        "evidence_path": "work/brand-expansion-20261206/dairy/pages5.json"
+      }
+    ],
+    "kcal": 102,
+    "protein_g": 9,
+    "fat_g": 4.2,
+    "carbs_g": 7,
+    "nutrition_basis": "100 g",
+    "sha256": "8497b7e765724d422a9397cd5487610558a9a2a625e3be6db3051a8616e9f407"
+  },
+  {
+    "retail_key": "expand-f749bfa87f78150583c0",
+    "name": "Заливное Вкус & Польза из индейки 300г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/zalivnoe-vkus-polza-iz-indeyki-300g--4357487/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "c4e38711e6d5ff2eb76cfb999a72403d60b853b9557c3553e05ef198d4a81f20",
+        "evidence_path": "work/brand-expansion-20261206/other/detail1.txt"
+      }
+    ],
+    "kcal": 53.2,
+    "protein_g": 7.0,
+    "fat_g": 2.4,
+    "carbs_g": 0.9,
+    "nutrition_basis": "100 g",
+    "sha256": "c4e38711e6d5ff2eb76cfb999a72403d60b853b9557c3553e05ef198d4a81f20"
+  },
+  {
+    "retail_key": "expand-f9e9f8368b16de074219",
+    "name": "Смесь Вкус & Польза протеиновая для выпечки блинов и оладий 300г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/smes-vkus-polza-proteinovaya-dlya-vypechki-blinov--4378091/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "b5a17cb728f6edf8f6ee0afd6d67627cd97dcfc36ff080002497170f8e2efcf4",
+        "evidence_path": "work/brand-expansion-20261206/other/detail10.txt"
+      }
+    ],
+    "kcal": 368.0,
+    "protein_g": 35.0,
+    "fat_g": 6.0,
+    "carbs_g": 43.4,
+    "nutrition_basis": "100 g",
+    "sha256": "b5a17cb728f6edf8f6ee0afd6d67627cd97dcfc36ff080002497170f8e2efcf4"
+  },
+  {
+    "retail_key": "expand-5363985f71fe8c6577ca",
+    "name": "Напиток чайный Вкус & Польза гречишный 100г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/napitok-chaynyy-vkus-polza-grechishnyy-100g--4376327/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "452455d1cc4bea8ee32f85aefb1da2f29c5fe5229fdcd721e4c7309c258441e7",
+        "evidence_path": "work/brand-expansion-20261206/other/detail11.txt"
+      }
+    ],
+    "kcal": 310.0,
+    "protein_g": 17.7,
+    "fat_g": 1.8,
+    "carbs_g": 54.0,
+    "nutrition_basis": "100 g",
+    "sha256": "452455d1cc4bea8ee32f85aefb1da2f29c5fe5229fdcd721e4c7309c258441e7"
+  },
+  {
+    "retail_key": "expand-17a32a49af8421271808",
+    "name": "Квас живой Вкус & Польза Традиционный 1л",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/kvas-zhivoy-vkus-polza-traditsionnyy-1l--4348036/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "79d45f1a1a5f354db9269105db9200d8dc9d320e2674338c7f94859678eb258b",
+        "evidence_path": "work/brand-expansion-20261206/other/detail12.txt"
+      }
+    ],
+    "kcal": 32.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 8.0,
+    "nutrition_basis": "100 g",
+    "sha256": "79d45f1a1a5f354db9269105db9200d8dc9d320e2674338c7f94859678eb258b"
+  },
+  {
+    "retail_key": "expand-8d7be5ab51c3d7495966",
+    "name": "Шоколад На меду Вкус & Польза молочный 46% 60г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/shokolad-na-medu-vkus-polza-molochnyy-46-60g--4376428/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "30a960cb5758c92b1dc0dcc9285015da0956f1c6302ff828bdd13f299d93b005",
+        "evidence_path": "work/brand-expansion-20261206/other/detail13.txt"
+      }
+    ],
+    "kcal": 580.0,
+    "protein_g": 10.3,
+    "fat_g": 43.7,
+    "carbs_g": 36.0,
+    "nutrition_basis": "100 g",
+    "sha256": "30a960cb5758c92b1dc0dcc9285015da0956f1c6302ff828bdd13f299d93b005"
+  },
+  {
+    "retail_key": "expand-d7e36b06004482a14efd",
+    "name": "Печенье Вкус & Польза Овсяное 200г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/pechene-vkus-polza-ovsyanoe-200g--4327728/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "26545fdd80dc84bb4178ad6b3f9b1a310c3c40385b5d1e84c3f4e97519fe2158",
+        "evidence_path": "work/brand-expansion-20261206/other/detail14.txt"
+      }
+    ],
+    "kcal": 420.0,
+    "protein_g": 5.5,
+    "fat_g": 14.0,
+    "carbs_g": 69.0,
+    "nutrition_basis": "100 g",
+    "sha256": "26545fdd80dc84bb4178ad6b3f9b1a310c3c40385b5d1e84c3f4e97519fe2158"
+  },
+  {
+    "retail_key": "expand-40599d0b744cbe65248f",
+    "name": "Шоколад На меду Вкус & Польза белый 37% 60г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/shokolad-na-medu-vkus-polza-belyy-37-60g--4376446/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "511d707f88b3a9629eca8e02fc11325f7a2a3a857c5cfa70de71d3c7af69be41",
+        "evidence_path": "work/brand-expansion-20261206/other/detail15.txt"
+      }
+    ],
+    "kcal": 600.0,
+    "protein_g": 9.0,
+    "fat_g": 46.0,
+    "carbs_g": 38.0,
+    "nutrition_basis": "100 g",
+    "sha256": "511d707f88b3a9629eca8e02fc11325f7a2a3a857c5cfa70de71d3c7af69be41"
+  },
+  {
+    "retail_key": "expand-0b3aa8dd9f4c283d8b29",
+    "name": "Шоколад На меду Вкус & Польза горький 70% 60г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/shokolad-na-medu-vkus-polza-gorkiy-70-60g--4376375/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "1fab9c667202a5cfad33ea56b10363789eef09f39c7cca61547a04530bafbb39",
+        "evidence_path": "work/brand-expansion-20261206/other/detail16.txt"
+      }
+    ],
+    "kcal": 560.0,
+    "protein_g": 8.0,
+    "fat_g": 42.6,
+    "carbs_g": 36.0,
+    "nutrition_basis": "100 g",
+    "sha256": "1fab9c667202a5cfad33ea56b10363789eef09f39c7cca61547a04530bafbb39"
+  },
+  {
+    "retail_key": "expand-43dedd1f4efb98ae939e",
+    "name": "Хлебцы Вкус&польза с клетчаткой и луком хрустящие 70г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/khlebtsy-vkus-polza-s-kletchatkoy-i-lukom-khrustya--4371267/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "1360e1b4b5f90aa56680df46020200d22990f392fbbcbda08950bab3f21e0367",
+        "evidence_path": "work/brand-expansion-20261206/other/detail18.txt"
+      }
+    ],
+    "kcal": 370.0,
+    "protein_g": 10.0,
+    "fat_g": 9.0,
+    "carbs_g": 63.0,
+    "nutrition_basis": "100 g",
+    "sha256": "1360e1b4b5f90aa56680df46020200d22990f392fbbcbda08950bab3f21e0367"
+  },
+  {
+    "retail_key": "expand-9c82d5bdbeca3850f642",
+    "name": "Хлебцы Вкус & Польза Томатные хрустящие 70г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/khlebtsy-vkus-polza-tomatnye-khrustyashchie-70g--4371266/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "986f631b83450d363e63d1d91fdf650bbff6b018e161a53d064910a820124eba",
+        "evidence_path": "work/brand-expansion-20261206/other/detail19.txt"
+      }
+    ],
+    "kcal": 390.0,
+    "protein_g": 11.0,
+    "fat_g": 7.0,
+    "carbs_g": 70.0,
+    "nutrition_basis": "100 g",
+    "sha256": "986f631b83450d363e63d1d91fdf650bbff6b018e161a53d064910a820124eba"
+  },
+  {
+    "retail_key": "expand-a8d8300add9f53fb2689",
+    "name": "Печенье Вкус & Польза овсяное на фруктозе 340г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/pechene-vkus-polza-ovsyanoe-na-fruktoze-340g--4311110/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "7ef0b3db0740a02511a184184137bf1cdbaa88afdc561495dc489f382d730a2b",
+        "evidence_path": "work/brand-expansion-20261206/other/detail20.txt"
+      }
+    ],
+    "kcal": 456.0,
+    "protein_g": 5.0,
+    "fat_g": 17.0,
+    "carbs_g": 71.0,
+    "nutrition_basis": "100 g",
+    "sha256": "7ef0b3db0740a02511a184184137bf1cdbaa88afdc561495dc489f382d730a2b"
+  },
+  {
+    "retail_key": "expand-6c68934e19dca28e2cfc",
+    "name": "Напиток чайный Вкус & Польза Иван-чай 50г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/napitok-chaynyy-vkus-polza-ivan-chay-50g--4179322/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "04ecfc24a067580f3ca3bbe13b2e9301a2bd74ba9fce8c5ff2398d4828c26b8d",
+        "evidence_path": "work/brand-expansion-20261206/other/detail21.txt"
+      }
+    ],
+    "kcal": 161.3,
+    "protein_g": 4.6,
+    "fat_g": 1.8,
+    "carbs_g": 31.7,
+    "nutrition_basis": "100 g",
+    "sha256": "04ecfc24a067580f3ca3bbe13b2e9301a2bd74ba9fce8c5ff2398d4828c26b8d"
+  },
+  {
+    "retail_key": "expand-2ad5266cc909894a0479",
+    "name": "Батончик из белевской яблочной пастилы Вкус & Польза Ягодное ассорти без добавления сахара 35г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/batonchik-iz-belevskoy-yablochnoy-pastily-vkus-pol--4376150/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "5602f26aae298fa97b67095b41f0f6f3e6d6e8f12ccfe63bd0cf327775a63cda",
+        "evidence_path": "work/brand-expansion-20261206/other/detail22.txt"
+      }
+    ],
+    "kcal": 276.0,
+    "protein_g": 4.0,
+    "fat_g": 0.0,
+    "carbs_g": 65.0,
+    "nutrition_basis": "100 g",
+    "sha256": "5602f26aae298fa97b67095b41f0f6f3e6d6e8f12ccfe63bd0cf327775a63cda"
+  },
+  {
+    "retail_key": "expand-83ac980a28b8f350a31f",
+    "name": "Сушки Вкус & Польза Мини с маком 300г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/sushki-vkus-polza-mini-s-makom-300g--4378388/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "cae08a00592a324b9682d9b7da78a8395de0771725776a7d649d3648e44209b4",
+        "evidence_path": "work/brand-expansion-20261206/other/detail23.txt"
+      }
+    ],
+    "kcal": 375.0,
+    "protein_g": 10.0,
+    "fat_g": 7.0,
+    "carbs_g": 68.0,
+    "nutrition_basis": "100 g",
+    "sha256": "cae08a00592a324b9682d9b7da78a8395de0771725776a7d649d3648e44209b4"
+  },
+  {
+    "retail_key": "expand-756ff5c6529d012044d9",
+    "name": "Напиток чайный Вкус & Польза Мята перечная 20x1.5г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/napitok-chaynyy-vkus-polza-myata-perechnaya-20x1-5--4216734/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "627d2db62138bda8bb5e2b19395d0e603926dd64ea37cd3d8056c3237a517fbd",
+        "evidence_path": "work/brand-expansion-20261206/other/detail24.txt"
+      }
+    ],
+    "kcal": 222.4,
+    "protein_g": 19.9,
+    "fat_g": 6.0,
+    "carbs_g": 22.2,
+    "nutrition_basis": "100 g",
+    "sha256": "627d2db62138bda8bb5e2b19395d0e603926dd64ea37cd3d8056c3237a517fbd"
+  },
+  {
+    "retail_key": "expand-1172acf86da154b4061d",
+    "name": "Сушки Вкус & Польза Мини без сахара 300г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/sushki-vkus-polza-mini-bez-sakhara-300g--4378389/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "072f872d478e2ef325d9251c85ff51c63bbdd35a3968167057c4a30adcb54ffe",
+        "evidence_path": "work/brand-expansion-20261206/other/detail26.txt"
+      }
+    ],
+    "kcal": 377.0,
+    "protein_g": 11.0,
+    "fat_g": 5.0,
+    "carbs_g": 72.0,
+    "nutrition_basis": "100 g",
+    "sha256": "072f872d478e2ef325d9251c85ff51c63bbdd35a3968167057c4a30adcb54ffe"
+  },
+  {
+    "retail_key": "expand-68a06c9affd35989b57c",
+    "name": "Батончик из белевской яблочной пастилы Вкус & Польза без добавления сахара 35г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/batonchik-iz-belevskoy-yablochnoy-pastily-vkus-pol--4376164/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "41c0a6a516f45c77b5610f91b81971b9f84e1bbdc65429097bc0f33bbfb25fe4",
+        "evidence_path": "work/brand-expansion-20261206/other/detail27.txt"
+      }
+    ],
+    "kcal": 310.0,
+    "protein_g": 3.0,
+    "fat_g": 0.0,
+    "carbs_g": 74.0,
+    "nutrition_basis": "100 g",
+    "sha256": "41c0a6a516f45c77b5610f91b81971b9f84e1bbdc65429097bc0f33bbfb25fe4"
+  },
+  {
+    "retail_key": "expand-3f2774abf1dc1d220969",
+    "name": "Батончик фруктово-ореховый Вкус & Польза с кокосом 35г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/batonchik-fruktovo-orekhovyy-vkus-polza-s-kokosom--4375481/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "56f9035c31ecb73fc5143ae38d658a4aa7f6da0f2d153ac363e58b0604bdcb39",
+        "evidence_path": "work/brand-expansion-20261206/other/detail28.txt"
+      }
+    ],
+    "kcal": 360.0,
+    "protein_g": 5.5,
+    "fat_g": 15.0,
+    "carbs_g": 49.0,
+    "nutrition_basis": "100 g",
+    "sha256": "56f9035c31ecb73fc5143ae38d658a4aa7f6da0f2d153ac363e58b0604bdcb39"
+  },
+  {
+    "retail_key": "expand-28c6432a9a4b4fca6b5a",
+    "name": "Батончик фруктово-ореховый Вкус & Польза Яблоко-корица 35г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/batonchik-fruktovo-orekhovyy-vkus-polza-yabloko-ko--4375480/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "1ff27936374b67bc651dc5fafc917ba6175aeeb68df49c2be65453642d484a91",
+        "evidence_path": "work/brand-expansion-20261206/other/detail29.txt"
+      }
+    ],
+    "kcal": 340.0,
+    "protein_g": 7.0,
+    "fat_g": 12.0,
+    "carbs_g": 49.0,
+    "nutrition_basis": "100 g",
+    "sha256": "1ff27936374b67bc651dc5fafc917ba6175aeeb68df49c2be65453642d484a91"
+  },
+  {
+    "retail_key": "expand-14824b7c06e9c9e33431",
+    "name": "Пельмени Вкус & Польза c курицей 500г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/pelmeni-vkus-polza-c-kuritsey-500g--4378228/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "50177816b852c1bde3a5eacbef29207fb0c85a583bcaeb28f91a7d8eb5d9ff00",
+        "evidence_path": "work/brand-expansion-20261206/other/detail3.txt"
+      }
+    ],
+    "kcal": 250.0,
+    "protein_g": 8.0,
+    "fat_g": 13.0,
+    "carbs_g": 26.0,
+    "nutrition_basis": "100 g",
+    "sha256": "50177816b852c1bde3a5eacbef29207fb0c85a583bcaeb28f91a7d8eb5d9ff00"
+  },
+  {
+    "retail_key": "expand-5a61f47825be88c7d40f",
+    "name": "Флайчипсы Вкус & Польза зерновые с томатом и оливками 40г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/flaychipsy-vkus-polza-zernovye-s-tomatom-i-olivkam--4377676/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "432dbe30861138e4bf8ebaf19b395b73ca67af56fa5841840429083e0a007f5b",
+        "evidence_path": "work/brand-expansion-20261206/other/detail4.txt"
+      }
+    ],
+    "kcal": 430.0,
+    "protein_g": 7.0,
+    "fat_g": 21.5,
+    "carbs_g": 51.0,
+    "nutrition_basis": "100 g",
+    "sha256": "432dbe30861138e4bf8ebaf19b395b73ca67af56fa5841840429083e0a007f5b"
+  },
+  {
+    "retail_key": "expand-88c600dce2fbf23c37b8",
+    "name": "Напиток чайный Вкус & Польза Шиповник-каркаде 20x1.5г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/napitok-chaynyy-vkus-polza-shipovnik-karkade-20x1--4216736/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "077b8675b6265a8b059e587914cc494705ec42449222d477548f2f9ee65a846d",
+        "evidence_path": "work/brand-expansion-20261206/other/detail8.txt"
+      }
+    ],
+    "kcal": 104.5,
+    "protein_g": 1.7,
+    "fat_g": 0.9,
+    "carbs_g": 22.4,
+    "nutrition_basis": "100 g",
+    "sha256": "077b8675b6265a8b059e587914cc494705ec42449222d477548f2f9ee65a846d"
+  },
+  {
+    "retail_key": "expand-d08bd3aa00aef98cc12b",
+    "name": "Холодец Вкус & Польза говяжий 300г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/kholodets-vkus-polza-govyazhiy-300g--4357525/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "6c369c820704b423d6cb14a21a040bf678685a6720d25e2b29441c56176446c1",
+        "evidence_path": "work/brand-expansion-20261206/other/detail9.txt"
+      }
+    ],
+    "kcal": 66.0,
+    "protein_g": 10.3,
+    "fat_g": 2.4,
+    "carbs_g": 0.8,
+    "nutrition_basis": "100 g",
+    "sha256": "6c369c820704b423d6cb14a21a040bf678685a6720d25e2b29441c56176446c1"
+  },
+  {
+    "retail_key": "expand-debc9233433f93a2b361",
+    "name": "Орехи Вкус & Польза кедровые очищенные 40г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/orekhi-vkus-polza-kedrovye-ochishchennye-40g--4408962/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "d57b72d95a0c26349d201ec96b1a483117913df66360a03411214ffe8be2075a",
+        "evidence_path": "work/brand-expansion-20261206/other/extra0.txt"
+      }
+    ],
+    "kcal": 640.0,
+    "protein_g": 20.0,
+    "fat_g": 56.0,
+    "carbs_g": 13.6,
+    "nutrition_basis": "100 g",
+    "sha256": "d57b72d95a0c26349d201ec96b1a483117913df66360a03411214ffe8be2075a"
+  },
+  {
+    "retail_key": "expand-f14e3391322f4bbfc90a",
+    "name": "Лимонад Вкус & Польза с пребиотиком, cоком лимона и лайма газированный 330мл",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/limonad-vkus-polza-s-prebiotikom-cokom-limona-i-la--4406691/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "123305a28159dd6100a6a87af05cdbbe3a9723cb40760788eda6a23fdb5da4b2",
+        "evidence_path": "work/brand-expansion-20261206/other/extra3.txt"
+      }
+    ],
+    "kcal": 39.2,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 9.8,
+    "nutrition_basis": "100 g",
+    "sha256": "123305a28159dd6100a6a87af05cdbbe3a9723cb40760788eda6a23fdb5da4b2"
+  },
+  {
+    "retail_key": "expand-2315d005e725fc9e1f40",
+    "name": "Салат-боул с курицей, киноа и соусом манго Вкус & Польза, 180г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/salat-boul-s-kuritsey-kinoa-i-sousom-mango-vkus-po--4450982/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "71c3e4285033106574c0074dbf2e421c66a4dce29aa3bd3da1dbc3fc0b8af649",
+        "evidence_path": "work/brand-expansion-20261206/other/extra5.txt"
+      }
+    ],
+    "kcal": 156.0,
+    "protein_g": 7.8,
+    "fat_g": 8.8,
+    "carbs_g": 11.5,
+    "nutrition_basis": "100 g",
+    "sha256": "71c3e4285033106574c0074dbf2e421c66a4dce29aa3bd3da1dbc3fc0b8af649"
+  },
+  {
+    "retail_key": "expand-2e5fb4a783409380b132",
+    "name": "Каша Вкус&Польза рисовая на кокосовом молоке без сахара, 200г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/kasha-vkus-polza-risovaya-na-kokosovom-moloke-bez--4438801/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "e574fd0966cf76412f12b36f2e89dc073de06c43540036ad906afe541a8e7868",
+        "evidence_path": "work/brand-expansion-20261206/other/extra7.txt"
+      }
+    ],
+    "kcal": 128.0,
+    "protein_g": 2.6,
+    "fat_g": 1.0,
+    "carbs_g": 27.2,
+    "nutrition_basis": "100 g",
+    "sha256": "e574fd0966cf76412f12b36f2e89dc073de06c43540036ad906afe541a8e7868"
+  },
+  {
+    "retail_key": "expand-191f3c49997ffcdb7882",
+    "name": "Смесь семян и ядер Вкус & Польза салатная с кунжутом 80г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/smes-semyan-i-yader-vkus-polza-salatnaya-s-kunzhut--4377602/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "065fe2d465ee7b0229d89002dc92e8aba0abea307dc556f569d233fa9e1ccb05",
+        "evidence_path": "work/brand-expansion-20261206/other/more0.txt"
+      }
+    ],
+    "kcal": 590.0,
+    "protein_g": 22.0,
+    "fat_g": 53.0,
+    "carbs_g": 6.5,
+    "nutrition_basis": "100 g",
+    "sha256": "065fe2d465ee7b0229d89002dc92e8aba0abea307dc556f569d233fa9e1ccb05"
+  },
+  {
+    "retail_key": "expand-26bfdefb0c5ae2628d91",
+    "name": "Отруби Вкус & Польза хрустящие овсяные 230г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/otrubi-vkus-polza-khrustyashchie-ovsyanye-230g--4377613/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "deb1674e762498a9f6a905cf637ad225ef5471d92766b2775d95b88013ca7c46",
+        "evidence_path": "work/brand-expansion-20261206/other/more1.txt"
+      }
+    ],
+    "kcal": 270.0,
+    "protein_g": 12.2,
+    "fat_g": 4.6,
+    "carbs_g": 46.0,
+    "nutrition_basis": "100 g",
+    "sha256": "deb1674e762498a9f6a905cf637ad225ef5471d92766b2775d95b88013ca7c46"
+  },
+  {
+    "retail_key": "expand-0e9a6c4266c6a5b5d849",
+    "name": "Ядра семян тыквы Вкус & Польза 150г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/yadra-semyan-tykvy-vkus-polza-150g--4371261/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "dbf35925c39d75c3b58a64993b9b385942ad04384c663224d6c353c861e67a09",
+        "evidence_path": "work/brand-expansion-20261206/other/more10.txt"
+      }
+    ],
+    "kcal": 610.0,
+    "protein_g": 30.0,
+    "fat_g": 49.0,
+    "carbs_g": 11.0,
+    "nutrition_basis": "100 g",
+    "sha256": "dbf35925c39d75c3b58a64993b9b385942ad04384c663224d6c353c861e67a09"
+  },
+  {
+    "retail_key": "expand-19acb990302114ff395b",
+    "name": "Смесь Вкус & Польза Мука универсальная без глютена, 500г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/smes-vkus-polza-muka-universalnaya-bez-glyutena-50--4436495/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "2f7c382d0b521e8b9ba56b8dbe3acfca38fea6201529d5fea4084846480ebd4d",
+        "evidence_path": "work/brand-expansion-20261206/other/more11.txt"
+      }
+    ],
+    "kcal": 340.0,
+    "protein_g": 4.6,
+    "fat_g": 1.3,
+    "carbs_g": 77.0,
+    "nutrition_basis": "100 g",
+    "sha256": "2f7c382d0b521e8b9ba56b8dbe3acfca38fea6201529d5fea4084846480ebd4d"
+  },
+  {
+    "retail_key": "expand-78c398455e2b33e9f010",
+    "name": "Мед Вкус & Польза Цветочный натуральный 250г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/med-vkus-polza-tsvetochnyy-naturalnyy-250g--4445414/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "7215e45e9cf9baad9dc775b8f20edd9d01c4e1860ad63c2a643dad5181b1275e",
+        "evidence_path": "work/brand-expansion-20261206/other/more13.txt"
+      }
+    ],
+    "kcal": 328.0,
+    "protein_g": 0.8,
+    "fat_g": 0.0,
+    "carbs_g": 80.0,
+    "nutrition_basis": "100 g",
+    "sha256": "7215e45e9cf9baad9dc775b8f20edd9d01c4e1860ad63c2a643dad5181b1275e"
+  },
+  {
+    "retail_key": "expand-905ab9a23cc3d84fe252",
+    "name": "Холодец Вкус & Польза Домашний, 300г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/kholodets-vkus-polza-domashniy-300g--4435633/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "2152e5b5aebfda09071fc080457b81c985dac905d78118d0e0b042f546789864",
+        "evidence_path": "work/brand-expansion-20261206/other/more14.txt"
+      }
+    ],
+    "kcal": 80.5,
+    "protein_g": 10.0,
+    "fat_g": 4.1,
+    "carbs_g": 0.9,
+    "nutrition_basis": "100 g",
+    "sha256": "2152e5b5aebfda09071fc080457b81c985dac905d78118d0e0b042f546789864"
+  },
+  {
+    "retail_key": "expand-35b909ad98434d67ebab",
+    "name": "Сало Вкус & Польза с можжевельником запеченное",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/salo-vkus-polza-s-mozhzhevelnikom-zapechennoe--4387220/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "a98a6129ec5b1ea475ae985fe6f979b55b19ba96cb6ebd104eb5125b39b2dfc2",
+        "evidence_path": "work/brand-expansion-20261206/other/more15.txt"
+      }
+    ],
+    "kcal": 370.0,
+    "protein_g": 10.0,
+    "fat_g": 36.0,
+    "carbs_g": 0.0,
+    "nutrition_basis": "100 g",
+    "sha256": "a98a6129ec5b1ea475ae985fe6f979b55b19ba96cb6ebd104eb5125b39b2dfc2"
+  },
+  {
+    "retail_key": "expand-0051a9aa38147688a4b9",
+    "name": "Сало Вкус & Польза Белорусское соленое, 90г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/salo-vkus-polza-belorusskoe-solenoe-90g--4439114/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "aa19c116871f144db7eced15753031aff20a2c94173b85bfb31f5cc2088350d5",
+        "evidence_path": "work/brand-expansion-20261206/other/more16.txt"
+      }
+    ],
+    "kcal": 480.0,
+    "protein_g": 9.0,
+    "fat_g": 49.0,
+    "carbs_g": 1.0,
+    "nutrition_basis": "100 g",
+    "sha256": "aa19c116871f144db7eced15753031aff20a2c94173b85bfb31f5cc2088350d5"
+  },
+  {
+    "retail_key": "expand-b923e5359a47cbb9aaa5",
+    "name": "Филе Вкус & Польза малое из мяса индейки 500г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/file-vkus-polza-maloe-iz-myasa-indeyki-500g--4476207/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "9dc892654510b174fe814ff3ac175f6b3e90994d3b8dbe998aeeb02d803932cd",
+        "evidence_path": "work/brand-expansion-20261206/other/more17.txt"
+      }
+    ],
+    "kcal": 110.0,
+    "protein_g": 22.0,
+    "fat_g": 2.5,
+    "carbs_g": 0.0,
+    "nutrition_basis": "100 g",
+    "sha256": "9dc892654510b174fe814ff3ac175f6b3e90994d3b8dbe998aeeb02d803932cd"
+  },
+  {
+    "retail_key": "expand-9d799b623f1ced316ea6",
+    "name": "Пастила Вкус & Польза Яблоко и малина фруктовая 27г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/pastila-vkus-polza-yabloko-i-malina-fruktovaya-27g--4376028/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "bc45f100fbe94964540591bc6a1ad6d7d0b73c5af30ececfa7f40e288fe49541",
+        "evidence_path": "work/brand-expansion-20261206/other/more18.txt"
+      }
+    ],
+    "kcal": 350.0,
+    "protein_g": 1.0,
+    "fat_g": 1.5,
+    "carbs_g": 78.0,
+    "nutrition_basis": "100 g",
+    "sha256": "bc45f100fbe94964540591bc6a1ad6d7d0b73c5af30ececfa7f40e288fe49541"
+  },
+  {
+    "retail_key": "expand-7ab877240ce379818f92",
+    "name": "Конфета протеиновая Вкус & Польза с кокосом 30г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/konfeta-proteinovaya-vkus-polza-s-kokosom-30g--4377950/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "149df7395dcb06526048f0654eda298ffe4c1793ecc30ec5aab03ee651c61cd2",
+        "evidence_path": "work/brand-expansion-20261206/other/more19.txt"
+      }
+    ],
+    "kcal": 303.6,
+    "protein_g": 12.4,
+    "fat_g": 10.0,
+    "carbs_g": 41.0,
+    "nutrition_basis": "100 g",
+    "sha256": "149df7395dcb06526048f0654eda298ffe4c1793ecc30ec5aab03ee651c61cd2"
+  },
+  {
+    "retail_key": "expand-ddaeb6d88038d9ba9799",
+    "name": "Цикорий Вкус & Польза растворимый порошкообразный 85г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/tsikoriy-vkus-polza-rastvorimyy-poroshkoobraznyy-8--4376481/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "a25fb194fefbb815989470b763a408f0a5f5600b23456432b602a85d06282948",
+        "evidence_path": "work/brand-expansion-20261206/other/more2.txt"
+      }
+    ],
+    "kcal": 230.0,
+    "protein_g": 4.2,
+    "fat_g": 0.0,
+    "carbs_g": 54.0,
+    "nutrition_basis": "100 g",
+    "sha256": "a25fb194fefbb815989470b763a408f0a5f5600b23456432b602a85d06282948"
+  },
+  {
+    "retail_key": "expand-57ab92ffe1cd01f055ab",
+    "name": "Чипсы Вкус & Польза Нори в кунжутном масле из сушеной морской водоросли рода Порфира 4.5г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/chipsy-vkus-polza-nori-v-kunzhutnom-masle-iz-sushe--4388738/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "a9df6306ce4482457dad55d7f98f29fc8254de4a84152c14d08f389c56752491",
+        "evidence_path": "work/brand-expansion-20261206/other/more20.txt"
+      }
+    ],
+    "kcal": 550.0,
+    "protein_g": 14.7,
+    "fat_g": 44.5,
+    "carbs_g": 23.0,
+    "nutrition_basis": "100 g",
+    "sha256": "a9df6306ce4482457dad55d7f98f29fc8254de4a84152c14d08f389c56752491"
+  },
+  {
+    "retail_key": "expand-8c0def884f3642b93b14",
+    "name": "Чипсы Вкус & Польза Нори в оливковом масле из сушеной морской водоросли рода Порфира 4.5г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/chipsy-vkus-polza-nori-v-olivkovom-masle-iz-sushen--4389192/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "8bc09e8843796df387f532918ff7f8d68ef99cae7377dcac520c50ec2f854171",
+        "evidence_path": "work/brand-expansion-20261206/other/more21.txt"
+      }
+    ],
+    "kcal": 550.0,
+    "protein_g": 14.7,
+    "fat_g": 44.5,
+    "carbs_g": 23.0,
+    "nutrition_basis": "100 g",
+    "sha256": "8bc09e8843796df387f532918ff7f8d68ef99cae7377dcac520c50ec2f854171"
+  },
+  {
+    "retail_key": "expand-68150c3e25de6bd18f88",
+    "name": "Чипсы Вкус & Польза нутовые Сметана и зелень 50г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/chipsy-vkus-polza-nutovye-smetana-i-zelen-50g--4430166/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "fe4bcd8012d5baf049227e976abec96747d1ae6e8bca11d1bdc159877430463e",
+        "evidence_path": "work/brand-expansion-20261206/other/more22.txt"
+      }
+    ],
+    "kcal": 418.2,
+    "protein_g": 13.1,
+    "fat_g": 15.4,
+    "carbs_g": 56.8,
+    "nutrition_basis": "100 g",
+    "sha256": "fe4bcd8012d5baf049227e976abec96747d1ae6e8bca11d1bdc159877430463e"
+  },
+  {
+    "retail_key": "expand-c169a3f4b6d9d560754a",
+    "name": "Меренга Вкус & Польза яблочная с ягодами без добавления сахара 35г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/merenga-vkus-polza-yablochnaya-s-yagodami-bez-doba--4418670/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "d74279c118bb40a511789abbb8fcdcb405f33a12f5608bb416212de941a94075",
+        "evidence_path": "work/brand-expansion-20261206/other/more23.txt"
+      }
+    ],
+    "kcal": 360.0,
+    "protein_g": 7.5,
+    "fat_g": 0.0,
+    "carbs_g": 82.0,
+    "nutrition_basis": "100 g",
+    "sha256": "d74279c118bb40a511789abbb8fcdcb405f33a12f5608bb416212de941a94075"
+  },
+  {
+    "retail_key": "expand-f33c9099e657ec1ddc4a",
+    "name": "Меренга Вкус & Польза яблочная без добавления сахара 35г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/merenga-vkus-polza-yablochnaya-bez-dobavleniya-sak--4418669/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "7c5b455cf84b799758f675b2bcf0b951bcaa72a3385289514e970c297dc3d23d",
+        "evidence_path": "work/brand-expansion-20261206/other/more24.txt"
+      }
+    ],
+    "kcal": 370.0,
+    "protein_g": 7.5,
+    "fat_g": 0.0,
+    "carbs_g": 84.0,
+    "nutrition_basis": "100 g",
+    "sha256": "7c5b455cf84b799758f675b2bcf0b951bcaa72a3385289514e970c297dc3d23d"
+  },
+  {
+    "retail_key": "expand-2c252e1d5e3060d0ee93",
+    "name": "Чипсы Вкус & Польза Микс овощные 25г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/chipsy-vkus-polza-miks-ovoshchnye-25g--4408960/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "1274b39e507d1a31165c2371a8df0a4cf1fc73c42edbfef4d304851a12e08a6b",
+        "evidence_path": "work/brand-expansion-20261206/other/more25.txt"
+      }
+    ],
+    "kcal": 449.3,
+    "protein_g": 2.9,
+    "fat_g": 14.5,
+    "carbs_g": 76.8,
+    "nutrition_basis": "100 g",
+    "sha256": "1274b39e507d1a31165c2371a8df0a4cf1fc73c42edbfef4d304851a12e08a6b"
+  },
+  {
+    "retail_key": "expand-14af4e17164bcae6f426",
+    "name": "Фрукты Вкус & Польза Ассорти клубника и банан сублимированные 12г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/frukty-vkus-polza-assorti-klubnika-i-banan-sublimi--4407998/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "6b4032fff0412de85216140b2764f9fcb254b6477417fd22279afe0e69475c5d",
+        "evidence_path": "work/brand-expansion-20261206/other/more26.txt"
+      }
+    ],
+    "kcal": 369.2,
+    "protein_g": 5.35,
+    "fat_g": 1.0,
+    "carbs_g": 84.7,
+    "nutrition_basis": "100 g",
+    "sha256": "6b4032fff0412de85216140b2764f9fcb254b6477417fd22279afe0e69475c5d"
+  },
+  {
+    "retail_key": "expand-b6027208cd31223ebb31",
+    "name": "Чипсы протеиновые Вкус & Польза Три сыра и томат, 40г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/chipsy-proteinovye-vkus-polza-tri-syra-i-tomat-40g--4436765/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "97a1d9833444d7408e59f33512fa3b0c17df3f25fadbaad9ffe1e6cf5757884a",
+        "evidence_path": "work/brand-expansion-20261206/other/more28.txt"
+      }
+    ],
+    "kcal": 490.0,
+    "protein_g": 16.0,
+    "fat_g": 24.0,
+    "carbs_g": 51.0,
+    "nutrition_basis": "100 g",
+    "sha256": "97a1d9833444d7408e59f33512fa3b0c17df3f25fadbaad9ffe1e6cf5757884a"
+  },
+  {
+    "retail_key": "expand-efa040d6344b6ca8728b",
+    "name": "Варенье Вкус & Польза Земляника садовая без сахара с яблочным соком 300г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/varene-vkus-polza-zemlyanika-sadovaya-bez-sakhara--4379854/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "fc670ba2af2037e0b7e6889a66ff0ca9750aa7412221185edc072b2733e3f21e",
+        "evidence_path": "work/brand-expansion-20261206/other/more29.txt"
+      }
+    ],
+    "kcal": 140.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 35.0,
+    "nutrition_basis": "100 g",
+    "sha256": "fc670ba2af2037e0b7e6889a66ff0ca9750aa7412221185edc072b2733e3f21e"
+  },
+  {
+    "retail_key": "expand-8c61597104a74a18d03e",
+    "name": "Семена чиа Вкус & Польза 100г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/semena-chia-vkus-polza-100g--4414055/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "fbb172c0db986259a31688bf442f1a2534b3499cafaf63268aafed66b9be2655",
+        "evidence_path": "work/brand-expansion-20261206/other/more3.txt"
+      }
+    ],
+    "kcal": 520.0,
+    "protein_g": 17.0,
+    "fat_g": 31.0,
+    "carbs_g": 42.0,
+    "nutrition_basis": "100 g",
+    "sha256": "fbb172c0db986259a31688bf442f1a2534b3499cafaf63268aafed66b9be2655"
+  },
+  {
+    "retail_key": "expand-e38270f8bb9029d7b752",
+    "name": "Конфета Вкус & Польза протеиновая с начинкой фисташковый крем 30г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/konfeta-vkus-polza-proteinovaya-s-nachinkoy-fistas--4429087/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "5bc3358f76bd05ec39982e9b432bc658963091ea34282ed9e57a3ae343786fa4",
+        "evidence_path": "work/brand-expansion-20261206/other/more30.txt"
+      }
+    ],
+    "kcal": 387.0,
+    "protein_g": 15.0,
+    "fat_g": 10.2,
+    "carbs_g": 60.0,
+    "nutrition_basis": "100 g",
+    "sha256": "5bc3358f76bd05ec39982e9b432bc658963091ea34282ed9e57a3ae343786fa4"
+  },
+  {
+    "retail_key": "expand-9756c617cee242c04392",
+    "name": "Варенье Вкус & Польза Вишня без сахара с яблочным соком 300г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/varene-vkus-polza-vishnya-bez-sakhara-s-yablochnym--4379855/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "f83e8dd1adcfb62abae04417264c25d3f50e875f1b6f0c38f216c959725132a7",
+        "evidence_path": "work/brand-expansion-20261206/other/more31.txt"
+      }
+    ],
+    "kcal": 160.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 40.0,
+    "nutrition_basis": "100 g",
+    "sha256": "f83e8dd1adcfb62abae04417264c25d3f50e875f1b6f0c38f216c959725132a7"
+  },
+  {
+    "retail_key": "expand-ad56dfa2dea623d7bc30",
+    "name": "Сушеные фрукты Вкус & Польза Кольца яблочные мягкие без сахара 75г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/sushenye-frukty-vkus-polza-koltsa-yablochnye-myagk--4415630/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "1d2907efa67b2b5d76588df92f6849ac0c99b5b4891639fd568129ef3dbd0c74",
+        "evidence_path": "work/brand-expansion-20261206/other/more32.txt"
+      }
+    ],
+    "kcal": 359.8,
+    "protein_g": 0.9,
+    "fat_g": 0.1,
+    "carbs_g": 88.8,
+    "nutrition_basis": "100 g",
+    "sha256": "1d2907efa67b2b5d76588df92f6849ac0c99b5b4891639fd568129ef3dbd0c74"
+  },
+  {
+    "retail_key": "expand-9670c96d80bdb3d89a22",
+    "name": "Крекер Вкус & Польза с кунжутом и семенами льна, 150г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/kreker-vkus-polza-s-kunzhutom-i-semenami-lna-150g--4455541/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "84451fe48956eff2f9f0185d2862a7b0aa86ff8ba3ac7be9637cfafaf0bef67b",
+        "evidence_path": "work/brand-expansion-20261206/other/more33.txt"
+      }
+    ],
+    "kcal": 460.0,
+    "protein_g": 9.5,
+    "fat_g": 21.0,
+    "carbs_g": 58.0,
+    "nutrition_basis": "100 g",
+    "sha256": "84451fe48956eff2f9f0185d2862a7b0aa86ff8ba3ac7be9637cfafaf0bef67b"
+  },
+  {
+    "retail_key": "expand-ad2e3c67fea2629c4220",
+    "name": "Напиток Вкус & Польза Бариста кокосовый растительный ультрапастеризованный 1л",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/napitok-vkus-polza-barista-kokosovyy-rastitelnyy-u--4430250/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "d806ce9dea654db8f8d43c999bf6a0ec2259bd8d253c67525d1fc9066c52b046",
+        "evidence_path": "work/brand-expansion-20261206/other/more34.txt"
+      }
+    ],
+    "kcal": 47.0,
+    "protein_g": 0.5,
+    "fat_g": 1.0,
+    "carbs_g": 9.0,
+    "nutrition_basis": "100 g",
+    "sha256": "d806ce9dea654db8f8d43c999bf6a0ec2259bd8d253c67525d1fc9066c52b046"
+  },
+  {
+    "retail_key": "expand-4832f51740481abb7820",
+    "name": "Напиток Вкус & Польза Бариста миндальный растительный ультрапастеризованный 1л",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/napitok-vkus-polza-barista-mindalnyy-rastitelnyy-u--4430257/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "b7925da3acd1690bc5b6a6efd185791392491139b91900745bf14f420465c0ac",
+        "evidence_path": "work/brand-expansion-20261206/other/more35.txt"
+      }
+    ],
+    "kcal": 48.0,
+    "protein_g": 0.3,
+    "fat_g": 1.2,
+    "carbs_g": 9.0,
+    "nutrition_basis": "100 g",
+    "sha256": "b7925da3acd1690bc5b6a6efd185791392491139b91900745bf14f420465c0ac"
+  },
+  {
+    "retail_key": "expand-c80d562b13723f27e437",
+    "name": "Квас Вкус & Польза Витаминный нефильтрованный неосветленный 500мл",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/kvas-vkus-polza-vitaminnyy-nefiltrovannyy-neosvetl--4464138/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "152f4f6a2f689fdc665022ddd6412dda959a5de75e00efe76487d243643fb296",
+        "evidence_path": "work/brand-expansion-20261206/other/more36.txt"
+      }
+    ],
+    "kcal": 20.2,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 4.9,
+    "nutrition_basis": "100 g",
+    "sha256": "152f4f6a2f689fdc665022ddd6412dda959a5de75e00efe76487d243643fb296"
+  },
+  {
+    "retail_key": "expand-82d5832ec97574175ed1",
+    "name": "Цикорий растворимый Вкус & Польза с экстрактом черники 85г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/tsikoriy-rastvorimyy-vkus-polza-s-ekstraktom-chern--4435495/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "9263ba2f4009a8ce359e91b3a529ced7f10d0c467b26baf036a21949b17250f1",
+        "evidence_path": "work/brand-expansion-20261206/other/more4.txt"
+      }
+    ],
+    "kcal": 250.0,
+    "protein_g": 4.0,
+    "fat_g": 0.5,
+    "carbs_g": 57.0,
+    "nutrition_basis": "100 g",
+    "sha256": "9263ba2f4009a8ce359e91b3a529ced7f10d0c467b26baf036a21949b17250f1"
+  },
+  {
+    "retail_key": "expand-7bfe2125eb6b0972a5aa",
+    "name": "Напиток чайный Вкус & Польза Ромашка на основе растительного сырья 20х1г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/napitok-chaynyy-vkus-polza-romashka-na-osnove-rast--4372125/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "043456259ee7535b22dbc2f79e9df747f45b2f00d2b23e1dbf8b5d058b1a824e",
+        "evidence_path": "work/brand-expansion-20261206/other/more5.txt"
+      }
+    ],
+    "kcal": 0.8,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 0.2,
+    "nutrition_basis": "100 g",
+    "sha256": "043456259ee7535b22dbc2f79e9df747f45b2f00d2b23e1dbf8b5d058b1a824e"
+  },
+  {
+    "retail_key": "expand-03729ea701869dc14c37",
+    "name": "Цикорий Вкус & Польза натуральный растворимый сублимированный 85г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/tsikoriy-vkus-polza-naturalnyy-rastvorimyy-sublimi--4382398/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "95e1b490b990342b73b8357abdcc4603fa07eb0af5621a2e10023c954f78f057",
+        "evidence_path": "work/brand-expansion-20261206/other/more6.txt"
+      }
+    ],
+    "kcal": 340.0,
+    "protein_g": 4.1,
+    "fat_g": 0.0,
+    "carbs_g": 68.0,
+    "nutrition_basis": "100 g",
+    "sha256": "95e1b490b990342b73b8357abdcc4603fa07eb0af5621a2e10023c954f78f057"
+  },
+  {
+    "retail_key": "expand-4ca843ce15ef575cdbee",
+    "name": "Шиповник Вкус & Польза натуральный растворимый порошкообразный 75г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/shipovnik-vkus-polza-naturalnyy-rastvorimyy-porosh--4385244/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "2f420a6e5e357b41dfa09aeaab4ed470204d803fc06858eaa7c14d3b2bbaf59d",
+        "evidence_path": "work/brand-expansion-20261206/other/more7.txt"
+      }
+    ],
+    "kcal": 280.0,
+    "protein_g": 4.0,
+    "fat_g": 0.2,
+    "carbs_g": 66.0,
+    "nutrition_basis": "100 g",
+    "sha256": "2f420a6e5e357b41dfa09aeaab4ed470204d803fc06858eaa7c14d3b2bbaf59d"
+  },
+  {
+    "retail_key": "expand-f7545b7bc6ee76e7fe19",
+    "name": "Гранола Вкус & Польза с вишней и миндалем шоколадная 300г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/granola-vkus-polza-s-vishney-i-mindalem-shokoladna--4433303/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "fb8e326dd8f48e611320fa7cbd1833c4885189c7d504dd2d5a042c3824312e8d",
+        "evidence_path": "work/brand-expansion-20261206/other/more8.txt"
+      }
+    ],
+    "kcal": 370.0,
+    "protein_g": 8.5,
+    "fat_g": 9.5,
+    "carbs_g": 60.5,
+    "nutrition_basis": "100 g",
+    "sha256": "fb8e326dd8f48e611320fa7cbd1833c4885189c7d504dd2d5a042c3824312e8d"
+  },
+  {
+    "retail_key": "expand-73465fe71cd9e3772e86",
+    "name": "Масло Вкус & Польза авокадо нерафинированное холодного отжима 250мл",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/maslo-vkus-polza-avokado-nerafinirovannoe-kholodno--4379062/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "f1727a4db55eb7f7124b2c6e05bb7c37fc20bcab13f88494570ac777efe1ce48",
+        "evidence_path": "work/brand-expansion-20261206/other/new1.txt"
+      }
+    ],
+    "kcal": 891.0,
+    "protein_g": 0.0,
+    "fat_g": 99.0,
+    "carbs_g": 0.0,
+    "nutrition_basis": "100 g",
+    "sha256": "f1727a4db55eb7f7124b2c6e05bb7c37fc20bcab13f88494570ac777efe1ce48"
+  },
+  {
+    "retail_key": "expand-638d79160f1f3ba0188a",
+    "name": "Конфеты Вкус & Польза Ассорти финики-грецкий орех, кешью-инжир, финики-кокос 200г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/konfety-vkus-polza-assorti-finiki-gretskiy-orekh-k--4380333/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "d6fc63842dcb41f41c9c802fef16036b9460f06e2b0e513d523ce8c74b8a93a2",
+        "evidence_path": "work/brand-expansion-20261206/other/new3.txt"
+      }
+    ],
+    "kcal": 398.0,
+    "protein_g": 10.3,
+    "fat_g": 18.2,
+    "carbs_g": 54.5,
+    "nutrition_basis": "100 g",
+    "sha256": "d6fc63842dcb41f41c9c802fef16036b9460f06e2b0e513d523ce8c74b8a93a2"
+  },
+  {
+    "retail_key": "expand-d14adf954cbe279b1a3f",
+    "name": "Мука Вкус & Польза кукурузная тонкого помола 500г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/muka-vkus-polza-kukuruznaya-tonkogo-pomola-500g--4396047/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "b16d6245be3d129b6cc6903fe2a6f203c14b410fab156575b57ab04dcb236697",
+        "evidence_path": "work/brand-expansion-20261206/other/lastsearch1.txt"
+      }
+    ],
+    "kcal": 330.0,
+    "protein_g": 7.0,
+    "fat_g": 1.5,
+    "carbs_g": 72.0,
+    "nutrition_basis": "100 g",
+    "sha256": "b16d6245be3d129b6cc6903fe2a6f203c14b410fab156575b57ab04dcb236697"
+  },
+  {
+    "retail_key": "expand-6c8e6c5c19049d78ba36",
+    "name": "Батончик Вкус & Польза Toffi карамельный с арахисом 30г",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/batonchik-vkus-polza-toffi-karamelnyy-s-arakhisom--4452729/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "54f437c553dce952afc8df6e3fd29d467e10fdb398ab26e777fc8e87fea2b2c0",
+        "evidence_path": "work/brand-expansion-20261206/other/targetsearch2.txt"
+      }
+    ],
+    "kcal": 430.0,
+    "protein_g": 9.5,
+    "fat_g": 24.0,
+    "carbs_g": 43.0,
+    "nutrition_basis": "100 g",
+    "sha256": "54f437c553dce952afc8df6e3fd29d467e10fdb398ab26e777fc8e87fea2b2c0"
+  },
+  {
+    "retail_key": "expand-77f644b3da962b38b29e",
+    "name": "Напиток Вкус & Польза Бариста миндальный растительный ультрапастеризованный для детского питания с 3-х лет 1л",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/napitok-vkus-polza-barista-mindalnyy-rastitelnyy-u--4430262/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "kind": "indexed_official_text",
+        "snapshot_sha256": "34cccae1b36a59ac21ded2a6c595f73a8bde420456fc58de039fe834bb7fd649",
+        "evidence_path": "work/brand-expansion-20261206/other/targetsearch5.txt"
+      }
+    ],
+    "kcal": 40.0,
+    "protein_g": 0.7,
+    "fat_g": 2.0,
+    "carbs_g": 4.9,
+    "nutrition_basis": "100 g",
+    "sha256": "34cccae1b36a59ac21ded2a6c595f73a8bde420456fc58de039fe834bb7fd649"
+  },
+  {
+    "retail_key": "expand-85b458c182e88abf4b5a",
+    "name": "Молоко Красная Цена ультрапастеризованное 3.2% БЗМЖ 970мл",
+    "sources": [
+      {
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/moloko-krasnaya-tsena-ultrapasterizovannoe-3-2-bzm--2069612/",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "snapshot_sha256": "1bf043cd1cc002e52c6497a6706022b466093984477f515750eb5d5a0d2f9c81",
+        "evidence_path": "work/brand-expansion-20261206/other/red-price-milk-source.txt",
+        "kind": "indexed_official_text"
+      }
+    ],
+    "kcal": 60,
+    "protein_g": 3,
+    "fat_g": 3.2,
+    "carbs_g": 4.7,
+    "nutrition_basis": "100 g",
+    "sha256": "1bf043cd1cc002e52c6497a6706022b466093984477f515750eb5d5a0d2f9c81"
+  },
+  {
+    "retail_key": "expand-2ef9ac351548fd117fce",
+    "name": "Соус соевый Kikkoman натурального брожения, 150мл",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/218/p/sous-soevyj-kikkoman-naturalnogo-brozenia-150ml-403",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 75.0,
+    "protein_g": 10.0,
+    "fat_g": 0.0,
+    "carbs_g": 3.0,
+    "nutrition_basis": "100 g",
+    "sha256": "7fbe618f8a11ec2885149a10024a67100993d6f8f949478414bffa3c5368ff84"
+  },
+  {
+    "retail_key": "expand-e78f60be33caec615d62",
+    "name": "Сырники От Ильиной по-домашнему замороженные 260г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/56/p/syrniki-ot-ilinoj-po-domasnemu-zamorozennye-260g-3656807",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 210.0,
+    "protein_g": 10.0,
+    "fat_g": 5.0,
+    "carbs_g": 27.0,
+    "nutrition_basis": "100 g",
+    "sha256": "7dd35c07ed348700276b459287a05d30f663efd779b1d97257b52f7e569a452a"
+  },
+  {
+    "retail_key": "expand-dacd38385c02ba6ac652",
+    "name": "Сырники без сахара замороженные Перекресток Select, 330г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/1619/p/syrniki-bez-sahara-zamorozennye-perekrestok-select-330g-4452074",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 174.0,
+    "protein_g": 14.4,
+    "fat_g": 6.3,
+    "carbs_g": 14.9,
+    "nutrition_basis": "100 g",
+    "sha256": "7dd35c07ed348700276b459287a05d30f663efd779b1d97257b52f7e569a452a"
+  },
+  {
+    "retail_key": "expand-a2f6e5e5745f5d9b0326",
+    "name": "Джем Махеевъ клубничный, 400г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/109/p/dzem-maheev-klubnicnyj-400g-3661658",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 272.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 68.0,
+    "nutrition_basis": "100 g",
+    "sha256": "4c24927d5b101bdffd8d46e757655a87f1faaad754756764eb769afd122f19b3"
+  },
+  {
+    "retail_key": "expand-c855c661540afb0a12a2",
+    "name": "Персики",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/153/p/persiki-3759",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 45.0,
+    "protein_g": 0.9,
+    "fat_g": 0.1,
+    "carbs_g": 9.5,
+    "nutrition_basis": "100 g",
+    "sha256": "753643798b1a219c7c184c530b801f4f831521280d4f4ae6ae3011b02019e973"
+  },
+  {
+    "retail_key": "expand-8b041a036b85b706a1b0",
+    "name": "Уксус бальзамический 6%, 250мл",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/222/p/uksus-balzamiceskij-6-250ml-4101264",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 60.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 15.0,
+    "nutrition_basis": "100 g",
+    "sha256": "8b8abb640ab9c3a08a506054633317fe380982b65f8533ceb13880945370d9b3"
+  },
+  {
+    "retail_key": "expand-1954112fc33732f0c5ca",
+    "name": "Салат Романо, 1шт",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/1704/p/salat-romano-1st-67334",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 17.0,
+    "protein_g": 1.2,
+    "fat_g": 0.3,
+    "carbs_g": 3.3,
+    "nutrition_basis": "100 g",
+    "sha256": "3d4917b293e976dcdf705019ecb4c46d0b58a1035296d5d86feb7b08f9714c40"
+  },
+  {
+    "retail_key": "expand-5e08635ff3cd1dafb776",
+    "name": "Варенье вишневое стерилизованное Маркет Перекрёсток, 325г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/111/p/varene-visnevoe-sterilizovannoe-market-perekrestok-325g-4252162",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 240.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 60.0,
+    "nutrition_basis": "100 g",
+    "sha256": "5e9d631f4b608412b35d3e446169daff895bb66d14fcabb1e856a4118e3b5ccb"
+  },
+  {
+    "retail_key": "expand-0ed20ecbefeb92934004",
+    "name": "Варенье Лукашинские вишнёвое без косточки, 350г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/111/p/varene-lukasinskie-visnevoe-bez-kostocki-350g-4339671",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 250.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 63.0,
+    "nutrition_basis": "100 g",
+    "sha256": "5e9d631f4b608412b35d3e446169daff895bb66d14fcabb1e856a4118e3b5ccb"
+  },
+  {
+    "retail_key": "expand-e6cb7e5b3a5cdd9903a8",
+    "name": "Сырок творожный Б.Ю.Александров с ванилью глазированный в молочном шоколаде 26%, 50г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/656/p/syrok-tvoroznyj-b-u-aleksandrov-s-vanilu-glazirovannyj-v-molocnom-sokolade-26-50g-3280306",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 420.0,
+    "protein_g": 8.5,
+    "fat_g": 28.0,
+    "carbs_g": 33.0,
+    "nutrition_basis": "100 g",
+    "sha256": "dbe01d15c8192c8bcf1b54b7d9dc2b5f070bd2063c6aa8f6c7593197a35fd664"
+  },
+  {
+    "retail_key": "expand-9f3f35af614810d19af4",
+    "name": "Салат Цезарь с курицей",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/1619/p/salat-cezar-s-kuricej-4385631",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 229.5,
+    "protein_g": 15.6,
+    "fat_g": 19.9,
+    "carbs_g": 1.6,
+    "nutrition_basis": "100 g",
+    "sha256": "360745e28713ea87732e72cc566dccce5a22b4a1ef6308f757c3a7ddffd6715f"
+  },
+  {
+    "retail_key": "expand-2c46a1cf0730e3ab8c7a",
+    "name": "Соус Heinz Сырный 200г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/218/p/sous-heinz-syrnyj-200g-4279819",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 440.0,
+    "protein_g": 1.5,
+    "fat_g": 44.0,
+    "carbs_g": 12.0,
+    "nutrition_basis": "100 g",
+    "sha256": "f4c5ba7d33b9867087e3215cf6844c860898fea85ea5db0261f216342fe48158"
+  },
+  {
+    "retail_key": "expand-b8c81e2b2f546b5561a0",
+    "name": "Пломбир Коровка Из Кореновки 15%, 1кг",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/1601/p/plombir-korovka-iz-korenovki-15-1kg-3409348",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 225.0,
+    "protein_g": 3.5,
+    "fat_g": 15.0,
+    "carbs_g": 19.0,
+    "nutrition_basis": "100 g",
+    "sha256": "b96e96532f4f62d81dd8571faab7ef4744d9b61a28362f0ffc05349b1cd145f8"
+  },
+  {
+    "retail_key": "expand-dad274a1b0de3c3a02a8",
+    "name": "Сушки Невская Сушка маковые, 275г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/199/p/suski-nevskaa-suska-makovye-275g-29630",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 370.0,
+    "protein_g": 11.0,
+    "fat_g": 4.5,
+    "carbs_g": 72.0,
+    "nutrition_basis": "100 g",
+    "sha256": "eecf74e3507455bbda0ba63cf4a15568c5c0160e3d0281b966f4d66e99f3ed9d"
+  },
+  {
+    "retail_key": "expand-ca0f645cee23b05ec462",
+    "name": "Водоросли нори Чим Чим морские сушеные, 24г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/718/p/vodorosli-nori-cim-cim-morskie-susenye-24g-3954728",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 390.0,
+    "protein_g": 44.0,
+    "fat_g": 6.0,
+    "carbs_g": 40.0,
+    "nutrition_basis": "100 g",
+    "sha256": "68f206cc51ec1d0aa218ddfcb88953f7577189bedec9429ac839abe02dd08148"
+  },
+  {
+    "retail_key": "expand-6b5ad8a8ddd4ee640efd",
+    "name": "Крекер Tuc Original с солью, 100г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/197/p/kreker-tuc-original-s-solu-100g-3329546",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 476.0,
+    "protein_g": 8.4,
+    "fat_g": 21.8,
+    "carbs_g": 62.3,
+    "nutrition_basis": "100 g",
+    "sha256": "d32812d83a5bb60ff02ad02db1092018d0f1c9b3312866bab248b52ae8bd05d6"
+  },
+  {
+    "retail_key": "expand-dd5b0b494fab0a6f645b",
+    "name": "Крекер Tuc Cheezzz с сыром, 100г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/197/p/kreker-tuc-cheezzz-s-syrom-100g-3329548",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 489.0,
+    "protein_g": 8.3,
+    "fat_g": 23.6,
+    "carbs_g": 61.1,
+    "nutrition_basis": "100 g",
+    "sha256": "d32812d83a5bb60ff02ad02db1092018d0f1c9b3312866bab248b52ae8bd05d6"
+  },
+  {
+    "retail_key": "expand-d3ba819b422f088f75af",
+    "name": "Нектарины",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/153/p/nektariny-79108",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 48.0,
+    "protein_g": 0.9,
+    "fat_g": 0.2,
+    "carbs_g": 11.8,
+    "nutrition_basis": "100 g",
+    "sha256": "23fcc08f6051e971a6eb2473952cc431268c2624a0cd14d7eb9ab3f3996ab35d"
+  },
+  {
+    "retail_key": "expand-665e466d7ac964c6100a",
+    "name": "Лапша Доширак со вкусом курицы 90г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/170/p/lapsa-dosirak-so-vkusom-kuricy-90g-53020",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 460.0,
+    "protein_g": 9.0,
+    "fat_g": 19.0,
+    "carbs_g": 62.0,
+    "nutrition_basis": "100 g",
+    "sha256": "fd288134d9091763eb601f7d6c4b311e9918a4e05f459437b1a9fd2f8c0224bc"
+  },
+  {
+    "retail_key": "expand-07163c8ebbf485c8d54a",
+    "name": "Батончик Bite Спорт арахис-банан без глютена, 45г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/251/p/batoncik-bite-sport-arahis-banan-bez-glutena-45g-3396350",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 321.0,
+    "protein_g": 13.0,
+    "fat_g": 10.0,
+    "carbs_g": 51.8,
+    "nutrition_basis": "100 g",
+    "sha256": "415875b78ff103b30313da156f94de19a8bc213841baa50ab0af6f3e4fc13613"
+  },
+  {
+    "retail_key": "expand-1643ce3b45985d649a8d",
+    "name": "Пряник Ясная Поляна Тульский смородина, 130г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/703/p/pranik-asnaa-polana-tulskij-smorodina-130g-4420701",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 370.0,
+    "protein_g": 6.0,
+    "fat_g": 6.5,
+    "carbs_g": 72.0,
+    "nutrition_basis": "100 g",
+    "sha256": "04cc71c0af29175cadc42b869ff5907112866be814947b1bfa43b0347dcfccc4"
+  },
+  {
+    "retail_key": "expand-ddffa4b9f52a007f5153",
+    "name": "Пряник Ясная Поляна Тульский с начинкой варёная сгущёнка, 140г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/703/p/pranik-asnaa-polana-tulskij-s-nacinkoj-varenaa-sgusenka-140g-73998",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 380.0,
+    "protein_g": 7.0,
+    "fat_g": 8.0,
+    "carbs_g": 69.0,
+    "nutrition_basis": "100 g",
+    "sha256": "04cc71c0af29175cadc42b869ff5907112866be814947b1bfa43b0347dcfccc4"
+  },
+  {
+    "retail_key": "expand-30c55a590ddb5153a7d7",
+    "name": "Капуста брокколи",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/150/p/kapusta-brokkoli-1557",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 34.0,
+    "protein_g": 2.8,
+    "fat_g": 0.4,
+    "carbs_g": 7.0,
+    "nutrition_basis": "100 g",
+    "sha256": "6f807a664fae7c631fe088f6fd33ecf340a50da89ad6af64ae46354f4487d93c"
+  },
+  {
+    "retail_key": "expand-fb703bbbb34b0d20abc6",
+    "name": "Хумус Тайны Востока с вялеными помидорами и прованскими травами, 200г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/6256550/p/humus-tajny-vostoka-s-valenymi-pomidorami-i-provanskimi-travami-200g-3688288",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 182.0,
+    "protein_g": 6.0,
+    "fat_g": 12.0,
+    "carbs_g": 13.0,
+    "nutrition_basis": "100 g",
+    "sha256": "4145825bf1628f7100a2b966ad166da67f8a0b84c5807883ff983aa1ad33de68"
+  },
+  {
+    "retail_key": "expand-d98728b99b38074e7f0e",
+    "name": "Торт Мэри Медовик, 500г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/201/p/tort-meri-medovik-500g-4129655",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 379.5,
+    "protein_g": 4.2,
+    "fat_g": 10.1,
+    "carbs_g": 69.7,
+    "nutrition_basis": "100 g",
+    "sha256": "72750982af3e388030eef1b8b2c94cb6b704186d15547b14893c2cad458931b9"
+  },
+  {
+    "retail_key": "expand-4d6460002483a85124ce",
+    "name": "Филе утки Утиная ферма Стейк для гриля охлаждённый, 480г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/138/p/file-utki-utinaa-ferma-stejk-dla-grila-ohlazdennyj-480g-4223476",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 150.0,
+    "protein_g": 15.0,
+    "fat_g": 10.0,
+    "carbs_g": 0.0,
+    "nutrition_basis": "100 g",
+    "sha256": "9d76202779c3effdab1ccab979e5263add1488f037ef5f752f10020ac84b2ca7"
+  },
+  {
+    "retail_key": "expand-675a60343c1da62b68d1",
+    "name": "Масса творожная Агрофармтрест Особая с изюмом 23%, 200г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/117/p/massa-tvoroznaa-agrofarmtrest-osobaa-s-izumom-23-200g-4030213",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 350.2,
+    "protein_g": 7.0,
+    "fat_g": 23.0,
+    "carbs_g": 28.8,
+    "nutrition_basis": "100 g",
+    "sha256": "ea2c61b602d53e7f65d453bbe05254419f35b0ebe05dc5fb143919a2fa31082d"
+  },
+  {
+    "retail_key": "expand-70f6cb1b97a80249271a",
+    "name": "Масса творожная с изюмом 16.5% Зелёная Линия, 180г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/117/p/massa-tvoroznaa-s-izumom-16-5-zelenaa-linia-180g-4249288",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 252.5,
+    "protein_g": 12.1,
+    "fat_g": 16.5,
+    "carbs_g": 13.9,
+    "nutrition_basis": "100 g",
+    "sha256": "ea2c61b602d53e7f65d453bbe05254419f35b0ebe05dc5fb143919a2fa31082d"
+  },
+  {
+    "retail_key": "expand-04c8c559ed298ef8dbd8",
+    "name": "Паштет Хаме с гусиной печенью, 105г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/1320/p/pastet-hame-s-gusinoj-pecenu-105g-3959234",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 260.0,
+    "protein_g": 6.0,
+    "fat_g": 25.0,
+    "carbs_g": 4.5,
+    "nutrition_basis": "100 g",
+    "sha256": "c0a3ebd5f0f463415910e6a874a5dfd6cc4f18c934fc3a00c92af39f800a916d"
+  },
+  {
+    "retail_key": "expand-4f85e9edd2483692f647",
+    "name": "Продукт йогуртный Fruttis Легкий клубника 0.1%, 110г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/119/p/produkt-jogurtnyj-fruttis-legkij-klubnika-0-1-110g-3386618",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 71.0,
+    "protein_g": 2.6,
+    "fat_g": 0.1,
+    "carbs_g": 15.0,
+    "nutrition_basis": "100 g",
+    "sha256": "200e786414f4907f458d80ecfdd37293fff979d2336764d4648188479e8ceeaa"
+  },
+  {
+    "retail_key": "expand-7720a686c89acca85a1d",
+    "name": "Пюре Роллтон картофельное сухариками, 40г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/171/p/pure-rollton-kartofelnoe-suharikami-40g-76001",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 377.0,
+    "protein_g": 10.5,
+    "fat_g": 3.8,
+    "carbs_g": 75.3,
+    "nutrition_basis": "100 g",
+    "sha256": "a1798c3c1fc6dbfefa04b00450b51f8d2c13083db63a2ce5ff044f14aa4baf25"
+  },
+  {
+    "retail_key": "expand-51041098f7dd4cb3e02c",
+    "name": "Шоколад Milka Молочный 80г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/195/p/sokolad-milka-molocnyj-80g-4353891",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 534.0,
+    "protein_g": 5.7,
+    "fat_g": 30.0,
+    "carbs_g": 59.0,
+    "nutrition_basis": "100 g",
+    "sha256": "84dff44b3359eaa437bb5afef0f423c996db62443088ad1d0beadb0c4c73bf9b"
+  },
+  {
+    "retail_key": "expand-fbfd34c6fe88b16348ee",
+    "name": "Напиток безалкогольный Добрый Кола без сахара сильногазированный, 1л",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/209/p/napitok-bezalkogolnyj-dobryj-kola-bez-sahara-silnogazirovannyj-1l-4266829",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 0.3,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 0.0,
+    "nutrition_basis": "100 g",
+    "sha256": "346cfc51b6e8e4d476202a7457b04bc4fed5f512856dc4e5248af2e17ed58737"
+  },
+  {
+    "retail_key": "expand-75188b9986b56e68d4d3",
+    "name": "Напиток газированный Evervess Cola без сахара, 1л",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/209/p/napitok-gazirovannyj-evervess-cola-bez-sahara-1l-4302829",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 0.4,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 0.1,
+    "nutrition_basis": "100 g",
+    "sha256": "346cfc51b6e8e4d476202a7457b04bc4fed5f512856dc4e5248af2e17ed58737"
+  },
+  {
+    "retail_key": "expand-7b7e7107f557c986b718",
+    "name": "Напиток газированный Добрый апельсин, 250мл",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/209/p/napitok-gazirovannyj-dobryj-apelsin-250ml-4349219",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 32.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 8.0,
+    "nutrition_basis": "100 g",
+    "sha256": "a298762fc1286b723e66699219041a8864800cb1cc01cbc03afb3cb27057d760"
+  },
+  {
+    "retail_key": "expand-241d74b381dc5ad57cc8",
+    "name": "Напиток газированный Frustyle лимон-лайм, 500мл",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/209/p/napitok-gazirovannyj-frustyle-limon-lajm-500ml-4279841",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 30.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 7.2,
+    "nutrition_basis": "100 g",
+    "sha256": "ebe404121be7856b829c3e59621e7c21732c56ef4375a69368a90e35c53217cd"
+  },
+  {
+    "retail_key": "expand-4520899613b36704478b",
+    "name": "Лимонад газированный Мадам Лимонова Тархун, 1.5л",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/209/p/limonad-gazirovannyj-madam-limonova-tarhun-1-5l-3604865",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 18.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 4.5,
+    "nutrition_basis": "100 g",
+    "sha256": "f744544b29be5b4633db46e304ddef0396d6ad4f99ac0fc6b717668db9e3944f"
+  },
+  {
+    "retail_key": "expand-a9b7a32d6eca1cea7e25",
+    "name": "Лимонад газированный Русский Дар Дюшес, 500мл",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/209/p/limonad-gazirovannyj-russkij-dar-duses-500ml-4228718",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 26.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 6.4,
+    "nutrition_basis": "100 g",
+    "sha256": "985e28f757ace92e035072524fde955d9d4e17ad143a6020db8d8dd05970dc11"
+  },
+  {
+    "retail_key": "expand-2e479cd8fced1e9ca014",
+    "name": "Морс Иванов Морс клюквенный, 1л",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/214/p/mors-ivanov-mors-klukvennyj-1l-3671161",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 60.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 14.0,
+    "nutrition_basis": "100 g",
+    "sha256": "9bfcb06d635836f2bc521691c1d4e09b30c3fac066d145020384451622bb3f27"
+  },
+  {
+    "retail_key": "expand-2493989ca5d33b188dec",
+    "name": "Компот ежевичный Маркет Перекрёсток, 1л",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/743/p/kompot-ezevicnyj-market-perekrestok-1l-4073859",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 50.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 12.0,
+    "nutrition_basis": "100 g",
+    "sha256": "60acd6e13c6e78ef5b4e05f8dfeda056ced03feaa564e1b661a71bf70fcb0da8"
+  },
+  {
+    "retail_key": "expand-3108c27bcf26102cba47",
+    "name": "Блинчики с творогом замороженные",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/product/blinchiki-s-tvorogom-zamorozhennye--4278638",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 200.0,
+    "protein_g": 8.0,
+    "fat_g": 7.0,
+    "carbs_g": 27.0,
+    "nutrition_basis": "100 g",
+    "sha256": "6001ae7db9c7badce2d3e2e79b317c19d5d4c45f5b94089ac5d6ea77c9461303"
+  },
+  {
+    "retail_key": "expand-b3e70a87d5d942d4de9e",
+    "name": "Блинчики С Пылу С Жару шоколадные с белым шоколадом замороженные, 220г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/58/p/blinciki-s-pylu-s-zaru-sokoladnye-s-belym-sokoladom-zamorozennye-220g-4278081",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 300.0,
+    "protein_g": 8.0,
+    "fat_g": 15.0,
+    "carbs_g": 33.0,
+    "nutrition_basis": "100 g",
+    "sha256": "6001ae7db9c7badce2d3e2e79b317c19d5d4c45f5b94089ac5d6ea77c9461303"
+  },
+  {
+    "retail_key": "expand-add3cdd1bebd593f7142",
+    "name": "Блинчики С Пылу с Жару с яблоком и корицей замороженные, 300г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/1226/p/blinciki-s-pylu-s-zaru-s-ablokom-i-koricej-zamorozennye-300g-4378341",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 150.0,
+    "protein_g": 2.5,
+    "fat_g": 1.5,
+    "carbs_g": 32.5,
+    "nutrition_basis": "100 g",
+    "sha256": "6001ae7db9c7badce2d3e2e79b317c19d5d4c45f5b94089ac5d6ea77c9461303"
+  },
+  {
+    "retail_key": "expand-ab063526e6ce77a7edb9",
+    "name": "Тесто слоёное Морозко бездрожжевое, 400г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/56/p/testo-sloenoe-morozko-bezdrozzevoe-400g-2068983",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 368.0,
+    "protein_g": 5.5,
+    "fat_g": 21.9,
+    "carbs_g": 37.9,
+    "nutrition_basis": "100 g",
+    "sha256": "376b491ad5bdb5757d8b61138f2580673a0cd6d6344b5a04a16097456b8275c1"
+  },
+  {
+    "retail_key": "expand-5d71279716b9b1dc0c0c",
+    "name": "Тесто слоёное Талосто Craft Ice Testo дрожжевое замороженное, 500г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/56/p/testo-sloenoe-talosto-craft-ice-testo-drozzevoe-zamorozennoe-500g-4089097",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 370.0,
+    "protein_g": 6.0,
+    "fat_g": 22.0,
+    "carbs_g": 37.0,
+    "nutrition_basis": "100 g",
+    "sha256": "376b491ad5bdb5757d8b61138f2580673a0cd6d6344b5a04a16097456b8275c1"
+  },
+  {
+    "retail_key": "expand-12719950fe32bf11eef4",
+    "name": "Котлеты куриные Троекурово деревенские, 400г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/1320/p/kotlety-kurinye-troekurovo-derevenskie-400g-3625503",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 210.0,
+    "protein_g": 16.0,
+    "fat_g": 13.0,
+    "carbs_g": 7.5,
+    "nutrition_basis": "100 g",
+    "sha256": "213ee83eb11a83e3ca6bb23e01248d2131909cf1449b5c56cffd57506681e6d9"
+  },
+  {
+    "retail_key": "expand-d5f85a923d7c44f59a04",
+    "name": "Котлеты куриные Первая Свежесть сливочные охлаждённые, 600г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/135/p/kotlety-kurinye-pervaa-svezest-slivocnye-ohlazdennye-600g-3467562",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 220.0,
+    "protein_g": 14.0,
+    "fat_g": 17.0,
+    "carbs_g": 2.5,
+    "nutrition_basis": "100 g",
+    "sha256": "213ee83eb11a83e3ca6bb23e01248d2131909cf1449b5c56cffd57506681e6d9"
+  },
+  {
+    "retail_key": "expand-ddbfd91bb9909e88a33e",
+    "name": "Вафли мягкие с суфле со вкусом пломбира Маркет, 122г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/702/p/vafli-magkie-s-sufle-so-vkusom-plombira-market-122g-4319173",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 460.0,
+    "protein_g": 5.0,
+    "fat_g": 25.0,
+    "carbs_g": 53.0,
+    "nutrition_basis": "100 g",
+    "sha256": "a3091e4104d771ae5146844c420808357b0d16a07ecb0fcb6dd273860a26065b"
+  },
+  {
+    "retail_key": "expand-80db55b68472ec2bc21a",
+    "name": "Вафли Частная Галерея Валлонские со сливочной карамелью в шоколаде, 300г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/702/p/vafli-castnaa-galerea-vallonskie-so-slivocnoj-karamelu-v-sokolade-300g-2060202",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 470.0,
+    "protein_g": 4.0,
+    "fat_g": 20.0,
+    "carbs_g": 65.0,
+    "nutrition_basis": "100 g",
+    "sha256": "a3091e4104d771ae5146844c420808357b0d16a07ecb0fcb6dd273860a26065b"
+  },
+  {
+    "retail_key": "expand-7711d55ba071a720925b",
+    "name": "Мармелад Петербургская Коллекция ассорти, 320г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/705/p/marmelad-peterburgskaa-kollekcia-assorti-320g-4282795",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 287.0,
+    "protein_g": 0.2,
+    "fat_g": 0.1,
+    "carbs_g": 74.3,
+    "nutrition_basis": "100 g",
+    "sha256": "1014ea8f0afb8f86f2fcd1f3b2ea59fe2671833d06bcc8e3ccd9b68d924d449a"
+  },
+  {
+    "retail_key": "expand-777ae692a47bac1fea56",
+    "name": "Мармелад Белевская Пастила Ассорти, 260г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/255/p/marmelad-belevskaa-pastila-assorti-260g-3622388",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 290.0,
+    "protein_g": 0.3,
+    "fat_g": 0.1,
+    "carbs_g": 76.0,
+    "nutrition_basis": "100 g",
+    "sha256": "1014ea8f0afb8f86f2fcd1f3b2ea59fe2671833d06bcc8e3ccd9b68d924d449a"
+  },
+  {
+    "retail_key": "expand-6c2e9bdf7b12d1615830",
+    "name": "Конфеты КФ Крупской Ромашковый букет шоколадные, 200г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/193/p/konfety-kf-krupskoj-romaskovyj-buket-sokoladnye-200g-3075976",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 425.0,
+    "protein_g": 2.3,
+    "fat_g": 12.5,
+    "carbs_g": 75.6,
+    "nutrition_basis": "100 g",
+    "sha256": "3accab4cb2891608ed2da327b82be128c2a51df67b6f0e4daf3fa644b2d905ce"
+  },
+  {
+    "retail_key": "expand-2fc7f5c4acd9971020a2",
+    "name": "Конфеты Nelino шоколадные с молочной начинкой с кусочками печенья с какао, 150г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/193/p/konfety-nelino-sokoladnye-s-molocnoj-nacinkoj-s-kusockami-pecena-s-kakao-150g-4390073",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 537.0,
+    "protein_g": 6.4,
+    "fat_g": 32.0,
+    "carbs_g": 56.1,
+    "nutrition_basis": "100 g",
+    "sha256": "3accab4cb2891608ed2da327b82be128c2a51df67b6f0e4daf3fa644b2d905ce"
+  },
+  {
+    "retail_key": "expand-fe55a2e54c9cd77b4e25",
+    "name": "Пицца Dr.Oetker Ristorante 4 сыра, 340г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/58/p/picca-dr-oetker-ristorante-4-syra-340g-18793",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 265.0,
+    "protein_g": 11.0,
+    "fat_g": 14.0,
+    "carbs_g": 24.0,
+    "nutrition_basis": "100 g",
+    "sha256": "30235c2899b19219f089b11396148f0cd9753c1ac0bac2dd917fa664e248c8a5"
+  },
+  {
+    "retail_key": "expand-93559e5f7dd5f98f9fe6",
+    "name": "Пицца Dr.Oetker Ristorante специале ассорти, 330г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/58/p/picca-dr-oetker-ristorante-speciale-assorti-330g-23140",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 254.0,
+    "protein_g": 10.0,
+    "fat_g": 13.0,
+    "carbs_g": 23.0,
+    "nutrition_basis": "100 g",
+    "sha256": "30235c2899b19219f089b11396148f0cd9753c1ac0bac2dd917fa664e248c8a5"
+  },
+  {
+    "retail_key": "expand-587223896979c9a4a71b",
+    "name": "Чипсы Lays Сметана и лук рифленые картофельные 225г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/product/chipsy-lay-s-smetana-i-luk-riflenye-kartofelnye-22--3453318",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "kcal": 510.0,
+    "protein_g": 6.0,
+    "fat_g": 30.0,
+    "carbs_g": 53.0,
+    "nutrition_basis": "100 g",
+    "sha256": "30227767a2704bc20f9089097c94d44efa7059df287b7b8d52e6b51130789a11"
+  },
+  {
+    "retail_key": "expand-211e7e06073e31045e76",
+    "name": "Подсластитель Вкус & Польза Стевия столовый 200г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/24/p/podslastitel-stevia-vkus-i-polza-200g-4321201",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "snapshot_sha256": "7e851c04c7bcf488222985f597e37dab8984d7510355fdf9b8d904df0f787239"
+      }
+    ],
+    "kcal": 0,
+    "protein_g": 0,
+    "fat_g": 0,
+    "carbs_g": 0,
+    "nutrition_basis": "100 g",
+    "sha256": "7e851c04c7bcf488222985f597e37dab8984d7510355fdf9b8d904df0f787239"
+  },
+  {
+    "retail_key": "expand-e1bf98c6f47a57cdb74d",
+    "name": "Клюква Вкус & Польза вяленая 100г",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/154/p/klukva-vkus-polza-valenaa-100g-4460834",
+        "basis": "100 g",
+        "checked_date": "2026-12-06",
+        "snapshot_sha256": "7e851c04c7bcf488222985f597e37dab8984d7510355fdf9b8d904df0f787239"
+      }
+    ],
+    "kcal": 348,
+    "protein_g": 0.4,
+    "fat_g": 0.4,
+    "carbs_g": 85.7,
+    "nutrition_basis": "100 g",
+    "sha256": "7e851c04c7bcf488222985f597e37dab8984d7510355fdf9b8d904df0f787239"
+  }
+]

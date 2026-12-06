@@ -1,0 +1,55 @@
+[
+  {
+    "source_id": "4357519",
+    "name": "Молочный крем Вкус & Польза в вафельной трубочке 11.7% 35г",
+    "status": "held_conflict",
+    "reason": "Title states11.7%, nutrition panel fat19.6g/100g. Requires label clarification; no replacement value inferred.",
+    "source_url": "https://5ka.ru/product/molochnyy-krem-vkus-polza-v-vafelnoy-trubochke-11--4357519/",
+    "evidence_path": "work/brand-expansion-20261206/dairy/pages1.json"
+  },
+  {
+    "source_id": "4396046",
+    "name": "Сыр Вкус и Польза Моцарелла45% БЗМЖ180г",
+    "status": "held_probable_duplicate",
+    "reason": "Probable same recipe pack relative to mozzarella balls4361172. Carbs4g/kcal242 rather than3g/kcal238; excluded conservatively.",
+    "source_url": "https://5ka.ru/product/syr-vkus-i-polza-motsarella-45-bzmzh-180g--4396046/",
+    "evidence_path": "work/brand-expansion-20261206/dairy/pages7.json"
+  },
+  {
+    "source_id": "4362321",
+    "name": "Творог Вкус & Польза5% БЗМЖ400г",
+    "status": "excluded_duplicate_pack",
+    "duplicate_of_source_id": "4395087",
+    "reason": "Same plain5% recipe,121kcal,16protein,5fat,3carbs; retained200g pack.",
+    "evidence_path": "work/brand-expansion-20261206/dairy/duplicates.json"
+  },
+  {
+    "source_id": "4367584",
+    "name": "Творог Вкус & Польза Пластовой5% БЗМЖ300г",
+    "status": "excluded_duplicate_pack",
+    "duplicate_of_source_id": "4434512",
+    "reason": "Same plastic curd5% recipe,121kcal,16protein,5fat,3carbs; retained250g pack.",
+    "evidence_path": "work/brand-expansion-20261206/dairy/duplicates.json"
+  },
+  {
+    "url": "https://5ka.ru/product/napitok-chaynyy-vkus-polza-smorodinovoe-lukoshko-s--4372324/",
+    "name": "Напиток чайный Вкус & Польза Смородиновое лукошко сухой ароматизированный 90г",
+    "reason": "no complete explicitly labelled nutrition block",
+    "evidence_path": "work/brand-expansion-20261206/other/detail25.txt"
+  },
+  {
+    "url": "https://5ka.ru/product/chipsy-vkus-polza-fruktovye-yablochnye-25g--4376479/",
+    "reason": "page unavailable or identity/nutrition absent",
+    "evidence_path": "work/brand-expansion-20261206/other/more27.txt"
+  },
+  {
+    "url": "https://5ka.ru/product/fistashki-vkus-polza-ochishchennye-40g--4455555/",
+    "reason": "page unavailable or identity/nutrition absent",
+    "evidence_path": "work/brand-expansion-20261206/other/nuts2.txt"
+  },
+  {
+    "origin": "other/candidates.json",
+    "name": "Клетчатка Вкус&Польза Сибирская витаминная поляна 280г",
+    "reason": "energy consistency requires review"
+  }
+]

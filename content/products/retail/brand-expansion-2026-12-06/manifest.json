@@ -1,0 +1,15 @@
+{
+  "sha256": {
+    "summary.json": "12ada2b4be41cbe8b6fbfab095214ab03bee3a083e501122b317eb39c6355c7a",
+    "input-manifest.json": "7fdb2894c5cb1a0116cdadb010f5f59d3e4e2df3346d4b889bbbcf76ba1e41ed",
+    "import-validation-stage1.json": "b8227a106d0f8cfdee451b01aa4d0800495dfa37b4024fef6b9ee16f513a1f7d",
+    "import-validation.json": "7bf04afa0ca7aee28ff26a5a384c36067804a9c8c87e5b65c5d82e43483cc97e",
+    "new-products.json": "6f180f3ed78f58671296d081c3c9f3e246bc1e056688fdbe40bf434ff5712835",
+    "review-holds.json": "9f41684ae53b699988a1805a737525567d61e80874fa89ac8cf840abe9a05fde",
+    "source-evidence.json": "a829907bcf35c1a694d5d3ddb9b66835aaaf47bd2d97c6c4d261fd9859e18f9a",
+    "diary-after-review.json": "fe123850c7cd0ba4287f09d43a30a79230f1812f335fbc3878fa984c0dc5323b",
+    "report.html": "382aab7e43bbdc3fb952967cdab065bf5b16a1814fdf285e08104359e023bfec",
+    "held-sources.json": "c1b01d8c7e236ec5e4a0535e75da18835c7d3e4dba8426e2fd8fb13c2f9f895c",
+    "remaining-targets.json": "4476ed2602dec96ef7c201d8292adc037f0d005e803d6a1509ae811e8ae8c7bb"
+  }
+}

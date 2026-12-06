@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import MealPlan from './MealPlan'
 import { RECIPE_PHOTOS, RECIPES } from './mealCatalog'
 import { api } from './telegram'
+import { calculateTargets, type ProfileData } from './profile'
 
 vi.mock('./telegram', () => ({ api: vi.fn(), putJson: (body: unknown) => ({ method: 'PUT', body: JSON.stringify(body) }) }))
 afterEach(() => { cleanup(); vi.clearAllMocks() })
@@ -362,11 +363,33 @@ it('дни тренировок из профиля помечены, порци
   expect(screen.getAllByText(/· тренировка/)).toHaveLength(3)
 })
 
+it('берёт базовую норму профиля, даже когда сегодня тренировочный день', () => {
+  render(<MealPlan onClose={vi.fn()} profile={{ sex: 'male', birth_year: 1995, height_cm: 180, weight_kg: 80, activity: 'moderate', goal: 'maintenance', training_days: [0, 2, 4],
+    targets: { calories: 2440, protein: 130, fat: 70, carbs: 300 }, targets_base: { calories: 2200, protein: 130, fat: 70, carbs: 240 } }} />)
+  build()
+  expect(screen.getByText('Ориентир — 2200 ккал в день')).toBeTruthy()
+})
+
+it('рассчитывает базовую норму, если сервер прислал только сегодняшнюю', () => {
+  const profile: ProfileData = { sex: 'male', birth_year: 1995, height_cm: 180, weight_kg: 80, activity: 'moderate', goal: 'maintenance', training_days: [0, 2, 4],
+    targets: { calories: 2440, protein: 130, fat: 70, carbs: 300 } }
+  render(<MealPlan onClose={vi.fn()} profile={profile} />)
+  build()
+  expect(screen.getByText(`Ориентир — ${calculateTargets(profile).calories} ккал в день`)).toBeTruthy()
+})
+
+it('показывает уменьшенную прибавку при шести тренировках в неделю', () => {
+  render(<MealPlan onClose={vi.fn()} profile={{ sex: 'male', birth_year: 1995, height_cm: 180, weight_kg: 80, activity: 'moderate', goal: 'maintenance', training_days: [0, 1, 2, 3, 4, 5] }} />)
+  build()
+  expect(screen.getByText(/В дни тренировок порции на 2% больше/)).toBeTruthy()
+})
+
 it('следующий рацион берёт норму, обновлённую по весу', async () => {
   const saved = { input: { days: 1, calories: 2400, allergies: '', disliked: '', liked: '', macros: { protein_g: 150, fat_g: 80, carbs_g: 270 } }, plan: null as unknown }
   saved.plan = (await import('./mealPrototype')).createMealPlan(saved.input)
   vi.mocked(api).mockImplementation(async (url) => url === '/api/meal-plan' ? saved : null)
-  render(<MealPlan onClose={vi.fn()} canEdit renew profile={{ sex: 'male', birth_year: 1995, height_cm: 180, weight_kg: 80, activity: 'moderate', goal: 'weight_loss', targets: { calories: 2200, protein: 150, fat: 70, carbs: 240 } }} />)
+  render(<MealPlan onClose={vi.fn()} canEdit renew profile={{ sex: 'male', birth_year: 1995, height_cm: 180, weight_kg: 80, activity: 'moderate', goal: 'weight_loss',
+    targets: { calories: 2440, protein: 150, fat: 70, carbs: 300 }, targets_base: { calories: 2200, protein: 150, fat: 70, carbs: 240 } }} />)
   expect(await screen.findByText(/Норма обновилась по твоему весу: 2400 → 2200 ккал/)).toBeTruthy()
   expect(screen.getByText('Ориентир — 2200 ккал в день')).toBeTruthy()
 })

@@ -30,6 +30,40 @@ describe('подбор блюд', () => {
   })
 })
 
+it.each([{ calories: 3000 }, { calories: 2000, proteinSnacks: true }])('исключает ржаные хлебцы при аллергии на глютен: %j', options => {
+  const input = { days: 7, allergies: 'глютен', disliked: '', liked: '', ...options }
+  const plan = createMealPlan(input)
+  expect(plan.days.flatMap(d => d.meals).flatMap(m => m.ingredients).some(i => i.productId === 'crispbread')).toBe(false)
+  const alternatives = replacementOptions(input, plan, 0, 0)
+  expect(alternatives.length).toBeGreaterThan(0)
+  expect(alternatives.every(o => o.meal.ingredients.every(i => i.productId !== 'crispbread'))).toBe(true)
+})
+
+it.each([
+  { cookingMode: 'varied' as const },
+  { cookingMode: 'varied' as const, budget: 0 },
+  { cookingMode: 'daily' as const },
+  { cookingMode: 'batch' as const },
+])('режим только быстрых блюд соблюдает 30 минут: %j', options => {
+  const plan = createMealPlan({ days: 7, calories: 2000, allergies: '', disliked: '', liked: '', quick: true, ...options })
+  for (const meal of plan.days.flatMap(d => d.meals)) expect(meal.minutes, meal.id).toBeLessThanOrEqual(30)
+})
+
+it('предлагает только быстрые замены и не оставляет закреплённый долгий рецепт', () => {
+  const input = { days: 1, calories: 2000, allergies: '', disliked: '', liked: '', quick: true }
+  const plan = createMealPlan(input, [], new Map([['0:lunch', 'pea-soup']]))
+  expect(plan.days[0].meals.every(m => m.minutes! <= 30)).toBe(true)
+  const alternatives = replacementOptions(input, plan, 0, 1)
+  expect(alternatives.length).toBeGreaterThan(0)
+  expect(alternatives.every(o => o.meal.minutes! <= 30)).toBe(true)
+})
+
+it('не ослабляет ограничение скорости, когда быстрые рецепты исключены', () => {
+  const input = { days: 1, calories: 2000, allergies: '', disliked: '', liked: '', quick: true,
+    dislikedRecipeIds: RECIPES.filter(r => r.minutes <= 30).map(r => r.id) }
+  expect(() => createMealPlan(input)).toThrow(/не хватает блюд/i)
+})
+
 it('учитывает выбранные приёмы и общие порции', () => {
   for (const days of [1, 7, 14]) {
     const input = { days, calories: 2000, allergies: '', disliked: '', liked: '', selectedMeals: ['breakfast'] as const, sharedMeals: ['breakfast'] as const, persons: 3 }
@@ -309,6 +343,15 @@ it('в дни тренировок порции больше, а за недел
   // a replacement keeps the day's size
   const options = replacementOptions({ ...input, dayFactors: f }, trained, 0, 1)
   expect(options[0].meal.nutrition.kcal).toBeGreaterThan(createMealPlan(input).days[0].meals[1].nutrition.kcal * .9)
+})
+
+it.each([1, 2, 3, 4, 5, 6])('сохраняет недельную норму при %i тренировках, отдых не ниже 90%', count => {
+  const week = [0, 1, 2, 3, 4, 5, 6]
+  const factors = trainingFactors(week, week.slice(0, count))!
+  expect(factors.reduce((sum, f) => sum + f, 0)).toBeCloseTo(7, 10)
+  expect(factors.slice(0, count).every(f => f > 1 && f <= 1.1)).toBe(true)
+  expect(factors.slice(count).every(f => f >= .9 && f < 1)).toBe(true)
+  expect(trainingFactors([...week, ...week], week.slice(0, count))!.reduce((sum, f) => sum + f, 0)).toBeCloseTo(14, 10)
 })
 
 it('замена ингредиента: во всей готовке блюда, с учётом ограничений', () => {

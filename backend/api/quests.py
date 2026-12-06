@@ -15,8 +15,9 @@ from backend.api.daily import water_goal
 from backend.api.deps import get_or_create_user, telegram_user
 from backend.api.stats import daily_series, targets
 from backend.core import clock
+from backend.core.gamification import MIN_WORKOUT_MINUTES, MIN_WORKOUT_SETS
 from backend.database.db import AsyncSession, get_session
-from backend.database.models import BodyMeasurement, FoodLog, Profile, User, WeeklyQuest
+from backend.database.models import BodyMeasurement, FoodLog, HabitCheck, Profile, User, WeeklyQuest, WorkoutLog, WorkoutSet
 from backend.database.rewards import award_xp
 
 router = APIRouter(prefix="/api")
@@ -78,16 +79,23 @@ async def progress(session: AsyncSession, user: User, week: date, until: date) -
     for at, kind in await session.execute(select(FoodLog.logged_at, FoodLog.meal_type).where(
             FoodLog.user_id == user.id, FoodLog.logged_at >= start, FoodLog.logged_at < end)):
         meals.setdefault(clock.local(at).date(), set()).add(kind)
+    habit_days = {d.isoformat() for d in await session.scalars(select(HabitCheck.day).where(
+        HabitCheck.user_id == user.id, HabitCheck.day >= week, HabitCheck.day <= until).distinct())}
+    set_count = select(func.count(WorkoutSet.id)).where(WorkoutSet.workout_log_id == WorkoutLog.id).scalar_subquery()
+    workouts = await session.scalar(select(func.count(WorkoutLog.id)).where(
+        WorkoutLog.user_id == user.id, WorkoutLog.completed_at >= start, WorkoutLog.completed_at < end,
+        WorkoutLog.completed_at >= WorkoutLog.started_at + timedelta(minutes=MIN_WORKOUT_MINUTES),
+        set_count >= MIN_WORKOUT_SETS)) or 0
     return {
         "diary_days": sum(d["kcal"] > 0 for d in days),
         "full_days": sum({"breakfast", "lunch", "dinner"} <= m for m in meals.values()),
         "norm_days": sum(bool(t) and abs(d["kcal"] - t["calories"]) <= 0.1 * t["calories"] for d in days),
-        "workouts": sum(d["workouts"] for d in days),
+        "workouts": workouts,
         "weigh": await session.scalar(select(func.count(BodyMeasurement.id)).where(
             BodyMeasurement.user_id == user.id, BodyMeasurement.weight_kg.is_not(None),
             BodyMeasurement.measured_on >= week, BodyMeasurement.measured_on <= until)) or 0,
         "water_days": sum(d["water_ml"] >= w_goal for d in days),
-        "active_days": sum(d["kcal"] > 0 or d["water_ml"] > 0 or d["workouts"] > 0 for d in days),
+        "active_days": sum(d["kcal"] > 0 or d["water_ml"] > 0 or d["workouts"] > 0 or d["date"] in habit_days for d in days),
     }
 
 

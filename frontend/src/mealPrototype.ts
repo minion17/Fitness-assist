@@ -20,7 +20,7 @@ export type PlanInput = {
   cookingMode?: CookingFrequency
   batchDays?: 2 | 7
   goalLabel?: string
-  quick?: boolean // dishes up to QUICK minutes are preferred
+  quick?: boolean // only dishes up to QUICK minutes
   proteinSnacks?: boolean // a snack every day, protein bars, yogurts and puddings first
   shop?: Shop // whose prices cost the plan; magnit by default
   dayFactors?: number[] // per plan day: how much bigger its portions are (training days), see trainingFactors
@@ -219,6 +219,7 @@ function setup(input: PlanInput) {
     const fr = fractions(withSnack)
     return slots.map((slot, index) => RECIPES.flatMap(r => {
       if (input.dislikedRecipeIds?.includes(r.id)) return []
+      if (input.quick && r.minutes > QUICK) return []
       if (slot === 'snack' ? r.meal !== 'snack' : r.meal === 'snack') return []
       const anyMain = shared && isMain(slot) && r.meal !== 'breakfast'
       if (r.meal !== slot && !(isMain(slot) && r.meal === 'main') && !anyMain) return []
@@ -239,10 +240,9 @@ function quality(input: PlanInput, meal: Meal, target: Nutrients, liked: Set<str
   const kcalError = Math.abs(meal.nutrition.kcal - target.kcal) / Math.max(1, target.kcal)
   let macroError = 0
   for (const key of macroKeys) macroError += Math.abs(meal.nutrition[key] - target[key]) / Math.max(5, target[key])
-  const slow = input.quick && (meal.minutes ?? 0) > QUICK ? 1.5 : 0
   // too little protein costs more than too much: it's the macro people fall short of
   const short = Math.max(0, target.protein_g - meal.nutrition.protein_g) / Math.max(5, target.protein_g)
-  return kcalError * 4 + macroError * .45 + short * 3.5 + (uses.get(meal.id) ?? 0) * .8 - meal.tags.filter(t => liked.has(t)).length * .55 + slow
+  return kcalError * 4 + macroError * .45 + short * 3.5 + (uses.get(meal.id) ?? 0) * .8 - meal.tags.filter(t => liked.has(t)).length * .55
     - (input.proteinSnacks && meal.tags.includes('proteinSnack') ? 2 : 0)
 }
 type Ctx = { selected: readonly Slot[]; fr: number[]; notes: string[] }
@@ -303,14 +303,15 @@ function scaleMeal(meal: Meal, f: number, shop?: Shop): Meal {
   return { ...meal, ingredients, nutrition, costRub: sumKnown(ingredients.map(i => packCost(...toBuy(i.productId, i.grams), false, shop))) }
 }
 const scaleDay = (day: Day, f: number, shop?: Shop): Day => { const meals = day.meals.map(m => scaleMeal(m, f, shop)); return { ...day, meals, totals: totals(meals) } }
-/** Training days eat TRAINING times more; the other days of the week a little less, so a week holds the same norm.
+/** Training days eat up to TRAINING times more; rest days give that energy back, never going below 90%.
  * `weekdays`: of each plan day, 0 = Mon; `training`: the training weekdays. */
 export const TRAINING = 1.1
 export function trainingFactors(weekdays: number[], training: readonly number[]): number[] | undefined {
   const t = new Set(training).size
   if (!t || t >= 7) return undefined
-  const rest = Math.max(.9, (7 - TRAINING * t) / (7 - t))
-  return weekdays.map(w => training.includes(w) ? TRAINING : Math.round(rest * 1000) / 1000)
+  const extra = Math.min(TRAINING - 1, .1 * (7 - t) / t)
+  const rest = 1 - extra * t / (7 - t)
+  return weekdays.map(w => training.includes(w) ? 1 + extra : rest)
 }
 /** The same plan moved to other dates: each day's portions rescaled from its old factor to the new one. */
 export function retime(input: PlanInput, plan: MealPlan, dayFactors: number[] | undefined): { input: PlanInput; plan: MealPlan } {

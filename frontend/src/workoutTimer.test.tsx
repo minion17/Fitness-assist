@@ -1,0 +1,104 @@
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import Workouts from './Workouts'
+import { api, ApiError } from './telegram'
+import type { Program } from './types'
+
+vi.mock('./telegram', async importOriginal => ({
+  ...await importOriginal<typeof import('./telegram')>(), api: vi.fn(),
+}))
+vi.mock('./MuscleReadiness', () => ({ default: () => null }))
+vi.mock('./trainingToday', () => ({ trainingToday: async () => null }))
+
+const apiMock = vi.mocked(api)
+const program: Program = {
+  id: 1, name: 'Тест', goal: 'custom', level: 'beginner', days_per_week: 1, description: null,
+  days: [{ id: 11, day_name: 'Кор', day_order: 0, exercises: [
+    { exercise_id: 7, name: 'Планка', sets: 2, reps: '30', rest_seconds: 20, unit: 'seconds', notes: null },
+  ] }],
+}
+const show = () => render(<Workouts programs={[program]} logs={[]} programId={1}
+  onSelectProgram={() => {}} canEdit onChanged={() => {}} onMinimize={() => {}} />)
+const savedBodies = () => apiMock.mock.calls.filter(([url]) => url.endsWith('/sets'))
+  .map(([, options]) => JSON.parse(options!.body as string))
+
+beforeEach(() => {
+  localStorage.clear()
+  apiMock.mockReset()
+  apiMock.mockImplementation(async url => url.startsWith('/api/exercises/last') ? {}
+    : url === '/api/workout-logs' ? { id: 99, title: 'Кор' }
+      : url.endsWith('/sets') ? { id: 101, record: null, xp_awarded: 0 } : { ok: true })
+})
+afterEach(() => { cleanup(); vi.restoreAllMocks() })
+
+test('a running timed set continues across collapse with its original set and elapsed time', async () => {
+  const start = Date.now()
+  const clock = vi.spyOn(Date, 'now').mockReturnValue(start)
+  const first = show()
+  fireEvent.click(screen.getByRole('button', { name: 'Начать тренировку' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Сохранить подход 1' }))
+  await waitFor(() => expect(screen.getByRole('button', { name: /Завершить тренировку · 1/ })).toBeTruthy())
+  fireEvent.click(screen.getByRole('button', { name: 'Засечь время' }))
+  clock.mockReturnValue(start + 47000)
+  fireEvent.click(screen.getByRole('button', { name: /Свернуть тренировку/ }))
+  first.unmount()
+
+  clock.mockReturnValue(start + 60000)
+  show()
+  expect(screen.getByRole('button', { name: 'Завершить подход' })).toBeTruthy()
+  expect(screen.getByRole('timer').textContent).toBe('01:00')
+  fireEvent.click(screen.getByRole('button', { name: 'Завершить подход' }))
+  await waitFor(() => expect(screen.getByText('Подход 2 · 60 с')).toBeTruthy())
+  expect(savedBodies()).toEqual([
+    { exercise_id: 7, set_number: 1, duration_seconds: 30, weight_kg: 0 },
+    { exercise_id: 7, set_number: 2, duration_seconds: 60, weight_kg: 0 },
+  ])
+})
+
+test('a stopped timed set retains its measured seconds after a failed save and reload', async () => {
+  const start = Date.now()
+  const clock = vi.spyOn(Date, 'now').mockReturnValue(start)
+  let failSave = true
+  apiMock.mockImplementation(async url => {
+    if (url.startsWith('/api/exercises/last')) return {}
+    if (url === '/api/workout-logs') return { id: 99, title: 'Кор' }
+    if (url.endsWith('/sets')) {
+      if (failSave) throw new ApiError(422, 'Подход не сохранился')
+      return { id: 101, record: null, xp_awarded: 0 }
+    }
+    return { ok: true }
+  })
+  const first = show()
+  fireEvent.click(screen.getByRole('button', { name: 'Начать тренировку' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Засечь время' }))
+  clock.mockReturnValue(start + 47000)
+  fireEvent.click(screen.getByRole('button', { name: 'Завершить подход' }))
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Сохранить подход' })).toBeTruthy())
+  first.unmount()
+
+  clock.mockReturnValue(start + 137000)
+  show()
+  expect(screen.getByRole('timer').textContent).toBe('00:47')
+  failSave = false
+  fireEvent.click(screen.getByRole('button', { name: 'Сохранить подход' }))
+  await waitFor(() => expect(screen.getByText('Подход 1 · 47 с')).toBeTruthy())
+  expect(savedBodies()).toEqual([
+    { exercise_id: 7, set_number: 1, duration_seconds: 47, weight_kg: 0 },
+    { exercise_id: 7, set_number: 1, duration_seconds: 47, weight_kg: 0 },
+  ])
+})
+
+test('a workout saved before work timers were persisted still restores its rest clock', () => {
+  const start = Date.now()
+  vi.spyOn(Date, 'now').mockReturnValue(start)
+  localStorage.setItem('setly-active-workout', JSON.stringify({
+    programId: 1, dayId: 11, title: 'Кор', logId: 99, startedAt: start - 60000, cur: 0,
+    sets: [[{ reps: '30', weight: '', saved: true, id: 101 }, { reps: '30', weight: '', saved: false }]],
+    records: [], rest: null,
+    restClock: { end: start + 20000, result: 'Подход 1 · 30 с', ei: 0, si: 0 },
+  }))
+  show()
+  expect(screen.getByRole('timer').textContent).toBe('00:20')
+  expect(screen.getByText('Подход 1 · 30 с')).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Отменить' })).toBeTruthy()
+})

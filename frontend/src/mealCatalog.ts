@@ -25,7 +25,7 @@ const names: Record<string, [string, string[]]> = {
  mince: ['Говяжий фарш 15% жира', ['beef', 'meat']], tuna: ['Тунец в с/с', ['fish', 'tuna']],
  pollock: ['Минтай', ['fish']], oatMilk: ['Молоко овсяное', ['oats', 'gluten']],
  walnut: ['Грецкий орех', ['nuts', 'walnut']], kefir: ['Кефир 2.5%', ['dairy']], honey: ['Мёд натуральный', ['honey']],
- hummus: ['Хумус', ['legumes', 'chickpeas', 'sesame']], crispbread: ['Хлебцы ржаные', ['rye']],
+ hummus: ['Хумус', ['legumes', 'chickpeas', 'sesame']], crispbread: ['Хлебцы ржаные', ['rye', 'gluten']],
  peanutPaste: ['Арахисовая паста', ['nuts', 'legumes']], tofu: ['Тофу', ['soy', 'legumes']],
  lavash: ['Лаваш', ['gluten', 'wheat']], edamame: ['Эдамаме', ['soy', 'legumes']], soyMilk: ['Молоко соевое', ['soy']],
  feta: ['Сыр Фета', ['dairy']], rawCod: ['Треска', ['fish']], rawTurkey: ['Индейка филе', ['turkey', 'poultry', 'meat']],

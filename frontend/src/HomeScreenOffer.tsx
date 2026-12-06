@@ -1,4 +1,4 @@
-// «Nextly на экране телефона»: offered on Home from the 3rd day of use, once, where Telegram can add the icon.
+// «SETLY на экране телефона»: offered on Home from the 3rd day of use, once, where Telegram can add the icon.
 import { useEffect, useState } from 'react'
 import { addToHomeScreen, homeScreenStatus } from './device'
 import { tg } from './telegram'
@@ -27,7 +27,7 @@ export default function HomeScreenOffer() {
   const close = () => { setShow(false); try { localStorage.setItem(DONE, '1') } catch { /* private mode */ } }
   if (!show) return null
   return <section className="card home-screen-offer">
-    <span><b>Nextly на экране телефона</b><small className="sub">Открывай одним касанием, как обычное приложение</small></span>
+    <span><b>SETLY на экране телефона</b><small className="sub">Открывай одним касанием, как обычное приложение</small></span>
     <button className="btn btn-side" onClick={() => { addToHomeScreen(); close() }}>Добавить</button>
     <button className="icon-btn" aria-label="Не сейчас" onClick={close}>✕</button>
   </section>

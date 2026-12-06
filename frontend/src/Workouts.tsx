@@ -381,7 +381,8 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
   const [cur, setCur] = useState(kept?.cur ?? 0) // the exercise on screen ("player": one at a time)
   const [list, setList] = useState(false)  // or all of them as a list
   const [guideExercise, setGuideExercise] = useState<PlannedExercise | null>(null)
-  const [timer, setTimer] = useState<SessionTimer | null>(() => kept?.restClock && kept.restClock.end > Date.now() ? { phase: 'rest', ...kept.restClock } : null)
+  const [timer, setTimer] = useState<SessionTimer | null>(() => kept?.workClock ? { phase: 'work', ...kept.workClock }
+    : kept?.restClock && kept.restClock.end > Date.now() ? { phase: 'rest', ...kept.restClock } : null)
   useEffect(() => {
     if (!timer || (timer.phase === 'work' && timer.stoppedSeconds !== undefined)) return
     const id = window.setInterval(() => {
@@ -529,8 +530,9 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
 
   useEffect(() => { // kept on the phone as it goes; cleared on «Назад» and at the summary
     if (summary) return
+    const workClock = timer?.phase === 'work' ? { exercise: timer.exercise, set: timer.set, start: timer.start, stoppedSeconds: timer.stoppedSeconds } : null
     const restClock = timer?.phase === 'rest' ? { end: timer.end, result: timer.result, ei: timer.ei, si: timer.si } : null
-    saveActive({ programId: program.id, dayId: day.id, title: day.day_name, logId, startedAt, cur, sets, records, rest, restClock, swapped })
+    saveActive({ programId: program.id, dayId: day.id, title: day.day_name, logId, startedAt, cur, sets, records, rest, workClock, restClock, swapped })
   }, [program.id, day.id, day.day_name, logId, startedAt, cur, sets, records, rest, timer, summary, swapped])
 
   function exit() {

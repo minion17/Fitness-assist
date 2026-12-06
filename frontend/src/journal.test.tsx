@@ -545,6 +545,23 @@ test('consent: nothing goes on without the main tick; health is a separate, opti
   expect(apiMock).toHaveBeenCalledWith('/api/consent', expect.objectContaining({ body: JSON.stringify({ health: false }) }))
 })
 
+test('privacy export reports failures and allows retrying', async () => {
+  apiMock.mockRejectedValueOnce(new ApiError(500, 'Сбой'))
+  render(<PrivacyCard consent={{ ok: true, health: true, url: null }} onHealth={() => {}} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Скачать' }))
+  expect(await screen.findByRole('alert')).toBeTruthy()
+  expect(screen.queryByText('Файл придёт в чат с ботом через минуту')).toBeNull()
+  apiMock.mockResolvedValueOnce({ ok: true })
+  fireEvent.click(screen.getByRole('button', { name: 'Скачать' }))
+  expect(await screen.findByText('Файл придёт в чат с ботом через минуту')).toBeTruthy()
+})
+
+test('privacy export cannot claim success outside an authenticated session', async () => {
+  render(<PrivacyCard consent={{ ok: true, health: true, url: null }} onHealth={() => {}} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Скачать' }))
+  expect(await screen.findByRole('alert')).toBeTruthy()
+})
+
 test('privacy card: deleting the account asks first, then calls the API', async () => {
   render(<PrivacyCard consent={{ ok: true, health: true, url: null }} onHealth={() => {}} />)
   fireEvent.click(screen.getByRole('button', { name: 'Удалить аккаунт и все данные' }))

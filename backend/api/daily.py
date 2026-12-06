@@ -120,7 +120,7 @@ async def streak_state(session: AsyncSession, user: User, today: date) -> tuple[
         days.setdefault(d, {"kcal": 0.0, "water_ml": 0, "workouts": 0})["frozen"] = True
     # missed days right before today (today itself can still be filled) are covered if there are enough freezes
     gap, d = [], today - timedelta(days=1)
-    while d not in days and len(gap) < user.streak_freezes:
+    while (d not in days or not is_active(days[d])) and len(gap) < user.streak_freezes:
         gap.append(d)
         d -= timedelta(days=1)
     if gap and d in days and is_active(days[d]):

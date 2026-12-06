@@ -2,7 +2,7 @@
 // Also the Profile card to change the health consent or delete the account.
 import { useState } from 'react'
 import { saveSnapshot } from './snapshot'
-import { api, postJson, tg } from './telegram'
+import { api, ApiError, postJson, tg } from './telegram'
 import { Sheet } from './ui'
 
 export type ConsentState = { ok: boolean; health: boolean; url: string | null }
@@ -30,7 +30,7 @@ export default function Consent({ url, onDone }: { url: string | null; onDone: (
   return (
     <main className="screen consent">
       <h1 className="home-title">Перед началом</h1>
-      <p className="sub">Nextly хранит анкету, дневник питания, воду, тренировки и замеры, чтобы считать твою норму и напоминать о важном. Данные не продаём и не передаём рекламным сетям.</p>
+      <p className="sub">SETLY хранит анкету, дневник питания, воду, тренировки и замеры, чтобы считать твою норму и напоминать о важном. Данные не продаём и не передаём рекламным сетям.</p>
       <section className="card">
         <label className="consent-check">
           <input type="checkbox" checked={main} onChange={(e) => setMain(e.target.checked)} />
@@ -54,10 +54,22 @@ export function PrivacyCard({ consent, onHealth }: { consent: ConsentState; onHe
   const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle')
 
   const [exported, setExported] = useState<'idle' | 'busy' | 'sent'>('idle')
+  const [exportError, setExportError] = useState('')
   async function exportData() { // the bot sends a zip of CSV files: the data is yours, take it anywhere
+    setExportError('')
     setExported('busy')
-    try { await api('/api/export', postJson({})) } catch { /* 429: already on its way */ }
-    setExported('sent')
+    try {
+      const result = await api('/api/export', postJson({}))
+      if (result === null) throw new Error('Нет авторизации')
+      setExported('sent')
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 429) {
+        setExported('sent')
+      } else {
+        setExported('idle')
+        setExportError('Не удалось запросить файл. Проверь подключение и попробуй ещё раз.')
+      }
+    }
   }
 
   async function toggleHealth() {
@@ -87,6 +99,7 @@ export function PrivacyCard({ consent, onHealth }: { consent: ConsentState; onHe
         <div className="row-main"><div className="row-title">Мои данные</div><div className="row-sub">{exported === 'sent' ? 'Файл придёт в чат с ботом через минуту' : 'Питание, вес, вода и тренировки — таблицами для Excel'}</div></div>
         <button className="link" disabled={exported !== 'idle'} onClick={exportData}>{exported === 'busy' ? '…' : exported === 'sent' ? '✓' : 'Скачать'}</button>
       </div>
+      {exportError && <p className="error" role="alert">{exportError}</p>}
       {consent.url && <a className="link" href={consent.url} target="_blank" rel="noreferrer">Политика конфиденциальности</a>}
       <button className="link danger" onClick={() => setAsk(true)}>Удалить аккаунт и все данные</button>
       </div>

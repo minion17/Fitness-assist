@@ -4,7 +4,7 @@ import TasteDeck from './TasteDeck'
 import { plural } from './plural'
 import { api, postJson, putJson } from './telegram'
 import { calculateTargets, type Goal, type ProfileData } from './profile'
-import { ALLERGY_CHIPS, budgetRange, CHILD, cookedFor, createMealPlan, DISLIKE_CHIPS, lockedDishes, rebuildDay, reshuffle, replacementOptions, retime, swapIngredient, swapOptions, tagsOf, TRAINING, trainingFactors, type PlanInput, type MealPlan as GeneratedPlan } from './mealPrototype'
+import { ALLERGY_CHIPS, budgetRange, CHILD, cookedFor, createMealPlan, DISLIKE_CHIPS, lockedDishes, rebuildDay, reshuffle, replacementOptions, retime, swapIngredient, swapOptions, tagsOf, trainingFactors, type PlanInput, type MealPlan as GeneratedPlan } from './mealPrototype'
 import MealRange from './MealRange'
 import PlanShopping from './PlanShopping'
 import './MealOverview.css'
@@ -95,6 +95,7 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
   const [building, setBuilding] = useState(-1) // the build animation's line on screen; -1: not building
   const [allTastes, setAllTastes] = useState(false)
   const [today] = useState(() => iso(new Date()))
+  const baseTargets = profile ? (profile.targets_base ?? calculateTargets(profile)) : null
   /** Bigger portions on the profile's training days, for a plan starting on `first`. */
   const factorsFrom = (first: string, n: number) => trainingFactors(Array.from({ length: n }, (_, i) => (new Date(`${shift(first, i)}T12:00`).getDay() + 6) % 7), profile?.training_days ?? [])
   // products already at home, ticked in the shopping list; kept on this device for the next plans too
@@ -149,7 +150,7 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
   const nextPlan = (input: PlanInput, previous: GeneratedPlan) => {
     try {
       // the norm follows the weight (it's recalculated weekly in the profile): a plan made by it takes the new one
-      const norm = input.macros && profile?.targets
+      const norm = input.macros && baseTargets
       const fresh: PlanInput = { ...input, ...(norm ? { calories: norm.calories, macros: { protein_g: norm.protein, fat_g: norm.fat, carbs_g: norm.carbs } } : {}), dayFactors: factorsFrom(start || today, input.days) }
       setPlan(createMealPlan(fresh, previous.days.flatMap(d => d.meals.map(m => m.id)))); setPlanInput(fresh); setCalorieOverride(String(fresh.calories))
       setIsSaved(false)
@@ -198,7 +199,7 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
     catch { setError('Не удалось сохранить ответы. Проверь подключение и попробуй ещё раз.') }
   }
   const selectedGoal: Goal = goal === GOALS.weight_loss ? (profile?.goal === 'fat_loss' ? 'fat_loss' : 'weight_loss') : goal === GOALS.mass_gain ? (profile?.goal === 'muscle_gain' ? 'muscle_gain' : 'mass_gain') : 'maintenance'
-  const targets = profile ? (selectedGoal === profile.goal && profile.targets && (!sex || sex === profile.sex) ? profile.targets : calculateTargets({ ...profile, sex: sex ?? profile.sex }, selectedGoal)) : null
+  const targets = profile ? (selectedGoal === profile.goal && (!sex || sex === profile.sex) ? baseTargets : calculateTargets({ ...profile, sex: sex ?? profile.sex }, selectedGoal)) : null
   const defaultCalories = targets?.calories ?? (goal === GOALS.weight_loss ? 1800 : goal === GOALS.mass_gain ? 2200 : 2000)
   const inputFor = (override: number | null): PlanInput => ({ days: Number.parseInt(days), calories: override ?? defaultCalories, allergies, disliked, liked, goalLabel: goal, cookingMode, batchDays, ...(quick ? { quick } : {}), ...(proteinSnacks && diet !== 'vegan' ? { proteinSnacks } : {}), persons, ...(persons > 1 && children ? { children } : {}), selectedMeals, sharedMeals: persons > 1 ? sharedMeals : [], dietary: diet, likedRecipeIds: likedRecipes, dislikedRecipeIds: dislikedRecipes, budget: budget.trim() ? Number(budget) : null, dayFactors: factorsFrom(start || today, Number.parseInt(days)), ...(shop !== 'magnit' ? { shop } : {}), ...(targets && override === null ? { macros: { protein_g: targets.protein, fat_g: targets.fat, carbs_g: targets.carbs } } : {}) })
   // what a week of these answers costs, for the budget step; the key leaves out the budget, so dragging doesn't recount
@@ -390,7 +391,7 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
         </div>
         {variantNote ? <p className="sub plan-variant-note" role="status">{variantNote}{previous && <> <button className="link" onClick={undo}>Вернуть как было</button></>}</p>
           : !locks.size && <p className="sub">Понравилось блюдо — открой день и нажми 🔒: «Перемешать» его оставит, остальное подберёт заново.</p>}
-        {planInput?.dayFactors && <p className="sub">В дни тренировок порции на {Math.round((TRAINING - 1) * 100)}% больше, в остальные — чуть меньше: за неделю выходит та же норма.</p>}
+        {planInput?.dayFactors?.some(f => f > 1) && <p className="sub">В дни тренировок порции на {Math.round((Math.max(...planInput.dayFactors) - 1) * 100)}% больше, в остальные — чуть меньше: за неделю выходит та же норма.</p>}
         {snack && <p className="sub">Добавили перекус: при {planInput?.calories} ккал три тарелки вышли бы слишком большими.</p>}
         {diet === 'vegan' && <p className="sub">Белок в растительном меню — из тофу, нута, чечевицы, маша, орехов и соевого протеина. Если протеин не нужен, напиши «протеин» в «Что не ешь».</p>}
         {plan.warnings.map(w => <p className="sub" key={w}>{w}</p>)}
@@ -422,7 +423,7 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
     {view === 'result' && canEdit && !isSaved && <button className="btn meal-plan-next" disabled={savingPlan} onClick={savePlan}>{savingPlan ? 'Сохраняем…' : 'Сохранить и использовать рацион'}</button>}
     {view === 'result' && canEdit && isSaved && plan && planInput && <button className="btn meal-plan-next" onClick={() => nextPlan(planInput, plan)}>Составить следующий рацион</button>}
     {view === 'result' && canEdit && isSaved && savedPlan && !savedPlan.next_start && <button className="btn btn-ghost meal-plan-next" disabled={savingPlan} onClick={repeat}>Повторить эти блюда</button>}
-    {view === 'result' && !canEdit && <p className="sub">В деморежиме рацион доступен до закрытия страницы. Чтобы сохранить, открой Nextly в своём аккаунте.</p>}
+    {view === 'result' && !canEdit && <p className="sub">В деморежиме рацион доступен до закрытия страницы. Чтобы сохранить, открой SETLY в своём аккаунте.</p>}
     {view === 'form' && preview && <Preview plan={preview} />}
     {view === 'form' && step < flow.length - 1 && current !== 'days' && <button className="link plan-skip" onClick={() => { setError(''); setStep(flow.length - 1) }}>Остальное по умолчанию</button>}
     {view === 'form' ? <button className="btn meal-plan-next" disabled={loading} onClick={next}>{step >= flow.length - 1 ? 'Посмотреть ответы' : 'Продолжить'}</button>
@@ -551,6 +552,6 @@ function AskFamily({ plan }: { plan: GeneratedPlan }) {
   return <div className="share-list-to">
     <p className="sub">В какой чат отправить? Каждый проголосует 👍 или 👎 за блюда.</p>
     {chats.map(c => <button key={c.id} className="btn btn-ghost" onClick={() => send(c.id)}>{c.title}</button>)}
-    {!chats.length && <p className="sub">Добавь Nextly в семейный чат (команда /group в боте) и нажмите там «Участвую» — тогда меню можно будет отправить на голосование.</p>}
+    {!chats.length && <p className="sub">Добавь SETLY в семейный чат (команда /group в боте) и нажмите там «Участвую» — тогда меню можно будет отправить на голосование.</p>}
   </div>
 }

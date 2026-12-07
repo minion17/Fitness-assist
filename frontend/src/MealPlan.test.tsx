@@ -204,7 +204,12 @@ it('подготовлены фотографии для 25 блюд рацио�
 // new dishes whose photos are being made: shown with a food icon until then; take an id out once its photo is in
 const PHOTO_WANTED = ['protein-pancakes', 'egg-white-omelette', 'protein-syrniki', 'protein-porridge', 'curd-frittata', 'turkey-cutlets',
   'salmon-bulgur', 'shrimp-pasta', 'squid-rice', 'beef-beans', 'chicken-shawarma', 'tuna-egg-salad', 'protein-cocoa-cream', 'tuna-sandwich',
-  'protein-nice-cream', 'mug-curd-cake', 'eggs-hummus', 'protein-peanut-shake']
+  'protein-nice-cream', 'mug-curd-cake', 'eggs-hummus', 'protein-peanut-shake',
+  'grain-curd-toast', 'ricotta-pancakes', 'egg-tortilla-wrap', 'quinoa-yogurt-bowl', 'ham-omelette', 'curd-oats-casserole', 'mushroom-omelette',
+  'protein-oat-muffins', 'egg-mozzarella-toast', 'adygei-crispbread', 'chicken-quinoa-salad', 'thigh-rice-broccoli', 'mackerel-potato',
+  'beef-liver-mash', 'turkey-white-beans', 'chicken-mushroom-buckwheat', 'beef-bulgur', 'tuna-rice-bowl', 'chicken-quesadilla', 'cod-curd-crust',
+  'turkey-meatball-soup', 'shrimp-fried-rice', 'squid-egg-salad', 'beef-meatballs-pasta', 'grain-curd-berries', 'ricotta-protein-berries',
+  'mozzarella-tomato', 'ham-lavash-roll', 'kefir-protein-shake', 'curd-banana-cocoa', 'egg-white-muffins', 'tuna-egg-crispbread']
 
 it('каждая карточка вкуса показывает фото блюда, а блюдо без фото — значок', () => {
   render(<MealPlan onClose={vi.fn()} />)

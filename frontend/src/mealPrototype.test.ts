@@ -232,7 +232,7 @@ it('добирает большую калорийность перекусом'
   }
   expect(createMealPlan({ days: 1, calories: 2000, allergies: '', disliked: '', liked: '' }).days[0].meals).toHaveLength(3)
   // every snack excluded: three meals, no error
-  const vegan = createMealPlan({ days: 3, calories: 3000, allergies: '', disliked: '', liked: '', dietary: 'vegan', dislikedRecipeIds: ['apple-peanut', 'hummus-crispbread', 'peanut-crispbread', 'edamame', 'soy-banana', 'soy-protein-shake'] })
+  const vegan = createMealPlan({ days: 3, calories: 3000, allergies: '', disliked: '', liked: '', dietary: 'vegan', dislikedRecipeIds: RECIPES.filter(r => r.meal === 'snack').map(r => r.id) })
   expect(vegan.days[0].meals.every(m => m.meal !== 'snack')).toBe(true)
 })
 

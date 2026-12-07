@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import Food from './Food'
+import { RECIPE_PHOTOS } from './DishPhoto'
 import { api } from './telegram'
 vi.mock('./telegram', () => ({ api: vi.fn(), publicGet: vi.fn(), postJson: (body: unknown) => ({ method: 'POST', body: JSON.stringify(body) }), putJson: (body: unknown) => ({ method: 'PUT', body: JSON.stringify(body) }), ApiError: Error, tg: undefined }))
 afterEach(cleanup)
@@ -31,7 +32,7 @@ test('дневник открывает рецепт без записи еды 
   })
   render(<Food day={{ date: '2026-11-15', items: [], totals: { kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0 } }} canEdit onAdd={vi.fn()} onDelete={vi.fn()} />)
   const open = await screen.findByRole('button', { name: `Открыть Завтрак — ${breakfast.name}` })
-  expect(open.querySelector('img')?.getAttribute('src')).toBe(`/images/recipes/${breakfast.id}.jpg`)
+  expect(open.querySelector('img')?.getAttribute('src')).toEqual(RECIPE_PHOTOS.has(breakfast.id) ? `/images/recipes/${breakfast.id}.jpg` : expect.stringMatching(/^\/emoji\//)) // a dish waiting for its photo shows an icon
   fireEvent.click(open)
   expect(await screen.findByRole('dialog', { name: breakfast.name })).toBeTruthy() // the recipe card loads with the planner
   expect(screen.getByText('Как приготовить')).toBeTruthy()

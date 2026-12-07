@@ -64,7 +64,7 @@ const terms: Record<string, RegExp> = {
   gluten: /глютен[ау]?/, wheat: /пшениц[аыуе]?|пшеничн(ый|ая|ое|ые)/,
   oats: /овес|овса|овсян(ка|ку|ки|ая|ые|ую)|геркулес[а]?/,
   nuts: /орех(и|ов|а|ам)?|миндал[ьяю]?|кешью|фундук[а]?|арахис[ау]?/,
-  walnut: /грецк(ий|ие|их|ого)/, fish: /рыб[аыуе]?|рыбн(ый|ое|ая|ые)|минта[йя]|треск[аиу]|лосос[ья]|горбуш[аиу]|форел[ьи]|скумбри[яию]/,
+  walnut: /грецк(ий|ие|их|ого)/, fish: /рыб[аыуе]?|рыбн(ый|ое|ая|ые)|минта[йя]|треск[аиу]|лосос[ья]|горбуш[аиу]|форел[ьи]|скумбри[яию]|сельд[ьи]/,
   chicken: /куриц[аыуе]?|курин(ая|ое|ый|ые|ого|ую)|кур(у|ы|а)/,
   turkey: /индейк[аиуе]|индюш(ка|ку|ки)/, poultry: /птиц[аыуе]/, meat: /мяс[оауе]|мясн(ое|ые|ого)/,
   rice: /рис[ауе]?|рисов(ый|ая|ое|ые)/, millet: /пшено|пшена|пшенн(ая|ые|ое|ую)/,
@@ -87,11 +87,14 @@ const terms: Record<string, RegExp> = {
   legumes: /бобов(ые|ых|ая|ый)/, honey: /мед[ау]?|медов(ый|ая|ое)/, rye: /рж(аной|аные|аная|ь)/,
   tofu: /тофу/, liver: /печен(ь|и|ью)|печенк[аиу]/, hummus: /хумус[ау]?/, walnutAny: /грецк(ий|ие)/,
   proteinPowder: /протеин[ау]?|протеинов(ый|ые|ого)/, whey: /протеин[ау]?|протеинов(ый|ые|ого)|сывороточн(ый|ого|ые)/,
-  squid: /кальмар(ы|ов|а)?/, bulgur: /булгур[ау]?/, quinoa: /киноа/, cocoa: /какао/, spinach: /шпинат[ау]?/,
+  squid: /кальмар(ы|ов|а)?/, bulgur: /булгур[ау]?/, quinoa: /киноа/,
+  pork: /свинин[аыуе]?|свин(ой|ая|ое|ые)/, beet: /свекл[аыуе]|свекольн(ый|ая|ые)/, avocado: /авокадо/, chia: /чиа/, dates: /финик(и|ов)?/,
+  corn: /кукуруз[аыуе]|кукурузн(ая|ые|ый|ую)/, zucchini: /кабач(ок|ки|ков|ка)/, eggplant: /баклажан(ы|ов|а)?/, barley: /перлов(ка|ки|ку|ая)|ячмен[ья]/,
+  apricot: /кураг[аиу]|абрикос(ы|ов)?/, plum: /чернослив[а]?|слив[аыу]/, cocoa: /какао/, spinach: /шпинат[ау]?/,
 }
 /** Foods people often name that none of our dishes has: «клубника» is no reason to refuse a plan. A word that is in
  * neither list (say «казеин», which hides in milk) still stops the plan: guessing is not safe with allergies. */
-export const ABSENT = /клубник[аиу]?|земляник[аиу]?|малин[аыу]|черник[аиу]|голубик[аиу]|ежевик[аиу]|киви|ананас(ы|ов)?|манго|персик(и|ов)?|абрикос(ы|ов)?|слив[аыу]|хурм[аыу]|гранат(ы|ов)?|дын[яиюь]|арбуз(ы|ов|а)?|шоколад[ау]?|кофе|чай|горчиц[аыу]|сельдере[йя]|краб(ы|ов)?|мидии|мидий|устриц[аы]?|моллюск(и|ов)?|свинин[аыу]|баранин[аыу]|утк[аиу]|кролик[а]?|авокадо|кукуруз[аыу]|баклажан(ы|ов)?|кабач(ок|ки|ков)|алкогол[ья]|вино|пиво|желатин[а]?|ваниль|корица|имбир[ья]|мак[а]?|лен|льна|кедров(ые|ых)|фисташк(и|ек)|пекан|кокос[а]?|авокадо/
+export const ABSENT = /клубник[аиу]?|земляник[аиу]?|малин[аыу]|черник[аиу]|голубик[аиу]|ежевик[аиу]|киви|ананас(ы|ов)?|манго|персик(и|ов)?|хурм[аыу]|гранат(ы|ов)?|дын[яиюь]|арбуз(ы|ов|а)?|шоколад[ау]?|кофе|чай|горчиц[аыу]|сельдере[йя]|краб(ы|ов)?|мидии|мидий|устриц[аы]?|моллюск(и|ов)?|баранин[аыу]|утк[аиу]|кролик[а]?|алкогол[ья]|вино|пиво|желатин[а]?|ваниль|корица|имбир[ья]|мак[а]?|лен|льна|кедров(ые|ых)|фисташк(и|ек)|пекан|кокос[а]?/
 
 /** Quick picks for the questionnaire: every word is one the parser knows; every dislike is in some dish. */
 export const ALLERGY_CHIPS = ['орехи', 'арахис', 'глютен', 'молочное', 'яйца', 'рыба', 'морепродукты', 'соя', 'кунжут', 'мёд', 'цитрусы']
@@ -510,8 +513,9 @@ export function rebuildDay(input: PlanInput, plan: MealPlan, dayIndex: number): 
 }
 
 /** Ingredients that stand in for each other in a dish, same grams: a group is one kind of food. */
-const SWAPS = [['chicken', 'turkey'], ['rawChicken', 'rawTurkey'], ['fish', 'cod'], ['pollock', 'rawCod'], ['rice', 'buckwheat', 'millet'],
-  ['milk', 'soyMilk', 'oatMilk'], ['apple', 'banana'], ['peanut', 'walnut']]
+const SWAPS = [['chicken', 'turkey'], ['rawChicken', 'rawTurkey', 'chickenThigh', 'pork'], ['fish', 'cod'], ['pollock', 'rawCod'],
+  ['rice', 'buckwheat', 'millet', 'bulgur', 'quinoa'], ['milk', 'soyMilk', 'oatMilk', 'almondMilk'], ['apple', 'banana'], ['peanut', 'walnut', 'almond'],
+  ['curd', 'curd5', 'grainCurd'], ['yogurt', 'greek0'], ['tuna', 'salmonTin'], ['pasta', 'eggNoodles'], ['zucchini', 'eggplant'], ['cauliflower', 'rawBroccoli']]
 /** What can replace this ingredient, given the answers (no allergen or disliked food). */
 export function swapOptions(input: PlanInput, productId: string): { id: string; name: string }[] {
   const { excluded } = setup(input)

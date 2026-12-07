@@ -27,3 +27,25 @@ export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
       strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={PATHS[name]} /></svg>
   )
 }
+
+// Tab bar: each icon is an outline plus a solid "fill" shape under it that lights up on the current tab (styled in index.css).
+const NAV = {
+  home: { line: 'M4 10.3 12 4l8 6.3v8.2a2 2 0 0 1-2 2h-3.2v-5.2a1 1 0 0 0-1-1h-3.6a1 1 0 0 0-1 1v5.2H6a2 2 0 0 1-2-2z',
+    fill: 'M4 10.3 12 4l8 6.3v8.2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z' },
+  food: { line: 'M3.5 11.5h17a8.5 8.5 0 0 1-8.5 8.5h0a8.5 8.5 0 0 1-8.5-8.5zM9 8c0-1.2 1.2-1.6 1.2-2.8M13.5 8c0-1.2 1.2-1.6 1.2-2.8',
+    fill: 'M3.5 11.5h17a8.5 8.5 0 0 1-8.5 8.5h0a8.5 8.5 0 0 1-8.5-8.5z' },
+  workouts: { line: 'M4.75 7.75a1.75 1.75 0 0 1 3.5 0v8.5a1.75 1.75 0 0 1-3.5 0zM15.75 7.75a1.75 1.75 0 0 1 3.5 0v8.5a1.75 1.75 0 0 1-3.5 0zM8.25 12h7.5M2 10.25v3.5M22 10.25v3.5',
+    fill: 'M4.75 7.75a1.75 1.75 0 0 1 3.5 0v8.5a1.75 1.75 0 0 1-3.5 0zM15.75 7.75a1.75 1.75 0 0 1 3.5 0v8.5a1.75 1.75 0 0 1-3.5 0z' },
+  progress: { line: 'M4 15.5a1.5 1.5 0 0 1 3 0V20H4zM10.5 10.5a1.5 1.5 0 0 1 3 0V20h-3zM17 5.5a1.5 1.5 0 0 1 3 0V20h-3zM3 20h18',
+    fill: 'M4 15.5a1.5 1.5 0 0 1 3 0V20H4zM10.5 10.5a1.5 1.5 0 0 1 3 0V20h-3zM17 5.5a1.5 1.5 0 0 1 3 0V20h-3z' },
+  profile: { line: 'M12 11.5a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5zM4.5 20c.6-3.6 3.6-5.5 7.5-5.5s6.9 1.9 7.5 5.5',
+    fill: 'M12 11.5a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5zM4.5 20c.6-3.6 3.6-5.5 7.5-5.5s6.9 1.9 7.5 5.5z' },
+} as const
+
+export function NavIcon({ tab }: { tab: keyof typeof NAV }) {
+  return (
+    <svg width={24} height={24} viewBox="0 0 24 24" aria-hidden="true">
+      <path className="nav-fill" d={NAV[tab].fill} /><path d={NAV[tab].line} />
+    </svg>
+  )
+}

@@ -1,4 +1,4 @@
-import { Icon, type IconName } from './icons'
+import { NavIcon } from './icons'
 import AchievementBadge from './AchievementBadge'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { demoAchievements, demoFoodDay, demoMeasurements, profile } from './demo'
@@ -43,9 +43,6 @@ const Workouts = lazy(() => import('./Workouts'))
 
 type Tab = 'home' | 'food' | 'workouts' | 'progress' | 'profile'
 
-const ICONS: Record<Tab, IconName> = {
-  home: 'home', food: 'utensils', workouts: 'dumbbell', progress: 'progress', profile: 'profile',
-}
 const TABS: { id: Tab; label: string }[] = [
   { id: 'home', label: 'Главная' },
   { id: 'food', label: 'Питание' },
@@ -803,7 +800,7 @@ function NextlyApp() {
         <div className="nav-inner">
           {TABS.map((t) => (
             <button key={t.id} onClick={() => { setProgressView(undefined); go(t.id) }} aria-current={tab === t.id ? 'page' : undefined}>
-              <Icon name={ICONS[t.id]} size={24} />
+              <NavIcon tab={t.id} />
               {t.label}
             </button>
           ))}

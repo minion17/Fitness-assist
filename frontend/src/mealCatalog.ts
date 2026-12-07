@@ -35,6 +35,11 @@ const names: Record<string, [string, string[]]> = {
  proteinYogurt: ['Йогурт высокобелковый', ['dairy', 'proteinSnack']],
  irbitYogurt: ['Йогурт Ирбитский с коллагеном 2,5%', ['dairy', 'proteinSnack']], proteinCurd: ['Продукт творожный высокобелковый 0%', ['dairy', 'proteinSnack']],
  skyr: ['Скир исландский 1,5%', ['dairy', 'proteinSnack']], proteinDrink: ['Напиток кисломолочный высокобелковый', ['dairy', 'proteinSnack']],
+ // high-protein cooking; whey isn't «proteinPowder» (that one is kept for vegans), it's an ordinary dairy product here
+ whey: ['Протеин сывороточный', ['dairy', 'whey']], eggWhite: ['Белок яичный', ['egg']],
+ salmon: ['Горбуша', ['fish']], shrimp: ['Креветки', ['shellfish']], squid: ['Кальмар', ['shellfish', 'squid']],
+ bulgur: ['Булгур', ['wheat', 'gluten', 'bulgur']], turkeyMince: ['Индейка, фарш', ['turkey', 'poultry', 'meat']],
+ cocoa: ['Какао-порошок', ['cocoa']], spinach: ['Шпинат', ['spinach']], wholeBread: ['Хлеб цельнозерновой', ['gluten', 'wheat']],
 }
 /** What a pack costs and weighs (grams; drained weight for tins), from magnit.ru in November 2026: the regular price
  * without promotions, an ordinary brand. soyProtein and edamame aren't sold there (ozon / VkusVill). Ingredients weighed
@@ -46,6 +51,9 @@ const PRICES: Record<string, [number, number]> = {
  proteinCurd: [250, 200], // Exponenta, without the promotion
  // not at «Магнит»: Ирбитский from Yandex Lavka (regular price), skyr and the High-Pro drink from VkusVill
  irbitYogurt: [500, 149], skyr: [150, 92], proteinDrink: [250, 222],
+ // shortcut: estimated regular prices (December 2026), not read off magnit.ru like the rest; check them on the next price pass
+ whey: [900, 2200], eggWhite: [500, 250], salmon: [1000, 650], shrimp: [500, 750], squid: [500, 420], bulgur: [450, 120],
+ turkeyMince: [400, 300], cocoa: [100, 110], spinach: [150, 140], wholeBread: [300, 95],
  oats: [500, 100], buckwheat: [900, 120], rice: [450, 170], millet: [900, 130], semolina: [800, 40], pasta: [450, 70],
  flour: [1000, 80], lentils: [450, 133], greenLentils: [400, 135], peas: [800, 32], mung: [450, 130], sesame: [150, 116],
  oil: [745, 220], tomatoPaste: [270, 110], chickpeas: [240, 70], beans: [240, 110], tuna: [135, 300], honey: [500, 300],
@@ -122,7 +130,7 @@ export const BUY: Record<string, [string, number]> = {
 export const SHOP_NAME: Record<string, string> = {
  bread: 'Батон или хлеб пшеничный', chickpeas: 'Нут консервированный', oil: 'Масло растительное', beans: 'Фасоль красная консервированная', tuna: 'Тунец консервированный', egg: 'Яйца', rawCarrot: 'Морковь', rawPotato: 'Картофель',
  oats: 'Овсяные хлопья', pollock: 'Минтай (филе)', rawCod: 'Треска (филе)', rawTurkey: 'Индейка (филе)', rawChicken: 'Куриная грудка',
- rawBroccoli: 'Брокколи', liver: 'Печень куриная', pepper: 'Перец болгарский', berries: 'Смородина или другие ягоды (можно замороженные)',
+ rawBroccoli: 'Брокколи', liver: 'Печень куриная', whey: 'Сывороточный протеин (без вкуса или ванильный)', eggWhite: 'Яичный белок пастеризованный (или белки от яиц)', salmon: 'Горбуша (филе)', shrimp: 'Креветки очищенные', squid: 'Кальмар (тушка)', turkeyMince: 'Фарш из индейки', pepper: 'Перец болгарский', berries: 'Смородина или другие ягоды (можно замороженные)',
 }
 /** Bought by the piece: the list says «12 шт», not «660 г». */
 export const PIECES: Record<string, number> = { egg: 55, banana: 120, apple: 180, orange: 150, lemon: 100, pepper: 150, proteinBar: 60, proteinPudding: 200, proteinYogurt: 250,
@@ -155,7 +163,10 @@ const MINUTES: Record<string, number> = {
  'soy-protein-shake': 3, 'oats-soy-protein': 10, 'mung-tofu': 35, 'liver-buckwheat': 30, 'lentil-egg': 25, 'chicken-lentils': 40,
  'protein-bar-apple': 2, 'protein-pudding-berries': 2, 'protein-yogurt-walnut': 2, 'protein-bar-kefir': 1, 'protein-yogurt-oats': 10,
  'curd-protein-pudding': 3, 'irbit-yogurt-banana': 2, 'irbit-overnight-oats': 5, 'protein-curd-berries': 2, 'protein-curd-crispbread': 5,
- 'skyr-honey-walnut': 2, 'skyr-oats-apple': 8, 'protein-drink-banana': 1, 'turkey-pasta': 30, 'chicken-cabbage': 45, 'cod-rice-pepper': 30, 'beef-buckwheat': 80, 'egg-lavash-roll': 15,
+ 'skyr-honey-walnut': 2, 'skyr-oats-apple': 8, 'protein-drink-banana': 1,
+ 'protein-pancakes': 20, 'egg-white-omelette': 15, 'protein-syrniki': 25, 'protein-porridge': 10, 'curd-frittata': 30,
+ 'turkey-cutlets': 40, 'salmon-bulgur': 30, 'shrimp-pasta': 20, 'squid-rice': 30, 'beef-beans': 60, 'chicken-shawarma': 15, 'tuna-egg-salad': 15,
+ 'protein-cocoa-cream': 3, 'tuna-sandwich': 5, 'protein-nice-cream': 5, 'mug-curd-cake': 5, 'eggs-hummus': 12, 'protein-peanut-shake': 3, 'turkey-pasta': 30, 'chicken-cabbage': 45, 'cod-rice-pepper': 30, 'beef-buckwheat': 80, 'egg-lavash-roll': 15,
 }
 const RECIPE_LIST = [
  recipe('syrniki', 'Сырники со смородиной и йогуртом', 'breakfast',
@@ -301,6 +312,25 @@ const RECIPE_LIST = [
  recipe('protein-curd-crispbread','Хлебцы с творожным кремом, огурцом и укропом','breakfast',[['crispbread',30],['proteinCurd',200],['cucumber',120],['dill',5]],'1. Поруби укроп и вмешай в творожный продукт, посоли и поперчи. 2. Намажь на хлебцы. 3. Выложи сверху тонкие ломтики огурца.'),
  recipe('skyr-honey-walnut','Скир с мёдом и грецким орехом','snack',[['skyr',150],['honey',10],['walnut',15]],'1. Выложи скир в миску. 2. Полей мёдом и посыпь порубленными орехами.'),
  recipe('skyr-oats-apple','Скир с овсянкой и печёным яблоком','breakfast',[['skyr',300],['oats',40],['apple',150]],'1. Нарежь яблоко дольками и запеки в микроволновке 3–4 минуты. 2. Залей хлопья 80 мл кипятка на 5 минут. 3. Смешай овсянку со скиром и выложи сверху яблоко.'),
+ // high-protein home cooking: whey in baking and porridge, red fish and seafood, cutlets, quick sandwiches
+ recipe('protein-pancakes','Протеиновые панкейки с бананом','breakfast',[['oats',40],['egg',55],['whey',25],['banana',100],['milk',60],['oil',4]],'1. Измельчи хлопья в блендере в муку. 2. Добавь яйцо, протеин, половину банана и молоко, взбей до густого теста. 3. Жарь небольшие панкейки на смазанной маслом сковороде по 1–2 минуты с каждой стороны. 4. Подай с оставшимся бананом.'),
+ recipe('egg-white-omelette','Белковый омлет с индейкой и шпинатом','breakfast',[['eggWhite',200],['egg',55],['turkey',60],['spinach',50],['wholeBread',40],['oil',4]],'1. Взбей белки с яйцом и щепоткой соли. 2. На масле обжарь шпинат 1 минуту, добавь нарезанную индейку. 3. Залей яйцами, накрой крышкой и готовь на слабом огне 5–6 минут. 4. Подай с хлебом.'),
+ recipe('protein-syrniki','Сырники с протеином и йогуртом','breakfast',[['curd',200],['egg',55],['whey',20],['flour',15],['oil',6],['yogurt',60]],'1. Разомни творог, вмешай яйцо, протеин и муку. 2. Сформируй шайбы, обжарь на масле с двух сторон по 2 минуты. 3. Подержи под крышкой на слабом огне ещё 4 минуты. 4. Подай с йогуртом.'),
+ recipe('protein-porridge','Овсянка на молоке с протеином и ягодами','breakfast',[['oats',50],['milk',200],['whey',25],['berries',60]],'1. Свари хлопья на молоке, помешивая, 4–5 минут. 2. Сними с огня, дай минуту остыть и вмешай протеин — в кипящей каше он свернётся. 3. Выложи сверху ягоды.'),
+ recipe('curd-frittata','Фриттата с творогом, перцем и шпинатом','breakfast',[['egg',110],['curd',80],['pepper',60],['spinach',40],['cheese',20],['oil',4]],'1. Нарежь перец, обжарь на масле в сковороде, которую можно ставить в духовку, добавь шпинат. 2. Взбей яйца с творогом, посоли, залей овощи. 3. Посыпь тёртым сыром и запекай 12–15 минут при 180 °C. Можно сразу на 2–3 порции.'),
+ recipe('turkey-cutlets','Котлеты из индейки с гречкой','main',[['turkeyMince',180],['onion',30],['egg',15],['buckwheat',60],['cucumber',100],['oil',6]],'1. Отвари гречку. 2. Мелко натри лук, смешай с фаршем, яйцом, солью и перцем. 3. Сформируй котлеты и обжарь на масле по 3 минуты с каждой стороны, затем потуши под крышкой 10 минут с ложкой воды. 4. Подай с гречкой и огурцом. Котлеты хорошо замораживаются.'),
+ recipe('salmon-bulgur','Горбуша с булгуром и огурцом','main',[['salmon',170],['bulgur',60],['cucumber',100],['lemon',15],['oil',5],['dill',3]],'1. Залей булгур кипятком в пропорции 1:2 и вари 10 минут. 2. Посоли рыбу, сбрызни лимоном и запеки 15 минут при 200 °C. 3. Смешай булгур с нарезанным огурцом, укропом и маслом, подай с рыбой.'),
+ recipe('shrimp-pasta','Паста с креветками в томатном соусе','main',[['shrimp',150],['pasta',80],['tomato',150],['garlic',5],['oil',8]],'1. Отвари пасту. 2. Обжарь на масле рубленый чеснок 30 секунд, добавь нарезанные помидоры и туши 5 минут. 3. Положи креветки и готовь 2–3 минуты, пока не порозовеют. 4. Смешай с пастой.'),
+ recipe('squid-rice','Кальмары, тушённые со сметаной, и рис','main',[['squid',180],['rice',70],['onion',40],['rawCarrot',50],['sourCream',30],['oil',5]],'1. Отвари рис. 2. Нарежь кальмары кольцами. 3. Обжарь лук и морковь на масле 5 минут, добавь кальмары и сметану. 4. Туши не дольше 3 минут — дольше кальмар станет резиновым. 5. Подай с рисом.'),
+ recipe('beef-beans','Говядина с фасолью и перцем','main',[['beef',150],['beans',120],['pepper',80],['onion',40],['tomatoPaste',15],['oil',6]],'1. Нарежь говядину кубиками и обжарь на масле. 2. Добавь лук, томатную пасту и стакан воды, туши под крышкой 40 минут. 3. Положи перец и фасоль, туши ещё 10 минут. Хорошо готовится сразу на несколько дней.'),
+ recipe('chicken-shawarma','Шаурма с курицей и йогуртовым соусом','main',[['chicken',150],['lavash',70],['yogurt',60],['cucumber',80],['tomato',80],['garlic',3]],'1. Смешай йогурт с тёртым чесноком и солью. 2. Нарежь курицу, огурец и помидор. 3. Смажь лаваш соусом, выложи начинку и сверни. 4. Подрумянь на сухой сковороде по минуте с каждой стороны.'),
+ recipe('tuna-egg-salad','Салат с тунцом, яйцом и фасолью','main',[['tuna',120],['egg',110],['beans',100],['cucumber',100],['oil',6],['wholeBread',40]],'1. Свари яйца вкрутую, 9 минут. 2. Слей жидкость с тунца и фасоли. 3. Нарежь яйца и огурец, смешай всё и заправь маслом. 4. Подай с хлебом.'),
+ recipe('protein-cocoa-cream','Творожный крем с протеином и какао','snack',[['curd',200],['whey',15],['cocoa',8],['milk',30]],'1. Сложи всё в миску. 2. Взбей вилкой или погружным блендером до гладкого крема. Вкус как у десерта.'),
+ recipe('tuna-sandwich','Сэндвич с тунцом и огурцом','snack',[['wholeBread',70],['tuna',80],['cucumber',60],['yogurt',30]],'1. Слей жидкость с тунца и разомни его вилкой с йогуртом. 2. Намажь на хлеб, выложи ломтики огурца и накрой вторым ломтиком.'),
+ recipe('protein-nice-cream','Протеиновое мороженое из банана','snack',[['banana',150],['whey',25],['milk',80]],'1. Нарежь банан кружками и заморозь (можно заранее, на несколько порций). 2. Пробей в блендере с протеином и молоком до густоты мороженого. Ешь сразу.'),
+ recipe('mug-curd-cake','Творожный кекс в кружке','snack',[['curd',120],['egg',55],['whey',15],['cocoa',5]],'1. Смешай всё в большой кружке до однородности. 2. Поставь в микроволновку на 2–2,5 минуты на полную мощность. 3. Дай постоять минуту.'),
+ recipe('eggs-hummus','Яйца с хумусом и хлебцами','snack',[['egg',110],['hummus',50],['crispbread',20],['cucumber',60]],'1. Свари яйца вкрутую, 9 минут. 2. Разрежь пополам и выложи сверху хумус. 3. Подай с хлебцами и огурцом.'),
+ recipe('protein-peanut-shake','Протеиновый коктейль с арахисовой пастой и бананом','snack',[['milk',300],['whey',30],['peanutPaste',15],['oats',30],['banana',100]],'1. Сложи всё в блендер. 2. Взбей до однородности, минуту. Хорошо после тренировки.'),
  recipe('protein-drink-banana','Высокобелковый кисломолочный напиток и банан','snack',[['proteinDrink',250],['banana',120]],'1. Охлади напиток. 2. Выпей вместе с бананом — удобно сразу после тренировки.'),
  // more everyday lunches and dinners
  recipe('turkey-pasta','Паста с индейкой и томатами','main',[['pasta',80],['turkey',150],['tomato',150],['onion',40],['oil',8]],'1. Отвари макароны по инструкции на упаковке. 2. Нарежь лук и обжарь на масле 3 минуты. 3. Добавь нарезанную запечённую индейку и помидоры, туши 7 минут. 4. Смешай с макаронами, посоли и поперчи.'),

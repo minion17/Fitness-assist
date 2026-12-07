@@ -1823,6 +1823,16 @@
   "piece_name": "шт"
  },
  {
+  "name": "Белок яичный",
+  "kcal": 52,
+  "protein_g": 10.9,
+  "fat_g": 0.2,
+  "carbs_g": 0.7,
+  "category": "Яйца",
+  "piece_g": 33,
+  "piece_name": "шт"
+ },
+ {
   "name": "Яйцо всмятку",
   "kcal": 159,
   "protein_g": 12.8,

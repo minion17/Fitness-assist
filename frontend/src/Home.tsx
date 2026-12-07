@@ -335,13 +335,9 @@ export default function Home(props: {
         <button className="link repeat-link" onClick={props.repeat.run}>↻ {props.repeat.title.toLowerCase()} · {fmt(props.repeat.kcal)} ккал</button>
       )}
 
-      {/* the blocks in the user's order; neighbouring rows share one card, the weight is a card of its own */}
-      {layout.order.filter(shows).reduce<Block[][]>((groups, b) => {
-        const last = groups[groups.length - 1]
-        if (b !== 'weight' && last && last[0] !== 'weight') last.push(b); else groups.push([b])
-        return groups
-      }, []).map((g) => g[0] === 'weight' ? <Fragment key="weight">{props.weight}</Fragment> : (
-        <div className="card home-rows" key={g.join()}>
+      {/* the blocks in the user's order, all rows of one card: the screen reads as a list, not a stack of cards */}
+      {[layout.order.filter(shows)].filter((g) => g.length).map((g) => (
+        <div className="card home-rows" key="rows">
           {g.map((b) => b === 'workout' ? (
             <button key={b} className="home-row" onClick={props.onWorkouts} aria-label={restDay ? `Сегодня отдых. Следующая тренировка — ${nextTraining}: ${next!.day_name}` : undefined}>
               <span className="home-row-icon" aria-hidden="true"><Icon name="dumbbell" /></span>
@@ -349,7 +345,7 @@ export default function Home(props: {
                 : <span className="step-text"><b>{trained && next ? 'Тренировка сегодня сделана ✓' : restDay ? 'Сегодня отдых' : next ? `Сегодня · ${next.day_name}` : 'Выбери программу тренировок'}</b></span>}
               <span className="step-go" aria-hidden="true"><Chevron dir="right" /></span>
             </button>
-          ) : <Fragment key={b}>{b === 'habits' ? props.habits : props.quests}</Fragment>)}
+          ) : <Fragment key={b}>{b === 'habits' ? props.habits : b === 'quests' ? props.quests : props.weight}</Fragment>)}
         </div>
       ))}
       {arranging && <HomeSettings layout={layout} onChange={changeLayout} onClose={() => setArranging(false)} />}

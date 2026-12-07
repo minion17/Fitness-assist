@@ -866,7 +866,7 @@ test('home: hide and reorder the blocks, kept on the phone', async () => {
     habits: <div>Блок привычек</div>, quests: <div>Блок заданий</div>, weight: <div>Блок веса</div> }
   const { unmount } = render(<Home {...props} />)
   const order = () => [...document.querySelectorAll('.home-rows > *')].map((e) => e.textContent?.slice(0, 12))
-  expect(order()).toEqual(['Выбери прогр', 'Блок привыче', 'Блок заданий'])
+  expect(order()).toEqual(['Выбери прогр', 'Блок привыче', 'Блок заданий', 'Блок веса']) // the weigh-in is a row of the same card
   fireEvent.click(screen.getByRole('button', { name: 'Настроить главный экран' }))
   fireEvent.click(screen.getByRole('button', { name: 'Задания недели: выше' }))
   fireEvent.click(screen.getByRole('switch', { name: 'Показывать: Тренировка на сегодня' }))
@@ -874,8 +874,8 @@ test('home: hide and reorder the blocks, kept on the phone', async () => {
   expect(order()).toEqual(['Блок заданий', 'Блок привыче'])
   expect(screen.queryByText('Блок веса')).toBeNull()
   fireEvent.click(screen.getByRole('switch', { name: 'Показывать: Вес' }))
-  fireEvent.click(screen.getByRole('button', { name: 'Вес: выше' })) // the weight can move between the rows: it splits the card
-  expect([...document.querySelectorAll('.home-rows')].length).toBe(2)
+  fireEvent.click(screen.getByRole('button', { name: 'Вес: выше' })) // the weight moves between the rows, still one card
+  expect(order()).toEqual(['Блок заданий', 'Блок веса', 'Блок привыче'])
   fireEvent.click(screen.getByRole('switch', { name: 'Показывать: Вес' }))
   unmount()
   render(<Home {...props} />) // next open: the same layout

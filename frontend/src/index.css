@@ -2342,3 +2342,27 @@ button.card.month-wrap-entry { display: flex; flex-direction: row; align-items: 
 .profile-level { padding-top: 12px; }
 .profile-identity { gap: 10px; }
 .meal-plan-entry { min-height: 0; }
+
+/* Calmer «Питание»: date in the header, search and the plan in one row, the plan dish as a row of its meal */
+.food-tools { display: flex; gap: 8px; }
+.food-tools .food-search { flex: 1; min-width: 0; }
+.food-plan-btn { flex: 0 0 54px; height: 54px; border-radius: 18px; display: grid; place-items: center; color: var(--accent-text);
+  background: var(--card); border: 1px solid var(--card-border); }
+.food-head .date-bar { margin-left: auto; }
+.meal-group .planned-meal { margin: 6px 0 2px; padding: 8px 8px 8px 10px; gap: 8px; }
+.planned-meal .planned-recipe-link { flex: 1; min-width: 0; }
+.planned-meal-info small .plan-portion { color: var(--accent-text); font-weight: 600; }
+.planned-meal .icon-btn { font-size: 20px; }
+.food-menu .seg-2 { display: grid; grid-template-columns: 1fr 1fr; }
+.food-menu .seg-2 button { text-align: center; padding: 12px 4px; }
+.food-menu .seg-2 button[aria-pressed="true"] { background: var(--nav-active-bg); color: var(--accent-text); }
+
+/* Calmer «Прогресс»: plain pickers, the plan as one line */
+.progress-picker-current { background: var(--card); border-color: var(--card-border); color: var(--text); font-weight: 600; min-height: 36px; padding: 7px 12px; }
+.plan-adherence-line .plan-adherence-title { font-weight: 700; }
+.plan-adherence-line b { font-variant-numeric: tabular-nums; }
+.plan-adherence-line .sub { white-space: nowrap; }
+/* the weigh-in is a row of the home list, not a card of its own */
+.card.home-rows .card.quick-weight { background: none; border: 0; border-radius: 0; padding: 0; box-shadow: none; width: 100%; }
+.card.home-rows .card.quick-weight:not(.open) { padding: 8px 0; display: flex; align-items: center; gap: 12px; text-align: left; min-height: 52px; }
+.home-rows .quick-weight:not(.open) .step-text { flex: 1; }

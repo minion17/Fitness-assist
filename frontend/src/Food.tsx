@@ -268,6 +268,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
   const [recipe, setRecipe] = useState<Meal | null>(null)
   const [todayPlan, setTodayPlan] = useState<TodayPlan | null>(null)
   const [planBusy, setPlanBusy] = useState<number | null>(null)
+  const [planMenu, setPlanMenu] = useState<TodayPlan['meals'][number] | null>(null) // «⋯» of a plan dish: eaten out, like / dislike
   const [planError, setPlanError] = useState('')
   const togglePlanMeal = async (index: number, completed: boolean, away = false, portion = 1) => {
     if (planBusy !== null) return
@@ -321,26 +322,20 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
   const firstSnack = groups.find(g => g.meal === 'snack')?.key
   const plannedSnack = isToday ? todayPlan?.meals.find(p => p.meal === 'snack') : undefined
   const portion = isToday && todayPlan ? restOfDay(todayPlan.meals, t.kcal) : null // the day re-balanced after an off-plan meal
+  // the plan's dish as one row of its meal: photo, name, kcal, a tick; rarer actions behind «⋯»
   const plannedBlock = (planned: TodayPlan['meals'][number], title: string) => todayPlan && (planned.away ? <div className="planned-meal planned-away">
-    <span className="sub">{title} по рациону — {planned.name}. Сегодня вне дома.</span>
+    <span className="sub">Сегодня вне дома: {planned.name}</span>
     <button className="link" disabled={planBusy !== null} onClick={() => togglePlanMeal(todayPlan.meals.indexOf(planned), false)}>Вернуть</button>
-  </div> : <><div className="planned-meal">
+  </div> : <div className="planned-meal">
     <button className="planned-recipe-link" aria-label={`Открыть ${title} — ${planned.name}`} onClick={() => setRecipe(planned)}>
       <DishPhoto id={planned.id} name={planned.name} />
-      <span className="planned-meal-info"><span className="plan-slot">{title}</span><strong>{planned.name}</strong><small>{Math.round(planned.nutrition.kcal)} ккал · Б {Math.round(planned.nutrition.protein_g)} · Ж {Math.round(planned.nutrition.fat_g)} · У {Math.round(planned.nutrition.carbs_g)}</small>
-        {!planned.completed && portion && <small className="plan-portion">Сегодня порция {portion < 1 ? 'поменьше' : 'побольше'}: ×{r1(portion)}, ≈ {Math.round(planned.nutrition.kcal * portion)} ккал</small>}</span>
-      <span className="plan-arrow" aria-hidden="true"><Chevron dir="right" /></span>
+      <span className="planned-meal-info"><strong>{planned.name}</strong><small>
+        {!planned.completed && portion ? <b className="plan-portion">≈ {Math.round(planned.nutrition.kcal * portion)} ккал · порция ×{r1(portion)}</b> : `${Math.round(planned.nutrition.kcal)} ккал`}
+        {planned.vote === 'like' ? ' · 👍' : planned.vote === 'dislike' ? ' · 👎' : ''}</small></span>
     </button>
+    {editable && <button className="icon-btn" aria-haspopup="dialog" aria-label={`Ещё: ${planned.name}`} onClick={() => setPlanMenu(planned)}>⋯</button>}
     <button className={planned.completed ? 'planned-meal-check is-done' : 'planned-meal-check'} role="checkbox" aria-checked={planned.completed} aria-label={`${planned.completed ? 'Отменить' : 'Отметить'}: ${planned.name}`} disabled={planBusy !== null} onClick={() => togglePlanMeal(todayPlan.meals.indexOf(planned), !planned.completed, false, planned.completed ? 1 : portion ?? 1)}>{planned.completed ? '✓' : ''}</button>
-  </div>
-  {planned.completed && editable && <div className="plan-vote" role="group" aria-label={`Как тебе ${planned.name}?`}>
-    <span className="sub">{planned.vote === 'like' ? 'Будет чаще в рационах' : planned.vote === 'dislike' ? 'Больше не предложим' : 'Как блюдо?'}</span>
-    <button className="icon-btn" aria-pressed={planned.vote === 'like'} aria-label="Понравилось" onClick={() => votePlanMeal(planned.id, planned.vote === 'like' ? null : 'like')}>👍</button>
-    <button className="icon-btn" aria-pressed={planned.vote === 'dislike'} aria-label="Не понравилось" onClick={() => votePlanMeal(planned.id, planned.vote === 'dislike' ? null : 'dislike')}>👎</button>
-  </div>}
-  {!planned.completed && editable && <button className="link planned-away-link" disabled={planBusy !== null}
-    onClick={async () => { await togglePlanMeal(todayPlan.meals.indexOf(planned), false, true); setAdding({ meal: planned.meal, ...(planned.meal === 'snack' ? { slot: nowSlot() } : {}) }) }}>
-    Ем вне дома</button>}</>)
+  </div>)
 
   const go = (n: number) => {
     const next = shiftDay(date, n)
@@ -354,6 +349,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
     <>
       <div className="food-head">
         <h1>Питание</h1>
+        {onDate && canEdit && <DateBar date={date} onDate={(d) => { setBefore(null); onDate(d) }} />}
       </div>
       <section className="card nutrition-summary"
         onPointerDown={(e) => { swipe.current = { x: e.clientX, y: e.clientY } }}
@@ -366,7 +362,6 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
         }}>
         <div className="card-head nutrition-summary-head">
           <div className="nutrition-summary-title"><h2>{isToday ? 'КБЖУ за сегодня' : `КБЖУ · ${dayLabel(date)}`}</h2><span className="sub">{Math.round(t.kcal).toLocaleString('ru-RU')} / {goals.calories.toLocaleString('ru-RU')} ккал</span></div>
-          {onDate && canEdit && <DateBar date={date} onDate={(d) => { setBefore(null); onDate(d) }} />}
         </div>
         <div className="ring-wrap">
           <Ring value={t.kcal} goal={goals.calories} />
@@ -387,9 +382,9 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
       {editable && onDate && <Tip id="days">Свайп вбок листает дни, дата сверху открывает календарь.</Tip>}
       {canEdit && !editable && <p className="sub">Дописать можно только последние {BACKFILL_DAYS} дней — этот день только для просмотра.</p>}
       {editable && (isToday
-        ? <button className="food-search" onClick={() => setAdding({ meal: mealNow() })} aria-label={`Добавить продукт в «${MEALS[mealNow()]}»: поиск`}>
+        ? <div className="food-tools"><button className="food-search" onClick={() => setAdding({ meal: mealNow() })} aria-label={`Добавить продукт в «${MEALS[mealNow()]}»: поиск`}>
             <Icon name="search" /><span>Найти продукт или блюдо</span><span className="food-search-meal">{MEALS[mealNow()]}</span>
-          </button>
+          </button>{todayPlan && <button className="food-plan-btn" aria-label="Весь рацион" onClick={() => setPlanning('saved')}><Icon name="leaf" size={22} /></button>}</div>
         : <button className="btn nutrition-add" onClick={() => setAdding({ meal: 'dinner' })}>{`+ Дописать за ${dayLabel(date).toLowerCase()}`}</button>)}
       {canEdit && isToday && aiEnabled && (
         <div className="ai-row">
@@ -399,12 +394,11 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
       )}
 
       {/* above the meals: the planner is easy to miss under a long day */}
-      <button className="card meal-plan-entry" onClick={() => setPlanning(todayPlan ? 'saved' : 'new')}><span className="meal-plan-icon" aria-hidden="true"><Icon name="leaf" size={22} /></span><span className="meal-plan-text"><strong>{todayPlan ? 'Весь рацион' : 'Подбор рациона'}</strong>{!todayPlan && <small>По твоим предпочтениям</small>}</span><span className="meal-plan-go"><Chevron /></span></button>
+      {!(editable && isToday && todayPlan) && <button className="card meal-plan-entry" onClick={() => setPlanning(todayPlan ? 'saved' : 'new')}><span className="meal-plan-icon" aria-hidden="true"><Icon name="leaf" size={22} /></span><span className="meal-plan-text"><strong>{todayPlan ? 'Весь рацион' : 'Подбор рациона'}</strong>{!todayPlan && <small>По твоим предпочтениям</small>}</span><span className="meal-plan-go"><Chevron /></span></button>}
       <section className="meal-diary">
       <h2>Приёмы пищи</h2>
       {editable && day.items.length > 0 && <Tip id="row-menu" after={onDate ? 'days' : undefined}>Зажми продукт, чтобы изменить или перенести. Смахни влево для быстрых действий.</Tip>}
       {queued > 0 && <p className="queued" role="status">Ждут связи: {queued} — отправим автоматически</p>}
-      {isToday && todayPlan && !todayPlan.finished && !todayPlan.upcoming && <p className="sub plan-day-label">Рацион · день {todayPlan.day}. Отмечай съеденное.</p>}
       {isToday && todayPlan?.upcoming && <p className="sub plan-day-label">Рацион начнётся: {planDay(todayPlan.upcoming)}.</p>}
       {isToday && todayPlan?.finished && todayPlan.next_start && <p className="sub plan-day-label">Новый рацион начнётся: {planDay(todayPlan.next_start)}.</p>}
       {isToday && todayPlan?.finished && !todayPlan.next_start && editable && <div className="plan-finished">
@@ -420,10 +414,10 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
         // the plan's snack sits with the first snack of the day, or on its own below when none is written yet
         const planned = isToday && (main || key === firstSnack) ? todayPlan?.meals.find(p => p.meal === meal) : undefined
         const shut = collapsed.includes(key)
+        const rows = planned?.completed ? items.filter((i) => i.product.name !== planned.name) : items // the ticked plan dish is already its row above
         const repeat = main && items.length === 0 && before?.items.some((i) => i.meal_type === meal)
         return (
           <section className={items.length ? 'meal-group' : 'meal-group meal-empty'} key={key}>
-            {planned && plannedBlock(planned, title)}
             <div className="meal-head">
               <button className="meal-toggle" aria-expanded={items.length ? !shut : undefined} disabled={!items.length}
                 onClick={() => setCollapsed((c) => (c.includes(key) ? c.filter((k) => k !== key) : [...c, key]))}>
@@ -434,10 +428,10 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
               </button>
               {editable && <button className="link meal-add" onClick={() => setAdding({ meal, slot })}>+ Добавить</button>}
             </div>
-            {items.length > 0 && <div className="meal-totals">Б {Math.round(items.reduce((n, i) => n + i.protein_g, 0))} · Ж {Math.round(items.reduce((n, i) => n + i.fat_g, 0))} · У {Math.round(items.reduce((n, i) => n + i.carbs_g, 0))}</div>}
-            {items.length > 0 && !shut && (
+            {planned && plannedBlock(planned, title)}
+            {rows.length > 0 && !shut && (
               <div className="list">
-                {items.map((i) => (
+                {rows.map((i) => (
                   <FoodRow key={i.id} item={i} canEdit={editable && i.id > 0} onDelete={onDelete} onGrams={onGrams} onMove={onMove} onCopyToday={isToday ? undefined : onCopyToday} />
                 ))}
               </div>
@@ -456,12 +450,25 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
           </section>
         )
       })}
-      {plannedSnack && !firstSnack && <section className="meal-group meal-empty">{plannedBlock(plannedSnack, 'Перекус')}</section>}
+      {plannedSnack && !firstSnack && <section className="meal-group meal-empty"><div className="meal-head"><h2>Перекус</h2></div>{plannedBlock(plannedSnack, 'Перекус')}</section>}
       {editable && <button className="link meal-snack" onClick={() => setAdding({ meal: 'snack', slot: isToday ? nowSlot() : null })}>+ Перекус</button>}
       </section>
       {canEdit && isToday && <Fasting protein={targets?.protein} refresh={day.items.length} />}
       {canEdit && isToday && targets && onLogBatch && <WhatToEat eaten={Math.round(day.totals.kcal)} onLog={onLogBatch} />}
       {!canEdit && <p className="sub">Демо-режим: чтобы вести дневник, открой приложение из Telegram.</p>}
+      {planMenu && todayPlan && <Sheet title={planMenu.name} onClose={() => setPlanMenu(null)}>
+        <div className="food-menu">
+          {!planMenu.completed && <button className="btn btn-ghost" disabled={planBusy !== null} onClick={async () => {
+            const m = planMenu; setPlanMenu(null)
+            await togglePlanMeal(todayPlan.meals.indexOf(m), false, true); setAdding({ meal: m.meal, ...(m.meal === 'snack' ? { slot: nowSlot() } : {}) })
+          }}>Ем вне дома</button>}
+          <span className="sub">{planMenu.vote === 'like' ? 'Будет чаще в рационах' : planMenu.vote === 'dislike' ? 'Больше не предложим' : 'Как блюдо?'}</span>
+          <div className="seg seg-2">
+            <button type="button" aria-pressed={planMenu.vote === 'like'} onClick={() => { votePlanMeal(planMenu.id, planMenu.vote === 'like' ? null : 'like'); setPlanMenu(null) }}>👍 Понравилось</button>
+            <button type="button" aria-pressed={planMenu.vote === 'dislike'} onClick={() => { votePlanMeal(planMenu.id, planMenu.vote === 'dislike' ? null : 'dislike'); setPlanMenu(null) }}>👎 Не моё</button>
+          </div>
+        </div>
+      </Sheet>}
       {recipe && <Suspense fallback={null}><RecipeCard meal={recipe} onClose={() => setRecipe(null)} /></Suspense>}
       {aiMode && <AiMeal mode={aiMode} initialText={aiText} onClose={() => { setAiMode(null); setAiText('') }} onDone={onAiDone} />}
       {saving && (

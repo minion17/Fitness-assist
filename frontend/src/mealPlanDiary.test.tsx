@@ -86,7 +86,8 @@ test('«Ем вне дома» снимает блюдо рациона на с�
     return null
   })
   render(<Food day={{ date: '2026-11-15', items: [], totals: { kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0 } }} canEdit onAdd={vi.fn()} onDelete={vi.fn()} />)
-  fireEvent.click(await screen.findByRole('button', { name: 'Ем вне дома' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Ещё: Рис с курицей' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Ем вне дома' }))
   await waitFor(() => expect(mock).toHaveBeenCalledWith('/api/meal-plan/today/0', expect.objectContaining({ body: JSON.stringify({ completed: false, away: true }) })))
   expect(await screen.findByText(/Сегодня вне дома/)).toBeTruthy()
   expect(screen.getByRole('heading', { name: 'Добавить продукт' })).toBeTruthy() // what was eaten instead

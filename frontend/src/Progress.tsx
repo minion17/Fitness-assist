@@ -88,11 +88,10 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
         <div className="tabs progress-view" role="tablist" aria-label="Раздел">
           <button role="tab" aria-selected={view === 'me'} onClick={() => setView('me')}>Мой прогресс</button>
           <button role="tab" aria-selected={view === 'month'} onClick={() => setView('month')}>Челлендж</button>
-          <button role="tab" aria-selected={view === 'league'} onClick={() => setView('league')}>Лига</button>
-          <button role="tab" aria-selected={view === 'friends'} onClick={() => setView('friends')}>Друзья</button>
+          <button role="tab" aria-selected={view === 'league' || view === 'friends'} onClick={() => setView('league')}>Лига и друзья</button>
         </div>
       )}
-      {view === 'friends' ? <Friends /> : view === 'league' ? <League /> : view === 'month' ? <Month /> : <>
+      {view === 'friends' || view === 'league' ? <><League /><Friends /></> : view === 'month' ? <Month /> : <>
       {!canEdit && <p className="sub">Демо-режим: графики появятся, когда откроешь приложение из Telegram и начнёшь вести дневник.</p>}
       <div className="progress-filters">
       <div className="progress-picker" role="group" aria-label="Что смотреть">
@@ -115,7 +114,7 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
       )}
       </div>
       {error && <p className="error">{error}</p>}
-      {canEdit && part !== 'awards' && <button className="card month-wrap-entry" onClick={() => setWrapOpen(true)}>
+      {canEdit && part !== 'awards' && (new Date().getDate() <= 7 || new Date().getDate() >= 24) && <button className="card month-wrap-entry" onClick={() => setWrapOpen(true)}>
         <span aria-hidden="true">✨</span><span><b>{new Date().getDate() <= 7 ? `Итоги: ${wrapMonth()}` : `Твой ${wrapMonth()}`}</b></span><Chevron dir="right" />
       </button>}
       {wrapOpen && <MonthWrap onClose={() => setWrapOpen(false)} />}
@@ -126,11 +125,10 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
 
       {part === 'food' && <>
         {top}
-        {s?.plan && <section className="card plan-adherence">
-          <div className="card-head"><h2>Рацион</h2><span className="sub">с {new Date(`${s.plan.start}T12:00`).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}</span></div>
-          <div className="plan-adherence-line"><div className="stat">{s.plan.percent}%<small>по плану</small></div><Bar value={s.plan.done} goal={s.plan.planned} /></div>
-          <span className="sub">Съедено по рациону {s.plan.done} из {s.plan.planned} блюд{s.plan.away ? `, вне дома — ${s.plan.away}` : ''}.
-            {s.plan.percent >= 80 ? ' Отлично держишься.' : s.plan.percent >= 50 ? ' Неплохо: каждое блюдо по плану приближает к цели.' : ' Если блюда не подходят — отметь их 👎, и в следующем рационе их не будет.'}</span>
+        {s?.plan && <section className="card plan-adherence" aria-label="Рацион">
+          <div className="plan-adherence-line"><span className="plan-adherence-title">Рацион</span><Bar value={s.plan.done} goal={s.plan.planned} />
+            <b>{s.plan.percent}%</b><span className="sub">{s.plan.done} из {s.plan.planned}</span></div>
+          {s.plan.percent < 50 && s.plan.planned >= 6 && <span className="sub">Блюда не подходят? Отметь их 👎 — в следующем рационе их не будет.</span>}
         </section>}
         {s && !logged.length && !waterDays.length && <Empty title="Здесь появится твоё питание по дням"
           text="Три дня с дневником, и здесь появятся средние калории и дни в норме." />}
@@ -149,6 +147,12 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
                 <span className="sub">±10% от нормы</span>
               </section>
             </div>
+            {s.goal && logged.length > 0 && ([['Белки', 'protein', 'var(--protein)'], ['Жиры', 'fat', 'var(--fat)'], ['Углеводы', 'carbs', 'var(--carbs)']] as const).map(([label, k, color]) => (
+              <div key={k}>
+                <div className="macro-row"><span>{label} в среднем</span><span>{fmt(avg(k))} / {s.goal![k]} г</span></div>
+                <Bar value={avg(k)} goal={s.goal![k]} color={color} />
+              </div>
+            ))}
           </section>
           <section className="card progress-chart">
             <h2>Калории и вода по дням</h2>
@@ -160,17 +164,6 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
             {chart === 'water' && <BarChart data={chartDays.map((d) => ({ date: d.date, value: d.water_ml }))} color="var(--water)" goal={s.goal?.water_ml} unit="мл" height={150} />}
             {chart === 'water' && <p className="sub">В среднем ≈ {fmt((waterDays.reduce((a, d) => a + d.water_ml, 0) / Math.max(1, waterDays.length)) / 1000, 1)} л в день</p>}
           </section>
-          {s.goal && logged.length > 0 && (
-            <section className="card">
-              <div className="card-head"><h2>БЖУ в среднем</h2><span className="sub">за дни с записями</span></div>
-              {([['Белки', 'protein', 'var(--protein)'], ['Жиры', 'fat', 'var(--fat)'], ['Углеводы', 'carbs', 'var(--carbs)']] as const).map(([label, k, color]) => (
-                <div key={k}>
-                  <div className="macro-row"><span>{label}</span><span>{fmt(avg(k))} / {s.goal![k]} г</span></div>
-                  <Bar value={avg(k)} goal={s.goal![k]} color={color} />
-                </div>
-              ))}
-            </section>
-          )}
         </>}
       </>}
 

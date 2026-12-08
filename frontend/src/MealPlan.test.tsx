@@ -201,18 +201,6 @@ it('подготовлены фотографии для 25 блюд рацио�
   for (const id of ids) expect(existsSync(`public/images/recipes/${id}.jpg`), id).toBe(true)
 })
 
-// new dishes whose photos are being made: shown with a food icon until then; take an id out once its photo is in
-const PHOTO_WANTED = ['protein-pancakes', 'egg-white-omelette', 'protein-syrniki', 'protein-porridge', 'curd-frittata', 'turkey-cutlets',
-  'salmon-bulgur', 'shrimp-pasta', 'squid-rice', 'beef-beans', 'chicken-shawarma', 'tuna-egg-salad', 'protein-cocoa-cream', 'tuna-sandwich',
-  'protein-nice-cream', 'mug-curd-cake', 'eggs-hummus', 'protein-peanut-shake',
-  'grain-curd-toast', 'ricotta-pancakes', 'egg-tortilla-wrap', 'quinoa-yogurt-bowl', 'ham-omelette', 'curd-oats-casserole', 'mushroom-omelette',
-  'protein-oat-muffins', 'egg-mozzarella-toast', 'adygei-crispbread', 'chicken-quinoa-salad', 'thigh-rice-broccoli', 'mackerel-potato',
-  'beef-liver-mash', 'turkey-white-beans', 'chicken-mushroom-buckwheat', 'beef-bulgur', 'tuna-rice-bowl', 'chicken-quesadilla', 'cod-curd-crust',
-  'turkey-meatball-soup', 'shrimp-fried-rice', 'squid-egg-salad', 'beef-meatballs-pasta', 'grain-curd-berries', 'ricotta-protein-berries',
-  'mozzarella-tomato', 'ham-lavash-roll', 'kefir-protein-shake', 'curd-banana-cocoa', 'egg-white-muffins', 'tuna-egg-crispbread',
-  'buckwheat-pancakes', 'rice-flour-syrniki', 'quinoa-almond-porridge', 'chia-pudding', 'zucchini-omelette', 'potato-draniki-egg', 'rice-pumpkin-porridge', 'buckwheat-milk', 'eggs-avocado-potato', 'corn-porridge', 'curd-berries-almond', 'rice-banana-fritters', 'oats-soy-apricot', 'hummus-avocado-toast', 'millet-oatmilk-apple', 'bean-pate-toast', 'date-energy-balls', 'hummus-veggies', 'apple-almond', 'apricot-almond', 'avocado-crispbread', 'banana-peanut', 'baked-apple-walnut', 'spinach-banana-smoothie', 'eggs-pickles', 'borscht', 'shchi-chicken', 'sour-shchi-beef', 'rassolnik', 'ukha', 'solyanka-chicken', 'cheese-chicken-soup', 'pumpkin-chickpea-soup', 'cauliflower-chicken-soup', 'white-bean-soup', 'chicken-rice-egg-soup', 'mushroom-barley-soup', 'olivier-light', 'shuba-light', 'vinaigrette', 'beet-prune-salad', 'chicken-egg-cucumber-salad', 'tuna-corn-salad', 'greek-salad', 'beef-green-beans', 'cabbage-chicken-salad', 'mimosa-light', 'pork-baked-vegetables', 'pork-goulash-buckwheat', 'pork-rice-skillet', 'pork-braised-cabbage', 'pork-chop-cauliflower', 'pork-green-beans-bulgur', 'pork-french-light', 'pork-rice-noodles', 'egg-noodles-chicken', 'tuna-spinach-pasta', 'bulgur-beans-tomato', 'shrimp-rice-noodles', 'chicken-omelette-roll', 'turkey-stirfry-rice', 'salmon-tin-potato', 'bean-cheese-tortilla', 'zucchini-eggplant-chicken', 'cod-cauliflower', 'turkey-vegetable-ragout', 'steamed-chicken-cutlets', 'stuffed-zucchini-turkey', 'green-beans-egg-chicken', 'eggplant-mince-bake', 'baked-apple-curd', 'berry-kissel', 'banana-cocoa-icecream', 'oat-banana-cookies', 'curd-apricot-dessert', 'avocado-chocolate-pudding', 'baked-chicken-apples', 'turkey-buzhenina',
-  'caesar-chicken', 'crab-salad-light', 'cod-liver-salad', 'seaweed-egg-salad', 'radish-egg-salad', 'chinese-cabbage-chicken', 'beef-cherry-salad', 'shrimp-avocado-salad', 'nicoise-tuna', 'salmon-rice-salad', 'turkey-orange-salad', 'beet-brynza', 'carrot-cheese-salad', 'cabbage-apple-salad', 'cucumber-tomato-sourcream', 'lentil-chicken-salad', 'quinoa-avocado-salad', 'chicken-mushroom-salad', 'liver-onion-salad', 'pork-chinese-cabbage-salad', 'egg-green-onion-salad', 'caprese', 'bean-chicken-croutons', 'celery-apple-chicken', 'tuna-red-pepper-salad', 'broccoli-egg-salad', 'baked-eggplant-salad', 'beet-pomegranate-salad', 'herring-potato-salad', 'chicken-mandarin-salad', 'okroshka-kefir', 'sorrel-shchi', 'lentil-chicken-soup', 'kharcho', 'beef-meatball-soup', 'broccoli-cheese-soup', 'beef-bean-soup', 'tomato-bean-chicken-soup', 'vegetable-zucchini-soup', 'salmon-soup', 'mushroom-cream-soup', 'turkey-noodle-soup', 'lenten-shchi-mushroom', 'pork-medallions-buckwheat', 'pork-sweet-sour', 'pork-plov', 'pork-loin-apples-bulgur', 'pork-prunes-mash', 'pork-skewers-grill', 'home-cutlets-buckwheat', 'pork-broccoli-noodles', 'pork-beans-tomato', 'pork-rolls-spinach', 'pork-barley-stew', 'pork-loin-fresh-salad', 'oats-almondmilk-apple', 'tofu-veg-toast', 'buckwheat-mushrooms-onion', 'chia-soy-apricot', 'smoothie-bowl-seeds', 'lavash-hummus-veggies', 'cashew-mandarin', 'carrot-peanut-dip', 'crispy-chickpeas', 'pumpkin-seeds-apple']
-
 it('каждая карточка вкуса показывает фото блюда, а блюдо без фото — значок', { timeout: 20000 }, () => {
   render(<MealPlan onClose={vi.fn()} />)
   for (let i = 0; i < 12 && !screen.queryByText('Что тебе нравится?'); i++) next()
@@ -220,7 +208,7 @@ it('каждая карточка вкуса показывает фото бл�
   for (const recipe of RECIPES) {
     const image = screen.getByRole('img', { name: `Пример блюда: ${recipe.name}` })
     const photo = RECIPE_PHOTOS.has(recipe.id)
-    expect(photo, recipe.id).toBe(!PHOTO_WANTED.includes(recipe.id)) // every dish has its photo, but the ones being shot
+    expect(photo, recipe.id).toBe(true)
     expect(existsSync(`public/images/recipes/${recipe.id}.jpg`)).toBe(photo)
     if (photo) expect(image.getAttribute('src')).toBe(`/images/recipes/${recipe.id}.jpg`)
   }

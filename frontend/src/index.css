@@ -2594,3 +2594,22 @@ body::before {
 .profile-overview .profile-goal .row-title { font-size: 14px; font-weight: 450; color: var(--muted); line-height: 1.5; }
 
 .profile-overview > .card-head:first-child { align-items: center; }
+
+
+/* The mascot has its own compact entry and a calm wardrobe, ready for new artwork. */
+.profile-mascot-entry { flex-direction: row; align-items: center; gap: 12px; text-align: left; }
+.profile-mascot-entry > img { width: 52px; height: 56px; object-fit: contain; filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 18%, transparent)); }
+.profile-mascot-entry > span { flex: 1; display: grid; gap: 4px; }
+.profile-mascot-entry b { font-size: 16px; }
+.profile-mascot-entry small { color: var(--muted); font-size: 12px; }
+.mascot-settings-preview { align-items: center; padding: 28px 16px 20px; gap: 6px; }
+.mascot-settings-preview .day-mascot { width: 210px; height: 210px; margin-bottom: 12px; }
+.mascot-settings-preview .mascot-art { width: 270px; height: 270px; }
+.mascot-settings-preview h2 { font-size: 18px; }
+.mascot-skins-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+.mascot-skin { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px; border: 1px solid var(--card-border); border-radius: 16px; background: transparent; color: var(--text); }
+.mascot-skin[aria-pressed='true'] { border-color: color-mix(in srgb, var(--accent) 40%, transparent); background: color-mix(in srgb, var(--accent) 5%, transparent); }
+.mascot-skin img { width: 96px; height: 104px; object-fit: contain; }
+.mascot-skin span { font-size: 13px; }
+.mascot-skin small { color: var(--accent-text); font-size: 11px; }
+.mascot-skin:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }

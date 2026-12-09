@@ -7,6 +7,8 @@ import AiSummary from './AiSummary'
 import { cancel, CHANGED, enqueue, flush, pending, unreachable } from './offline'
 import { confirmClosing, keepAwake } from './device'
 import HomeScreenOffer from './HomeScreenOffer'
+import MascotSettings from './Mascot'
+import { readMascotSkin } from './mascotSkins'
 import { known, syncCatalog } from './catalog'
 import Body, { QuickWeight, type MeasurementInput } from './Body'
 import Food from './Food'
@@ -172,6 +174,8 @@ function Profile({ synced, progress, data, onEdit, top, share, help, privacy, th
     ? { age: YEAR - data.birth_year, height: data.height_cm, weight: data.weight_kg, goal: GOALS[data.goal] }
     : profile
   const [settings, setSettings] = useState(false) // reminders, look, data: a screen of their own, not the profile's tail
+  const [mascotSettings, setMascotSettings] = useState(false)
+  if (mascotSettings) return <MascotSettings onClose={() => setMascotSettings(false)} />
   if (settings) return (
     <>
       <div className="card-head"><h1>Настройки</h1><button className="link" onClick={() => setSettings(false)}>← Профиль</button></div>
@@ -208,7 +212,7 @@ function Profile({ synced, progress, data, onEdit, top, share, help, privacy, th
         )}
       </section>
       <section className="card profile-overview">
-        <div className="card-head"><h2 className="profile-data-title"><img src="/images/mascot/setly-original.png" alt="" aria-hidden="true" />Мои данные</h2><button className="link" aria-label={data ? 'Изменить анкету' : 'Заполнить анкету'} onClick={onEdit}>{data ? 'Моя анкета' : 'Заполнить'}</button></div>
+        <div className="card-head"><h2 className="profile-data-title"><img src={readMascotSkin().src} alt="" aria-hidden="true" />Мои данные</h2><button className="link" aria-label={data ? 'Изменить анкету' : 'Заполнить анкету'} onClick={onEdit}>{data ? 'Моя анкета' : 'Заполнить'}</button></div>
       <div className="grid2 profile-metrics">
         <section className="card"><span className="sub">Возраст</span><div className="stat">{shown.age}<small>лет</small></div></section>
         <section className="card"><span className="sub">Рост</span><div className="stat">{shown.height}<small>см</small></div></section>
@@ -228,6 +232,9 @@ function Profile({ synced, progress, data, onEdit, top, share, help, privacy, th
           углеводы {data.targets.carbs} г — это норма в «Питании» на сегодня.</p>}
       </>}
       </section>
+      <button className="card profile-mascot-entry" aria-label="Настроить маскота" onClick={() => setMascotSettings(true)}>
+        <img src={readMascotSkin().src} alt="" /><span><b>Маскот</b><small>Образы и предпросмотр</small></span><Chevron dir="right" />
+      </button>
       <button className="card profile-settings-entry" onClick={() => setSettings(true)}>
         <span><b>Настройки</b><small className="sub">{share ? 'Тренер, отчёт врачу, напоминания, оформление и данные' : 'Напоминания, оформление, данные и конфиденциальность'}</small></span><Chevron dir="right" />
       </button>

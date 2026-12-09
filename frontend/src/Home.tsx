@@ -1,7 +1,8 @@
 // Daily overview with compact food and workout summaries.
 import Checkin from './Checkin'
+import { Mascot } from './Mascot'
 import Fasting from './Fasting'
-import { useId, useRef, useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import type { Targets } from './profile'
 import { Sheet, Chevron } from './ui'
 import { useCountUp } from './motion'
@@ -162,7 +163,6 @@ export default function Home(props: {
 }) {
   const { targets, day, water } = props
   const [mascotPulse, setMascotPulse] = useState(0)
-  const mascotEyeId = useId()
   const [waterOpen, setWaterOpen] = useState(false) // the glass with +/- and portions, under the day card
   const [arranging, setArranging] = useState(false)
   const [habitsOpen, setHabitsOpen] = useState(false)
@@ -231,20 +231,7 @@ export default function Home(props: {
 
       {/* The ambassador and daily progress sit above the permanent daily menu. */}
       <section className={!props.loading && progress >= 100 ? 'card day-card day-card-mascot closed' : 'card day-card day-card-mascot'} aria-busy={props.loading}>
-        <button className={`day-mascot ${progress >= 80 ? 'is-celebrating' : progress >= 40 ? 'is-active' : 'is-starting'}`} aria-label="Персонаж SETLY: подмигнуть" onClick={() => setMascotPulse(v => v + 1)}>
-          {mascotPulse > 0 && <span key={mascotPulse} className="mascot-tap-glow" aria-hidden="true" />}
-          <span className="mascot-art"><span className="mascot-figure">
-            <img src="/images/mascot/setly-original.png" alt="Персонаж SETLY" width={1254} height={1254} fetchPriority="high" />
-            {mascotPulse > 0 && <svg key={mascotPulse} className="mascot-wink" viewBox="0 0 1254 1254" aria-hidden="true">
-              <defs>
-                <radialGradient id={`${mascotEyeId}-shade`}><stop offset="0" stopColor="#151824" /><stop offset=".7" stopColor="#161823" /><stop offset="1" stopColor="#161823" stopOpacity="0" /></radialGradient>
-                <filter id={`${mascotEyeId}-glow`} x="-35%" y="-100%" width="170%" height="300%"><feGaussianBlur stdDeviation="8" /><feColorMatrix type="matrix" values="0 0 0 0 0.25 0 0 0 0 0.55 0 0 0 0 1 0 0 0 .8 0" /><feMerge><feMergeNode /><feMergeNode in="SourceGraphic" /></feMerge></filter>
-              </defs>
-              <ellipse cx="750" cy="620" rx="119" ry="87" fill={`url(#${mascotEyeId}-shade)`} />
-              <path className="mascot-wink-eye" d="M691 631 Q748 648 808 624" fill="none" stroke="#e4fbff" strokeWidth="18" strokeLinecap="round" filter={`url(#${mascotEyeId}-glow)`} />
-            </svg>}
-          </span></span>
-        </button>
+        <Mascot progress={progress} onTap={() => setMascotPulse(v => v + 1)} />
         <div className="mascot-speech" role="status" aria-label="Реплика маскота" aria-live="polite" aria-atomic="true">
           <p key={`${props.loading ? 'loading' : mascotLine}-${mascotPulse}`} className="mascot-speech-bubble">{props.loading ? 'Готовлю твой день…' : mascotLine}</p>
         </div>

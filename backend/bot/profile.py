@@ -7,11 +7,13 @@ import hashlib
 import logging
 from pathlib import Path
 
-from aiogram.types import FSInputFile, InputProfilePhotoStatic
+from aiogram.types import FSInputFile, InputProfilePhotoAnimated, InputProfilePhotoStatic
 
 log = logging.getLogger("bot.profile")
 
 AVATAR = Path(__file__).parent / "assets" / "avatar.jpg"
+# optional: Nex blinking. Telegram wants MPEG4, square, 160–1280 px, at most 10 s and 2 MB; avatar.jpg stays the still frame
+AVATAR_VIDEO = Path(__file__).parent / "assets" / "avatar.mp4"
 STAMP = Path(__file__).resolve().parents[2] / ".bot_profile"  # in the project root, git-ignored
 
 NAME = "Nextly"
@@ -31,6 +33,8 @@ DESCRIPTION = """Привет, я Некс 👋 Помогу питаться и
 
 def fingerprint() -> str:
     h = hashlib.sha256(AVATAR.read_bytes())
+    if AVATAR_VIDEO.exists():
+        h.update(AVATAR_VIDEO.read_bytes())
     h.update(NAME.encode())
     h.update(DESCRIPTION.encode())
     h.update(SHORT_DESCRIPTION.encode())
@@ -46,7 +50,9 @@ async def sync(bot) -> None:
         await bot.set_my_name(name=NAME)
         await bot.set_my_description(description=DESCRIPTION)
         await bot.set_my_short_description(short_description=SHORT_DESCRIPTION)
-        await bot.set_my_profile_photo(photo=InputProfilePhotoStatic(photo=FSInputFile(AVATAR)))
+        photo = (InputProfilePhotoAnimated(animation=FSInputFile(AVATAR_VIDEO)) if AVATAR_VIDEO.exists()
+                 else InputProfilePhotoStatic(photo=FSInputFile(AVATAR)))
+        await bot.set_my_profile_photo(photo=photo)
         STAMP.write_text(fp)
         log.info("Профиль бота обновлён: аватар и описание")
     except Exception:

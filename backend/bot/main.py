@@ -37,8 +37,7 @@ router = Router()
 router.message.filter(F.chat.type == "private")  # group chats: backend.bot.groups
 
 WELCOME = (  # the card above already says what the bot does: the caption only greets and leads to the form
-    "Привет, {name}! 👋 Я Некс.\n\n"
-    "Начнём с анкеты: две минуты, и у тебя своя норма КБЖУ и план тренировок."
+    "Привет, {name}! 👋 Анкета займёт пару минут — и у тебя своя норма КБЖУ и план тренировок."
 )
 UNFINISHED = "Привет, {name}! 👋\n\nАнкета не закончена. Две минуты, и план готов: норма КБЖУ, вода, тренировки."
 COMMANDS = [("today", "Сегодня: калории, вода, тренировка"), ("eat", "Что поесть сейчас"), ("workout", "Тренировка на сегодня"),

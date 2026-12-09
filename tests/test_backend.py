@@ -3750,6 +3750,8 @@ def test_old_bot_sends_everyone_to_the_new_one_once(client):
     client.portal.call(moved.answer, FakeMsg(tg_id, "гречка 50 г", log), "NextlyAppBot")
     text, kb = log[-1]
     assert "@NextlyAppBot" in text and kb.inline_keyboard[0][0].url == "https://t.me/NextlyAppBot"
+    client.portal.call(moved.answer, FakeMsg(tg_id, "/start fAB12cd", log), "NextlyAppBot")  # an old friend invite
+    assert log[-1][1].inline_keyboard[0][0].url == "https://t.me/NextlyAppBot?start=fAB12cd"
 
     sent: list = []
 

@@ -60,10 +60,10 @@ export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, onTap }
     return <path d={d} fill="none" stroke="currentColor" strokeWidth="32" strokeLinecap="round" />
   }
   return <button ref={node} data-eye-motion={motion.kind} className={`day-mascot ${progress >= 80 ? 'is-celebrating' : progress >= 40 ? 'is-active' : 'is-starting'}`}
-    aria-label={animated ? 'Персонаж SETLY: подмигнуть' : 'Персонаж SETLY: подсветить'} onClick={tap}>
+    aria-label={animated ? 'Некс: подмигнуть' : 'Некс: подсветить'} onClick={tap}>
     {pulse > 0 && <span key={pulse} className="mascot-tap-glow" aria-hidden="true" />}
     <span className="mascot-art"><span className="mascot-figure">
-      <img src={src} onLoad={() => setLoaded(src)} alt="Персонаж SETLY" width={1254} height={1254} fetchPriority="high" />
+      <img src={src} onLoad={() => setLoaded(src)} alt="Некс" width={1254} height={1254} fetchPriority="high" />
       {animated && <svg className="mascot-led" viewBox="0 0 1254 1254" aria-hidden="true">
         <defs>
           <clipPath id={`${faceId}-plate`}><ellipse cx="625" cy="620" rx="250" ry="115" /></clipPath>

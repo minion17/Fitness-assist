@@ -14,9 +14,9 @@ test('summarizes food and training with direct actions', () => {
     onFood={onFood} onNutrition={onNutrition} onWorkouts={onWorkouts} onWater={() => {}} />)
   expect(screen.getByRole('region', { name: 'Прогресс дня' })).toBeTruthy()
   expect(screen.queryByRole('button', { name: /Добавить еду/ })).toBeNull()
-  expect(screen.getByRole('img', { name: 'Персонаж SETLY' })).toBeTruthy()
-  fireEvent.click(screen.getByRole('button', { name: 'Персонаж SETLY: подмигнуть' }))
-  const mascot = screen.getByRole('button', { name: 'Персонаж SETLY: подмигнуть' })
+  expect(screen.getByRole('img', { name: 'Некс' })).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Некс: подмигнуть' }))
+  const mascot = screen.getByRole('button', { name: 'Некс: подмигнуть' })
   const pulse = mascot.querySelector('.mascot-tap-glow')
   const wink = mascot.querySelector('img')
   expect(pulse).toBeTruthy()
@@ -58,6 +58,10 @@ test('the day ring counts habits and a workout done today, and shows its parts o
   expect(within(summary).getByText('4 / 4')).toBeTruthy()
   expect(within(summary).getByText('Выполнено')).toBeTruthy()
   expect(within(summary).getByText('Привычки')).toBeTruthy()
+  // over the norm the food bar stays full and turns orange, not empty as if nothing was logged
+  const food = within(summary).getByText('Питание').closest('.day-menu-row')!
+  expect(food.classList.contains('is-over')).toBe(true)
+  expect((food.querySelector('.day-menu-track i') as HTMLElement).style.width).toBe('100%')
 })
 
 test('shows the x2 XP booster after a duel win', () => {
@@ -119,7 +123,7 @@ test('the daily menu stays open after tapping the mascot in the evening', () => 
     logs={[]} water={{ ml: 2000, goal_ml: 2000 }} aiEnabled={false} canEdit onFood={() => {}} onNutrition={() => {}} onWorkouts={() => {}} onWater={() => {}} />)
   const summary = screen.getByRole('region', { name: 'Прогресс дня' })
   expect(within(summary).getByText('60 / 100 г')).toBeTruthy()
-  fireEvent.click(screen.getByRole('button', { name: 'Персонаж SETLY: подмигнуть' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Некс: подмигнуть' }))
   expect(screen.getByRole('region', { name: 'Прогресс дня' })).toBe(summary)
 })
 
@@ -175,7 +179,7 @@ test.each([
   const speech = screen.getByRole('status', { name: 'Реплика маскота' })
   expect(speech.textContent).toBe(text)
   const bubble = speech.querySelector('p')
-  fireEvent.click(screen.getByRole('button', { name: 'Персонаж SETLY: подмигнуть' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Некс: подмигнуть' }))
   expect(speech.querySelector('p')).not.toBe(bubble)
   expect(speech.textContent).toBe(text)
 })

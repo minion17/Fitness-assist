@@ -423,7 +423,7 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
     {view === 'result' && canEdit && !isSaved && <button className="btn meal-plan-next" disabled={savingPlan} onClick={savePlan}>{savingPlan ? 'Сохраняем…' : 'Сохранить и использовать рацион'}</button>}
     {view === 'result' && canEdit && isSaved && plan && planInput && <button className="btn meal-plan-next" onClick={() => nextPlan(planInput, plan)}>Составить следующий рацион</button>}
     {view === 'result' && canEdit && isSaved && savedPlan && !savedPlan.next_start && <button className="btn btn-ghost meal-plan-next" disabled={savingPlan} onClick={repeat}>Повторить эти блюда</button>}
-    {view === 'result' && !canEdit && <p className="sub">В деморежиме рацион доступен до закрытия страницы. Чтобы сохранить, открой SETLY в своём аккаунте.</p>}
+    {view === 'result' && !canEdit && <p className="sub">В деморежиме рацион доступен до закрытия страницы. Чтобы сохранить, открой Nextly в своём аккаунте.</p>}
     {view === 'form' && preview && <Preview plan={preview} />}
     {view === 'form' && step < flow.length - 1 && current !== 'days' && <button className="link plan-skip" onClick={() => { setError(''); setStep(flow.length - 1) }}>Остальное по умолчанию</button>}
     {view === 'form' ? <button className="btn meal-plan-next" disabled={loading} onClick={next}>{step >= flow.length - 1 ? 'Посмотреть ответы' : 'Продолжить'}</button>
@@ -552,6 +552,6 @@ function AskFamily({ plan }: { plan: GeneratedPlan }) {
   return <div className="share-list-to">
     <p className="sub">В какой чат отправить? Каждый проголосует 👍 или 👎 за блюда.</p>
     {chats.map(c => <button key={c.id} className="btn btn-ghost" onClick={() => send(c.id)}>{c.title}</button>)}
-    {!chats.length && <p className="sub">Добавь SETLY в семейный чат (команда /group в боте) и нажмите там «Участвую» — тогда меню можно будет отправить на голосование.</p>}
+    {!chats.length && <p className="sub">Добавь Nextly в семейный чат (команда /group в боте) и нажмите там «Участвую» — тогда меню можно будет отправить на голосование.</p>}
   </div>
 }

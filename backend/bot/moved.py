@@ -3,6 +3,7 @@ answers anything with "we moved" and a button to the new one, and tells every kn
 by the person's Telegram id, not by the bot."""
 import asyncio
 import logging
+import re
 
 from aiogram import Bot, Dispatcher
 from aiogram.exceptions import TelegramForbiddenError
@@ -20,12 +21,19 @@ def text(new: str) -> str:
             "Все твои данные, прогресс и серия уже там. Нажми «Старт» у нового бота один раз — и напоминания снова будут приходить.")
 
 
-def keyboard(new: str) -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=f"Перейти в @{new}", url=f"https://t.me/{new}", style="primary")]])
+def keyboard(new: str, start: str = "") -> InlineKeyboardMarkup:
+    url = f"https://t.me/{new}" + (f"?start={start}" if start else "")
+    return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=f"Перейти в @{new}", url=url, style="primary")]])
 
 
 async def answer(message: Message, new: str) -> None:
-    await message.answer(text(new), reply_markup=keyboard(new))
+    """Private chats: anything. Groups: only commands, so the old bot doesn't answer every message there."""
+    words = (message.text or "").split()
+    if getattr(message.chat, "type", "private") != "private" and not (words and words[0].startswith("/")):
+        return
+    # an old invite (t.me/<old>?start=f…, c…, g…) keeps its code: the friend, coach or group still works in the new bot
+    start = words[1] if len(words) > 1 and words[0].split("@")[0] == "/start" and re.fullmatch(r"[\w-]{1,64}", words[1]) else ""
+    await message.answer(text(new), reply_markup=keyboard(new, start))
 
 
 async def tell_everyone(bot: Bot, new: str) -> None:

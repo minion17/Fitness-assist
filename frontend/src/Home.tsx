@@ -119,10 +119,10 @@ function UsualCard({ meal, title, kcal, run }: { meal: string; title: string; kc
   )
 }
 
-function DayMenuRow({ label, icon, value, ratio, onClick, children, water = false, expanded }: {
-  label: string; icon: IconName; value: ReactNode; ratio?: number; onClick: () => void; children?: ReactNode; water?: boolean; expanded?: boolean
+function DayMenuRow({ label, icon, value, ratio, onClick, children, water = false, over = false, expanded }: {
+  label: string; icon: IconName; value: ReactNode; ratio?: number; onClick: () => void; children?: ReactNode; water?: boolean; over?: boolean; expanded?: boolean
 }) {
-  return <div className={`day-menu-row${water ? ' is-water' : ''}${ratio !== undefined && ratio >= 1 ? ' is-complete' : ''}`}>
+  return <div className={`day-menu-row${water ? ' is-water' : ''}${over ? ' is-over' : ratio !== undefined && ratio >= 1 ? ' is-complete' : ''}`}>
     <button className="day-menu-action" aria-label={`${label}: подробнее`} aria-expanded={expanded} onClick={onClick}>
       <span className="day-menu-icon"><Icon name={icon} size={21} /></span>
       <span className="day-menu-content"><span className="day-menu-label">{label}</span><span className="day-menu-value">{value}</span>
@@ -252,7 +252,7 @@ export default function Home(props: {
 
       <section className="card day-menu" aria-label="Прогресс дня" aria-busy={props.loading}>
         <div className="day-menu-head"><span className="day-menu-beacon" aria-hidden="true" /><h2>Прогресс дня</h2></div>
-        <DayMenuRow label="Питание" icon="utensils" value={props.loading ? '…' : `${fmt(shownKcal)} / ${fmt(goal)} ккал`} ratio={props.loading ? 0 : foodProgress} onClick={props.onNutrition}>
+        <DayMenuRow label="Питание" icon="utensils" value={props.loading ? '…' : `${fmt(shownKcal)} / ${fmt(goal)} ккал`} ratio={props.loading ? 0 : foodRatio} over={!props.loading && foodRatio > 1.1} onClick={props.onNutrition}>
           {props.canEdit && <button className="day-menu-quick-add day-menu-food-add" aria-label="Добавить продукты" onClick={() => props.onFood('search')}><span aria-hidden="true">+</span></button>}
         </DayMenuRow>
         <DayMenuRow label="Вода" icon="drop" water expanded={waterOpen} value={props.loading ? '…' : `${liters(Math.round(shownWater / 10) * 10)} / ${liters(water.goal_ml)} л`} ratio={props.loading ? 0 : waterProgress} onClick={() => setWaterOpen(v => !v)}>

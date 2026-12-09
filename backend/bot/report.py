@@ -244,7 +244,7 @@ def render(data: dict) -> bytes:
     # --- title
     pdf.set_font("Manrope", "B", 10)
     pdf.set_text_color(*ACCENT)
-    pdf.cell(0, 5, "SETLY", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 5, "Nextly", new_x="LMARGIN", new_y="NEXT")
     pdf.ln(1)
     pdf.h1("Отчёт о питании, массе тела и физической активности")
     pdf.set_font("Manrope", "I", 10.5)

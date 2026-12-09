@@ -185,7 +185,7 @@ function Profile({ synced, progress, data, onEdit, top, share, help, privacy, th
       <ThemeCard t={theme} />
       {privacy}
       {help}
-      <p className="sub credits">Данные о продуктах: <a href="https://world.openfoodfacts.org" target="_blank" rel="noreferrer">Open Food Facts</a> (лицензия ODbL), USDA FoodData и пользователи SETLY.</p>
+      <p className="sub credits">Данные о продуктах: <a href="https://world.openfoodfacts.org" target="_blank" rel="noreferrer">Open Food Facts</a> (лицензия ODbL), USDA FoodData и пользователи Nextly.</p>
     </>
   )
   return (

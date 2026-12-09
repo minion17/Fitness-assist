@@ -2632,3 +2632,18 @@ body::before {
   border-color: var(--accent-text);
   box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 10%, transparent);
 }
+
+
+/* Progress indicators: hairline tracks and a restrained glow in each metric's own colour. */
+.screen[data-screen='progress'] .bar {
+  height: 2px; overflow: visible; border: 0;
+  background: color-mix(in srgb, var(--text) 6%, transparent); box-shadow: none;
+}
+.screen[data-screen='progress'] .bar > i {
+  box-shadow: 0 0 5px color-mix(in srgb, currentColor 40%, transparent);
+}
+.screen[data-screen='progress'] .week-day svg { overflow: visible; }
+.screen[data-screen='progress'] .week-day circle { stroke-width: 2.5px; }
+.screen[data-screen='progress'] .week-day circle + circle {
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--accent) 35%, transparent));
+}

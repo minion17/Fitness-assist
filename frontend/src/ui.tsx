@@ -10,7 +10,7 @@ export function Bar({ value, goal, color = 'var(--accent)', warnOver = false }: 
   const over = warnOver && goal > 0 && value > goal * 1.1
   return (
     <div className={over ? 'bar bar-over' : 'bar'}>
-      <i style={{ width: pct(value, goal), background: over ? 'var(--warn)' : color }} />
+      <i style={{ width: pct(value, goal), background: over ? 'var(--warn)' : color, color: over ? 'var(--warn)' : color }} />
     </div>
   )
 }

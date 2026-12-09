@@ -426,7 +426,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
                 {items.length > 0 && <span className="meal-chevron" aria-hidden="true"><Chevron /></span>}
                 {!items.length && main && editable && targets && <span className="meal-hint">≈ {Math.round(goals.calories * MEAL_SHARE[meal] / 50) * 50} ккал</span>}
               </button>
-              {editable && <button className="link meal-add" onClick={() => setAdding({ meal, slot })}>+ Добавить</button>}
+              {editable && <button className="link meal-add" aria-label={`Добавить продукт: ${title}`} onClick={() => setAdding({ meal, slot })}><span aria-hidden="true">+</span></button>}
             </div>
             {planned && plannedBlock(planned, title)}
             {rows.length > 0 && !shut && (
@@ -450,7 +450,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
           </section>
         )
       })}
-      {plannedSnack && !firstSnack && <section className="meal-group meal-empty"><div className="meal-head"><h2>Перекус</h2></div>{plannedBlock(plannedSnack, 'Перекус')}</section>}
+      {plannedSnack && !firstSnack && <section className="meal-group meal-empty"><div className="meal-head"><h2>Перекус</h2>{editable && <button className="link meal-add" aria-label="Добавить продукт: Перекус" onClick={() => setAdding({ meal: 'snack', slot: nowSlot() })}><span aria-hidden="true">+</span></button>}</div>{plannedBlock(plannedSnack, 'Перекус')}</section>}
       {editable && <button className="link meal-snack" onClick={() => setAdding({ meal: 'snack', slot: isToday ? nowSlot() : null })}>+ Перекус</button>}
       </section>
       {canEdit && isToday && <Fasting protein={targets?.protein} refresh={day.items.length} />}

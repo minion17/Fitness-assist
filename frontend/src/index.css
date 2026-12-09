@@ -1331,13 +1331,12 @@ button.ready-exercise-row:focus-visible { outline: 2px solid var(--accent-text);
 .date-label { position: relative; min-width: 96px; text-align: center; font-weight: 700; font-size: 14px; padding: 0 4px; }
 .date-label input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
 .nutrition-summary { touch-action: pan-y; }
-.meal-head { display: flex; align-items: center; gap: 12px; }
+.meal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .meal-head .meal-toggle { flex: 1; min-width: 0; }
 .meal-toggle:disabled { opacity: 1; cursor: default; }
 .meal-kcal { margin-left: auto; color: var(--muted); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .meal-toggle .meal-chevron { margin-left: 0; }
-.meal-add { flex-shrink: 0; min-height: 40px; padding: 6px 12px; border-radius: 10px; font-weight: 700;
-  background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.meal-head .meal-add { display: grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 10px; font-size: 28px; line-height: 1; font-weight: 500; background: transparent; }
 .meal-empty { padding-top: 6px; padding-bottom: 6px; }
 .meal-empty .meal-toggle h2 { color: var(--muted); font-weight: 600; }
 .meal-diary .meal-plan-entry, .meal-plan-entry { margin-top: 4px; }
@@ -2349,7 +2348,9 @@ button.card.month-wrap-entry { display: flex; flex-direction: row; align-items: 
 .food-plan-btn { flex: 0 0 54px; height: 54px; border-radius: 18px; display: grid; place-items: center; color: var(--accent-text);
   background: var(--card); border: 1px solid var(--card-border); }
 .food-head .date-bar { margin-left: auto; }
-.meal-group .planned-meal { margin: 6px 0 2px; padding: 8px 8px 8px 10px; gap: 8px; }
+.meal-diary .meal-group { padding: 6px 12px 8px; gap: 0; }
+.meal-group .planned-meal { margin: 2px 0 0; padding: 2px 0; gap: 8px; }
+.meal-group .planned-recipe-link > img, .meal-group .planned-recipe-link .dish-ph { width: clamp(48px, 13vw, 64px); }
 .planned-meal .planned-recipe-link { flex: 1; min-width: 0; }
 .planned-meal-info small .plan-portion { color: var(--accent-text); font-weight: 600; }
 .planned-meal .icon-btn { font-size: 20px; }

@@ -125,7 +125,7 @@ test('food: search a product and add grams to a meal', async () => {
   const onAdd = vi.fn().mockResolvedValue(undefined)
   render(<Food day={empty} canEdit onAdd={onAdd} onDelete={vi.fn()} />)
 
-  fireEvent.click(screen.getAllByRole('button', { name: '+ Добавить' })[2]) // dinner
+  fireEvent.click(screen.getAllByRole('button', { name: /^Добавить продукт: / })[2]) // dinner
   fireEvent.change(screen.getByPlaceholderText(/Поиск/), { target: { value: 'тв' } })
   fireEvent.click(await screen.findByRole('button', { name: /^Творог 5%/ }, { timeout: 2000 }))
   expect(publicGetMock).toHaveBeenCalledWith('/api/products/search?q=%D1%82%D0%B2')
@@ -192,7 +192,7 @@ test('food: repeat yesterday, recent with last portion, favourite star', async (
   expect(onCopy).toHaveBeenCalledWith('2026-10-31', 'breakfast')
   expect(screen.getAllByRole('button', { name: /Как вчера/ })).toHaveLength(1) // only meals eaten yesterday
 
-  fireEvent.click(screen.getAllByRole('button', { name: '+ Добавить' })[0])
+  fireEvent.click(screen.getAllByRole('button', { name: /^Добавить продукт: / })[0])
   fireEvent.click(await screen.findByRole('button', { name: /Творог 5%.*180 г/ }))
   fireEvent.click(screen.getByRole('button', { name: 'В избранное' }))
   expect(screen.getByRole('button', { name: 'В избранное' }).getAttribute('aria-pressed')).toBe('true')
@@ -285,7 +285,7 @@ test('food: custom product form validates and returns the new product', async ()
   })
   const empty: FoodDay = { date: '', items: [], totals: { kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0 } }
   render(<Food day={empty} canEdit onAdd={vi.fn()} onDelete={vi.fn()} />)
-  fireEvent.click(screen.getAllByRole('button', { name: '+ Добавить' })[0])
+  fireEvent.click(screen.getAllByRole('button', { name: /^Добавить продукт: / })[0])
   fireEvent.click(await screen.findByRole('button', { name: '+ Свой продукт' }))
   const [name, kcal, p, f, c] = screen.getAllByRole('textbox')
   fireEvent.change(name, { target: { value: 'Сырник домашний' } })
@@ -311,7 +311,7 @@ test('food: each snack is its own card in time order; adding to a snack keeps it
   const titles = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
   expect(titles).toEqual(['КБЖУ за сегодня', 'Приёмы пищи', 'Завтрак', 'Перекус 11:30', 'Обед', 'Перекус 16:40', 'Ужин'])
   expect(screen.getByRole('button', { name: /Перекус 11:30\s*180 ккал/ })).toBeTruthy() // 11:30 snack total
-  fireEvent.click(screen.getAllByRole('button', { name: '+ Добавить' })[1]) // into the 11:30 snack
+  fireEvent.click(screen.getAllByRole('button', { name: /^Добавить продукт: / })[1]) // into the 11:30 snack
   fireEvent.click(await screen.findByRole('button', { name: /^Творог 5%/ }))
   fireEvent.click(screen.getByRole('button', { name: /Добавить в «Перекус»/ }))
   await waitFor(() => expect(onAdd).toHaveBeenCalledWith(5, 50, 'snack', '11:30'))
@@ -381,7 +381,7 @@ test('menu photo: pick dishes, save with the restaurant, then quick portions', a
   const empty: FoodDay = { date: '', items: [], totals: { kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0 } }
   const onAdd = vi.fn().mockResolvedValue(undefined)
   const { container } = render(<Food day={empty} canEdit aiEnabled onAdd={onAdd} onDelete={vi.fn()} />)
-  fireEvent.click(screen.getAllByRole('button', { name: '+ Добавить' })[0])
+  fireEvent.click(screen.getAllByRole('button', { name: /^Добавить продукт: / })[0])
   fireEvent.click(await screen.findByRole('button', { name: 'Меню ресторана' }))
   const file = new File(['x'], 'menu.jpg', { type: 'image/jpeg' })
   fireEvent.change(container.ownerDocument.querySelector('.sheet input[type=file]')!, { target: { files: [file] } })
@@ -598,7 +598,7 @@ test('search: an amount in the query opens the product with it; brands of one pr
     url.includes('quiet=1') ? [] : url.includes(encodeURIComponent('яйцо')) ? [egg] : [milk(1, null), milk(2, 'Домик'), milk(3, 'Савушкин')])
   const onAdd = vi.fn().mockResolvedValue(undefined)
   render(<Food day={empty} canEdit onAdd={onAdd} onDelete={vi.fn()} />)
-  fireEvent.click(screen.getAllByRole('button', { name: '+ Добавить' })[0])
+  fireEvent.click(screen.getAllByRole('button', { name: /^Добавить продукт: / })[0])
 
   fireEvent.change(screen.getByPlaceholderText(/Поиск/), { target: { value: 'яйцо 2' } })
   const row = await screen.findByRole('button', { name: /^Яйцо куриное/ }, { timeout: 2000 })
@@ -629,7 +629,7 @@ test('search: several products in one line, a portion from the row, and undo', a
   const undo = vi.fn().mockResolvedValue(undefined)
   const onAdd = vi.fn().mockResolvedValue(undo)
   render(<Food day={empty} canEdit onAdd={onAdd} onDelete={vi.fn()} />)
-  fireEvent.click(screen.getAllByRole('button', { name: '+ Добавить' })[0])
+  fireEvent.click(screen.getAllByRole('button', { name: /^Добавить продукт: / })[0])
 
   fireEvent.change(screen.getByPlaceholderText(/Поиск/), { target: { value: 'гречка 150, курица 200, ананасик' } })
   fireEvent.click(await screen.findByRole('button', { name: /^Добавить 2 продукта · 505 ккал/ }, { timeout: 2000 }))
@@ -654,7 +654,7 @@ test('search: nothing found offers AI, a label photo and the scanner', async () 
   apiMock.mockResolvedValue(null)
   publicGetMock.mockResolvedValue([])
   render(<Food day={empty} canEdit aiEnabled onAdd={vi.fn()} onDelete={vi.fn()} />)
-  fireEvent.click(screen.getAllByRole('button', { name: '+ Добавить' })[0])
+  fireEvent.click(screen.getAllByRole('button', { name: /^Добавить продукт: / })[0])
   fireEvent.change(screen.getByPlaceholderText(/Поиск/), { target: { value: 'борщ бабушкин' } })
   fireEvent.click(await screen.findByRole('button', { name: /Описать AI/ }, { timeout: 2000 }))
   expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('борщ бабушкин') // the AI text sheet, prefilled
@@ -825,7 +825,7 @@ test('food: the calendar colours days by the norm and opens a picked day; old da
   const old = new Date(); old.setDate(old.getDate() - 60)
   render(<Food day={empty} date={old.toLocaleDateString('sv-SE')} onDate={onDate} canEdit onAdd={vi.fn()} onDelete={vi.fn()} />)
   expect(screen.getByText(/только для просмотра/)).toBeTruthy()
-  expect(screen.queryByRole('button', { name: '+ Добавить' })).toBeNull()
+  expect(screen.queryByRole('button', { name: /^Добавить продукт: / })).toBeNull()
 })
 
 test('food: quick amounts and what is left of the norm after a product', async () => {
@@ -834,7 +834,7 @@ test('food: quick amounts and what is left of the norm after a product', async (
   publicGetMock.mockResolvedValue([{ id: 5, name: 'Творог 5%', brand: null, category: null, kcal: 121, protein_g: 17, fat_g: 5, carbs_g: 3 }])
   const onAdd = vi.fn().mockResolvedValue(undefined)
   render(<Food day={empty} targets={{ calories: 2000, protein: 120, fat: 70, carbs: 230 }} canEdit onAdd={onAdd} onDelete={vi.fn()} />)
-  fireEvent.click(screen.getAllByRole('button', { name: '+ Добавить' })[0])
+  fireEvent.click(screen.getAllByRole('button', { name: /^Добавить продукт: / })[0])
   fireEvent.change(screen.getByPlaceholderText(/Поиск/), { target: { value: 'тв' } })
   expect(await screen.findByText('останется 379', {}, { timeout: 2000 })).toBeTruthy() // 500 left − 121
   fireEvent.click(screen.getByRole('button', { name: /^Творог 5%/ }))

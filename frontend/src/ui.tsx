@@ -23,8 +23,8 @@ export function Ring({ value: target, goal }: { value: number; goal: number }) {
   const left = Math.round(goal - value)
   return (
     <svg width="104" height="104" viewBox="0 0 104 104" role="img" aria-label={`${Math.round(value)} из ${goal} ккал`}>
-      <circle cx="52" cy="52" r={r} fill="none" stroke="var(--nutrition-ring-track)" strokeWidth="9" />
-      {frac > 0 && <circle cx="52" cy="52" r={r} fill="none" stroke={value > goal * 1.1 ? 'var(--warn)' : 'var(--accent)'} strokeWidth="9"
+      <circle className="nutrition-ring-track" cx="52" cy="52" r={r} fill="none" stroke="var(--nutrition-ring-track)" strokeWidth="9" />
+      {frac > 0 && <circle className={value > goal * 1.1 ? 'nutrition-ring-value is-over' : 'nutrition-ring-value'} cx="52" cy="52" r={r} fill="none" stroke={value > goal * 1.1 ? 'var(--warn)' : 'var(--accent)'} strokeWidth="9"
         strokeLinecap="round" strokeDasharray={`${c * frac} ${c}`} transform="rotate(-90 52 52)" />}
       <text x="52" y="50" textAnchor="middle" fill="var(--text)" fontSize="20" fontWeight="650" textLength={Math.abs(left).toLocaleString('ru-RU').length > 6 ? 65 : undefined} lengthAdjust="spacingAndGlyphs">{Math.abs(left).toLocaleString('ru-RU')}</text>
       <text x="52" y="67" textAnchor="middle" fill="var(--muted)" fontSize="11">{left < 0 ? 'сверх нормы' : 'осталось'}</text>

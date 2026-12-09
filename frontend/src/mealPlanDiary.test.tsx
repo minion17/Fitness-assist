@@ -127,3 +127,26 @@ test('голодание доступно в закрытом по умолча�
   fireEvent.click(screen.getByRole('button', { name: 'Дополнительно', expanded: true }))
   expect(screen.queryByText('Интервальное голодание')).toBeNull()
 })
+
+
+test('a glyph-only meal tick records and cancels a planned meal', async () => {
+  let completed = false
+  const mock = vi.mocked(api)
+  mock.mockReset()
+  mock.mockImplementation(async (path, init) => {
+    if (path === '/api/meal-plan/today/0' && init) { completed = JSON.parse(String(init.body)).completed; return {} as never }
+    if (path === '/api/meal-plan/today') return { meals: [{ id: 'rice', name: 'Рис с курицей', meal: 'lunch', completed, nutrition: { kcal: 420, protein_g: 30, fat_g: 10, carbs_g: 50 } }] } as never
+    return null
+  })
+  render(<Food day={{ date: '', items: [], totals: { kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0 } }} canEdit onAdd={vi.fn()} onDelete={vi.fn()} />)
+  const tick = await screen.findByRole('checkbox', { name: 'Отметить: Рис с курицей' })
+  expect(tick.querySelector('svg')).toBeTruthy() // visible affordance even before eating
+  expect(tick.getAttribute('aria-checked')).toBe('false')
+  fireEvent.click(tick)
+  const done = await screen.findByRole('checkbox', { name: 'Отменить: Рис с курицей' })
+  expect(done.getAttribute('aria-checked')).toBe('true')
+  expect(done.classList.contains('is-done')).toBe(true)
+  fireEvent.click(done)
+  await screen.findByRole('checkbox', { name: 'Отметить: Рис с курицей' })
+  expect(completed).toBe(false)
+})

@@ -787,7 +787,7 @@ button:not(:disabled):active, .btn:not(:disabled):active, summary:active { trans
 :root:not([data-theme]), [data-theme='dark'] { --radius: 18px; }
 :root:not([data-theme]) h1, [data-theme='dark'] h1 { font-family: var(--font-display); font-weight: 750; letter-spacing: -.025em; font-size: 24px; }
 :root:not([data-theme]) .btn, [data-theme='dark'] .btn { border-radius: 14px; }
-:root:not([data-theme]) .card:not(.card .card), [data-theme='dark'] .card:not(.card .card) {
+:root:not([data-theme]) .card:not(.card .card):not(.nutrition-summary), [data-theme='dark'] .card:not(.card .card):not(.nutrition-summary) {
   background-image: linear-gradient(180deg, rgba(255,255,255,.035), transparent 40%);
 }
 
@@ -2466,3 +2466,52 @@ button.card.month-wrap-entry { display: flex; flex-direction: row; align-items: 
 @keyframes mascot-wink { 0%, 8%, 72%, 100% { opacity: 0; } 20%, 50% { opacity: 1; } }
 @keyframes mascot-eyelid { 0%, 8%, 72%, 100% { transform: scaleY(2.5); } 24%, 48% { transform: scaleY(1); } }
 @media (prefers-reduced-motion: reduce) { .mascot-wink { display: none; animation: none; } .mascot-wink-eye { animation: none; } }
+
+/* Nutrition: flat sections, fine neon indicators and glyph-only actions. */
+.card.nutrition-summary, [data-theme='light'] .card.nutrition-summary { padding: 6px 2px 10px; border: 0; border-radius: 0; background: transparent; box-shadow: none; gap: 12px; }
+.nutrition-summary-title h2 { font-size: 15px; font-weight: 650; }
+.nutrition-summary-title .sub { font-size: 11px; margin-top: 3px; }
+.nutrition-summary .ring-wrap { gap: 16px; }
+.nutrition-summary .ring-wrap > svg { flex: 0 0 96px; width: 96px; height: 96px; overflow: visible; filter: none; }
+.nutrition-summary .nutrition-ring-track { stroke-width: 1.5; stroke: color-mix(in srgb, var(--text) 9%, transparent); }
+.nutrition-summary .nutrition-ring-value { stroke-width: 2.5; color: var(--accent-text); filter: drop-shadow(0 0 3px currentColor); }
+.nutrition-summary .nutrition-ring-value.is-over { color: var(--warn); }
+.nutrition-summary .ring-wrap text:first-of-type { font-size: 19px; font-weight: 550; }
+.nutrition-summary .ring-wrap text:last-of-type { font-size: 10px; }
+.nutrition-summary .macros { gap: 13px; }
+.nutrition-summary .macros > div { background: none; border: 0; box-shadow: none; padding: 0; }
+.nutrition-summary .macros > div:nth-child(1) { --macro-color: var(--protein); }
+.nutrition-summary .macros > div:nth-child(2) { --macro-color: var(--fat); }
+.nutrition-summary .macros > div:nth-child(3) { --macro-color: var(--carbs); }
+.nutrition-summary .macro-row { margin-bottom: 6px; font-size: 12px; color: var(--muted); }
+.nutrition-summary .macro-row span:last-child { color: var(--text); font-size: 11px; }
+.nutrition-summary .macro-row.warn span:last-child { color: var(--warn); }
+.nutrition-summary .macros .bar { height: 2px; background: color-mix(in srgb, var(--text) 5%, transparent); border: 0; box-shadow: none; overflow: visible; }
+.nutrition-summary .macros .bar-over { --macro-color: var(--warn); }
+.nutrition-summary .macros .bar > i { box-shadow: 0 0 5px color-mix(in srgb, var(--macro-color) 40%, transparent); }
+.nutrition-summary .day-kind { font-size: 11px; line-height: 1.5; }
+.food-head .date-bar, .food-head .date-bar .icon-btn { border: 0; background: none; box-shadow: none; }
+.food-tools .food-search { min-height: 44px; padding: 0 2px; background: none; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--accent-text) 24%, var(--line)); border-radius: 0; box-shadow: none; }
+.food-tools .food-search span:first-of-type { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.food-tools .food-search-meal { background: none; padding: 0; font-size: 12px; }
+.food-tools .food-plan-btn { flex-basis: 44px; height: 44px; border: 0; background: none; box-shadow: none; }
+.meal-diary .meal-group, [data-theme='light'] .meal-diary .meal-group { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 4px 0 10px; gap: 2px; background: none; box-shadow: none; }
+.meal-diary .swipe { border-radius: 0; }
+.meal-diary .swipe-front { background: var(--bg); }
+.meal-diary .planned-meal-info strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.meal-diary .meal-head .meal-add { border: 0; background: none; box-shadow: none; }
+.meal-diary .meal-more, .meal-diary .planned-meal-check { display: grid; place-items: center; flex: 0 0 40px; width: 40px; height: 44px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: color-mix(in srgb, var(--muted) 55%, transparent); }
+.meal-diary .meal-more .icon { stroke-width: 2.4; }
+.meal-diary .planned-meal-check .icon { stroke-width: 2; transition: color .2s ease, filter .2s ease, transform .2s ease; }
+.meal-diary .planned-meal-check.is-done { color: var(--accent-text); background: none; box-shadow: none; }
+.meal-diary .planned-meal-check.is-done .icon { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent-text) 65%, transparent)); stroke-width: 2.5; }
+.meal-diary .planned-meal-check.is-done .icon path { stroke-dasharray: 25; stroke-dashoffset: 0; animation: meal-tick-in .28s ease-out; }
+.meal-diary .planned-meal-check:active .icon { transform: scale(.9); }
+.meal-diary .meal-snack { min-height: 36px; padding: 6px 0; border: 0; background: none; box-shadow: none; }
+@keyframes meal-tick-in { from { stroke-dashoffset: 25; } to { stroke-dashoffset: 0; } }
+@media (hover: hover) and (pointer: fine) {
+  .meal-diary .meal-more:not(:disabled):hover, .meal-diary .planned-meal-check:not(:disabled):hover, .meal-diary .meal-add:hover, .food-tools .food-search:hover, .food-head .date-bar:hover, .food-head .date-bar .icon-btn:hover { background: none; box-shadow: none; }
+  .meal-diary .meal-more:hover .icon { color: var(--accent-text); filter: drop-shadow(0 0 3px color-mix(in srgb, var(--accent-text) 35%, transparent)); }
+  .meal-diary .planned-meal-check:not(.is-done):hover .icon { color: var(--muted); filter: none; }
+}
+@media (prefers-reduced-motion: reduce) { .meal-diary .planned-meal-check .icon { transition: none; } .meal-diary .planned-meal-check.is-done .icon path { animation: none; } }

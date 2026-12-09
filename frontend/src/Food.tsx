@@ -140,7 +140,7 @@ function FoodRow({ item: i, canEdit, onDelete, onGrams, onMove, onCopyToday }: {
           <div className="row-sub">{i.unit && i.qty ? `${fmtQty(i.qty)} ${unitWord(i.unit, i.qty)} · ` : ''}{i.amount_g} г</div>
         </div>
         <div className="row-end">{Math.round(i.kcal)} ккал</div>
-        {canEdit && <button className="icon-btn" aria-label={`Действия: ${i.product.name}`} aria-haspopup="dialog" onClick={() => { setOpen(false); setMenu(true) }}>⋯</button>}
+        {canEdit && <button className="icon-btn meal-more" aria-label={`Действия: ${i.product.name}`} aria-haspopup="dialog" onClick={() => { setOpen(false); setMenu(true) }}><Icon name="more" size={22} /></button>}
       </div>
       {menu && (
         <Sheet title={i.product.name} onClose={() => setMenu(false)}>
@@ -337,8 +337,8 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
         {!planned.completed && portion ? <b className="plan-portion">≈ {Math.round(planned.nutrition.kcal * portion)} ккал · порция ×{r1(portion)}</b> : `${Math.round(planned.nutrition.kcal)} ккал`}
         {planned.vote === 'like' ? ' · 👍' : planned.vote === 'dislike' ? ' · 👎' : ''}</small></span>
     </button>
-    {editable && <button className="icon-btn" aria-haspopup="dialog" aria-label={`Ещё: ${planned.name}`} onClick={() => setPlanMenu(planned)}>⋯</button>}
-    <button className={planned.completed ? 'planned-meal-check is-done' : 'planned-meal-check'} role="checkbox" aria-checked={planned.completed} aria-label={`${planned.completed ? 'Отменить' : 'Отметить'}: ${planned.name}`} disabled={planBusy !== null} onClick={() => togglePlanMeal(todayPlan.meals.indexOf(planned), !planned.completed, false, planned.completed ? 1 : portion ?? 1)}>{planned.completed ? '✓' : ''}</button>
+    {editable && <button className="icon-btn meal-more" aria-haspopup="dialog" aria-label={`Ещё: ${planned.name}`} onClick={() => setPlanMenu(planned)}><Icon name="more" size={22} /></button>}
+    <button className={planned.completed ? 'planned-meal-check is-done' : 'planned-meal-check'} role="checkbox" aria-checked={planned.completed} aria-label={`${planned.completed ? 'Отменить' : 'Отметить'}: ${planned.name}`} disabled={planBusy !== null} onClick={() => togglePlanMeal(todayPlan.meals.indexOf(planned), !planned.completed, false, planned.completed ? 1 : portion ?? 1)}><Icon name="tick" size={25} /></button>
   </div>)
 
   const go = (n: number) => {

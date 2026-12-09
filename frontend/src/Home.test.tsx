@@ -15,6 +15,12 @@ test('summarizes food and training with direct actions', () => {
   expect(screen.queryByRole('button', { name: 'Питание: открыть дневник' })).toBeNull()
   expect(screen.getByRole('img', { name: 'Персонаж SETLY' })).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Персонаж SETLY: открыть прогресс дня' }))
+  const mascot = screen.getByRole('button', { name: 'Персонаж SETLY: открыть прогресс дня' })
+  const pulse = mascot.querySelector('.mascot-tap-glow')
+  expect(pulse).toBeTruthy()
+  fireEvent.click(mascot)
+  expect(mascot.querySelector('.mascot-tap-glow')).not.toBe(pulse) // every tap replays the effect
+  fireEvent.click(mascot)
   const nutrition = screen.getByRole('button', { name: /Питание/ })
   expect(nutrition.textContent).toContain('800')
   expect(screen.getByRole('button', { name: /Выбери программу/ })).toBeTruthy()

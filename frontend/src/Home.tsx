@@ -205,6 +205,7 @@ export default function Home(props: {
   usual?: { meal: string; title: string; kcal: number; run: () => void } | null // "Как обычно": the usual meal in one tap
 }) {
   const { targets, day, water } = props
+  const [mascotPulse, setMascotPulse] = useState(0)
   const [waterOpen, setWaterOpen] = useState(false) // the glass with +/- and portions, under the day card
   const [layout, setLayout] = useState(savedLayout)
   const [arranging, setArranging] = useState(false)
@@ -278,12 +279,13 @@ export default function Home(props: {
 
       {/* The ambassador and daily progress; nutrition and water are in the expandable details. */}
       <section className={!props.loading && progress >= 100 ? 'card day-card day-card-mascot closed' : 'card day-card day-card-mascot'} aria-busy={props.loading}>
+        <button className={`day-mascot ${progress >= 80 ? 'is-celebrating' : progress >= 40 ? 'is-active' : 'is-starting'}`} aria-label="Персонаж SETLY: открыть прогресс дня" aria-expanded={whyOpen} onClick={() => { setMascotPulse(v => v + 1); setWhyOpen(!whyOpen) }}>
+          {mascotPulse > 0 && <span key={mascotPulse} className="mascot-tap-glow" aria-hidden="true" />}
+          <span className="mascot-art"><img src="/images/mascot/setly-original.png" alt="Персонаж SETLY" width={1280} height={1280} fetchPriority="high" /></span>
+        </button>
         <button className="daily-progress-ring" aria-expanded={whyOpen} aria-label={props.loading ? 'Загрузка' : `Прогресс дня: ${progress}%. Из чего он сложился`} onClick={() => setWhyOpen(!whyOpen)}>
           <svg viewBox="0 0 200 200" aria-hidden="true"><circle className="daily-ring-track" cx="100" cy="100" r="86" />{!props.loading && shownProgress > 0 && <circle className={foodRatio > 1.1 ? 'daily-ring-value over' : 'daily-ring-value'} cx="100" cy="100" r="86" pathLength="100" strokeDasharray={`${shownProgress} 100`} />}</svg>
           <div className="daily-progress-center">{props.loading ? <span className="skeleton skeleton-num" /> : <><strong>{shownProgress}%</strong><span className="sub day-why-hint">плана дня <Chevron /></span></>}</div>
-        </button>
-        <button className={`day-mascot ${progress >= 80 ? 'is-celebrating' : progress >= 40 ? 'is-active' : 'is-starting'}`} aria-label="Персонаж SETLY: открыть прогресс дня" aria-expanded={whyOpen} onClick={() => setWhyOpen(!whyOpen)}>
-          <img src="/images/mascot/setly-original.png" alt="Персонаж SETLY" width={1280} height={1280} fetchPriority="high" />
         </button>
       </section>
 

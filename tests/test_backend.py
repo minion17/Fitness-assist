@@ -48,7 +48,7 @@ def test_bot_start_button_opens_webapp():
     from backend.bot.main import current_webapp_url, open_app_keyboard
 
     btn = open_app_keyboard(current_webapp_url()).inline_keyboard[0][0]
-    assert btn.text == "Открыть приложение"
+    assert btn.text == "📱 Открыть приложение" and btn.style == "primary"  # icons.Polish turns 📱 into Nex's icon on the wire
     assert btn.web_app.url == "https://example.test"
 
 
@@ -2241,6 +2241,13 @@ class FakeMsg:
     async def edit_text(self, text, reply_markup=None, parse_mode=None):  # noqa
         self.log.append((text, reply_markup))
 
+    async def edit_reply_markup(self, reply_markup=None):
+        self.log.append((self.text, reply_markup))
+
+    async def answer_photo(self, photo, caption="", parse_mode=None, reply_markup=None):
+        self.log.append((caption, reply_markup))
+        return FakeMsg(self.from_user.id, caption, self.log)
+
     async def delete(self, *a, **kw):
         pass
 
@@ -2282,6 +2289,9 @@ def test_bot_chat_food_water_weight_today(client, seeded):
     client.portal.call(chat.any_text, FakeMsg(tg_id, "тестовый творог 5% 200 г", log))
     text, markup = log[-1]
     assert "записал ✓" in text and "Тестовый творог 5%" in text and "242 ккал" in text and "осталось" in text and "За день" in text
+    assert [b.callback_data[:3] for b in buttons_of(markup)] == ["fp:", "fu:"]  # one quiet row; the meals open on tap
+    client.portal.call(chat.pick_meal, FakeCall(tg_id, buttons_of(markup)[0].callback_data, log))
+    markup = log[-1][1]
     datas = [b.callback_data for b in buttons_of(markup)]
     assert len([d for d in datas if d.startswith("fm:") and d != "fm:same"]) == 3 and "fm:same" in datas
     assert any(d.startswith("fu:") for d in datas)
@@ -2308,7 +2318,7 @@ def test_bot_chat_food_water_weight_today(client, seeded):
     assert client.get("/api/profile", headers=h).json()["weight_kg"] == 77.5  # the norm follows the latest weight
 
     client.portal.call(chat.today_cmd, FakeMsg(tg_id, log=log))
-    assert log[-1][0].startswith("📊 <b>Сегодня") and "ккал" in log[-1][0] and "💧" in log[-1][0]
+    assert log[-1][0].startswith("<b>Сегодня") and "ккал" in log[-1][0] and "Вода" in log[-1][0]
     client.portal.call(chat.workout_cmd, FakeMsg(tg_id, log=log))
     text, markup = log[-1]
     assert "Тренировка" in text or "тренировка" in text
@@ -2458,7 +2468,7 @@ def test_bot_products_in_a_row_join_one_card(client, seeded):
     first = chat._cards[tg_id][0]
     client.portal.call(chat.any_text, FakeMsg(tg_id, "тестовый творог 5% 100 г", log))
     text, markup = log[-1]
-    assert text.count("Тестовый творог 5%") == 2 and "Всего <b>363 ккал</b>" in text  # one card, one total
+    assert text.count("Тестовый творог 5%") == 2 and "· 363 ккал</b>" in text  # one card, one total
     assert first in FakeMsg.deleted  # the old card is gone, the new one is at the bottom
     items = client.get("/api/food-logs", headers=h).json()["items"]
     assert len(items) == 2 and len({i["meal_type"] for i in items}) == 1 and len({i["snack_slot"] for i in items}) == 1
@@ -2468,7 +2478,7 @@ def test_bot_products_in_a_row_join_one_card(client, seeded):
     client.portal.call(chat.undo_food, call)
     assert client.get("/api/food-logs", headers=h).json()["items"] == [] and tg_id not in chat._cards
     client.portal.call(chat.any_text, FakeMsg(tg_id, "тестовый творог 5% 100 г", log))
-    assert "Всего" not in log[-1][0]  # after undo: a fresh card
+    assert "· 121 ккал</b>" in log[-1][0]  # after undo: a fresh card, only the new entry
 
 
 def test_bot_understands_any_amount_of_water(client):
@@ -3701,3 +3711,23 @@ def test_bot_celebrates_the_food_norm_once(client, seeded):
     finally:
         stickers._ids.pop("celebrate", None)
     assert [s[0] for s in sent] == ["nex-celebrate"]
+
+
+def test_buttons_lose_stock_emoji_and_get_our_icons():
+    from aiogram.types import InlineKeyboardButton
+
+    from backend.bot import icons
+
+    plain = InlineKeyboardButton(text="🍽 Что поесть", callback_data="eat")
+    icons.dress(plain)
+    assert (plain.text, plain.icon_custom_emoji_id) == ("Что поесть", None)  # no pack (or no Premium): text only
+    icons._ids["water"] = "777"
+    try:
+        b = InlineKeyboardButton(text="💧 +250 мл", callback_data="w:250")
+        icons.dress(b)
+        assert (b.text, b.icon_custom_emoji_id) == ("+250 мл", "777")
+    finally:
+        icons._ids.pop("water")
+    keep = InlineKeyboardButton(text="👍 Понравилось", callback_data="x")
+    icons.dress(keep)
+    assert keep.text == "👍 Понравилось"  # an emoji we have no icon for stays

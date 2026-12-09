@@ -53,6 +53,12 @@ KEYBOARD = ReplyKeyboardMarkup(
     resize_keyboard=True, is_persistent=True, input_field_placeholder="Например: гречка 150 г, курица 120 г",
 )
 EXAMPLE = "«овсянка 60 г, банан» или «гречка 150 г и котлета»"
+
+
+def labels(button: str) -> set[str]:
+    """A reply-keyboard label as old keyboards send it («🍽 Еда») and as icons.Polish shows it now («Еда»)."""
+    from backend.bot.icons import strip
+    return {button, strip(button)[0]}
 HELP = (
     f"Пиши, что ешь, например {EXAMPLE}, или пришли фото тарелки. Посчитаю и запишу.\n\n"
     "Вода: «500 мл». Вес: «вес 76,4». Поправить: «убери хлеб» или «риса было 200».\n\n"
@@ -67,8 +73,9 @@ def app_url(query: str = "") -> str:
 
 
 def app_button(text: str, query: str = "") -> InlineKeyboardButton | None:
+    """The main action of a message: into the app. Blue, with Nex's visor as its icon (icons.Polish turns 📱 into it)."""
     url = app_url(query)
-    return InlineKeyboardButton(text=text, web_app=WebAppInfo(url=url)) if url.startswith("https://") else None
+    return InlineKeyboardButton(text=f"📱 {text}", web_app=WebAppInfo(url=url), style="primary") if url.startswith("https://") else None
 
 
 def kb(*rows: list[InlineKeyboardButton | None]) -> InlineKeyboardMarkup | None:
@@ -231,26 +238,28 @@ Row = tuple[str, float, float, float, float, float]  # name, grams, kcal / prote
 
 def logged_text(meal: str, rows: list[Row], eaten: float, goal: dict | None, note: str = "") -> str:
     tot = [sum(r[i] * r[1] / 100 for r in rows) for i in (2, 3, 4, 5)]
-    lines = [f"{MEAL_ICON[meal]} <b>{MEALS[meal].capitalize()}</b> · записал ✓\n"]
+    lines = [f"<b>{MEALS[meal].capitalize()} · {n(tot[0])} ккал</b>  записал ✓\n"]
     items = [f"{html.escape(name)} · {dec(g)} г — <b>{n(k * g / 100)} ккал</b>" for name, g, k, *_ in rows]
     # a long list folds into a quote that opens on tap: the total and the day bar stay in sight
     lines += [f"<blockquote expandable>{chr(10).join(items)}</blockquote>"] if len(items) > 2 else items
-    lines.append(("\nВсего <b>" + n(tot[0]) + " ккал</b> · " if len(rows) > 1 else "\n") +
-                 f"Б {n(tot[1])} · Ж {n(tot[2])} · У {n(tot[3])} г")
+    lines.append(f"<i>Б {n(tot[1])} · Ж {n(tot[2])} · У {n(tot[3])} г</i>")
     if goal:
         norm, left = goal["calories"], goal["calories"] - eaten
-        lines.append(f"\n📊 За день {n(eaten)} из {n(norm)} ккал")
-        lines.append(f"<i>осталось {n(left)} ккал</i>" if left > 0 else f"<i>норма набрана{f', +{n(-left)} сверх' if left < -50 else ''}</i>")
+        rest = f"осталось {n(left)}" if left > 0 else f"норма набрана{f', +{n(-left)} сверх' if left < -50 else ''}"
+        lines.append(f"\nЗа день <b>{n(eaten)}</b> из {n(norm)} ккал · {rest}")
     if note:
         lines.append(f"\nⓘ {html.escape(note)}")
     return "\n".join(lines)
 
 
-def logged_keyboard(meal: str, ids: list[int]) -> InlineKeyboardMarkup | None:
-    """The four meals as a 2×2 switch (the current one green with a check) and "Отменить" under them."""
+def logged_keyboard(meal: str, ids: list[int], open: bool = False) -> InlineKeyboardMarkup | None:
+    """One quiet row under the card: «Перекус ▾» (tap: the four meals as a 2×2 switch) and «Отменить»."""
     packed = pack(ids)
     if len(f"fm:x:{packed}") > 64:
         return kb([app_button("Открыть дневник", "open=food")])
+    if not open:
+        return kb([InlineKeyboardButton(text=f"{MEAL_ICON[meal]} {MEALS[meal].capitalize()} ▾", callback_data=f"fp:{SHORT[meal]}:{packed}"),
+                   InlineKeyboardButton(text="↩ Отменить", callback_data=f"fu:{packed}")])
     chips = [InlineKeyboardButton(text=f"✓ {MEALS[m].capitalize()}", callback_data="fm:same", style="success") if m == meal else
              InlineKeyboardButton(text=f"{MEAL_ICON[m]} {MEALS[m].capitalize()}", callback_data=f"fm:{SHORT[m]}:{packed}")
              for m in MEALS]
@@ -350,6 +359,14 @@ async def show_card(message: Message, session, user: User, profile: Profile | No
     sent = await message.answer(text, parse_mode="HTML", reply_markup=logged_keyboard(meal, ids))
     _cards[message.chat.id] = (sent.message_id, meal, ids, time.time() + CARD_WINDOW)
     await tidy.later(message.chat.id, sent.message_id, tidy.DAY)
+
+
+@router.callback_query(F.data.startswith("fp:"))
+async def pick_meal(call: CallbackQuery) -> None:
+    """«Перекус ▾»: the card's row opens into the four meals."""
+    _, code, packed = call.data.split(":", 2)
+    await call.message.edit_reply_markup(reply_markup=logged_keyboard(CODE[code], unpack(packed), open=True))
+    await call.answer()
 
 
 @router.callback_query(F.data == "fm:same")
@@ -602,10 +619,10 @@ async def today_text(session, user: User, profile: Profile) -> tuple[str, bool]:
     goal = await today_targets(session, user, profile)
     ml = await session.scalar(select(WaterIntake.ml).where(WaterIntake.user_id == user.id, WaterIntake.day == today)) or 0
     left = goal["calories"] - t["kcal"]
-    lines = [f"📊 <b>Сегодня, {today:%d.%m}</b>\n",
-             f"🍽 {n(t['kcal'])} из {n(goal['calories'])} ккал" + (f" — осталось {n(left)}" if left > 0 else " — норма набрана"),
-             f"Б {n(t['protein'])}/{n(goal['protein'])} · Ж {n(t['fat'])}/{n(goal['fat'])} · У {n(t['carbs'])}/{n(goal['carbs'])} г",
-             f"💧 {liters(ml)} из {liters(water_goal(profile))} л"]
+    lines = [f"<b>Сегодня, {today:%d.%m}</b>\n",
+             f"Еда <b>{n(t['kcal'])}</b> из {n(goal['calories'])} ккал · " + (f"осталось {n(left)}" if left > 0 else "норма набрана"),
+             f"<i>Б {n(t['protein'])}/{n(goal['protein'])} · Ж {n(t['fat'])}/{n(goal['fat'])} · У {n(t['carbs'])}/{n(goal['carbs'])} г</i>",
+             f"Вода <b>{liters(ml)}</b> из {liters(water_goal(profile))} л"]
     missing = [MEALS[m] for m in ("breakfast", "lunch", "dinner") if m not in eaten
                and clock.now().hour >= {"breakfast": 11, "lunch": 16, "dinner": 21}[m]]
     if missing:
@@ -613,9 +630,9 @@ async def today_text(session, user: User, profile: Profile) -> tuple[str, bool]:
     trained = await session.scalar(select(WorkoutLog.id).where(WorkoutLog.user_id == user.id, WorkoutLog.completed_at.is_not(None),
                                                                WorkoutLog.started_at >= local_start(today)).limit(1))
     if trained:
-        lines.append("💪 Тренировка сделана ✓")
+        lines.append("Тренировка сделана ✓")
     elif profile.training_days and today.weekday() in profile.training_days:
-        lines.append("💪 Сегодня день тренировки — /workout")
+        lines.append("Сегодня день тренировки — /workout")
     return "\n".join(lines), bool(trained)
 
 
@@ -628,15 +645,23 @@ async def today_cmd(message: Message) -> None:
         from backend.bot.reminders import eaten_today, protein_offer
 
         text, _ = await today_text(session, user, profile)
+        _, card, _ = await day_greeting(session, user, profile, "")
+        theme = user.theme if user.theme in cards.THEMES else None
         goal = await today_targets(session, user, profile)
         _, t = await eaten_today(session, user, local_start(clock.today()))
         short, picks = goal["protein"] - t["protein"], None
         if t["kcal"] and short >= goal["protein"] * 0.15:  # protein lags: one tap from their own usual foods
             _, picks = await protein_offer(session, user, short, goal["calories"] - t["kcal"], SHORT[guess_meal(clock.now().hour)])
-    await message.answer(text, parse_mode="HTML", reply_markup=kb(
+    markup = kb(
         *[[InlineKeyboardButton(text=label, callback_data=data[3:])] for label, data in picks or []],
-        [InlineKeyboardButton(text="🍽 Что поесть?", callback_data="eat"), InlineKeyboardButton(text="💧 +250 мл", callback_data="w:250")],
-        [app_button("Открыть дневник", "open=food")]))
+        [InlineKeyboardButton(text="🍽 Что поесть", callback_data="eat"), InlineKeyboardButton(text="💧 +250 мл", callback_data="w:250")],
+        [app_button("Открыть дневник", "open=food")])
+    try:
+        png = await asyncio.to_thread(cards.today, **card, theme=theme, accent=user.accent)
+        await message.answer_photo(BufferedInputFile(png, "today.png"), caption=text, parse_mode="HTML", reply_markup=markup)
+    except Exception:
+        log.warning("today card failed, sending text", exc_info=True)
+        await message.answer(text, parse_mode="HTML", reply_markup=markup)
 
 
 async def next_workout(session, user: User, profile: Profile) -> ProgramDay | None:
@@ -1235,22 +1260,22 @@ async def workout_command(message: Message) -> None:
     await workout_cmd(message)
 
 
-@router.message(F.text == BTN_TODAY)
+@router.message(F.text.in_(labels(BTN_TODAY)))
 async def today_button(message: Message) -> None:
     await today_cmd(message)
 
 
-@router.message(F.text == BTN_WORKOUT)
+@router.message(F.text.in_(labels(BTN_WORKOUT)))
 async def workout_button(message: Message) -> None:
     await workout_cmd(message)
 
 
-@router.message(F.text == BTN_WATER)
+@router.message(F.text.in_(labels(BTN_WATER)))
 async def water_button_msg(message: Message) -> None:
     await water(message, GLASS_ML)
 
 
-@router.message(F.text == BTN_FOOD)
+@router.message(F.text.in_(labels(BTN_FOOD)))
 async def food_button(message: Message) -> None:
     await message.answer(f"Напиши, что ешь, — например {EXAMPLE}. Или пришли фото тарелки.",
                          reply_markup=kb([app_button("Открыть дневник", "open=food")]))

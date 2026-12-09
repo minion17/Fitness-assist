@@ -26,7 +26,7 @@ from sqlalchemy.dialects.postgresql import insert
 from backend.api.account import delete_account
 from backend.api.habits import tick_from_bot
 from backend.api.social import USERNAME_FILE, befriend, name
-from backend.bot import admin, cards, chat, daycard, groups, outbox, profile, reminders, stickers, tidy
+from backend.bot import admin, cards, chat, daycard, groups, icons, outbox, profile, reminders, stickers, tidy
 from backend.core import alerts
 from backend.database.db import SessionLocal
 from backend.database.models import ReminderSent, User
@@ -64,7 +64,7 @@ def current_webapp_url() -> str:
 
 
 def open_app_keyboard(url: str, text: str = "Открыть приложение") -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=text, web_app=WebAppInfo(url=url))]])
+    return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=f"📱 {text}", web_app=WebAppInfo(url=url), style="primary")]])
 
 
 @router.message(CommandStart())
@@ -296,6 +296,7 @@ async def main() -> None:
     # Optional proxy for networks where api.telegram.org is blocked (http:// or socks5://).
     session = AiohttpSession(proxy=settings.bot_proxy) if settings.bot_proxy else None
     bot = Bot(settings.bot_token, session=session)
+    bot.session.middleware(icons.Polish())  # every keyboard: stock emoji off the labels, our icons on (see icons.py)
 
     def reminder_keyboard() -> InlineKeyboardMarkup | None:
         url = current_webapp_url()
@@ -315,7 +316,8 @@ async def main() -> None:
                 await profile.sync(bot)
                 await bot.set_my_commands([BotCommand(command=c, description=d) for c, d in COMMANDS])
                 USERNAME_FILE.write_text((await bot.get_me()).username or "", encoding="utf-8")  # for invite links
-                await stickers.ensure(bot)  # finds or makes Nex's sticker pack; without it the bot just sends no stickers
+                await stickers.ensure(bot)
+                await icons.ensure(bot)  # our line icons on buttons, if Telegram allows this bot to show them  # finds or makes Nex's sticker pack; without it the bot just sends no stickers
                 profile_synced = True
             await dp.start_polling(bot)
             return

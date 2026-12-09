@@ -35,7 +35,7 @@ async def text_for(session, user: User, profile: Profile) -> tuple[str, dict]:
     ml = await session.scalar(select(WaterIntake.ml).where(WaterIntake.user_id == user.id, WaterIntake.day == clock.today())) or 0
     # the first line is what Telegram shows in the pinned bar; below it only what the first line doesn't say
     head = f"📌 {n(t['kcal'])} / {n(goal['calories'])} ккал · 💧 {liters(ml)} / {liters(water_goal(profile))} л · {clock.today():%d.%m}"
-    rest = [line for line in body.split("\n")[1:] if line and not line.startswith(("🍽", "💧"))]  # macros, missing meals, workout
+    rest = [line for line in body.split("\n")[1:] if line and not line.startswith(("Еда", "Вода"))]  # macros, missing meals, workout
     return "\n".join([head, *rest, "", "<i>Некс обновляет эту карточку сам</i>"]), card
 
 

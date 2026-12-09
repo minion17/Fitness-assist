@@ -1252,7 +1252,7 @@ button.ready-exercise-row:focus-visible { outline: 2px solid var(--accent-text);
 
 /* Planned meals in the daily diary */
 .plan-day-label { margin: -2px 2px 2px; font-size: 13px; }
-.planned-meal { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0 2px; padding: 11px 12px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 7%, var(--card)); }
+.planned-meal { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0 2px; padding: 11px 12px; border-radius: 14px; background: transparent; }
 .planned-recipe-link { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0; text-align: left; color: var(--text); }
 .planned-recipe-link > img, .planned-recipe-link .dish-ph { width: clamp(52px, 15vw, 80px); aspect-ratio: 1; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
 .planned-recipe-link .plan-arrow { flex-shrink: 0; }

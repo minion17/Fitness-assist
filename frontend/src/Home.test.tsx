@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import Home from './Home'
 import FirstSteps from './FirstSteps'
 
-// midday unless a test says otherwise: from 20:00 the day card opens with the day's summary
+// The main daily menu stays visible at any time of day.
 beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 10, 19, 13, 0)) })
 afterEach(() => { cleanup(); vi.useRealTimers() })
 test('summarizes food and training with direct actions', () => {
@@ -12,10 +12,11 @@ test('summarizes food and training with direct actions', () => {
     day={{ date: '', items: [], totals: { kcal: 800, protein_g: 30, fat_g: 20, carbs_g: 40 } }}
     logs={[]} water={{ ml: 250, goal_ml: 2000 }} aiEnabled={false} canEdit
     onFood={onFood} onNutrition={onNutrition} onWorkouts={onWorkouts} onWater={() => {}} />)
-  expect(screen.queryByRole('button', { name: 'Питание: открыть дневник' })).toBeNull()
+  expect(screen.getByRole('region', { name: 'Прогресс дня' })).toBeTruthy()
+  expect(screen.queryByRole('button', { name: /Добавить еду/ })).toBeNull()
   expect(screen.getByRole('img', { name: 'Персонаж SETLY' })).toBeTruthy()
-  fireEvent.click(screen.getByRole('button', { name: 'Персонаж SETLY: открыть прогресс дня' }))
-  const mascot = screen.getByRole('button', { name: 'Персонаж SETLY: открыть прогресс дня' })
+  fireEvent.click(screen.getByRole('button', { name: 'Персонаж SETLY: подсветить' }))
+  const mascot = screen.getByRole('button', { name: 'Персонаж SETLY: подсветить' })
   const pulse = mascot.querySelector('.mascot-tap-glow')
   expect(pulse).toBeTruthy()
   fireEvent.click(mascot)
@@ -23,11 +24,11 @@ test('summarizes food and training with direct actions', () => {
   fireEvent.click(mascot)
   const nutrition = screen.getByRole('button', { name: /Питание/ })
   expect(nutrition.textContent).toContain('800')
-  expect(screen.getByRole('button', { name: /Выбери программу/ })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Тренировки: подробнее' })).toBeTruthy()
   expect(screen.queryByText('Белки')).toBeNull()
   fireEvent.click(nutrition)
   expect(onNutrition).toHaveBeenCalledOnce()
-  fireEvent.click(screen.getByRole('button', { name: /Выбери программу/ }))
+  fireEvent.click(screen.getByRole('button', { name: 'Тренировки: подробнее' }))
   expect(onWorkouts).toHaveBeenCalledOnce()
   expect(screen.queryByText('Неделя')).toBeNull() // moved to Прогресс
 })
@@ -35,7 +36,7 @@ test('summarizes food and training with direct actions', () => {
 
 test('shows the average of nutrition and water progress', () => {
   render(<Home name="Тест" level={1} streak={0} targets={{ calories: 2000, protein: 100, fat: 70, carbs: 200 }} day={{date:'2026-11-05', meals: [], totals:{kcal:1000, protein_g:0, fat_g:0, carbs_g:0}} as never} logs={[]} water={{ml:500,goal_ml:1000}} aiEnabled={false} canEdit onFood={() => {}} onNutrition={() => {}} onWorkouts={() => {}} onWater={() => {}} />)
-  expect(screen.getByLabelText('Прогресс дня: 50%. Из чего он сложился')).toBeTruthy()
+  expect(screen.getByLabelText('Прогресс дня: 50%')).toBeTruthy()
 })
 
 test('the day ring counts habits and a workout done today, and shows its parts on tap', () => {
@@ -45,13 +46,11 @@ test('the day ring counts habits and a workout done today, and shows its parts o
     logs={[{ id: 1, title: 'Т', program_day_id: null, started_at: now, completed_at: now, sets: 9 }]}
     water={{ ml: 2600, goal_ml: 2500 }} aiEnabled={false} canEdit onFood={() => {}} onNutrition={() => {}} onWorkouts={() => {}} onWater={() => {}} />)
   // food 135% of the norm → 75%; water, habits, workout 100% → (75 + 300) / 4 = 94%
-  const ring = screen.getByRole('button', { name: 'Прогресс дня: 94%. Из чего он сложился' })
-  fireEvent.click(ring)
-  const summary = screen.getByRole('region', { name: 'Итоги дня' })
-  expect(within(summary).getByText('75%')).toBeTruthy()
-  expect(within(summary).getAllByText('100%')).toHaveLength(3)
+  expect(screen.getByRole('img', { name: 'Прогресс дня: 94%' })).toBeTruthy()
+  const summary = screen.getByRole('region', { name: 'Прогресс дня' })
+  expect(within(summary).getByText('4 / 4')).toBeTruthy()
+  expect(within(summary).getByText('Выполнено')).toBeTruthy()
   expect(within(summary).getByText('Привычки')).toBeTruthy()
-  expect(within(summary).getByText('Тренировка')).toBeTruthy()
 })
 
 test('shows the x2 XP booster after a duel win', () => {
@@ -100,25 +99,21 @@ test('offers to repeat yesterday\'s meal in one tap', () => {
     logs={[]} water={{ ml: 0, goal_ml: 2000 }} aiEnabled={false} canEdit
     onFood={() => {}} onNutrition={() => {}} onWorkouts={() => {}} onWater={() => {}}
     repeat={{ title: 'Повторить вчерашний завтрак', kcal: 420, run }} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Дополнительные действия' }))
   fireEvent.click(screen.getByRole('button', { name: /повторить вчерашний завтрак/ }))
   expect(run).toHaveBeenCalled()
 })
 
 
-test('in the evening the day card shows compact results and can be collapsed', () => {
+test('the daily menu stays open after tapping the mascot in the evening', () => {
   vi.setSystemTime(new Date(2026, 10, 19, 21, 0))
   render(<Home name="Тест" level={1} streak={0} targets={{ calories: 2000, protein: 100, fat: 70, carbs: 200 }}
     day={{ date: '', items: [], totals: { kcal: 1500, protein_g: 60, fat_g: 0, carbs_g: 0 } }}
     logs={[]} water={{ ml: 2000, goal_ml: 2000 }} aiEnabled={false} canEdit onFood={() => {}} onNutrition={() => {}} onWorkouts={() => {}} onWater={() => {}} />)
-  expect(screen.getByText('Итог дня')).toBeTruthy()
-  const summary = screen.getByRole('region', { name: 'Итоги дня' })
-  expect(within(summary).getByText('75%')).toBeTruthy()
-  expect(within(summary).getByText('100%')).toBeTruthy()
-  expect(within(summary).getByText('60 г')).toBeTruthy()
-  expect(within(summary).getByText('📌')).toBeTruthy()
-  expect(summary.querySelector('.day-summary-list .sub')).toBeNull()
-  fireEvent.click(screen.getByRole('button', { name: /Прогресс дня/ }))
-  expect(screen.queryByRole('region', { name: 'Итоги дня' })).toBeNull()
+  const summary = screen.getByRole('region', { name: 'Прогресс дня' })
+  expect(within(summary).getByText('60 / 100 г')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Персонаж SETLY: подсветить' }))
+  expect(screen.getByRole('region', { name: 'Прогресс дня' })).toBe(summary)
 })
 
 test('on a day off from the questionnaire the workout row says rest and when the next one is', () => {
@@ -128,6 +123,19 @@ test('on a day off from the questionnaire the workout row says rest and when the
   render(<Home name="Тест" level={1} streak={0} targets={{ calories: 2000, protein: 100, fat: 70, carbs: 200 }}
     day={{ date: '', items: [], totals: { kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0 } }} program={program} trainingDays={[0, 2, 4]}
     logs={[]} water={{ ml: 0, goal_ml: 2000 }} aiEnabled={false} canEdit onFood={() => {}} onNutrition={() => {}} onWorkouts={() => {}} onWater={() => {}} />)
-  expect(screen.getByText('Сегодня отдых')).toBeTruthy()
-  expect(screen.getByRole('button', { name: /Следующая тренировка — пт: День 1/ })).toBeTruthy()
+  expect(screen.getByText('День отдыха')).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Тренировки: подробнее' })).toBeTruthy()
+})
+
+
+test('daily menu opens nutrition, protein and water controls and keeps quick water logging', () => {
+  const nutrition = vi.fn(), water = vi.fn()
+  render(<Home name="Тест" level={1} streak={0} day={{ date: '', items: [], totals: { kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0 } }} logs={[]} water={{ ml: 0, goal_ml: 2000 }} aiEnabled={false} canEdit onFood={vi.fn()} onNutrition={nutrition} onWorkouts={vi.fn()} onWater={water} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Питание: подробнее' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Белок: подробнее' }))
+  expect(nutrition).toHaveBeenCalledTimes(2)
+  fireEvent.click(screen.getByRole('button', { name: 'Добавить воды, 250 мл' }))
+  expect(water).toHaveBeenCalledWith(250)
+  fireEvent.click(screen.getByRole('button', { name: 'Вода: подробнее' }))
+  expect(screen.getByRole('button', { name: 'Свой объём' })).toBeTruthy()
 })

@@ -39,7 +39,7 @@ test('bottom navigation opens all five sections', async () => {
   expect(screen.getByText('0 / 100 XP до уровня 2')).toBeTruthy()
 
   nav('Главная')
-  expect(screen.getByText('Питание', { selector: '.day-stat .sub' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Питание: подробнее' })).toBeTruthy()
   expect(screen.getByRole('button', { name: 'Главная' }).getAttribute('aria-current')).toBe('page')
 })
 
@@ -159,7 +159,7 @@ test('home water tracker, food shortcut and theme picker work in demo mode', asy
   window.scrollTo = () => {}
   render(<App />)
   // demo: no account -> no edit buttons, ring still shows the goal
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Питание: открыть дневник' }).textContent).toMatch(/\/ 2\s000 ккал/))
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Питание: подробнее' }).textContent).toMatch(/\/ 2\s000 ккал/))
   expect(screen.getByRole('button', { name: 'Вода: подробнее' }).textContent).toContain('0 / 2 л') // nothing drunk yet
 
   fireEvent.click(screen.getByRole('button', { name: 'Профиль' }))

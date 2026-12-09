@@ -1,5 +1,6 @@
 // Line icons in the tab bar's style (24 px grid, 1.8 stroke, round caps) for cards and rows instead of emoji.
 const PATHS = {
+  drop: 'M12 3C10 6 5 11 5 15a7 7 0 0 0 14 0c0-4-5-9-7-12zM8 15a4 4 0 0 0 4 4',
   settings: 'M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M10 14v6',
   home: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
   progress: 'M4 20V11M10 20V5M16 20v-6M3 20h18',

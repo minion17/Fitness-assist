@@ -1,7 +1,7 @@
 // Daily overview with compact food and workout summaries.
 import Checkin from './Checkin'
 import Fasting from './Fasting'
-import { Fragment, useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import type { Targets } from './profile'
 import { Sheet, Chevron } from './ui'
 import { useCountUp } from './motion'
@@ -107,73 +107,19 @@ function UsualCard({ meal, title, kcal, run }: { meal: string; title: string; kc
   )
 }
 
-type Block = 'workout' | 'habits' | 'quests' | 'weight' | 'usual'
-const BLOCKS: Record<Block, { icon: IconName; name: string; hint: string }> = {
-  workout: { icon: 'dumbbell', name: 'Тренировка на сегодня', hint: 'Следующий день твоей программы' },
-  habits: { icon: 'check', name: 'Привычки', hint: 'Отметки за день: сон, шаги, витамины' },
-  quests: { icon: 'trophy', name: 'Задания недели', hint: 'Три задания и XP за них' },
-  weight: { icon: 'scale', name: 'Вес', hint: 'Записать вес в два нажатия' },
-  usual: { icon: 'repeat', name: 'Подсказка «как обычно»', hint: 'Обычный завтрак, обед или ужин в одно нажатие' },
-}
-const LAYOUT_KEY = 'setly-home-layout'
-type Layout = { order: Block[]; hidden: Block[] }
-const DEFAULT_LAYOUT: Layout = { order: ['workout', 'habits', 'quests', 'weight'], hidden: [] }
-function savedLayout(): Layout {
-  try {
-    const l = JSON.parse(localStorage.getItem(LAYOUT_KEY) || 'null') as Layout | null
-    if (!l) return DEFAULT_LAYOUT
-    const order = l.order.filter((b) => DEFAULT_LAYOUT.order.includes(b))
-    return { order: [...order, ...DEFAULT_LAYOUT.order.filter((b) => !order.includes(b))], hidden: l.hidden.filter((b) => b in BLOCKS) }
-  } catch { return DEFAULT_LAYOUT }
-}
-
-/** "Главный экран": what to show and in which order; the screen behind updates as you go. Kept on the phone. */
-function HomeSettings({ layout, onChange, onClose }: { layout: Layout; onChange: (l: Layout) => void; onClose: () => void }) {
-  const move = (b: Block, d: number) => {
-    const o = [...layout.order], i = o.indexOf(b), j = i + d
-    if (j < 0 || j >= o.length) return
-    ;[o[i], o[j]] = [o[j], o[i]]
-    onChange({ ...layout, order: o })
-  }
-  const toggle = (b: Block) => onChange({ ...layout, hidden: layout.hidden.includes(b) ? layout.hidden.filter((x) => x !== b) : [...layout.hidden, b] })
-  const row = (b: Block, i?: number) => {
-    const on = !layout.hidden.includes(b), { icon, name, hint } = BLOCKS[b]
-    return (
-      <li key={b} className={on ? 'home-setting' : 'home-setting off'}>
-        <span className="home-row-icon" aria-hidden="true"><Icon name={icon} /></span>
-        <span className="step-text"><b>{name}</b><span className="sub">{on ? hint : 'Скрыто'}</span></span>
-        {i !== undefined && (
-          <span className="home-setting-move">
-            <button className="icon-btn" aria-label={`${name}: выше`} disabled={i === 0} onClick={() => move(b, -1)}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg>
-            </button>
-            <button className="icon-btn" aria-label={`${name}: ниже`} disabled={i === layout.order.length - 1} onClick={() => move(b, 1)}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-            </button>
-          </span>
-        )}
-        <button role="switch" className="switch" aria-checked={on} aria-label={`Показывать: ${name}`} onClick={() => toggle(b)}><i /></button>
-      </li>
-    )
-  }
-  const changed = JSON.stringify(layout) !== JSON.stringify(DEFAULT_LAYOUT)
-  return (
-    <Sheet title="Главный экран" onClose={onClose}>
-      <p className="sub">Включи то, что хочешь видеть, и расставь стрелками в удобном порядке. Главная за окном меняется сразу.</p>
-      <div className="home-setting fixed">
-        <span className="home-row-icon" aria-hidden="true"><Icon name="utensils" /></span>
-        <span className="step-text"><b>Питание и вода</b><span className="sub">Всегда наверху</span></span>
-      </div>
-      <h3 className="home-settings-h">Порядок блоков</h3>
-      <ul className="home-settings">{layout.order.map((b, i) => row(b, i))}</ul>
-      <h3 className="home-settings-h">Подсказки</h3>
-      <ul className="home-settings">{row('usual')}</ul>
-      <div className="home-settings-foot">
-        {changed && <button className="btn btn-ghost" onClick={() => onChange(DEFAULT_LAYOUT)}>Как было</button>}
-        <button className="btn" onClick={onClose}>Готово</button>
-      </div>
-    </Sheet>
-  )
+function DayMenuRow({ label, icon, value, ratio, onClick, children, water = false, expanded }: {
+  label: string; icon: IconName; value: ReactNode; ratio?: number; onClick: () => void; children?: ReactNode; water?: boolean; expanded?: boolean
+}) {
+  return <div className={`day-menu-row${water ? ' is-water' : ''}${ratio !== undefined && ratio >= 1 ? ' is-complete' : ''}`}>
+    <button className="day-menu-action" aria-label={`${label}: подробнее`} aria-expanded={expanded} onClick={onClick}>
+      <span className="day-menu-icon"><Icon name={icon} size={21} /></span>
+      <span className="day-menu-content"><span className="day-menu-label">{label}</span><span className="day-menu-value">{value}</span>
+        {ratio !== undefined && <span className="day-menu-track" aria-hidden="true"><i style={{ width: `${Math.max(0, Math.min(1, ratio)) * 100}%` }} /></span>}
+      </span>
+      <Chevron dir="right" />
+    </button>
+    {children}
+  </div>
 }
 
 export default function Home(props: {
@@ -207,10 +153,8 @@ export default function Home(props: {
   const { targets, day, water } = props
   const [mascotPulse, setMascotPulse] = useState(0)
   const [waterOpen, setWaterOpen] = useState(false) // the glass with +/- and portions, under the day card
-  const [layout, setLayout] = useState(savedLayout)
   const [arranging, setArranging] = useState(false)
-  const changeLayout = (l: Layout) => { setLayout(l); try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(l)) } catch { /* private mode */ } }
-  const shows = (b: Block) => !layout.hidden.includes(b)
+  const [habitsOpen, setHabitsOpen] = useState(false)
   const [portion, setPortion] = useState(savedPortion)
   const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const longPressed = useRef(false)
@@ -234,9 +178,6 @@ export default function Home(props: {
     ...(trained ? [{ label: 'Тренировка', value: 1 }] : []),
   ]
   const progress = Math.round((parts.reduce((n, p) => n + p.value, 0) / parts.length) * 100)
-  // in the evening the card opens with the day's summary: what is done and what can still be made up
-  const [evening] = useState(() => new Date().getHours() >= 20)
-  const [whyOpen, setWhyOpen] = useState(evening)
   const shownProgress = Math.round(useCountUp(props.loading ? 0 : progress))
   const shownKcal = useCountUp(day.totals.kcal)
   const shownWater = useCountUp(water.ml)
@@ -251,7 +192,6 @@ export default function Home(props: {
   const [weekday] = useState(() => (new Date().getDay() + 6) % 7) // 0 = Mon, as in the questionnaire
   const days = props.trainingDays ?? []
   const restDay = !!next && days.length > 0 && !days.includes(weekday) && !trained
-  const nextTraining = restDay ? ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'][days.find((d) => d > weekday) ?? days[0]] : null
 
   return (
     <>
@@ -262,7 +202,7 @@ export default function Home(props: {
           {!props.loading && line && <p className="home-insight">{line}</p>}
         </div>
         <div className="home-chips">
-          {props.canEdit && <button className="home-arrange" aria-label="Настроить главный экран" title="Настроить главный экран" onClick={() => setArranging(true)}><Icon name="settings" size={21} /></button>}
+          {props.canEdit && <button className="home-arrange" aria-label="Дополнительные действия" title="Дополнительные действия" onClick={() => setArranging(true)}><Icon name="settings" size={21} /></button>}
           {props.boostUntil && ( // the server sends it only while the boost lasts
             <span className="pill pill-boost" title={`Бустер за победу в дуэли: ×1,5 XP до ${new Date(props.boostUntil).toLocaleString('ru-RU', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}`}>
               ×1,5 XP<span className="sr-only">: бустер за победу в дуэли</span>
@@ -277,83 +217,45 @@ export default function Home(props: {
 
       {props.intro}
 
-      {/* The ambassador and daily progress; nutrition and water are in the expandable details. */}
+      {/* The ambassador and daily progress sit above the permanent daily menu. */}
       <section className={!props.loading && progress >= 100 ? 'card day-card day-card-mascot closed' : 'card day-card day-card-mascot'} aria-busy={props.loading}>
-        <button className={`day-mascot ${progress >= 80 ? 'is-celebrating' : progress >= 40 ? 'is-active' : 'is-starting'}`} aria-label="Персонаж SETLY: открыть прогресс дня" aria-expanded={whyOpen} onClick={() => { setMascotPulse(v => v + 1); setWhyOpen(!whyOpen) }}>
+        <button className={`day-mascot ${progress >= 80 ? 'is-celebrating' : progress >= 40 ? 'is-active' : 'is-starting'}`} aria-label="Персонаж SETLY: подсветить" onClick={() => setMascotPulse(v => v + 1)}>
           {mascotPulse > 0 && <span key={mascotPulse} className="mascot-tap-glow" aria-hidden="true" />}
           <span className="mascot-art"><img src="/images/mascot/setly-original.png" alt="Персонаж SETLY" width={1280} height={1280} fetchPriority="high" /></span>
         </button>
-        <button className="daily-progress-ring" aria-expanded={whyOpen} aria-label={props.loading ? 'Загрузка' : `Прогресс дня: ${progress}%. Из чего он сложился`} onClick={() => setWhyOpen(!whyOpen)}>
+        <div className="daily-progress-ring" role="img" aria-label={props.loading ? 'Загрузка' : `Прогресс дня: ${progress}%`}>
           <svg viewBox="0 0 200 200" aria-hidden="true"><circle className="daily-ring-track" cx="100" cy="100" r="86" />{!props.loading && shownProgress > 0 && <circle className={foodRatio > 1.1 ? 'daily-ring-value over' : 'daily-ring-value'} cx="100" cy="100" r="86" pathLength="100" strokeDasharray={`${shownProgress} 100`} />}</svg>
-          <div className="daily-progress-center">{props.loading ? <span className="skeleton skeleton-num" /> : <><strong>{shownProgress}%</strong><span className="sub day-why-hint">плана дня <Chevron /></span></>}</div>
-        </button>
+          <div className="daily-progress-center">{props.loading ? <span className="skeleton skeleton-num" /> : <><strong>{shownProgress}%</strong><span className="sub day-why-hint">плана дня</span></>}</div>
+        </div>
       </section>
+
+      <section className="card day-menu" aria-label="Прогресс дня" aria-busy={props.loading}>
+        <div className="day-menu-head"><span className="day-menu-beacon" aria-hidden="true" /><h2>Прогресс дня</h2></div>
+        <DayMenuRow label="Питание" icon="utensils" value={props.loading ? '…' : `${fmt(shownKcal)} / ${fmt(goal)} ккал`} ratio={props.loading ? 0 : foodProgress} onClick={props.onNutrition} />
+        <DayMenuRow label="Вода" icon="drop" water expanded={waterOpen} value={props.loading ? '…' : `${liters(Math.round(shownWater / 10) * 10)} / ${liters(water.goal_ml)} л`} ratio={props.loading ? 0 : waterProgress} onClick={() => setWaterOpen(v => !v)}>
+          {props.canEdit && <button className="day-menu-water-add" aria-label={`Добавить воды, ${portion} мл`} title="Зажми, чтобы выбрать порцию"
+            onPointerDown={() => { longPressed.current = false; pressTimer.current = setTimeout(() => { longPressed.current = true; haptic('light'); setWaterOpen(true) }, 450) }}
+            onPointerUp={() => { if (pressTimer.current) clearTimeout(pressTimer.current) }} onPointerLeave={() => { if (pressTimer.current) clearTimeout(pressTimer.current) }} onPointerCancel={() => { if (pressTimer.current) clearTimeout(pressTimer.current) }}
+            onContextMenu={e => e.preventDefault()} onClick={() => { if (!longPressed.current) props.onWater(portion) }}>+{portion}<small>мл</small></button>}
+        </DayMenuRow>
+        <DayMenuRow label="Тренировки" icon="dumbbell" value={props.loading ? '…' : trained ? 'Выполнено' : restDay ? 'День отдыха' : next ? next.day_name : 'Выбрать программу'} onClick={props.onWorkouts} />
+        {hTotal > 0 && <DayMenuRow label="Привычки" icon="check" value={`${hDone} / ${hTotal}`} ratio={hDone / hTotal} onClick={() => setHabitsOpen(true)} />}
+        <DayMenuRow label="Белок" icon="leaf" value={props.loading ? '…' : `${fmt(day.totals.protein_g)}${targets?.protein ? ` / ${fmt(targets.protein)}` : ''} г`} ratio={targets?.protein ? day.totals.protein_g / targets.protein : undefined} onClick={props.onNutrition} />
+      </section>
+
+      {waterOpen && <WaterCard water={water} canEdit={props.canEdit} onWater={props.onWater} onPortion={choosePortion} />}
 
       {props.canEdit && !props.loading && <Checkin />}
       {props.canEdit && !props.loading && props.tTip && <TestosteroneTip text={props.tTip} />}
       {props.canEdit && !props.loading && <Fasting home refresh={day.totals.kcal} />}
-
-      {whyOpen && !props.loading && (
-        <section className="card day-summary" aria-label="Итоги дня">
-          <div className="day-summary-head">
-            <h2><span className="day-summary-pin" aria-hidden="true">📌</span>{progress >= 100 ? 'День закрыт' : evening ? 'Итог дня' : 'Прогресс дня'}</h2>
-            <span className="day-summary-total">{progress}%</span>
-          </div>
-          <ul className="day-summary-list">
-            {parts.map((p) => (
-              <li key={p.label}><span className={`day-summary-dot ${p.value >= 1 ? 'done' : ''}`} aria-hidden="true" /><span className="day-summary-label">{p.label}</span><b>{Math.round(p.value * 100)}%</b></li>
-            ))}
-            {!trained && <li><span className="day-summary-dot" aria-hidden="true" /><span className="day-summary-label">Тренировка</span><b>—</b></li>}
-            {targets?.protein ? <li><span className={`day-summary-dot ${day.totals.protein_g >= targets.protein * 0.9 ? 'done' : ''}`} aria-hidden="true" /><span className="day-summary-label">Белок</span><b>{fmt(day.totals.protein_g)} г</b></li> : null}
-          </ul>
-        <div className="day-stats">
-          <button className="day-stat" onClick={props.onNutrition} aria-label="Питание: открыть дневник">
-            <span className="sub">Питание</span>
-            <span className="day-stat-value">{props.loading ? <span className="skeleton skeleton-line" /> : <>{fmt(shownKcal)} <small>/ {fmt(goal)} ккал</small></>}</span>
-            {foodRatio > 1.1 && <span className="sub">+{fmt(day.totals.kcal - goal)} к норме — бывает</span>}
-          </button>
-          <button className="day-stat" aria-expanded={waterOpen} onClick={() => setWaterOpen(!waterOpen)} aria-label="Вода: подробнее">
-            <span className="sub">Вода</span>
-            <span className="day-stat-value water-value">{liters(Math.round(shownWater / 10) * 10)} <small>/ {liters(water.goal_ml)} л</small></span>
-          </button>
+      {habitsOpen && <Sheet title="Привычки" onClose={() => setHabitsOpen(false)}>{props.habits}</Sheet>}
+      {arranging && <Sheet title="Дополнительные действия" onClose={() => setArranging(false)}>
+        <div className="home-extra-actions">{props.habits}{props.quests}{props.weight}
+          {props.usual && <UsualCard {...props.usual} />}
+          {props.repeat && <button className="btn btn-ghost" onClick={props.repeat.run}>↻ {props.repeat.title.toLowerCase()} · {fmt(props.repeat.kcal)} ккал</button>}
         </div>
-        </section>
-      )}
+      </Sheet>}
 
-      {waterOpen && <WaterCard water={water} canEdit={props.canEdit} onWater={props.onWater} onPortion={choosePortion} />}
-
-      {props.canEdit && (
-        <div className="home-actions">
-          <button className="btn btn-icon" onClick={() => props.onFood(props.aiEnabled ? 'photo' : 'search')}>
-            {props.aiEnabled && <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>}
-            {props.aiEnabled ? 'Добавить еду' : '+ Добавить еду'}
-          </button>
-          <button className="btn btn-ghost btn-side water-quick" aria-label={`Добавить воды, ${portion} мл`} title="Зажми, чтобы выбрать порцию"
-            onPointerDown={() => { longPressed.current = false; pressTimer.current = setTimeout(() => { longPressed.current = true; haptic('light'); setWaterOpen(true) }, 450) }}
-            onPointerUp={() => { if (pressTimer.current) clearTimeout(pressTimer.current) }} onPointerLeave={() => { if (pressTimer.current) clearTimeout(pressTimer.current) }}
-            onContextMenu={(e) => e.preventDefault()}
-            onClick={() => { if (!longPressed.current) props.onWater(portion) }}>+{portion} мл</button>
-        </div>
-      )}
-      {props.usual && shows('usual') && <UsualCard {...props.usual} />}
-      {props.repeat && (
-        <button className="link repeat-link" onClick={props.repeat.run}>↻ {props.repeat.title.toLowerCase()} · {fmt(props.repeat.kcal)} ккал</button>
-      )}
-
-      {/* the blocks in the user's order, all rows of one card: the screen reads as a list, not a stack of cards */}
-      {[layout.order.filter(shows)].filter((g) => g.length).map((g) => (
-        <div className="card home-rows" key="rows">
-          {g.map((b) => b === 'workout' ? (
-            <button key={b} className="home-row" onClick={props.onWorkouts} aria-label={restDay ? `Сегодня отдых. Следующая тренировка — ${nextTraining}: ${next!.day_name}` : undefined}>
-              <span className="home-row-icon" aria-hidden="true"><Icon name="dumbbell" /></span>
-              {props.loading && !next ? <span className="step-text"><span className="skeleton skeleton-line" style={{ width: 180 }} /></span> // not "choose a program" before the program has loaded
-                : <span className="step-text"><b>{trained && next ? 'Тренировка сегодня сделана ✓' : restDay ? 'Сегодня отдых' : next ? `Сегодня · ${next.day_name}` : 'Выбери программу тренировок'}</b></span>}
-              <span className="step-go" aria-hidden="true"><Chevron dir="right" /></span>
-            </button>
-          ) : <Fragment key={b}>{b === 'habits' ? props.habits : b === 'quests' ? props.quests : props.weight}</Fragment>)}
-        </div>
-      ))}
-      {arranging && <HomeSettings layout={layout} onChange={changeLayout} onClose={() => setArranging(false)} />}
     </>
   )
 }

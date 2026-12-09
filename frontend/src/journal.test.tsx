@@ -853,34 +853,26 @@ test('home: the usual meal in one tap', async () => {
   render(<Home name="Егор" level={1} streak={0} day={empty} logs={[]} water={{ ml: 0, goal_ml: 2000 }} aiEnabled={false} canEdit
     onFood={vi.fn()} onNutrition={vi.fn()} onWorkouts={vi.fn()} onWater={vi.fn()}
     usual={{ meal: 'Завтрак', title: 'Овсянка, Яйцо', kcal: 380, run }} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Дополнительные действия' }))
   fireEvent.click(screen.getByRole('button', { name: /Завтрак как обычно/ }))
   expect(run).toHaveBeenCalled()
 })
 
-test('home: hide and reorder the blocks, kept on the phone', async () => {
+test('home: secondary actions stay behind the tools button, the day menu is always visible', async () => {
   localStorage.clear()
   const { default: Home } = await import('./Home')
   const empty: FoodDay = { date: '', items: [], totals: { kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0 } }
-  const props = { name: 'Егор', level: 1, streak: 0, day: empty, logs: [], water: { ml: 0, goal_ml: 2000 }, aiEnabled: false, canEdit: true,
-    onFood: vi.fn(), onNutrition: vi.fn(), onWorkouts: vi.fn(), onWater: vi.fn(),
-    habits: <div>Блок привычек</div>, quests: <div>Блок заданий</div>, weight: <div>Блок веса</div> }
-  const { unmount } = render(<Home {...props} />)
-  const order = () => [...document.querySelectorAll('.home-rows > *')].map((e) => e.textContent?.slice(0, 12))
-  expect(order()).toEqual(['Выбери прогр', 'Блок привыче', 'Блок заданий', 'Блок веса']) // the weigh-in is a row of the same card
-  fireEvent.click(screen.getByRole('button', { name: 'Настроить главный экран' }))
-  fireEvent.click(screen.getByRole('button', { name: 'Задания недели: выше' }))
-  fireEvent.click(screen.getByRole('switch', { name: 'Показывать: Тренировка на сегодня' }))
-  fireEvent.click(screen.getByRole('switch', { name: 'Показывать: Вес' }))
-  expect(order()).toEqual(['Блок заданий', 'Блок привыче'])
+  render(<Home name="Егор" level={1} streak={0} day={empty} logs={[]} water={{ ml: 0, goal_ml: 2000 }} aiEnabled={false} canEdit
+    onFood={vi.fn()} onNutrition={vi.fn()} onWorkouts={vi.fn()} onWater={vi.fn()}
+    habits={<div>Блок привычек</div>} quests={<div>Блок заданий</div>} weight={<div>Блок веса</div>} />)
+  expect(screen.queryByText('Блок привычек')).toBeNull()
+  expect(screen.queryByText('Блок заданий')).toBeNull()
   expect(screen.queryByText('Блок веса')).toBeNull()
-  fireEvent.click(screen.getByRole('switch', { name: 'Показывать: Вес' }))
-  fireEvent.click(screen.getByRole('button', { name: 'Вес: выше' })) // the weight moves between the rows, still one card
-  expect(order()).toEqual(['Блок заданий', 'Блок веса', 'Блок привыче'])
-  fireEvent.click(screen.getByRole('switch', { name: 'Показывать: Вес' }))
-  unmount()
-  render(<Home {...props} />) // next open: the same layout
-  expect(order()).toEqual(['Блок заданий', 'Блок привыче'])
-  localStorage.clear()
+  expect(screen.getByRole('region', { name: 'Прогресс дня' })).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Дополнительные действия' }))
+  expect(screen.getByText('Блок привычек')).toBeTruthy()
+  expect(screen.getByText('Блок заданий')).toBeTruthy()
+  expect(screen.getByText('Блок веса')).toBeTruthy()
 })
 
 test('library: tap a muscle on the map, open an exercise; build a workout for chosen muscles and save it', async () => {

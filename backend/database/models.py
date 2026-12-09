@@ -349,6 +349,15 @@ class UserAchievement(Base):
     seen: Mapped[bool] = mapped_column(Boolean, default=False)  # the unlock celebration was shown
 
 
+class DayCard(Base):
+    """The pinned «today» message in a user's bot chat, edited as the day goes (backend/bot/daycard.py)."""
+    __tablename__ = "day_card"
+
+    chat_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    message_id: Mapped[int] = mapped_column(BigInteger)
+    text_hash: Mapped[str] = mapped_column(String(64), default="")
+
+
 class ChatCleanup(Base):
     """A bot-chat message to delete later (Telegram allows it for 48 hours only); swept by backend/bot/tidy.py."""
     __tablename__ = "chat_cleanup"

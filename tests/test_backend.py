@@ -577,7 +577,7 @@ def test_reminder_settings_and_collect(client, seeded):
     lunch = texts((14, 5))
     assert any("обед" in t for t in lunch)
     assert not any("обед" in t for t in texts((14, 6)))  # sent once
-    assert not any("Выпито" in t for t in texts((12, 5)))  # water reminders switched off for this user
+    assert not any("выпито" in t for t in texts((12, 5)))  # water reminders switched off for this user
 
     # lunch already logged -> no dinner nag for lunch, but dinner still reminded at its time
     pid = client.get("/api/products/search", params={"q": "тестовый творог 5%"}).json()[0]["id"]
@@ -589,7 +589,7 @@ def test_reminder_settings_and_collect(client, seeded):
     client.put("/api/profile", headers=h2, json=PROFILE)
     client.post("/api/water", headers=h2, json={"delta_ml": 250})
     noon = [(t, card) for chat, t, card, _ in client.portal.call(run, (12, 1)) if chat == tg2]
-    assert [t for t, _ in noon] == ["💧 Выпито 0,25 л из 2,5 л. Выпей стакан сейчас."]
+    assert [t for t, _ in noon] == ["💧 Некс на связи: выпито 0,25 л из 2,5 л. Выпей стакан сейчас."]
     assert noon[0][1]().startswith(b"\x89PNG")  # the card renders
 
 
@@ -3622,3 +3622,46 @@ def test_popularity_counter_follows_the_diary(client, seeded):
         client.post("/api/food-logs", headers=h, json={"product_id": pid, "amount_g": 150, "meal_type": "lunch"})
     client.portal.call(popularity.refresh)
     assert client.portal.call(count) == before + 2
+
+
+def test_bot_day_card_pins_once_and_water_gets_a_reaction(client):
+    """With a tidy chat the bot keeps one pinned «today» card and answers «+250» with 👌 instead of a new line."""
+    import random
+    from types import SimpleNamespace
+
+    from backend.bot import chat, daycard
+
+    tg_id = random.randint(3 * 10**9, 4 * 10**9)
+    h = {"Authorization": f"tma {make_init_data({**USER, 'id': tg_id})}"}
+    client.put("/api/profile", headers=h, json=PROFILE)
+    calls: list = []
+
+    class Bot:
+        async def send_message(self, chat_id, text, **kw):
+            calls.append(("send", text)); return SimpleNamespace(message_id=900)
+
+        async def pin_chat_message(self, chat_id, message_id, **kw):
+            calls.append(("pin", message_id))
+
+        async def edit_message_text(self, text, **kw):
+            calls.append(("edit", text))
+
+        async def delete_message(self, *a):
+            pass
+
+    class Msg(FakeMsg):
+        async def react(self, reaction):
+            calls.append(("react", reaction[0].emoji))
+
+    log: list = []
+    m = Msg(tg_id, "+250", log); m.bot = Bot()
+    client.portal.call(chat.any_text, m)
+    assert ("react", "👌") in calls and log == []  # no «💧 +250 мл» line: the card shows it
+    assert [c[0] for c in calls[:2]] == ["send", "pin"] and calls[0][1].startswith("📌 0 / ") and "0,25 /" in calls[0][1]
+    m2 = Msg(tg_id, "+250", log); m2.bot = m.bot
+    client.portal.call(chat.any_text, m2)
+    assert [c[0] for c in calls].count("pin") == 1 and calls[-1][0] in ("edit", "react") and any(c[0] == "edit" and "0,5 /" in c[1] for c in calls)
+
+    cfg = client.get("/api/reminders", headers=h).json()
+    client.put("/api/reminders", headers=h, json={**cfg, "tidy": False})  # an untidy chat: the old reply comes back
+    assert not client.portal.call(daycard.refresh, m.bot, tg_id, True)

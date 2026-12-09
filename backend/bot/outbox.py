@@ -178,8 +178,9 @@ async def send_pending(bot, keyboard) -> None:
                         log.warning("month card for %s failed", m.user_id, exc_info=True)
                         await bot.send_message(m.telegram_id, m.text, reply_markup=keyboard())
                         continue
-                    await bot.send_photo(m.telegram_id, BufferedInputFile(png, "nextly-month.png"), caption=m.text[:1024],
-                                         reply_markup=keyboard() if m.kind == "month_end" else None)
+                    from backend.bot import effects
+                    await effects.send(bot.send_photo, m.telegram_id, BufferedInputFile(png, "nextly-month.png"), caption=m.text[:1024],
+                                       reply_markup=keyboard() if m.kind == "month_end" else None, effect="party" if m.kind == "month_end" else None)
                     if m.kind == "month_card":
                         await bot.send_message(m.telegram_id, "☝️ Перешли карточку другу или сохрани и выложи в истории.")
                 elif m.kind == "coach":  # the coach's Monday summary: opens the clients screen

@@ -26,7 +26,7 @@ from sqlalchemy.dialects.postgresql import insert
 from backend.api.account import delete_account
 from backend.api.habits import tick_from_bot
 from backend.api.social import USERNAME_FILE, befriend, name
-from backend.bot import admin, cards, chat, groups, outbox, profile, reminders, tidy
+from backend.bot import admin, cards, chat, daycard, groups, outbox, profile, reminders, stickers, tidy
 from backend.core import alerts
 from backend.database.db import SessionLocal
 from backend.database.models import ReminderSent, User
@@ -41,7 +41,7 @@ WELCOME = (  # the card above already says what the bot does: the caption only g
 )
 UNFINISHED = "Привет, {name}! 👋\n\nАнкета не закончена. Две минуты, и план готов: норма КБЖУ, вода, тренировки."
 COMMANDS = [("today", "Сегодня: калории, вода, тренировка"), ("eat", "Что поесть сейчас"), ("workout", "Тренировка на сегодня"),
-            ("water", "+250 мл воды"), ("fast", "Интервальное голодание"), ("month", "Челлендж месяца"), ("group", "Рейтинг в чате друзей"), ("weight", "Записать вес"), ("help", "Что я умею")]
+            ("water", "+250 мл воды"), ("fast", "Интервальное голодание"), ("month", "Челлендж месяца"), ("group", "Рейтинг в чате друзей"), ("weight", "Записать вес"), ("stickers", "Стикеры с Нексом"), ("help", "Что я умею")]
 
 
 def clean_name(first_name: str | None) -> str:
@@ -305,6 +305,7 @@ async def main() -> None:
     reminder_task = asyncio.create_task(reminders.run(bot, reminder_keyboard, current_webapp_url))
     outbox_task = asyncio.create_task(outbox.run(bot, reminder_keyboard))
     tidy_task = asyncio.create_task(tidy.forever(bot))
+    card_task = asyncio.create_task(daycard.forever(bot))  # noqa: F841 - kept referenced, as the tasks above
     menu_task = asyncio.create_task(keep_menu_button(bot))
     # start_polling fails right away if Telegram is unreachable at startup; keep retrying instead of exiting.
     profile_synced = False
@@ -314,6 +315,7 @@ async def main() -> None:
                 await profile.sync(bot)
                 await bot.set_my_commands([BotCommand(command=c, description=d) for c, d in COMMANDS])
                 USERNAME_FILE.write_text((await bot.get_me()).username or "", encoding="utf-8")  # for invite links
+                await stickers.ensure(bot)  # finds or makes Nex's sticker pack; without it the bot just sends no stickers
                 profile_synced = True
             await dp.start_polling(bot)
             return

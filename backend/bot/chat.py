@@ -25,7 +25,7 @@ from backend.api.daily import GLASS_ML, WaterIn, add_water, local_start, water_g
 from backend.api.deps import get_or_create_user
 from backend.api.quests import plural
 from backend.api.stats import today_targets
-from backend.bot import cards, tidy
+from backend.bot import cards, daycard, effects, stickers, tidy
 from backend.core import alerts, clock
 from backend.core.config import Settings
 from backend.core.search import norm, stem
@@ -239,7 +239,9 @@ def day_bar(eaten: float, goal: float) -> str:
 def logged_text(meal: str, rows: list[Row], eaten: float, goal: dict | None, note: str = "") -> str:
     tot = [sum(r[i] * r[1] / 100 for r in rows) for i in (2, 3, 4, 5)]
     lines = [f"{MEAL_ICON[meal]} <b>{MEALS[meal].capitalize()}</b> · записал ✓\n"]
-    lines += [f"{html.escape(name)} · {dec(g)} г — <b>{n(k * g / 100)} ккал</b>" for name, g, k, *_ in rows]
+    items = [f"{html.escape(name)} · {dec(g)} г — <b>{n(k * g / 100)} ккал</b>" for name, g, k, *_ in rows]
+    # a long list folds into a quote that opens on tap: the total and the day bar stay in sight
+    lines += [f"<blockquote expandable>{chr(10).join(items)}</blockquote>"] if len(items) > 2 else items
     lines.append(("\nВсего <b>" + n(tot[0]) + " ккал</b> · " if len(rows) > 1 else "\n") +
                  f"Б {n(tot[1])} · Ж {n(tot[2])} · У {n(tot[3])} г")
     if goal:
@@ -296,18 +298,17 @@ async def log_food(message: Message, text: str = "", image: dict | None = None) 
         items, sure = (None, False) if image else await find_local(session, tgd(message.from_user), text)
         note = ""
         if not sure and (image or items is None or Settings().anthropic_api_key):
-            wait = await message.answer("Считаю… 🔎")
             content = [image, {"type": "text", "text": "Что на фото и сколько примерно грамм?" + (f" Подпись: {text}" if text else "")}] \
                 if image else [{"type": "text", "text": f"Пользователь пишет: {text}"}]
             try:
-                draft = await recognise(session, user, "meal_photo" if image else "meal_text", content, text)
+                async with effects.typing(message.bot, message.chat.id):  # «Некс печатает…» instead of a «Считаю…» message
+                    draft = await recognise(session, user, "meal_photo" if image else "meal_text", content, text)
             except HTTPException as e:
                 if not items:
-                    await wait.edit_text(f"Не получилось распознать: {e.detail}\n\nНапиши с граммами, например {EXAMPLE} — "
+                    await message.answer(f"Не получилось распознать: {e.detail}\n\nНапиши с граммами, например {EXAMPLE} — "
                                          "такое я посчитаю и без AI.")
                     return
                 draft = None  # AI unavailable or out of quota: the catalog's picks are still a good answer
-            await wait.delete()
             if draft is not None:
                 items, note = draft_items(draft), draft["note"]
             if not items:
@@ -326,6 +327,8 @@ async def log_food(message: Message, text: str = "", image: dict | None = None) 
             ids = card[2] + ids
         await settle_meal_xp(session, user.id, clock.today(), meal)
         await show_card(message, session, user, profile, meal, ids, note, card)
+    await effects.react(message, "👍")
+    await daycard.refresh(message.bot, message.chat.id, create=True)
     if not image:  # the card shows what was understood; a photo of a plate is the user's to keep
         await tidy.later(message.chat.id, message.message_id, tidy.SOON)
 
@@ -498,10 +501,20 @@ def water_line(ml: int, res: dict) -> str:
     return f"💧 {sign} мл · {liters(res['ml'])} из {liters(res['goal_ml'])} л.{done}"
 
 
+def norm_reached(ml: int, res: dict) -> bool:
+    return ml > 0 and res["ml"] >= res["goal_ml"] > res["ml"] - ml
+
+
 async def water(message: Message, ml: int) -> None:
     async with SessionLocal() as session:
         await me(session, message.from_user)
         res = await add_ml(session, message.from_user, ml)
+    # with the pinned day card the answer is a 👌 on their message: the card shows the new total
+    if await daycard.refresh(message.bot, message.chat.id, create=True) and await effects.react(message, "👌"):
+        if norm_reached(ml, res) and not await stickers.send(message.bot, message.chat.id, "celebrate", effect="party"):
+            await effects.send(message.bot.send_message, message.chat.id, "💧 Норма воды на сегодня выполнена! 🎉", effect="party")
+        await tidy.later(message.chat.id, message.message_id)
+        return
     sent = await message.answer(water_line(ml, res), reply_markup=water_keyboard(ml))
     await tidy.later(message.chat.id, sent.message_id)
     await tidy.later(message.chat.id, message.message_id, tidy.SOON)
@@ -515,6 +528,11 @@ async def water_button(call: CallbackQuery) -> None:
         res = await add_ml(session, call.from_user, delta)
     if delta < 0:
         await call.message.edit_text(f"↩ Убрал {-delta} мл. 💧 {liters(res['ml'])} из {liters(res['goal_ml'])} л.")
+    elif await daycard.refresh(call.message.bot, call.message.chat.id):  # the pinned card shows it: a toast is enough
+        await call.answer(water_line(delta, res))
+        if norm_reached(delta, res):
+            await stickers.send(call.message.bot, call.message.chat.id, "celebrate", effect="party")
+        return
     else:
         sent = await call.message.answer(water_line(delta, res), reply_markup=water_keyboard(delta))
         await tidy.later(call.message.chat.id, sent.message_id)
@@ -547,6 +565,11 @@ async def weight(message: Message, kg: float) -> None:
         text += f" {'+' if d > 0 else '−' if d < 0 else '±'}{dec(abs(d))} кг с {prev[0]:%d.%m}."
     if goal and abs(kg - goal) >= 0.1:
         text += f" До цели {dec(abs(kg - goal))} кг."
+    await effects.react(message, "👌")
+    await daycard.refresh(message.bot, message.chat.id)
+    if goal and abs(kg - goal) < 0.1:  # the goal weight: Nex celebrates
+        text += " Цель достигнута! 🏆"
+        await stickers.send(message.bot, message.chat.id, "workout-done", effect="party")
     sent = await message.answer(text)
     await tidy.later(message.chat.id, sent.message_id)
     await tidy.later(message.chat.id, message.message_id, tidy.SOON)
@@ -1189,6 +1212,16 @@ async def fast_command(message: Message) -> None:
     async with SessionLocal() as session:
         streak = fasting.series_text(await fasting.series(session, plan, user.id))
     await message.answer(fasting.text(plan, st) + (f"\n{streak}" if streak else ""), reply_markup=kb([app_button("Открыть таймер", "open=fasting")]))
+
+
+@router.message(Command("stickers"))
+async def stickers_command(message: Message) -> None:
+    if not stickers.link():
+        await message.answer("Стикеры Некса ещё готовятся — загляни чуть позже.")
+        return
+    await stickers.send(message.bot, message.chat.id, "happy")
+    await message.answer("Это Некс 👋 Добавь его стикеры и отправляй друзьям:", reply_markup=kb(
+        [InlineKeyboardButton(text="Добавить стикеры Некса", url=stickers.link())]))
 
 
 @router.message(Command("today"))

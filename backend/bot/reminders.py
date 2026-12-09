@@ -4,6 +4,7 @@
 Reminder times are in each user's own timezone (the phone's).
 """
 import asyncio
+import re
 import logging
 from datetime import date, datetime, timedelta
 
@@ -15,7 +16,7 @@ from functools import partial
 from backend.api import fasting
 from backend.api.daily import is_active, local_start, streak_state, water_goal
 from backend.api.kitchen import usual_for
-from backend.bot import cards, tidy
+from backend.bot import cards, effects, tidy
 from backend.core import alerts, clock
 from backend.api.stats import today_targets
 from backend.database.db import SessionLocal
@@ -352,7 +353,7 @@ async def candidates(session, user: User, cfg: ReminderSettings, now: datetime) 
                 usual = await usual_for(session, user, m)  # "Как обычно" beats "Как вчера": it's what they really eat
                 buttons = [(f"↻ Как обычно · {round(usual['kcal'])} ккал", f"cb:us:{m[0]}")] if usual else \
                     [("↻ Как вчера", f"cb:rep:{m[0]}")] if m in yesterday else None
-                out.append((f"{today}:{m}", f"🍽 Не забудь записать {MEALS[m]} — напиши его сюда, например «омлет из 2 яиц, кофе».",
+                out.append((f"{today}:{m}", f"🍽 Некс напоминает: {MEALS[m]} ещё не записан. Напиши его сюда, например «омлет из 2 яиц, кофе».",
                             Render(cards.meal, MEALS[m].capitalize(), t["kcal"], goal["calories"], macros, **look), buttons))
     if cfg.water:
         for at, share in WATER_CHECKS:
@@ -362,7 +363,7 @@ async def candidates(session, user: User, cfg: ReminderSettings, now: datetime) 
                     select(WaterIntake.ml).where(WaterIntake.user_id == user.id, WaterIntake.day == today)
                 ) or 0
                 if ml < goal * share:
-                    out.append((f"{today}:water{at}", f"💧 Выпито {liters(ml)} л из {liters(goal)} л. Выпей стакан сейчас.",
+                    out.append((f"{today}:water{at}", f"💧 Некс на связи: выпито {liters(ml)} л из {liters(goal)} л. Выпей стакан сейчас.",
                                 Render(cards.water, ml, goal, at, **look), None))
     if due(cfg.weekly_at or "19:00", now):  # the norm from their own data, once a week (energy.recalc keeps the pace)
         # shortcut: users without enough data are re-measured each minute of the window; cache the miss if users grow to thousands
@@ -386,7 +387,7 @@ async def candidates(session, user: User, cfg: ReminderSettings, now: datetime) 
                 out.append(close)
         elif n > 0:
             week = [today - timedelta(days=i) in days and is_active(days[today - timedelta(days=i)]) for i in range(6, -1, -1)]
-            out.append((f"{today}:streak", f"🔥 {n} {cards.plural_days(n)} подряд с Nextly. Не обрывай серию: хватит одной записи еды, воды или тренировки."
+            out.append((f"{today}:streak", f"🔥 {n} {cards.plural_days(n)} подряд — Некс в тебя верит. Не обрывай серию: хватит одной записи еды, воды или тренировки."
                         f" До конца дня {24 - now.hour} ч.",
                         Render(cards.streak, n, week, **look), None))
     if getattr(cfg, "workout", True) and due(cfg.workout_at or "09:00", now):
@@ -395,11 +396,11 @@ async def candidates(session, user: User, cfg: ReminderSettings, now: datetime) 
             trained = await session.scalar(select(WorkoutLog.id).where(
                 WorkoutLog.user_id == user.id, WorkoutLog.started_at >= local_start(today)).limit(1))
             if not trained:
-                out.append((f"{today}:workout", "🏋️ Сегодня день тренировки. Веса подставлены с прошлого раза.",
+                out.append((f"{today}:workout", "🏋️ Некс зовёт на тренировку: сегодня твой день, веса подставлены с прошлого раза.",
                             NO_CARD, None))
     if getattr(cfg, "checkin", False) and due(cfg.checkin_at or "09:00", now) and \
             not await session.get(DailyCheckin, (user.id, today)):
-        out.append((f"{today}:checkin", "☀️ Доброе утро! Как спалось?", NO_CARD,
+        out.append((f"{today}:checkin", "☀️ Доброе утро! Некс на связи: как спалось?", NO_CARD,
                     [("<6 ч", "cb:sl:1"), ("6–7", "cbr:sl:2"), ("7–8", "cbr:sl:3"), ("8+", "cbr:sl:4")]))
     if clock.local(user.created_at).date() == today - timedelta(days=2) and due("13:00", now):
         out.append(await day_three_tip(session, user))
@@ -481,8 +482,11 @@ async def run(bot, keyboard, app_url=lambda: "") -> None:
                         log.warning("card for %s failed, sending text only", chat_id, exc_info=True)
                         png = None
                     kb = markup(buttons, keyboard, app_url())
+                    # a strong week («5 из 7 дней в норме» and up) arrives with fire on top
+                    good = text.startswith("📊 Итоги недели") and (m := re.search(r"(\d) из 7 дней в норме", text)) and int(m.group(1)) >= 5
                     if png:
-                        await bot.send_photo(chat_id, BufferedInputFile(png, "card.png"), caption=text, reply_markup=kb)
+                        await effects.send(bot.send_photo, chat_id, BufferedInputFile(png, "card.png"), caption=text, reply_markup=kb,
+                                           effect="fire" if good else None)
                     else:
                         sent = await bot.send_message(chat_id, text, reply_markup=kb)
                         await tidy.later(chat_id, sent.message_id)  # a plain reminder is stale in a few hours; cards (weekly, shared) stay

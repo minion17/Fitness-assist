@@ -2560,3 +2560,37 @@ body::before {
 .food-add-actions button { min-height: 40px; padding: 8px 10px; text-align: left; font-size: 13px; border-radius: 8px; }
 .food-add-actions button:hover, .food-add-actions button:focus-visible { color: var(--accent-text); background: color-mix(in srgb, var(--accent) 6%, transparent); }
 @media (prefers-reduced-motion: reduce) { .food-add-actions { animation: none; } }
+
+
+/* Quiet card edges follow the ambient colour without flattening the sections. */
+.screen:is([data-screen='workouts'], [data-screen='progress'], [data-screen='profile']) {
+  --quiet-edge: color-mix(in srgb, var(--text) 6%, transparent);
+  --quiet-glow: color-mix(in srgb, var(--accent) 5%, transparent);
+}
+.screen:is([data-screen='workouts'], [data-screen='progress'], [data-screen='profile']) > .card,
+.screen[data-screen='workouts'] .lib-entry,
+.screen[data-screen='workouts'] .programs-entry {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 3%, transparent), transparent 65%), color-mix(in srgb, var(--card) 88%, transparent);
+  border: 1px solid var(--quiet-edge);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 3%, transparent), 0 4px 22px -10px var(--quiet-glow);
+}
+.screen[data-screen='workouts'] .lib-entry-icon {
+  background: none; border: 0; border-radius: 0; box-shadow: none;
+  color: var(--accent-text);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent-text) 30%, transparent));
+}
+.screen[data-screen='workouts'] .programs-entry-action { background: none; padding: 8px 0; }
+.profile-data-title { display: flex; align-items: center; gap: 8px; }
+.profile-data-title img { width: 30px; height: 34px; object-fit: contain; }
+.profile-overview .profile-metrics > .card,
+.profile-overview .profile-norm > div {
+  background: color-mix(in srgb, var(--card-2) 46%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text) 4%, transparent);
+  box-shadow: none;
+}
+.profile-overview .profile-metrics .sub { font-size: 13px; font-weight: 600; color: var(--text); }
+.profile-overview .profile-metrics .stat { font-size: 16px; font-weight: 550; }
+.profile-overview .profile-goal { justify-content: space-between; flex-wrap: wrap; }
+.profile-overview .profile-goal .row-title { font-size: 14px; font-weight: 450; color: var(--muted); line-height: 1.5; }
+
+.profile-overview > .card-head:first-child { align-items: center; }

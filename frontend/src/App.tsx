@@ -208,12 +208,12 @@ function Profile({ synced, progress, data, onEdit, top, share, help, privacy, th
         )}
       </section>
       <section className="card profile-overview">
-        <div className="card-head"><h2>Мои данные</h2><button className="link" aria-label={data ? 'Изменить анкету' : 'Заполнить анкету'} onClick={onEdit}>{data ? 'Моя анкета' : 'Заполнить'}</button></div>
+        <div className="card-head"><h2 className="profile-data-title"><img src="/images/mascot/setly-original.png" alt="" aria-hidden="true" />Мои данные</h2><button className="link" aria-label={data ? 'Изменить анкету' : 'Заполнить анкету'} onClick={onEdit}>{data ? 'Моя анкета' : 'Заполнить'}</button></div>
       <div className="grid2 profile-metrics">
         <section className="card"><span className="sub">Возраст</span><div className="stat">{shown.age}<small>лет</small></div></section>
         <section className="card"><span className="sub">Рост</span><div className="stat">{shown.height}<small>см</small></div></section>
         <section className="card"><span className="sub">Вес</span><div className="stat">{Number(shown.weight).toLocaleString("ru-RU", { maximumFractionDigits: 1 })}<small>кг</small></div></section>
-        <section className="card"><span className="sub">Цель</span><div className="row-title" style={{ marginTop: 6 }}>{shown.goal}</div></section>
+        <section className="card profile-goal"><span className="sub">Цель</span><div className="row-title">{shown.goal}</div></section>
       </div>
       {norm && <>
         <div className="card-head"><h2>Дневная норма</h2><span className="sub">{data?.kcal_override ? 'по твоим данным' : 'по формуле'}</span></div>
@@ -721,7 +721,7 @@ function NextlyApp() {
 
   return (
     <div className="app">
-      <main className="screen" key={tab} style={{ '--dir': dir } as React.CSSProperties}>
+      <main className="screen" data-screen={tab} key={tab} style={{ '--dir': dir } as React.CSSProperties}>
         {offline && <div className="offline-banner" role="alert">
           <span>{offline === 'demo' ? 'Нет связи. Это пример — твои данные появятся, когда вернётся интернет.' : 'Нет связи. Показываем данные с прошлого входа, изменить их пока нельзя.'}</span>
           <button className="link" onClick={() => location.reload()}>Повторить</button>

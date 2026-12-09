@@ -11,7 +11,7 @@ test('wardrobe previews the selected mascot, replays its wink and closes with Es
   const mascot = screen.getByRole('button', { name: 'Персонаж SETLY: подмигнуть' })
   fireEvent.click(mascot)
   const pulse = mascot.querySelector('.mascot-tap-glow')
-  expect(mascot.querySelector('img')?.getAttribute('src')).toBe('/images/mascot/nex-encouraging.png')
+  expect(mascot.querySelector('img')?.getAttribute('src')).toBe('/images/mascot/nex-white.png')
   fireEvent.click(mascot)
   expect(mascot.querySelector('.mascot-tap-glow')).not.toBe(pulse)
   const skin = screen.getByRole('button', { name: 'Образ: Классический' })

@@ -43,7 +43,7 @@ def fingerprint() -> str:
 
 async def sync(bot) -> None:
     """Push the profile to Telegram if it changed since the last successful push. Never stops the bot."""
-    fp = fingerprint()
+    fp = f"{bot.id}:{fingerprint()}"  # per bot: after the move to a new bot it is pushed again
     try:
         if STAMP.exists() and STAMP.read_text().strip() == fp:
             return

@@ -656,6 +656,8 @@ def test_bot_profile_synced_only_when_changed(tmp_path, monkeypatch):
     calls = []
 
     class FakeBot:
+        id = 1
+
         async def set_my_name(self, name):
             calls.append("name")
             assert 0 < len(name) <= 64
@@ -678,6 +680,9 @@ def test_bot_profile_synced_only_when_changed(tmp_path, monkeypatch):
     monkeypatch.setattr(profile, "SHORT_DESCRIPTION", profile.SHORT_DESCRIPTION + "!")
     asyncio.run(profile.sync(FakeBot()))
     assert len(calls) == 8
+    FakeBot.id = 2  # a new bot after the move gets the profile even though nothing changed
+    asyncio.run(profile.sync(FakeBot()))
+    assert len(calls) == 12
 
 
 def test_cards_render_in_every_theme():

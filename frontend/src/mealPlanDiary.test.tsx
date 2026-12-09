@@ -1,10 +1,10 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
-import Food from './Food'
+import Food, { resetPlanCache } from './Food'
 import { RECIPE_PHOTOS } from './DishPhoto'
 import { api } from './telegram'
 vi.mock('./telegram', () => ({ api: vi.fn(), publicGet: vi.fn(), postJson: (body: unknown) => ({ method: 'POST', body: JSON.stringify(body) }), putJson: (body: unknown) => ({ method: 'PUT', body: JSON.stringify(body) }), ApiError: Error, tg: undefined }))
-afterEach(cleanup)
+afterEach(() => { cleanup(); resetPlanCache() })
 test('план на день показывает блюдо и записывает его по галочке', async () => {
   const meal = { id: 'rice', name: 'Рис с курицей', meal: 'lunch', completed: false, nutrition: { kcal: 420, protein_g: 30, fat_g: 10, carbs_g: 50 } }
   const mock = vi.mocked(api)

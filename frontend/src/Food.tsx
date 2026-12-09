@@ -234,6 +234,10 @@ function WhatToEat({ eaten, onLog }: { eaten: number; onLog: (meal: MealType, it
 }
 
 /** Search answers for this session, by URL: typing back over the same letters needs no network. */
+let planCache: TodayPlan | null | undefined // undefined: not loaded yet in this session
+/** Tests start each case without the previous one's plan. */
+export const resetPlanCache = () => { planCache = undefined }
+
 export default function Food({ day, date = today(), onDate, queued = 0, targets, canEdit, healthConsent = false, profile = null, onAdd, onDelete, onGrams = async () => {}, onMove, onCopyToday, aiEnabled = false, onAiDone = async () => {}, intent = null, onCopy = async () => {}, onLogSet, onSaved, onLogBatch, onPlanLogged = async () => {} }: {
   day: FoodDay
   date?: string // the day on screen, YYYY-MM-DD
@@ -267,8 +271,10 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
   // ?open=plan (the bot's "send the list to the family chat" tip): straight to the saved plan
   const [planning, setPlanning] = useState<'new' | 'saved' | 'renew' | null>(() => ({ plan: 'saved', renew: 'renew' } as const)[new URLSearchParams(window.location.search).get('open') as 'plan' | 'renew'] ?? null)
   const [recipe, setRecipe] = useState<Meal | null>(null)
-  const [todayPlan, setTodayPlan] = useState<TodayPlan | null>(null)
-  const [planReady, setPlanReady] = useState(false)
+  // the last answer is kept between tab switches: the plan rows and cards don't pop in (and out) while it reloads
+  const [todayPlan, setTodayPlan] = useState<TodayPlan | null>(() => planCache ?? null)
+  const [planReady, setPlanReady] = useState(planCache !== undefined)
+  useEffect(() => { if (planReady) planCache = todayPlan }, [todayPlan, planReady])
   const [extrasOpen, setExtrasOpen] = useState(() => new URLSearchParams(window.location.search).get('open') === 'fasting')
   const [planBusy, setPlanBusy] = useState<number | null>(null)
   const [planMenu, setPlanMenu] = useState<TodayPlan['meals'][number] | null>(null) // «⋯» of a plan dish: eaten out, like / dislike
@@ -399,7 +405,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
       )}
 
       {/* above the meals: the planner is easy to miss under a long day */}
-      {!(editable && isToday && todayPlan) && <button className="card meal-plan-entry" onClick={() => setPlanning(todayPlan ? 'saved' : 'new')}><span className="meal-plan-icon" aria-hidden="true"><Icon name="leaf" size={22} /></span><span className="meal-plan-text"><strong>{todayPlan ? 'Весь рацион' : 'Подбор рациона'}</strong>{!todayPlan && <small>По твоим предпочтениям</small>}</span><span className="meal-plan-go"><Chevron /></span></button>}
+      {planReady && !(editable && isToday && todayPlan) && <button className="card meal-plan-entry" onClick={() => setPlanning(todayPlan ? 'saved' : 'new')}><span className="meal-plan-icon" aria-hidden="true"><Icon name="leaf" size={22} /></span><span className="meal-plan-text"><strong>{todayPlan ? 'Весь рацион' : 'Подбор рациона'}</strong>{!todayPlan && <small>По твоим предпочтениям</small>}</span><span className="meal-plan-go"><Chevron /></span></button>}
       <section className="meal-diary">
       <h2>Приёмы пищи</h2>
       {editable && day.items.length > 0 && <Tip id="row-menu" after={onDate ? 'days' : undefined}>Зажми продукт, чтобы изменить или перенести. Смахни влево для быстрых действий.</Tip>}

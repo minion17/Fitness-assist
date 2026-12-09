@@ -29,8 +29,19 @@ export function useCountUp(value: number, ms = 650): number {
 
 /** A state change as a morph (View Transitions API): elements with the same view-transition-name glide between the
  * two screens, the rest cross-fades. Without the API, or with less motion asked, it just happens. */
-export function morph(change: () => void) {
-  const d = document as Document & { startViewTransition?: (cb: () => void) => unknown }
-  if (!d.startViewTransition || !animate()) return change()
-  d.startViewTransition(() => flushSync(change))
+export function morph(change: () => void): Promise<void> {
+  const d = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } }
+  if (!d.startViewTransition || !animate()) { change(); return Promise.resolve() }
+  return d.startViewTransition(() => flushSync(change)).finished.catch(() => {})
 }
+
+/** Switching tabs: the old screen eases out, the new one glides in from its tab's side, the tab bar stays put
+ * (styles: html[data-tab-nav] in index.css). Where the browser can't, the screen's own entrance runs instead. */
+export function tabSwitch(dir: number, change: () => void) {
+  const root = document.documentElement
+  root.dataset.tabNav = ''
+  root.style.setProperty('--tab-dir', String(dir))
+  morph(change).finally(() => { delete root.dataset.tabNav })
+}
+/** The browser morphs whole screens: their children skip the staggered entrance. */
+export const canMorph = () => typeof document !== 'undefined' && 'startViewTransition' in document && animate()

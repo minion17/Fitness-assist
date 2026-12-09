@@ -19,7 +19,7 @@ import Confetti from './Confetti'
 import FirstSteps from './FirstSteps'
 import Quests, { type QuestWeek } from './Quests'
 import Habits, { type Habit } from './Habits'
-import { animate } from './motion'
+import { animate, canMorph, tabSwitch } from './motion'
 import Consent, { PrivacyCard, type ConsentState } from './Consent'
 import FeedbackCard from './Feedback'
 import EnergyCard from './Energy'
@@ -666,12 +666,23 @@ function NextlyApp() {
 
   const go = (t: Tab) => {
     haptic('select')
-    setDir(Math.sign(TAB_ORDER.indexOf(t) - TAB_ORDER.indexOf(tab)))
-    setFoodIntent(null)
-    setFoodDate('')
-    setTab(t)
-    window.scrollTo(0, 0)
+    const d = Math.sign(TAB_ORDER.indexOf(t) - TAB_ORDER.indexOf(tab))
+    tabSwitch(d, () => {
+      setDir(d)
+      setFoodIntent(null)
+      setFoodDate('')
+      setTab(t)
+      window.scrollTo(0, 0)
+    })
   }
+  useEffect(() => {
+    document.documentElement.classList.toggle('vt', canMorph())
+    // the other tabs' code loads while the phone is idle: the first switch to them doesn't wait for the network
+    const load = () => { import('./Workouts'); import('./MealPlan'); import('./MealDay'); import('./mealCatalog') }
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number }
+    const id = w.requestIdleCallback ? w.requestIdleCallback(load) : window.setTimeout(load, 1500)
+    return () => { if (!w.requestIdleCallback) clearTimeout(id) }
+  }, [])
 
   async function saveProfile(p: ProfileData) {
     // Outside Telegram (demo) there is no account: keep answers in memory only.

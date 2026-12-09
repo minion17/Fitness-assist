@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import AiMeal from './AiMeal'
 import AiSummary from './AiSummary'
 import Body from './Body'
-import Food from './Food'
+import Food, { resetPlanCache } from './Food'
 import { api, ApiError, publicGet } from './telegram'
 import { lastLabel, mealNow, nextDay, weightTrend, type FoodDay, type Measurement, type Program, type WorkoutLog } from './types'
 import Workouts from './Workouts'
@@ -23,7 +23,7 @@ const apiMock = vi.mocked(api)
 const publicGetMock = vi.mocked(publicGet)
 
 beforeEach(() => { apiMock.mockReset(); apiMock.mockResolvedValue(null); publicGetMock.mockReset(); localStorage.removeItem('setly-active-workout') }) // a workout from the previous test isn't resumed
-afterEach(cleanup)
+afterEach(() => { cleanup(); resetPlanCache() })
 
 const program: Program = {
   id: 1, name: 'PPL', goal: 'Масса', level: 'intermediate', days_per_week: 3, description: null,

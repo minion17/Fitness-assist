@@ -2660,3 +2660,16 @@ body::before {
 @media (prefers-reduced-motion: reduce) {
   .mascot-led-eye, .day-mascot .mascot-figure { animation: none !important; }
 }
+
+/* Tab switches (motion.ts tabSwitch): one quick, soft move of the whole screen instead of a slow wave of cards.
+   The old screen eases out in 160 ms, the new one glides in from its tab's side; the tab bar doesn't move. */
+.nav { view-transition-name: tabbar; }
+::view-transition-group(tabbar) { animation: none; }
+html[data-tab-nav]::view-transition-old(root) { animation: tab-out .16s cubic-bezier(.4, 0, 1, 1) both; }
+html[data-tab-nav]::view-transition-new(root) { animation: tab-in .34s cubic-bezier(.16, 1, .3, 1) both; }
+@keyframes tab-out { to { opacity: 0; transform: translateX(calc(var(--tab-dir, 0) * -16px)) scale(.985); filter: blur(2px); } }
+@keyframes tab-in { from { opacity: 0; transform: translateX(calc(var(--tab-dir, 0) * 24px)); } }
+html.vt .screen > * { animation: none; }
+/* without the browser's morph: a shorter, tighter entrance */
+html:not(.vt) .screen > * { animation-duration: .3s; }
+html:not(.vt) .screen > :nth-child(n+2) { animation-delay: .03s; } html:not(.vt) .screen > :nth-child(n+4) { animation-delay: .06s; }

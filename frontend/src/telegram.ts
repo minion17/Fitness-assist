@@ -97,7 +97,9 @@ export async function apiBlob(path: string): Promise<Blob | null> {
 export class ApiError extends Error {
   status: number
   constructor(status: number, body: string) {
-    let detail = body
+    // only our server's JSON `detail` is shown; anything else (a tunnel's or proxy's HTML page) is not for people
+    const plain = body.trim() && !body.includes('<') && body.length <= 200
+    let detail = plain ? body.trim() : status >= 500 || status === 404 ? 'Нет связи с сервером. Попробуй через минуту' : 'Не получилось. Попробуй ещё раз'
     try { const d = JSON.parse(body).detail; if (typeof d === 'string') detail = d } catch { /* not JSON */ }
     super(detail)
     this.status = status

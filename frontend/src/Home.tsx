@@ -164,6 +164,7 @@ export default function Home(props: {
 }) {
   const { targets, day, water } = props
   const [mascotPulse, setMascotPulse] = useState(0)
+  const [why, setWhy] = useState(false) // the ring tapped: Nex says what is left to 100%
   const [waterOpen, setWaterOpen] = useState(false) // the glass with +/- and portions, under the day card
   const [arranging, setArranging] = useState(false)
   const [habitsOpen, setHabitsOpen] = useState(false)
@@ -205,7 +206,13 @@ export default function Home(props: {
   const days = props.trainingDays ?? []
   const restDay = !!next && days.length > 0 && !days.includes(weekday) && !trained
   const mascotEmotion = dayMascotEmotion({ progress, hour, trained, restDay, loading: props.loading || !props.canEdit })
-  const mascotLine = mascotEmotion === 'sad' ? 'Я рядом. Завтра продолжим в своём темпе.' : mascotEmotion === 'rest' ? 'Отдых — тоже часть прогресса. Набираемся сил.' : MASCOT_LINES.find(line => progress < line.below)!.text
+  const left = [
+    foodRatio < 0.9 ? `ещё ${fmt(Math.ceil(goal * 0.9 - day.totals.kcal))} ккал` : foodRatio > 1.1 ? `перебор ${fmt(Math.round(day.totals.kcal - goal * 1.1))} ккал` : '',
+    waterProgress < 1 ? `ещё ${liters(Math.ceil((water.goal_ml - water.ml) / 50) * 50)} л воды` : '',
+    hTotal && hDone < hTotal ? `${hTotal - hDone} ${hTotal - hDone === 1 ? 'привычка' : hTotal - hDone < 5 ? 'привычки' : 'привычек'}` : '',
+  ].filter(Boolean)
+  const whyLine = progress >= 100 || !left.length ? 'Всё по плану — день закрыт!' : `До 100%: ${left.join(', ')}.`
+  const mascotLine = why ? whyLine : mascotEmotion === 'sad' ? 'Я рядом. Завтра продолжим в своём темпе.' : mascotEmotion === 'rest' ? 'Отдых — тоже часть прогресса. Набираемся сил.' : MASCOT_LINES.find(line => progress < line.below)!.text
 
   return (
     <>
@@ -237,10 +244,10 @@ export default function Home(props: {
         <div className="mascot-speech" role="status" aria-label="Реплика маскота" aria-live="polite" aria-atomic="true">
           <p key={`${props.loading ? 'loading' : mascotLine}-${mascotPulse}`} className="mascot-speech-bubble">{props.loading ? 'Готовлю твой день…' : mascotLine}</p>
         </div>
-        <div className="daily-progress-ring" role="img" aria-label={props.loading ? 'Загрузка' : `Прогресс дня: ${progress}%`}>
+        <button className="daily-progress-ring" aria-expanded={why} disabled={props.loading} aria-label={props.loading ? 'Загрузка' : `Прогресс дня: ${progress}%. Что осталось до 100%`} onClick={() => { haptic('light'); setWhy(v => !v) }}>
           <svg viewBox="0 0 200 200" aria-hidden="true"><circle className="daily-ring-track" cx="100" cy="100" r="86" />{!props.loading && shownProgress > 0 && <circle className={foodRatio > 1.1 ? 'daily-ring-value over' : 'daily-ring-value'} cx="100" cy="100" r="86" pathLength="100" strokeDasharray={`${shownProgress} 100`} />}</svg>
           <div className="daily-progress-center">{props.loading ? <span className="skeleton skeleton-num" /> : <><strong>{shownProgress}%</strong><span className="sub day-why-hint">плана дня</span></>}</div>
-        </div>
+        </button>
       </section>
 
       <section className="card day-menu" aria-label="Прогресс дня" aria-busy={props.loading}>

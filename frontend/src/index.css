@@ -2673,3 +2673,6 @@ html.vt .screen > * { animation: none; }
 /* without the browser's morph: a shorter, tighter entrance */
 html:not(.vt) .screen > * { animation-duration: .3s; }
 html:not(.vt) .screen > :nth-child(n+2) { animation-delay: .03s; } html:not(.vt) .screen > :nth-child(n+4) { animation-delay: .06s; }
+button.daily-progress-ring { border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .15s ease; }
+button.daily-progress-ring:active { transform: scale(.96); }
+button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 50%; }

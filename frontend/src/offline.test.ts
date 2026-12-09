@@ -61,3 +61,8 @@ test('the first, food-only queue is carried over', () => {
   expect(pending()).toEqual([{ path: '/api/food-logs', body: { product_id: 1 }, name: 'Творог', kind: 'food' }])
   expect(localStorage.getItem('setly-food-queue')).toBeNull()
 })
+
+test('a tunnel HTML page never reaches the user as an error text', () => {
+  expect(new ApiError(404, '<html><head><title>Туннель не найден</title></head></html>').message).toBe('Нет связи с сервером. Попробуй через минуту')
+  expect(new ApiError(422, '{"detail":"Слишком много"}').message).toBe('Слишком много')
+})

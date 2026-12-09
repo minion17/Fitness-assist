@@ -2515,3 +2515,30 @@ button.card.month-wrap-entry { display: flex; flex-direction: row; align-items: 
   .meal-diary .planned-meal-check:not(.is-done):hover .icon { color: var(--muted); filter: none; }
 }
 @media (prefers-reduced-motion: reduce) { .meal-diary .planned-meal-check .icon { transition: none; } .meal-diary .planned-meal-check.is-done .icon path { animation: none; } }
+
+/* Ambient background: broad, slow colour shifts behind the interface, never above content. */
+:root {
+  --ambient-a: color-mix(in srgb, var(--accent) 16%, transparent);
+  --ambient-b: rgba(130, 173, 233, .065);
+  --ambient-c: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+[data-theme='light'] {
+  --ambient-a: color-mix(in srgb, var(--accent) 12%, transparent);
+  --ambient-b: rgba(144, 180, 236, .11);
+  --ambient-c: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+[data-theme='green'] {
+  --ambient-a: color-mix(in srgb, var(--accent) 14%, transparent);
+  --ambient-b: rgba(82, 176, 151, .08);
+  --ambient-c: rgba(154, 183, 92, .09);
+}
+body { isolation: isolate; }
+body::before {
+  content: ''; position: fixed; inset: -10%; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse at 12% 8%, var(--ambient-a), transparent 58%),
+    radial-gradient(ellipse at 92% 43%, var(--ambient-b), transparent 56%),
+    radial-gradient(ellipse at 30% 100%, var(--ambient-c), transparent 58%);
+  transform-origin: center; animation: ambient-shift 28s ease-in-out infinite alternate;
+}
+@keyframes ambient-shift { from { transform: translate3d(-1%, -1%, 0) scale(1); } to { transform: translate3d(2%, 1.5%, 0) scale(1.05); } }
+@media (prefers-reduced-motion: reduce) { body::before { animation: none; transform: none; } }

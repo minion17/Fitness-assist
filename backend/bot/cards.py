@@ -12,6 +12,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 FONTS = Path(__file__).parent / "assets" / "fonts"
+NEX = Path(__file__).parent / "assets" / "nex"  # the mascot's emotions, cut from frontend/public/images/mascot
 W, H = 1200, 750
 K = 2  # supersampling
 
@@ -103,9 +104,18 @@ class Card:
         if frac > 0:
             self.rect((x0, y0, x0 + max(y1 - y0, (x1 - x0) * min(1, frac)), y1), r, color)
 
+    def nex(self, emotion: str, x: int, y: int, h: int) -> None:
+        """Nex, the mascot, `h` px tall with the top-left corner at (x, y). Emotions: files in assets/nex."""
+        im = _nex(emotion, h * K)
+        self.img.paste(im, (x * K, y * K), im)
+
     def brand(self, right: str = "") -> None:
-        self.d.ellipse([64 * K, 62 * K, 84 * K, 82 * K], fill=self.p["accent"])
-        self.text((98, 56), "Nextly", 26, "text", 700)
+        # the bot's avatar in small: Nex's dark visor with two glowing eyes on the accent colour
+        self.d.rounded_rectangle([60 * K, 58 * K, 92 * K, 84 * K], radius=9 * K, fill=self.p["accent"])
+        self.d.rounded_rectangle([64 * K, 64 * K, 88 * K, 78 * K], radius=7 * K, fill="#0e1012")
+        for ex in (70, 78):
+            self.d.arc([ex * K, 68 * K, (ex + 6) * K, 75 * K], 200, 340, fill="#dff6ff", width=round(1.6 * K))
+        self.text((102, 56), "Nextly", 26, "text", 700)
         if right:
             self.text((self.w - 64, 56), right, 24, "muted", 500, anchor="ra")
 
@@ -113,6 +123,12 @@ class Card:
         out = io.BytesIO()
         self.img.resize((self.w, self.h), Image.LANCZOS).save(out, "PNG", optimize=True)
         return out.getvalue()
+
+
+@lru_cache(maxsize=32)
+def _nex(emotion: str, h: int) -> Image.Image:
+    im = Image.open(NEX / f"{emotion}.png").convert("RGBA")
+    return im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
 
 
 @lru_cache(maxsize=8)
@@ -124,8 +140,9 @@ def welcome(theme: str | None = None, accent: str | None = None) -> bytes:
     c.text((64, 250), "что ешь, —", 64, "text", 700, "Unbounded")
     c.text((64, 330), "остальное", 64, "accent_text", 700, "Unbounded")
     c.text((64, 410), "посчитаю я", 64, "accent_text", 700, "Unbounded")
-    c.text((64, 560), "Калории, тренировки и вода —", 28, "muted", 500)
-    c.text((64, 600), "прямо в Telegram", 28, "muted", 500)
+    c.text((64, 560), "Я Некс. Калории, тренировки", 28, "muted", 500)
+    c.text((64, 600), "и вода — прямо в Telegram", 28, "muted", 500)
+    c.nex("happy", 470, 500, 190)
     msg = "гречка 150 г, курица 120 г"
     w = c.width(msg, 26, 600) + 52
     c.rect((W - 64 - w, 150, W - 64, 214), 32, "accent")
@@ -163,6 +180,7 @@ def today(title: str, accent_line: str, eaten: float, goal: float, chips: list[s
     c.ring(925, 360, 190, 34, eaten / goal if goal else 0, "fat" if over else "accent")
     c.text((925, 330), num(eaten), 64, "text", 700, "Unbounded", anchor="mm")
     c.text((925, 400), f"из {num(goal)} ккал", 24, "muted", 600, anchor="mm")
+    c.nex("encouraging" if over else "happy", 990, 540, 180)
     return c.png()
 
 
@@ -183,11 +201,12 @@ def meal(meal_name: str, eaten: float, goal: float, macros: dict[str, tuple[floa
     c.ring(920, 390, 200, 36, eaten / goal if goal else 0, "accent" if left >= 0 else "fat")
     c.text((920, 360), num(eaten), 70, "text", 700, "Unbounded", anchor="mm")
     c.text((920, 432), f"из {num(goal)} ккал", 26, "muted", 600, anchor="mm")
+    c.nex("encouraging", 995, 545, 175)
     return c.png()
 
 
 def water(ml: int, goal: int, at: str, theme=None, accent=None) -> bytes:
-    c = Card(theme, accent, glow=(220, 280, "water"))
+    c = Card(theme, accent, glow=(1065, 370, "water"))
     c.brand(f"Вода к {at}")
     c.text((64, 200), liters(ml), 120, "water", 700, "Unbounded")
     c.text((64 + c.width(liters(ml), 120, 700, "Unbounded") + 24, 268), f"из {liters(goal)} л", 44, "muted", 600)
@@ -203,12 +222,13 @@ def water(ml: int, goal: int, at: str, theme=None, accent=None) -> bytes:
     left = max(0, goal - ml)
     c.text((64, 600), f"Осталось {liters(left)} л — примерно {math.ceil(left / 250)} стак." if left else "Норма на сегодня выполнена!",
            34, "text", 700)
+    c.nex("celebrate" if not left else "calm", 900, 200, 330)
     return c.png()
 
 
 def streak(days: int, week: list[bool], theme=None, accent=None) -> bytes:
     """week: last 7 days oldest first, True if active; the last one is today."""
-    c = Card(theme, accent, glow=(220, 330, "streak"))
+    c = Card(theme, accent, glow=(1010, 360, "streak"))
     c.brand("Серия")
     n = str(days)
     c.text((64, 150), n, 230, "streak", 800, "Unbounded")
@@ -227,6 +247,7 @@ def streak(days: int, week: list[bool], theme=None, accent=None) -> bytes:
         else:
             c.d.ellipse(box, outline=c.p["streak"] if last else c.p["track"], width=(5 if last else 4) * K)
         c.text((x + 30, 668), names[(today - (len(week) - 1 - i)) % 7], 20, "text" if last else "muted", 700 if last else 600, anchor="ma")
+    c.nex("sad", 820, 170, 380)  # the streak may burn tonight
     return c.png()
 
 
@@ -290,6 +311,7 @@ def share(name: str, streak: int, week_xp: int, workouts: int, level: int, theme
     c.text((cx, cy - 25), str(streak), 96, "streak", 700, "Unbounded", anchor="mm")
     word = "день" if streak % 10 == 1 and streak % 100 != 11 else "дня" if streak % 10 in (2, 3, 4) and streak % 100 not in (12, 13, 14) else "дней"
     c.text((cx, cy + 55), f"{word} подряд", 26, "muted", 600, anchor="mm")
+    c.nex("celebrate", 995, 545, 175)
     return c.png()
 
 

@@ -239,10 +239,6 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   return (
     <>
       <h1>Тренировки</h1>
-      {programsButton}
-      {libraryEntries}
-      {builderError && <p className="error" role="alert">{builderError}</p>}
-
       <section className="card workout-feature">
         <div className="card-head"><h2>Следующая тренировка</h2></div>
         <div className="workout-next-title">{next.day_name}</div>
@@ -256,10 +252,14 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
           ))}
         </div>
         {canEdit
-          ? <><button className="btn" onClick={() => morph(() => setSession(next))}>Начать тренировку</button>
+          ? <><button className="btn workout-start" onClick={() => morph(() => setSession(next))}>Начать тренировку</button>
             <button className="link past-entry" onClick={() => setPast(next.id)}>Тренировка без телефона? Записать после</button></>
           : <p className="sub">Демо-режим: чтобы записывать тренировки, открой приложение из Telegram.</p>}
       </section>
+
+      {programsButton}
+      {libraryEntries}
+      {builderError && <p className="error" role="alert">{builderError}</p>}
 
       {canEdit && <MuscleReadiness upcoming={[...new Set(next.exercises.flatMap((e) => MUSCLES_BY_NAME.get(e.name.toLocaleLowerCase('ru-RU')) ?? []))]} />}
 

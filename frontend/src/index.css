@@ -2618,3 +2618,17 @@ body::before {
 .mascot-emotion-options button { min-height: 36px; padding: 7px 10px; border-radius: 12px; border: 1px solid var(--card-border); color: var(--muted); font-size: 12px; background: transparent; }
 .mascot-emotion-options button[aria-pressed='true'] { color: var(--accent-text); border-color: color-mix(in srgb, var(--accent) 35%, transparent); background: color-mix(in srgb, var(--accent) 6%, transparent); }
 .mascot-emotion-options button:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+
+
+/* Start the next workout with a clear outline, leaving the ambient background visible. */
+.workout-feature button.workout-start {
+  background: transparent; color: var(--accent-text);
+  border: 1px solid color-mix(in srgb, var(--accent-text) 55%, transparent);
+  box-shadow: inset 0 0 10px color-mix(in srgb, var(--accent) 3%, transparent), 0 0 12px color-mix(in srgb, var(--accent) 5%, transparent);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--accent-text) 35%, transparent);
+}
+.workout-feature button.workout-start:not(:disabled):hover {
+  background: color-mix(in srgb, var(--accent) 4%, transparent);
+  border-color: var(--accent-text);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 10%, transparent);
+}

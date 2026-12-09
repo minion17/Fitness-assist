@@ -2422,3 +2422,20 @@ button.card.month-wrap-entry { display: flex; flex-direction: row; align-items: 
 .home-extra-actions > .home-row, .home-extra-actions > .habits { padding: 4px 0; }
 @media (max-width: 370px) { .day-menu-content { grid-template-columns: minmax(0, 1fr); gap: 3px; } .day-menu-value { max-width: 100%; } .day-menu-action { min-height: 70px; } }
 @media (prefers-reduced-motion: reduce) { .day-menu-track i, .day-menu-action { transition: none; } }
+
+/* A short line from the mascot, between the character and the daily ring. */
+.day-card.day-card-mascot { grid-template-columns: 132px minmax(0, 1fr) 132px; grid-template-areas: "mascot speech ring"; gap: 8px; padding: 14px 12px; min-height: 170px; }
+.day-card-mascot .day-mascot { grid-area: mascot; width: 132px; height: 132px; }
+.day-card-mascot .mascot-art { width: 172px; height: 172px; }
+.day-card-mascot .daily-progress-ring { grid-area: ring; width: 132px; }
+.mascot-speech { grid-area: speech; position: relative; min-width: 0; }
+.mascot-speech-bubble { position: relative; margin: 0; padding: 12px; border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--card-border)); border-radius: 15px 15px 15px 4px; background: color-mix(in srgb, var(--accent) 7%, var(--card)); color: var(--text); font-size: 13px; font-weight: 550; line-height: 1.5; overflow-wrap: anywhere; box-shadow: 0 3px 16px color-mix(in srgb, var(--accent) 6%, transparent); animation: mascot-speak .4s cubic-bezier(.16, 1, .3, 1) both; }
+.mascot-speech-bubble::before { content: ''; position: absolute; left: -5px; top: 55%; width: 8px; height: 8px; background: inherit; border-left: inherit; border-bottom: inherit; transform: rotate(45deg); }
+@keyframes mascot-speak { from { opacity: 0; transform: translate(-6px, 4px) scale(.96); } to { opacity: 1; transform: translate(0, 0) scale(1); } }
+@media (max-width: 440px) {
+  .day-card.day-card-mascot { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "mascot ring" "speech speech"; gap: 8px 12px; padding: 12px 14px 14px; }
+  .mascot-speech { margin-top: 3px; }
+  .mascot-speech-bubble { padding: 10px 12px; border-radius: 4px 14px 14px 14px; }
+  .mascot-speech-bubble::before { left: 22%; top: -5px; transform: rotate(135deg); }
+}
+@media (prefers-reduced-motion: reduce) { .mascot-speech-bubble { animation: none; } }

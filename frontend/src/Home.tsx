@@ -17,6 +17,16 @@ export type FoodIntent = 'photo' | 'text' | 'search'
 const fmt = (n: number) => Math.round(n).toLocaleString('ru-RU')
 const liters = (ml: number) => (ml / 1000).toLocaleString('ru-RU', { maximumFractionDigits: 2 })
 
+const MASCOT_LINES = [
+  { below: 10, text: 'Начнём с малого. Я рядом.' },
+  { below: 20, text: 'Первый шаг уже сделан. Продолжим?' },
+  { below: 50, text: 'Хороший старт! Двигаемся дальше.' },
+  { below: 80, text: 'Половина позади. Отличный темп!' },
+  { below: 90, text: 'Почти у цели. Ещё немного!' },
+  { below: 100, text: 'Финиш рядом. Ты здорово идёшь!' },
+  { below: Infinity, text: 'Молодец! План дня выполнен.' },
+]
+
 const PORTIONS = [150, 250, 330, 500]
 
 /** A glass that fills up to the day's goal, with a slow wave on top. */
@@ -178,6 +188,7 @@ export default function Home(props: {
     ...(trained ? [{ label: 'Тренировка', value: 1 }] : []),
   ]
   const progress = Math.round((parts.reduce((n, p) => n + p.value, 0) / parts.length) * 100)
+  const mascotLine = MASCOT_LINES.find(line => progress < line.below)!.text
   const shownProgress = Math.round(useCountUp(props.loading ? 0 : progress))
   const shownKcal = useCountUp(day.totals.kcal)
   const shownWater = useCountUp(water.ml)
@@ -223,6 +234,9 @@ export default function Home(props: {
           {mascotPulse > 0 && <span key={mascotPulse} className="mascot-tap-glow" aria-hidden="true" />}
           <span className="mascot-art"><img src="/images/mascot/setly-original.png" alt="Персонаж SETLY" width={1280} height={1280} fetchPriority="high" /></span>
         </button>
+        <div className="mascot-speech" role="status" aria-label="Реплика маскота" aria-live="polite" aria-atomic="true">
+          <p key={`${props.loading ? 'loading' : mascotLine}-${mascotPulse}`} className="mascot-speech-bubble">{props.loading ? 'Готовлю твой день…' : mascotLine}</p>
+        </div>
         <div className="daily-progress-ring" role="img" aria-label={props.loading ? 'Загрузка' : `Прогресс дня: ${progress}%`}>
           <svg viewBox="0 0 200 200" aria-hidden="true"><circle className="daily-ring-track" cx="100" cy="100" r="86" />{!props.loading && shownProgress > 0 && <circle className={foodRatio > 1.1 ? 'daily-ring-value over' : 'daily-ring-value'} cx="100" cy="100" r="86" pathLength="100" strokeDasharray={`${shownProgress} 100`} />}</svg>
           <div className="daily-progress-center">{props.loading ? <span className="skeleton skeleton-num" /> : <><strong>{shownProgress}%</strong><span className="sub day-why-hint">плана дня</span></>}</div>

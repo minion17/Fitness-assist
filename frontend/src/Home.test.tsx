@@ -139,3 +139,36 @@ test('daily menu opens nutrition, protein and water controls and keeps quick wat
   fireEvent.click(screen.getByRole('button', { name: 'Вода: подробнее' }))
   expect(screen.getByRole('button', { name: 'Свой объём' })).toBeTruthy()
 })
+
+
+test.each([
+  [0, 'Начнём с малого. Я рядом.'],
+  [10, 'Первый шаг уже сделан. Продолжим?'],
+  [19, 'Первый шаг уже сделан. Продолжим?'],
+  [20, 'Хороший старт! Двигаемся дальше.'],
+  [49, 'Хороший старт! Двигаемся дальше.'],
+  [50, 'Половина позади. Отличный темп!'],
+  [79, 'Половина позади. Отличный темп!'],
+  [80, 'Почти у цели. Ещё немного!'],
+  [89, 'Почти у цели. Ещё немного!'],
+  [90, 'Финиш рядом. Ты здорово идёшь!'],
+  [99, 'Финиш рядом. Ты здорово идёшь!'],
+  [100, 'Молодец! План дня выполнен.'],
+])('mascot line follows daily progress, including threshold %s', (progress, text) => {
+  // Keep both components at the same progress so this also verifies the daily score selection.
+  const props = { name: 'Тест', level: 1, streak: 0, day: { date: '', items: [], totals: { kcal: progress * 20, protein_g: 0, fat_g: 0, carbs_g: 0 } },
+    water: { ml: progress * 20, goal_ml: 2000 }, logs: [], aiEnabled: false, canEdit: true,
+    onFood: vi.fn(), onNutrition: vi.fn(), onWorkouts: vi.fn(), onWater: vi.fn() }
+  // Nutrition within 10% of its goal counts as complete; balance water for exact high thresholds.
+  if (progress >= 90 && progress < 100) {
+    props.day.totals.kcal = 2000
+    props.water.ml = (progress * 2 - 100) * 20
+  }
+  render(<Home {...props} />)
+  const speech = screen.getByRole('status', { name: 'Реплика маскота' })
+  expect(speech.textContent).toBe(text)
+  const bubble = speech.querySelector('p')
+  fireEvent.click(screen.getByRole('button', { name: 'Персонаж SETLY: подсветить' }))
+  expect(speech.querySelector('p')).not.toBe(bubble)
+  expect(speech.textContent).toBe(text)
+})

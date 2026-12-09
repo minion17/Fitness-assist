@@ -22,6 +22,7 @@ import { plural } from './plural'
 import { Icon } from './icons'
 import DishPhoto, { dishPhoto } from './DishPhoto'
 import { haptic } from './haptics'
+import { useBack } from './back'
 import { repeatSaved, restOfDay } from './planDay'
 
 const DEFAULT_GOALS: Targets = { calories: 2000, protein: 120, fat: 70, carbs: 230 }
@@ -587,6 +588,19 @@ async function searchQuery(q: string, signal: AbortSignal): Promise<{ items: Pro
 type MealSetData = { id: number; name: string; items: { product_id: number; name: string; amount_g: number }[]; kcal: number }
 
 /** Search and add; the sheet stays open for the next product of the meal ("Готово" closes it). */
+function FoodAddActions({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+  const menu = useRef<HTMLDivElement>(null)
+  useBack(onClose)
+  useEffect(() => {
+    const outside = (e: PointerEvent) => {
+      if (!menu.current?.contains(e.target as Node) && !(e.target as Element).closest?.('[aria-controls="food-add-actions"]')) onClose()
+    }
+    document.addEventListener('pointerdown', outside)
+    return () => document.removeEventListener('pointerdown', outside)
+  }, [onClose])
+  return <div ref={menu} className="food-add-actions" id="food-add-actions" role="group" aria-label="Способы добавления">{children}</div>
+}
+
 function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, onClose, onAdd, aiEnabled = false, onAiText, onLogSet }: {
   meal: MealType
   kcalLeft?: number // of the day's norm: each result shows what would be left after it
@@ -600,6 +614,8 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
 }) {
   const [meal, setMeal] = useState(initialMeal)
   const [q, setQ] = useState('')
+  const [toolsOpen, setToolsOpen] = useState(false)
+  const toolsTrigger = useRef<HTMLButtonElement>(null)
   const [found, setFound] = useState<{ q: string; items: Product[] } | null>(null) // the server's answer, for the query it answered
   const [picked, setPicked] = useState<Product | null>(null)
   const [grams, setGrams] = useState('100') // the amount in `unit`
@@ -856,7 +872,7 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
     const ok = justAdded === p.id
     return (
       <button className={ok ? 'quick-add done' : 'quick-add'} disabled={busy} aria-label={`Добавить ${amount}: ${p.name}`} onClick={() => quickAdd(p)}>
-        {ok ? '✓' : '+'}
+        <Icon name={ok ? 'tick' : 'plus'} size={24} />
       </button>
     )
   }
@@ -881,7 +897,7 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
   }
 
   return (
-    <Sheet title={dayTitle ? `Дописать · ${dayTitle}` : 'Добавить продукт'} onClose={onClose}>
+    <Sheet title={dayTitle ? `Дописать · ${dayTitle}` : 'Добавить продукт'} onClose={onClose} className="food-add-sheet">
       <div className="seg seg-4">
         {(Object.keys(MEALS) as MealType[]).map((m) => (
           <button type="button" key={m} aria-pressed={meal === m} onClick={() => setMeal(m)}>{MEALS[m]}</button>
@@ -909,24 +925,25 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
             <p className="sub attach-note">Найди товар по названию, и привяжем к нему штрихкод {attach}.{' '}
               <button type="button" className="link" onClick={() => setAttach(null)}>Отмена</button></p>
           )}
-          <div className="input-wrap">
-            <input autoFocus ref={search} placeholder="Поиск: гречка 150, курица 200" value={q} aria-label="Поиск продукта"
-              onChange={(e) => { setQ(e.target.value); setError(''); setFromScan(false); if (e.target.value.trim().length < 2) { setFound(null); setMany(null) } }} />
-            {Speech && <button type="button" className={listening ? 'mic on' : 'mic'} aria-label="Сказать голосом" aria-pressed={listening} onClick={listen}><Icon name="mic" /></button>}
+          <div className="food-add-search-row">
+            <div className="input-wrap">
+              <input autoFocus ref={search} placeholder="Поиск: гречка 150, курица 200" value={q} aria-label="Поиск продукта"
+                onChange={(e) => { setQ(e.target.value); setError(''); setFromScan(false); if (e.target.value.trim().length < 2) { setFound(null); setMany(null) } }} />
+              {Speech && <button type="button" className={listening ? 'mic on' : 'mic'} aria-label="Сказать голосом" aria-pressed={listening} onClick={listen}><Icon name="mic" /></button>}
+            </div>
+            <div className="food-add-tools">
+              <button ref={toolsTrigger} type="button" className="icon-btn food-add-more" aria-label="Ещё способы добавления" aria-expanded={toolsOpen} aria-controls="food-add-actions" onClick={() => setToolsOpen(v => !v)}><Icon name="more" size={24} /></button>
+              {toolsOpen && <FoodAddActions onClose={() => { setToolsOpen(false); toolsTrigger.current?.focus() }}>
+                <button type="button" disabled={scan === 'busy'} onClick={() => { setToolsOpen(false); setError(''); setScanner(true) }}>{scan === 'busy' ? 'Ищем товар…' : '▥ Сканировать штрихкод'}</button>
+                <button type="button" onClick={() => { setToolsOpen(false); setCustom(true) }}>+ Свой продукт</button>
+                <button type="button" onClick={() => { setToolsOpen(false); setRecipe('new') }}>Рецепт</button>
+                {aiEnabled && <button type="button" onClick={() => { setToolsOpen(false); setMenuMode(true) }}>Меню ресторана</button>}
+              </FoodAddActions>}
+            </div>
           </div>
           {q.trim().length < 2 && queries.length > 0 && (
             <div className="query-chips" role="group" aria-label="Недавние запросы">
               {queries.map((x) => <button type="button" key={x} className="habit-chip" onClick={() => setQ(x)}>{x}</button>)}
-            </div>
-          )}
-          {recent && (
-            <div className="meal-actions">
-              <button type="button" className="link" disabled={scan === 'busy'} onClick={() => { setError(''); setScanner(true) }}>
-                {scan === 'busy' ? 'Ищем товар…' : '▥ Сканировать штрихкод'}
-              </button>
-              <button type="button" className="link" onClick={() => setCustom(true)}>+ Свой продукт</button>
-              <button type="button" className="link" onClick={() => setRecipe('new')}>Рецепт</button>
-              {aiEnabled && <button type="button" className="link" onClick={() => setMenuMode(true)}>Меню ресторана</button>}
             </div>
           )}
           {scan === 'manual' && (
@@ -949,7 +966,7 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
               {list === 'mine' ? (
                 <div className="list scroll-list">
                   {sets === null || recipes === null ? <p className="sub">Загружаем…</p> : sets.length + recipes.length === 0 ? (
-                    <p className="sub">Наборы — то, что ты обычно ешь вместе. В дневнике под приёмом пищи нажми «☆ В наборы». Рецепт — своё блюдо из продуктов: «Рецепт» выше.</p>
+                    <p className="sub">Наборы — то, что ты обычно ешь вместе. В дневнике под приёмом пищи нажми «☆ В наборы». Рецепт — своё блюдо из продуктов: открой «⋯» рядом с поиском.</p>
                   ) : null}
                   {sets?.map((s) => (
                     <div className="row" key={`s${s.id}`}>

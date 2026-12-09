@@ -2542,3 +2542,21 @@ body::before {
 }
 @keyframes ambient-shift { from { transform: translate3d(-1%, -1%, 0) scale(1); } to { transform: translate3d(2%, 1.5%, 0) scale(1.05); } }
 @media (prefers-reduced-motion: reduce) { body::before { animation: none; transform: none; } }
+
+/* Food search and quick adds: highlight the glyphs, never a rectangular hover surface. */
+.food-tools button.food-search:is(:hover, :focus, :focus-visible, :active):not(:disabled) { background: none; box-shadow: none; outline: 0; transform: none; }
+.food-tools button.food-search:focus-visible:not(:disabled) { border-bottom-color: var(--accent-text); box-shadow: 0 1px 0 var(--accent-text); }
+.sheet.food-add-sheet { background: radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 65%), radial-gradient(ellipse at 100% 100%, color-mix(in srgb, var(--accent) 3%, transparent), transparent 60%), var(--surface-glass); }
+.food-add-sheet .quick-add, .food-add-sheet .quick-add.done, .food-add-sheet .quick-add:hover { display: grid; place-items: center; width: 40px; height: 44px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--accent-text); }
+.food-add-sheet .quick-add .icon { stroke-width: 2.2; filter: drop-shadow(0 0 3px color-mix(in srgb, var(--accent-text) 45%, transparent)); }
+.food-add-sheet .quick-add.done .icon { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent-text) 65%, transparent)); }
+.food-add-sheet .quick-add:focus-visible, .food-add-more:focus-visible { outline: 0; }
+.food-add-sheet .quick-add:focus-visible .icon, .food-add-more:focus-visible .icon { outline: 1px solid currentColor; outline-offset: 3px; border-radius: 4px; }
+.food-add-search-row { display: flex; align-items: center; gap: 8px; }
+.food-add-search-row > .input-wrap { flex: 1; min-width: 0; }
+.food-add-tools { position: relative; flex: none; }
+.food-add-sheet button.food-add-more, .food-add-sheet button.food-add-more:not(:disabled):hover { display: grid; place-items: center; width: 40px; min-height: 44px; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; color: var(--accent-text); }
+.food-add-actions { position: absolute; top: calc(100% + 6px); right: 0; z-index: 6; min-width: 220px; max-width: calc(100vw - 48px); padding: 6px; border: 1px solid var(--surface-border); border-radius: 14px; background: linear-gradient(color-mix(in srgb, var(--accent) 5%, transparent), transparent), var(--surface-glass); box-shadow: 0 8px 24px rgba(0,0,0,.2); display: grid; gap: 2px; animation: fade .15s ease-out; }
+.food-add-actions button { min-height: 40px; padding: 8px 10px; text-align: left; font-size: 13px; border-radius: 8px; }
+.food-add-actions button:hover, .food-add-actions button:focus-visible { color: var(--accent-text); background: color-mix(in srgb, var(--accent) 6%, transparent); }
+@media (prefers-reduced-motion: reduce) { .food-add-actions { animation: none; } }

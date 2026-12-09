@@ -35,7 +35,7 @@ export function Ring({ value: target, goal }: { value: number; goal: number }) {
 const CLOSE_PX = 110, CLOSE_SPEED = 0.6 // px/ms: a quick flick closes even when short
 
 /** Bottom sheet. Pull it down by the handle or the title to close (like system sheets); also "Закрыть", the backdrop, Back, Esc. */
-export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+export function Sheet({ title, onClose, children, className = '' }: { title: string; onClose: () => void; children: React.ReactNode; className?: string }) {
   useBack(onClose)
   const [dy, setDy] = useState(0)
   const [leaving, setLeaving] = useState(false)
@@ -44,7 +44,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
   return (
     <div className={leaving ? 'sheet-backdrop leaving' : 'sheet-backdrop'} onClick={close}
       style={dy ? { background: `rgba(0, 0, 0, ${0.55 * Math.max(0, 1 - dy / 400)})` } : undefined}>
-      <div className={dy ? 'sheet dragging' : 'sheet'} role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()}
+      <div className={`${dy ? 'sheet dragging' : 'sheet'}${className ? ` ${className}` : ''}`} role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()}
         style={dy ? { transform: `translateY(${dy}px)` } : undefined}>
         <div className="sheet-grab"
           onPointerDown={(e) => { drag.current = { y: e.clientY, t: e.timeStamp, moved: false } }}

@@ -1,5 +1,6 @@
 // Line icons in the tab bar's style (24 px grid, 1.8 stroke, round caps) for cards and rows instead of emoji.
 const PATHS = {
+  plus: 'M12 5v14M5 12h14',
   tick: 'M5 12.5 9.5 17 19 7',
   more: 'M5 12h.01M12 12h.01M19 12h.01',
   drop: 'M12 3C10 6 5 11 5 15a7 7 0 0 0 14 0c0-4-5-9-7-12zM8 15a4 4 0 0 0 4 4',

@@ -2381,9 +2381,9 @@ button.card.month-wrap-entry { display: flex; flex-direction: row; align-items: 
 .day-card-mascot .daily-progress-center strong { font-size: 32px; text-shadow: 0 0 14px color-mix(in srgb, var(--accent) 40%, transparent); }
 .day-mascot { position: relative; display: block; justify-self: center; width: 156px; height: 156px; max-width: 100%; padding: 0; border: 0; background: transparent; overflow: visible; cursor: pointer; isolation: isolate; }
 .mascot-art { position: absolute; width: 200px; height: 200px; left: 52%; top: 54%; transform: translate(-50%, -50%); pointer-events: none; }
-.day-mascot img { display: block; width: 100%; height: 100%; object-fit: contain; animation: mascot-arrive .5s ease-out both; }
-.day-mascot.is-active img { animation: mascot-arrive .5s ease-out both, mascot-lift 2.8s ease-in-out .5s 2; }
-.day-mascot.is-celebrating img { animation: mascot-arrive .5s ease-out both, mascot-cheer .8s ease-in-out .5s 2; }
+.mascot-figure { position: relative; display: block; width: 100%; height: 100%; animation: mascot-arrive .5s ease-out both; }
+.day-mascot.is-active .mascot-figure { animation: mascot-arrive .5s ease-out both, mascot-lift 2.8s ease-in-out .5s 2; }
+.day-mascot.is-celebrating .mascot-figure { animation: mascot-arrive .5s ease-out both, mascot-cheer .8s ease-in-out .5s 2; }
 .mascot-tap-glow { position: absolute; inset: 12%; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 32%, transparent), transparent 70%); box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 25%, transparent); pointer-events: none; animation: mascot-glow .8s ease-out both; z-index: -1; }
 .day-summary .day-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; border-top: 1px solid var(--line); }
 .day-summary .day-stat + .day-stat { border-top: 0; }
@@ -2394,7 +2394,7 @@ button.card.month-wrap-entry { display: flex; flex-direction: row; align-items: 
 @keyframes mascot-cheer { 25% { transform: translateY(-7px) rotate(-3deg); } 75% { transform: translateY(-4px) rotate(3deg); } }
 @keyframes mascot-glow { 0% { opacity: 0; transform: scale(.7); } 28% { opacity: 1; } 100% { opacity: 0; transform: scale(1.3); } }
 @media (max-width: 350px) { .day-card.day-card-mascot { padding: 12px 8px; min-height: 164px; } .day-mascot, .day-card-mascot .daily-progress-ring { width: 132px; } .day-mascot { height: 132px; } .mascot-art { width: 172px; height: 172px; } }
-@media (prefers-reduced-motion: reduce) { .day-mascot img, .day-mascot.is-active img, .day-mascot.is-celebrating img { animation: none; } .mascot-tap-glow { animation: mascot-glow-reduced .2s linear both; } }
+@media (prefers-reduced-motion: reduce) { .day-mascot img, .day-mascot.is-active img, .day-mascot.is-celebrating .mascot-figure { animation: none; } .mascot-tap-glow { animation: mascot-glow-reduced .2s linear both; } }
 @keyframes mascot-glow-reduced { from { opacity: .35; } to { opacity: 0; } }
 
 /* Daily progress doubles as the main navigation: one surface, distinct interactive rows. */
@@ -2458,3 +2458,11 @@ button.card.month-wrap-entry { display: flex; flex-direction: row; align-items: 
   .nav button:not([aria-current='page']):hover svg { color: var(--accent-text); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent-text) 35%, transparent)); }
 }
 @media (prefers-reduced-motion: reduce) { .nav svg { transition: none; } }
+
+/* The LED eyelid shares the artwork's coordinate system, so it follows every mascot size and movement. */
+.mascot-figure > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.mascot-wink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; animation: mascot-wink .65s ease-in-out both; }
+.mascot-wink-eye { transform-box: view-box; transform-origin: 59.8% 50.6%; animation: mascot-eyelid .65s ease-in-out both; }
+@keyframes mascot-wink { 0%, 8%, 72%, 100% { opacity: 0; } 20%, 50% { opacity: 1; } }
+@keyframes mascot-eyelid { 0%, 8%, 72%, 100% { transform: scaleY(2.5); } 24%, 48% { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .mascot-wink { display: none; animation: none; } .mascot-wink-eye { animation: none; } }

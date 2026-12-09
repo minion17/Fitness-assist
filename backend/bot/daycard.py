@@ -27,9 +27,12 @@ async def text_for(session, user: User, profile: Profile) -> str:
     _, t = await eaten_today(session, user, local_start(clock.today()))
     goal = await today_targets(session, user, profile)
     ml = await session.scalar(select(WaterIntake.ml).where(WaterIntake.user_id == user.id, WaterIntake.day == clock.today())) or 0
-    # the first line is what Telegram shows in the pinned bar
-    head = f"📌 {n(t['kcal'])} / {n(goal['calories'])} ккал · 💧 {liters(ml)} / {liters(water_goal(profile))} л"
-    return f"{head}\n\n{body}\n\n<i>Некс обновляет эту карточку сам</i>"
+    from backend.bot.chat import day_bar
+
+    # the first line is what Telegram shows in the pinned bar; below it only what the first line doesn't say
+    head = f"📌 {n(t['kcal'])} / {n(goal['calories'])} ккал · 💧 {liters(ml)} / {liters(water_goal(profile))} л · {clock.today():%d.%m}"
+    rest = [line for line in body.split("\n")[1:] if line and not line.startswith(("🍽", "💧"))]  # macros, missing meals, workout
+    return "\n".join([head, "", day_bar(t["kcal"], goal["calories"]), *rest, "", "<i>Некс обновляет эту карточку сам</i>"])
 
 
 async def refresh(bot, chat_id: int, create: bool = False) -> bool:

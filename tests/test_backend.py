@@ -3657,7 +3657,7 @@ def test_bot_day_card_pins_once_and_water_gets_a_reaction(client):
     m = Msg(tg_id, "+250", log); m.bot = Bot()
     client.portal.call(chat.any_text, m)
     assert ("react", "👌") in calls and log == []  # no «💧 +250 мл» line: the card shows it
-    assert [c[0] for c in calls[:2]] == ["send", "pin"] and calls[0][1].startswith("📌 0 / ") and "0,25 /" in calls[0][1]
+    assert [c[0] for c in calls[:2]] == ["send", "pin"] and calls[0][1].startswith("📌 0 / ") and "Сегодня" not in calls[0][1] and "0,25 /" in calls[0][1]
     m2 = Msg(tg_id, "+250", log); m2.bot = m.bot
     client.portal.call(chat.any_text, m2)
     assert [c[0] for c in calls].count("pin") == 1 and calls[-1][0] in ("edit", "react") and any(c[0] == "edit" and "0,5 /" in c[1] for c in calls)

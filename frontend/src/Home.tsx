@@ -245,12 +245,14 @@ export default function Home(props: {
 
       <section className="card day-menu" aria-label="Прогресс дня" aria-busy={props.loading}>
         <div className="day-menu-head"><span className="day-menu-beacon" aria-hidden="true" /><h2>Прогресс дня</h2></div>
-        <DayMenuRow label="Питание" icon="utensils" value={props.loading ? '…' : `${fmt(shownKcal)} / ${fmt(goal)} ккал`} ratio={props.loading ? 0 : foodProgress} onClick={props.onNutrition} />
+        <DayMenuRow label="Питание" icon="utensils" value={props.loading ? '…' : `${fmt(shownKcal)} / ${fmt(goal)} ккал`} ratio={props.loading ? 0 : foodProgress} onClick={props.onNutrition}>
+          {props.canEdit && <button className="day-menu-quick-add day-menu-food-add" aria-label="Добавить продукты" onClick={() => props.onFood('search')}><span aria-hidden="true">+</span></button>}
+        </DayMenuRow>
         <DayMenuRow label="Вода" icon="drop" water expanded={waterOpen} value={props.loading ? '…' : `${liters(Math.round(shownWater / 10) * 10)} / ${liters(water.goal_ml)} л`} ratio={props.loading ? 0 : waterProgress} onClick={() => setWaterOpen(v => !v)}>
-          {props.canEdit && <button className="day-menu-water-add" aria-label={`Добавить воды, ${portion} мл`} title="Зажми, чтобы выбрать порцию"
+          {props.canEdit && <button className="day-menu-quick-add" aria-label={`Добавить воды, ${portion} мл`} title="Зажми, чтобы выбрать порцию"
             onPointerDown={() => { longPressed.current = false; pressTimer.current = setTimeout(() => { longPressed.current = true; haptic('light'); setWaterOpen(true) }, 450) }}
             onPointerUp={() => { if (pressTimer.current) clearTimeout(pressTimer.current) }} onPointerLeave={() => { if (pressTimer.current) clearTimeout(pressTimer.current) }} onPointerCancel={() => { if (pressTimer.current) clearTimeout(pressTimer.current) }}
-            onContextMenu={e => e.preventDefault()} onClick={() => { if (!longPressed.current) props.onWater(portion) }}>+{portion}<small>мл</small></button>}
+            onContextMenu={e => e.preventDefault()} onClick={() => { if (!longPressed.current) props.onWater(portion) }}>+{portion}</button>}
         </DayMenuRow>
         <DayMenuRow label="Тренировки" icon="dumbbell" value={props.loading ? '…' : trained ? 'Выполнено' : restDay ? 'День отдыха' : next ? next.day_name : 'Выбрать программу'} onClick={props.onWorkouts} />
         {hTotal > 0 && <DayMenuRow label="Привычки" icon="check" value={`${hDone} / ${hTotal}`} ratio={hDone / hTotal} onClick={() => setHabitsOpen(true)} />}

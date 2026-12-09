@@ -2407,7 +2407,7 @@ button.card.month-wrap-entry { display: flex; flex-direction: row; align-items: 
 .day-menu-action { flex: 1; min-width: 0; display: grid; grid-template-columns: 34px minmax(0, 1fr) 14px; align-items: center; gap: 10px; min-height: 65px; padding: 10px 2px; border: 0; background: transparent; color: var(--text); text-align: left; border-radius: 10px; transition: background .18s ease, transform .18s ease; }
 .day-menu-action:hover { background: color-mix(in srgb, var(--row-accent) 5%, transparent); }
 .day-menu-action:active { transform: scale(.985); }
-.day-menu-action:focus-visible, .day-menu-water-add:focus-visible { outline: 2px solid var(--row-accent); outline-offset: -2px; }
+.day-menu-action:focus-visible, .day-menu-quick-add:focus-visible { outline: 2px solid var(--row-accent); outline-offset: -2px; }
 .day-menu-icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 11px; color: var(--row-accent); background: color-mix(in srgb, var(--row-accent) 9%, transparent); border: 1px solid color-mix(in srgb, var(--row-accent) 13%, transparent); }
 .day-menu-content { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px 10px; align-items: baseline; }
 .day-menu-label { font-size: 14px; font-weight: 650; }
@@ -2416,8 +2416,8 @@ button.card.month-wrap-entry { display: flex; flex-direction: row; align-items: 
 .day-menu-track i { display: block; height: 100%; border-radius: inherit; background: var(--row-accent); box-shadow: 0 0 6px color-mix(in srgb, var(--row-accent) 25%, transparent); transition: width .4s ease; }
 .day-menu-row.is-complete .day-menu-icon { box-shadow: 0 0 12px color-mix(in srgb, var(--row-accent) 12%, transparent); }
 .day-menu-action > .chev { width: 14px; color: var(--muted); }
-.day-menu-water-add { flex: none; display: flex; align-items: baseline; gap: 3px; min-height: 40px; padding: 8px; border: 1px solid color-mix(in srgb, var(--water) 22%, transparent); border-radius: 11px; background: color-mix(in srgb, var(--water) 8%, transparent); color: var(--water); font-size: 14px; font-weight: 700; }
-.day-menu-water-add small { font-size: 10px; font-weight: 500; }
+.day-menu-quick-add { flex: none; display: grid; place-items: center; min-width: 52px; min-height: 40px; padding: 8px; border: 1px solid color-mix(in srgb, var(--row-accent) 22%, transparent); border-radius: 11px; background: color-mix(in srgb, var(--row-accent) 8%, transparent); color: var(--row-accent); font-size: 14px; font-weight: 700; }
+.day-menu-food-add { font-size: 22px; line-height: 1; }
 .home-extra-actions { display: flex; flex-direction: column; gap: 12px; }
 .home-extra-actions > .home-row, .home-extra-actions > .habits { padding: 4px 0; }
 @media (max-width: 370px) { .day-menu-content { grid-template-columns: minmax(0, 1fr); gap: 3px; } .day-menu-value { max-width: 100%; } .day-menu-action { min-height: 70px; } }

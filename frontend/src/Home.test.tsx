@@ -172,3 +172,16 @@ test.each([
   expect(speech.querySelector('p')).not.toBe(bubble)
   expect(speech.textContent).toBe(text)
 })
+
+
+test('quick food plus opens product search and water button has no visible unit', () => {
+  const food = vi.fn()
+  const props = { name: 'Тест', level: 1, streak: 0, day: { date: '', items: [], totals: { kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0 } }, logs: [], water: { ml: 0, goal_ml: 2000 }, aiEnabled: true,
+    onFood: food, onNutrition: vi.fn(), onWorkouts: vi.fn(), onWater: vi.fn() }
+  const view = render(<Home {...props} canEdit />)
+  fireEvent.click(screen.getByRole('button', { name: 'Добавить продукты' }))
+  expect(food).toHaveBeenCalledWith('search')
+  expect(screen.getByRole('button', { name: 'Добавить воды, 250 мл' }).textContent).toBe('+250')
+  view.rerender(<Home {...props} canEdit={false} />)
+  expect(screen.queryByRole('button', { name: 'Добавить продукты' })).toBeNull()
+})

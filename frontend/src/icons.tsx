@@ -46,7 +46,7 @@ const NAV = {
 export function NavIcon({ tab }: { tab: keyof typeof NAV }) {
   return (
     <svg width={24} height={24} viewBox="0 0 24 24" aria-hidden="true">
-      <path className="nav-fill" d={NAV[tab].fill} /><path d={NAV[tab].line} />
+      <path className="nav-fill" d={NAV[tab].fill} /><path d={NAV[tab].line} vectorEffect="non-scaling-stroke" />
     </svg>
   )
 }

@@ -796,12 +796,11 @@ function NextlyApp() {
             onClose={() => { markRecapSeen(); setRecapClosed(true); setRecapAsked(false) }} />
         </Suspense>
       )}
-      <nav className="nav">
+      <nav className="nav" aria-label="Основная навигация">
         <div className="nav-inner">
           {TABS.map((t) => (
-            <button key={t.id} onClick={() => { setProgressView(undefined); go(t.id) }} aria-current={tab === t.id ? 'page' : undefined}>
+            <button key={t.id} aria-label={t.label} title={t.label} onClick={() => { setProgressView(undefined); go(t.id) }} aria-current={tab === t.id ? 'page' : undefined}>
               <NavIcon tab={t.id} />
-              {t.label}
             </button>
           ))}
         </div>

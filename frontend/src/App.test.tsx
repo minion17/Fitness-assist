@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, test } from 'vitest'
 import App from './App'
 
@@ -9,6 +9,11 @@ test('bottom navigation opens all five sections', async () => {
   render(<App />)
   expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/^(Доброе утро|Добрый день|Добрый вечер|Доброй ночи), Гость$/)
 
+  const navigation = screen.getByRole('navigation', { name: 'Основная навигация' })
+  const tabs = within(navigation).getAllByRole('button')
+  expect(tabs).toHaveLength(5)
+  expect(tabs.every(button => button.textContent === '' && button.querySelector('svg'))).toBe(true)
+  expect(tabs.map(button => button.getAttribute('aria-label'))).toEqual(['Главная', 'Питание', 'Тренировки', 'Прогресс', 'Профиль'])
   const nav = (label: string) => fireEvent.click(screen.getByRole('button', { name: label }))
 
   nav('Питание')

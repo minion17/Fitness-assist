@@ -1989,7 +1989,7 @@ button.badge-item { width: 100%; color: var(--text); border: 0; font: inherit; c
 :root {
   --panel-edge: color-mix(in srgb, var(--text) 9%, var(--card));
   --panel-sheen: color-mix(in srgb, var(--text) 4%, transparent);
-  --panel-depth: inset 0 1px 0 var(--panel-sheen), 0 3px 12px rgba(0,0,0,.06);
+  --panel-depth: inset 0 1px 0 var(--panel-sheen), 0 3px 12px rgba(0,0,0,.06), 0 0 18px color-mix(in srgb, var(--accent-text) 5%, transparent);
   --surface-error: #ff998e;
 }
 [data-theme='light'] { --surface-error: #a63129; }
@@ -2439,3 +2439,22 @@ button.card.month-wrap-entry { display: flex; flex-direction: row; align-items: 
   .mascot-speech-bubble::before { left: 22%; top: -5px; transform: rotate(135deg); }
 }
 @media (prefers-reduced-motion: reduce) { .mascot-speech-bubble { animation: none; } }
+
+/* Icon-only navigation: the selected symbol glows, without a filled tile. */
+:root { --nav-bar-height: 64px; --nav-bottom-inset: calc(12px + env(safe-area-inset-bottom)); --toast-nav-gap: 32px; --control-soft-glow: 0 0 12px color-mix(in srgb, var(--accent-text) 8%, transparent); }
+.nav { padding-bottom: var(--nav-bottom-inset); }
+.nav-inner { height: var(--nav-bar-height); min-height: var(--nav-bar-height); padding: 6px; gap: 2px; }
+.nav button { flex: 1 1 0; justify-content: center; min-width: 0; min-height: 48px; padding: 8px; background: transparent; border-color: transparent; box-shadow: none; color: var(--muted); }
+.nav button[aria-current='page'], .nav button[aria-current='page']:hover { background: transparent; border-color: transparent; box-shadow: none; color: var(--accent-text); }
+.nav svg { width: 28px; height: 28px; stroke-width: 2.15; transition: filter .2s ease, color .2s ease; }
+.nav button[aria-current='page'] svg { stroke-width: 2.35; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent-text) 60%, transparent)); }
+.nav button[aria-current='page'] svg .nav-fill { opacity: .12; }
+.nav button:focus-visible { outline: 2px solid var(--accent-text); outline-offset: -2px; }
+.toast { bottom: calc(var(--nav-bar-height) + var(--nav-bottom-inset) + var(--toast-nav-gap)); max-width: min(480px, calc(100vw - 32px)); line-height: 1.35; border: 1px solid color-mix(in srgb, var(--accent-text) 25%, transparent); box-shadow: 0 8px 24px rgba(0,0,0,.18), var(--control-soft-glow); }
+/* A shared quiet highlight for controls throughout all screens and themes. */
+.btn, .icon-btn, .seg button, .food-search, .date-bar, .day-menu-quick-add, .planned-meal-check, .q-option.selected { box-shadow: var(--control-soft-glow); }
+@media (hover: hover) and (pointer: fine) {
+  :is(.btn, .icon-btn, .seg button, .food-search, .date-bar, .day-menu-quick-add, .planned-meal-check):not(:disabled):hover { box-shadow: 0 0 16px color-mix(in srgb, var(--accent-text) 17%, transparent); }
+  .nav button:not([aria-current='page']):hover svg { color: var(--accent-text); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent-text) 35%, transparent)); }
+}
+@media (prefers-reduced-motion: reduce) { .nav svg { transition: none; } }

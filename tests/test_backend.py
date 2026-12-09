@@ -3731,3 +3731,27 @@ def test_buttons_lose_stock_emoji_and_get_our_icons():
     keep = InlineKeyboardButton(text="👍 Понравилось", callback_data="x")
     icons.dress(keep)
     assert keep.text == "👍 Понравилось"  # an emoji we have no icon for stays
+
+
+def test_old_bot_sends_everyone_to_the_new_one_once(client):
+    """After the move the old bot answers anything with a button to the new bot, and tells each known user just once."""
+    import random
+
+    from backend.bot import moved
+
+    tg_id = random.randint(3 * 10**9, 4 * 10**9)
+    client.put("/api/profile", headers={"Authorization": f"tma {make_init_data({**USER, 'id': tg_id})}"}, json=PROFILE)
+    log: list = []
+    client.portal.call(moved.answer, FakeMsg(tg_id, "гречка 50 г", log), "NextlyAppBot")
+    text, kb = log[-1]
+    assert "@NextlyAppBot" in text and kb.inline_keyboard[0][0].url == "https://t.me/NextlyAppBot"
+
+    sent: list = []
+
+    class OldBot:
+        async def send_message(self, chat_id, text, reply_markup=None):
+            sent.append(chat_id)
+
+    for _ in range(2):
+        client.portal.call(moved.tell_everyone, OldBot(), "NextlyAppBot")
+    assert sent.count(tg_id) == 1

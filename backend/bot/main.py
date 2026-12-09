@@ -26,7 +26,7 @@ from sqlalchemy.dialects.postgresql import insert
 from backend.api.account import delete_account
 from backend.api.habits import tick_from_bot
 from backend.api.social import USERNAME_FILE, befriend, name
-from backend.bot import admin, cards, chat, daycard, groups, icons, outbox, profile, reminders, stickers, tidy
+from backend.bot import admin, cards, chat, daycard, groups, icons, moved, outbox, profile, reminders, stickers, tidy
 from backend.core import alerts
 from backend.database.db import SessionLocal
 from backend.database.models import ReminderSent, User
@@ -121,7 +121,7 @@ async def welcome(message: Message, command: CommandObject | None, as_new: bool 
     except Exception:
         log.warning("welcome card failed, sending text", exc_info=True)
         await message.answer(caption, reply_markup=keyboard, parse_mode="HTML")
-    if day and await first_time(user.id, "onb:kb"):  # the quick-action keyboard, once for users from before it existed
+    if day and await first_time(user.id, f"onb:kb:{settings.bot_token.split(':')[0]}"):  # the quick-action keyboard, once per bot (a new bot after the move is a new chat)
         await message.answer(f"Быстрые действия теперь на кнопках внизу 👇 А еду можно просто написать сюда, например {chat.EXAMPLE}.",
                              reply_markup=chat.KEYBOARD)
     if group:
@@ -315,7 +315,11 @@ async def main() -> None:
             if not profile_synced:  # first moment Telegram is reachable
                 await profile.sync(bot)
                 await bot.set_my_commands([BotCommand(command=c, description=d) for c, d in COMMANDS])
-                USERNAME_FILE.write_text((await bot.get_me()).username or "", encoding="utf-8")  # for invite links
+                me = (await bot.get_me()).username or ""
+                USERNAME_FILE.write_text(me, encoding="utf-8")  # for invite links
+                if settings.old_bot_token:
+                    old_session = AiohttpSession(proxy=settings.bot_proxy) if settings.bot_proxy else None
+                    moved_task = asyncio.create_task(moved.run(settings.old_bot_token, me, old_session))  # noqa: F841 - kept referenced
                 await stickers.ensure(bot)
                 await icons.ensure(bot)  # our line icons on buttons, if Telegram allows this bot to show them  # finds or makes Nex's sticker pack; without it the bot just sends no stickers
                 profile_synced = True

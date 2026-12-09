@@ -276,23 +276,15 @@ export default function Home(props: {
 
       {props.intro}
 
-      {/* the day in one card: ring + calories + water */}
-      <section className={!props.loading && progress >= 100 ? 'card day-card closed' : 'card day-card'} aria-busy={props.loading}>
+      {/* The ambassador and daily progress; nutrition and water are in the expandable details. */}
+      <section className={!props.loading && progress >= 100 ? 'card day-card day-card-mascot closed' : 'card day-card day-card-mascot'} aria-busy={props.loading}>
         <button className="daily-progress-ring" aria-expanded={whyOpen} aria-label={props.loading ? 'Загрузка' : `Прогресс дня: ${progress}%. Из чего он сложился`} onClick={() => setWhyOpen(!whyOpen)}>
           <svg viewBox="0 0 200 200" aria-hidden="true"><circle className="daily-ring-track" cx="100" cy="100" r="86" />{!props.loading && shownProgress > 0 && <circle className={foodRatio > 1.1 ? 'daily-ring-value over' : 'daily-ring-value'} cx="100" cy="100" r="86" pathLength="100" strokeDasharray={`${shownProgress} 100`} />}</svg>
           <div className="daily-progress-center">{props.loading ? <span className="skeleton skeleton-num" /> : <><strong>{shownProgress}%</strong><span className="sub day-why-hint">плана дня <Chevron /></span></>}</div>
         </button>
-        <div className="day-stats">
-          <button className="day-stat" onClick={props.onNutrition} aria-label="Питание: открыть дневник">
-            <span className="sub">Питание</span>
-            <span className="day-stat-value">{props.loading ? <span className="skeleton skeleton-line" /> : <>{fmt(shownKcal)} <small>/ {fmt(goal)} ккал</small></>}</span>
-            {foodRatio > 1.1 && <span className="sub">+{fmt(day.totals.kcal - goal)} к норме — бывает</span>}
-          </button>
-          <button className="day-stat" aria-expanded={waterOpen} onClick={() => setWaterOpen(!waterOpen)} aria-label="Вода: подробнее">
-            <span className="sub">Вода</span>
-            <span className="day-stat-value water-value">{liters(Math.round(shownWater / 10) * 10)} <small>/ {liters(water.goal_ml)} л</small></span>
-          </button>
-        </div>
+        <button className={`day-mascot ${progress >= 80 ? 'is-celebrating' : progress >= 40 ? 'is-active' : 'is-starting'}`} aria-label="Персонаж SETLY: открыть прогресс дня" aria-expanded={whyOpen} onClick={() => setWhyOpen(!whyOpen)}>
+          <img src="/images/mascot/setly-original.png" alt="Персонаж SETLY" width={1280} height={1280} fetchPriority="high" />
+        </button>
       </section>
 
       {props.canEdit && !props.loading && <Checkin />}
@@ -312,6 +304,17 @@ export default function Home(props: {
             {!trained && <li><span className="day-summary-dot" aria-hidden="true" /><span className="day-summary-label">Тренировка</span><b>—</b></li>}
             {targets?.protein ? <li><span className={`day-summary-dot ${day.totals.protein_g >= targets.protein * 0.9 ? 'done' : ''}`} aria-hidden="true" /><span className="day-summary-label">Белок</span><b>{fmt(day.totals.protein_g)} г</b></li> : null}
           </ul>
+        <div className="day-stats">
+          <button className="day-stat" onClick={props.onNutrition} aria-label="Питание: открыть дневник">
+            <span className="sub">Питание</span>
+            <span className="day-stat-value">{props.loading ? <span className="skeleton skeleton-line" /> : <>{fmt(shownKcal)} <small>/ {fmt(goal)} ккал</small></>}</span>
+            {foodRatio > 1.1 && <span className="sub">+{fmt(day.totals.kcal - goal)} к норме — бывает</span>}
+          </button>
+          <button className="day-stat" aria-expanded={waterOpen} onClick={() => setWaterOpen(!waterOpen)} aria-label="Вода: подробнее">
+            <span className="sub">Вода</span>
+            <span className="day-stat-value water-value">{liters(Math.round(shownWater / 10) * 10)} <small>/ {liters(water.goal_ml)} л</small></span>
+          </button>
+        </div>
         </section>
       )}
 

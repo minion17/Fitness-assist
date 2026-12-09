@@ -2371,3 +2371,20 @@ button.card.month-wrap-entry { display: flex; flex-direction: row; align-items: 
 /* Optional nutrition tools stay out of the daily meal list. */
 .nutrition-extras-toggle { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 2px; color: var(--muted); font-size: 13px; }
 .nutrition-extras > div { margin-top: 4px; }
+
+/* SETLY ambassador: preserve the original artwork, with details behind the day ring. */
+.day-card.day-card-mascot { grid-template-columns: minmax(104px, 1fr) minmax(130px, 1fr); gap: 4px; padding: 6px 16px; min-height: 180px; }
+.day-card-mascot .daily-progress-ring { justify-self: center; }
+.day-mascot { display: grid; place-items: center; justify-self: center; width: 174px; height: 174px; max-width: 100%; padding: 0; border: 0; background: transparent; overflow: visible; cursor: pointer; }
+.day-mascot img { display: block; width: 200px; max-width: none; height: 200px; object-fit: contain; pointer-events: none; animation: mascot-arrive .5s ease-out both; }
+.day-mascot.is-active img { animation: mascot-arrive .5s ease-out both, mascot-lift 2.8s ease-in-out .5s 2; }
+.day-mascot.is-celebrating img { animation: mascot-arrive .5s ease-out both, mascot-cheer .8s ease-in-out .5s 2; }
+.day-summary .day-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; border-top: 1px solid var(--line); }
+.day-summary .day-stat + .day-stat { border-top: 0; }
+.day-summary .day-stat-value { font-size: 18px; }
+.day-mascot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 20px; }
+@keyframes mascot-arrive { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes mascot-lift { 50% { transform: translateY(-5px); } }
+@keyframes mascot-cheer { 25% { transform: translateY(-7px) rotate(-3deg); } 75% { transform: translateY(-4px) rotate(3deg); } }
+@media (max-width: 350px) { .day-card.day-card-mascot { padding: 6px 10px; min-height: 158px; } .day-mascot { width: 140px; height: 150px; } .day-mascot img { width: 188px; height: 188px; } }
+@media (prefers-reduced-motion: reduce) { .day-mascot img, .day-mascot.is-active img, .day-mascot.is-celebrating img { animation: none; } }

@@ -12,6 +12,9 @@ test('summarizes food and training with direct actions', () => {
     day={{ date: '', items: [], totals: { kcal: 800, protein_g: 30, fat_g: 20, carbs_g: 40 } }}
     logs={[]} water={{ ml: 250, goal_ml: 2000 }} aiEnabled={false} canEdit
     onFood={onFood} onNutrition={onNutrition} onWorkouts={onWorkouts} onWater={() => {}} />)
+  expect(screen.queryByRole('button', { name: 'Питание: открыть дневник' })).toBeNull()
+  expect(screen.getByRole('img', { name: 'Персонаж SETLY' })).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Персонаж SETLY: открыть прогресс дня' }))
   const nutrition = screen.getByRole('button', { name: /Питание/ })
   expect(nutrition.textContent).toContain('800')
   expect(screen.getByRole('button', { name: /Выбери программу/ })).toBeTruthy()
@@ -107,7 +110,7 @@ test('in the evening the day card shows compact results and can be collapsed', (
   expect(within(summary).getByText('100%')).toBeTruthy()
   expect(within(summary).getByText('60 г')).toBeTruthy()
   expect(within(summary).getByText('📌')).toBeTruthy()
-  expect(summary.querySelector('.sub')).toBeNull()
+  expect(summary.querySelector('.day-summary-list .sub')).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: /Прогресс дня/ }))
   expect(screen.queryByRole('region', { name: 'Итоги дня' })).toBeNull()
 })

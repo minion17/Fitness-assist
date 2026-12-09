@@ -140,9 +140,9 @@ def welcome(theme: str | None = None, accent: str | None = None) -> bytes:
     c.text((64, 250), "что ешь, —", 64, "text", 700, "Unbounded")
     c.text((64, 330), "остальное", 64, "accent_text", 700, "Unbounded")
     c.text((64, 410), "посчитаю я", 64, "accent_text", 700, "Unbounded")
-    c.text((64, 560), "Я Некс. Калории, тренировки", 28, "muted", 500)
-    c.text((64, 600), "и вода — прямо в Telegram", 28, "muted", 500)
-    c.nex("happy", 470, 500, 190)
+    c.nex("happy", 50, 498, 240)  # Nex at the bottom left, on his own, looking at the reader
+    c.text((300, 582), "Я Некс,", 32, "text", 700)
+    c.text((300, 624), "твой помощник", 28, "muted", 500)
     msg = "гречка 150 г, курица 120 г"
     w = c.width(msg, 26, 600) + 52
     c.rect((W - 64 - w, 150, W - 64, 214), 32, "accent")

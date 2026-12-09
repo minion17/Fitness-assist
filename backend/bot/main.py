@@ -36,12 +36,9 @@ log = logging.getLogger("bot")
 router = Router()
 router.message.filter(F.chat.type == "private")  # group chats: backend.bot.groups
 
-WELCOME = (
-    "Привет, {name}! 👋\n\n"
-    "Я Некс, твой помощник в Nextly: дневник питания и тренер прямо в Telegram.\n\n"
-    "Пишешь «гречка 150 г, курица» или шлёшь фото тарелки, я считаю калории. "
-    "Даю программу тренировок и не даю бросить.\n\n"
-    "Начнём с анкеты. Две минуты, и у тебя своя норма и план."
+WELCOME = (  # the card above already says what the bot does: the caption only greets and leads to the form
+    "Привет, {name}! 👋 Я Некс.\n\n"
+    "Начнём с анкеты: две минуты, и у тебя своя норма КБЖУ и план тренировок."
 )
 UNFINISHED = "Привет, {name}! 👋\n\nАнкета не закончена. Две минуты, и план готов: норма КБЖУ, вода, тренировки."
 COMMANDS = [("today", "Сегодня: калории, вода, тренировка"), ("eat", "Что поесть сейчас"), ("workout", "Тренировка на сегодня"),
@@ -118,7 +115,7 @@ async def welcome(message: Message, command: CommandObject | None, as_new: bool 
         caption = (UNFINISHED if unfinished else WELCOME).format(name=hello_name)
         keyboard = open_app_keyboard(url, "Продолжить анкету →" if unfinished else "Начать — 2 минуты")
         keyboard.inline_keyboard.append([InlineKeyboardButton(text="Что ты умеешь?", callback_data="tour")])
-        render = lambda: cards.welcome(theme, accent)  # noqa: E731
+        render = lambda: cards.welcome(theme)  # noqa: E731 - the brand colour, like the avatar: the first thing a new person sees
     try:
         png = await asyncio.to_thread(render)
         await message.answer_photo(BufferedInputFile(png, "welcome.png"), caption=caption, reply_markup=keyboard, parse_mode="HTML")

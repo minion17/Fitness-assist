@@ -531,7 +531,7 @@ async def water(message: Message, ml: int) -> None:
     if await daycard.refresh(message.bot, message.chat.id, create=True) and await effects.react(message, "👌"):
         if norm_reached(ml, res) and not await stickers.send(message.bot, message.chat.id, "celebrate", effect="party"):
             await effects.send(message.bot.send_message, message.chat.id, "💧 Норма воды на сегодня выполнена! 🎉", effect="party")
-        await tidy.later(message.chat.id, message.message_id)
+        await tidy.later(message.chat.id, message.message_id, tidy.SOON)  # the 👌 flashes, then «+250 мл» goes: the card has the total
         return
     sent = await message.answer(water_line(ml, res), reply_markup=water_keyboard(ml))
     await tidy.later(message.chat.id, sent.message_id)
@@ -1262,11 +1262,13 @@ async def workout_command(message: Message) -> None:
 
 @router.message(F.text.in_(labels(BTN_TODAY)))
 async def today_button(message: Message) -> None:
+    await tidy.later(message.chat.id, message.message_id, tidy.SOON)  # the button's own «Сегодня» message: the answer is enough
     await today_cmd(message)
 
 
 @router.message(F.text.in_(labels(BTN_WORKOUT)))
 async def workout_button(message: Message) -> None:
+    await tidy.later(message.chat.id, message.message_id, tidy.SOON)
     await workout_cmd(message)
 
 
@@ -1277,8 +1279,10 @@ async def water_button_msg(message: Message) -> None:
 
 @router.message(F.text.in_(labels(BTN_FOOD)))
 async def food_button(message: Message) -> None:
-    await message.answer(f"Напиши, что ешь, — например {EXAMPLE}. Или пришли фото тарелки.",
-                         reply_markup=kb([app_button("Открыть дневник", "open=food")]))
+    await tidy.later(message.chat.id, message.message_id, tidy.SOON)
+    sent = await message.answer(f"Напиши, что ешь, — например {EXAMPLE}. Или пришли фото тарелки.",
+                                reply_markup=kb([app_button("Открыть дневник", "open=food")]))
+    await tidy.later(message.chat.id, sent.message_id)
 
 
 @router.message(F.text)

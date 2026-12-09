@@ -3762,3 +3762,26 @@ def test_old_bot_sends_everyone_to_the_new_one_once(client):
     for _ in range(2):
         client.portal.call(moved.tell_everyone, OldBot(), "NextlyAppBot")
     assert sent.count(tg_id) == 1
+
+
+def test_keyboard_button_messages_leave_the_chat_soon(client):
+    """«Еда», «Сегодня», «Тренировка», «+250 мл» from the bottom keyboard are the user's own messages: gone in seconds."""
+    import random
+
+    from sqlalchemy import func, select
+
+    from backend.bot import chat
+    from backend.database.db import SessionLocal
+    from backend.database.models import ChatCleanup
+
+    tg_id = random.randint(3 * 10**9, 4 * 10**9)
+    client.put("/api/profile", headers={"Authorization": f"tma {make_init_data({**USER, 'id': tg_id})}"}, json=PROFILE)
+    m = FakeMsg(tg_id, "Еда", [])
+    client.portal.call(chat.food_button, m)
+
+    async def due() -> float:
+        async with SessionLocal() as s:
+            return await s.scalar(select(func.extract("epoch", ChatCleanup.delete_at - func.now()))
+                                  .where(ChatCleanup.chat_id == tg_id, ChatCleanup.message_id == m.message_id))
+
+    assert client.portal.call(due) <= 15

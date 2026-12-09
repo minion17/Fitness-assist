@@ -3665,3 +3665,39 @@ def test_bot_day_card_pins_once_and_water_gets_a_reaction(client):
     cfg = client.get("/api/reminders", headers=h).json()
     client.put("/api/reminders", headers=h, json={**cfg, "tidy": False})  # an untidy chat: the old reply comes back
     assert not client.portal.call(daycard.refresh, m.bot, tg_id, True)
+
+
+def test_bot_reads_a_bare_big_number_as_grams():
+    from backend.bot.chat import split_food
+
+    assert split_food("Куриная грудка 900") == [("Куриная грудка", 900, "g", None)]
+    assert split_food("яйца 2") == [("яйца", None, None, 2)]
+
+
+def test_bot_celebrates_the_food_norm_once(client, seeded):
+    """The entry that brings the day into the norm (±10%) gets Nex's sticker with confetti — once a day."""
+    import random
+    from types import SimpleNamespace
+
+    from backend.bot import chat, stickers
+
+    tg_id = random.randint(3 * 10**9, 4 * 10**9)
+    h = {"Authorization": f"tma {make_init_data({**USER, 'id': tg_id})}"}
+    norm = client.put("/api/profile", headers=h, json=PROFILE).json()["targets"]["calories"]
+    sent: list = []
+
+    async def send_sticker(chat_id, file_id, **kw):
+        sent.append((file_id, kw.get("message_effect_id")))
+
+    stickers._ids["celebrate"] = "nex-celebrate"
+    try:
+        grams = round(norm / 1.21)  # «Тестовый творог 5%» is 121 kcal / 100 g: one entry lands right on the norm
+        for _ in range(2):
+            m = FakeMsg(tg_id, f"тестовый творог 5% {grams} г", [])
+            m.bot = SimpleNamespace(delete_message=m._deleted, send_sticker=send_sticker)
+            client.portal.call(chat.any_text, m)
+            client.portal.call(chat.undo_food, FakeCall(tg_id, next(b.callback_data for row in m.log[-1][1].inline_keyboard
+                                                                     for b in row if b.callback_data.startswith("fu:")), []))
+    finally:
+        stickers._ids.pop("celebrate", None)
+    assert [s[0] for s in sent] == ["nex-celebrate"]

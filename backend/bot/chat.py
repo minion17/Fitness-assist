@@ -172,6 +172,8 @@ def split_food(text: str) -> list[tuple[str, float | None, str | None, float | N
             c = COUNT.search(part)
             if c:
                 count = float(c[1].replace(",", "."))
+                if count >= 20:  # «курица 900»: nobody eats 900 pieces, it's grams
+                    amount, unit, count = count, "g", None
                 part = part[:c.start()] + " " + part[c.end():]
         name = re.sub(r"[^\w\s%-]", " ", part).strip()
         name = re.sub(r"\s+", " ", name)
@@ -296,7 +298,8 @@ async def log_food(message: Message, text: str = "", image: dict | None = None) 
                     draft = await recognise(session, user, "meal_photo" if image else "meal_text", content, text)
             except HTTPException as e:
                 if not items:
-                    await message.answer(f"Не получилось распознать: {e.detail}\n\nНапиши с граммами, например {EXAMPLE} — "
+                    why = f": {e.detail}" if e.status_code != 503 else ""  # 503 is our setup (no AI key), not the user's business
+                    await message.answer(f"Не получилось распознать{why}.\n\nНапиши с граммами, например {EXAMPLE} — "
                                          "такое я посчитаю и без AI.")
                     return
                 draft = None  # AI unavailable or out of quota: the catalog's picks are still a good answer
@@ -306,6 +309,7 @@ async def log_food(message: Message, text: str = "", image: dict | None = None) 
                 await message.answer((html.escape(note) + "\n\n" if note else "") +
                                      f"Не понял, что записать. Напиши, например, {EXAMPLE}.", parse_mode="HTML")
                 return
+        before = await day_kcal(session, user)
         logs = await save_draft(session, user, meal, items)
         ids = [l.id for l in logs]
         if card:
@@ -318,7 +322,13 @@ async def log_food(message: Message, text: str = "", image: dict | None = None) 
             ids = card[2] + ids
         await settle_meal_xp(session, user.id, clock.today(), meal)
         await show_card(message, session, user, profile, meal, ids, note, card)
+        norm = (await today_targets(session, user, profile))["calories"]
+        hit = before < norm * 0.9 <= await day_kcal(session, user) <= norm * 1.1  # this entry brought the day into the norm
     await effects.react(message, "👍")
+    if hit:
+        from backend.bot.main import first_time
+        if await first_time(user.id, f"{clock.today()}:food_norm"):  # once a day, even if they undo and log again
+            await stickers.send(message.bot, message.chat.id, "celebrate", effect="party")
     await daycard.refresh(message.bot, message.chat.id, create=True)
     if not image:  # the card shows what was understood; a photo of a plate is the user's to keep
         await tidy.later(message.chat.id, message.message_id, tidy.SOON)

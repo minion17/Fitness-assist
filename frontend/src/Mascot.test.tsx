@@ -1,19 +1,19 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import MascotSettings from './Mascot'
-import { readMascotSkin } from './mascotSkins'
+import { dayMascotEmotion, MASCOT_SKINS, mascotImage, readMascotSkin } from './mascotSkins'
 
-afterEach(() => { cleanup(); localStorage.removeItem('setly-mascot-skin') })
+afterEach(() => { cleanup(); vi.useRealTimers(); localStorage.removeItem('setly-mascot-skin') })
 
 test('wardrobe previews the selected mascot, replays its wink and closes with Escape', () => {
   const close = vi.fn()
   render(<MascotSettings onClose={close} />)
   const mascot = screen.getByRole('button', { name: 'Персонаж SETLY: подмигнуть' })
   fireEvent.click(mascot)
-  const wink = mascot.querySelector('.mascot-wink')
-  expect(wink).toBeTruthy()
+  const pulse = mascot.querySelector('.mascot-tap-glow')
+  expect(mascot.querySelector('img')?.getAttribute('src')).toBe('/images/mascot/nex-encouraging.png')
   fireEvent.click(mascot)
-  expect(mascot.querySelector('.mascot-wink')).not.toBe(wink)
+  expect(mascot.querySelector('.mascot-tap-glow')).not.toBe(pulse)
   const skin = screen.getByRole('button', { name: 'Образ: Классический' })
   fireEvent.click(skin)
   expect(skin.getAttribute('aria-pressed')).toBe('true')
@@ -24,5 +24,41 @@ test('wardrobe previews the selected mascot, replays its wink and closes with Es
 
 test('a removed or unknown skin falls back to the original instead of a broken image', () => {
   localStorage.setItem('setly-mascot-skin', 'removed-skin')
-  expect(readMascotSkin().src).toBe('/images/mascot/setly-original.png')
+  expect(readMascotSkin().src).toBe('/images/mascot/nex-white.png')
+})
+
+test('changing skin persists it and the preview keeps its colour on tap', () => {
+  render(<MascotSettings onClose={() => {}} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Образ: Чёрный' }))
+  expect(localStorage.getItem('setly-mascot-skin')).toBe('black')
+  const mascot = screen.getByRole('button', { name: 'Персонаж SETLY: подсветить' })
+  fireEvent.click(mascot)
+  expect(mascot.querySelector('img')?.getAttribute('src')).toBe('/images/mascot/nex-black.png')
+  expect(screen.queryByRole('group', { name: 'Предпросмотр эмоций' })).toBeNull()
+  cleanup()
+  render(<MascotSettings onClose={() => {}} />)
+  expect(screen.getByRole('button', { name: 'Образ: Чёрный' }).getAttribute('aria-pressed')).toBe('true')
+})
+
+test('preview emotion returns after the temporary tap reaction', () => {
+  vi.useFakeTimers()
+  render(<MascotSettings onClose={() => {}} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Праздник' }))
+  const mascot = screen.getByRole('button', { name: 'Персонаж SETLY: подмигнуть' })
+  expect(mascot.querySelector('img')?.getAttribute('src')).toContain('nex-celebrate.png')
+  fireEvent.click(mascot)
+  act(() => vi.advanceTimersByTime(900))
+  expect(mascot.querySelector('img')?.getAttribute('src')).toContain('nex-celebrate.png')
+})
+
+test('morning starts calmly, completed days celebrate and rest is never treated as failure', () => {
+  expect(dayMascotEmotion({ progress: 5, hour: 8 })).toBe('calm')
+  expect(dayMascotEmotion({ progress: 35, hour: 12 })).toBe('encouraging')
+  expect(dayMascotEmotion({ progress: 75, hour: 16 })).toBe('happy')
+  expect(dayMascotEmotion({ progress: 120, hour: 23, trained: true })).toBe('celebrate')
+  expect(dayMascotEmotion({ progress: 60, hour: 14, trained: true })).toBe('workout-done')
+  expect(dayMascotEmotion({ progress: 5, hour: 23, restDay: true })).toBe('rest')
+  expect(dayMascotEmotion({ progress: 5, hour: 21 })).toBe('sad')
+  expect(dayMascotEmotion({ progress: 100, hour: 23, loading: true })).toBe('calm')
+  for (const skin of MASCOT_SKINS.filter(skin => !skin.emotions)) expect(mascotImage(skin, 'sad')).toBe(skin.src)
 })

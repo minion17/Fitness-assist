@@ -1,6 +1,7 @@
 // Daily overview with compact food and workout summaries.
 import Checkin from './Checkin'
 import { Mascot } from './Mascot'
+import { dayMascotEmotion } from './mascotSkins'
 import Fasting from './Fasting'
 import { useRef, useState, type ReactNode } from 'react'
 import type { Targets } from './profile'
@@ -189,7 +190,6 @@ export default function Home(props: {
     ...(trained ? [{ label: 'Тренировка', value: 1 }] : []),
   ]
   const progress = Math.round((parts.reduce((n, p) => n + p.value, 0) / parts.length) * 100)
-  const mascotLine = MASCOT_LINES.find(line => progress < line.below)!.text
   const shownProgress = Math.round(useCountUp(props.loading ? 0 : progress))
   const shownKcal = useCountUp(day.totals.kcal)
   const shownWater = useCountUp(water.ml)
@@ -204,6 +204,8 @@ export default function Home(props: {
   const [weekday] = useState(() => (new Date().getDay() + 6) % 7) // 0 = Mon, as in the questionnaire
   const days = props.trainingDays ?? []
   const restDay = !!next && days.length > 0 && !days.includes(weekday) && !trained
+  const mascotEmotion = dayMascotEmotion({ progress, hour, trained, restDay, loading: props.loading || !props.canEdit })
+  const mascotLine = mascotEmotion === 'sad' ? 'Я рядом. Завтра продолжим в своём темпе.' : mascotEmotion === 'rest' ? 'Отдых — тоже часть прогресса. Набираемся сил.' : MASCOT_LINES.find(line => progress < line.below)!.text
 
   return (
     <>
@@ -231,7 +233,7 @@ export default function Home(props: {
 
       {/* The ambassador and daily progress sit above the permanent daily menu. */}
       <section className={!props.loading && progress >= 100 ? 'card day-card day-card-mascot closed' : 'card day-card day-card-mascot'} aria-busy={props.loading}>
-        <Mascot progress={progress} onTap={() => setMascotPulse(v => v + 1)} />
+        <Mascot progress={progress} emotion={mascotEmotion} onTap={() => setMascotPulse(v => v + 1)} />
         <div className="mascot-speech" role="status" aria-label="Реплика маскота" aria-live="polite" aria-atomic="true">
           <p key={`${props.loading ? 'loading' : mascotLine}-${mascotPulse}`} className="mascot-speech-bubble">{props.loading ? 'Готовлю твой день…' : mascotLine}</p>
         </div>

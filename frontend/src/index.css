@@ -2613,3 +2613,8 @@ body::before {
 .mascot-skin span { font-size: 13px; }
 .mascot-skin small { color: var(--accent-text); font-size: 11px; }
 .mascot-skin:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
+
+.mascot-emotion-options { display: flex; flex-wrap: wrap; gap: 6px; }
+.mascot-emotion-options button { min-height: 36px; padding: 7px 10px; border-radius: 12px; border: 1px solid var(--card-border); color: var(--muted); font-size: 12px; background: transparent; }
+.mascot-emotion-options button[aria-pressed='true'] { color: var(--accent-text); border-color: color-mix(in srgb, var(--accent) 35%, transparent); background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.mascot-emotion-options button:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }

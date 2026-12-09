@@ -93,3 +93,37 @@ test('«Ем вне дома» снимает блюдо рациона на с�
   expect(await screen.findByText(/Сегодня вне дома/)).toBeTruthy()
   expect(screen.getByRole('heading', { name: 'Добавить продукт' })).toBeTruthy() // what was eaten instead
 })
+
+
+test.each([true, false])('рекомендации учитывают выбранный приём пищи: %s', async (chosen) => {
+  const { mealNow } = await import('./types')
+  const meal = mealNow()
+  localStorage.clear()
+  const mock = vi.mocked(api)
+  mock.mockReset()
+  mock.mockImplementation(async path => {
+    if (path === '/api/meal-plan/today') return { meals: chosen ? [{ id: 'chosen', name: 'Выбранное блюдо', meal, completed: false, nutrition: { kcal: 400, protein_g: 20, fat_g: 10, carbs_g: 50 } }] : [] } as never
+    if (path === `/api/suggest/meal?meal_type=${meal}`) return { kcal_left: 1000, protein_left: 30, options: [{ title: 'Идея для еды', kcal: 400, protein_g: 20, items: [] }] } as never
+    return null
+  })
+  render(<Food day={{ date: '', items: [], totals: { kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0 } }} canEdit targets={{ calories: 2200, protein: 120, fat: 70, carbs: 270 }} onAdd={vi.fn()} onDelete={vi.fn()} onLogBatch={vi.fn()} />)
+  if (chosen) {
+    await screen.findByRole('button', { name: /Открыть .*Выбранное блюдо/ })
+    expect(screen.queryByRole('heading', { name: /^Что съесть/ })).toBeNull()
+    expect(mock.mock.calls.some(([path]) => path.startsWith('/api/suggest/'))).toBe(false)
+  } else {
+    expect(await screen.findByRole('heading', { name: /^Что съесть/ })).toBeTruthy()
+  }
+})
+
+test('голодание доступно в закрытом по умолчанию разделе дополнительных функций', async () => {
+  const mock = vi.mocked(api)
+  mock.mockReset()
+  mock.mockImplementation(async path => path === '/api/fasting' ? { plan: null } as never : null)
+  render(<Food day={{ date: '', items: [], totals: { kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0 } }} canEdit onAdd={vi.fn()} onDelete={vi.fn()} />)
+  expect(screen.queryByText('Интервальное голодание')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Дополнительно', expanded: false }))
+  expect(await screen.findByText('Интервальное голодание')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Дополнительно', expanded: true }))
+  expect(screen.queryByText('Интервальное голодание')).toBeNull()
+})

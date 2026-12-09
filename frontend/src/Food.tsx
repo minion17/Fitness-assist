@@ -267,6 +267,8 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
   const [planning, setPlanning] = useState<'new' | 'saved' | 'renew' | null>(() => ({ plan: 'saved', renew: 'renew' } as const)[new URLSearchParams(window.location.search).get('open') as 'plan' | 'renew'] ?? null)
   const [recipe, setRecipe] = useState<Meal | null>(null)
   const [todayPlan, setTodayPlan] = useState<TodayPlan | null>(null)
+  const [planReady, setPlanReady] = useState(false)
+  const [extrasOpen, setExtrasOpen] = useState(() => new URLSearchParams(window.location.search).get('open') === 'fasting')
   const [planBusy, setPlanBusy] = useState<number | null>(null)
   const [planMenu, setPlanMenu] = useState<TodayPlan['meals'][number] | null>(null) // «⋯» of a plan dish: eaten out, like / dislike
   const [planError, setPlanError] = useState('')
@@ -312,13 +314,15 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
   useEffect(() => {
     if (!canEdit || planning) return
     let active = true
-    api<TodayPlan>('/api/meal-plan/today').then(result => { if (active) { setTodayPlan(result && Array.isArray(result.meals) ? result : null); setPlanError('') } }).catch(() => { if (active) setPlanError('Нет связи. Рацион покажем, как только вернётся интернет') })
+    api<TodayPlan>('/api/meal-plan/today').then(result => { if (active) { setTodayPlan(result && Array.isArray(result.meals) ? result : null); setPlanReady(true); setPlanError('') } }).catch(() => { if (active) setPlanError('Нет связи. Рацион покажем, как только вернётся интернет') })
     return () => { active = false }
   }, [canEdit, planning, day])
 
   if (planning) return <Suspense fallback={null}><MealPlan showSaved={planning === 'saved'} renew={planning === 'renew'} onClose={() => setPlanning(null)} canEdit={canEdit} healthConsent={healthConsent || !canEdit} profile={profile} /></Suspense>
 
   const groups = mealGroups(day)
+  const suggestionMeal = mealNow()
+  const mealChosen = todayPlan?.meals.some(m => m.meal === suggestionMeal && !m.away) || day.items.some(i => i.meal_type === suggestionMeal)
   const firstSnack = groups.find(g => g.meal === 'snack')?.key
   const plannedSnack = isToday ? todayPlan?.meals.find(p => p.meal === 'snack') : undefined
   const portion = isToday && todayPlan ? restOfDay(todayPlan.meals, t.kcal) : null // the day re-balanced after an off-plan meal
@@ -453,8 +457,11 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
       {plannedSnack && !firstSnack && <section className="meal-group meal-empty"><div className="meal-head"><h2>Перекус</h2>{editable && <button className="link meal-add" aria-label="Добавить продукт: Перекус" onClick={() => setAdding({ meal: 'snack', slot: nowSlot() })}><span aria-hidden="true">+</span></button>}</div>{plannedBlock(plannedSnack, 'Перекус')}</section>}
       {editable && <button className="link meal-snack" onClick={() => setAdding({ meal: 'snack', slot: isToday ? nowSlot() : null })}>+ Перекус</button>}
       </section>
-      {canEdit && isToday && <Fasting protein={targets?.protein} refresh={day.items.length} />}
-      {canEdit && isToday && targets && onLogBatch && <WhatToEat eaten={Math.round(day.totals.kcal)} onLog={onLogBatch} />}
+      {canEdit && isToday && <div className="nutrition-extras">
+        <button className="link nutrition-extras-toggle" aria-expanded={extrasOpen} aria-controls="nutrition-extras" onClick={() => setExtrasOpen(v => !v)}>Дополнительно <Chevron dir={extrasOpen ? 'down' : 'right'} /></button>
+        {extrasOpen && <div id="nutrition-extras"><Fasting protein={targets?.protein} refresh={day.items.length} /></div>}
+      </div>}
+      {canEdit && isToday && planReady && !mealChosen && targets && onLogBatch && <WhatToEat eaten={Math.round(day.totals.kcal)} onLog={onLogBatch} />}
       {!canEdit && <p className="sub">Демо-режим: чтобы вести дневник, открой приложение из Telegram.</p>}
       {planMenu && todayPlan && <Sheet title={planMenu.name} onClose={() => setPlanMenu(null)}>
         <div className="food-menu">

@@ -2367,3 +2367,7 @@ button.card.month-wrap-entry { display: flex; flex-direction: row; align-items: 
 .card.home-rows .card.quick-weight { background: none; border: 0; border-radius: 0; padding: 0; box-shadow: none; width: 100%; }
 .card.home-rows .card.quick-weight:not(.open) { padding: 8px 0; display: flex; align-items: center; gap: 12px; text-align: left; min-height: 52px; }
 .home-rows .quick-weight:not(.open) .step-text { flex: 1; }
+
+/* Optional nutrition tools stay out of the daily meal list. */
+.nutrition-extras-toggle { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 2px; color: var(--muted); font-size: 13px; }
+.nutrition-extras > div { margin-top: 4px; }

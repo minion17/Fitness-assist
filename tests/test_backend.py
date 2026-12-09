@@ -2281,7 +2281,7 @@ def test_bot_chat_food_water_weight_today(client, seeded):
 
     client.portal.call(chat.any_text, FakeMsg(tg_id, "тестовый творог 5% 200 г", log))
     text, markup = log[-1]
-    assert "записал ✓" in text and "Тестовый творог 5%" in text and "242 ккал" in text and "осталось" in text and "🟩" in text
+    assert "записал ✓" in text and "Тестовый творог 5%" in text and "242 ккал" in text and "осталось" in text and "За день" in text
     datas = [b.callback_data for b in buttons_of(markup)]
     assert len([d for d in datas if d.startswith("fm:") and d != "fm:same"]) == 3 and "fm:same" in datas
     assert any(d.startswith("fu:") for d in datas)
@@ -3637,14 +3637,14 @@ def test_bot_day_card_pins_once_and_water_gets_a_reaction(client):
     calls: list = []
 
     class Bot:
-        async def send_message(self, chat_id, text, **kw):
-            calls.append(("send", text)); return SimpleNamespace(message_id=900)
+        async def send_photo(self, chat_id, photo, caption="", **kw):
+            calls.append(("send", caption)); return SimpleNamespace(message_id=900)
 
         async def pin_chat_message(self, chat_id, message_id, **kw):
             calls.append(("pin", message_id))
 
-        async def edit_message_text(self, text, **kw):
-            calls.append(("edit", text))
+        async def edit_message_media(self, media, **kw):
+            calls.append(("edit", media.caption))
 
         async def delete_message(self, *a):
             pass
@@ -3657,7 +3657,7 @@ def test_bot_day_card_pins_once_and_water_gets_a_reaction(client):
     m = Msg(tg_id, "+250", log); m.bot = Bot()
     client.portal.call(chat.any_text, m)
     assert ("react", "👌") in calls and log == []  # no «💧 +250 мл» line: the card shows it
-    assert [c[0] for c in calls[:2]] == ["send", "pin"] and calls[0][1].startswith("📌 0 / ") and "Сегодня" not in calls[0][1] and "0,25 /" in calls[0][1]
+    assert [c[0] for c in calls[:2]] == ["send", "pin"] and calls[0][1].startswith("📌 0 / ") and "Сегодня" not in calls[0][1] and "⬜" not in calls[0][1] and "0,25 /" in calls[0][1]
     m2 = Msg(tg_id, "+250", log); m2.bot = m.bot
     client.portal.call(chat.any_text, m2)
     assert [c[0] for c in calls].count("pin") == 1 and calls[-1][0] in ("edit", "react") and any(c[0] == "edit" and "0,5 /" in c[1] for c in calls)

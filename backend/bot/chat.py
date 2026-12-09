@@ -227,15 +227,6 @@ MEAL_ICON = {"breakfast": "🍳", "lunch": "🥗", "dinner": "🍝", "snack": "�
 Row = tuple[str, float, float, float, float, float]  # name, grams, kcal / protein / fat / carbs per 100 g
 
 
-def day_bar(eaten: float, goal: float) -> str:
-    """🟩🟩🟩⬜⬜⬜⬜⬜ — the day's calories at a glance; emoji squares look the same in every Telegram app
-    (▰▱ turned into a thin dash on the desktop). Over the norm the last cell turns orange."""
-    cells = 8
-    filled = max(0, min(cells, round(cells * eaten / goal))) if goal else 0
-    bar = "🟩" * filled + "⬜" * (cells - filled)
-    return bar[:-1] + "🟧" if goal and eaten > goal * 1.1 else bar
-
-
 def logged_text(meal: str, rows: list[Row], eaten: float, goal: dict | None, note: str = "") -> str:
     tot = [sum(r[i] * r[1] / 100 for r in rows) for i in (2, 3, 4, 5)]
     lines = [f"{MEAL_ICON[meal]} <b>{MEALS[meal].capitalize()}</b> · записал ✓\n"]
@@ -246,7 +237,7 @@ def logged_text(meal: str, rows: list[Row], eaten: float, goal: dict | None, not
                  f"Б {n(tot[1])} · Ж {n(tot[2])} · У {n(tot[3])} г")
     if goal:
         norm, left = goal["calories"], goal["calories"] - eaten
-        lines.append(f"\n{day_bar(eaten, norm)}  {n(eaten)} из {n(norm)} ккал")
+        lines.append(f"\n📊 За день {n(eaten)} из {n(norm)} ккал")
         lines.append(f"<i>осталось {n(left)} ккал</i>" if left > 0 else f"<i>норма набрана{f', +{n(-left)} сверх' if left < -50 else ''}</i>")
     if note:
         lines.append(f"\nⓘ {html.escape(note)}")

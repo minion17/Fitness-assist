@@ -50,7 +50,7 @@ async def sync(bot) -> None:
         await bot.set_my_name(name=NAME)
         await bot.set_my_description(description=DESCRIPTION)
         await bot.set_my_short_description(short_description=SHORT_DESCRIPTION)
-        photo = (InputProfilePhotoAnimated(animation=FSInputFile(AVATAR_VIDEO)) if AVATAR_VIDEO.exists()
+        photo = (InputProfilePhotoAnimated(animation=FSInputFile(AVATAR_VIDEO), main_frame_timestamp=4.5) if AVATAR_VIDEO.exists()
                  else InputProfilePhotoStatic(photo=FSInputFile(AVATAR)))
         await bot.set_my_profile_photo(photo=photo)
         STAMP.write_text(fp)

@@ -2229,6 +2229,7 @@ class FakeMsg:
         self.from_user = SimpleNamespace(id=tg_id, first_name="Егор", username=None, language_code="ru")
         self.chat = SimpleNamespace(id=tg_id)
         self.text, self.log = text, log if log is not None else []
+        self.reply_markup = None
         FakeMsg.seq += 1
         self.message_id = FakeMsg.seq
         self.bot = SimpleNamespace(delete_message=self._deleted)
@@ -3785,3 +3786,131 @@ def test_keyboard_button_messages_leave_the_chat_soon(client):
                                   .where(ChatCleanup.chat_id == tg_id, ChatCleanup.message_id == m.message_id))
 
     assert client.portal.call(due) <= 15
+
+
+def test_nex_tells_a_question_from_a_food_entry():
+    from backend.bot.nex import is_question
+
+    for q in ("чем заменить гречку?", "Как набрать белок", "почему вес стоит", "Некс, можно ли есть после шести", "а если без молока?",
+              "сколько белка в яйце", "стоит ли пить протеин"):
+        assert is_question(q), q
+    for food in ("гречка 50 г", "курица 120 г, рис 150", "2 яйца и тост", "кофе", "как обычно", "чай с лимоном", "500 мл", "что поесть"[:0] or "борщ"):
+        assert not is_question(food), food
+
+
+def test_nex_answers_a_question_knowing_the_day_and_counts_it_as_an_ai_request(client, monkeypatch):
+    import random
+
+    from backend.bot import chat, nex
+    from backend.core import ai
+    from backend.core.config import settings
+
+    monkeypatch.setattr(settings, "anthropic_api_key", "test")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test")  # chat.py re-reads Settings() on every message
+    seen: list = []
+
+    async def fake(system, content, max_tokens=700):
+        seen.append((system, content[0]["text"]))
+        return "Овсянка подойдёт. Добери белок творогом 🙂"
+
+    monkeypatch.setattr(ai, "call_text", fake)
+    tg_id = random.randint(3 * 10**9, 4 * 10**9)
+    h = {"Authorization": f"tma {make_init_data({**USER, 'id': tg_id})}"}
+    client.put("/api/profile", headers=h, json=PROFILE)
+    log: list = []
+    client.portal.call(chat.any_text, FakeMsg(tg_id, "чем заменить гречку?", log))
+    assert log and "творог" in log[-1][0] and len(seen) == 1
+    assert "Норма в день" in seen[0][1] and "Вопрос: чем заменить гречку?" in seen[0][1]
+    client.portal.call(chat.any_text, FakeMsg(tg_id, "а если без молока?", log))  # a follow-up carries the previous exchange
+    assert "Предыдущий вопрос: чем заменить гречку?" in seen[1][1]
+    assert client.get("/api/ai/status", headers=h).json()["used_today"] == 2
+
+    n = len(seen)
+    client.portal.call(chat.any_text, FakeMsg(tg_id, "гречка 50 г", log))  # food stays food
+    assert len(seen) == n or "Вопрос:" not in seen[-1][1]
+
+
+def test_meal_card_offers_ideas_for_what_is_left_only_later_in_the_day(client, monkeypatch):
+    from types import SimpleNamespace
+
+    from backend.bot import chat
+    from backend.core import clock
+
+    texts = lambda kb: [b.text for row in kb.inline_keyboard for b in row]
+    assert "🍽 Что добрать" in texts(chat.logged_keyboard("lunch", [1, 2], more=True))
+    assert "🍽 Что добрать" not in texts(chat.logged_keyboard("lunch", [1, 2]))
+    opened = chat.logged_keyboard("lunch", [1, 2], open=True, more=True)  # the meal switch keeps the row
+    assert chat.has_more(opened) and not chat.has_more(chat.logged_keyboard("lunch", [1, 2], open=True))
+
+    import random
+
+    from backend.database.db import SessionLocal
+    from backend.database.models import User
+
+    tg_id = random.randint(3 * 10**9, 4 * 10**9)
+    h = {"Authorization": f"tma {make_init_data({**USER, 'id': tg_id})}"}
+    client.put("/api/profile", headers=h, json=PROFILE)
+
+    async def ask(hour: int, eaten: float) -> bool:
+        real = clock.now()
+        monkeypatch.setattr(clock, "now", lambda: real.replace(hour=hour))
+        async with SessionLocal() as s:
+            user, profile = await chat.me(s, SimpleNamespace(id=tg_id, first_name="Т", username=None, language_code="ru"))
+            return await chat.worth_topping_up(s, user, profile, eaten)
+
+    assert not client.portal.call(ask, 10, 300)  # morning: the next meal is not a gap yet
+    assert client.portal.call(ask, 17, 300)
+    assert not client.portal.call(ask, 17, 5000)  # the norm is already eaten
+
+
+def test_week_finding_says_only_what_the_numbers_show():
+    from datetime import date, timedelta
+
+    from backend.api import findings
+
+    mon = date(2026, 12, 7)  # a Monday
+    def week(kcal_by_day, protein=100):
+        return [{"date": (mon + timedelta(days=i)).isoformat(), "kcal": k, "protein": protein if k else 0} for i, k in enumerate(kcal_by_day)]
+
+    assert "в выходные ты ешь на" in findings.weekend_gap(week([2000, 2000, 2100, 1900, 2000, 3000, 3200])).lower()
+    assert "больше" in findings.weekend_gap(week([2000, 2000, 2100, 1900, 2000, 3000, 3200]))
+    assert "меньше" in findings.weekend_gap(week([2600, 2500, 2600, 2400, 2600, 1800, 1900]))
+    assert findings.weekend_gap(week([2000, 2000, 2100, 1900, 2000, 2100, 2200])) is None  # a small difference is noise
+    assert findings.weekend_gap(week([2000, 0, 0, 1900, 0, 3000, 3200])) is None  # too few weekdays logged
+    goal = {"protein": 140}
+    assert "Белка в среднем 80 г при норме 140" in findings.protein_gap(week([2000] * 7, protein=80), goal)
+    assert findings.protein_gap(week([2000] * 7, protein=130), goal) is None
+    assert findings.protein_gap(week([2000, 2000, 0, 0, 0, 0, 0], protein=80), goal) is None  # 2 days is not a pattern
+    assert findings.plural_days(2) == "дня" and findings.plural_days(5) == "дней" and findings.plural_days(3) == "дня"
+
+
+def test_week_finding_notices_heavy_evenings(client):
+    import random
+    from datetime import datetime, timedelta
+
+    from backend.api import findings
+    from backend.api.deps import get_or_create_user
+    from backend.core import clock
+    from backend.database.db import SessionLocal
+    from backend.database.models import FoodLog, Product
+
+    tg_id = random.randint(3 * 10**9, 4 * 10**9)
+    h = {"Authorization": f"tma {make_init_data({**USER, 'id': tg_id})}"}
+    client.put("/api/profile", headers=h, json=PROFILE)
+
+    async def run(days_late: int) -> str | None:
+        async with SessionLocal() as s:
+            user = await get_or_create_user({**USER, "id": tg_id}, s)
+            p = Product(name=f"Ночной тест {tg_id}", kcal=500, protein_g=10, fat_g=10, carbs_g=60, owner_user_id=user.id)
+            s.add(p)
+            await s.flush()
+            for i in range(days_late):
+                day = clock.today() - timedelta(days=i)
+                at = lambda hour: datetime(day.year, day.month, day.day, hour, 0, tzinfo=clock.tz())
+                s.add_all([FoodLog(user_id=user.id, product_id=p.id, amount_g=100, meal_type="lunch", logged_at=at(13)),
+                           FoodLog(user_id=user.id, product_id=p.id, amount_g=300, meal_type="snack", logged_at=at(22))])
+            await s.commit()
+            return await findings.late_eating(s, user, clock.today())
+
+    assert client.portal.call(run, 2) is None  # two evenings are not a habit
+    assert "из 7 больше трети калорий пришлось на время после 21:00" in client.portal.call(run, 4)

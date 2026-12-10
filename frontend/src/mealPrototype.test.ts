@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ABSENT, ALLERGY_CHIPS, budgetRange, CHILD, cookedFor, createMealPlan, whyDish, forWhom, DISLIKE_CHIPS, rebuildDay, replaceMeal, replacementOptions, retime, SNACK_FROM, swapIngredient, swapOptions, tagsOf, trainingFactors, type MealPlan } from './mealPrototype'
+import { ABSENT, ALLERGY_CHIPS, budgetRange, CHILD, cookedFor, createMealPlan, whyDish, forWhom, DISLIKE_CHIPS, rebuildDay, replaceMeal, reshuffle, replacementOptions, retime, SNACK_FROM, swapIngredient, swapOptions, tagsOf, trainingFactors, type MealPlan } from './mealPrototype'
 import { BUY, INGREDIENTS, packOf, RECIPES, toBuy } from './mealCatalog'
 
 describe('подбор блюд', () => {
@@ -404,4 +404,19 @@ it('says why a dish is in the plan, two reasons at most, none for a repeat', () 
   expect(whyDish(meal, { days: 1, calories: 2000, allergies: '', disliked: '', liked: '', likedRecipeIds: ['x'] })).toEqual(['❤️ ты его отметил', 'много белка: 32 г'])
   expect(whyDish(meal, null)).toEqual(['много белка: 32 г', 'быстро: 3 мин'])
   expect(whyDish({ ...meal, repeat: true }, null)).toEqual([])
+})
+
+it('рационы разнообразны: за неделю мало повторов, а «Перемешать» приносит новые блюда', () => {
+  const seen = new Set<string>()
+  for (const calories of [1800, 2400, 3000]) {
+    const input = { days: 7, calories, allergies: '', disliked: '', liked: '' }
+    let plan = createMealPlan(input)
+    for (let i = 0; i < 3; i++) {
+      const ids = plan.days.flatMap(d => d.meals.map(m => m.id))
+      expect(new Set(ids).size).toBeGreaterThanOrEqual(14)
+      ids.forEach(id => seen.add(id))
+      plan = reshuffle(input, plan, new Set())
+    }
+  }
+  expect(seen.size).toBeGreaterThanOrEqual(50)
 })

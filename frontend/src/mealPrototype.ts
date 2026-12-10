@@ -242,13 +242,21 @@ function setup(input: PlanInput) {
   const notes = [...new Set(absent)].map(w => `«${w}» нет ни в одном нашем блюде, так что в рационе этого нет.`)
   return { choices, liked, selected, excluded, fr, notes }
 }
+/** Near-equal dishes take turns instead of the same few winning every plan: a stable pseudo-random 0..1 per dish and per
+ * set of answers (different people get different menus, the same answers the same one; «Перемешать» changes `salt`). */
+function jitter(id: string, salt: string) {
+  let h = 2166136261
+  for (const c of `${salt}|${id}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619)
+  return ((h >>> 0) % 10007) / 10007
+}
+const VARIETY = 1 // in score units: about the cost of a 15 % calorie miss, so it breaks ties but doesn't override the targets
 function quality(input: PlanInput, meal: Meal, target: Nutrients, liked: Set<string>, uses: Map<string, number>) {
   const kcalError = Math.abs(meal.nutrition.kcal - target.kcal) / Math.max(1, target.kcal)
   let macroError = 0
   for (const key of macroKeys) macroError += Math.abs(meal.nutrition[key] - target[key]) / Math.max(5, target[key])
   // too little protein costs more than too much: it's the macro people fall short of
   const short = Math.max(0, target.protein_g - meal.nutrition.protein_g) / Math.max(5, target.protein_g)
-  return kcalError * 4 + macroError * .45 + short * 3.5 + (uses.get(meal.id) ?? 0) * .8 - meal.tags.filter(t => liked.has(t)).length * .55
+  return kcalError * 4 + macroError * .45 + short * 3.5 + (uses.get(meal.id) ?? 0) * 1.6 - meal.tags.filter(t => liked.has(t)).length * .55
     - (input.proteinSnacks && meal.tags.includes('proteinSnack') ? 2 : 0)
 }
 type Ctx = { selected: readonly Slot[]; fr: number[]; notes: string[] }
@@ -364,6 +372,7 @@ function* attempts(input: PlanInput, avoid: readonly string[], locked?: Readonly
   const { choices, liked, selected, fr, notes } = setup(input)
   const ctx: Ctx = { selected, fr, notes }
   const breakfasts = BREAKFASTS[input.cookingMode ?? 'varied']
+  const salt = `${input.calories}:${input.dietary ?? ''}:${input.days}:${avoid.join(',')}`
   for (const priceWeight of [.15, .3, .5, .8, 1.2, 2, 4, 12]) {
     const weights: Weights = new Map()
     const uses = new Map<string, number>(avoid.map(id => [id, 1]))
@@ -401,7 +410,7 @@ function* attempts(input: PlanInput, avoid: readonly string[], locked?: Readonly
           const previousDay = days.at(-1)?.meals.some(previous => previous.id === m.id)
           // saving money must not cost protein: its shortfall weighs as much more as the price does
           const short = Math.max(0, target.protein_g - m.nutrition.protein_g) / Math.max(5, target.protein_g)
-          const score = quality(input, m, target, liked, uses) - (input.likedRecipeIds?.includes(m.id) ? 1 : 0) + (previousDay ? .65 : 0) + priceWeight * (costScore + short * PROTEIN_K)
+          const score = quality(input, m, target, liked, uses) - (input.likedRecipeIds?.includes(m.id) ? 1 : 0) + (previousDay ? .65 : 0) + jitter(m.id, salt) * VARIETY + priceWeight * (costScore + short * PROTEIN_K)
           if (score < bestScore) { bestScore = score; bestMeal = m }
         }
         const repeat = Boolean(forced) && (!fixed || fixed === forced)

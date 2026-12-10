@@ -25,7 +25,7 @@ from backend.api.daily import GLASS_ML, WaterIn, add_water, local_start, water_g
 from backend.api.deps import get_or_create_user
 from backend.api.quests import plural
 from backend.api.stats import today_targets
-from backend.bot import cards, daycard, effects, stickers, tidy
+from backend.bot import cards, daycard, effects, nex, stickers, tidy
 from backend.core import alerts, clock
 from backend.core.config import Settings
 from backend.core.search import norm, stem
@@ -62,6 +62,7 @@ def labels(button: str) -> set[str]:
 HELP = (
     f"Пиши, что ешь, например {EXAMPLE}, или пришли фото тарелки. Посчитаю и запишу.\n\n"
     "Вода: «500 мл». Вес: «вес 76,4». Поправить: «убери хлеб» или «риса было 200».\n\n"
+    "Если что-то непонятно про еду или тренировки, просто спроси меня, например «чем заменить гречку?».\n\n"
     "Можно позвать тренера к дневнику, отправить список покупок в семейный чат и соревноваться с друзьями. "
     "Команды в меню слева от поля ввода, остальное в приложении (кнопка «Nextly»)."
 )
@@ -252,18 +253,31 @@ def logged_text(meal: str, rows: list[Row], eaten: float, goal: dict | None, not
     return "\n".join(lines)
 
 
-def logged_keyboard(meal: str, ids: list[int], open: bool = False) -> InlineKeyboardMarkup | None:
-    """One quiet row under the card: «Перекус ▾» (tap: the four meals as a 2×2 switch) and «Отменить»."""
+def has_more(markup) -> bool:
+    """The card's «Что добрать» row is there: it stays when the card is redrawn for another meal."""
+    return bool(markup) and any(b.callback_data == "eat" for row in markup.inline_keyboard for b in row)
+
+
+async def worth_topping_up(session, user: User, profile: Profile | None, eaten: float) -> bool:
+    """Afternoon or later, and a real part of the norm still to eat: the card offers ideas for it."""
+    goal = await today_targets(session, user, profile) if profile else None
+    return bool(goal) and clock.now().hour >= 15 and goal["calories"] - eaten >= 200
+
+
+def logged_keyboard(meal: str, ids: list[int], open: bool = False, more: bool = False) -> InlineKeyboardMarkup | None:
+    """One quiet row under the card: «Перекус ▾» (tap: the four meals as a 2×2 switch) and «Отменить»; later in the day
+    a row «Что добрать» with ideas for what is left."""
     packed = pack(ids)
     if len(f"fm:x:{packed}") > 64:
         return kb([app_button("Открыть дневник", "open=food")])
+    top_up = [InlineKeyboardButton(text="🍽 Что добрать", callback_data="eat")] if more else []
     if not open:
         return kb([InlineKeyboardButton(text=f"{MEAL_ICON[meal]} {MEALS[meal].capitalize()} ▾", callback_data=f"fp:{SHORT[meal]}:{packed}"),
-                   InlineKeyboardButton(text="↩ Отменить", callback_data=f"fu:{packed}")])
+                   InlineKeyboardButton(text="↩ Отменить", callback_data=f"fu:{packed}")], top_up)
     chips = [InlineKeyboardButton(text=f"✓ {MEALS[m].capitalize()}", callback_data="fm:same", style="success") if m == meal else
              InlineKeyboardButton(text=f"{MEAL_ICON[m]} {MEALS[m].capitalize()}", callback_data=f"fm:{SHORT[m]}:{packed}")
              for m in MEALS]
-    return kb(chips[:2], chips[2:], [InlineKeyboardButton(text="↩ Отменить запись", callback_data=f"fu:{packed}")])
+    return kb(chips[:2], chips[2:], [InlineKeyboardButton(text="↩ Отменить запись", callback_data=f"fu:{packed}")], top_up)
 
 
 # The meal card a chat is filling: products sent one after another join it (one card, one total) instead of a card
@@ -356,7 +370,8 @@ async def show_card(message: Message, session, user: User, profile: Profile | No
         _cards.pop(message.chat.id, None)
         await message.answer("Карточка пуста — всё убрал из дневника.")
         return
-    sent = await message.answer(text, parse_mode="HTML", reply_markup=logged_keyboard(meal, ids))
+    more = await worth_topping_up(session, user, profile, await day_kcal(session, user))
+    sent = await message.answer(text, parse_mode="HTML", reply_markup=logged_keyboard(meal, ids, more=more))
     _cards[message.chat.id] = (sent.message_id, meal, ids, time.time() + CARD_WINDOW)
     await tidy.later(message.chat.id, sent.message_id, tidy.DAY)
 
@@ -365,7 +380,7 @@ async def show_card(message: Message, session, user: User, profile: Profile | No
 async def pick_meal(call: CallbackQuery) -> None:
     """«Перекус ▾»: the card's row opens into the four meals."""
     _, code, packed = call.data.split(":", 2)
-    await call.message.edit_reply_markup(reply_markup=logged_keyboard(CODE[code], unpack(packed), open=True))
+    await call.message.edit_reply_markup(reply_markup=logged_keyboard(CODE[code], unpack(packed), open=True, more=has_more(call.message.reply_markup)))
     await call.answer()
 
 
@@ -392,7 +407,7 @@ async def move_food(call: CallbackQuery) -> None:
         for day, was in moved | {(clock.today(), meal)}:  # the meal they left may be empty now
             await settle_meal_xp(session, user.id, day, was)
         text, ids = await card_text(session, user, profile, meal, [l.id for l in logs])
-    await call.message.edit_text(text, parse_mode="HTML", reply_markup=logged_keyboard(meal, ids))
+    await call.message.edit_text(text, parse_mode="HTML", reply_markup=logged_keyboard(meal, ids, more=has_more(call.message.reply_markup)))
     card = open_card(call.message.chat.id)
     if card and card[0] == call.message.message_id:  # the next product joins the meal it was moved to
         _cards[call.message.chat.id] = (card[0], meal, ids, card[3])
@@ -1299,6 +1314,10 @@ async def any_text(message: Message) -> None:
         await water(message, ml)
     elif m := WEIGHT.match(text):
         await weight(message, float((m[1] or m[2]).replace(",", ".")))
+    elif Settings().anthropic_api_key and nex.is_question(text):
+        async with SessionLocal() as session:
+            user, _ = await me(session, message.from_user)
+            await nex.answer(message, session, user, text)
     elif len(text) > 300:
         await message.answer("Слишком длинно. Напиши короче, например " + EXAMPLE + ".")
     else:

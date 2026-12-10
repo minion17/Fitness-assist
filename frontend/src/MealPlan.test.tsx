@@ -407,23 +407,27 @@ it('в дне есть план готовки, ингредиент можно 
   render(<MealPlan onClose={vi.fn()} />)
   fireEvent.click(screen.getByRole('button', { name: '3 дня' }))
   build()
-  fireEvent.click(screen.getByRole('button', { name: 'Открыть день 1' }))
-  const cooking = screen.getByRole('region', { name: 'План готовки' })
-  expect(cooking.textContent).toMatch(/на 2 приёма пищи/)
-  expect(cooking.textContent).toMatch(/в контейнер/)
-  // a dish with something to swap
-  for (const link of screen.getAllByRole('button', { name: /^Открыть / })) {
-    fireEvent.click(link)
-    const swap = screen.queryAllByRole('button', { name: /^Заменить: / })[0]
-    if (swap) {
-      fireEvent.click(swap)
-      const choice = within(screen.getByRole('group', { name: /^Чем заменить: / })).getAllByRole('button')[0]
-      const to = choice.textContent
-      fireEvent.click(choice)
-      expect(screen.getByRole('dialog').textContent).toContain(`— «${to}».`)
-      return
+  // any day will do: which dishes land where is up to the planner
+  for (let day = 1; day <= 3; day++) {
+    fireEvent.click(screen.getByRole('button', { name: `Открыть день ${day}` }))
+    const cooking = screen.getByRole('region', { name: 'План готовки' })
+    expect(cooking.textContent).toMatch(/на \d приём/)
+    expect(cooking.textContent).toMatch(/в контейнер/)
+    // a dish with something to swap
+    for (const link of screen.getAllByRole('button', { name: /^Открыть / })) {
+      fireEvent.click(link)
+      const swap = screen.queryAllByRole('button', { name: /^Заменить: / })[0]
+      if (swap) {
+        fireEvent.click(swap)
+        const choice = within(screen.getByRole('group', { name: /^Чем заменить: / })).getAllByRole('button')[0]
+        const to = choice.textContent
+        fireEvent.click(choice)
+        expect(screen.getByRole('dialog').textContent).toContain(`— «${to}».`)
+        return
+      }
+      fireEvent.click(screen.getByRole('button', { name: 'Закрыть рецепт' }))
     }
-    fireEvent.click(screen.getByRole('button', { name: 'Закрыть рецепт' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Назад' }))
   }
   throw new Error('no swappable ingredient')
 })

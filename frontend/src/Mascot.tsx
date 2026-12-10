@@ -50,15 +50,12 @@ export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, onTap }
     }
   }, [animated, loaded, src])
   const tap = () => { setPulse(v => v + 1); play.current('wink'); onTap?.() }
-  const eyes = emotion ?? 'happy'
-  const eye = (x: number) => {
-    if (eyes === 'calm' || (eyes === 'encouraging' && x === 500)) return <ellipse cx={x} cy="620" rx="32" ry="47" />
-    if (eyes === 'celebrate') return <path d={`M${x} 562 Q${x + 14} 604 ${x + 53} 620 Q${x + 14} 634 ${x} 676 Q${x - 14} 634 ${x - 53} 620 Q${x - 14} 604 ${x} 562Z`} />
-    const d = eyes === 'rest' ? `M${x - 46} 617 Q${x} 655 ${x + 46} 617`
-      : eyes === 'sad' ? `M${x - 45} ${x === 500 ? 642 : 617} Q${x} 663 ${x + 45} ${x === 500 ? 617 : 642}`
-      : `M${x - 46} 635 Q${x} 552 ${x + 46} 635`
-    return <path d={d} fill="none" stroke="currentColor" strokeWidth="32" strokeLinecap="round" />
-  }
+  // Animate the approved artwork's eye pixels, without redrawing the character's face.
+  const eyeSource = emotion === 'sad' || emotion === 'rest' || emotion === 'celebrate'
+    ? mascotImage(skin, emotion) : skin.src
+  const eye = (side: 'left' | 'right') => <g clipPath={`url(#${faceId}-${side})`}>
+    <image href={eyeSource} width="1254" height="1254" />
+  </g>
   return <button ref={node} data-eye-motion={motion.kind} className={`day-mascot ${progress >= 80 ? 'is-celebrating' : progress >= 40 ? 'is-active' : 'is-starting'}`}
     aria-label={animated ? 'Некс: подмигнуть' : 'Некс: подсветить'} onClick={tap}>
     {pulse > 0 && <span key={pulse} className="mascot-tap-glow" aria-hidden="true" />}
@@ -66,12 +63,14 @@ export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, onTap }
       <img src={src} onLoad={() => setLoaded(src)} alt="Некс" width={1254} height={1254} fetchPriority="high" />
       {animated && <svg className="mascot-led" viewBox="0 0 1254 1254" aria-hidden="true">
         <defs>
+          <clipPath id={`${faceId}-left`}><ellipse cx="500" cy="620" rx="94" ry="91" /></clipPath>
+          <clipPath id={`${faceId}-right`}><ellipse cx="740" cy="620" rx="94" ry="91" /></clipPath>
           <clipPath id={`${faceId}-plate`}><ellipse cx="625" cy="620" rx="250" ry="115" /></clipPath>
-          <filter id={`${faceId}-glow`} x="-60%" y="-120%" width="220%" height="340%"><feGaussianBlur stdDeviation="7" /><feMerge><feMergeNode /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+
         </defs>
         <image href="/images/mascot/nex-face-base.png" width="1254" height="1254" clipPath={`url(#${faceId}-plate)`} />
-        <g key={motion.serial} className={`mascot-led-motion is-${motion.kind}`} fill="currentColor" filter={`url(#${faceId}-glow)`}>
-          <g className="mascot-led-eye left">{eye(500)}</g><g className="mascot-led-eye right">{eye(740)}</g>
+        <g key={motion.serial} className={`mascot-led-motion is-${motion.kind}`} fill="currentColor">
+          <g className="mascot-led-eye left">{eye('left')}</g><g className="mascot-led-eye right">{eye('right')}</g>
         </g>
       </svg>}
     </span></span>

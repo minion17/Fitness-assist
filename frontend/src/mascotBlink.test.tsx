@@ -36,3 +36,11 @@ test('hidden documents stop timers and reduced motion never schedules them', () 
   visibility.mockReturnValue(false); fireEvent(document, new Event('visibilitychange')); act(() => vi.advanceTimersByTime(1500)); expect(b.getAttribute('data-eye-motion')).toBe('blink')
   cleanup(); reduced = true; const quiet = open(); act(() => vi.advanceTimersByTime(10000)); fireEvent.click(quiet); expect(quiet.getAttribute('data-eye-motion')).toBe('idle')
 })
+
+test('calm eyes use the approved smiling artwork rather than enlarged synthetic ovals', () => {
+  render(<Mascot emotion="calm" />)
+  const button = screen.getByRole('button')
+  const eyes = button.querySelectorAll('.mascot-led-eye image')
+  expect(eyes.length).toBe(2)
+  for (const eye of eyes) expect(eye.getAttribute('href')).toBe('/images/mascot/nex-white.png')
+})

@@ -31,7 +31,7 @@ test('changing skin persists it and the preview keeps its colour on tap', () => 
   render(<MascotSettings onClose={() => {}} />)
   fireEvent.click(screen.getByRole('button', { name: 'Образ: Чёрный' }))
   expect(localStorage.getItem('setly-mascot-skin')).toBe('black')
-  const mascot = screen.getByRole('button', { name: 'Некс: подсветить' })
+  const mascot = screen.getByRole('button', { name: 'Некс: подмигнуть' })
   fireEvent.click(mascot)
   expect(mascot.querySelector('img')?.getAttribute('src')).toBe('/images/mascot/nex-black.png')
   expect(screen.queryByRole('group', { name: 'Предпросмотр эмоций' })).toBeNull()

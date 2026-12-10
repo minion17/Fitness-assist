@@ -1,3 +1,4 @@
+import { Icon } from './icons'
 import { useEffect, useRef, useState } from 'react'
 import { forWhom, whyDish, type MealPlan, type PlanInput } from './mealPrototype'
 import './MealDay.css'
@@ -108,10 +109,10 @@ export default function MealDay({ day, batch, error, options, onPick, onBack, on
             {why.length > 0 && <small className="plan-why">{why.join(' · ')}</small>}</span>
           <span className="plan-arrow" aria-hidden="true"><Chevron dir="right" /></span>
         </button>
-        {onLock && <button className={on ? 'plan-lock on' : 'plan-lock'} aria-pressed={on} aria-label={`${on ? 'Открепить' : 'Закрепить'}: ${meal.name}`} onClick={() => onLock(meal.meal)}>{on ? '🔒' : '🔓'}</button>}
+        {onLock && <button className={on ? 'plan-lock on' : 'plan-lock'} aria-pressed={on} aria-label={`${on ? 'Открепить' : 'Закрепить'}: ${meal.name}`} onClick={() => onLock(meal.meal)}><Icon name={on ? 'lock' : 'unlock'} size={18} /></button>}
       </div>
     })}</div>
-    {onLock && <p className="sub">🔒 — оставить блюдо, когда нажмёшь «Перемешать» в рационе.</p>}
+    {onLock && <p className="sub">Замок — оставить блюдо, когда нажмёшь «Перемешать» в рационе.</p>}
     {onRebuild && <button className="btn btn-ghost plan-rebuild" onClick={onRebuild}>Пересобрать день</button>}
     {error && active === null && <p role="alert">{error}</p>}
     {onRebuild && <p className="sub">Все блюда дня заменятся другими. Если ужин был на 2 порции или из партии, он поменяется и в соседних днях.</p>}

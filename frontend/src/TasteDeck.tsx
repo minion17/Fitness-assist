@@ -1,3 +1,4 @@
+import { Icon } from './icons'
 // «Что тебе нравится?» as a deck: one dish at a time, swipe right (or ❤️) for «хочу чаще», left (or ✕) for «не моё».
 import { useRef, useState } from 'react'
 import DishPhoto from './DishPhoto'
@@ -46,9 +47,9 @@ export default function TasteDeck({ recipes, liked, disliked, onVote }: {
       <span className="taste-card-copy"><small>{KIND[card.meal] ?? ''} · {at + 1} из {deck.length}</small><strong>{card.name}</strong></span>
     </div>
     <div className="taste-actions">
-      <button className="taste-btn nope" aria-label={`Не моё: ${card.name}`} onClick={() => vote('dislike')}>✕</button>
+      <button className="taste-btn nope" aria-label={`Не моё: ${card.name}`} onClick={() => vote('dislike')}><Icon name="close" size={24} /></button>
       {at > 0 && <button className="link" onClick={undo}>Отменить</button>}
-      <button className="taste-btn like" aria-label={`Хочу чаще: ${card.name}`} onClick={() => vote('like')}>❤️</button>
+      <button className="taste-btn like" aria-label={`Хочу чаще: ${card.name}`} onClick={() => vote('like')}><Icon name="heart" size={24} filled /></button>
     </div>
   </div>
 }

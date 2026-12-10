@@ -2687,3 +2687,39 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 .nex-note { display: flex; align-items: center; gap: 12px; padding: 4px 0; }
 .nex-note .error { margin: 0; }
 .crash .nex-spot { filter: drop-shadow(0 10px 16px rgb(0 0 0 / .3)); }
+
+/* Charts: bars rise one after another, the line draws itself and its area fades in */
+.chart-bar { transform-box: fill-box; transform-origin: 50% 100%; animation: chart-rise .55s cubic-bezier(.2, .8, .2, 1) backwards; transition: opacity .15s; }
+@keyframes chart-rise { from { transform: scaleY(0); } }
+.chart-line { stroke-dasharray: 1; stroke-dashoffset: 0; animation: chart-draw .9s cubic-bezier(.3, .6, .2, 1) backwards; }
+@keyframes chart-draw { from { stroke-dashoffset: 1; } }
+.chart-area { animation: fade-in .9s ease .25s backwards; }
+
+/* Less motion asked: nothing moves, everything is just there */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+
+.skeleton-stack { display: flex; flex-direction: column; gap: 12px; }
+.skeleton-card { gap: 10px; }
+.skeleton-card .skeleton { display: block; }
+.skeleton-title { width: 42%; height: 18px; }
+.skeleton-text { width: 78%; height: 14px; }
+.skeleton-chart { width: 100%; height: 120px; border-radius: 14px; }
+
+/* A small celebration: Nex and one line rise from the bottom, over the tab bar */
+.moment { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; width: min(92vw, 420px);
+  display: flex; align-items: center; gap: 12px; padding: 10px 16px 10px 10px; text-align: left; border-radius: 22px;
+  background: var(--card); border: 1px solid var(--card-border); box-shadow: 0 10px 30px rgba(0,0,0,.35), 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent), 0 0 28px var(--glow);
+  animation: moment-in .5s cubic-bezier(.3, 1.4, .5, 1); }
+.moment b { display: block; font-size: 16px; }
+.moment small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.35; color: var(--muted); }
+.moment .nex-spot { flex: none; }
+@keyframes moment-in { from { opacity: 0; transform: translate(-50%, 30px) scale(.92); } }
+.moment-confetti { position: fixed; inset: 0; z-index: 59; overflow: hidden; pointer-events: none; }
+
+/* Icons that replaced emoji: sit on the text's line and take its colour */
+.chip .icon { vertical-align: -3px; margin-right: 2px; }
+.plan-lock .icon, .taste-btn .icon { display: block; }
+.quest-icon .icon { display: block; }
+.month-wrap-entry .icon { color: var(--accent-text); }

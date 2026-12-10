@@ -1,5 +1,6 @@
 // "Друзья" (in Прогресс): invite link, weekly leaderboard, friendly duels and a share card sent by the bot.
 import { Offline } from './NexNote'
+import { Skeletons } from './ui'
 import { useCallback, useEffect, useState } from 'react'
 import Empty from './Empty'
 import Challenges from './Challenges'
@@ -50,7 +51,7 @@ export default function Friends() {
     else window.open(url, '_blank')
   }
 
-  if (!board) return error ? <Offline text={error} /> : null
+  if (!board) return error ? <Offline text={error} /> : <Skeletons rows={3} />
   const friends = board.filter((r) => !r.me)
   const open = duels.filter((d) => d.status !== 'done')
   const recent = duels.filter((d) => d.status === 'done').slice(0, 3)

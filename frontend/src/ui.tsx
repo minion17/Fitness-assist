@@ -100,3 +100,14 @@ export function Tip({ id, after, children }: { id: string; after?: string; child
     </div>
   )
 }
+
+/** Grey cards of the real shape while a screen's first data loads, so nothing jumps when it arrives. */
+export function Skeletons({ rows = 3, tall = false }: { rows?: number; tall?: boolean }) {
+  return <div className="skeleton-stack" role="status" aria-label="Загружаем" aria-busy="true">
+    {Array.from({ length: rows }, (_, i) => <div key={i} className="card skeleton-card">
+      <span className="skeleton skeleton-title" />
+      <span className="skeleton skeleton-text" />
+      {tall && i === 0 && <span className="skeleton skeleton-chart" />}
+    </div>)}
+  </div>
+}

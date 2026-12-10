@@ -7,6 +7,7 @@ import { useRef, useState, type ReactNode } from 'react'
 import type { Targets } from './profile'
 import { Sheet, Chevron } from './ui'
 import { useCountUp } from './motion'
+import { Moment, useMoment } from './Moment'
 import { nextDay, type FoodDay, type Program, type WorkoutLog } from './types'
 import { Icon, type IconName } from './icons'
 import { haptic } from './haptics'
@@ -191,6 +192,7 @@ export default function Home(props: {
     ...(trained ? [{ label: 'Тренировка', value: 1 }] : []),
   ]
   const progress = Math.round((parts.reduce((n, p) => n + p.value, 0) / parts.length) * 100)
+  const [moment, closeMoment] = useMoment(progress, props.streak, !!props.loading, todayIso)
   const shownProgress = Math.round(useCountUp(props.loading ? 0 : progress))
   const shownKcal = useCountUp(day.totals.kcal)
   const shownWater = useCountUp(water.ml)
@@ -236,6 +238,7 @@ export default function Home(props: {
         </div>
       </header>
 
+      {moment && <Moment moment={moment} onClose={closeMoment} />}
       {props.intro}
 
       {/* The ambassador and daily progress sit above the permanent daily menu. */}

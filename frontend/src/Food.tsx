@@ -1089,7 +1089,7 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
             </div>
             {favorites && (
               <button className={isFav ? 'icon-btn star on' : 'icon-btn star'} aria-pressed={isFav} aria-label="В избранное" onClick={() => toggleFav(picked)}>
-                {isFav ? '★' : '☆'}
+                <Icon name="star" size={20} filled={isFav} />
               </button>
             )}
             <button className="link" onClick={() => setPicked(null)}>Другой</button>

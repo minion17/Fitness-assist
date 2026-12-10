@@ -1,3 +1,4 @@
+import { Icon } from './icons'
 import { forecast, forecastText } from './pace'
 import { Offline } from './NexNote'
 import AchievementBadge from './AchievementBadge'
@@ -14,7 +15,7 @@ import Month from './Month'
 import MuscleWeek from './MuscleWeek'
 import StrengthLevels from './StrengthLevels'
 import { cachedStats, loadStats, type Day, type Stats } from './stats'
-import { Bar, Chevron } from './ui'
+import { Bar, Chevron, Skeletons } from './ui'
 
 export type Achievement = { title_selected?: boolean; holder_percent?: number | null; quote?: string; featured?: boolean; pinned?: boolean; stage?: number; stage_xp?: number; code: string; icon: string; title: string; hint: string; progress: number; target: number; unlocked_at: string | null }
 
@@ -116,7 +117,7 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
       </div>
       {error && <Offline text={error} />}
       {canEdit && part !== 'awards' && (new Date().getDate() <= 7 || new Date().getDate() >= 24) && <button className="card month-wrap-entry" onClick={() => setWrapOpen(true)}>
-        <span aria-hidden="true">✨</span><span><b>{new Date().getDate() <= 7 ? `Итоги: ${wrapMonth()}` : `Твой ${wrapMonth()}`}</b></span><Chevron dir="right" />
+        <span aria-hidden="true"><Icon name="sparkles" size={22} /></span><span><b>{new Date().getDate() <= 7 ? `Итоги: ${wrapMonth()}` : `Твой ${wrapMonth()}`}</b></span><Chevron dir="right" />
       </button>}
       {wrapOpen && <MonthWrap onClose={() => setWrapOpen(false)} />}
       {found.length > 0 && part !== 'awards' && <section className="card insights-card">
@@ -126,6 +127,7 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
 
       {part === 'food' && <>
         {top}
+        {!s && <Skeletons rows={2} tall />}
         {s?.plan && <section className="card plan-adherence" aria-label="Рацион">
           <div className="plan-adherence-line"><span className="plan-adherence-title">Рацион</span><Bar value={s.plan.done} goal={s.plan.planned} />
             <b>{s.plan.percent}%</b><span className="sub">{s.plan.done} из {s.plan.planned}</span></div>
@@ -169,6 +171,7 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
       </>}
 
       {part === 'body' && <>
+        {!s && <Skeletons rows={2} tall />}
         {s && (
           <section className="card progress-weight">
             <div className="card-head"><h2>Вес</h2>

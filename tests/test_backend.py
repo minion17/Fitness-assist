@@ -2280,8 +2280,13 @@ def test_bot_splits_food_text():
     assert [guess_meal(h) for h in (8, 13, 17, 20, 2)] == ["breakfast", "lunch", "snack", "dinner", "snack"]
 
 
-def test_bot_chat_food_water_weight_today(client, seeded):
+def test_bot_chat_food_water_weight_today(client, seeded, monkeypatch):
     import random
+
+    from backend.core import clock as _clock
+
+    _real = _clock.now()
+    monkeypatch.setattr(_clock, "now", lambda: _real.replace(hour=11))  # «Что добрать» shows from 15:00: keep the quiet row
 
     from backend.bot import chat
 

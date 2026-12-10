@@ -1,5 +1,5 @@
 // Small SVG charts in the app's style: one series each (title names it, no legend), tap a mark to read its value.
-import { useState } from 'react'
+import { useId, useState } from 'react'
 
 const W = 340
 const shortDate = (iso: string) => new Date(iso + 'T12:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }).replace('.', '')
@@ -26,7 +26,7 @@ export function BarChart({ data, color, goal, unit, height = 140 }: {
           return (
             <g key={d.date} onClick={() => setSel(i)} onMouseEnter={() => setSel(i)}>
               <rect x={x} y={0} width={bw + gap} height={height} fill="transparent" />
-              {h > 0 && <path d={roundedTop(x, height - h, bw, h, Math.min(4, bw / 2))} fill={color} opacity={sel === null || sel === i ? 1 : 0.45} />}
+              {h > 0 && <path className="chart-bar" style={{ animationDelay: `${Math.min(i, 30) * 14}ms` }} d={roundedTop(x, height - h, bw, h, Math.min(4, bw / 2))} fill={color} opacity={sel === null || sel === i ? 1 : 0.45} />}
             </g>
           )
         })}
@@ -41,6 +41,26 @@ export function BarChart({ data, color, goal, unit, height = 140 }: {
       </svg>
     </figure>
   )
+}
+
+/** A smooth line through the points (monotone cubic: it never overshoots, so a weight dip stays a dip). */
+function smooth(pts: [number, number][]) {
+  if (pts.length < 3) return pts.map(([a, b], i) => `${i ? 'L' : 'M'}${a.toFixed(1)},${b.toFixed(1)}`).join(' ')
+  const n = pts.length, dx: number[] = [], m: number[] = [], t: number[] = []
+  for (let i = 0; i < n - 1; i++) { dx[i] = pts[i + 1][0] - pts[i][0] || 1e-6; m[i] = (pts[i + 1][1] - pts[i][1]) / dx[i] }
+  t[0] = m[0]; t[n - 1] = m[n - 2]
+  for (let i = 1; i < n - 1; i++) t[i] = m[i - 1] * m[i] <= 0 ? 0 : (m[i - 1] + m[i]) / 2
+  for (let i = 0; i < n - 1; i++) {
+    if (m[i] === 0) { t[i] = 0; t[i + 1] = 0; continue }
+    const a = t[i] / m[i], b = t[i + 1] / m[i], h = Math.hypot(a, b)
+    if (h > 3) { t[i] = (3 * a / h) * m[i]; t[i + 1] = (3 * b / h) * m[i] }
+  }
+  let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`
+  for (let i = 0; i < n - 1; i++) {
+    const w = dx[i] / 3
+    d += ` C${(pts[i][0] + w).toFixed(1)},${(pts[i][1] + t[i] * w).toFixed(1)} ${(pts[i + 1][0] - w).toFixed(1)},${(pts[i + 1][1] - t[i + 1] * w).toFixed(1)} ${pts[i + 1][0].toFixed(1)},${pts[i + 1][1].toFixed(1)}`
+  }
+  return d
 }
 
 function roundedTop(x: number, y: number, w: number, h: number, r: number) {
@@ -62,7 +82,10 @@ export function LineChart({ points, color, unit, height = 140, digits = 1, goal 
   const t0 = Date.parse(points[0].date), t1 = Date.parse(points[points.length - 1].date)
   const x = (iso: string) => (t1 === t0 ? W / 2 : 8 + ((Date.parse(iso) - t0) / (t1 - t0)) * (W - 16))
   const y = (v: number) => 8 + (1 - (v - lo) / (hi - lo)) * (height - 16)
-  const path = points.map((p, i) => `${i ? 'L' : 'M'}${x(p.date).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ')
+  const xy = points.map((p): [number, number] => [x(p.date), y(p.value)])
+  const path = smooth(xy)
+  const area = `${path} L${xy[xy.length - 1][0].toFixed(1)},${height} L${xy[0][0].toFixed(1)},${height} Z`
+  const fade = useId()
   const shown = sel ?? points.length - 1
   const fmt = (v: number) => v.toLocaleString('ru-RU', { maximumFractionDigits: digits })
   return (
@@ -78,7 +101,14 @@ export function LineChart({ points, color, unit, height = 140, digits = 1, goal 
             <text x={W} y={y(goal) - 4} textAnchor="end" fontSize="10" fill="var(--muted)">цель {fmt(goal)}</text>
           </g>
         ) : null}
-        <path d={path} fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+        <defs>
+          <linearGradient id={fade} x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stopColor={color} stopOpacity=".28" /><stop offset="1" stopColor={color} stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        {points.length > 1 && <path className="chart-area" d={area} fill={`url(#${fade})`} />}
+        <path className="chart-line" pathLength={1} d={path} fill="none" stroke={color} strokeWidth={2.2} strokeLinejoin="round" strokeLinecap="round" />
+        {sel !== null && <line x1={x(points[shown].date)} x2={x(points[shown].date)} y1={0} y2={height} stroke={color} strokeOpacity=".35" strokeDasharray="3 4" />}
         {points.map((p, i) => (
           <g key={p.date} onClick={() => setSel(i)} onMouseEnter={() => setSel(i)}>
             <circle cx={x(p.date)} cy={y(p.value)} r={14} fill="transparent" />

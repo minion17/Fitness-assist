@@ -1,3 +1,4 @@
+import { Icon } from './icons'
 import { useEffect, useMemo, useState } from 'react'
 import { animate } from './motion'
 import TasteDeck from './TasteDeck'
@@ -384,13 +385,13 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
             {Number(currentSpend) > plan.basketCostRub / plan.days.length * 7 && <span className="pos"> · на {rub(Number(currentSpend) - plan.basketCostRub / plan.days.length * 7)} в неделю меньше, чем сейчас</span>}</p>}
           <div className="meal-result-disclaimer">Цены — обычные, без акций, по сайту сети «{SHOPS[planInput?.shop ?? 'magnit']}» на {pricesAge(planInput?.shop).date}{pricesAge(planInput?.shop).stale ? ' — с тех пор цены могли вырасти, держи запас 10–15%' : ''}{planInput?.shop && planInput.shop !== 'magnit' ? `, около ${Math.round(shopCoverage(planInput.shop) * 10) * 10}% продуктов; остальные — по «Магниту»` : ''}; в твоём магазине могут отличаться. Считаем целыми упаковками. {persons > 1 && `Общие блюда рассчитаны на порции по твоей норме${children ? `, детские — около ${Math.round(CHILD * 100)}% взрослой` : ''}. `}При аллергии проверяй состав и следы аллергенов.</div></div>
         <div className="plan-variants" role="group" aria-label="Пересобрать рацион">
-          <button className="chip" onClick={() => rework('cheaper')}>💸 Дешевле</button>
-          <button className="chip" onClick={() => rework('protein')}>💪 Больше белка</button>
-          <button className="chip" disabled={Boolean(planInput?.quick)} onClick={() => rework('quick')}>⚡ Быстрее</button>
-          <button className="chip" onClick={() => rework('shuffle')}>🔀 Перемешать{locks.size ? ` · 🔒 ${locks.size}` : ''}</button>
+          <button className="chip" onClick={() => rework('cheaper')}><Icon name="wallet" size={16} /> Дешевле</button>
+          <button className="chip" onClick={() => rework('protein')}><Icon name="dumbbell" size={16} /> Больше белка</button>
+          <button className="chip" disabled={Boolean(planInput?.quick)} onClick={() => rework('quick')}><Icon name="bolt" size={16} /> Быстрее</button>
+          <button className="chip" onClick={() => rework('shuffle')}><Icon name="shuffle" size={16} /> Перемешать{locks.size ? <> · <Icon name="lock" size={14} /> {locks.size}</> : ''}</button>
         </div>
         {variantNote ? <p className="sub plan-variant-note" role="status">{variantNote}{previous && <> <button className="link" onClick={undo}>Вернуть как было</button></>}</p>
-          : !locks.size && <p className="sub">Понравилось блюдо — открой день и нажми 🔒: «Перемешать» его оставит, остальное подберёт заново.</p>}
+          : !locks.size && <p className="sub">Понравилось блюдо — открой день и нажми замок: «Перемешать» его оставит, остальное подберёт заново.</p>}
         {planInput?.dayFactors?.some(f => f > 1) && <p className="sub">В дни тренировок порции на {Math.round((Math.max(...planInput.dayFactors) - 1) * 100)}% больше, в остальные — чуть меньше: за неделю выходит та же норма.</p>}
         {snack && <p className="sub">Добавили перекус: при {planInput?.calories} ккал три тарелки вышли бы слишком большими.</p>}
         {diet === 'vegan' && <p className="sub">Белок в растительном меню — из тофу, нута, чечевицы, маша, орехов и соевого протеина. Если протеин не нужен, напиши «протеин» в «Что не ешь».</p>}

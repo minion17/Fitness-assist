@@ -365,15 +365,15 @@ def story_week(name: str, streak: int, week_xp: int, workouts: int, level: int, 
 
 def story_wrap(name: str, month: str, tiles: list[tuple[str, str]], bot: str = "", theme=None, accent=None) -> bytes:
     """«Итоги месяца»: four big numbers in two rows."""
-    c = _story_base(theme, accent, (540, 900, "accent"))
+    c = _story_base(theme, accent, (540, 1000, "accent"))
     _story_nex(c, "happy")
     c.text((90, 380), name[:24], 44, "muted", 600)
     c.text((90, 440), f"Мой {month}", 92, "text", 700, "Unbounded")
-    for i, (value, label) in enumerate(tiles[:4]):
-        x, y = 90 + (i % 2) * 460, 700 + (i // 2) * 300
-        c.rect((x, y, x + 440, y + 260), 44, "card")
-        c.text((x + 40, y + 36), value, 84 if len(value) <= 6 else 60, "accent_text" if i == 0 else "text", 700, "Unbounded")
-        c.text((x + 40, y + 170), label, 32, "muted", 600)
+    for i, (value, label) in enumerate(tiles[:4]):  # tall tiles: the numbers are the card, and the page has no empty gap
+        x, y = 90 + (i % 2) * 460, 660 + (i // 2) * 380
+        c.rect((x, y, x + 440, y + 340), 44, "card")
+        c.text((x + 40, y + 48), value, 100 if len(value) <= 5 else 72 if len(value) <= 7 else 56, "accent_text" if i == 0 else "text", 700, "Unbounded")
+        c.text((x + 40, y + 250), label, 34, "muted", 600)
     _footer(c, bot)
     return c.png()
 

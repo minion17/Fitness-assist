@@ -431,7 +431,7 @@ async def collect(session, now: datetime) -> list[tuple[int, str, Render, Button
     messages = []
     for user, cfg in rows.all():
         clock.use_tz(user.device_tz)
-        cfg = cfg or ReminderSettings(meals=True, water=True, streak=True, weekly=True, workout=True, breakfast_at="10:00",
+        cfg = cfg or ReminderSettings(meals=True, water=True, streak=True, weekly=True, workout=True, checkin=True, breakfast_at="10:00",
                                       lunch_at="14:00", dinner_at="20:00", streak_at="21:00", weekly_at="19:00", workout_at="09:00")
         for key, text, card, buttons in await candidates(session, user, cfg, clock.local(now)):
             fresh = await session.scalar(

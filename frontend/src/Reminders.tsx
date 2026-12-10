@@ -102,7 +102,7 @@ export default function Reminders() {
             <div className="row-title">Как спалось?</div>
             <div className="row-sub">Утром две кнопки: сон и энергия. Через пару недель появятся наблюдения</div>
           </div>
-          <Switch on={s.checkin ?? false} label="Спрашивать про сон утром" onChange={(v) => save({ checkin: v })} />
+          <Switch on={s.checkin ?? true} label="Спрашивать про сон утром" onChange={(v) => save({ checkin: v })} />
         </div>
         {s.checkin && <div className="time-row"><Time label="Утром в" value={s.checkin_at ?? '09:00'} onChange={(v) => save({ checkin_at: v })} /></div>}
         <div className="row">

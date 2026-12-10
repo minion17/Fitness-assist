@@ -2149,10 +2149,10 @@ def test_next_reminder_and_test_message(client):
     from backend.api.daily import REMINDER_DEFAULTS, next_reminder
 
     at = lambda h, m: datetime(2026, 11, 19, h, m)  # noqa: E731
-    assert next_reminder(REMINDER_DEFAULTS, at(4, 0)) == {"at": "10:00", "what": "завтрак", "tomorrow": False}
-    assert next_reminder(REMINDER_DEFAULTS, at(12, 30)) == {"at": "14:00", "what": "обед", "tomorrow": False}
-    assert next_reminder(REMINDER_DEFAULTS, at(22, 0)) == {"at": "10:00", "what": "завтрак", "tomorrow": True}
-    assert next_reminder({**REMINDER_DEFAULTS, "meals": False, "water": False, "streak": False}, at(9, 0)) is None
+    assert next_reminder({**REMINDER_DEFAULTS, "checkin": False}, at(4, 0)) == {"at": "10:00", "what": "завтрак", "tomorrow": False}
+    assert next_reminder({**REMINDER_DEFAULTS, "checkin": False}, at(12, 30)) == {"at": "14:00", "what": "обед", "tomorrow": False}
+    assert next_reminder({**REMINDER_DEFAULTS, "checkin": False}, at(22, 0)) == {"at": "10:00", "what": "завтрак", "tomorrow": True}
+    assert next_reminder({**REMINDER_DEFAULTS, "meals": False, "water": False, "streak": False, "checkin": False}, at(9, 0)) is None
 
     h = new_user_headers()
     mid = client.post("/api/reminders/test", headers=h).json()["id"]
@@ -2174,8 +2174,8 @@ def test_training_days_and_target_date(client):
     assert client.put("/api/profile", headers=h, json={**body, "training_days": [7]}).status_code == 422
     # the morning reminder counts only on a training day (19.11.2026 is a Thursday = 3)
     thu = datetime(2026, 11, 19, 8, 0)
-    assert next_reminder({**REMINDER_DEFAULTS, "training_days": [3]}, thu)["what"] == "тренировка"
-    assert next_reminder({**REMINDER_DEFAULTS, "training_days": [0]}, thu)["what"] == "завтрак"
+    assert next_reminder({**REMINDER_DEFAULTS, "checkin": False, "training_days": [3]}, thu)["what"] == "тренировка"
+    assert next_reminder({**REMINDER_DEFAULTS, "checkin": False, "training_days": [0]}, thu)["what"] == "завтрак"
     assert client.get("/api/reminders", headers=h).json()["workout_at"] == "09:00"
 
 

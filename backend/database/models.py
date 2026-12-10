@@ -308,7 +308,7 @@ class ReminderSettings(Base):
     workout: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")  # morning of a training day
     workout_at: Mapped[str] = mapped_column(String(5), default="09:00", server_default="09:00")
     tidy: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")  # the bot removes its short-lived messages (backend/bot/tidy.py)
-    checkin: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")  # "Как спалось?" in the morning
+    checkin: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")  # "Как спалось?" in the morning
     checkin_at: Mapped[str] = mapped_column(String(5), default="09:00", server_default="09:00")
 
 

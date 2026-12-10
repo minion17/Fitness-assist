@@ -73,6 +73,7 @@ export function LineChart({ points, color, unit, height = 140, digits = 1, goal 
   goal?: number | null // a dashed target line («цель»), kept inside the scale
 }) {
   const [sel, setSel] = useState<number | null>(null)
+  const fade = useId()
   if (points.length === 0) return null
   const vals = points.map((p) => p.value)
   let lo = Math.min(...vals, goal ?? Infinity), hi = Math.max(...vals, goal ?? -Infinity)
@@ -85,7 +86,6 @@ export function LineChart({ points, color, unit, height = 140, digits = 1, goal 
   const xy = points.map((p): [number, number] => [x(p.date), y(p.value)])
   const path = smooth(xy)
   const area = `${path} L${xy[xy.length - 1][0].toFixed(1)},${height} L${xy[0][0].toFixed(1)},${height} Z`
-  const fade = useId()
   const shown = sel ?? points.length - 1
   const fmt = (v: number) => v.toLocaleString('ru-RU', { maximumFractionDigits: digits })
   return (

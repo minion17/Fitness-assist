@@ -2212,7 +2212,10 @@ body:has(.award-overlay) .nav-inner { backdrop-filter: none; -webkit-backdrop-fi
 
 /* a dish without a photo yet: its food icon on a tinted tile, the same size as a photo */
 .dish-ph { display: grid; place-items: center; background: var(--card-2); flex-shrink: 0; }
-span.dish-ph > img { width: 46%; height: auto; aspect-ratio: auto; border-radius: 0; object-fit: contain; background: none; }
+/* no photo yet: the dish's icon on a plate, tinted by the kind of dish */
+span.dish-ph { --ph: #9bb38a; position: relative; overflow: hidden; background: radial-gradient(circle at 28% 22%, color-mix(in srgb, var(--ph) 34%, var(--card)), color-mix(in srgb, var(--ph) 12%, var(--card-2)) 75%); }
+span.dish-ph::before { content: ''; position: absolute; inset: 0; margin: auto; height: 76%; aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--ph) 10%, var(--card)); box-shadow: inset 0 0 0 max(2px, 2.5%) color-mix(in srgb, var(--ph) 28%, transparent), 0 6px 14px color-mix(in srgb, var(--ph) 22%, transparent); }
+span.dish-ph > img { position: relative; width: 46%; height: auto; aspect-ratio: auto; border-radius: 0; object-fit: contain; background: none; filter: drop-shadow(0 3px 4px rgb(0 0 0 / .2)); }
 span.plan-recipe-cover.dish-ph > img { width: 96px; }
 .plan-days-list .dish-ph { width: clamp(50px, 15vw, 72px); aspect-ratio: 1; border-radius: 12px; }
 .replace-choices { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
@@ -2676,3 +2679,11 @@ button.daily-progress-ring { border: 0; padding: 0; background: none; color: inh
 button.daily-progress-ring:active { transform: scale(.96); }
 button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 50%; }
 .day-menu-row.is-over { --row-accent: var(--warn); }
+
+/* Nex in empty and failed states */
+.nex-spot { flex: none; object-fit: contain; pointer-events: none; user-select: none; filter: drop-shadow(0 6px 10px rgb(0 0 0 / .22)); }
+.empty.has-nex { flex-direction: row; align-items: center; gap: 14px; }
+.empty-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.nex-note { display: flex; align-items: center; gap: 12px; padding: 4px 0; }
+.nex-note .error { margin: 0; }
+.crash .nex-spot { filter: drop-shadow(0 10px 16px rgb(0 0 0 / .3)); }

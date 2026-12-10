@@ -1,4 +1,5 @@
 // Bot reminder settings (Profile). Saved on every change; the bot reads them once a minute.
+import { Offline } from './NexNote'
 import { useEffect, useState } from 'react'
 import { api, ApiError, postJson } from './telegram'
 import { Chevron } from './ui'
@@ -42,7 +43,7 @@ export default function Reminders() {
     } catch { /* below */ }
     setTest('fail')
   }
-  if (!s) return error ? <p className="error">{error}</p> : null
+  if (!s) return error ? <Offline text={error} /> : null
 
   async function save(patch: Partial<Settings>) {
     const next = { ...s!, ...patch }

@@ -1,4 +1,5 @@
 import { Fragment, lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Offline } from './NexNote'
 import './food-date.css'
 import Fasting from './Fasting'
 import type { ProfileData, Targets } from './profile'
@@ -419,7 +420,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
         <button className="btn btn-ghost" onClick={repeatPlan}>Повторить те же блюда</button>
       </div>}
       {isToday && repeated && <p className="sub plan-day-label" role="status">Рацион повторили, начало — {planDay(repeated)}.</p>}
-      {planError && <p className="error" role="alert">{planError}</p>}
+      {planError && <Offline text={planError} />}
       {groups.map(({ key, meal, slot, title, items }) => {
         const kcal = items.reduce((s, i) => s + i.kcal, 0)
         const main = meal !== 'snack'

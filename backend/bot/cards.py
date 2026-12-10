@@ -271,7 +271,7 @@ def weekly(days: list[dict], goal: float | None, streak_days: int, workouts: int
         c.text((x + 22, y + 22), label, 22, "muted", 600)
         c.text((x + 22, y + 60), value, 34, "text", 700)
     # 7 bars with the goal line
-    x0, y0, bw, gap, hmax = 640, 200, 54, 16, 360
+    x0, y0, bw, gap, hmax = 640, 190, 54, 16, 330
     top = max([goal or 0] + [d["kcal"] for d in days]) * 1.1 or 1
     names = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
     for i, d in enumerate(days[-7:]):
@@ -288,6 +288,7 @@ def weekly(days: list[dict], goal: float | None, streak_days: int, workouts: int
         for x in range(x0 - 8, x0 + 7 * (bw + gap) - gap + 8, 18):  # dashed goal line
             c.d.line([x * K, gy * K, (x + 9) * K, gy * K], fill=c.p["text"], width=2 * K)
         c.text((x0 + 7 * (bw + gap) - gap + 8, gy - 34), "норма", 20, "text", 600, anchor="ra")
+    c.nex("celebrate" if in_norm >= 5 else "happy" if in_norm >= 3 else "encouraging", 1015, 585, 150)
     return c.png()
 
 
@@ -328,6 +329,11 @@ def _story_base(theme, accent, glow) -> Card:
     return c
 
 
+def _story_nex(c: Card, emotion: str) -> None:
+    """Nex over the title's right end: below the story viewer's own top bar, above the first row of content."""
+    c.nex(emotion, SW - 90 - 225, 215, 225)
+
+
 def _footer(c: Card, bot: str) -> None:
     c.text((SW / 2, 1590), "Дневник, тренировки и дуэли с друзьями", 34, "muted", 600, anchor="ma")
     if bot:
@@ -340,6 +346,7 @@ def plural_days(n: int) -> str:
 
 def story_week(name: str, streak: int, week_xp: int, workouts: int, level: int, bot: str = "", theme=None, accent=None) -> bytes:
     c = _story_base(theme, accent, (540, 860, "streak"))
+    _story_nex(c, "celebrate" if streak >= 3 else "happy")
     c.text((90, 380), name[:24], 44, "muted", 600)
     c.text((90, 440), "Моя неделя", 92, "text", 700, "Unbounded")
     cx, cy = SW // 2, 860
@@ -359,6 +366,7 @@ def story_week(name: str, streak: int, week_xp: int, workouts: int, level: int, 
 def story_wrap(name: str, month: str, tiles: list[tuple[str, str]], bot: str = "", theme=None, accent=None) -> bytes:
     """«Итоги месяца»: four big numbers in two rows."""
     c = _story_base(theme, accent, (540, 900, "accent"))
+    _story_nex(c, "happy")
     c.text((90, 380), name[:24], 44, "muted", 600)
     c.text((90, 440), f"Мой {month}", 92, "text", 700, "Unbounded")
     for i, (value, label) in enumerate(tiles[:4]):
@@ -374,6 +382,7 @@ def story_duel(name: str, rival: str, me: int, them: int, metric: str, days: int
                theme=None, accent=None) -> bytes:
     """A won duel. metric: "xp" or "workouts"."""
     c = _story_base(theme, accent, (540, 900, "accent"))
+    _story_nex(c, "celebrate")
     c.text((90, 400), "Победа", 112, "text", 700, "Unbounded")
     c.text((90, 530), "в дуэли", 112, "accent_text", 700, "Unbounded")
     cx, cy = SW // 2, 930
@@ -396,6 +405,7 @@ def story_duel(name: str, rival: str, me: int, them: int, metric: str, days: int
 def story_month(name: str, m: dict, bot: str = "", theme=None, accent=None) -> bytes:
     """The challenge of the month: days counted against the goal, the place among everyone. m: monthly.story_numbers."""
     c = _story_base(theme, accent, (540, 880, "accent"))
+    _story_nex(c, "celebrate" if m["score"] >= m["goal"] else "encouraging")
     c.text((90, 380), name[:24], 44, "muted", 600)
     c.text((90, 440), "Челлендж" if not m["final"] else "Итог месяца", 92, "text", 700, "Unbounded")
     c.text((90, 560), m["title"][:26], 46, "accent_text", 700)

@@ -6,13 +6,22 @@ export const RECIPE_PHOTOS: ReadonlySet<string> = new Set(['apple-pancakes', 'ap
 
 export const dishPhoto = (id: string) => (RECIPE_PHOTOS.has(id) ? `/images/recipes/${id}.jpg` : null)
 
-/** The dish's photo, or its food icon on a tinted tile while it has none. `alt` empty: decorative. */
+// the plate's colour by kind of dish, so a row of dishes without photos still reads as a row of different dishes
+const TINT: Record<string, string> = {
+  '🥣': '#e0a458', '🍚': '#d9c9a3', '🍝': '#e8b04a', '🥚': '#f2c94c', '🥛': '#8ec5e8', '🐟': '#5aa9d6', '🍗': '#e58f4a',
+  '🥩': '#d4574e', '🥔': '#c9a36a', '🥗': '#6cc070', '🍲': '#e0704a', '🍞': '#d2a45f', '💪': '#b6e04a', '🧀': '#f0c04a',
+  '🍎': '#e0584e', '🍌': '#f0d04a', '🍓': '#e0506a', '🥜': '#b98a58', '🥑': '#8cc060',
+}
+
+/** The dish's photo, or its food icon on a plate while it has none. `alt` empty: decorative. */
 export default function DishPhoto({ id, name, alt = '', className }: { id: string; name: string; alt?: string; className?: string }) {
   const src = dishPhoto(id)
   if (src) return <img className={className} src={src} alt={alt} loading="lazy" />
+  const icon = foodIcon(name)
   return (
-    <span className={`dish-ph ${className ?? ''}`} role={alt ? 'img' : undefined} aria-label={alt || undefined} aria-hidden={alt ? undefined : true}>
-      <img src={emojiSrc(foodIcon(name))} alt="" draggable={false} />
+    <span className={`dish-ph ${className ?? ''}`} style={{ '--ph': TINT[icon] ?? '#9bb38a' } as React.CSSProperties}
+      role={alt ? 'img' : undefined} aria-label={alt || undefined} aria-hidden={alt ? undefined : true}>
+      <img src={emojiSrc(icon)} alt="" draggable={false} />
     </span>
   )
 }

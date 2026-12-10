@@ -1,4 +1,5 @@
 import { forecast, forecastText } from './pace'
+import { Offline } from './NexNote'
 import AchievementBadge from './AchievementBadge'
 import { AchievementUnlocked } from './Reward'
 // "Прогресс": period summary, charts (calories, weight, water, macros, exercise records) and achievements.
@@ -113,7 +114,7 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
         </div>
       )}
       </div>
-      {error && <p className="error">{error}</p>}
+      {error && <Offline text={error} />}
       {canEdit && part !== 'awards' && (new Date().getDate() <= 7 || new Date().getDate() >= 24) && <button className="card month-wrap-entry" onClick={() => setWrapOpen(true)}>
         <span aria-hidden="true">✨</span><span><b>{new Date().getDate() <= 7 ? `Итоги: ${wrapMonth()}` : `Твой ${wrapMonth()}`}</b></span><Chevron dir="right" />
       </button>}
@@ -174,7 +175,7 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
               {delta !== null && <span className={delta <= 0 ? 'sub pos' : 'sub'}>{delta > 0 ? '+' : ''}{fmt(delta, 1)} кг за {PERIODS.find(([n]) => n === days)?.[1].toLowerCase()}</span>}</div>
             {w.length
               ? <LineChart points={w.map((p) => ({ date: p.date, value: p.kg }))} color="var(--accent)" unit="кг" height={170} goal={weightGoal} />
-              : <Empty title="Пока нет записей веса" text="Запиши вес на главной, и здесь появится график." />}
+              : <Empty nex="encouraging" title="Пока нет записей веса" text="Запиши вес на главной, и здесь появится график." />}
             {weightGoal && w.length > 0 && <p className="sub">До цели {fmt(Math.abs(w[w.length - 1].kg - weightGoal), 1)} кг</p>}
             {(() => { const f = forecast(w, weightGoal); return f && weightGoal ? <p className="sub forecast">{forecastText(f, weightGoal)}</p> : null })()}
           </section>
@@ -212,7 +213,7 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
               ? <LineChart points={exercise.points.map((p) => ({ date: p.date, value: p.kg }))} color="var(--accent)" unit="кг" height={140} />
               : <p className="sub">Упражнение с собственным весом: лучший подход — {Math.max(...exercise.points.map((p) => p.reps))} повт.</p>}
           </section>
-        ) : <Empty title="Пока нет тренировок за период" text="После первой тренировки здесь появятся рабочие веса и нагрузка на мышцы." />}
+        ) : <Empty nex="workout-done" title="Пока нет тренировок за период" text="После первой тренировки здесь появятся рабочие веса и нагрузка на мышцы." />}
       </>}
 
       {part === 'awards' && (

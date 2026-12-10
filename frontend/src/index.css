@@ -754,7 +754,8 @@ button:not(:disabled):active, .btn:not(:disabled):active, summary:active { trans
 
 /* Swipeable diary line */
 .swipe { position: relative; overflow: hidden; border-radius: 14px; }
-.swipe-actions { position: absolute; inset: 0 0 0 auto; width: 148px; display: flex; }
+.swipe-actions { position: absolute; inset: 0 0 0 auto; width: 148px; display: flex; transition: clip-path .22s cubic-bezier(.2,.8,.2,1); }
+.swipe-actions.dragging { transition: none; }
 .swipe-actions button { flex: 1; font-weight: 700; font-size: 13px; background: var(--card-2); color: var(--text); }
 .swipe-actions .swipe-delete { background: #e5484d; color: #fff; }
 .swipe-front { position: relative; background: var(--card); transition: transform .22s cubic-bezier(.2,.8,.2,1); touch-action: pan-y; }
@@ -2497,7 +2498,7 @@ button.card.month-wrap-entry { display: flex; flex-direction: row; align-items: 
 .food-tools .food-plan-btn { flex-basis: 44px; height: 44px; border: 0; background: none; box-shadow: none; }
 .meal-diary .meal-group, [data-theme='light'] .meal-diary .meal-group { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 4px 0 10px; gap: 2px; background: none; box-shadow: none; }
 .meal-diary .swipe { border-radius: 0; }
-.meal-diary .swipe-front { background: var(--bg); }
+.meal-diary .swipe-front { background: transparent; }
 .meal-diary .planned-meal-info strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .meal-diary .meal-head .meal-add { border: 0; background: none; box-shadow: none; }
 .meal-diary .meal-more, .meal-diary .planned-meal-check { display: grid; place-items: center; flex: 0 0 40px; width: 40px; height: 44px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: color-mix(in srgb, var(--muted) 55%, transparent); }

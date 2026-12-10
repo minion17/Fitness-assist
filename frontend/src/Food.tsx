@@ -110,7 +110,8 @@ function FoodRow({ item: i, canEdit, onDelete, onGrams, onMove, onCopyToday }: {
   return (
     <div className={i.id < 0 ? 'swipe pending' : 'swipe'} onContextMenu={(e) => { if (canEdit) e.preventDefault() }}>
       {canEdit && (
-        <div className="swipe-actions" aria-hidden={!open}>
+        <div className={`swipe-actions${drag === null ? '' : ' dragging'}`} aria-hidden={!open}
+          style={{ clipPath: `inset(0 0 0 ${Math.max(0, ACTIONS_W + offset)}px)` }}>
           <button tabIndex={open ? 0 : -1} onClick={() => { setGrams(String(i.amount_g)); setMode('grams') }}>Граммы</button>
           <button className="swipe-delete" tabIndex={open ? 0 : -1} onClick={() => { setOpen(false); onDelete(i.id).catch(() => {}) }}>Удалить</button>
         </div>

@@ -48,4 +48,4 @@ def test_switched_off_keeps_the_messages(client):
         async with SessionLocal() as s:
             return await s.scalar(select(func.count()).select_from(ChatCleanup).where(ChatCleanup.chat_id == tg))
 
-    assert client.portal.call(run) == 0 and bot.deleted == []  # taken off the list, nothing deleted
+    assert client.portal.call(run) == 0 and not [d for d in bot.deleted if d[0] == tg]  # taken off the list, nothing deleted (other chats' due messages may go in the same sweep)

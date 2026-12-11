@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { saveSnapshot } from './snapshot'
 import { api, ApiError, postJson, tg } from './telegram'
 import { Sheet } from './ui'
+import { Icon } from './icons'
 
 export type ConsentState = { ok: boolean; health: boolean; url: string | null }
 
@@ -31,18 +32,20 @@ export default function Consent({ url, onDone }: { url: string | null; onDone: (
     <main className="screen consent">
       <h1 className="home-title">Перед началом</h1>
       <p className="sub">Nextly хранит анкету, дневник питания, воду, тренировки и замеры, чтобы считать твою норму и напоминать о важном. Данные не продаём и не передаём рекламным сетям.</p>
-      <section className="card">
+      <section className="consent-options">
         <label className="consent-check">
           <input type="checkbox" checked={main} onChange={(e) => setMain(e.target.checked)} />
+          <span className="consent-mark" aria-hidden="true"><Icon name="tick" size={26} /></span>
           <span><b>Согласен на обработку персональных данных</b><span className="sub">Анкета, дневник, вода, тренировки, замеры — в соответствии с <Policy url={url} />. Фото еды уходят на распознавание и не сохраняются.</span></span>
         </label>
         <label className="consent-check">
           <input type="checkbox" checked={health} onChange={(e) => setHealth(e.target.checked)} />
+          <span className="consent-mark" aria-hidden="true"><Icon name="tick" size={26} /></span>
           <span><b>Учитывать здоровье — по желанию</b><span className="sub">Аллергии и травмы, чтобы не советовать лишнего. Без этой галочки таких вопросов в анкете не будет. Можно поменять в профиле.</span></span>
         </label>
       </section>
       {error && <p className="error" role="alert">{error}</p>}
-      <button className="btn" disabled={!main || busy} onClick={go}>{busy ? 'Сохраняем…' : 'Продолжить'}</button>
+      <button className="btn consent-continue" disabled={!main || busy} onClick={go}>{busy ? 'Сохраняем…' : 'Продолжить'}</button>
       <p className="sub">Удалить аккаунт и все данные можно в любой момент: Профиль → «Удалить аккаунт» или команда /delete в боте.</p>
     </main>
   )

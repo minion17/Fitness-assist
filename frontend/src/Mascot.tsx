@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useBack } from './back'
 import { MASCOT_SKINS, MASCOT_EMOTIONS, readMascotSkin, saveMascotSkin, mascotImage, type MascotEmotion } from './mascotSkins'
+import { NEX_ARMS } from './mascotRig'
+import './mascot-motion.css'
 
 export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, onTap }: {
   progress?: number; skin?: typeof MASCOT_SKINS[number]; emotion?: MascotEmotion; onTap?: () => void
@@ -8,13 +10,16 @@ export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, onTap }
   const [pulse, setPulse] = useState(0)
   const [loaded, setLoaded] = useState('')
   const [faceLoaded, setFaceLoaded] = useState('')
+  const [bodyLoaded, setBodyLoaded] = useState('')
+  const [active, setActive] = useState(false)
   const [motion, setMotion] = useState({ kind: 'idle', serial: 0 })
   const node = useRef<HTMLButtonElement>(null)
   const play = useRef<(kind: 'blink' | 'wink') => void>(() => {})
   const faceId = useId()
   const src = mascotImage(skin, emotion)
   // A clean face plate lets the LED eyes move without swapping the body or its outfit.
-  const ready = loaded === src && faceLoaded === skin.faceBase
+  const ready = loaded === src && faceLoaded === skin.faceBase && bodyLoaded === skin.bodyBase
+  const arms = NEX_ARMS[skin.id as keyof typeof NEX_ARMS] ?? NEX_ARMS.original
   const motionKind = ready ? motion.kind : 'idle'
   const eyeY = skin.id === 'black' ? 640 : 620
   const rightX = skin.id === 'black' ? 760 : 740
@@ -38,7 +43,7 @@ export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, onTap }
       setMotion(m => ({ kind, serial: m.serial + 1 }))
       end = setTimeout(() => { idle(); schedule() }, kind === 'wink' ? 680 : 400)
     }
-    const restart = () => { clear(); idle(); schedule(true) }
+    const restart = () => { clear(); idle(); setActive(available()); schedule(true) }
     play.current = run
     const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
       visible = entries[0]?.isIntersecting ?? false
@@ -58,23 +63,40 @@ export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, onTap }
   // Animate the approved artwork's eye pixels, without redrawing the character's face.
   const eyeSource = emotion === 'sad' || emotion === 'rest' || emotion === 'celebrate'
     ? mascotImage(skin, emotion) : skin.src
-  const eye = (side: 'left' | 'right') => <g clipPath={`url(#${faceId}-${side})`}>
+  const eye = (side: 'left' | 'right') => <g clipPath={`url(#${faceId}-${side})`} filter={`url(#${faceId}-eye-ink)`}>
     <image href={eyeSource} width="1254" height="1254" />
   </g>
-  return <button ref={node} data-eye-motion={motionKind} className={`day-mascot ${progress >= 80 ? 'is-celebrating' : progress >= 40 ? 'is-active' : 'is-starting'}`}
+  const arm = (side: 'left' | 'right') => <g className={`mascot-arm-drift ${side}`} style={{ transformOrigin: `${arms[side].pivot[0]}px ${arms[side].pivot[1]}px` }}>
+    <g className={`mascot-arm ${side}`} style={{ transformOrigin: `${arms[side].pivot[0]}px ${arms[side].pivot[1]}px` }}>
+      <g clipPath={`url(#${faceId}-arm-${side})`}><image href={skin.src} width="1254" height="1254" /></g>
+    </g>
+  </g>
+  return <button ref={node} data-eye-motion={motionKind} data-motion-active={ready && active} data-emotion={emotion ?? 'calm'} className={`day-mascot ${progress >= 80 ? 'is-celebrating' : progress >= 40 ? 'is-active' : 'is-starting'}`}
     aria-label="Некс: подмигнуть" onClick={tap}>
     {pulse > 0 && <span key={pulse} className="mascot-tap-glow" aria-hidden="true" />}
     <span className="mascot-art"><span className="mascot-figure">
-      <img src={src} onLoad={() => setLoaded(src)} alt="Некс" width={1254} height={1254} fetchPriority="high" />
-      <svg className="mascot-led" viewBox="0 0 1254 1254" aria-hidden="true" style={{ visibility: ready ? 'visible' : 'hidden' }}>
+      <img src={src} onLoad={() => setLoaded(src)} alt="Некс" width={1254} height={1254} fetchPriority="high" style={{ opacity: ready ? 0 : 1 }} />
+      <svg className="mascot-led mascot-rig" viewBox="0 0 1254 1254" aria-hidden="true" style={{ visibility: ready ? 'visible' : 'hidden' }}>
         <defs>
+          {/* Lift only the original eye ink/glow, without moving a circular patch of the face. */}
+          <filter id={`${faceId}-eye-ink`} colorInterpolationFilters="sRGB">
+            <feColorMatrix type="matrix" values={`1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  ${skin.id === 'black' ? '-2 0 0 1.65 0' : '0 0 2.4 -.75 0'}`} />
+          </filter>
           <clipPath id={`${faceId}-left`}><ellipse cx="500" cy={eyeY} rx={eyeRadius} ry="91" /></clipPath>
           <clipPath id={`${faceId}-right`}><ellipse cx={rightX} cy={eyeY} rx={eyeRadius} ry="91" /></clipPath>
           <clipPath id={`${faceId}-plate`}><ellipse cx="625" cy={eyeY} rx={skin.id === 'black' ? 260 : 250} ry="115" /></clipPath>
+          <clipPath id={`${faceId}-arm-left`}><path d={arms.left.path} /></clipPath>
+          <clipPath id={`${faceId}-arm-right`}><path d={arms.right.path} /></clipPath>
         </defs>
-        <image className="mascot-face-plate" href={skin.faceBase} width="1254" height="1254" clipPath={`url(#${faceId}-plate)`} onLoad={() => setFaceLoaded(skin.faceBase)} />
-        <g key={motion.serial} className={`mascot-led-motion is-${motionKind}`} fill="currentColor">
-          <g className="mascot-led-eye left" style={{ transformOrigin: `500px ${eyeY}px` }}>{eye('left')}</g><g className="mascot-led-eye right" style={{ transformOrigin: `${rightX}px ${eyeY}px` }}>{eye('right')}</g>
+        <g className="mascot-breathe">
+          <g key={`${skin.id}-${pulse}`} className="mascot-body-reaction">
+            <image className="mascot-body-base" href={skin.bodyBase} width="1254" height="1254" onLoad={() => setBodyLoaded(skin.bodyBase)} />
+            <image className="mascot-face-plate" href={skin.faceBase} width="1254" height="1254" clipPath={`url(#${faceId}-plate)`} onLoad={() => setFaceLoaded(skin.faceBase)} />
+            {arm('left')}{arm('right')}
+            <g key={motion.serial} className={`mascot-led-motion is-${motionKind}`} fill="currentColor">
+              <g className="mascot-led-eye left" style={{ transformOrigin: `500px ${eyeY}px` }}>{eye('left')}</g><g className="mascot-led-eye right" style={{ transformOrigin: `${rightX}px ${eyeY}px` }}>{eye('right')}</g>
+            </g>
+          </g>
         </g>
       </svg>
     </span></span>
@@ -90,7 +112,7 @@ export default function MascotSettings({ onClose }: { onClose: () => void }) {
     <section className="card mascot-settings-preview" aria-label="Предпросмотр маскота">
       <Mascot skin={skin} emotion={emotion} />
       <h2>{skin.name}</h2>
-      <p className="sub">Моргаю сам. Нажми — подмигну</p>
+      <p className="sub">Нажми — помашу и подмигну</p>
     </section>
     <section className="card mascot-skins">
       <h2>Образы</h2>

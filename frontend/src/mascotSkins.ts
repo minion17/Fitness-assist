@@ -1,7 +1,7 @@
 export const MASCOT_SKINS = [
-  { id: 'original', name: 'Классический', src: '/images/mascot/nex-white.png', faceBase: '/images/mascot/nex-face-base.png', emotions: true },
-  { id: 'lime', name: 'Салатовый', src: '/images/mascot/nex-lime.png', faceBase: '/images/mascot/nex-lime-face-base.png', emotions: false },
-  { id: 'black', name: 'Чёрный', src: '/images/mascot/nex-black.png', faceBase: '/images/mascot/nex-black-face-base.png', emotions: false },
+  { id: 'original', name: 'Классический', src: '/images/mascot/nex-white.png', faceBase: '/images/mascot/nex-face-base.png', bodyBase: '/images/mascot/nex-white-body-base.png', emotions: true },
+  { id: 'lime', name: 'Салатовый', src: '/images/mascot/nex-lime.png', faceBase: '/images/mascot/nex-lime-face-base.png', bodyBase: '/images/mascot/nex-lime-body-base.png', emotions: false },
+  { id: 'black', name: 'Чёрный', src: '/images/mascot/nex-black.png', faceBase: '/images/mascot/nex-black-face-base.png', bodyBase: '/images/mascot/nex-black-body-base.png', emotions: false },
 ]
 const SKIN_KEY = 'setly-mascot-skin'
 export function readMascotSkin() {

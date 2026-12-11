@@ -1,0 +1,54 @@
+/* Small independent motions, with anticipation, follow-through and a quiet hold. */
+.day-mascot .mascot-figure,
+.day-mascot.is-active .mascot-figure,
+.day-mascot.is-celebrating .mascot-figure { animation: nex-arrival .45s ease-out both; }
+.mascot-rig { overflow: visible; }
+.mascot-breathe, .mascot-body-reaction, .mascot-arm, .mascot-arm-drift { transform-box: view-box; }
+.mascot-breathe { transform-origin: 627px 1060px; animation: nex-breathe 5.2s cubic-bezier(.45,0,.55,1) infinite; }
+.mascot-body-reaction { transform-origin: 627px 1060px; animation: nex-greeting 2.5s cubic-bezier(.45,0,.25,1) both; }
+.mascot-arm.right { animation: nex-wave 2.5s cubic-bezier(.4,0,.25,1) both; }
+.mascot-arm.left { animation: nex-balance 2.5s cubic-bezier(.4,0,.25,1) both; }
+.mascot-arm-drift.left { animation: nex-arm-breathe 5.2s ease-in-out -.15s infinite; }
+.mascot-arm-drift.right { animation: nex-arm-breathe 5.2s ease-in-out -2.65s infinite reverse; }
+.day-mascot[data-motion-active='false'] .mascot-rig * { animation-play-state: paused !important; }
+.day-mascot[data-emotion='sad'] .mascot-body-reaction { animation-name: nex-soft-nod; }
+.day-mascot[data-emotion='sad'] .mascot-arm,
+.day-mascot[data-emotion='rest'] .mascot-arm,
+.day-mascot[data-emotion='rest'] .mascot-body-reaction { animation: none; }
+.day-mascot[data-emotion='rest'] .mascot-breathe { animation-duration: 6.4s; }
+.day-mascot[data-emotion='celebrate'] .mascot-arm.left { animation-name: nex-cheer-left; }
+.day-mascot[data-emotion='workout-done'] .mascot-body-reaction { animation-name: nex-proud; }
+@keyframes nex-arrival { from { opacity: 0; } to { opacity: 1; } }
+@keyframes nex-breathe {
+  0%,100% { transform: scale(1,1); }
+  48% { transform: scale(.997,1.012); }
+}
+@keyframes nex-greeting {
+  0%,100% { transform: translateY(0) rotate(0); }
+  10% { transform: translateY(2px) rotate(-1.2deg); }
+  30% { transform: translateY(-4px) rotate(2.2deg); }
+  63% { transform: translateY(-2px) rotate(1.3deg); }
+  86% { transform: translateY(0) rotate(-.35deg); }
+}
+@keyframes nex-wave {
+  0%,8%,100% { transform: rotate(0); }
+  28% { transform: rotate(-66deg); }
+  39% { transform: rotate(-48deg); }
+  50% { transform: rotate(-73deg); }
+  61% { transform: rotate(-49deg); }
+  72% { transform: rotate(-64deg); }
+  92% { transform: rotate(2deg); }
+}
+@keyframes nex-balance {
+  0%,100% { transform: rotate(0); }
+  18% { transform: rotate(4deg); }
+  40% { transform: rotate(-5deg); }
+  76% { transform: rotate(-2deg); }
+}
+@keyframes nex-arm-breathe { 0%,100% { transform: rotate(0); } 50% { transform: rotate(1.8deg); } }
+@keyframes nex-soft-nod { 0%,100% { transform: rotate(0); } 42% { transform: rotate(-2deg) translateY(3px); } }
+@keyframes nex-proud { 0%,100% { transform: scale(1); } 32% { transform: scale(1.025,1.015) rotate(-1deg); } 70% { transform: scale(1.01,1.008) rotate(.5deg); } }
+@keyframes nex-cheer-left { 0%,100% { transform: rotate(0); } 30% { transform: rotate(50deg); } 52% { transform: rotate(39deg); } 70% { transform: rotate(48deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .day-mascot .mascot-rig *, .day-mascot .mascot-figure { animation: none !important; }
+}

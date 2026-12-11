@@ -163,11 +163,11 @@ XP: приём пищи — 10 XP один раз на тип приёма в д
 
 Аватар (`backend/bot/assets/avatar.jpg`, исходники — `avatar*.svg`), описание и короткое описание задаются в `backend/bot/profile.py` и применяются ботом при запуске — только если что-то изменилось (отпечаток хранится в `.bot_profile`). Поменять: отредактировать тексты или картинку и перезапустить бота.
 
-Если есть `backend/bot/assets/avatar.mp4`, бот ставит видеоаватарку: кольцо закрывается, растворяется, появляется Некс и подмигивает. Кадр на 4,5 с используется как неподвижная обложка. Видео: 640×640, 7 с, H.264, без звука.
+Если есть `backend/bot/assets/avatar.mp4`, бот ставит видеоаватарку: кольцо закрывается, растворяется, появляется Некс и подмигивает. Кадр на 4,5 с используется как неподвижная обложка. Видео: 960×960, 60 кадров/с, 7 с, H.264, без звука.
 
 `/stickers` открывает существующий набор Некса. При запуске бот заменяет его PNG на соседние `.webm` (512×512, 2,8 с, VP9 с прозрачностью) с сохранением ссылки. `.sticker_pack` хранит отпечатки, чтобы повторно загружать только изменённые видео; при ошибке остаётся прежний стикер. Для обновления нужен владелец набора из `ADMIN_IDS`.
 
-Исходник движения: `scripts/render-nex-motion.mjs`. Команда `node scripts/render-nex-motion.mjs --prepare` собирает локальные проекты HyperFrames в `tools/nex-motion` (аватарка) и `tools/nex-stickers/<эмоция>`. Для аватарки: `npx --yes hyperframes@0.10.29 render tools/nex-motion --format mp4 --quality delivery -o backend/bot/assets/avatar.mp4`. Для каждого стикера: `npx --yes hyperframes@0.10.29 render tools/nex-stickers/<эмоция> --format webm --quality delivery --crf 32 -o backend/bot/assets/stickers/<эмоция>.webm`. Нужны Node 22+ и FFmpeg. `--preview-media` у скрипта дополнительно готовит галерею готовых файлов в `tools/nex-motion-preview`.
+В приложении три образа NEX используют отдельные слои корпуса, рук и исходных глаз: дыхание, приветственный взмах и подмигивание по нажатию. Вне экрана движение приостанавливается; при ограничении движения в настройках устройства анимации отключаются. Исходник экспортируемого движения: `scripts/render-nex-motion.mjs`. Команда `node scripts/render-nex-motion.mjs --prepare` собирает локальные проекты HyperFrames в `tools/nex-motion` (аватарка) и `tools/nex-stickers/<эмоция>`. Для аватарки: `npx --yes hyperframes@0.10.29 render tools/nex-motion --format mp4 --quality delivery -o backend/bot/assets/avatar.mp4`. Для каждого стикера: `npx --yes hyperframes@0.10.29 render tools/nex-stickers/<эмоция> --format webm --quality delivery --crf 32 -o backend/bot/assets/stickers/<эмоция>.webm`. Нужны Node 24+ и FFmpeg. `--preview-media` у скрипта дополнительно готовит галерею готовых файлов в `tools/nex-motion-preview`.
 
 ## Картинки в сообщениях бота
 

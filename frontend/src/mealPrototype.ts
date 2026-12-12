@@ -224,6 +224,7 @@ function setup(input: PlanInput) {
   const pick = (withSnack: boolean) => {
     const fr = fractions(withSnack)
     return slots.map((slot, index) => RECIPES.flatMap(r => {
+      if (r.componentOnly) return [] // Single-product cooking templates are not complete meals.
       if (input.dislikedRecipeIds?.includes(r.id)) return []
       if (input.quick && r.minutes > QUICK) return []
       if (slot === 'snack' ? r.meal !== 'snack' : r.meal === 'snack') return []

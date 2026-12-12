@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { INGREDIENTS } from './mealCatalog'
+import { INGREDIENTS, RECIPES, toBuy } from './mealCatalog'
+import basics from '../../content/products/basics_ru.json'
+import staples from '../../content/products/products.json'
 import { createMealPlan } from './mealPrototype'
 
 describe('ограничения мяса и птицы', () => {
@@ -54,4 +56,50 @@ it('links a product to the shop search', async () => {
   expect(shopSearch('vkusvill', 'Гречка')).toBe('https://vkusvill.ru/search/?type=products&q=%D0%93%D1%80%D0%B5%D1%87%D0%BA%D0%B0')
   expect(shopSearch('magnit', 'Яйца С0')).toBe('https://magnit.ru/search?term=%D0%AF%D0%B9%D1%86%D0%B0%20%D0%A10')
   expect(shopSearch('lavka', 'Кефир')).toBe('https://lavka.yandex.ru/search?text=%D0%9A%D0%B5%D1%84%D0%B8%D1%80')
+})
+
+const templates = [
+  ['plain-boiled-rice', 'rice', 70],
+  ['oatmeal-water', 'oats', 50],
+  ['plain-boiled-chicken', 'rawChicken', 180],
+  ['plain-boiled-egg', 'egg', 55],
+  ['plain-cooked-pasta', 'pasta', 70],
+  ['plain-cooked-buckwheat', 'buckwheat', 70],
+  ['plain-cooked-barley', 'pearlBarley', 70],
+  ['plain-baked-potato', 'rawPotato', 250],
+] as const
+
+describe('базовые рецепты без масла', () => {
+  it.each(templates)('%s использует исходный продукт без пересчёта готового выхода', (id, product, grams) => {
+    const recipe = RECIPES.find(r => r.id === id)!
+    expect(recipe).toBeDefined()
+    expect(recipe.ingredients).toEqual([{ product, grams }])
+    expect(toBuy(product, grams)).toEqual([product, grams])
+    const ingredient = INGREDIENTS[product]
+    const source = [...basics, ...staples].find(p => p.name === ingredient.name)!
+    expect(source).toBeDefined()
+    for (const key of ['kcal', 'protein_g', 'fat_g', 'carbs_g'] as const) {
+      expect(ingredient[key]).toBe(source[key])
+      expect(ingredient[key] * grams / 100).toBeGreaterThanOrEqual(0)
+    }
+    expect(recipe.instructions).toContain('на всю порцию')
+    expect(recipe.instructions).toContain('взвесь весь готовый выход')
+    expect(recipe.instructions).toContain('на 100 г')
+    expect(recipe.instructions).toMatch(/масл[ао]/i)
+  })
+
+  it('не дублирует идентификаторы и названия блюд', () => {
+    expect(new Set(RECIPES.map(r => r.id)).size).toBe(RECIPES.length)
+    expect(new Set(RECIPES.map(r => r.name)).size).toBe(RECIPES.length)
+  })
+})
+
+
+it('не предлагает простые гарниры и отдельные продукты как полный приём пищи', () => {
+  const componentIds = RECIPES.filter(r => r.componentOnly).map(r => r.id)
+  expect(componentIds).toEqual(templates.map(([id]) => id))
+  for (const cookingMode of ['varied', 'daily', 'batch'] as const) {
+    const plan = createMealPlan({ days: 7, calories: 2000, allergies: '', disliked: '', liked: '', cookingMode })
+    expect(plan.days.flatMap(d => d.meals).some(m => componentIds.includes(m.id))).toBe(false)
+  }
 })

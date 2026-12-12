@@ -208,9 +208,12 @@ it('каждая карточка вкуса показывает фото бл�
   for (const recipe of RECIPES) {
     const image = screen.getByRole('img', { name: `Пример блюда: ${recipe.name}` })
     const photo = RECIPE_PHOTOS.has(recipe.id)
-    expect(photo, recipe.id).toBe(true)
+    const basicsWithoutPhotos = ['plain-boiled-rice', 'oatmeal-water', 'plain-boiled-chicken', 'plain-boiled-egg',
+      'plain-cooked-pasta', 'plain-cooked-buckwheat', 'plain-cooked-barley', 'plain-baked-potato']
+    expect(photo, recipe.id).toBe(!basicsWithoutPhotos.includes(recipe.id))
     expect(existsSync(`public/images/recipes/${recipe.id}.jpg`)).toBe(photo)
     if (photo) expect(image.getAttribute('src')).toBe(`/images/recipes/${recipe.id}.jpg`)
+    else expect(image.querySelector('img')?.getAttribute('src'), recipe.id).toMatch(/^\/emoji\//)
   }
   expect(RECIPES.filter(r => r.meal === 'snack').length).toBeGreaterThanOrEqual(6)
   // a tap marks, a second tap unmarks

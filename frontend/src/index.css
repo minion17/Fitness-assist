@@ -1,6 +1,6 @@
 /* Themes: dark (default), light (auto when Telegram is light), green (INCY-like). Set on <html data-theme>. */
 :root, [data-theme='dark'] {
-  --bg: #0e0f12; --card: #17191d; --card-2: #22252a; --line: #2a2d33; --card-border: rgba(255,255,255,.06);
+  --bg: #0e0f12; --card: rgba(23,25,29,.62); --card-2: rgba(34,37,42,.46); --line: rgba(242,243,245,.08); --card-border: rgba(242,243,245,.035);
   --text: #f2f3f5; --muted: #9aa0a8;
   --accent: #c8f169; --accent-text: var(--accent); --warn: #ffa94d;
   --primary-bg: var(--accent); --primary-fg: #0e0f12;
@@ -10,10 +10,11 @@
   --streak: #ffb35c;
   --font: 'Onest Variable', 'Onest', -apple-system, 'Segoe UI', Roboto, sans-serif; --font-display: var(--font);
   --radius: 20px; --ring-w: 18px;
+  --panel-gradient: linear-gradient(135deg, color-mix(in srgb, var(--accent) 4%, transparent), transparent 68%);
   color-scheme: dark;
 }
 [data-theme='light'] {
-  --bg: #f3f4f6; --card: #ffffff; --card-2: #eceef1; --line: #e3e5e9; --card-border: #e3e5e9;
+  --bg: #f3f4f6; --card: rgba(255,255,255,.78); --card-2: rgba(236,238,241,.58); --line: rgba(18,19,22,.08); --card-border: rgba(18,19,22,.055);
   --text: #121316; --muted: #5f6670;
   --accent-text: #3f6200;
   --primary-bg: #121316; --primary-fg: #ffffff;
@@ -24,7 +25,7 @@
   color-scheme: light;
 }
 [data-theme='green'] {
-  --bg: #0e1510; --card: #172019; --card-2: #1f2b22; --line: #24302a; --card-border: transparent;
+  --bg: #0e1510; --card: rgba(23,32,25,.62); --card-2: rgba(31,43,34,.46); --line: rgba(221,230,222,.08); --card-border: rgba(221,230,222,.035);
   --text: #dde6de; --muted: #8fa595;
   --accent: #c3e04a; --accent-text: #c3e04a;
   --primary-bg: #2a3418; --primary-fg: #c3e04a;
@@ -58,7 +59,7 @@ h1 { font-size: 26px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 4
 h2 { font-size: 15px; font-weight: 700; }
 .sub { font-size: 13px; color: var(--muted); }
 
-.card { background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.card { background: var(--panel-gradient), var(--card); border: 1px solid var(--card-border); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .link { font-size: 13px; color: var(--accent-text); font-weight: 600; }
 
@@ -607,7 +608,7 @@ h1 { font-size: 28px; letter-spacing: -.035em; }
 /* Light theme. Quiet white cards on a cool grey page; the colour goes into one place per screen — the hero card
    (day, nutrition, profile, period summary) is filled with a light tint of the accent, as the glow does in dark. */
 [data-theme='light'] {
-  --bg: #eef0f3; --card-2: #f3f5f7; --line: #e6e9ed; --card-border: #e4e7eb; --muted: #59606a;
+  --bg: #eef0f3; --card-2: rgba(243,245,247,.58); --line: rgba(18,19,22,.08); --card-border: rgba(18,19,22,.055); --muted: #59606a;
   --ring-track: #e6e9ed; --nutrition-ring-track: #e1e5ea;
   --nav-active-bg: color-mix(in srgb, var(--accent) 16%, #fff); --nav-active-fg: var(--accent-text);
   --shadow: 0 1px 2px rgba(16,24,40,.05), 0 8px 24px rgba(16,24,40,.06);
@@ -621,7 +622,7 @@ h1 { font-size: 28px; letter-spacing: -.035em; }
 }
 [data-theme='light'] :is(.nutrition-summary, .profile-identity, .progress-overview) .bar,
 [data-theme='light'] :is(.profile-identity) .avatar { background: rgba(255,255,255,.75); }
-[data-theme='light'] .progress-overview .progress-summary > .card { background: rgba(255,255,255,.7); }
+[data-theme='light'] .progress-overview .progress-summary > .card { background: var(--panel-gradient), var(--card-2); }
 [data-theme='light'] .progress-overview .progress-summary { background: transparent; gap: 6px; }
 [data-theme='light'] .day-card .daily-progress-ring::before { display: none; }
 [data-theme='light'] .nutrition-summary .ring-wrap svg { filter: none; }
@@ -789,7 +790,7 @@ button:not(:disabled):active, .btn:not(:disabled):active, summary:active { trans
 :root:not([data-theme]) h1, [data-theme='dark'] h1 { font-family: var(--font-display); font-weight: 750; letter-spacing: -.025em; font-size: 24px; }
 :root:not([data-theme]) .btn, [data-theme='dark'] .btn { border-radius: 14px; }
 :root:not([data-theme]) .card:not(.card .card):not(.nutrition-summary), [data-theme='dark'] .card:not(.card .card):not(.nutrition-summary) {
-  background-image: linear-gradient(180deg, rgba(255,255,255,.035), transparent 40%);
+  background-image: var(--panel-gradient), linear-gradient(180deg, rgba(255,255,255,.018), transparent 40%);
 }
 
 [data-theme='light'] { --radius: 24px; }
@@ -1766,7 +1767,7 @@ details[open] > :not(summary) { animation: fade .22s ease-out; }
 .food-photo { object-fit: cover; padding: 0; }
 .feel { margin-top: 12px; border-top: 1px solid var(--line); }
 /* depth: a hairline of light on the top edge (glass), a soft shadow under; the main cards get a faint accent glow */
-:root { --card-edge: rgba(255, 255, 255, .055); --card-shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 10px 28px -12px rgba(0, 0, 0, .55); }
+:root { --card-edge: rgba(255, 255, 255, .025); --card-shadow: 0 6px 24px -14px rgba(0, 0, 0, .2); }
 [data-theme='light'] { --card-edge: rgba(255, 255, 255, .9); --card-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 10px 26px -14px rgba(16, 24, 40, .18); }
 .card { box-shadow: inset 0 1px 0 var(--card-edge), var(--card-shadow); }
 .screen .card .card { box-shadow: inset 0 1px 0 var(--card-edge); } /* nested tiles: no stacked shadows */
@@ -2564,13 +2565,13 @@ body::before {
 
 /* Quiet card edges follow the ambient colour without flattening the sections. */
 .screen:is([data-screen='workouts'], [data-screen='progress'], [data-screen='profile']) {
-  --quiet-edge: color-mix(in srgb, var(--text) 6%, transparent);
+  --quiet-edge: var(--card-border);
   --quiet-glow: color-mix(in srgb, var(--accent) 5%, transparent);
 }
 .screen:is([data-screen='workouts'], [data-screen='progress'], [data-screen='profile']) > .card,
 .screen[data-screen='workouts'] .lib-entry,
 .screen[data-screen='workouts'] .programs-entry {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 3%, transparent), transparent 65%), color-mix(in srgb, var(--card) 88%, transparent);
+  background: var(--panel-gradient), var(--card);
   border: 1px solid var(--quiet-edge);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 3%, transparent), 0 4px 22px -10px var(--quiet-glow);
 }
@@ -2584,8 +2585,8 @@ body::before {
 .profile-data-title img { width: 30px; height: 34px; object-fit: contain; }
 .profile-overview .profile-metrics > .card,
 .profile-overview .profile-norm > div {
-  background: color-mix(in srgb, var(--card-2) 46%, transparent);
-  border: 1px solid color-mix(in srgb, var(--text) 4%, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 2%, transparent), transparent 70%), var(--card-2);
+  border: 1px solid var(--card-border);
   box-shadow: none;
 }
 .profile-overview .profile-metrics .sub { font-size: 13px; font-weight: 600; color: var(--text); }

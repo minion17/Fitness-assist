@@ -5,6 +5,11 @@ export type Product = Macros & {
   id: number; name: string; brand: string | null; category: string | null
   portion_g?: number | null; portion_name?: string | null // typical serving, e.g. 610 g «пицца»
   piece_g?: number | null; piece_name?: string | null; ml_g?: number | null; tbsp_g?: number | null // other units, in grams
+  retail_key?: string | null; retail_searchable?: boolean
+  manufacturer?: string | null; nutrition_basis?: string | null
+  sugar_g?: number | null; salt_g?: number | null; fiber_g?: number | null
+  stores?: string[]
+  sources?: { store: string; url: string; observed_date?: string | null; checked_date?: string | null; kind?: string | null; basis?: string }[]
   barcode?: string | null
   unverified?: boolean // added by one user from the package, not yet checked by others
 }

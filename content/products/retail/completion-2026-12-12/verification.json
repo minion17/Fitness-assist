@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-12",
+  "queries": 1500,
+  "distinct_intents": 409,
+  "retail_nonempty": 1388,
+  "recipe_template_only": 101,
+  "personal_recipe_required": 9,
+  "ambiguous_identity": 2,
+  "active_retail_cards": 10683,
+  "new_cards_this_stage": 13,
+  "held_existing_cards": 1,
+  "new_recipes_this_stage": 10,
+  "total_recipes": 304,
+  "scenario_sha256": "07e1756455cde1b475ada20abec937e2c1a4f49e17b232c5650a5b33f497e22d",
+  "results_sha256": "787d85e374c95218595a5638bef569d8f66bcc5179b7b1cb9a9eadf6ad921128",
+  "frontend_tests": {
+    "full_suite_passed": 234,
+    "targeted_suite_passed": 9
+  },
+  "backend_tests": {
+    "retail": 70,
+    "recipe_calculation_and_fixture": 4,
+    "recipe_api": 1
+  },
+  "production_changed": false,
+  "nonempty_is_semantic_success": false,
+  "snapshot_sha256": "d8ceff752a26d748489ec2ed3550c86efc51369dbe3b9a7947d145f6c5e10804",
+  "repeat_import": {
+    "added": 0,
+    "updated": 0,
+    "unchanged": 10683,
+    "hidden": 0,
+    "conflicts": 0
+  }
+}

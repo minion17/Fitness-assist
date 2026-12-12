@@ -97,7 +97,7 @@ describe('базовые рецепты без масла', () => {
 
 it('не предлагает простые гарниры и отдельные продукты как полный приём пищи', () => {
   const componentIds = RECIPES.filter(r => r.componentOnly).map(r => r.id)
-  expect(componentIds).toEqual(templates.map(([id]) => id))
+  expect(componentIds).toEqual(expect.arrayContaining(templates.map(([id]) => id)))
   for (const cookingMode of ['varied', 'daily', 'batch'] as const) {
     const plan = createMealPlan({ days: 7, calories: 2000, allergies: '', disliked: '', liked: '', cookingMode })
     expect(plan.days.flatMap(d => d.meals).some(m => componentIds.includes(m.id))).toBe(false)

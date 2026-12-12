@@ -1,0 +1,71 @@
+import unittest
+from sqlalchemy import create_engine, select
+from sqlalchemy.orm import Session
+from backend.database.models import Product
+from backend.seed.retail_import import import_products
+from backend.api.quick_food import product_out
+
+class ImportTests(unittest.TestCase):
+ def setUp(self):
+  self.engine=create_engine('sqlite://');Product.__table__.create(self.engine);self.s=Session(self.engine)
+ def tearDown(self):self.s.close();self.engine.dispose()
+ def row(self,**extra):
+  return dict(retail_key='stable-a',name='Гречка Тест 800г',brand='Тест',manufacturer='Тестовый завод',category='Крупы',kcal=350,protein_g=12,fat_g=3,carbs_g=65,sugar_g=0,salt_g=None,fiber_g=None,barcode=None,nutrition_basis='100 g',sources=[dict(store='Магнит',url='https://magnit.ru/product/1',basis='100 g',checked_date='2026-12-02')],review_state='source_checked',**extra)
+ def test_idempotent_and_metadata_preserved(self):
+  self.assertEqual(import_products(self.s,[self.row()])['added'],1);self.s.commit()
+  self.assertEqual(import_products(self.s,[self.row()])['added'],0);self.s.commit()
+  products=list(self.s.scalars(select(Product)));self.assertEqual(len(products),1)
+  dto=product_out(products[0]);self.assertEqual(dto['stores'],['Магнит']);self.assertEqual(dto['sugar_g'],0);self.assertIsNone(dto['fiber_g']);self.assertEqual(dto['manufacturer'],'Тестовый завод')
+ def test_reviewed_aliases_update_without_duplicating_food(self):
+  row=self.row();import_products(self.s,[row]);self.s.commit()
+  row['search_aliases']=['Крупа гречневая']
+  self.assertEqual(import_products(self.s,[row])['updated'],1);self.s.commit()
+  p=self.s.scalar(select(Product));self.assertIn('крупа гречневая',p.search_text)
+  self.assertEqual(p.name,row['name']);self.assertEqual(p.kcal,row['kcal'])
+  self.assertEqual(import_products(self.s,[row])['unchanged'],1)
+  row['search_aliases']='not a list'
+  from backend.seed.retail_import import validate
+  with self.assertRaises(ValueError):validate([row])
+ def test_retail_liquid_without_density_is_not_assumed_one(self):
+  row=self.row();row['name']='Молоко Тест 2.5% 1л'
+  import_products(self.s,[row]);self.s.commit()
+  dto=product_out(self.s.scalar(select(Product)))
+  self.assertIsNone(dto['ml_g']);self.assertIsNone(dto['tbsp_g'])
+ def test_removed_card_is_hidden_without_deleting_history_target(self):
+  import_products(self.s,[self.row()]);self.s.commit();import_products(self.s,[]);self.s.commit()
+  p=self.s.scalar(select(Product));self.assertIsNotNone(p);self.assertFalse(p.retail_searchable)
+ def test_changed_known_nutrition_does_not_overwrite(self):
+  import_products(self.s,[self.row()]);self.s.commit();row=self.row();row['fat_g']=9
+  result=import_products(self.s,[row]);self.s.commit();p=self.s.scalar(select(Product));self.assertEqual(p.fat_g,3);self.assertFalse(p.retail_searchable);self.assertEqual(result['conflicts'],1)
+ def test_incomplete_batch_is_rejected_atomically(self):
+  row=self.row();row['carbs_g']=None
+  with self.assertRaises(ValueError):import_products(self.s,[self.row(),row])
+  self.assertEqual(list(self.s.scalars(select(Product))),[])
+ def test_known_optional_nutrient_conflict_is_held(self):
+  import_products(self.s,[self.row()]);self.s.commit();row=self.row();row['sugar_g']=2
+  result=import_products(self.s,[row]);self.s.commit();p=self.s.scalar(select(Product));self.assertEqual(p.sugar_g,0);self.assertFalse(p.retail_searchable);self.assertEqual(result['conflicts'],1)
+ def test_untrusted_source_url_is_rejected(self):
+  row=self.row();row['sources']=[{'store':'Магнит','url':'https://magnit.ru.evil.example/product/1','basis':'100 g'}]
+  with self.assertRaises(ValueError):import_products(self.s,[row])
+ def test_additional_verified_retail_hosts(self):
+  for store,host in [('Купер / АШАН','kuper.ru'),('Купер / Перекрёсток','kuper.ru'),('Сойка','shop.soyka.ru'),('Яндекс Лавка / Яндекс Маркет','market.yandex.ru')]:
+   row=self.row();row['sources']=[dict(store=store,url='https://'+host+'/product/1',basis='100 g')]
+   from backend.seed.retail_import import validate
+   validate([row])
+   row['sources'][0]['url']='https://'+host+'.evil.example/product/1'
+   with self.assertRaises(ValueError):validate([row])
+ def test_legacy_product_stays_searchable(self):
+  p=Product(name='Свой продукт',kcal=100,protein_g=5,fat_g=5,carbs_g=5);self.s.add(p);self.s.commit()
+  import_products(self.s,[]);self.s.commit();self.assertIsNone(p.retail_key);self.assertTrue(p.retail_searchable)
+ def test_dry_run_combines_base_and_supplement_before_validation(self):
+  import json,subprocess,sys,tempfile
+  from pathlib import Path
+  with tempfile.TemporaryDirectory() as directory:
+   base=Path(directory)/'base.json';extra=Path(directory)/'extra.json'
+   base.write_text(json.dumps([self.row()]));row=self.row();row.update(retail_key='stable-b',name='Рис Тест 800г');extra.write_text(json.dumps([row]))
+   result=subprocess.run([sys.executable,'-m','backend.seed.retail_import',str(base),'--supplement',str(extra)],capture_output=True,text=True)
+   self.assertEqual(result.returncode,0,result.stderr);self.assertEqual(json.loads(result.stdout)['valid_products'],2)
+   extra.write_text(json.dumps([self.row()]))
+   duplicate=subprocess.run([sys.executable,'-m','backend.seed.retail_import',str(base),'--supplement',str(extra)],capture_output=True,text=True)
+   self.assertNotEqual(duplicate.returncode,0)
+if __name__=='__main__':unittest.main()

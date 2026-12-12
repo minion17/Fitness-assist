@@ -1,0 +1,9 @@
+.retail-catalog { padding-bottom: 80px; }
+.retail-catalog .field input { width: 100%; padding: 14px; border: 1px solid var(--line, #ddd); border-radius: 12px; background: var(--card, #fff); color: inherit; font: inherit; }
+.retail-result { display: flex; flex-direction: column; gap: 7px; width: 100%; background: none; border: 0; text-align: left; color: inherit; padding: 0; font: inherit; cursor: pointer; }
+.retail-result span, .retail-info { font-size: 14px; line-height: 1.55; }
+.retail-info { padding-top: 12px; }
+.retail-info p { margin: 5px 0; }
+.retail-source-links { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.retail-source-links a { color: var(--accent, #a44c25); overflow-wrap: anywhere; }
+.retail-catalog-button { width: 100%; margin: 10px 0; }

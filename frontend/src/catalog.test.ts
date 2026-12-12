@@ -24,3 +24,23 @@ test('local search: word starts, changed endings, the word before what I ate, pl
   expect(localSearch('ог')[0].id).toBe(5)
   expect(JSON.parse(localStorage.getItem('setly-catalog')!).items[0]).toMatchObject({ id: 5, mine: true })
 })
+
+test('cached search understands the same brand spellings and fat constraints as the server', async () => {
+  const items = [p(1, 'Сыр творожный Hochland'), p(2, 'Хлебцы Dr.Korner'), p(3, "Хлеб тостовый Harry's"),
+    p(4, 'ISEY SKYR натуральный'), p(5, 'Творог 5% 200г'), p(6, 'Творог 2%, 180г'), p(7, 'Томаты свежие')]
+  localStorage.setItem('setly-catalog', JSON.stringify({ at: Date.now(), items }))
+  const { fits, localSearch } = await import('./catalog')
+  expect(fits(items[0], 'сыр хохланд')).toBe(true)
+  expect(fits(items[1], 'хлебцы доктор корнер')).toBe(true)
+  expect(fits(items[2], 'хлеб харрис')).toBe(true)
+  expect(fits(items[3], 'скайр натуральный')).toBe(true)
+  expect(fits(items[6], 'помидор')).toBe(true)
+  expect(localSearch('творог 2').map(x => x.id)).toEqual([6])
+  expect(localSearch('сыр хохланд').map(x => x.id)).toEqual([1])
+})
+
+test('plant milk is found under its labelled drink name', async () => {
+  const { fits } = await import('./catalog')
+  expect(fits(p(1, 'Напиток овсяный Nemoloko классический 3.2% 1л'), 'молоко овсяное немолоко')).toBe(true)
+  expect(fits(p(2, 'Молоко 2.5%'), 'молоко овсяное немолоко')).toBe(false)
+})

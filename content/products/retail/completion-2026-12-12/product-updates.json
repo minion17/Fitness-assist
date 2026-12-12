@@ -1,0 +1,537 @@
+[
+  {
+    "retail_key": "a92e0164f603f5fd5f2f",
+    "name": "Горбуша натуральная Пр!ст, 250г",
+    "brand": "Пр!ст",
+    "category": "Рыба и морепродукты",
+    "manufacturer": "ООО \"Русский рыбный мир\"",
+    "barcode": null,
+    "kcal": 138.0,
+    "protein_g": 21.0,
+    "fat_g": 6.0,
+    "carbs_g": 0.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Перекрёсток"
+    ],
+    "sources": [
+      {
+        "source_record_id": "31577",
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/812/p/gorbusa-naturalnaa-pr-st-250g-3653861",
+        "observed_date": "2026-11-25",
+        "checked_date": "2026-12-02",
+        "kind": "retained_indexed_official_text",
+        "snapshot_sha256": "994f81aa69cec0ba7f31d01bd15970621941d12a0e4a4d0dd19669514efed90c",
+        "basis": "100 g"
+      }
+    ],
+    "review_state": "source_checked",
+    "search_aliases": [
+      "горбуша консервированная"
+    ]
+  },
+  {
+    "retail_key": "886e0e4af193f1eaf42e",
+    "name": "Тунец ЛЕНТА филе в собственном соку, 160г",
+    "brand": "ЛЕНТА",
+    "category": "Рыба и морепродукты",
+    "manufacturer": "Thai Union Frozen products Publik Company limited, Таиланд",
+    "barcode": null,
+    "kcal": 72.7,
+    "protein_g": 16.2,
+    "fat_g": 0.4,
+    "carbs_g": 0.8,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Лента"
+    ],
+    "sources": [
+      {
+        "source_record_id": "lenta-389798",
+        "store": "Лента",
+        "url": "https://lenta.com/product/rybnye-konservy-tunec-file-v-ss-kitajj-tailand-160g-389798/",
+        "observed_date": "2026-11-29",
+        "checked_date": "2026-12-02",
+        "kind": "browser_page",
+        "snapshot_sha256": "6b66a29eec51084ca813e5ff5962640f7cff717281cc4e13c0e0772f9da8bf3e",
+        "basis": "100 g"
+      }
+    ],
+    "review_state": "source_checked",
+    "search_aliases": [
+      "тунец консервированный без масла"
+    ]
+  },
+  {
+    "retail_key": "f5b763a90ef3ce0ae968",
+    "name": "Курага без косточки сушёная Маркет Перекрёсток, 150г",
+    "brand": "Маркет",
+    "category": "Орехи, семена и сухофрукты",
+    "manufacturer": "ООО Деловое партнёрство",
+    "barcode": null,
+    "kcal": 230.0,
+    "protein_g": 5.0,
+    "fat_g": 0.5,
+    "carbs_g": 51.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Перекрёсток"
+    ],
+    "sources": [
+      {
+        "source_record_id": "42108",
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/160/p/kuraga-bez-kostocki-susenaa-market-perekrestok-150g-3640849",
+        "observed_date": "2026-11-25",
+        "checked_date": "2026-12-02",
+        "kind": "retained_indexed_official_text",
+        "snapshot_sha256": "4665c70dfb8bd5f38af37aebac02eb5abc2929750568f212e9db99e4e232c620",
+        "basis": "100 g"
+      }
+    ],
+    "review_state": "source_checked",
+    "search_aliases": [
+      "без добавленного сахара"
+    ]
+  },
+  {
+    "retail_key": "user-gap-fd7db07896b6a2592035",
+    "name": "Протеин сывороточный ВкусВилл Ваниль",
+    "official_product_name": "Протеин сывороточный «Ваниль»",
+    "brand": "ВкусВилл",
+    "manufacturer": null,
+    "category": "Спортивное питание",
+    "kcal": 391.7,
+    "protein_g": 80,
+    "fat_g": 3.3,
+    "carbs_g": 10,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "sources": [
+      {
+        "store": "ВкусВилл",
+        "url": "https://vkusvill.ru/goods/protein-syvorotochnyy-vanil-53140/",
+        "basis": "100 g",
+        "checked_date": "2026-12-05"
+      }
+    ],
+    "closes_intent": "protein",
+    "evidence_origin": "fresh_official_html",
+    "search_aliases": [
+      "порошок"
+    ]
+  },
+  {
+    "retail_key": "1f397442119c391b4fab",
+    "name": "Йогурт Yogurt Shop кокосовый термостатный растительный с бифидобактериями, 170г",
+    "brand": null,
+    "category": "Молоко и кисломолочные продукты",
+    "manufacturer": null,
+    "barcode": null,
+    "kcal": 139.0,
+    "protein_g": 1.2,
+    "fat_g": 13.0,
+    "carbs_g": 1.5,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Перекрёсток"
+    ],
+    "sources": [
+      {
+        "source_record_id": "42307",
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/119/p/jogurt-yogurt-shop-kokosovyj-termostatnyj-rastitelnyj-s-bifidobakteriami-170g-4276769",
+        "observed_date": "2026-11-25",
+        "checked_date": "2026-12-02",
+        "kind": "retained_indexed_official_text",
+        "snapshot_sha256": "aa441a82e2bfb56726e260d527ab3619b7836d9fa494b050cba5c7b0a2d8a7cf",
+        "basis": "100 g"
+      }
+    ],
+    "review_state": "source_checked",
+    "search_aliases": [
+      "без добавленного сахара"
+    ]
+  },
+  {
+    "retail_key": "195b593f8d6e1785221b",
+    "name": "Малина свежезамороженная",
+    "brand": null,
+    "category": "Овощи, фрукты, ягоды и грибы",
+    "manufacturer": null,
+    "barcode": null,
+    "kcal": 40.9,
+    "protein_g": 0.8,
+    "fat_g": 0.5,
+    "carbs_g": 8.3,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "ВкусВилл"
+    ],
+    "sources": [
+      {
+        "source_record_id": "1811",
+        "store": "ВкусВилл",
+        "url": "https://vkusvill.ru/goods/malina-svezhezamorozhennaya-19656/",
+        "observed_date": "2026-11-24",
+        "checked_date": "2026-12-02",
+        "kind": "refreshed_official_html",
+        "snapshot_sha256": "b5c57aa4f11a74edc5ea7c65de7491fe3f2220b0efced360ed21eb48763a5d70",
+        "basis": "100 g"
+      }
+    ],
+    "review_state": "source_checked",
+    "search_aliases": [
+      "без добавленного сахара"
+    ]
+  },
+  {
+    "retail_key": "expand-fe55a2e54c9cd77b4e25",
+    "name": "Пицца Dr.Oetker Ristorante 4 сыра, 340г",
+    "official_product_name": "Пицца Dr.Oetker Ristorante 4 сыра, 340г",
+    "brand": null,
+    "manufacturer": null,
+    "category": "Полуфабрикаты",
+    "kcal": 265.0,
+    "protein_g": 11.0,
+    "fat_g": 14.0,
+    "carbs_g": 24.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/58/p/picca-dr-oetker-ristorante-4-syra-340g-18793",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "evidence_file": "deficits/search/batch-67.json",
+    "evidence_sha256": "30235c2899b19219f089b11396148f0cd9753c1ac0bac2dd917fa664e248c8a5",
+    "search_aliases": [
+      "пицца замороженная"
+    ]
+  },
+  {
+    "retail_key": "replacement165-44a738f6b4a360680396",
+    "name": "Круассан классический. Пекарня",
+    "brand": null,
+    "manufacturer": null,
+    "category": "Булочки и сдоба",
+    "barcode": null,
+    "kcal": 427.06,
+    "protein_g": 8.5,
+    "fat_g": 18.34,
+    "carbs_g": 57.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "ВкусВилл"
+    ],
+    "sources": [
+      {
+        "source_record_id": "49975",
+        "store": "ВкусВилл",
+        "url": "https://vkusvill.ru/goods/kruassan-klassicheskiy-pekarnya-49975/",
+        "observed_date": "2026-12-04",
+        "checked_date": "2026-12-04",
+        "basis": "100 g",
+        "kind": "direct_page",
+        "snapshot_sha256": "22fd0cde4c6e1ea740eb16548962307d2f419d0f2ceb57c3859086922078eeaa",
+        "snapshot_file": "vkusvill-pages/44a738f6b4a360680396f313986de694956270d2847b7ae61e9633fcb1ad35eb.gz"
+      }
+    ],
+    "review_state": "source_checked",
+    "collection_group": "buns",
+    "held_reasons": [],
+    "source_nutrition": [
+      {
+        "kcal": 427.06,
+        "protein_g": 8.5,
+        "fat_g": 18.34,
+        "carbs_g": 57.0,
+        "sugar_g": null,
+        "salt_g": null,
+        "fiber_g": null,
+        "manufacturer": null,
+        "source_nutrition": "{\"белки\": 8.5, \"жиры\": 18.34, \"ккал\": 427.06, \"углеводы\": 57.0}",
+        "source_nutrition_origin": "retail_summary"
+      }
+    ],
+    "search_aliases": [
+      "без начинки"
+    ]
+  },
+  {
+    "retail_key": "73de779f711fa7086036",
+    "name": "Лечо Дядя Ваня закарпатское с/б 680 г",
+    "brand": null,
+    "category": "Овощи, фрукты, ягоды и грибы",
+    "manufacturer": null,
+    "barcode": null,
+    "kcal": 26.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 6.5,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "ВкусВилл"
+    ],
+    "sources": [
+      {
+        "source_record_id": "vkusvill-40571-b46fdae8d97a",
+        "store": "ВкусВилл",
+        "url": "https://vkusvill.ru/goods/lecho-dyadya-vanya-zakarpatskoe-s-b-680-g-40571/",
+        "observed_date": "2026-11-28",
+        "checked_date": "2026-12-02",
+        "kind": "direct_page",
+        "snapshot_sha256": "3579f666682b4f55e648ac2c484c8dd6be1e0bf83e5e014650f214b105fdeead",
+        "basis": "100 g"
+      }
+    ],
+    "review_state": "source_checked",
+    "search_aliases": [
+      "лечо консервированное"
+    ]
+  },
+  {
+    "retail_key": "a173c62da2364acfa969",
+    "name": "Йогурт греческий 2%",
+    "brand": null,
+    "category": "Молоко и кисломолочные продукты",
+    "manufacturer": null,
+    "barcode": null,
+    "kcal": 66.0,
+    "protein_g": 8.0,
+    "fat_g": 2.0,
+    "carbs_g": 4.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "ВкусВилл"
+    ],
+    "sources": [
+      {
+        "source_record_id": "vkusvill-118658-1343c23c9ace",
+        "store": "ВкусВилл",
+        "url": "https://vkusvill.ru/goods/yogurt-grecheskiy-2-118658/",
+        "observed_date": "2026-11-28",
+        "checked_date": "2026-12-02",
+        "kind": "direct_page",
+        "snapshot_sha256": "934a08963b74249a47d6523efd4f1cd586415ef59bd19daf18289b530af6526f",
+        "basis": "100 g"
+      }
+    ],
+    "review_state": "source_checked",
+    "search_aliases": [
+      "натуральный",
+      "ВкусВилл"
+    ]
+  },
+  {
+    "retail_key": "gap-97637cdffcf3683ad649",
+    "name": "Сырок глазированный Чудо Шоколад 25.6% 40г",
+    "brand": "Чудо",
+    "category": "Молочные десерты",
+    "manufacturer": null,
+    "barcode": null,
+    "kcal": 396.0,
+    "protein_g": 9.7,
+    "fat_g": 25.6,
+    "carbs_g": 31.7,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Пятёрочка"
+    ],
+    "sources": [
+      {
+        "source_record_id": "gap-97637cdffcf3683ad649",
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/syrok-glazirovannyy-chudo-shokolad-25-6-40g--3472063/",
+        "observed_date": "2026-12-03",
+        "checked_date": "2026-12-03",
+        "basis": "100 g",
+        "kind": "retained_indexed_official_page",
+        "snapshot_sha256": "d479971abfead8f928760850a9845d468afdd44d586c51c93e49ec35c485fdfe"
+      }
+    ],
+    "review_state": "source_checked",
+    "search_aliases": [
+      "творожный"
+    ]
+  },
+  {
+    "retail_key": "expand-ca0f645cee23b05ec462",
+    "name": "Водоросли нори Чим Чим морские сушеные, 24г",
+    "official_product_name": "Водоросли нори Чим Чим морские сушеные, 24г",
+    "brand": null,
+    "manufacturer": null,
+    "category": "Снеки",
+    "kcal": 390.0,
+    "protein_g": 44.0,
+    "fat_g": 6.0,
+    "carbs_g": 40.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/718/p/vodorosli-nori-cim-cim-morskie-susenye-24g-3954728",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "evidence_file": "deficits/search/batch-014.json",
+    "evidence_sha256": "68f206cc51ec1d0aa218ddfcb88953f7577189bedec9429ac839abe02dd08148",
+    "search_aliases": [
+      "для суши"
+    ]
+  },
+  {
+    "retail_key": "gap-bf8cd779aef92d05ed0d",
+    "name": "Батончик BombBar Брауни неглазированный 60г",
+    "brand": "BombBar",
+    "category": "Спортивное питание",
+    "manufacturer": null,
+    "barcode": null,
+    "kcal": 294.0,
+    "protein_g": 33.0,
+    "fat_g": 9.0,
+    "carbs_g": 8.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Пятёрочка"
+    ],
+    "sources": [
+      {
+        "source_record_id": "gap-bf8cd779aef92d05ed0d",
+        "store": "Пятёрочка",
+        "url": "https://5ka.ru/product/batonchik-bombbar-brauni-neglazirovannyy-60g--4412391/",
+        "observed_date": "2026-12-03",
+        "checked_date": "2026-12-03",
+        "basis": "100 g",
+        "kind": "retained_indexed_official_page",
+        "snapshot_sha256": "8aa55d09d2b42cac597e0ec362fe9674f875a8d3f845e6532d7364e70069068d"
+      }
+    ],
+    "review_state": "source_checked",
+    "search_aliases": [
+      "шоколад"
+    ]
+  },
+  {
+    "retail_key": "gap251205-3d615f8dd4c85e59b3f5",
+    "name": "Соус томатный FILIPPO BERIO Арраббьята, 340г",
+    "brand": "FILIPPO BERIO",
+    "manufacturer": null,
+    "category": "Соусы",
+    "barcode": null,
+    "kcal": 57.0,
+    "protein_g": 1.1,
+    "fat_g": 3.4,
+    "carbs_g": 5.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Лента"
+    ],
+    "sources": [
+      {
+        "source_record_id": "656330",
+        "store": "Лента",
+        "url": "https://lenta.com/product/sous-tomatnyjj-arrabbyata-st-italiya-340g-656330/",
+        "observed_date": "2026-12-05",
+        "checked_date": "2026-12-05",
+        "basis": "100 g",
+        "kind": "retained_indexed_official_page",
+        "snapshot_sha256": "e8c09baee87b41a6b1ef187dcdedbc39c2955994f453e0013cc8f0410ae4d954",
+        "snapshot_file": "search/batch-014.json"
+      }
+    ],
+    "review_state": "source_checked",
+    "collection_group": "sauces",
+    "held_reasons": [],
+    "source_title": "Соус томатный FILIPPO BERIO Арраббьята, 340г",
+    "search_aliases": [
+      "для пасты"
+    ]
+  },
+  {
+    "retail_key": "fa54b6b7bb2a6d87f521",
+    "name": "Молоко безлактозное ультрапастеризованное Neo High Protein 0.5% 950г",
+    "brand": "Neo",
+    "category": "Молоко и кисломолочные продукты",
+    "manufacturer": "Вимм-Билль-Данн",
+    "barcode": null,
+    "kcal": 45.0,
+    "protein_g": 5.3,
+    "fat_g": 0.5,
+    "carbs_g": 4.8,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "nutrition_basis": "100 g",
+    "stores": [
+      "Магнит"
+    ],
+    "sources": [
+      {
+        "source_record_id": "magnit-8000104060",
+        "store": "Магнит",
+        "url": "https://magnit.ru/product/8000104060-neo_high_protein_moloko_bezlaktozn_ultrapast_0_5_950g",
+        "observed_date": "2026-11-28",
+        "checked_date": "2026-12-02",
+        "kind": "direct_page",
+        "snapshot_sha256": "b85a2f3b97ca6ac08f7a1dcdf2ce136c9fda20cedbe212bb16878700f125a657",
+        "basis": "100 g"
+      }
+    ],
+    "review_state": "source_checked",
+    "search_aliases": [
+      "напиток молочный"
+    ]
+  }
+]

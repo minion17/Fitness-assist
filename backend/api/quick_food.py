@@ -15,6 +15,7 @@ from sqlalchemy.orm import selectinload
 
 from backend.api.daily import local_start
 from backend.api.deps import get_or_create_user, telegram_user
+from backend.core.retail_selection import barcode_aliases
 from backend.core import off
 from backend.core import clock
 from backend.database.db import AsyncSession, get_session
@@ -33,13 +34,18 @@ LIQUID = re.compile(r"молоко|кефир|ряженк|айран|тан\b|�
 
 
 def product_out(p: Product) -> dict:
-    ml_g = p.ml_g or (1.0 if LIQUID.search(p.name.lower()) else None)
+    ml_g = p.ml_g or (1.0 if not p.retail_key and LIQUID.search(p.name.lower()) else None)
     return {
         "id": p.id, "name": p.name, "brand": p.brand, "category": p.category,
         "kcal": p.kcal, "protein_g": p.protein_g, "fat_g": p.fat_g, "carbs_g": p.carbs_g,
         "portion_g": p.portion_g, "portion_name": p.portion_name,
         "piece_g": p.piece_g, "piece_name": p.piece_name, "ml_g": ml_g, "tbsp_g": p.tbsp_g or (round(15 * ml_g, 1) if ml_g else None),
         "barcode": p.barcode, "unverified": bool(p.unverified),
+        "retail_key": p.retail_key, "manufacturer": p.manufacturer, "nutrition_basis": p.nutrition_basis,
+        "sugar_g": p.sugar_g, "salt_g": p.salt_g, "fiber_g": p.fiber_g,
+        "sources": p.retail_sources or [],
+        "stores": sorted({r["store"] for r in (p.retail_sources or []) if r.get("store")}),
+        "retail_searchable": bool(p.retail_searchable),
     }
 
 
@@ -80,7 +86,7 @@ async def local_catalog(tg: dict = Depends(telegram_user), session: AsyncSession
     ids = list(dict.fromkeys([*mine_ids, *own, *await session.scalars(popular)]))
     rows = {p.id: p for p in await session.scalars(select(Product).where(Product.id.in_(ids or [0])))}
     mine = set(mine_ids) | set(own)
-    return [{**product_out(rows[i]), "mine": i in mine} for i in ids if i in rows]
+    return [{**product_out(rows[i]), "mine": i in mine} for i in ids if i in rows and (not rows[i].retail_key or rows[i].retail_searchable)]
 
 
 @router.get("/favorites")
@@ -90,7 +96,7 @@ async def list_favorites(tg: dict = Depends(telegram_user), session: AsyncSessio
         select(FavoriteProduct).options(selectinload(FavoriteProduct.product))
         .where(FavoriteProduct.user_id == user.id).order_by(FavoriteProduct.created_at.desc())
     )
-    return [product_out(f.product) for f in rows]
+    return [product_out(f.product) for f in rows if not f.product.retail_key or f.product.retail_searchable]
 
 
 @router.put("/favorites/{product_id}")
@@ -157,11 +163,13 @@ async def product_by_barcode(code: str, tg: dict = Depends(telegram_user), sessi
     if len(code) == 14 and code.startswith("0"):
         code = code[1:]  # GTIN-14 with a leading zero is the same product as its EAN-13
     user = await get_or_create_user(tg, session)
-    product = await session.scalar(select(Product).where(Product.barcode == code)) or await session.scalar(
+    product = await session.scalar(select(Product).where(Product.barcode.in_(barcode_aliases(code)))) or await session.scalar(
         select(Product).join(UserBarcode, UserBarcode.product_id == Product.id)
         .where(UserBarcode.user_id == user.id, UserBarcode.barcode == code)
     ) or await attached(session, code)
     if product:
+        if product.retail_key and not product.retail_searchable:
+            raise HTTPException(409, "Данные этого товара перепроверяются")
         return product_out(product)
     try:
         found = await off.fetch(code)
@@ -180,7 +188,7 @@ async def product_by_barcode(code: str, tg: dict = Depends(telegram_user), sessi
         await session.commit()
     except IntegrityError:  # someone saved it a moment ago, or same name+brand already in the catalog
         await session.rollback()
-        product = await session.scalar(select(Product).where(Product.barcode == code)) or await session.scalar(
+        product = await session.scalar(select(Product).where(Product.barcode.in_(barcode_aliases(code)))) or await session.scalar(
             select(Product).where(Product.owner_user_id.is_(None), Product.name == found["name"], Product.brand == found["brand"])
         )
         if product is None:

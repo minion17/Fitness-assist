@@ -138,6 +138,15 @@ class Product(Base):
     name: Mapped[str] = mapped_column(String(200), index=True)
     brand: Mapped[str | None] = mapped_column(String(100))
     barcode: Mapped[str | None] = mapped_column(String(32), unique=True)
+    # Retail review import: stable identity and lossless source references, never automatic on startup.
+    retail_key: Mapped[str | None] = mapped_column(String(64))
+    retail_searchable: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
+    retail_sources: Mapped[list | None] = mapped_column(JSON)
+    manufacturer: Mapped[str | None] = mapped_column(String(250))
+    nutrition_basis: Mapped[str | None] = mapped_column(String(20))
+    sugar_g: Mapped[float | None] = mapped_column(Float)
+    salt_g: Mapped[float | None] = mapped_column(Float)
+    fiber_g: Mapped[float | None] = mapped_column(Float)
     # nutrition per 100 g
     kcal: Mapped[float] = mapped_column(Float)
     protein_g: Mapped[float] = mapped_column(Float, default=0)
@@ -165,6 +174,7 @@ class Product(Base):
     )
     # name+brand is unique in the shared catalog only: several users may each keep their own "Пепперони" from "Додо"
     __table_args__ = (
+        Index("uq_products_retail_key", "retail_key", unique=True),
         Index("uq_products_shared_name_brand", "name", "brand", unique=True, postgresql_where=owner_user_id.is_(None)),
     )
 

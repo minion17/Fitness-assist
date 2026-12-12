@@ -209,7 +209,7 @@ it('каждая карточка вкуса показывает фото бл�
     const image = screen.getByRole('img', { name: `Пример блюда: ${recipe.name}` })
     const photo = RECIPE_PHOTOS.has(recipe.id)
     const basicsWithoutPhotos = ['plain-boiled-rice', 'oatmeal-water', 'plain-boiled-chicken', 'plain-boiled-egg',
-      'plain-cooked-pasta', 'plain-cooked-buckwheat', 'plain-cooked-barley', 'plain-baked-potato']
+      'plain-cooked-pasta', 'plain-cooked-buckwheat', 'plain-cooked-barley', 'plain-baked-potato', "plain-boiled-potato","home-potato-mash","home-plain-omelette","home-wheat-pancakes","home-millet-milk","home-carrot-stew","home-carbonara-ham","home-chicken-cutlets","home-plain-meatballs","plain-baked-mackerel"]
     expect(photo, recipe.id).toBe(!basicsWithoutPhotos.includes(recipe.id))
     expect(existsSync(`public/images/recipes/${recipe.id}.jpg`)).toBe(photo)
     if (photo) expect(image.getAttribute('src')).toBe(`/images/recipes/${recipe.id}.jpg`)

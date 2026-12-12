@@ -1,0 +1,70 @@
+original_intent,status,actual_product_or_template,note
+ананасы консервированные в сиропе,retail_nonempty,"Ананасы Королевские кусочки в сиропе Маркет Перекрёсток, 565г",Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+арахис жареный несоленый,retail_nonempty,"Арахис ЛЕНТА LIFE жареный без соли, 200г",Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+батончик bombbar шоколад,retail_nonempty,Батончик BombBar Брауни неглазированный 60г,Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+блины домашние,recipe_template_only,Блины домашние пшеничные,Requires personal ingredients and measured cooked yield; no fixed100g home recipe nutrient invented.
+борщ домашний,recipe_template_only,Борщ с говядиной,Requires personal ingredients and measured cooked yield; no fixed100g home recipe nutrient invented.
+галеты люба,retail_nonempty,"Галеты ЛЮБЯТОВО Классические, 185г",Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+горбуша консервированная,retail_nonempty,"Горбуша натуральная Пр!ст, 250г",Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+горчица столовая,retail_nonempty,"Горчица Столовая Пр!ст, 200г",Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+гранола matti,retail_nonempty,Мюсли банан и шоколад Matti 250г; Мюсли Соленая карамель Matti 250г,Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+гречка вареная на воде,recipe_template_only,Гречка отварная без масла,Requires personal ingredients and measured cooked yield; no fixed100g home recipe nutrient invented.
+ежевика замороженная,retail_nonempty,Ежевика свежезамороженная,Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+йогурт вкусвилл натуральный,retail_nonempty,Йогурт греческий 2%,Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+йогурт кокосовый без сахара,retail_nonempty,"Йогурт Yogurt Shop кокосовый термостатный растительный с бифидобактериями, 170г",Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+йогурт кокосовый растительный без сахара,retail_nonempty,"Йогурт Yogurt Shop кокосовый термостатный растительный с бифидобактериями, 170г",Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+картофель отварной без масла,recipe_template_only,Картофель отварной без масла,Requires personal ingredients and measured cooked yield; no fixed100g home recipe nutrient invented.
+картофель печеный,recipe_template_only,Картофель запечённый без масла,Requires personal ingredients and measured cooked yield; no fixed100g home recipe nutrient invented.
+картофель фри замороженный,retail_nonempty,Картофель фри быстрозамороженный; Картофель Фри 4 Сезона быстрозамороженный 900г,Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+каша овсяная готовая,recipe_template_only,Овсяная каша на воде без масла,Requires personal ingredients and measured cooked yield; no fixed100g home recipe nutrient invented.
+каша пшенная на молоке домашняя,recipe_template_only,Каша пшенная на молоке,Requires personal ingredients and measured cooked yield; no fixed100g home recipe nutrient invented.
+компот домашний,personal_recipe_required,,Requires personal ingredients and measured cooked yield; no fixed100g home recipe nutrient invented.
+компот из сухофруктов домашний,personal_recipe_required,,Requires personal ingredients and measured cooked yield; no fixed100g home recipe nutrient invented.
+котлеты куриные домашние,recipe_template_only,Куриные котлеты на пару с брокколи; Котлеты куриные домашние,Requires personal ingredients and measured cooked yield; no fixed100g home recipe nutrient invented.
+котлеты куриные замороженные,retail_nonempty,"Котлеты Морозко куриные, 330г",Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+круассан без начинки,retail_nonempty,Круассан классический. Пекарня,Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+курага без сахара,retail_nonempty,"Курага без косточки сушёная Маркет Перекрёсток, 150г",Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+куриная грудка отварная,recipe_template_only,Куриная грудка отварная без масла,Requires personal ingredients and measured cooked yield; no fixed100g home recipe nutrient invented.
+куриное бедро без кости сырое,retail_nonempty,Филе бедра цыплёнка Село Зелёное без кости охлаждённое,Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+курица филе вареное,recipe_template_only,Куриная грудка отварная без масла,Requires personal ingredients and measured cooked yield; no fixed100g home recipe nutrient invented.
+лечо консервированное,retail_nonempty,Лечо Дядя Ваня закарпатское с/б 680 г,Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+макароны вареные без масла,recipe_template_only,Макароны отварные без масла,Requires personal ingredients and measured cooked yield; no fixed100g home recipe nutrient invented.
+малина замороженная,retail_nonempty,"Малина свежезамороженная; Малина грис, быстрозамороженная",Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+малина замороженная без сахара,retail_nonempty,Малина свежезамороженная,Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+мармелад фруктовый,retail_nonempty,"Мармелад Коломчаночка фруктовый резаный клубника, 120г",Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+миндаль сырой несоленый,retail_nonempty,"Миндаль сушеный, ядро ВкусВилл, 150 г (МУРЗАКОВ)",Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+молоко миндальное alpro без сахара,retail_nonempty,"Напиток миндальный Alpro Almond No Sugars ультрапастеризованный обогащённый кальцием, 1л",Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+морковь тушеная домашняя,recipe_template_only,Морковь тушёная,Requires personal ingredients and measured cooked yield; no fixed100g home recipe nutrient invented.
+мороженое коровка из кореновки пломбир,retail_nonempty,"Мороженое Коровка из Кореновки пломбир стаканчик БЗМЖ, 100 г",Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+напиток alpro миндальный без сахара,retail_nonempty,"Напиток миндальный Alpro Almond No Sugars ультрапастеризованный обогащённый кальцием, 1л",Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+напиток high protein молочный,retail_nonempty,Молоко безлактозное ультрапастеризованное Neo High Protein 0.5% 950г,Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+нори для суши,retail_nonempty,"Водоросли нори Чим Чим морские сушеные, 24г",Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+овсяная каша на воде,recipe_template_only,Овсяная каша на воде без масла,Requires personal ingredients and measured cooked yield; no fixed100g home recipe nutrient invented.
+овсянка на воде домашняя,recipe_template_only,Овсяная каша на воде без масла,Requires personal ingredients and measured cooked yield; no fixed100g home recipe nutrient invented.
+оливье домашний,recipe_template_only,Оливье с курицей и йогуртом,Requires personal ingredients and measured cooked yield; no fixed100g home recipe nutrient invented.
+омлет домашний,recipe_template_only,"Омлет с сыром, помидором и тостом; Омлет с творогом и зеленью",Requires personal ingredients and measured cooked yield; no fixed100g home recipe nutrient invented.
+орехи смесь без соли,retail_nonempty,"Смесь сушеных орехов пекан, миндаль, кешью ВкусВилл, 100 г (ТД АРКАДА)",Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+паста карбонара домашняя,recipe_template_only,Паста карбонара с ветчиной,Requires personal ingredients and measured cooked yield; no fixed100g home recipe nutrient invented.
+паштет печеночный хаме,retail_nonempty,"Паштет Хаме с гусиной печенью, 105г",Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+перловка вареная,recipe_template_only,Перловка отварная без масла,Requires personal ingredients and measured cooked yield; no fixed100g home recipe nutrient invented.
+пицца замороженная,retail_nonempty,"Пицца Dr.Oetker Ristorante 4 сыра, 340г",Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+протеин сывороточный порошок,retail_nonempty,Протеин сывороточный ВкусВилл Ваниль,Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+пюре картофельное домашнее,recipe_template_only,Пюре картофельное с молоком,Requires personal ingredients and measured cooked yield; no fixed100g home recipe nutrient invented.
+рис вареный без масла,recipe_template_only,Рис отварной без масла,Requires personal ingredients and measured cooked yield; no fixed100g home recipe nutrient invented.
+салат винегрет домашний,recipe_template_only,Винегрет с фасолью,Requires personal ingredients and measured cooked yield; no fixed100g home recipe nutrient invented.
+салат готовый цезарь с курицей,retail_nonempty,Салат Цезарь с курицей,Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+салат оливье домашний,recipe_template_only,Оливье с курицей и йогуртом,Requires personal ingredients and measured cooked yield; no fixed100g home recipe nutrient invented.
+сельдь под шубой домашняя,recipe_template_only,Сельдь под шубой с йогуртом,Requires personal ingredients and measured cooked yield; no fixed100g home recipe nutrient invented.
+скумбрия запеченная,recipe_template_only,"Скумбрия, запечённая с картофелем; Скумбрия запечённая без масла",Requires personal ingredients and measured cooked yield; no fixed100g home recipe nutrient invented.
+сок богатый мультифрукт,ambiguous_identity,,Bogatyi is ambiguous; real RICH Multifrukt added separately without claiming same identity.
+соус томатный для пасты,retail_nonempty,"Соус томатный FILIPPO BERIO Арраббьята, 340г",Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+творожный сырок чудо,retail_nonempty,Сырок глазированный Чудо Шоколад 25.6% 40г,Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+тефтели домашние,recipe_template_only,Тефтели из говядины в томатном соусе с пастой; Тефтели домашние в томатном соусе,Requires personal ingredients and measured cooked yield; no fixed100g home recipe nutrient invented.
+торт медовик готовый,retail_nonempty,"Торт Мэри Медовик, 500г",Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+тофу натуральный,retail_nonempty,"Тофу Классический ВкусВилл, 250 г (Социнновация)",Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+тунец консервированный без масла,retail_nonempty,"Тунец ЛЕНТА филе в собственном соку, 160г",Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+тушенка говяжья главпродукт,retail_nonempty,"Говядина Главпродукт тушеная Премиум, 425г; Говядина Главпродукт тушёная высший сорт, 525г",Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+фета сиртаки,retail_nonempty,"Сыр Сиртаки Feta Greek плавленый 45%, 200г",Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+фисташки несоленые,retail_nonempty,"Фисташки сырые очищенные ВкусВилл, 100 г (КЕМИКАЛ ТРЕЙДИНГ)",Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+хумус с вялеными томатами,retail_nonempty,"Хумус Тайны Востока с вялеными помидорами и прованскими травами, 200г",Candidate results require user to choose actual pack; nonempty is not proof of exact identity.
+щи домашние,recipe_template_only,Щи из свежей капусты с курицей; Щи из квашеной капусты с говядиной,Requires personal ingredients and measured cooked yield; no fixed100g home recipe nutrient invented.

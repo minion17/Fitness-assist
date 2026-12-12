@@ -1,0 +1,142 @@
+[
+  {
+    "key": "completion-2ade2a6e6144a6b0fb794176",
+    "url": "https://vkusvill.ru/goods/fistashki-syrye-ochishchennye-49691/",
+    "facts": "Manufacturer-specific 100g values: 552.8/20.6/44.4/17.7. Composition raw pistachio kernels only. Other manufacturer variant has different KBJU and was not merged. Salt grams unknown, not zero."
+  },
+  {
+    "key": "completion-39cd1ba9f81839dd6c0607c7",
+    "url": "https://vkusvill.ru/goods/mindal-sushenyy-39570/",
+    "facts": "Manufacturer-specific per100g 635.3/18.6/53.7/13. Dried non-roasted almonds. Official composition for MURZAKOV: dried almond kernels only, without added salt."
+  },
+  {
+    "key": "completion-78f870c41debf19492045dab",
+    "url": "https://vkusvill.ru/goods/tofu-klassicheskiy-110197/",
+    "facts": "Per100g 148.8/16.1/9.2/.4; explicitly salt .3g. Soybeans, water, calcium and magnesium chloride. Different supplier 120.4/14/4.8/5.3 not merged."
+  },
+  {
+    "key": "completion-11110192a14d6fcddefccea1",
+    "url": "https://vkusvill.ru/goods/napitok-kompot-iz-sukhofruktov-33849/",
+    "facts": "Per100g 27/.2/.2/6.1. Retail product, not exact nutrition for an arbitrary home compote. No density assumed."
+  },
+  {
+    "key": "completion-bc68201858ac010eecf49790",
+    "url": "https://kuper.ru/perekrestok/morozhenoe-korovka-iz-korenovki-plombir-stakanchik-bzmzh-100-g",
+    "facts": "Official retailer storefront on Kuper. Per100g 205/3/14/17; cream, milk, sugar, waffle cup. No identity assigned to other flavours."
+  },
+  {
+    "key": "a92e0164f603f5fd5f2f",
+    "url": "https://www.perekrestok.ru/cat/812/p/gorbusa-naturalnaa-pr-st-250g-3653861",
+    "facts": "Official source type fish canned; preservation method canning; fish and salt, own juice. Existing KBJU unchanged."
+  },
+  {
+    "key": "886e0e4af193f1eaf42e",
+    "url": "https://lenta.com/product/rybnye-konservy-tunec-file-v-ss-kitajj-tailand-160g-389798/",
+    "facts": "Official source: tuna pieces, water, salt; sterilized canned product. Source per100g 72.7/16.2/.4/.8 must match existing card."
+  },
+  {
+    "key": "f5b763a90ef3ce0ae968",
+    "url": "https://www.perekrestok.ru/cat/160/p/kuraga-bez-kostocki-susenaa-market-perekrestok-150g-3640849",
+    "facts": "Official composition dried apricot without pit, E220; no added sugar ingredient. Sugar quantity remains unknown, natural sugars are not zero."
+  },
+  {
+    "key": "user-gap-fd7db07896b6a2592035",
+    "url": "https://vkusvill.ru/goods/protein-syvorotochnyy-vanil-53140/",
+    "facts": "Official protein concentrate/isolate dissolves in water/milk, measured scoop, 30g serving. Not a ready liquid."
+  },
+  {
+    "key": "1f397442119c391b4fab",
+    "url": "https://www.perekrestok.ru/cat/119/p/jogurt-yogurt-shop-kokosovyj-termostatnyj-rastitelnyj-s-bifidobakteriami-170g-4276769",
+    "facts": "Official composition coconut pulp, water, vegan starter, agar, tapioca starch. Natural sugar quantity unknown, not zero."
+  },
+  {
+    "key": "195b593f8d6e1785221b",
+    "url": "https://vkusvill.ru/goods/malina-svezhezamorozhennaya-19656/",
+    "facts": "Both listed manufacturers explicitly list raspberry only; natural sugar amount is unknown, not zero."
+  },
+  {
+    "key": "expand-fe55a2e54c9cd77b4e25",
+    "url": "https://www.perekrestok.ru/cat/58/p/picca-dr-oetker-ristorante-4-syra-340g-18793",
+    "facts": "Official storage maximum -18C; existing title and KBJU unchanged."
+  },
+  {
+    "key": "completion-4e81ab0641d665b31f6dbe3e",
+    "url": "https://www.perekrestok.ru/cat/77/p/ananasy-korolevskie-kusocki-v-sirope-market-perekrestok-565g-3642356",
+    "facts": "Official retailer per100g 70/.4/.1/17; pineapple, water, sugar, citric acid."
+  },
+  {
+    "key": "completion-58ef75dea7bd82efc92dd066",
+    "url": "https://www.perekrestok.ru/cat/223/p/gorcica-stolovaa-pr-st-200g-3456246",
+    "facts": "Official retailer per100g 133/4/5/18. Water, mustard powder, vinegar, sugar, salt, sodium benzoate."
+  },
+  {
+    "key": "replacement165-44a738f6b4a360680396",
+    "url": "https://vkusvill.ru/goods/kruassan-klassicheskiy-pekarnya-49975/",
+    "facts": "Official recipe composition flour, milk, butter, sugar, yeast, salt; no filling."
+  },
+  {
+    "key": "73de779f711fa7086036",
+    "url": "https://vkusvill.ru/goods/lecho-dyadya-vanya-zakarpatskoe-s-b-680-g-40571/",
+    "facts": "Glass jar 680g, shelf life three years, storage 0-25C, preserved sweet peppers in tomato base. Not frozen vegetable mixture."
+  },
+  {
+    "key": "a173c62da2364acfa969",
+    "url": "https://vkusvill.ru/goods/yogurt-grecheskiy-2-118658/",
+    "facts": "Official composition pasteurized standardized milk and lactic starter only; original title unchanged."
+  },
+  {
+    "key": "gap-97637cdffcf3683ad649",
+    "url": "https://5ka.ru/product/syrok-glazirovannyy-chudo-shokolad-25-6-40g--3472063/",
+    "facts": "Same X5 product3472063 official Perekrestok title explicitly identifies curd glazed cheese; name and KBJU unchanged. Evidence URL https://www.perekrestok.ru/cat/656/p/syrok-tvoroznyj-glazirovannyj-so-vkusom-sokolad-25-6-40g-3472063"
+  },
+  {
+    "key": "expand-ca0f645cee23b05ec462",
+    "url": "https://www.perekrestok.ru/cat/718/p/vodorosli-nori-cim-cim-morskie-susenye-24g-3954728",
+    "facts": "Dried nori sheets; manufacturer catalogue Chim Chim sushi nori, marine algae for sushi and rolls. No barcode assigned."
+  },
+  {
+    "key": "completion-9da710b417b96a019cb5d79a",
+    "url": "https://vkusvill.ru/goods/smes-sushenykh-orekhov-pekan-110806/",
+    "facts": "Manufacturer-specific per100g 660.4/21.3/56.8/16. Composition dried almond, pecan, cashew kernels; no added salt. Quantitative salt unknown. Other supplier values not merged."
+  },
+  {
+    "key": "completion-47109117b7474c623b089b6d",
+    "url": "https://www.perekrestok.ru/cat/60/p/kotlety-morozko-kurinye-330g-3420006",
+    "facts": "Official retailer per100g 313/10.2/27/7.4; manufacturer confirms 330g and frozen storage -18C: https://morozko.ru/catalog/kotleti/kurinye_423e/ . Contains chicken and pork, not pure chicken meat."
+  },
+  {
+    "key": "gap-bf8cd779aef92d05ed0d",
+    "url": "https://5ka.ru/product/batonchik-bombbar-brauni-neglazirovannyy-60g--4412391/",
+    "facts": "Official 5ka source recipe includes milk chocolate and alkalized cocoa powder. Alias is ingredient search, not a renaming of Brownie to a different SKU."
+  },
+  {
+    "key": "completion-83cebae1859d1c2d019e2ed4",
+    "url": "https://lenta.com/product/arahis-zharenyjj-bsoli-rossiya-200g-694519/",
+    "facts": "Official per100g 583.9/27.8/47.9/10.5. Composition peanut kernels, explicit without salt. Salt grams unknown."
+  },
+  {
+    "key": "completion-0824a64d224793531ce96841",
+    "url": "https://lenta.com/product/galety-klassicheskie-rossiya-185g-206254/",
+    "facts": "Official per100g 360/11/1/76. Real brand Lyubyatovo; not asserted identical to the ambiguous test name Lyuba."
+  },
+  {
+    "key": "completion-e2bd8f53f15a4fda5728087b",
+    "url": "https://lenta.com/product/sok-multifrukt-sk-tpak-rossiya-1l-555471/",
+    "facts": "Official per100g 46/0/0/11.5. Not assigned to the ambiguous Bogatyi test brand. No density assumed."
+  },
+  {
+    "key": "completion-27be0c00b2858f5fb017bf1d",
+    "url": "https://www.perekrestok.ru/cat/191/p/marmelad-kolomcanocka-fruktovyj-rezanyj-klubnika-120g-4105530",
+    "facts": "Official per100g 290/.2/0/72. Apple puree, sugar, concentrated strawberry juice, pectin, citric acid."
+  },
+  {
+    "key": "gap251205-3d615f8dd4c85e59b3f5",
+    "url": "https://lenta.com/product/sous-tomatnyjj-arrabbyata-st-italiya-340g-656330/",
+    "facts": "Official Lenta description: for pizza and pasta. Manufacturer Filippo Berio also explicitly recommends it as pasta sauce. No nutrition changed."
+  },
+  {
+    "key": "fa54b6b7bb2a6d87f521",
+    "url": "https://magnit.ru/product/8000104060-neo_high_protein_moloko_bezlaktozn_ultrapast_0_5_950g",
+    "facts": "Everyday beverage lookup for existing liquid Neo High Protein milk; original formal product title remains milk and is shown to the user. No renamed SKU or inferred nutrients."
+  }
+]

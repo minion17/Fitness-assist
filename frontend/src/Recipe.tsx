@@ -6,18 +6,22 @@ import type { Product } from './types'
 type Macros = { kcal: number; protein_g: number; fat_g: number; carbs_g: number }
 type Ing = Macros & { product_id: number; name: string; grams: string }
 export type RecipeData = Product & { ingredients: (Macros & { product_id: number; name: string; grams: number })[]; cooked_g: number | null; servings: number | null }
+export type RecipeDraft = Pick<RecipeData, 'name' | 'ingredients'> & { instructions: string; requireYield: boolean; missingIngredients?: { name: string; grams: number }[] }
 
 const num = (s: string) => Number(s.replace(',', '.'))
 
-export default function RecipeEditor({ initial, onSaved, onCancel }: {
+export default function RecipeEditor({ initial, draft, onSaved, onCancel }: {
   initial?: RecipeData | null
+  draft?: RecipeDraft | null
   onSaved: (p: Product) => void
   onCancel: () => void
 }) {
-  const [name, setName] = useState(initial?.name ?? '')
-  const [ings, setIngs] = useState<Ing[]>(initial?.ingredients.map((i) => ({ ...i, grams: String(i.grams) })) ?? [])
+  const [name, setName] = useState(initial?.name ?? draft?.name ?? '')
+  const [ings, setIngs] = useState<Ing[]>((initial?.ingredients ?? draft?.ingredients)?.map((i) => ({ ...i, grams: String(i.grams) })) ?? [])
   const [cooked, setCooked] = useState(initial?.cooked_g ? String(initial.cooked_g) : '')
   const [servings, setServings] = useState(initial?.servings ? String(initial.servings) : '')
+  const [missing, setMissing] = useState(draft?.missingIngredients ?? [])
+  const [resolving, setResolving] = useState<string | null>(null)
   const [q, setQ] = useState('')
   const [found, setFound] = useState<Product[]>([])
   const [error, setError] = useState('')
@@ -40,15 +44,21 @@ export default function RecipeEditor({ initial, onSaved, onCancel }: {
 
   function add(p: Product) {
     if (!ings.some((i) => i.product_id === p.id)) {
-      setIngs([...ings, { product_id: p.id, name: p.name, grams: String(p.piece_g ?? 100), kcal: p.kcal, protein_g: p.protein_g, fat_g: p.fat_g, carbs_g: p.carbs_g }])
+      setIngs([...ings, { product_id: p.id, name: p.name, grams: String(missing.find(i => i.name === resolving)?.grams ?? p.piece_g ?? 100), kcal: p.kcal, protein_g: p.protein_g, fat_g: p.fat_g, carbs_g: p.carbs_g }])
+    } else if (resolving) {
+      const extra = missing.find(i => i.name === resolving)?.grams ?? 100
+      setIngs(ings.map(i => i.product_id === p.id ? { ...i, grams: String((num(i.grams) || 0) + extra) } : i))
     }
-    setQ(''); setFound([])
+    if (resolving) setMissing(missing.filter(i => i.name !== resolving))
+    setResolving(null); setQ(''); setFound([])
   }
 
   async function save() {
     setError('')
     if (!name.trim()) return setError('Назови блюдо')
+    if (missing.length) return setError('Выбери продукты для всех ингредиентов шаблона')
     if (!ings.length) return setError('Добавь хотя бы один продукт')
+    if (draft?.requireYield && !(num(cooked) > 0 && num(cooked) <= 100000)) return setError('Взвесь готовое блюдо без посуды и укажи его вес: так учтём воду после приготовления')
     if (ings.some((i) => !(num(i.grams) > 0 && num(i.grams) <= 10000))) return setError('Граммы: от 1 до 10 000')
     if (cooked && !(num(cooked) > 0)) return setError('Вес готового блюда — число в граммах')
     setBusy(true)
@@ -66,9 +76,11 @@ export default function RecipeEditor({ initial, onSaved, onCancel }: {
   return (
     <div className="recipe">
       <p className="sub">Собери блюдо из продуктов, и посчитаем КБЖУ на 100 г. Потом записывай его тарелками или граммами.</p>
+      {draft && <><p className="sub">Это шаблон домашнего блюда. Измени ингредиенты и их вес под свой рецепт. КБЖУ рассчитывается по составу и может отличаться от магазинного блюда.</p><details><summary>Как приготовить</summary><p>{draft.instructions}</p></details></>}
       <label className="field"><span>Название</span>
         <div className="input-wrap"><input value={name} maxLength={120} placeholder="Например, борщ мамин" onChange={(e) => setName(e.target.value)} /></div>
       </label>
+      {missing.length > 0 && <div role="group" aria-label="Выбрать продукты для рецепта"><p className="sub">Выбери свои продукты: точных исходных карточек нет в каталоге. Случайные замены не подставляются.</p>{missing.map(i => <button type="button" className="row row-btn" key={i.name} onClick={() => { setResolving(i.name); setQ(i.name); setFound([]) }}>{i.name} · {i.grams} г — выбрать продукт</button>)}</div>}
       {ings.map((i, n) => (
         <div className="recipe-ing" key={i.product_id}>
           <span className="recipe-ing-name">{i.name}</span>
@@ -97,7 +109,7 @@ export default function RecipeEditor({ initial, onSaved, onCancel }: {
         </label>
       </div>
       <p className="sub">Вес готового блюда без кастрюли. Так учтём выкипевшую воду.</p>
-      {ings.length > 0 && weight > 0 && (
+      {ings.length > 0 && missing.length === 0 && weight > 0 && (!draft?.requireYield || num(cooked) > 0) && (
         <p className="recipe-total"><b>{Math.round(per100('kcal'))} ккал</b> на 100 г · Б {per100('protein_g').toFixed(1).replace('.', ',')} · Ж {per100('fat_g').toFixed(1).replace('.', ',')} · У {per100('carbs_g').toFixed(1).replace('.', ',')}
           {portion && <><br />Порция {portion} г — {Math.round((per100('kcal') * portion) / 100)} ккал</>}</p>
       )}

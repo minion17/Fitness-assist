@@ -17,7 +17,9 @@ from sqlalchemy.orm import selectinload
 
 from backend.core import dev_auth
 from backend.core.config import settings
-from backend.core.search import alternatives, first_words, fuzzy_match, has_word, norm, starts_with_word, typo_pool, word_start
+from backend.core.search import (alternatives, first_words, fuzzy_match, has_word, norm, starts_with_word, typo_pool,
+                                 word_start, matching_query, fat_percentage, fat_pattern, candidate_allowed,
+                                 relevance_tier, query_words)
 from backend.core.gamification import MIN_WORKOUT_MINUTES, MIN_WORKOUT_SETS, level_progress
 from backend.core.nutrition import daily_targets
 from backend.core.programs import recommend
@@ -274,6 +276,7 @@ DISHES = ("Готовые блюда", "Супы", "Салаты", "Фастфу
 @app.get("/api/products/search")
 async def search_products(
     q: str = Query(min_length=2, max_length=100),
+    retail_only: bool = False,
     quiet: bool = False,  # a first try the app may repeat (e.g. "яйцо 2" before "яйцо"): don't count it as a miss
     tg: dict | None = Depends(optional_telegram_user),
     session: AsyncSession = Depends(get_session),
@@ -285,28 +288,37 @@ async def search_products(
     user = await get_or_create_user(tg, session) if tg else None
     if user:
         owner = owner | (Product.owner_user_id == user.id)
-    groups = alternatives(q)
+    owner = and_(owner, or_(Product.retail_key.is_(None), Product.retail_searchable.is_(True)))
+    if retail_only:
+        owner = and_(owner, Product.retail_key.is_not(None))
+    matched_query = matching_query(q)
+    groups = alternatives(matched_query)
     if not groups:
         return []
     # the plain substring lets the trigram index pick the candidates (147 → 31 ms on 120k products); the regex keeps
     # «a word starts with it» exact
     match = [and_(or_(*(Product.search_text.contains(a, autoescape=True) for a in alts)),
                   or_(*(word_start(Product.search_text, a) for a in alts))) for alts in groups]
+    requested_fat = fat_percentage(q)
+    if requested_fat is not None:
+        match.append(Product.search_text.op('~')(fat_pattern(requested_fat)))
     firsts = first_words(q)
     mine = set(await session.scalars(select(FoodLog.product_id).where(FoodLog.user_id == user.id).distinct())) if user else set()
     rows = list(await session.scalars(
         select(Product).where(owner, *match)
-        .order_by(or_(*(starts_with_word(Product.search_text, w) for w in firsts)).desc(),
+        .order_by(or_(*(Product.search_text.startswith(a, autoescape=True) for a in groups[0])).desc(),
+                  or_(*(starts_with_word(Product.search_text, w) for w in firsts)).desc(),
                   or_(*(has_word(Product.search_text, w) for w in firsts)).desc(),
                   or_(*(Product.search_text.startswith(a, autoescape=True) for a in groups[0])).desc(),  # «мол»: Молоко first
                   Product.id.in_(mine or [0]).desc(),  # inside a tier: a cookie once eaten must not beat «Мёд» for «мёд»
                   Product.brand.is_not(None),  # the plain product before its brands ("Молоко 2.5%" before 12 brands of it)
                   Product.category.in_(DISHES),  # «кура»: chicken before «Курица в сливочном соусе»
                   Product.eaten_count.desc(), func.length(Product.name), Product.name)
-        .limit(40)
+        .limit(200)
     ))
+    rows = [p for p in rows if candidate_allowed(q, p.name)]
     if len(rows) < 3:  # maybe a typo: compare with products that have a similar word (same first letter, similar length)
-        words = norm(q).split()
+        words = query_words(matched_query)
         seen = {p.id for p in rows}
         if database.trgm:  # the index finds words that look alike; Python then checks every word and the first letter
             await session.execute(text("SET LOCAL pg_trgm.word_similarity_threshold = 0.3"))
@@ -321,7 +333,8 @@ async def search_products(
         ids = [pid for score, _, pid in scored if score][: 20 - len(rows)]
         if ids:
             found = {p.id: p for p in await session.scalars(select(Product).where(Product.id.in_(ids)))}
-            rows += [found[i] for i in ids]
+            rows += [found[i] for i in ids if candidate_allowed(q, found[i].name)]
+    rows = sorted(rows, key=lambda p: relevance_tier(q, p.name))[:40]
     if not rows and user and not quiet:
         await session.execute(insert(SearchMiss).values(q=" ".join(norm(q).split())[:100], day=clock.today())
                               .on_conflict_do_update(index_elements=["q", "day"], set_={"count": SearchMiss.count + 1}))
@@ -530,6 +543,8 @@ async def add_food_log(body: FoodLogIn, tg: dict = Depends(telegram_user), sessi
     product = await session.get(Product, body.product_id)
     if product is None or product.owner_user_id not in (None, user.id):
         raise HTTPException(404, "Продукт не найден")
+    if product.retail_key and not product.retail_searchable:
+        raise HTTPException(409, "Данные этого товара перепроверяются. Выбери другой продукт")
     when, day = entry_time(body.day, body.meal_type, body.snack_slot)
     log = FoodLog(user_id=user.id, **{**body.model_dump(exclude={"day"}), **when})
     session.add(log)

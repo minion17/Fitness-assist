@@ -22,6 +22,12 @@ async def get_session():
 trgm = False  # pg_trgm is there: search lets the index pick candidates and find typos (backend.api.main.search_products)
 
 
+async def supports_cyrillic_trigrams(connection) -> bool:
+    # Extension presence alone is insufficient: a C-locale cluster can return no Cyrillic words.
+    value = await connection.scalar(text("SELECT word_similarity('творг', 'творог')"))
+    return value is not None and value > 0
+
+
 async def init_db() -> None:
     # shortcut: create_all instead of migrations; switch to Alembic once the schema starts changing
     from backend.database import models  # noqa: F401
@@ -36,13 +42,24 @@ async def init_db() -> None:
         async with engine.begin() as conn:
             await conn.execute(text("CREATE EXTENSION IF NOT EXISTS pg_trgm"))
             await conn.execute(text("CREATE INDEX IF NOT EXISTS ix_products_search_trgm ON products USING gin (search_text gin_trgm_ops)"))
+        async with engine.connect() as conn:
+            available = await supports_cyrillic_trigrams(conn)
         global trgm
-        trgm = True
+        trgm = available
     except Exception as e:  # noqa: BLE001
         logging.getLogger(__name__).warning("Search index skipped (pg_trgm unavailable): %s", e)
 
 
 ADDED_COLUMNS = [
+    "ALTER TABLE products ADD COLUMN IF NOT EXISTS retail_key VARCHAR(64)",
+    "CREATE UNIQUE INDEX IF NOT EXISTS uq_products_retail_key ON products (retail_key)",
+    "ALTER TABLE products ADD COLUMN IF NOT EXISTS retail_searchable BOOLEAN NOT NULL DEFAULT true",
+    "ALTER TABLE products ADD COLUMN IF NOT EXISTS retail_sources JSON",
+    "ALTER TABLE products ADD COLUMN IF NOT EXISTS manufacturer VARCHAR(250)",
+    "ALTER TABLE products ADD COLUMN IF NOT EXISTS nutrition_basis VARCHAR(20)",
+    "ALTER TABLE products ADD COLUMN IF NOT EXISTS sugar_g DOUBLE PRECISION",
+    "ALTER TABLE products ADD COLUMN IF NOT EXISTS salt_g DOUBLE PRECISION",
+    "ALTER TABLE products ADD COLUMN IF NOT EXISTS fiber_g DOUBLE PRECISION",
     "ALTER TABLE products ADD COLUMN IF NOT EXISTS eaten_count INTEGER NOT NULL DEFAULT 0",
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS selected_title VARCHAR(32)",
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS showcase VARCHAR[] NOT NULL DEFAULT ARRAY[]::VARCHAR[]",

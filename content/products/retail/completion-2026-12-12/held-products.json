@@ -1,0 +1,31 @@
+[
+  {
+    "retail_key": "expand-777ae692a47bac1fea56",
+    "name": "Мармелад Белевская Пастила Ассорти, 260г",
+    "official_product_name": "Мармелад Белевская Пастила Ассорти, 260г",
+    "brand": null,
+    "manufacturer": null,
+    "category": "Сладости и десерты",
+    "kcal": 290.0,
+    "protein_g": 0.3,
+    "fat_g": 0.1,
+    "carbs_g": 76.0,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/255/p/marmelad-belevskaa-pastila-assorti-260g-3622388",
+        "basis": "100 g",
+        "checked_date": "2026-12-06"
+      }
+    ],
+    "evidence_file": "deficits/search/batch-047.json",
+    "evidence_sha256": "1014ea8f0afb8f86f2fcd1f3b2ea59fe2671833d06bcc8e3ccd9b68d924d449a",
+    "hold_reason": "Same X5 product3622388: Perekrestok290kcal, 5ka306kcal; both .3protein/.1fat/76carbs. No packaging version or GTIN evidence to resolve. Hidden without deleting history."
+  }
+]

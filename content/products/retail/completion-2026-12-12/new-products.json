@@ -1,0 +1,446 @@
+[
+  {
+    "name": "Фисташки сырые очищенные ВкусВилл, 100 г (КЕМИКАЛ ТРЕЙДИНГ)",
+    "retail_key": "completion-2ade2a6e6144a6b0fb794176",
+    "brand": "ВкусВилл",
+    "manufacturer": "ООО \"КЕМИКАЛ ТРЕЙДИНГ\"",
+    "category": "Орехи",
+    "kcal": 552.8,
+    "protein_g": 20.6,
+    "fat_g": 44.4,
+    "carbs_g": 17.7,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "portion_g": null,
+    "portion_name": null,
+    "piece_g": null,
+    "piece_name": null,
+    "ml_g": null,
+    "tbsp_g": null,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "unverified": false,
+    "search_aliases": [
+      "фисташки несоленые",
+      "без добавленной соли"
+    ],
+    "sources": [
+      {
+        "store": "ВкусВилл",
+        "url": "https://vkusvill.ru/goods/fistashki-syrye-ochishchennye-49691/",
+        "basis": "100 g",
+        "checked_date": "2026-12-12"
+      }
+    ]
+  },
+  {
+    "name": "Миндаль сушеный, ядро ВкусВилл, 150 г (МУРЗАКОВ)",
+    "retail_key": "completion-39cd1ba9f81839dd6c0607c7",
+    "brand": "ВкусВилл",
+    "manufacturer": "ООО \"МУРЗАКОВ\"",
+    "category": "Орехи",
+    "kcal": 635.3,
+    "protein_g": 18.6,
+    "fat_g": 53.7,
+    "carbs_g": 13,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "portion_g": null,
+    "portion_name": null,
+    "piece_g": null,
+    "piece_name": null,
+    "ml_g": null,
+    "tbsp_g": null,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "unverified": false,
+    "search_aliases": [
+      "миндаль сырой несоленый"
+    ],
+    "sources": [
+      {
+        "store": "ВкусВилл",
+        "url": "https://vkusvill.ru/goods/mindal-sushenyy-39570/",
+        "basis": "100 g",
+        "checked_date": "2026-12-12"
+      }
+    ]
+  },
+  {
+    "name": "Тофу Классический ВкусВилл, 250 г (Социнновация)",
+    "retail_key": "completion-78f870c41debf19492045dab",
+    "brand": "ВкусВилл",
+    "manufacturer": "ООО \"Социнновация\"",
+    "category": "Растительные продукты",
+    "kcal": 148.8,
+    "protein_g": 16.1,
+    "fat_g": 9.2,
+    "carbs_g": 0.4,
+    "sugar_g": null,
+    "salt_g": 0.3,
+    "fiber_g": null,
+    "barcode": null,
+    "portion_g": null,
+    "portion_name": null,
+    "piece_g": null,
+    "piece_name": null,
+    "ml_g": null,
+    "tbsp_g": null,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "unverified": false,
+    "search_aliases": [
+      "тофу натуральный"
+    ],
+    "sources": [
+      {
+        "store": "ВкусВилл",
+        "url": "https://vkusvill.ru/goods/tofu-klassicheskiy-110197/",
+        "basis": "100 g",
+        "checked_date": "2026-12-12"
+      }
+    ]
+  },
+  {
+    "name": "Напиток Компот из сухофруктов ВкусВилл, 0,5 л",
+    "retail_key": "completion-11110192a14d6fcddefccea1",
+    "brand": "ВкусВилл",
+    "manufacturer": "ВИТА ФУД ООО",
+    "category": "Напитки",
+    "kcal": 27,
+    "protein_g": 0.2,
+    "fat_g": 0.2,
+    "carbs_g": 6.1,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "portion_g": null,
+    "portion_name": null,
+    "piece_g": null,
+    "piece_name": null,
+    "ml_g": null,
+    "tbsp_g": null,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "unverified": false,
+    "search_aliases": [
+      "компот из сухофруктов"
+    ],
+    "sources": [
+      {
+        "store": "ВкусВилл",
+        "url": "https://vkusvill.ru/goods/napitok-kompot-iz-sukhofruktov-33849/",
+        "basis": "100 g",
+        "checked_date": "2026-12-12"
+      }
+    ]
+  },
+  {
+    "name": "Мороженое Коровка из Кореновки пломбир стаканчик БЗМЖ, 100 г",
+    "retail_key": "completion-bc68201858ac010eecf49790",
+    "brand": "Коровка из Кореновки",
+    "manufacturer": null,
+    "category": "Мороженое",
+    "kcal": 205,
+    "protein_g": 3,
+    "fat_g": 14,
+    "carbs_g": 17,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "portion_g": null,
+    "portion_name": null,
+    "piece_g": null,
+    "piece_name": null,
+    "ml_g": null,
+    "tbsp_g": null,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "unverified": false,
+    "search_aliases": [],
+    "sources": [
+      {
+        "store": "Купер / Перекрёсток",
+        "url": "https://kuper.ru/perekrestok/morozhenoe-korovka-iz-korenovki-plombir-stakanchik-bzmzh-100-g",
+        "basis": "100 g",
+        "checked_date": "2026-12-12"
+      }
+    ]
+  },
+  {
+    "name": "Ананасы Королевские кусочки в сиропе Маркет Перекрёсток, 565г",
+    "retail_key": "completion-4e81ab0641d665b31f6dbe3e",
+    "brand": "Маркет",
+    "manufacturer": null,
+    "category": "Фруктовые консервы",
+    "kcal": 70,
+    "protein_g": 0.4,
+    "fat_g": 0.1,
+    "carbs_g": 17,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "portion_g": null,
+    "portion_name": null,
+    "piece_g": null,
+    "piece_name": null,
+    "ml_g": null,
+    "tbsp_g": null,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "unverified": false,
+    "search_aliases": [],
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/77/p/ananasy-korolevskie-kusocki-v-sirope-market-perekrestok-565g-3642356",
+        "basis": "100 g",
+        "checked_date": "2026-12-12"
+      }
+    ]
+  },
+  {
+    "name": "Горчица Столовая Пр!ст, 200г",
+    "retail_key": "completion-58ef75dea7bd82efc92dd066",
+    "brand": "Пр!ст",
+    "manufacturer": null,
+    "category": "Соусы",
+    "kcal": 133,
+    "protein_g": 4,
+    "fat_g": 5,
+    "carbs_g": 18,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "portion_g": null,
+    "portion_name": null,
+    "piece_g": null,
+    "piece_name": null,
+    "ml_g": null,
+    "tbsp_g": null,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "unverified": false,
+    "search_aliases": [],
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/223/p/gorcica-stolovaa-pr-st-200g-3456246",
+        "basis": "100 g",
+        "checked_date": "2026-12-12"
+      }
+    ]
+  },
+  {
+    "name": "Смесь сушеных орехов пекан, миндаль, кешью ВкусВилл, 100 г (ТД АРКАДА)",
+    "retail_key": "completion-9da710b417b96a019cb5d79a",
+    "brand": "ВкусВилл",
+    "manufacturer": "ООО \"ТД АРКАДА\"",
+    "category": "Орехи",
+    "kcal": 660.4,
+    "protein_g": 21.3,
+    "fat_g": 56.8,
+    "carbs_g": 16,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "portion_g": null,
+    "portion_name": null,
+    "piece_g": null,
+    "piece_name": null,
+    "ml_g": null,
+    "tbsp_g": null,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "unverified": false,
+    "search_aliases": [
+      "орехи смесь без соли"
+    ],
+    "sources": [
+      {
+        "store": "ВкусВилл",
+        "url": "https://vkusvill.ru/goods/smes-sushenykh-orekhov-pekan-110806/",
+        "basis": "100 g",
+        "checked_date": "2026-12-12"
+      }
+    ]
+  },
+  {
+    "name": "Котлеты Морозко куриные, 330г",
+    "retail_key": "completion-47109117b7474c623b089b6d",
+    "brand": "Морозко",
+    "manufacturer": null,
+    "category": "Замороженные полуфабрикаты",
+    "kcal": 313,
+    "protein_g": 10.2,
+    "fat_g": 27,
+    "carbs_g": 7.4,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "portion_g": null,
+    "portion_name": null,
+    "piece_g": null,
+    "piece_name": null,
+    "ml_g": null,
+    "tbsp_g": null,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "unverified": false,
+    "search_aliases": [
+      "замороженные"
+    ],
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/60/p/kotlety-morozko-kurinye-330g-3420006",
+        "basis": "100 g",
+        "checked_date": "2026-12-12"
+      }
+    ]
+  },
+  {
+    "name": "Арахис ЛЕНТА LIFE жареный без соли, 200г",
+    "retail_key": "completion-83cebae1859d1c2d019e2ed4",
+    "brand": "ЛЕНТА LIFE",
+    "manufacturer": null,
+    "category": "Орехи",
+    "kcal": 583.9,
+    "protein_g": 27.8,
+    "fat_g": 47.9,
+    "carbs_g": 10.5,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "portion_g": null,
+    "portion_name": null,
+    "piece_g": null,
+    "piece_name": null,
+    "ml_g": null,
+    "tbsp_g": null,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "unverified": false,
+    "search_aliases": [
+      "несоленый"
+    ],
+    "sources": [
+      {
+        "store": "Лента",
+        "url": "https://lenta.com/product/arahis-zharenyjj-bsoli-rossiya-200g-694519/",
+        "basis": "100 g",
+        "checked_date": "2026-12-12"
+      }
+    ]
+  },
+  {
+    "name": "Галеты ЛЮБЯТОВО Классические, 185г",
+    "retail_key": "completion-0824a64d224793531ce96841",
+    "brand": "ЛЮБЯТОВО",
+    "manufacturer": null,
+    "category": "Печенье",
+    "kcal": 360,
+    "protein_g": 11,
+    "fat_g": 1,
+    "carbs_g": 76,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "portion_g": null,
+    "portion_name": null,
+    "piece_g": null,
+    "piece_name": null,
+    "ml_g": null,
+    "tbsp_g": null,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "unverified": false,
+    "search_aliases": [],
+    "sources": [
+      {
+        "store": "Лента",
+        "url": "https://lenta.com/product/galety-klassicheskie-rossiya-185g-206254/",
+        "basis": "100 g",
+        "checked_date": "2026-12-12"
+      }
+    ]
+  },
+  {
+    "name": "Сок RICH Мультифрукт, 1л",
+    "retail_key": "completion-e2bd8f53f15a4fda5728087b",
+    "brand": "RICH",
+    "manufacturer": "АО Мултон",
+    "category": "Соки",
+    "kcal": 46,
+    "protein_g": 0,
+    "fat_g": 0,
+    "carbs_g": 11.5,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "portion_g": null,
+    "portion_name": null,
+    "piece_g": null,
+    "piece_name": null,
+    "ml_g": null,
+    "tbsp_g": null,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "unverified": false,
+    "search_aliases": [],
+    "sources": [
+      {
+        "store": "Лента",
+        "url": "https://lenta.com/product/sok-multifrukt-sk-tpak-rossiya-1l-555471/",
+        "basis": "100 g",
+        "checked_date": "2026-12-12"
+      }
+    ]
+  },
+  {
+    "name": "Мармелад Коломчаночка фруктовый резаный клубника, 120г",
+    "retail_key": "completion-27be0c00b2858f5fb017bf1d",
+    "brand": "Коломчаночка",
+    "manufacturer": "ООО Коломчаночка",
+    "category": "Сладости",
+    "kcal": 290,
+    "protein_g": 0.2,
+    "fat_g": 0,
+    "carbs_g": 72,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "barcode": null,
+    "portion_g": null,
+    "portion_name": null,
+    "piece_g": null,
+    "piece_name": null,
+    "ml_g": null,
+    "tbsp_g": null,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "unverified": false,
+    "search_aliases": [],
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/cat/191/p/marmelad-kolomcanocka-fruktovyj-rezanyj-klubnika-120g-4105530",
+        "basis": "100 g",
+        "checked_date": "2026-12-12"
+      }
+    ]
+  }
+]

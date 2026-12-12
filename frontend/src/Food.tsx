@@ -1,9 +1,10 @@
+import RetailCatalog, { RetailInfo } from './RetailCatalog'
 import { Fragment, lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import './food-date.css'
 import Fasting from './Fasting'
 import type { ProfileData, Targets } from './profile'
 import AiMeal from './AiMeal'
-import RecipeEditor, { type RecipeData } from './Recipe'
+import RecipeEditor, { type RecipeData, type RecipeDraft } from './Recipe'
 import type { Meal } from './mealPrototype'
 import { shrink } from './image'
 import type { FoodIntent } from './Home'
@@ -28,6 +29,7 @@ const DEFAULT_GOALS: Targets = { calories: 2000, protein: 120, fat: 70, carbs: 2
 // a rough split of the day for an empty meal's hint («≈ 550 ккал»)
 // dishes from the meal plan are logged under the recipe's name: the diary shows their photo
 // the meal planner (with its product catalog) loads when it's opened, not with the app
+const TemplateRecipes = lazy(() => import('./TemplateRecipes'))
 const MealPlan = lazy(() => import('./MealPlan'))
 const RecipeCard = lazy(() => import('./MealDay').then((m) => ({ default: m.RecipeCard })))
 /** Photos of the planner's dishes by name, for food logged from a plan; filled once the catalog has loaded. */
@@ -264,6 +266,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
   const [saving, setSaving] = useState<{ meal: MealType; slot?: string | null; name: string } | null>(null)
   const [saveError, setSaveError] = useState('')
   // ?open=plan (the bot's "send the list to the family chat" tip): straight to the saved plan
+  const [catalogOpen, setCatalogOpen] = useState(false)
   const [planning, setPlanning] = useState<'new' | 'saved' | 'renew' | null>(() => ({ plan: 'saved', renew: 'renew' } as const)[new URLSearchParams(window.location.search).get('open') as 'plan' | 'renew'] ?? null)
   const [recipe, setRecipe] = useState<Meal | null>(null)
   const [todayPlan, setTodayPlan] = useState<TodayPlan | null>(null)
@@ -316,6 +319,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
     return () => { active = false }
   }, [canEdit, planning, day])
 
+  if (catalogOpen) return <RetailCatalog onClose={() => setCatalogOpen(false)} />
   if (planning) return <Suspense fallback={null}><MealPlan showSaved={planning === 'saved'} renew={planning === 'renew'} onClose={() => setPlanning(null)} canEdit={canEdit} healthConsent={healthConsent || !canEdit} profile={profile} /></Suspense>
 
   const groups = mealGroups(day)
@@ -395,6 +399,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
 
       {/* above the meals: the planner is easy to miss under a long day */}
       {!(editable && isToday && todayPlan) && <button className="card meal-plan-entry" onClick={() => setPlanning(todayPlan ? 'saved' : 'new')}><span className="meal-plan-icon" aria-hidden="true"><Icon name="leaf" size={22} /></span><span className="meal-plan-text"><strong>{todayPlan ? 'Весь рацион' : 'Подбор рациона'}</strong>{!todayPlan && <small>По твоим предпочтениям</small>}</span><span className="meal-plan-go"><Chevron /></span></button>}
+      <button className="btn btn-ghost retail-catalog-button" onClick={() => setCatalogOpen(true)}>Каталог продуктов магазинов</button>
       <section className="meal-diary">
       <h2>Приёмы пищи</h2>
       {editable && day.items.length > 0 && <Tip id="row-menu" after={onDate ? 'days' : undefined}>Зажми продукт, чтобы изменить или перенести. Смахни влево для быстрых действий.</Tip>}
@@ -605,6 +610,7 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
   const [sets, setSets] = useState<MealSetData[] | null>(null)
   const [recipes, setRecipes] = useState<RecipeData[] | null>(null)
   const [recipe, setRecipe] = useState<RecipeData | 'new' | null>(null)
+  const [recipeDraft, setRecipeDraft] = useState<RecipeDraft | null>(null)
   const [custom, setCustom] = useState<false | true | 'notFound' | 'fix'>(false) // fix: other numbers for an unverified product
   const [attach, setAttach] = useState<string | null>(null) // an unknown barcode to tie to a product found by name
   const [lastCode, setLastCode] = useState<string | null>(null) // unknown scanned code, linked to the custom product
@@ -824,6 +830,7 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
           <button className="row-main row-btn-plain" onClick={() => pick(p)}>
             <div className="row-title"><Marked text={p.name} query={typed} /></div>
             {p.brand && <div className="row-brand">{p.brand}</div>}
+            {p.stores?.length ? <div className="row-sub">{p.stores.join(', ')}</div> : null}
             <div className="row-sub"><span className="macro-p">Б {r1(p.protein_g * k)}</span> · Ж {r1(p.fat_g * k)} · У {r1(p.carbs_g * k)}</div>
           </button>
           <button className="row-end result-kcal portion-toggle" aria-expanded={open} aria-label={`${kcal} ккал за ${amount}. Другая порция`}
@@ -881,9 +888,9 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
         ))}
       </div>
 
-      {recipe && !picked ? (
-        <RecipeEditor initial={recipe === 'new' ? null : recipe} onCancel={() => setRecipe(null)}
-          onSaved={(p) => { setRecipe(null); setRecipes(null); pick(p) }} />
+      {(recipe || recipeDraft) && !picked ? (
+        <RecipeEditor initial={recipe === 'new' ? null : recipe} draft={recipeDraft} onCancel={() => { setRecipe(null); setRecipeDraft(null) }}
+          onSaved={(p) => { setRecipe(null); setRecipeDraft(null); setRecipes(null); pick(p) }} />
       ) : custom && !picked ? (
         <CustomProduct aiEnabled={aiEnabled} barcode={custom === 'notFound' || custom === 'fix' ? lastCode : null} fix={custom === 'fix'}
           onFind={custom === 'notFound' ? () => { setAttach(lastCode); setCustom(false); setError('') } : undefined}
@@ -1016,6 +1023,7 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
               })()}
             </div>
           )}
+          {!attach && q.trim().length >= 3 && parts.length === 1 && <Suspense fallback={null}><TemplateRecipes key={q} query={q} onDraft={setRecipeDraft} /></Suspense>}
           {results && results.length === 0 && (
             <div className="not-found">
               <p className="row-title">Не нашли «{typed}»</p>
@@ -1023,6 +1031,7 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
               {typed.includes(' ') && <button className="link" onClick={() => setQ(typed.split(' ')[0])}>Искать «{typed.split(' ')[0]}»</button>}
               {aiEnabled && onAiText && <button className="btn" onClick={() => onAiText(q.trim())}>Описать AI: «{q.trim()}»</button>}
               <button className="btn btn-ghost" onClick={() => setCustom(true)}>{aiEnabled ? 'Сфоткать этикетку или ввести вручную' : '+ Добавить свой продукт'}</button>
+              <button className="link" onClick={() => { setRecipe('new'); setRecipeDraft({ name: parseQuery(q).text || q.trim(), ingredients: [], instructions: q.toLowerCase().includes('компот') ? 'Укажи свой состав и вес готового блюда без посуды. Для процеженного компота расчёт по исходному весу сухофруктов не даёт точное КБЖУ напитка: часть питательных веществ остаётся в удалённых фруктах. Выбери проверенную готовую рецептуру, если ингредиенты не съедены целиком.' : 'Укажи свой состав и вес готового блюда без посуды. Количество масла, сахара, соусов и других добавок внеси отдельно.', requireYield: true }) }}>Домашнее блюдо? Создать рецепт</button>
               <button className="link" onClick={() => { setError(''); setScanner(true) }}>▥ Сканировать штрихкод</button>
             </div>
           )}
@@ -1062,6 +1071,7 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
             )}
             <button className="link" onClick={() => setPicked(null)}>Другой</button>
           </div>
+          <RetailInfo product={picked} />
           {thanks && <p className="sub pos">{thanks}</p>}
           {picked.unverified && !thanks && (
             <div className="unverified-note">

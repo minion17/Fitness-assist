@@ -1,0 +1,11 @@
+{
+  "previous_model": {
+    "silhouette_iou": 0.8634,
+    "reference_camera": "1254\u00d71254; orthographic 3.762; x=0 z=1.329"
+  },
+  "revised_model": {
+    "silhouette_iou": 0.9842,
+    "reference_camera": "1254\u00d71254; orthographic 3.762; x=0 z=1.329"
+  },
+  "scope": "Alpha silhouette overlap only. Does not assess materials, eye shape, lighting, hidden surfaces or artistic fidelity."
+}

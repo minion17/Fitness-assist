@@ -1,0 +1,21 @@
+{
+  "connected_components": 1,
+  "manifold_body": true,
+  "vertices": 114526,
+  "bones": 6,
+  "export_reopened": true,
+  "eye_shape_keys": true,
+  "materials": [
+    "NEX \u2022 face rim",
+    "NEX \u2022 face rim.001",
+    "NEX \u2022 ice blue LED",
+    "NEX \u2022 ice blue LED.001",
+    "NEX \u2022 obsidian visor",
+    "NEX \u2022 obsidian visor.001",
+    "NEX \u2022 pearl white",
+    "NEX \u2022 pearl white.001"
+  ],
+  "representative_arm_edit": true,
+  "combined_greeting_and_blink": true,
+  "export_rendered_after_reopen": true
+}

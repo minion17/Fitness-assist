@@ -166,3 +166,22 @@ def test_new_package_and_brand_names_are_searchable(client,audit_products):
     assert 'Кофейный напиток 3в1 Maccoffee Original 20г' in names(client,'кофейный напиток 3в1 maccoffee original 20г')
     assert 'Чай Весенний жасмин 25пак 50г' in names(client,'чай весенний жасмин 25пак 50г')
     assert 'Пельмени Sибирская Коллекция 4 вида мяса 700г' in names(client,'пельмени сибирская коллекция 4 вида мяса 700г')
+
+
+def test_explicit_dry_and_fresh_states_reject_frozen_abbreviations():
+    from backend.core.search import candidate_allowed
+    assert not candidate_allowed('гречка сухая', 'Гречка с грибами и овощами, зам.')
+    assert not candidate_allowed('клубника свежая', 'Клубника зам. 300г')
+    assert candidate_allowed('куриная грудка сырая', 'Грудка куриная замороженная')
+    assert candidate_allowed('гречка сухая', 'Крупа гречневая ядрица')
+
+
+def test_common_foods_do_not_match_other_subjects_or_prepared_dry_grain():
+    from backend.core.search import candidate_allowed, relevance_tier
+    assert not candidate_allowed('семга сырая', 'Йогурт Семол Греческий 4%, 250г')
+    assert not candidate_allowed('овсянка', 'Мука овсяная')
+    assert candidate_allowed('овсянка', 'Хлопья овсяные Геркулес')
+    assert not candidate_allowed('гречка сухая', 'Гречка Cook Chart По-Купечески охлаждённая, 200г')
+    assert not candidate_allowed('гречка сухая', 'Гречка Raisad гарнир с овощами по-домашнему, 200г')
+    assert relevance_tier('рис','Рис длиннозерный') < relevance_tier('рис','Рис с овощами')
+    assert relevance_tier('банан','Бананы мини') < relevance_tier('банан','Банан в шоколаде')

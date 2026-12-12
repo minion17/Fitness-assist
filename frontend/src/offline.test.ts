@@ -1,6 +1,6 @@
 import { beforeEach, expect, test } from 'vitest'
 import { ApiError } from './telegram'
-import { cancel, enqueue, flush, localId, pending, real, unreachable, waitingOn } from './offline'
+import { cancel, enqueue, flush, localId, pending, real, unreachable, waitingOn, failures, dismissFailure } from './offline'
 
 beforeEach(() => localStorage.clear())
 
@@ -60,4 +60,35 @@ test('the first, food-only queue is carried over', () => {
   localStorage.setItem('setly-food-queue', JSON.stringify([{ name: 'Творог', body: { product_id: 1 } }]))
   expect(pending()).toEqual([{ path: '/api/food-logs', body: { product_id: 1 }, name: 'Творог', kind: 'food' }])
   expect(localStorage.getItem('setly-food-queue')).toBeNull()
+})
+
+test('a job queued while a previous job is sending is not lost', async () => {
+  enqueue(food(1))
+  const sent: number[] = []
+  await flush(async (_, init) => {
+    const n = JSON.parse(String(init.body)).n
+    sent.push(n)
+    if (n === 1) enqueue(food(2))
+  })
+  expect(sent).toEqual([1, 2])
+  expect(pending()).toEqual([])
+})
+
+test('two simultaneous flushes send each job only once', async () => {
+  enqueue(food(1))
+  const sent: number[] = []
+  const send = async (_: string, init: RequestInit) => { sent.push(JSON.parse(String(init.body)).n); await Promise.resolve() }
+  await Promise.all([flush(send), flush(send)])
+  expect(sent).toEqual([1])
+})
+
+test('a refused food entry stays available for review instead of disappearing', async () => {
+  enqueue(food(1))
+  await flush(async () => { throw new ApiError(422, '{"detail":"Дописать можно только последние 30 дней"}') })
+  expect(pending()).toEqual([])
+  expect(failures()).toHaveLength(1)
+  expect(failures()[0].job.body).toEqual({ n: 1 })
+  expect(failures()[0].message).toContain('30 дней')
+  dismissFailure(failures()[0].job.queueId!)
+  expect(failures()).toEqual([])
 })

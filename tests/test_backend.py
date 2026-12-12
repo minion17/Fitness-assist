@@ -449,10 +449,10 @@ def test_off_parse():
     ok = {"status": 1, "product": {"product_name": "Milk", "product_name_ru": "Молоко 3,2%", "brands": "Простоквашино, ПепсиКо",
           "nutriments": {"energy-kcal_100g": 59, "proteins_100g": 2.9, "fat_100g": 3.2, "carbohydrates_100g": 4.7}}}
     assert parse(ok) == {"name": "Молоко 3,2%", "brand": "Простоквашино", "kcal": 59, "protein_g": 2.9, "fat_g": 3.2, "carbs_g": 4.7}
-    kj = {"status": 1, "product": {"product_name": "Сок", "nutriments": {"energy_100g": 188}}}
-    assert parse(kj)["kcal"] == 45 and parse(kj)["protein_g"] == 0  # kJ converted, missing macros = 0
+    kj = {"status": 1, "product": {"product_name": "Сок", "nutriments": {"energy_100g": 188, "proteins_100g": 0, "fat_100g": 0, "carbohydrates_100g": 11}}}
+    assert parse(kj)["kcal"] == 45 and parse(kj)["protein_g"] == 0  # kJ conversion; zero macros must be explicit
     quoted = {"status": 1, "product": {"product_name": "Сок &quot;яблоко вишня&quot;", "brands": "Сады &amp; Ко",
-              "nutriments": {"energy-kcal_100g": 45}}}
+              "nutriments": {"energy-kcal_100g": 45, "proteins_100g": 0, "fat_100g": 0, "carbohydrates_100g": 11}}}
     assert (parse(quoted)["name"], parse(quoted)["brand"]) == ('Сок "яблоко вишня"', "Сады & Ко")
     assert parse({"status": 0}) is None
     assert parse({"status": 1, "product": {"product_name": "Без КБЖУ", "nutriments": {}}}) is None
@@ -472,6 +472,13 @@ def test_off_units_from_package_and_serving():
     assert units({}) == {} and units({"quantity": "без веса"}) == {}
 
 
+def _test_gtin(payload):
+    """Synthetic test identity with a valid check digit; never production barcode evidence."""
+    assert len(payload) == 12
+    checksum = sum(int(c) * (3 if i % 2 == 0 else 1) for i, c in enumerate(reversed(payload)))
+    return payload + str((-checksum) % 10)
+
+
 def test_barcode_lookup_and_custom_product(client, monkeypatch):
     import random
 
@@ -479,14 +486,14 @@ def test_barcode_lookup_and_custom_product(client, monkeypatch):
 
     from backend.core import off
 
-    code = "46" + "".join(random.choices("0123456789", k=11))  # fresh per run: the local test DB persists
+    code = _test_gtin("46" + "".join(random.choices("0123456789", k=10)))  # fresh per run: the local test DB persists
     calls = []
 
     async def fake_fetch(c):
         calls.append(c)
         if c == code:
             return {"name": f"Ряженка {code}", "brand": "Тестовый завод", "kcal": 67, "protein_g": 2.8, "fat_g": 4.0, "carbs_g": 4.2}
-        if c == "4600000000024":
+        if c == "4600000000022":
             raise httpx.ConnectError("offline")
         return None
 
@@ -500,8 +507,8 @@ def test_barcode_lookup_and_custom_product(client, monkeypatch):
     assert calls == [code]
     assert client.get("/api/products/search", params={"q": f"ряженка {code}"}).json()[0]["id"] == pid  # shared catalog now
 
-    assert client.get("/api/products/barcode/4600000000031", headers=h).status_code == 404
-    assert client.get("/api/products/barcode/4600000000024", headers=h).status_code == 503
+    assert client.get("/api/products/barcode/4600000000039", headers=h).status_code == 404
+    assert client.get("/api/products/barcode/4600000000022", headers=h).status_code == 503
     assert client.get("/api/products/barcode/12ab", headers=h).status_code == 422
 
     # custom product: private to its author
@@ -513,7 +520,7 @@ def test_barcode_lookup_and_custom_product(client, monkeypatch):
     assert client.post("/api/products", headers=h, json={**body, "protein_g": 60, "fat_g": 30, "carbs_g": 20}).status_code == 422
 
     # unknown code -> the user's product, and (its numbers add up) a marked copy everyone finds by scanning at once
-    unknown = "47" + code[2:]
+    unknown = _test_gtin("47" + code[2:-1])
     assert client.get(f"/api/products/barcode/{unknown}", headers=h).status_code == 404
     mine = client.post("/api/products", headers=h, json={**body, "name": f"Йогурт Ирбитский {code}", "barcode": unknown}).json()
     assert mine["published"] is True
@@ -523,7 +530,7 @@ def test_barcode_lookup_and_custom_product(client, monkeypatch):
     other = client.get(f"/api/products/barcode/{unknown}", headers=new_user_headers()).json()
     assert other["unverified"] is True and other["name"] == f"Йогурт Ирбитский {code}"
     # numbers that don't add up stay the author's own
-    odd = "45" + code[2:]
+    odd = _test_gtin("45" + code[2:-1])
     assert client.post("/api/products", headers=h, json={**body, "name": f"Странное {code}", "kcal": 600, "barcode": odd}).json()["published"] is False
     assert client.get(f"/api/products/barcode/{odd}", headers=new_user_headers()).status_code == 404
     assert client.get(f"/api/products/barcode/0{code}", headers=h).json()["id"] == pid  # GTIN-14 form of the EAN
@@ -3276,7 +3283,7 @@ def test_barcode_products_checked_corrected_attached_and_missed(client, monkeypa
     xp = lambda h: client.post("/api/auth", headers=h).json()["progress"]["xp"]  # noqa: E731
     bar = {"name": f"Батончик {tag}", "brand": "Тест", "kcal": 400, "protein_g": 10, "fat_g": 16, "carbs_g": 54}
 
-    code = "49" + str(random.randint(10**10, 10**11 - 1))
+    code = _test_gtin("49" + str(random.randint(10**9, 10**10 - 1)))
     assert client.get(f"/api/products/barcode/{code}", headers=users[0]).status_code == 404
     p = client.post("/api/products", headers=users[0], json={**bar, "barcode": code}).json()
     shared = client.get(f"/api/products/barcode/{code}", headers=users[1]).json()
@@ -3288,7 +3295,7 @@ def test_barcode_products_checked_corrected_attached_and_missed(client, monkeypa
     assert xp(users[0]) == 25 and p["published"]
 
     # wrong numbers from the first author: two people agreeing on others replace them
-    code2 = "49" + str(random.randint(10**10, 10**11 - 1))
+    code2 = _test_gtin("49" + str(random.randint(10**9, 10**10 - 1)))
     client.post("/api/products", headers=users[0], json={**bar, "name": f"Батончик-2 {tag}", "kcal": 300, "carbs_g": 29, "barcode": code2})
     right = {**bar, "name": f"Батончик-2 {tag}", "barcode": code2}
     client.post("/api/products", headers=users[3], json=right)
@@ -3298,7 +3305,7 @@ def test_barcode_products_checked_corrected_attached_and_missed(client, monkeypa
     assert (fixed["kcal"], fixed["unverified"]) == (400, False) and xp(users[3]) == 25
 
     # "Найти по названию": tied to a catalog product; for everyone once two people did it
-    code3 = "49" + str(random.randint(10**10, 10**11 - 1))
+    code3 = _test_gtin("49" + str(random.randint(10**9, 10**10 - 1)))
     target = client.get("/api/products/search", params={"q": "тестовый творог 5%"}).json()
     target = target[0]["id"] if target else shared["id"]
     assert client.post(f"/api/products/{target}/barcode", headers=users[1], json={"barcode": code3}).status_code == 200
@@ -3309,7 +3316,7 @@ def test_barcode_products_checked_corrected_attached_and_missed(client, monkeypa
     assert client.post(f"/api/products/{target}/barcode", headers=users[1], json={"barcode": code}).status_code == 409  # taken
 
     # misses: counted; re-asked weekly (found -> in the catalog); the most wanted reported to the owner on Monday
-    miss = "49" + str(random.randint(10**10, 10**11 - 1))
+    miss = _test_gtin("49" + str(random.randint(10**9, 10**10 - 1)))
     for h in users[:3]:
         client.get(f"/api/products/barcode/{miss}", headers=h)
 
@@ -3336,7 +3343,7 @@ def test_barcode_products_checked_corrected_attached_and_missed(client, monkeypa
     assert client.portal.call(scans) is None
     assert client.get(f"/api/products/barcode/{miss}", headers=users[0]).json()["name"] == f"Нашёлся {tag}"
 
-    client.get(f"/api/products/barcode/{code3}0", headers=users[0])  # one more miss for the report
+    client.get(f"/api/products/barcode/{_test_gtin('48' + code3[2:-1])}", headers=users[0])  # valid, unknown code for the report
     monkeypatch.setattr(alerts, "admin_ids", lambda: [555])
     monkeypatch.setattr(barcode_misses, "STATE", __import__("pathlib").Path(__import__("tempfile").mkdtemp()) / "r")
 

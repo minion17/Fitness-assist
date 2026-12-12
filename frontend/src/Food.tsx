@@ -23,6 +23,21 @@ import { plural } from './plural'
 import { Icon } from './icons'
 import DishPhoto, { dishPhoto } from './DishPhoto'
 import { haptic } from './haptics'
+import { CHANGED, dismissFailure, failures } from './offline'
+
+function FailedFoodDelivery() {
+  const [items, setItems] = useState(failures)
+  useEffect(() => {
+    const changed = () => setItems(failures())
+    window.addEventListener(CHANGED, changed)
+    return () => window.removeEventListener(CHANGED, changed)
+  }, [])
+  return <>{items.map(({ job, message }) => <div className="card" role="alert" key={job.queueId}>
+    <strong>Не удалось отправить: {job.name || 'запись еды'}</strong>
+    <p>{message}</p><p className="sub">{typeof job.body?.amount_g === 'number' ? `${job.body.amount_g} г · ` : ''}{String(job.body?.day ?? '')}. Проверь данные и добавь запись заново. Исходные данные сохранены на этом устройстве.</p>
+    <button className="link" onClick={() => dismissFailure(job.queueId!)}>Убрать уведомление</button>
+  </div>)}</>
+}
 import { repeatSaved, restOfDay } from './planDay'
 
 const DEFAULT_GOALS: Targets = { calories: 2000, protein: 120, fat: 70, carbs: 230 }
@@ -402,6 +417,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
       <button className="btn btn-ghost retail-catalog-button" onClick={() => setCatalogOpen(true)}>Каталог продуктов магазинов</button>
       <section className="meal-diary">
       <h2>Приёмы пищи</h2>
+      <FailedFoodDelivery />
       {editable && day.items.length > 0 && <Tip id="row-menu" after={onDate ? 'days' : undefined}>Зажми продукт, чтобы изменить или перенести. Смахни влево для быстрых действий.</Tip>}
       {queued > 0 && <p className="queued" role="status">Ждут связи: {queued} — отправим автоматически</p>}
       {isToday && todayPlan?.upcoming && <p className="sub plan-day-label">Рацион начнётся: {planDay(todayPlan.upcoming)}.</p>}

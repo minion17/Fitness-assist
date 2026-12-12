@@ -4,7 +4,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { demoAchievements, demoFoodDay, demoMeasurements, profile } from './demo'
 const demoPrograms = () => import('./demoPrograms').then((m) => m.demoPrograms)
 import AiSummary from './AiSummary'
-import { cancel, CHANGED, enqueue, flush, pending, unreachable } from './offline'
+import { cancel, CHANGED, enqueue, flush, pending, real, requestId, sendOrQueue, unreachable } from './offline'
 import { confirmClosing, keepAwake } from './device'
 import HomeScreenOffer from './HomeScreenOffer'
 import { known, syncCatalog } from './catalog'
@@ -310,6 +310,8 @@ function NextlyApp() {
   // entries shown before the server confirmed them (tempId -> entry and its day): a refresh mid-way must not hide them
   const optimistic = useRef(new Map<number, { item: FoodItem; date: string }>())
   const withOptimistic = useCallback((d: FoodDay, date: string): FoodDay => {
+    const deleting = new Set(pending().filter(j => j.method === 'DELETE' && /^\/api\/food-logs\/\d+$/.test(j.path)).map(j => Number(j.path.split('/').pop())))
+    if (deleting.size) d = withItems(d, d.items.filter(i => !deleting.has(i.id)))
     const extra = [...optimistic.current.values()].filter((o) => o.date === date && !d.items.some((i) => i.id === o.item.id)).map((o) => o.item)
     return extra.length ? withItems(d, [...d.items, ...extra]) : d
   }, [])
@@ -430,8 +432,9 @@ function NextlyApp() {
    * the server confirms in the background. No network: it waits in the offline queue; a refusal takes it back out. */
   /** Returns an undo: takes the entry back wherever it got to (on screen, in the offline queue, on the server). */
   async function addFood(productId: number, grams: number, meal: MealType, slot?: string | null, counted?: { unit: string; qty: number }, name = ''): Promise<() => Promise<void>> {
-    const body = { product_id: productId, amount_g: grams, meal_type: meal, ...(slot ? { snack_slot: slot } : {}), ...(counted ?? {}), ...at }
     const date = foodDate || localDay()
+    const body = { request_id: requestId(), day: date, product_id: productId, amount_g: grams, meal_type: meal,
+      ...(meal === 'snack' ? { snack_slot: slot ?? new Date().toTimeString().slice(0, 5) } : {}), ...(counted ?? {}) }
     const p = known.get(productId)
     const tempId = -Math.round(Date.now() * 1000 + Math.random() * 1000)
     const show = (on: boolean) => {
@@ -441,40 +444,40 @@ function NextlyApp() {
     if (p) {
       const k = grams / 100
       optimistic.current.set(tempId, { date, item: {
-        id: tempId, meal_type: meal, snack_slot: meal === 'snack' ? slot ?? new Date().toTimeString().slice(0, 5) : null, amount_g: grams,
+        id: tempId, request_id: body.request_id, meal_type: meal, snack_slot: meal === 'snack' ? slot ?? new Date().toTimeString().slice(0, 5) : null, amount_g: grams,
         logged_at: new Date().toISOString(), product: p, unit: counted?.unit ?? null, qty: counted?.qty ?? null,
         kcal: p.kcal * k, protein_g: p.protein_g * k, fat_g: p.fat_g * k, carbs_g: p.carbs_g * k,
       } })
       show(true)
       haptic('success')
     }
-    let saved: number | null = null, undone = false
-    const drop = (id: number) => api(`/api/food-logs/${id}`, { method: 'DELETE' })
+    let undone = false
+    const revoke = () => sendOrQueue({ path: `/api/food-logs/requests/${body.request_id}`, method: 'DELETE', kind: 'food', name: 'Отмена записи еды' }, (path, init) => api(path, init))
     const undo = async () => {
       undone = true
       if (p && optimistic.current.has(tempId)) { show(false); optimistic.current.delete(tempId) }
       cancel(tempId)
-      if (saved) await drop(saved)
-      await refreshFood()
+      await revoke()
+      await refreshFood().catch(() => {})
     }
     const send = async () => {
       let r: { id: number; xp_awarded: number } | null
       try {
         r = await api<{ id: number; xp_awarded: number }>('/api/food-logs', postJson(body))
       } catch (e) {
+        if (undone) return
         if (!unreachable(e)) {
           if (p) { show(false); optimistic.current.delete(tempId) }
           throw e
         }
         // keep the day and the snack's time as of now: it may be sent tomorrow
-        enqueue({ path: '/api/food-logs', kind: 'food', name, local: tempId, body: { day: localDay(), ...body, ...(meal === 'snack' && !slot ? { snack_slot: new Date().toTimeString().slice(0, 5) } : {}) } })
+        enqueue({ path: '/api/food-logs', kind: 'food', name: name || p?.name || 'Продукт', local: tempId, body })
         setQueued(pending().length)
         flash('Нет связи. Запишем, как только она появится')
         return
       }
       optimistic.current.delete(tempId)
-      saved = r?.id ?? null
-      if (undone && saved) { await drop(saved); return } // taken back while it was on its way
+      if (undone) return // taken back while it was on its way
       if (!p) haptic('success')
       await refreshFood()
       if (r?.xp_awarded || !p) flash(r?.xp_awarded ? `Добавлено · +${r.xp_awarded} XP` : 'Добавлено')
@@ -541,9 +544,15 @@ function NextlyApp() {
     const where = at
     const drop = (d: FoodDay) => withItems(d, d.items.filter((i) => i.id !== id)) // gone at once; the server follows
     if (foodDate) setPastDay((d) => d && drop(d)); else setFoodDay(drop)
-    try { await api(`/api/food-logs/${id}`, { method: 'DELETE' }) } finally { refreshFood().catch(() => {}) }
+    if (id < 0) {
+      const token = item?.request_id ?? pending().find(j => j.local === id)?.body?.request_id
+      cancel(id); optimistic.current.delete(id)
+      if (typeof token === 'string') await sendOrQueue({ path: `/api/food-logs/requests/${token}`, method: 'DELETE', kind: 'food', name: 'Отмена записи еды' }, (path, init) => api(path, init))
+    } else await sendOrQueue({ path: `/api/food-logs/${id}`, method: 'DELETE', kind: 'food', name: 'Удаление записи еды' }, (path, init) => api(path, init))
+    setQueued(pending().length)
+    refreshFood().catch(() => {})
     if (item) flashUndo(`Удалено: ${item.product.name}`, async () => {
-      await api('/api/food-logs', postJson({ product_id: item.product.id, amount_g: item.amount_g, meal_type: item.meal_type, ...where,
+      await api('/api/food-logs', postJson({ request_id: requestId(), product_id: item.product.id, amount_g: item.amount_g, meal_type: item.meal_type, ...where,
         ...(item.snack_slot ? { snack_slot: item.snack_slot } : {}), ...(item.unit && item.qty ? { unit: item.unit, qty: item.qty } : {}) }))
       await refreshFood()
     })
@@ -562,9 +571,11 @@ function NextlyApp() {
     const send = async () => {
       if (busy || !pending().length) return
       busy = true
+      const sending = pending().flatMap(j => j.kind === 'food' && j.local ? [j.local] : [])
       const n = await flush((path, init) => api(path, init)).finally(() => { busy = false })
+      for (const id of optimistic.current.keys()) if (real(id) !== id || (sending.includes(id) && !pending().some(j => j.local === id))) optimistic.current.delete(id)
       setQueued(pending().length)
-      if (n) { await refreshJournal().catch(() => {}); flash(`Отправлено записей: ${n}`) }
+      if (n) { await refreshJournal().catch(() => {}); flash(`Отправлено изменений: ${n}`) }
     }
     send()
     const count = () => setQueued(pending().length)

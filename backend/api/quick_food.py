@@ -15,7 +15,7 @@ from sqlalchemy.orm import selectinload
 
 from backend.api.daily import local_start
 from backend.api.deps import get_or_create_user, telegram_user
-from backend.core.retail_selection import barcode_aliases
+from backend.core.retail_selection import barcode_aliases, valid_gtin
 from backend.core import off
 from backend.core import clock
 from backend.database.db import AsyncSession, get_session
@@ -171,6 +171,10 @@ async def product_by_barcode(code: str, tg: dict = Depends(telegram_user), sessi
         if product.retail_key and not product.retail_searchable:
             raise HTTPException(409, "Данные этого товара перепроверяются")
         return product_out(product)
+    # Keep old saved codes readable; reject malformed new GTINs before an external lookup.
+    # Eight digits may be UPC-E as well as EAN-8; the decoder cannot disambiguate by digits alone.
+    if len(code) not in (8, 12, 13, 14) or (len(code) != 8 and not valid_gtin(code)):
+        raise HTTPException(422, "Проверь цифры штрихкода: контрольная цифра не совпадает")
     try:
         found = await off.fetch(code)
     except httpx.HTTPError as e:
@@ -182,7 +186,7 @@ async def product_by_barcode(code: str, tg: dict = Depends(telegram_user), sessi
         await session.commit()
         raise HTTPException(404, "Товар не найден — добавь его вручную, это займёт минуту")
     await session.execute(delete(BarcodeMiss).where(BarcodeMiss.barcode == code))
-    product = Product(barcode=code, category="Из штрихкода", **found)
+    product = Product(barcode=code, category="Из штрихкода", unverified=True, **found)
     session.add(product)
     try:
         await session.commit()

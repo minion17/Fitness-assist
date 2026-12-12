@@ -72,9 +72,9 @@ def parse(data: dict) -> dict | None:
     if kcal is None and (kj := _num(n, "energy_100g")) is not None:
         kcal = kj / 4.184
     macros = [_num(n, k) for k in ("proteins_100g", "fat_100g", "carbohydrates_100g")]
-    if not name or kcal is None:
+    if not name or kcal is None or any(m is None for m in macros):
         return None
-    protein, fat, carbs = (m or 0.0 for m in macros)
+    protein, fat, carbs = macros
     # crowd-sourced data: reject physically impossible values instead of storing them
     if not (0 <= kcal <= 900 and all(0 <= m <= 100 for m in (protein, fat, carbs)) and protein + fat + carbs <= 101):
         return None

@@ -1,9 +1,12 @@
 import asyncio
 import logging
+import hashlib
+import json
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Annotated, Literal
+from uuid import UUID
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
@@ -54,6 +57,7 @@ from backend.database.models import (
     BodyMeasurement,
     Exercise,
     FoodLog,
+    FoodRequest,
     Product,
     Outbox,
     Profile,
@@ -489,6 +493,7 @@ async def edit_personal_program(program_id: int, body: PersonalProgramIn, tg: di
 
 
 class FoodLogIn(BaseModel):
+    request_id: UUID | None = None
     product_id: int
     amount_g: float = Field(gt=0, le=5000)
     # how the user counted it ("шт", "мл", "ст. л."...), shown in the diary; amount_g is what counts
@@ -540,19 +545,60 @@ def food_log_out(log: FoodLog) -> dict:
 @app.post("/api/food-logs")
 async def add_food_log(body: FoodLogIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     user = await get_or_create_user(tg, session)
+    receipt = None
+    if body.request_id is not None:
+        key = str(body.request_id)
+        payload = hashlib.sha256(json.dumps(body.model_dump(mode="json", exclude={"request_id"}), sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        claimed = await session.scalar(insert(FoodRequest).values(user_id=user.id, request_id=key, payload_hash=payload)
+            .on_conflict_do_nothing().returning(FoodRequest.request_id))
+        receipt = await session.scalar(select(FoodRequest).where(FoodRequest.user_id == user.id,
+            FoodRequest.request_id == key).with_for_update())
+        if claimed is None:
+            if receipt.cancelled or receipt.log_id is None:
+                raise HTTPException(410, "Эта запись уже отменена")
+            if receipt.payload_hash != payload:
+                raise HTTPException(409, "Повторная отправка содержит другие данные")
+            saved = await session.scalar(select(FoodLog).options(selectinload(FoodLog.product)).where(FoodLog.id == receipt.log_id))
+            await session.commit()
+            xp = await meal_xp(session, user, clock.local(saved.logged_at).date(), saved.meal_type)
+            return {**food_log_out(saved), "xp_awarded": xp}
     product = await session.get(Product, body.product_id)
     if product is None or product.owner_user_id not in (None, user.id):
         raise HTTPException(404, "Продукт не найден")
     if product.retail_key and not product.retail_searchable:
         raise HTTPException(409, "Данные этого товара перепроверяются. Выбери другой продукт")
     when, day = entry_time(body.day, body.meal_type, body.snack_slot)
-    log = FoodLog(user_id=user.id, **{**body.model_dump(exclude={"day"}), **when})
+    log = FoodLog(user_id=user.id, **{**body.model_dump(exclude={"day", "request_id"}), **when})
     session.add(log)
+    if receipt is not None:
+        await session.flush()
+        receipt.log_id = log.id
     await session.commit()
     log = await session.scalar(select(FoodLog).options(selectinload(FoodLog.product)).where(FoodLog.id == log.id))
     # One reward per meal type per day, so XP can't be farmed by logging many items.
     xp = await meal_xp(session, user, day, log.meal_type)
     return {**food_log_out(log), "xp_awarded": xp}
+
+
+@app.delete("/api/food-logs/requests/{request_id}")
+async def cancel_food_request(request_id: UUID, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+    """Cancel an intent even if its POST succeeded but the phone never received the reply."""
+    user = await get_or_create_user(tg, session)
+    key = str(request_id)
+    await session.execute(insert(FoodRequest).values(user_id=user.id, request_id=key, cancelled=True)
+        .on_conflict_do_nothing())
+    receipt = await session.scalar(select(FoodRequest).where(FoodRequest.user_id == user.id,
+        FoodRequest.request_id == key).with_for_update())
+    log = await session.get(FoodLog, receipt.log_id) if receipt.log_id else None
+    if log is not None:
+        day, meal = clock.local(log.logged_at).date(), log.meal_type
+        await session.delete(log)
+    receipt.log_id = None
+    receipt.cancelled = True
+    await session.commit()
+    if log is not None:
+        await settle_meal_xp(session, user.id, day, meal)
+    return {"cancelled": True}
 
 
 @app.get("/api/food-logs")

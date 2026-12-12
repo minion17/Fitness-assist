@@ -34,7 +34,7 @@ async def recheck() -> int:
             break  # OFF is down: the rest next time
         async with SessionLocal() as s:
             if data:
-                await s.execute(insert(Product).values(barcode=code, category="Из штрихкода", **data).on_conflict_do_nothing())
+                await s.execute(insert(Product).values(barcode=code, category="Из штрихкода", unverified=True, **data).on_conflict_do_nothing())
                 await s.execute(delete(BarcodeMiss).where(BarcodeMiss.barcode == code))
                 found += 1
             else:

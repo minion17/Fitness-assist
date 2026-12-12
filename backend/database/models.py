@@ -264,6 +264,17 @@ class FoodLog(Base):
     product: Mapped[Product] = relationship()
 
 
+class FoodRequest(Base):
+    """One client intent, including cancellation after a lost reply. No TTL: a late retry must not resurrect it."""
+    __tablename__ = "food_requests"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    request_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    payload_hash: Mapped[str | None] = mapped_column(String(64))
+    log_id: Mapped[int | None] = mapped_column(ForeignKey("food_logs.id", ondelete="SET NULL"))
+    cancelled: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class FavoriteProduct(Base):
     __tablename__ = "favorite_products"
 

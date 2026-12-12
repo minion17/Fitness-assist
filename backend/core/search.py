@@ -178,6 +178,8 @@ def matching_query(q: str) -> str:
 # These nouns are frequently mistaken for an ingredient or a completely different food.
 # Other searches remain broad (for example, 'мёд и фундук' in an explicitly requested cookie).
 SUBJECTS = {
+    'семга': r'^(?:семг|лосос|филе (?:семг|лосос))',
+    'овсянка': r'^(?:каша|овсян|хлопья овсян|геркулес)',
     'моцарелла': r'^(?:сыр\b|моцарелл)',
     'малина': r'^малин', 'ежевика': r'^ежевик', 'черника': r'^черник',
     'булочка': r'^(?:булоч|сдоб|выпеч|улитк)',
@@ -210,9 +212,9 @@ def candidate_allowed(q: str, name: str) -> bool:
         return False
     if words[0] in ('кофе','чай') and 'готовый' in words and not re.search(r'горяч|готов|завар|американо|эспрессо', text):
         return False
-    if re.search(r'\bсвеж(?:ий|ая|ее|ие)\b', norm(q)) and re.search(r'заморож|морожен|сушен|вялен|консерв|сироп|маринад|солен|квашен', text):
+    if re.search(r'\bсвеж(?:ий|ая|ее|ие)\b', norm(q)) and re.search(r'заморож|морожен|\bзам\.|сушен|вялен|консерв|сироп|маринад|солен|квашен', text):
         return False
-    if re.search(r'\bсух(?:ой|ая|ое|ие)\b', norm(q)) and re.search(r'отвар|варен|готов|тушен|запеч', text):
+    if re.search(r'\bсух(?:ой|ая|ое|ие)\b', norm(q)) and re.search(r'отвар|варен|готов|тушен|запеч|заморож|\bзам\.|гарнир|купеческ|с овощ|с гриб', text):
         return False
     if words[0] in ('малина','ежевика','черника','клубника') and re.search(r'шоколад|сироп', text) and not re.search(r'шоколад|сироп', norm(q)):
         return False
@@ -262,10 +264,10 @@ def relevance_tier(q: str, name: str) -> tuple[int, int]:
     starts = bool(groups and any(re.match(r'^' + re.escape(a), text) for a in groups[0]))
     # Default meat, fish, eggs, produce and dry staples should precede smoked/ready/marinated versions.
     plain_query = norm(q)
-    preparation = r'варен|отварн|запеч|копчен|жарен|гриль|маринад|солен|вялен|соус|собственном соку|кляр|паниров|сушен|сироп|кимчи|квашен'
+    preparation = r'варен|отварн|запеч|копчен|жарен|гриль|маринад|солен|вялен|соус|собственном соку|кляр|паниров|сушен|сироп|кимчи|квашен|шоколад|с овощ|с гриб|гарнир|купеческ'
     if re.search(r'сельд|семг|лосос|скумбр|форел', plain_query) and not re.search(r'сыр(?:ой|ая|ое)', plain_query):
         preparation = preparation.replace('|солен', '')
-    staple = re.search(r'яйц|индей|кури|грудк|филе|греч|булгур|чечевиц|нут\b|морков|помидор|томат|апельсин|баклажан|минтай|скумбр|капуст|персик|абрикос|малина|клубника', plain_query)
+    staple = re.search(r'банан|рис\b|говядин|яйц|индей|кури|грудк|филе|греч|булгур|чечевиц|нут\b|морков|помидор|томат|апельсин|баклажан|минтай|скумбр|капуст|персик|абрикос|малина|клубника', plain_query)
     processed = bool(staple and not re.search(preparation, plain_query) and re.search(preparation, text))
     if 'яйц' in plain_query and 'перепел' not in plain_query and 'перепел' in text:
         processed = True

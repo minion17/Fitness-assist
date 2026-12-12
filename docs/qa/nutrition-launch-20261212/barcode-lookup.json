@@ -1,0 +1,950 @@
+[
+  {
+    "barcode": "4690228110924",
+    "expected_key": "0d4e222a25c20646950e",
+    "returned_key": "0d4e222a25c20646950e",
+    "matches": true
+  },
+  {
+    "barcode": "4601662000016",
+    "expected_key": "a87e1b53fc57bc0743c2",
+    "returned_key": "a87e1b53fc57bc0743c2",
+    "matches": true
+  },
+  {
+    "barcode": "4607004890147",
+    "expected_key": "41d62c7eddd2f81fecdd",
+    "returned_key": "41d62c7eddd2f81fecdd",
+    "matches": true
+  },
+  {
+    "barcode": "4600680036762",
+    "expected_key": "7f20f1f2833aab822449",
+    "returned_key": "7f20f1f2833aab822449",
+    "matches": true
+  },
+  {
+    "barcode": "4607037120068",
+    "expected_key": "a1a63a2b110fced92315",
+    "returned_key": "a1a63a2b110fced92315",
+    "matches": true
+  },
+  {
+    "barcode": "4607950524035",
+    "expected_key": "0f54f8ae56da628f38a5",
+    "returned_key": "0f54f8ae56da628f38a5",
+    "matches": true
+  },
+  {
+    "barcode": "4602441025527",
+    "expected_key": "6f16de5b4e33e31a80c3",
+    "returned_key": "6f16de5b4e33e31a80c3",
+    "matches": true
+  },
+  {
+    "barcode": "8437020396011",
+    "expected_key": "0b73c0d51670af70ad17",
+    "returned_key": "0b73c0d51670af70ad17",
+    "matches": true
+  },
+  {
+    "barcode": "4607048485125",
+    "expected_key": "3c5d2c78d81efeaf2bc5",
+    "returned_key": "3c5d2c78d81efeaf2bc5",
+    "matches": true
+  },
+  {
+    "barcode": "4607048485149",
+    "expected_key": "9ddbc05096976178f3f6",
+    "returned_key": "9ddbc05096976178f3f6",
+    "matches": true
+  },
+  {
+    "barcode": "4607009780900",
+    "expected_key": "6154a7169aa1a62e024b",
+    "returned_key": "6154a7169aa1a62e024b",
+    "matches": true
+  },
+  {
+    "barcode": "4606540002274",
+    "expected_key": "7f6b5ccc8e70da7ce353",
+    "returned_key": "7f6b5ccc8e70da7ce353",
+    "matches": true
+  },
+  {
+    "barcode": "4602433002093",
+    "expected_key": "4ef06327f35f522f8d37",
+    "returned_key": "4ef06327f35f522f8d37",
+    "matches": true
+  },
+  {
+    "barcode": "4690228004018",
+    "expected_key": "9949002397e35eac8e9e",
+    "returned_key": "9949002397e35eac8e9e",
+    "matches": true
+  },
+  {
+    "barcode": "4601662001594",
+    "expected_key": "981b94dd2a5d971818fc",
+    "returned_key": "981b94dd2a5d971818fc",
+    "matches": true
+  },
+  {
+    "barcode": "4607009780924",
+    "expected_key": "037867e969096df4c339",
+    "returned_key": "037867e969096df4c339",
+    "matches": true
+  },
+  {
+    "barcode": "04602048004734",
+    "expected_key": "8bd6cf8956ca3848ceeb",
+    "returned_key": "8bd6cf8956ca3848ceeb",
+    "matches": true
+  },
+  {
+    "barcode": "04602048004888",
+    "expected_key": "a071a0c17f11d140e76b",
+    "returned_key": "a071a0c17f11d140e76b",
+    "matches": true
+  },
+  {
+    "barcode": "4607048485200",
+    "expected_key": "32f09e54e445c031132f",
+    "returned_key": "32f09e54e445c031132f",
+    "matches": true
+  },
+  {
+    "barcode": "4810065013121",
+    "expected_key": "b2f84f9b5a1abf1e9ba4",
+    "returned_key": "b2f84f9b5a1abf1e9ba4",
+    "matches": true
+  },
+  {
+    "barcode": "4690228030161",
+    "expected_key": "c936f47c0ddfbd01615f",
+    "returned_key": "c936f47c0ddfbd01615f",
+    "matches": true
+  },
+  {
+    "barcode": "4690228007842",
+    "expected_key": "92ab17ba604e1336dec1",
+    "returned_key": "92ab17ba604e1336dec1",
+    "matches": true
+  },
+  {
+    "barcode": "4601662000368",
+    "expected_key": "b3d932d3189f19230e64",
+    "returned_key": "b3d932d3189f19230e64",
+    "matches": true
+  },
+  {
+    "barcode": "4601662006254",
+    "expected_key": "8a30cf5d47b632fc464d",
+    "returned_key": "8a30cf5d47b632fc464d",
+    "matches": true
+  },
+  {
+    "barcode": "4607109470992",
+    "expected_key": "56e7ee689f5e75dca381",
+    "returned_key": "56e7ee689f5e75dca381",
+    "matches": true
+  },
+  {
+    "barcode": "4601662006117",
+    "expected_key": "c0a4f33fc32721bcd0c9",
+    "returned_key": "c0a4f33fc32721bcd0c9",
+    "matches": true
+  },
+  {
+    "barcode": "4810065019284",
+    "expected_key": "a8a3226826e150462b9b",
+    "returned_key": "a8a3226826e150462b9b",
+    "matches": true
+  },
+  {
+    "barcode": "4810268042966",
+    "expected_key": "8bccf44b964ab57f3d82",
+    "returned_key": "8bccf44b964ab57f3d82",
+    "matches": true
+  },
+  {
+    "barcode": "4601662000320",
+    "expected_key": "6b6ac004385a52450b58",
+    "returned_key": "6b6ac004385a52450b58",
+    "matches": true
+  },
+  {
+    "barcode": "4810065006079",
+    "expected_key": "a096f3482b78866af380",
+    "returned_key": "a096f3482b78866af380",
+    "matches": true
+  },
+  {
+    "barcode": "4603274003485",
+    "expected_key": "6fe35890baa8146e4768",
+    "returned_key": "6fe35890baa8146e4768",
+    "matches": true
+  },
+  {
+    "barcode": "4602986010538",
+    "expected_key": "446bb130659459df0399",
+    "returned_key": "446bb130659459df0399",
+    "matches": true
+  },
+  {
+    "barcode": "4601727000739",
+    "expected_key": "846794f62b1b9386e93b",
+    "returned_key": "846794f62b1b9386e93b",
+    "matches": true
+  },
+  {
+    "barcode": "4601727010950",
+    "expected_key": "3feb627b52f023812c4a",
+    "returned_key": "3feb627b52f023812c4a",
+    "matches": true
+  },
+  {
+    "barcode": "4601075346046",
+    "expected_key": "a56cc1b3f7e6fc8f6369",
+    "returned_key": "a56cc1b3f7e6fc8f6369",
+    "matches": true
+  },
+  {
+    "barcode": "4603767013311",
+    "expected_key": "31ba14e2844a14be59d7",
+    "returned_key": "31ba14e2844a14be59d7",
+    "matches": true
+  },
+  {
+    "barcode": "4607009780047",
+    "expected_key": "56b846670e414dbdacba",
+    "returned_key": "56b846670e414dbdacba",
+    "matches": true
+  },
+  {
+    "barcode": "4602986010507",
+    "expected_key": "46a6638cfae66a80ab77",
+    "returned_key": "46a6638cfae66a80ab77",
+    "matches": true
+  },
+  {
+    "barcode": "4601662000634",
+    "expected_key": "19701fe95c7d22bb0047",
+    "returned_key": "19701fe95c7d22bb0047",
+    "matches": true
+  },
+  {
+    "barcode": "4601751016294",
+    "expected_key": "bcdf193ecb9c19de944e",
+    "returned_key": "bcdf193ecb9c19de944e",
+    "matches": true
+  },
+  {
+    "barcode": "4650100734044",
+    "expected_key": "5c99a44794fbf3ec1c19",
+    "returned_key": "5c99a44794fbf3ec1c19",
+    "matches": true
+  },
+  {
+    "barcode": "4650100734204",
+    "expected_key": "2cf3aee6c78d27c4fdef",
+    "returned_key": "2cf3aee6c78d27c4fdef",
+    "matches": true
+  },
+  {
+    "barcode": "4810268049699",
+    "expected_key": "0ae5e92f6baa8ac50ec7",
+    "returned_key": "0ae5e92f6baa8ac50ec7",
+    "matches": true
+  },
+  {
+    "barcode": "4810268046438",
+    "expected_key": "c0f121c38a6749bf9ff5",
+    "returned_key": "c0f121c38a6749bf9ff5",
+    "matches": true
+  },
+  {
+    "barcode": "4610213355024",
+    "expected_key": "925ea85100521848e615",
+    "returned_key": "925ea85100521848e615",
+    "matches": true
+  },
+  {
+    "barcode": "4810268059261",
+    "expected_key": "9f6874dfc23351056217",
+    "returned_key": "9f6874dfc23351056217",
+    "matches": true
+  },
+  {
+    "barcode": "4607023239255",
+    "expected_key": "bb19608ed652d96e4c31",
+    "returned_key": "bb19608ed652d96e4c31",
+    "matches": true
+  },
+  {
+    "barcode": "4810268059292",
+    "expected_key": "696282603800887407c5",
+    "returned_key": "696282603800887407c5",
+    "matches": true
+  },
+  {
+    "barcode": "4650100734068",
+    "expected_key": "1be53c617a819845e76d",
+    "returned_key": "1be53c617a819845e76d",
+    "matches": true
+  },
+  {
+    "barcode": "4607023236872",
+    "expected_key": "bf58825cab03534af868",
+    "returned_key": "bf58825cab03534af868",
+    "matches": true
+  },
+  {
+    "barcode": "04640001736056",
+    "expected_key": "ca3ada762a5434ff202f",
+    "returned_key": "ca3ada762a5434ff202f",
+    "matches": true
+  },
+  {
+    "barcode": "4810268036163",
+    "expected_key": "3356bf95002b3f15f920",
+    "returned_key": "3356bf95002b3f15f920",
+    "matches": true
+  },
+  {
+    "barcode": "4640201597624",
+    "expected_key": "b78b522ec767bb8914e1",
+    "returned_key": "b78b522ec767bb8914e1",
+    "matches": true
+  },
+  {
+    "barcode": "4650095433120",
+    "expected_key": "5d0c7a75f1ff8c5ef264",
+    "returned_key": "5d0c7a75f1ff8c5ef264",
+    "matches": true
+  },
+  {
+    "barcode": "4630024915309",
+    "expected_key": "de2cca9bfe1e77ddb344",
+    "returned_key": "de2cca9bfe1e77ddb344",
+    "matches": true
+  },
+  {
+    "barcode": "4607004893230",
+    "expected_key": "dd30c06895f0e9e9bf50",
+    "returned_key": "dd30c06895f0e9e9bf50",
+    "matches": true
+  },
+  {
+    "barcode": "4607052405720",
+    "expected_key": "c82fc1f7cd6477b62d2c",
+    "returned_key": "c82fc1f7cd6477b62d2c",
+    "matches": true
+  },
+  {
+    "barcode": "4607008054576",
+    "expected_key": "3f5469c0d8beeb13a14c",
+    "returned_key": "3f5469c0d8beeb13a14c",
+    "matches": true
+  },
+  {
+    "barcode": "4810268060700",
+    "expected_key": "a8d3afe20faf4effd872",
+    "returned_key": "a8d3afe20faf4effd872",
+    "matches": true
+  },
+  {
+    "barcode": "4630157140104",
+    "expected_key": "cd58e724c51f0f45c350",
+    "returned_key": "cd58e724c51f0f45c350",
+    "matches": true
+  },
+  {
+    "barcode": "4607037124257",
+    "expected_key": "169fa82279c7278f0382",
+    "returned_key": "169fa82279c7278f0382",
+    "matches": true
+  },
+  {
+    "barcode": "4607023237688",
+    "expected_key": "272e3ab221dfe632f2e2",
+    "returned_key": "272e3ab221dfe632f2e2",
+    "matches": true
+  },
+  {
+    "barcode": "4607037122345",
+    "expected_key": "d8d4aa1f3abb5206e3f4",
+    "returned_key": "d8d4aa1f3abb5206e3f4",
+    "matches": true
+  },
+  {
+    "barcode": "4810268035326",
+    "expected_key": "b6421a6d0bc6690bc9a3",
+    "returned_key": "b6421a6d0bc6690bc9a3",
+    "matches": true
+  },
+  {
+    "barcode": "04630179212049",
+    "expected_key": "499e114cba864b310c6b",
+    "returned_key": "499e114cba864b310c6b",
+    "matches": true
+  },
+  {
+    "barcode": "4810268059278",
+    "expected_key": "61ce9868e7caa582b99f",
+    "returned_key": "61ce9868e7caa582b99f",
+    "matches": true
+  },
+  {
+    "barcode": "4650104070100",
+    "expected_key": "00cd6163ac8a7a95ac96",
+    "returned_key": "00cd6163ac8a7a95ac96",
+    "matches": true
+  },
+  {
+    "barcode": "4607023236117",
+    "expected_key": "8e49b56d66b7319d4880",
+    "returned_key": "8e49b56d66b7319d4880",
+    "matches": true
+  },
+  {
+    "barcode": "4650104070117",
+    "expected_key": "314d6911c6c030dfb55d",
+    "returned_key": "314d6911c6c030dfb55d",
+    "matches": true
+  },
+  {
+    "barcode": "4670008560408",
+    "expected_key": "5c5f4fcd72a7c4e47678",
+    "returned_key": "5c5f4fcd72a7c4e47678",
+    "matches": true
+  },
+  {
+    "barcode": "4810268039171",
+    "expected_key": "4d334d5909a65ea9eefb",
+    "returned_key": "4d334d5909a65ea9eefb",
+    "matches": true
+  },
+  {
+    "barcode": "04607004894060",
+    "expected_key": "d07cab8c3bf5636b0d04",
+    "returned_key": "d07cab8c3bf5636b0d04",
+    "matches": true
+  },
+  {
+    "barcode": "4650279250550",
+    "expected_key": "9d8c77a150624bb0b147",
+    "returned_key": "9d8c77a150624bb0b147",
+    "matches": true
+  },
+  {
+    "barcode": "4607023239149",
+    "expected_key": "82d7718b744d12f72192",
+    "returned_key": "82d7718b744d12f72192",
+    "matches": true
+  },
+  {
+    "barcode": "4607179831860",
+    "expected_key": "e26ea219615ac37cf15b",
+    "returned_key": "e26ea219615ac37cf15b",
+    "matches": true
+  },
+  {
+    "barcode": "04607004894053",
+    "expected_key": "5a46ae2776af62378dbc",
+    "returned_key": "5a46ae2776af62378dbc",
+    "matches": true
+  },
+  {
+    "barcode": "4600493559007",
+    "expected_key": "1ea93530f7f50de0e299",
+    "returned_key": "1ea93530f7f50de0e299",
+    "matches": true
+  },
+  {
+    "barcode": "4810268022630",
+    "expected_key": "0cae0479f4067314836f",
+    "returned_key": "0cae0479f4067314836f",
+    "matches": true
+  },
+  {
+    "barcode": "4607053473780",
+    "expected_key": "f4cc551b342ee7d39cc6",
+    "returned_key": "f4cc551b342ee7d39cc6",
+    "matches": true
+  },
+  {
+    "barcode": "4600605035658",
+    "expected_key": "7a4dff418d10e509a46c",
+    "returned_key": "7a4dff418d10e509a46c",
+    "matches": true
+  },
+  {
+    "barcode": "4607009780122",
+    "expected_key": "366e6de07507c0bcc58b",
+    "returned_key": "366e6de07507c0bcc58b",
+    "matches": true
+  },
+  {
+    "barcode": "4600653108205",
+    "expected_key": "5617d3d980576bdee126",
+    "returned_key": "5617d3d980576bdee126",
+    "matches": true
+  },
+  {
+    "barcode": "4607009782188",
+    "expected_key": "572c8c21abde27a3f5ce",
+    "returned_key": "572c8c21abde27a3f5ce",
+    "matches": true
+  },
+  {
+    "barcode": "4811485039128",
+    "expected_key": "00a967b8d3223bdc0675",
+    "returned_key": "00a967b8d3223bdc0675",
+    "matches": true
+  },
+  {
+    "barcode": "04606540004537",
+    "expected_key": "f33a96b3d297dba7804c",
+    "returned_key": "f33a96b3d297dba7804c",
+    "matches": true
+  },
+  {
+    "barcode": "4811485043569",
+    "expected_key": "010cdb27edc493458ff6",
+    "returned_key": "010cdb27edc493458ff6",
+    "matches": true
+  },
+  {
+    "barcode": "4810268061417",
+    "expected_key": "d4f0104b8a39ccca5c2d",
+    "returned_key": "d4f0104b8a39ccca5c2d",
+    "matches": true
+  },
+  {
+    "barcode": "4810268061431",
+    "expected_key": "b86e8c1e71b4d0d82574",
+    "returned_key": "b86e8c1e71b4d0d82574",
+    "matches": true
+  },
+  {
+    "barcode": "4600605035641",
+    "expected_key": "e191b84ecb7a0941a4b2",
+    "returned_key": "e191b84ecb7a0941a4b2",
+    "matches": true
+  },
+  {
+    "barcode": "4811485039166",
+    "expected_key": "60d613ead2a4b76648c7",
+    "returned_key": "60d613ead2a4b76648c7",
+    "matches": true
+  },
+  {
+    "barcode": "4607064311774",
+    "expected_key": "5bec88a9c616e99decd0",
+    "returned_key": "5bec88a9c616e99decd0",
+    "matches": true
+  },
+  {
+    "barcode": "4607009781464",
+    "expected_key": "f7d9a5a5ed5250d3831a",
+    "returned_key": "f7d9a5a5ed5250d3831a",
+    "matches": true
+  },
+  {
+    "barcode": "4600605035665",
+    "expected_key": "7473c855848dc994569e",
+    "returned_key": "7473c855848dc994569e",
+    "matches": true
+  },
+  {
+    "barcode": "4602433001805",
+    "expected_key": "7abfffa1fc11ba050421",
+    "returned_key": "7abfffa1fc11ba050421",
+    "matches": true
+  },
+  {
+    "barcode": "4810268022623",
+    "expected_key": "0f9729cb8ae5dcc00700",
+    "returned_key": "0f9729cb8ae5dcc00700",
+    "matches": true
+  },
+  {
+    "barcode": "4810268016806",
+    "expected_key": "d2846c5ca1167d29788a",
+    "returned_key": "d2846c5ca1167d29788a",
+    "matches": true
+  },
+  {
+    "barcode": "4607009782393",
+    "expected_key": "87629c591a65a2eee622",
+    "returned_key": "87629c591a65a2eee622",
+    "matches": true
+  },
+  {
+    "barcode": "4810268019630",
+    "expected_key": "7dcc6744f16fec2db7c3",
+    "returned_key": "7dcc6744f16fec2db7c3",
+    "matches": true
+  },
+  {
+    "barcode": "4607009780993",
+    "expected_key": "8c7f531c487daa1b6f6b",
+    "returned_key": "8c7f531c487daa1b6f6b",
+    "matches": true
+  },
+  {
+    "barcode": "04600653001803",
+    "expected_key": "5683b4d7e9444835e52a",
+    "returned_key": "5683b4d7e9444835e52a",
+    "matches": true
+  },
+  {
+    "barcode": "4810268023323",
+    "expected_key": "75697ca806109b76eb6b",
+    "returned_key": "75697ca806109b76eb6b",
+    "matches": true
+  },
+  {
+    "barcode": "4602433000495",
+    "expected_key": "a8fc46e7e9bdd21c97d3",
+    "returned_key": "a8fc46e7e9bdd21c97d3",
+    "matches": true
+  },
+  {
+    "barcode": "4607009780313",
+    "expected_key": "e9c743eaefe1a25cc17d",
+    "returned_key": "e9c743eaefe1a25cc17d",
+    "matches": true
+  },
+  {
+    "barcode": "4607039494914",
+    "expected_key": "7b24ac5c29caec1c301f",
+    "returned_key": "7b24ac5c29caec1c301f",
+    "matches": true
+  },
+  {
+    "barcode": "4607162079125",
+    "expected_key": "762877662d44b361fd6e",
+    "returned_key": "762877662d44b361fd6e",
+    "matches": true
+  },
+  {
+    "barcode": "4600605021781",
+    "expected_key": "172149b3f92e42fd6c61",
+    "returned_key": "172149b3f92e42fd6c61",
+    "matches": true
+  },
+  {
+    "barcode": "4600605022931",
+    "expected_key": "8772937189a3a3e5076c",
+    "returned_key": "8772937189a3a3e5076c",
+    "matches": true
+  },
+  {
+    "barcode": "4810268031793",
+    "expected_key": "5ec2a22b9683c88204f2",
+    "returned_key": "5ec2a22b9683c88204f2",
+    "matches": true
+  },
+  {
+    "barcode": "4607009781167",
+    "expected_key": "71952edcd98de375e645",
+    "returned_key": "71952edcd98de375e645",
+    "matches": true
+  },
+  {
+    "barcode": "14602433005664",
+    "expected_key": "ebc995105c131d94afc6",
+    "returned_key": "ebc995105c131d94afc6",
+    "matches": true
+  },
+  {
+    "barcode": "04606779407000",
+    "expected_key": "3460c1fa84a4162a619e",
+    "returned_key": "3460c1fa84a4162a619e",
+    "matches": true
+  },
+  {
+    "barcode": "4600605035535",
+    "expected_key": "cb9fcf1695b99e37b8d0",
+    "returned_key": "cb9fcf1695b99e37b8d0",
+    "matches": true
+  },
+  {
+    "barcode": "4600605034163",
+    "expected_key": "77fdb76e6e05c25ee704",
+    "returned_key": "77fdb76e6e05c25ee704",
+    "matches": true
+  },
+  {
+    "barcode": "04606540005039",
+    "expected_key": "86142bbafe4c5696d8fd",
+    "returned_key": "86142bbafe4c5696d8fd",
+    "matches": true
+  },
+  {
+    "barcode": "04606540005022",
+    "expected_key": "856e9e13eb3b47a00885",
+    "returned_key": "856e9e13eb3b47a00885",
+    "matches": true
+  },
+  {
+    "barcode": "4606779771309",
+    "expected_key": "9b51c5add84b8c584743",
+    "returned_key": "9b51c5add84b8c584743",
+    "matches": true
+  },
+  {
+    "barcode": "4607027982683",
+    "expected_key": "05a4d401a2df8c2f6675",
+    "returned_key": "05a4d401a2df8c2f6675",
+    "matches": true
+  },
+  {
+    "barcode": "4610121300949",
+    "expected_key": "61ecc9838a6bf64bcdd0",
+    "returned_key": "61ecc9838a6bf64bcdd0",
+    "matches": true
+  },
+  {
+    "barcode": "4680024204965",
+    "expected_key": "f398ab86b69527a918c6",
+    "returned_key": "f398ab86b69527a918c6",
+    "matches": true
+  },
+  {
+    "barcode": "4680024204941",
+    "expected_key": "fad5d0ded568bb30afb1",
+    "returned_key": "fad5d0ded568bb30afb1",
+    "matches": true
+  },
+  {
+    "barcode": "14670092232165",
+    "expected_key": "fbaebb30338fa9c34a5f",
+    "returned_key": "fbaebb30338fa9c34a5f",
+    "matches": true
+  },
+  {
+    "barcode": "4680024205344",
+    "expected_key": "ec4fd2f48f30979f60b1",
+    "returned_key": "ec4fd2f48f30979f60b1",
+    "matches": true
+  },
+  {
+    "barcode": "4680024204972",
+    "expected_key": "11f739c956758ca7939a",
+    "returned_key": "11f739c956758ca7939a",
+    "matches": true
+  },
+  {
+    "barcode": "4670025821728",
+    "expected_key": "bff0b511087d295aff39",
+    "returned_key": "bff0b511087d295aff39",
+    "matches": true
+  },
+  {
+    "barcode": "04650059436167",
+    "expected_key": "010499f611c9f368f8d4",
+    "returned_key": "010499f611c9f368f8d4",
+    "matches": true
+  },
+  {
+    "barcode": "4640167418780",
+    "expected_key": "cc9ce40e08c79a96dfb1",
+    "returned_key": "cc9ce40e08c79a96dfb1",
+    "matches": true
+  },
+  {
+    "barcode": "4630042835795",
+    "expected_key": "2a42e91549a682a6b089",
+    "returned_key": "2a42e91549a682a6b089",
+    "matches": true
+  },
+  {
+    "barcode": "4630014414676",
+    "expected_key": "0b5578c19b3f9e4f92ca",
+    "returned_key": "0b5578c19b3f9e4f92ca",
+    "matches": true
+  },
+  {
+    "barcode": "4670018040440",
+    "expected_key": "7b27e669750da65bacbc",
+    "returned_key": "7b27e669750da65bacbc",
+    "matches": true
+  },
+  {
+    "barcode": "04650059435412",
+    "expected_key": "b87b06969cfc7ea183d6",
+    "returned_key": "b87b06969cfc7ea183d6",
+    "matches": true
+  },
+  {
+    "barcode": "4670025821711",
+    "expected_key": "07bdccc3eb0280a64c3e",
+    "returned_key": "07bdccc3eb0280a64c3e",
+    "matches": true
+  },
+  {
+    "barcode": "4630035078369",
+    "expected_key": "b3f4528fbdfcfb6de0fd",
+    "returned_key": "b3f4528fbdfcfb6de0fd",
+    "matches": true
+  },
+  {
+    "barcode": "4605025049186",
+    "expected_key": "c4bdcc5824fbc51da569",
+    "returned_key": "c4bdcc5824fbc51da569",
+    "matches": true
+  },
+  {
+    "barcode": "4607025368946",
+    "expected_key": "8b544f7be5115be2ccc4",
+    "returned_key": "8b544f7be5115be2ccc4",
+    "matches": true
+  },
+  {
+    "barcode": "4630075930436",
+    "expected_key": "4a78b36b31bc9c849548",
+    "returned_key": "4a78b36b31bc9c849548",
+    "matches": true
+  },
+  {
+    "barcode": "4640167418681",
+    "expected_key": "bf3c2a90b8c6a1141155",
+    "returned_key": "bf3c2a90b8c6a1141155",
+    "matches": true
+  },
+  {
+    "barcode": "4640106725184",
+    "expected_key": "ba21f172423f2cfc3de8",
+    "returned_key": "ba21f172423f2cfc3de8",
+    "matches": true
+  },
+  {
+    "barcode": "4610009512815",
+    "expected_key": "088d608b96a12e178334",
+    "returned_key": "088d608b96a12e178334",
+    "matches": true
+  },
+  {
+    "barcode": "4607958077649",
+    "expected_key": "9a49c20ad907ef1b2b55",
+    "returned_key": "9a49c20ad907ef1b2b55",
+    "matches": true
+  },
+  {
+    "barcode": "4680008717719",
+    "expected_key": "00b21f99c87bb5f05365",
+    "returned_key": "00b21f99c87bb5f05365",
+    "matches": true
+  },
+  {
+    "barcode": "4640106725283",
+    "expected_key": "1e368cc582daf47870c6",
+    "returned_key": "1e368cc582daf47870c6",
+    "matches": true
+  },
+  {
+    "barcode": "4620031248842",
+    "expected_key": "ed79881869a5bc48e894",
+    "returned_key": "ed79881869a5bc48e894",
+    "matches": true
+  },
+  {
+    "barcode": "6006431000705",
+    "expected_key": "61cc813c3eb8627336ff",
+    "returned_key": "61cc813c3eb8627336ff",
+    "matches": true
+  },
+  {
+    "barcode": "4607043163653",
+    "expected_key": "c431bc5e80e17da0f201",
+    "returned_key": "c431bc5e80e17da0f201",
+    "matches": true
+  },
+  {
+    "barcode": "4605561014440",
+    "expected_key": "caa1f8fab6e011eb6081",
+    "returned_key": "caa1f8fab6e011eb6081",
+    "matches": true
+  },
+  {
+    "barcode": "4607175487580",
+    "expected_key": "cd714c69888aaa6bafb2",
+    "returned_key": "cd714c69888aaa6bafb2",
+    "matches": true
+  },
+  {
+    "barcode": "4602248021197",
+    "expected_key": "2f5f4e682dab78218bdb",
+    "returned_key": "2f5f4e682dab78218bdb",
+    "matches": true
+  },
+  {
+    "barcode": "4602248021203",
+    "expected_key": "e99fae1e68d9e3bcef92",
+    "returned_key": "e99fae1e68d9e3bcef92",
+    "matches": true
+  },
+  {
+    "barcode": "4603312392687",
+    "expected_key": "f563287bb01853795378",
+    "returned_key": "f563287bb01853795378",
+    "matches": true
+  },
+  {
+    "barcode": "4600680037004",
+    "expected_key": "80eb0af4fbb78473f82a",
+    "returned_key": "80eb0af4fbb78473f82a",
+    "matches": true
+  },
+  {
+    "barcode": "4680176172020",
+    "expected_key": "721e3d5dc85ffb76faa2",
+    "returned_key": "721e3d5dc85ffb76faa2",
+    "matches": true
+  },
+  {
+    "barcode": "4610003255855",
+    "expected_key": "a28641bce7e00554a3b5",
+    "returned_key": "a28641bce7e00554a3b5",
+    "matches": true
+  },
+  {
+    "barcode": "4610003255862",
+    "expected_key": "4db84a5184b11aa19aee",
+    "returned_key": "4db84a5184b11aa19aee",
+    "matches": true
+  },
+  {
+    "barcode": "4610003255916",
+    "expected_key": "99f0411b6c5b334551f4",
+    "returned_key": "99f0411b6c5b334551f4",
+    "matches": true
+  },
+  {
+    "barcode": "4850047740072",
+    "expected_key": "2f0b5c9b86b7c996406d",
+    "returned_key": "2f0b5c9b86b7c996406d",
+    "matches": true
+  },
+  {
+    "barcode": "4680162640595",
+    "expected_key": "bc830c717b7ebef5540d",
+    "returned_key": "bc830c717b7ebef5540d",
+    "matches": true
+  },
+  {
+    "barcode": "4850047740089",
+    "expected_key": "8ac2d4fdd6024624413a",
+    "returned_key": "8ac2d4fdd6024624413a",
+    "matches": true
+  },
+  {
+    "barcode": "4607950524059",
+    "expected_key": "5ea68659d0b8ba5d8c6b",
+    "returned_key": "5ea68659d0b8ba5d8c6b",
+    "matches": true
+  }
+]

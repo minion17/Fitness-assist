@@ -1,0 +1,32 @@
+[
+  {
+    "target": "Готовый чёрный чай без сахара",
+    "url": "https://market.yandex.ru/card/chay-chernyy-s/4987819575",
+    "hostname": "market.yandex.ru",
+    "seller": "Яндекс Лавка Магазин",
+    "state": "Готовый горячий чай без сахара. 300мл в заголовке относится к стакану;100gnutritionexplicit.",
+    "source_facts": {
+      "kcal_per100g": 1.26,
+      "protein_g_per100g": 0,
+      "fat_g_per100g": 0,
+      "carbs_g_per100g": 0.31
+    },
+    "method": "Direct official retailer storefront on marketplace. Allfourvaluesexplicit100g;zerosnotinferred;noassumeddensity;portion_gnull. Searchengineindexedcompletecardaccessible;directopenreturnedtoolInternalError.",
+    "checked_date": "2026-12-12"
+  },
+  {
+    "target": "чай зеленый",
+    "url": "https://market.yandex.ru/card/chay-zelenyy-s/4987819576",
+    "hostname": "market.yandex.ru",
+    "seller": "Яндекс Лавка Магазин",
+    "state": "Готовый горячий чай без сахара. 300мл в заголовке относится к стакану;100gnutritionexplicit.",
+    "source_facts": {
+      "kcal_per100g": 1.26,
+      "protein_g_per100g": 0,
+      "fat_g_per100g": 0,
+      "carbs_g_per100g": 0.31
+    },
+    "method": "Direct official retailer storefront on marketplace. Allfourvaluesexplicit100g;zerosnotinferred;noassumeddensity;portion_gnull. Searchengineindexedcompletecardaccessible;directopenreturnedtoolInternalError.",
+    "checked_date": "2026-12-12"
+  }
+]

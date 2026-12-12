@@ -1,0 +1,168 @@
+"""User-visible failures reproduced by the frozen 20-day diary audit."""
+import pytest
+from sqlalchemy import select
+
+
+@pytest.fixture(scope='module')
+def audit_products(client):
+    from backend.database.db import SessionLocal
+    from backend.database.models import Product
+    names = [
+        'Томаты свежие', 'Томаты Помидорка в собственном соку',
+        'Апельсины свежие', 'Йогурт апельсин 2%',
+        'Сыр творожный Hochland сливочный 60%', 'Хлебцы Dr.Korner Три злака',
+        "Хлеб тостовый Harry's American Sandwich", 'Продукт кисломолочный ISEY SKYR Натуральный 1.5%',
+        'Сайра натуральная', 'Творог 2% 180г', 'Творог 5% 200г', 'Творог 4,2% 130г',
+        'Макароны Makfa Спагетти 400г', 'Макароны Makfa Рожки 450г',
+        'Яйца куриные С1', 'Яйца куриные копченые', 'Яйца перепелиные копченые',
+        'Филе индейки охлажденное', 'Филе индейки запеченное',
+        'Грудка куриная охлажденная без кожи', 'Грудка куриная варено-копченая',
+        'Грудка куриная отварная', 'Грудка куриная запеченная',
+        'Сосиски из куриной грудки варёные', 'Колбаса варёная из куриной грудки',
+        'Напиток овсяный Nemoloko классический 3.2% 1л', 'Напиток Добрый Cola газированный 500мл',
+        'Сок Добрый Яблоко 1л',
+        'Кофейный напиток 3в1 Maccoffee Original 20г', 'Чай Весенний жасмин 25пак 50г',
+        'Пельмени Sибирская Коллекция 4 вида мяса 700г',
+        'Сыр Моцарелла Фиор ди латте', 'Кукуруза сахарная', 'Сыр с морской солью',
+        'Рис для суши', 'Сардельки с горчицей', 'Тофу паста с томатом',
+        'Окорочок с соевым соусом', 'Творог для сырников', 'Сосиски Мираторг с беконом',
+        'Гречка отварная', 'Гречка сухая ядрица', 'Кефир 1% 200г', 'Кефир 1.5% 1000г',
+    ]
+    async def add():
+        async with SessionLocal() as session:
+            for name in names:
+                if not await session.scalar(select(Product.id).where(Product.name == name, Product.brand == 'Audit regression')):
+                    session.add(Product(name=name, brand='Audit regression', kcal=100, protein_g=5, fat_g=2, carbs_g=10))
+            await session.commit()
+    client.portal.call(add)
+    return names
+
+
+def names(client, query):
+    response=client.get('/api/products/search', params={'q':query,'quiet':True})
+    assert response.status_code==200
+    return [p['name'] for p in response.json()]
+
+
+@pytest.mark.parametrize('query,expected',[
+    ('сыр хохланд творожный','Сыр творожный Hochland сливочный 60%'),
+    ('хлебцы доктор корнер','Хлебцы Dr.Korner Три злака'),
+    ('хлеб тостовый харрис',"Хлеб тостовый Harry's American Sandwich"),
+    ('скайр натуральный','Продукт кисломолочный ISEY SKYR Натуральный 1.5%'),
+])
+def test_brand_and_product_aliases(client,audit_products,query,expected):
+    assert expected in names(client,query)[:5]
+
+
+def test_plain_fruit_and_vegetable_precede_ingredients(client,audit_products):
+    tomatoes=names(client,'помидор')
+    assert tomatoes.index('Томаты свежие') < tomatoes.index('Томаты Помидорка в собственном соку')
+    oranges=names(client,'апельсин')
+    assert oranges.index('Апельсины свежие') < oranges.index('Йогурт апельсин 2%')
+
+
+@pytest.mark.parametrize('query', ['творог 2','творог 2%'])
+def test_fat_is_not_package_weight_or_decimal_suffix(client,audit_products,query):
+    rows=names(client,query)
+    assert 'Творог 2% 180г' in rows
+    assert 'Творог 5% 200г' not in rows
+    assert 'Творог 4,2% 130г' not in rows
+
+
+def test_spaghetti_does_not_expand_to_every_pasta_shape(client,audit_products):
+    rows=names(client,'макароны макфа спагетти')
+    assert 'Макароны Makfa Спагетти 400г' in rows[:5]
+    assert 'Макароны Makfa Рожки 450г' not in rows
+
+
+def test_plain_eggs_and_raw_meat_precede_processed_versions(client,audit_products):
+    eggs=names(client,'яйца')
+    assert eggs.index('Яйца куриные С1') < eggs.index('Яйца куриные копченые')
+    turkey=names(client,'филе индейки')
+    assert turkey.index('Филе индейки охлажденное') < turkey.index('Филе индейки запеченное')
+    chicken=names(client,'куриная грудка')
+    assert chicken.index('Грудка куриная охлажденная без кожи') < chicken.index('Грудка куриная варено-копченая')
+
+
+def test_cooked_request_survives_fuzzy_fallback(client,audit_products):
+    boiled=names(client,'куриная грудка вареная')
+    assert 'Грудка куриная отварная' in boiled
+    assert 'Грудка куриная варено-копченая' not in boiled
+    assert 'Грудка куриная охлажденная без кожи' not in boiled
+    assert 'Сосиски из куриной грудки варёные' not in boiled
+    assert 'Колбаса варёная из куриной грудки' not in boiled
+    assert 'Грудка куриная запеченная' in names(client,'куриная грудка запеченная')
+
+
+@pytest.mark.parametrize('query,wrong',[
+    ('латте','Сыр Моцарелла Фиор ди латте'),('сахар','Кукуруза сахарная'),
+    ('соль','Сыр с морской солью'),('сушки','Рис для суши'),
+    ('горчица','Сардельки с горчицей'),('томатная паста','Тофу паста с томатом'),
+    ('соевый соус','Окорочок с соевым соусом'),('сырники','Творог для сырников'),
+    ('бекон мираторг','Сосиски Мираторг с беконом'),('скайр натуральный','Сайра натуральная'),
+])
+def test_ingredient_or_different_food_is_not_a_match(client,audit_products,query,wrong):
+    assert wrong not in names(client,query)
+
+
+def test_package_quantity_is_not_fat_percentage():
+    from backend.core.search import fat_percentage
+    assert fat_percentage('молоко 1л') is None
+    assert fat_percentage('сливки 200 мл') is None
+    assert fat_percentage('творог 2% 200г') == '2'
+    assert fat_percentage('молоко 3.4-6%') is None
+
+
+def test_package_quantity_does_not_break_search(client,audit_products):
+    assert 'Творог 2% 180г' in names(client,'творог 180 г')
+    assert 'Творог 5% 200г' in names(client,'творог 180 г')
+    assert 'Творог 5% 200г' not in names(client,'творог упаковка 180 г')
+
+
+def test_relevance_keeps_history_inside_equivalent_tiers():
+    from backend.core.search import relevance_tier
+    assert relevance_tier('яйца','Яйца куриные С1') < relevance_tier('яйца','Яйца куриные копченые')
+    assert relevance_tier('грудка куриная','Грудка куриная сырая') == relevance_tier('грудка куриная','Грудка куриная охлажденная')
+
+
+def test_raw_request_matches_chilled_meat(client,audit_products):
+    rows=names(client,'куриная грудка сырая')
+    assert 'Грудка куриная охлажденная без кожи' in rows
+    assert 'Грудка куриная запеченная' not in rows
+
+
+def test_plant_milk_and_cola_spelling(client,audit_products):
+    assert 'Напиток овсяный Nemoloko классический 3.2% 1л' in names(client,'молоко овсяное немолоко')
+    assert 'Напиток Добрый Cola газированный 500мл' in names(client,'кола добрый')
+
+
+def test_apple_juice_adjective_and_label_name(client,audit_products):
+    assert 'Сок Добрый Яблоко 1л' in names(client,'сок добрый яблочный')
+
+
+def test_salted_fish_is_not_raw_and_generic_fish_does_not_assume_salt_state():
+    from backend.core.search import candidate_allowed,relevance_tier
+    assert not candidate_allowed('семга сырая','Сёмга слабосоленая')
+    assert relevance_tier('сельдь филе','Сельдь слабосоленая филе') == relevance_tier('сельдь филе','Сельдь Vici филе традиционное')
+
+
+def test_egg_grade_and_wrong_layout_tokens():
+    from backend.core.search import query_words, alternatives
+    assert query_words('яйца с1') == ['яйца', 'с1']
+    assert any('яблок' in group for group in alternatives('z,kjrj'))
+
+
+@pytest.mark.parametrize('text,expected',[
+    ('кофе 3в1',['кофе','3в1']),
+    ('чай 25пак',['чай','25пак']),
+    ('пельмени sибирская',['пельмени','sибирская']),
+])
+def test_package_notation_and_mixed_script_brand_stay_whole(text,expected):
+    from backend.core.search import query_words
+    assert query_words(text)==expected
+
+
+def test_new_package_and_brand_names_are_searchable(client,audit_products):
+    assert 'Кофейный напиток 3в1 Maccoffee Original 20г' in names(client,'кофейный напиток 3в1 maccoffee original 20г')
+    assert 'Чай Весенний жасмин 25пак 50г' in names(client,'чай весенний жасмин 25пак 50г')
+    assert 'Пельмени Sибирская Коллекция 4 вида мяса 700г' in names(client,'пельмени сибирская коллекция 4 вида мяса 700г')

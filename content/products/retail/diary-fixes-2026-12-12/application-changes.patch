@@ -1,0 +1,183 @@
+--- a/backend/core/search.py
++++ b/backend/core/search.py
+@@ -90,7 +90,7 @@
+ 
+ def variants(word: str) -> list[str]:
+     """The word as typed, its everyday synonyms, and for Latin input the wrong layout and a transliteration."""
+-    key = word if word in SYNONYMS or len(word) < 5 else max(SYNONYMS, key=lambda k: similar(word, k))
++    key = word if word in SYNONYMS or len(word) < 5 else max((k for k in SYNONYMS if k[:1] == word[:1]), key=lambda k: similar(word, k), default=word)
+     if similar(word, key) < 0.85:
+         key = word
+     out = [word, key, *SYNONYMS.get(key, []), *SEARCH_ALIASES.get(word, [])]
+@@ -143,11 +143,21 @@
+ 
+ def matching_query(q: str) -> str:
+     """Match fat separately; preserve coffee's explicit 'без сахара' qualifier."""
+-    # Quantity is checked against a full label below; spaces between number and unit are interchangeable.
++    # A diary weight is a serving; only explicit packaging language constrains pack size.
+     quantity_free = re.sub(r'(?<![\d.,])\d+(?:[.,]\d+)?\s*(?:кг|гр|г|мл|л|шт)(?![а-я])', '', norm(q))
++    quantity_free = re.sub(r'\b(?:упаковка|фасовка|пачка|бутылка)\b', '', quantity_free)
+     if re.search(r'овсян|кокос|миндаль|соев|растительн|nemoloko|немолоко|alpro', quantity_free):
+         quantity_free = re.sub(r'\bмолоко\b', 'напиток', quantity_free)
+     quantity_free = re.sub(r'\b(?:сырая|сырой|сырое)\b', '', quantity_free)
++    quantity_free = re.sub(r'\b(?:свежий|свежая|свежее|свежие|сухой|сухая|сухое|сухие)\b', '', quantity_free)
++    if re.match(r'^вода\b', quantity_free):
++        quantity_free = re.sub(r'\bбез газа\b', 'негазированная', quantity_free)
++    if re.match(r'^снежок\b', quantity_free):
++        quantity_free = re.sub(r'\bнапиток\b', '', quantity_free)
++    if re.search(r'в собственном соку|в сиропе', quantity_free):
++        quantity_free = re.sub(r'\bконсервированн(?:ый|ая|ое|ые)\b', '', quantity_free)
++    if re.match(r'^(?:кофе|чай)\b', quantity_free):
++        quantity_free = re.sub(r'\bготовый\b', '', quantity_free)
+     words = query_words(quantity_free)
+     if fat_percentage(q) is not None:
+         words = [w for w in words if not re.fullmatch(r"\d+(?:[.,]\d+)?%?", w) or float(w.rstrip('%').replace(',', '.')) > 100]
+@@ -159,6 +169,18 @@
+ # These nouns are frequently mistaken for an ingredient or a completely different food.
+ # Other searches remain broad (for example, 'мёд и фундук' in an explicitly requested cookie).
+ SUBJECTS = {
++    'моцарелла': r'^(?:сыр\b|моцарелл)',
++    'малина': r'^малин', 'ежевика': r'^ежевик', 'черника': r'^черник',
++    'булочка': r'^(?:булоч|сдоб|выпеч|улитк)',
++    'картофель': r'^(?:картофел|пюре картоф)',
++    'котлеты': r'^(?:котлет|биточ)',
++    'ячневая': r'^(?:крупа\s+)?ячнев',
++    'снежок': r'^снежок\b',
++    'яйцо': r'^яйц', 'яйца': r'^яйц',
++    'банан': r'^банан', 'груша': r'^груш', 'яблоко': r'^яблок',
++    'нектарин': r'^нектарин', 'персик': r'^персик', 'клубника': r'^клубник',
++    'минтай': r'^(?:минтай|филе минтая)',
++
+     'сахар': r'^(?:сахар\b|сахар-песок|сахарный песок)',
+     'соль': r'^(?:(?:поваренная|морская|пищевая)\s+)?соль\b',
+     'сушки': r'^(?:мини[ -])?сушки\b',
+@@ -177,16 +199,27 @@
+     words = query_words(q)
+     if not words:
+         return False
++    if words[0] in ('кофе','чай') and 'готовый' in words and not re.search(r'горяч|готов|завар|американо|эспрессо', text):
++        return False
++    if re.search(r'\bсвеж(?:ий|ая|ее|ие)\b', norm(q)) and re.search(r'заморож|морожен|сушен|вялен|консерв|сироп|маринад|солен|квашен', text):
++        return False
++    if re.search(r'\bсух(?:ой|ая|ое|ие)\b', norm(q)) and re.search(r'отвар|варен|готов|тушен|запеч', text):
++        return False
++    if words[0] in ('малина','ежевика','черника','клубника') and re.search(r'шоколад|сироп', text) and not re.search(r'шоколад|сироп', norm(q)):
++        return False
++    if re.search(r'копчен', norm(q)) and not re.search(r'копчен', re.sub(r'копчен\w*\s+паприк\w*', '', text)):
++        return False
+     fat = fat_percentage(q)
+     if fat is not None and not re.search(fat_pattern(fat), text):
+         return False
+-    for amount, unit in re.findall(r'(?<![\d.,])(\d+(?:[.,]\d+)?)\s*(кг|гр|г|мл|л|шт)(?![а-я])', norm(q)):
+-        wanted = float(amount.replace(',', '.')) * (1000 if unit in ('кг', 'л') else 1)
+-        family = 'mass' if unit in ('кг','гр','г') else 'volume' if unit in ('мл','л') else 'pieces'
+-        quantities = re.findall(r'(?<![\d.,])(\d+(?:[.,]\d+)?)\s*(кг|гр|г|мл|л|шт)(?![а-я])', text)
+-        if not any((('mass' if u in ('кг','гр','г') else 'volume' if u in ('мл','л') else 'pieces') == family)
+-                   and abs(float(a.replace(',', '.')) * (1000 if u in ('кг','л') else 1) - wanted) < 0.0001 for a,u in quantities):
+-            return False
++    if re.search(r'\b(?:упаковка|фасовка|пачка|бутылка)\b', norm(q)):
++        for amount, unit in re.findall(r'(?<![\d.,])(\d+(?:[.,]\d+)?)\s*(кг|гр|г|мл|л|шт)(?![а-я])', norm(q)):
++            wanted = float(amount.replace(',', '.')) * (1000 if unit in ('кг', 'л') else 1)
++            family = 'mass' if unit in ('кг','гр','г') else 'volume' if unit in ('мл','л') else 'pieces'
++            quantities = re.findall(r'(?<![\d.,])(\d+(?:[.,]\d+)?)\s*(кг|гр|г|мл|л|шт)(?![а-я])', text)
++            if not any((('mass' if u in ('кг','гр','г') else 'volume' if u in ('мл','л') else 'pieces') == family)
++                       and abs(float(a.replace(',', '.')) * (1000 if u in ('кг','л') else 1) - wanted) < 0.0001 for a,u in quantities):
++                return False
+     first = words[0]
+     if first in SUBJECTS and not re.search(SUBJECTS[first], text):
+         return False
+@@ -205,7 +238,7 @@
+     if any(w.startswith('запеч') for w in words) and not re.search(r'\bзапеч', text):
+         return False
+     if any(w.startswith('сырой') or w.startswith('сырая') or w.startswith('сырое') for w in words):
+-        if re.search(r'варен|отварн|запеч|копчен|жарен|гриль|маринад|солен|вялен|консерв|собственном соку', text):
++        if re.search(r'варен|отварн|запеч|копчен|жарен|гриль|кляр|паниров|маринад|солен|вялен|консерв|собственном соку', text):
+             return False
+     if words[0] in ('кофе', 'чай') and 'без сахара' in norm(q):
+         if re.search(r'с\s+сахар|сладк|сироп', text):
+@@ -220,8 +253,10 @@
+     starts = bool(groups and any(re.match(r'^' + re.escape(a), text) for a in groups[0]))
+     # Default meat, fish, eggs, produce and dry staples should precede smoked/ready/marinated versions.
+     plain_query = norm(q)
+-    preparation = r'варен|отварн|запеч|копчен|жарен|гриль|маринад|солен|вялен|соус|собственном соку'
+-    staple = re.search(r'яйц|индей|кури|грудк|филе|греч|булгур|чечевиц|нут\b|морков|помидор|томат|апельсин|баклажан', plain_query)
++    preparation = r'варен|отварн|запеч|копчен|жарен|гриль|маринад|солен|вялен|соус|собственном соку|кляр|паниров|сушен|сироп|кимчи|квашен'
++    if re.search(r'сельд|семг|лосос|скумбр|форел', plain_query) and not re.search(r'сыр(?:ой|ая|ое)', plain_query):
++        preparation = preparation.replace('|солен', '')
++    staple = re.search(r'яйц|индей|кури|грудк|филе|греч|булгур|чечевиц|нут\b|морков|помидор|томат|апельсин|баклажан|минтай|скумбр|капуст|персик|абрикос|малина|клубника', plain_query)
+     processed = bool(staple and not re.search(preparation, plain_query) and re.search(preparation, text))
+     if 'яйц' in plain_query and 'перепел' not in plain_query and 'перепел' in text:
+         processed = True
+--- a/content/products/search-aliases.json
++++ b/content/products/search-aliases.json
+@@ -113,5 +113,48 @@
+   ],
+   "sибирская": [
+     "сибирская"
++  ],
++  "хайнц": [
++    "heinz"
++  ],
++  "киккоман": [
++    "kikkoman"
++  ],
++  "милка": [
++    "milka"
++  ],
++  "эпика": [
++    "epica"
++  ],
++  "хаме": [
++    "hame"
++  ],
++  "тюк": [
++    "tuc"
++  ],
++  "туц": [
++    "tuc"
++  ],
++  "поваренная": [
++    "пищевая"
++  ],
++  "куриные": [
++    "куриные",
++    "цыпленка"
++  ],
++  "президент": [
++    "president"
++  ],
++  "боржоми": [
++    "borjomi"
++  ],
++  "бомббар": [
++    "bombbar"
++  ],
++  "вареные": [
++    "отварные"
++  ],
++  "отварные": [
++    "вареные"
+   ]
+ }
+--- a/backend/seed/retail_import.py
++++ b/backend/seed/retail_import.py
+@@ -16,7 +16,7 @@
+     for r in rows:
+         if r.get('review_state')!='source_checked' or r.get('nutrition_basis')!='100 g' or not r.get('sources'):
+             raise ValueError('Missing source review or nutrition basis')
+-        hosts={'Магнит':'magnit.ru','Перекрёсток':'perekrestok.ru','Пятёрочка':'5ka.ru','ВкусВилл':'vkusvill.ru','Лента':'lenta.com','Дикси':'dixy.ru','Яндекс Лавка':'lavka.yandex.ru','DopDrops':'dopdrops.ru'}
++        hosts={'Магнит':'magnit.ru','Перекрёсток':'perekrestok.ru','Пятёрочка':'5ka.ru','ВкусВилл':'vkusvill.ru','Лента':'lenta.com','Дикси':'dixy.ru','Яндекс Лавка':'lavka.yandex.ru','DopDrops':'dopdrops.ru','Купер / АШАН':'kuper.ru','Сойка':'shop.soyka.ru','Яндекс Лавка / Яндекс Маркет':'market.yandex.ru'}
+         for source in r['sources']:
+             url=urlsplit(source.get('url',''))
+             if url.scheme!='https' or (url.hostname or '').removeprefix('www.')!=hosts.get(source.get('store')) or source.get('basis')!='100 g':
+--- a/backend/api/quick_food.py
++++ b/backend/api/quick_food.py
+@@ -34,7 +34,7 @@
+ 
+ 
+ def product_out(p: Product) -> dict:
+-    ml_g = p.ml_g or (1.0 if LIQUID.search(p.name.lower()) else None)
++    ml_g = p.ml_g or (1.0 if not p.retail_key and LIQUID.search(p.name.lower()) else None)
+     return {
+         "id": p.id, "name": p.name, "brand": p.brand, "category": p.category,
+         "kcal": p.kcal, "protein_g": p.protein_g, "fat_g": p.fat_g, "carbs_g": p.carbs_g,

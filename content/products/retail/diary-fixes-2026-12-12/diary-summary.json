@@ -1,0 +1,12 @@
+{
+  "queries": 1500,
+  "users": 10,
+  "distinct_intents": 409,
+  "before_empty": 1223,
+  "after_empty": 246,
+  "remaining_distinct_intents": 69,
+  "nonempty_is_semantic_success": false,
+  "active_retail_cards": 10671,
+  "scenario_sha256": "07e1756455cde1b475ada20abec937e2c1a4f49e17b232c5650a5b33f497e22d",
+  "results_sha256": "105391b399b1122e6d3807fc1cc6ccfaf27644b2757401d9a527c300efb41da9"
+}

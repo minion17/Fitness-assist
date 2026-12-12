@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-12",
+  "local_active_cards": 10671,
+  "added_cards": 8,
+  "added_recipes": 8,
+  "backend_tests": {
+    "passed": 67,
+    "command": "pytest tests/retail -q",
+    "database": "setly_quality_regression_20261212"
+  },
+  "frontend_tests": {
+    "passed": 107,
+    "files": 4
+  },
+  "frontend_build": "passed",
+  "first_import": {
+    "added": 8,
+    "unchanged": 10663,
+    "hidden": 0,
+    "conflicts": 0
+  },
+  "second_import": {
+    "added": 0,
+    "unchanged": 10671,
+    "hidden": 0,
+    "conflicts": 0
+  },
+  "production_modified": false,
+  "recipe_commit": "d4026ec",
+  "limitations": [
+    "1500 synthetic queries contain 409 distinct intents, not 1500 independently selected foods.",
+    "Nonempty results are not a verified semantic success rate.",
+    "Recipes and retail products are separate search flows.",
+    "The patch requires the existing local retail implementation and was not tested against clean main."
+  ]
+}

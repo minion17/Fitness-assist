@@ -1,0 +1,290 @@
+[
+  {
+    "name": "Яйцо отварное 1 шт.СП, 60 г",
+    "category": "Яйца и продукты из яиц",
+    "brand": "ВкусВилл",
+    "manufacturer": "АО \"ВКУСВИЛЛ\"",
+    "kcal": 151.7,
+    "protein_g": 12.7,
+    "fat_g": 10.9,
+    "carbs_g": 0.7,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "unverified": false,
+    "portion_g": null,
+    "portion_name": null,
+    "piece_g": null,
+    "piece_name": null,
+    "ml_g": null,
+    "tbsp_g": null,
+    "barcode": null,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "sources": [
+      {
+        "store": "ВкусВилл",
+        "url": "https://vkusvill.ru/goods/yaytso-otvarnoe-1-sht-sp-102736/",
+        "source_record_id": "102736",
+        "basis": "100 g",
+        "checked_date": "2026-12-12"
+      }
+    ],
+    "stores": [
+      "ВкусВилл"
+    ],
+    "retail_key": "retail:1a5f302d9fb95fb1d0d59c8f0f8f8fa83a2e2e3d5691b400"
+  },
+  {
+    "name": "Кабачки цуккини зелёные",
+    "category": "Овощи, фрукты и зелень",
+    "brand": null,
+    "manufacturer": null,
+    "kcal": 17,
+    "protein_g": 1.2,
+    "fat_g": 0.3,
+    "carbs_g": 3.1,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "unverified": false,
+    "portion_g": null,
+    "portion_name": null,
+    "piece_g": null,
+    "piece_name": null,
+    "ml_g": null,
+    "tbsp_g": null,
+    "barcode": null,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/product/kabachki-tsukkini-zelyonye--48632",
+        "source_record_id": "48632",
+        "basis": "100 g",
+        "checked_date": "2026-12-12"
+      }
+    ],
+    "stores": [
+      "Перекрёсток"
+    ],
+    "retail_key": "retail:d443d8c47ccf97e04b32fb49b856c2ef06562c89c7bcd3f9"
+  },
+  {
+    "name": "Пудинг EHRMANN High Protein обогащенный белком со вкусом шоколада 1,5%, 200г",
+    "category": "Молочные продукты и десерты",
+    "brand": "EHRMANN",
+    "manufacturer": "ООО \"Эрманн\"",
+    "kcal": 80,
+    "protein_g": 10,
+    "fat_g": 1.5,
+    "carbs_g": 6,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "unverified": false,
+    "portion_g": null,
+    "portion_name": null,
+    "piece_g": null,
+    "piece_name": null,
+    "ml_g": null,
+    "tbsp_g": null,
+    "barcode": null,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "sources": [
+      {
+        "store": "Лента",
+        "url": "https://lenta.com/product/577028-577028/",
+        "source_record_id": "577028",
+        "basis": "100 g",
+        "checked_date": "2026-12-12"
+      }
+    ],
+    "stores": [
+      "Лента"
+    ],
+    "retail_key": "retail:348b2901a5cb58d198939becb3b8036ec21dc79b989dec1b"
+  },
+  {
+    "name": "Напиток миндальный Alpro Almond No Sugars ультрапастеризованный обогащённый кальцием, 1л",
+    "category": "Растительные продукты",
+    "brand": "Alpro",
+    "manufacturer": null,
+    "kcal": 12,
+    "protein_g": 0.4,
+    "fat_g": 1.1,
+    "carbs_g": 0.1,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "unverified": false,
+    "portion_g": null,
+    "portion_name": null,
+    "piece_g": null,
+    "piece_name": null,
+    "ml_g": null,
+    "tbsp_g": null,
+    "barcode": null,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "sources": [
+      {
+        "store": "Перекрёсток",
+        "url": "https://www.perekrestok.ru/product/napitok-mindalnyy-alpro-almond-no-sugars-ultrapast--4108232",
+        "source_record_id": "4108232",
+        "basis": "100 g",
+        "checked_date": "2026-12-12"
+      }
+    ],
+    "stores": [
+      "Перекрёсток"
+    ],
+    "retail_key": "retail:7cd64666bd6987c02c9363e91b5a00204ec66b0b750305c8"
+  },
+  {
+    "name": "Творог Каждый День 5% БЗМЖ 180 г (Обнинские молочные продукты)",
+    "category": "Молочные продукты и десерты",
+    "brand": "Каждый День",
+    "manufacturer": "Обнинские молочные продукты ПК ООО",
+    "kcal": 99,
+    "protein_g": 12,
+    "fat_g": 5,
+    "carbs_g": 1.5,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "unverified": false,
+    "portion_g": null,
+    "portion_name": null,
+    "piece_g": null,
+    "piece_name": null,
+    "ml_g": null,
+    "tbsp_g": null,
+    "barcode": null,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "sources": [
+      {
+        "store": "Купер / АШАН",
+        "url": "https://kuper.ru/auchan/tvorog-kazhdyy-den-5-bzmzh-180-g-a83acf6",
+        "source_record_id": "a83acf6",
+        "basis": "100 g",
+        "checked_date": "2026-12-12"
+      }
+    ],
+    "stores": [
+      "Купер / АШАН"
+    ],
+    "retail_key": "retail:63b12cda5edbb07c072d5ada5d60be0d4185e62a006b5c2a"
+  },
+  {
+    "name": "Котлеты растительные домашние Welldone, 180 г",
+    "brand": "Welldone",
+    "category": "Растительные продукты",
+    "kcal": 247,
+    "protein_g": 12.4,
+    "fat_g": 19.2,
+    "carbs_g": 4.3,
+    "manufacturer": null,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "unverified": false,
+    "portion_g": null,
+    "portion_name": null,
+    "piece_g": null,
+    "piece_name": null,
+    "ml_g": null,
+    "tbsp_g": null,
+    "barcode": null,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "sources": [
+      {
+        "store": "Сойка",
+        "url": "https://shop.soyka.ru/product/kotlety-rastitelnye-domashnie-welldone-180g/",
+        "source_record_id": "2436.174",
+        "basis": "100 g",
+        "checked_date": "2026-12-12"
+      }
+    ],
+    "stores": [
+      "Сойка"
+    ],
+    "retail_key": "retail:79d837c050fc7f73ad01e46926f316da5aaebe1f81e61d5f"
+  },
+  {
+    "name": "Чай черный Яндекс Лавка, без сахара, горячий, 300 мл",
+    "brand": "Яндекс Лавка",
+    "manufacturer": null,
+    "category": "Готовые основы и заваренные напитки",
+    "kcal": 1.26,
+    "protein_g": 0,
+    "fat_g": 0,
+    "carbs_g": 0.31,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "unverified": false,
+    "portion_g": null,
+    "portion_name": null,
+    "piece_g": null,
+    "piece_name": null,
+    "ml_g": null,
+    "tbsp_g": null,
+    "barcode": null,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "sources": [
+      {
+        "store": "Яндекс Лавка / Яндекс Маркет",
+        "url": "https://market.yandex.ru/card/chay-chernyy-s/4987819575",
+        "source_record_id": "4987819575",
+        "basis": "100 g",
+        "checked_date": "2026-12-12"
+      }
+    ],
+    "stores": [
+      "Яндекс Лавка / Яндекс Маркет"
+    ],
+    "retail_key": "retail:20e8035ca58ba1a1af7325b3ff1e4c67621d9a5dc45e4048"
+  },
+  {
+    "name": "Чай зеленый Яндекс Лавка, без сахара, горячий, 300 мл",
+    "brand": "Яндекс Лавка",
+    "manufacturer": null,
+    "category": "Готовые основы и заваренные напитки",
+    "kcal": 1.26,
+    "protein_g": 0,
+    "fat_g": 0,
+    "carbs_g": 0.31,
+    "nutrition_basis": "100 g",
+    "review_state": "source_checked",
+    "unverified": false,
+    "portion_g": null,
+    "portion_name": null,
+    "piece_g": null,
+    "piece_name": null,
+    "ml_g": null,
+    "tbsp_g": null,
+    "barcode": null,
+    "sugar_g": null,
+    "salt_g": null,
+    "fiber_g": null,
+    "sources": [
+      {
+        "store": "Яндекс Лавка / Яндекс Маркет",
+        "url": "https://market.yandex.ru/card/chay-zelenyy-s/4987819576",
+        "source_record_id": "4987819576",
+        "basis": "100 g",
+        "checked_date": "2026-12-12"
+      }
+    ],
+    "stores": [
+      "Яндекс Лавка / Яндекс Маркет"
+    ],
+    "retail_key": "retail:0f7e8e37ddb522bcdd9ae3024a12e7873f57cc00796018ed"
+  }
+]

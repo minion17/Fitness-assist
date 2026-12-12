@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { repsLabel } from './reps'
+import WorkoutSummary from './WorkoutSummary'
+import { resultFromHistory, type WorkoutResult } from './workoutShare'
 import type { ProfileData, Recommendation } from './profile'
 import Library from './Library'
 import { api, postJson, publicGet, tg } from './telegram'
@@ -61,6 +63,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   const [historyLog, setHistoryLog] = useState<WorkoutLog | null>(null)
   const [historySets, setHistorySets] = useState<{ id: number; name: string; set_number: number; reps: number | null; duration_seconds: number | null; weight_kg: number }[] | null>(null)
   const [historyError, setHistoryError] = useState(false)
+  const [historyResult, setHistoryResult] = useState<WorkoutResult | null>(null)
   const [personalList, setPersonalList] = useState(false)
   const [past, setPast] = useState<number | null>(null) // a program day being written in afterwards
   useEffect(() => {
@@ -141,6 +144,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   if (library) return <Library canEdit={canEdit} profile={profile} mode={library} onClose={() => setLibrary(null)}
     onSaveWorkout={async (draft, names) => { names?.forEach((n, id) => draftNames.set(id, n)); await saveProgram(draft, 'new'); setLibrary(null) }} />
 
+  if (historyResult) return <WorkoutSummary result={historyResult} records={[]} onExit={() => { setHistoryResult(null); setHistoryLog(null) }} />
   if (programs === null) return <><h1>Тренировки</h1><p className="sub">Загружаем программы…</p></>
 
   if (session && program) {
@@ -294,6 +298,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
       {historyLog && <Sheet title="Тренировка" onClose={() => setHistoryLog(null)}>
         <h2>{historyLog.title}</h2><p className="sub">{dateRu(historyLog.started_at)} · подходов: {historyLog.sets}</p>
         {historyError ? <p className="error" role="alert">Не удалось загрузить подходы.</p> : !historySets ? <p className="sub">Загрузка…</p> : historySets.length === 0 ? <p className="sub">Подходы не записаны.</p> : <div className="list">{historySets.map(item => <div className="row" key={item.id}><div className="row-main"><div className="row-title">{item.name}</div><div className="row-sub">Подход {item.set_number}</div></div><span className="row-end">{item.duration_seconds != null ? `${item.duration_seconds} сек` : `${item.reps ?? '—'} повт.`}{item.weight_kg ? ` · ${String(item.weight_kg).replace('.', ',')} кг` : ''}</span></div>)}</div>}
+        {historyLog.completed_at && !historyLog.after && historySets && historySets.length > 0 && !historyError && <button className="btn btn-ghost" onClick={() => setHistoryResult(resultFromHistory(historyLog, historySets))}>Итоги и карточка</button>}
       </Sheet>}
     </>
   )
@@ -338,7 +343,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
   const [now, setNow] = useState(() => Date.now())
   const [startedAt] = useState(() => kept?.startedAt ?? Date.now())
   const [records, setRecords] = useState<string[]>(kept?.records ?? [])
-  const [summary, setSummary] = useState<{ minutes: number; sets: number; tonnage: number; xp: number; note?: string | null; tip?: string | null } | null>(null)
+  const [summary, setSummary] = useState<WorkoutResult | null>(null)
   useEffect(() => { // the clock in the header ticks every second
     const t = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(t)
@@ -520,7 +525,11 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
       const tonnage = sets.reduce((n, row, ei) => n + (timedExercise(day.exercises[ei]) ? 0
         : row.filter((x) => x.saved).reduce((m, x) => m + Number(x.reps) * (Number(x.weight.replace(',', '.')) || 0), 0)), 0)
       saveActive(null)
-      setSummary({ minutes: Math.max(1, Math.round((Date.now() - startedAt) / 60000)), sets: done.length, tonnage: Math.round(tonnage), xp: r?.xp_awarded ?? 0, note: r?.xp_note ?? null, tip: sent.queued ? null : sent.value?.tip ?? null })
+      setSummary({ title: day.day_name, completedAt: new Date().toISOString(), plannedSets: sets.flat().length, exercises: day.exercises.map((exercise, ei) => {
+        const done = sets[ei].filter(set => set.saved)
+        const timed = timedExercise(exercise)
+        return { name: exercise.name, sets: done.length, plannedSets: sets[ei].length, reps: timed ? 0 : done.reduce((n, set) => n + Number(set.reps), 0), seconds: timed ? done.reduce((n, set) => n + Number(set.reps), 0) : 0, maxWeight: timed ? 0 : Math.max(0, ...done.map(set => Number(set.weight.replace(',', '.')) || 0)) }
+      }).filter(exercise => exercise.sets > 0), minutes: Math.max(1, Math.round((Date.now() - startedAt) / 60000)), sets: done.length, tonnage: Math.round(tonnage), xp: r?.xp_awarded ?? 0, note: r?.xp_note ?? null, tip: sent.queued ? null : sent.value?.tip ?? null })
       setBusy(false)
     } catch (e) {
       setError(e instanceof Error && e.message ? e.message : 'Тренировка не завершилась. Попробуй ещё раз')
@@ -554,26 +563,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
   const doneEx = (ei: number) => sets[ei].length > 0 && sets[ei].every((x) => x.saved)
 
   const totalSets = sets.flat().length
-  if (summary) return (
-    <section className="card workout-summary" aria-live="polite">
-      <div className="workout-summary-icon" aria-hidden="true">🏁</div>
-      <h1>Тренировка завершена</h1>
-      <p className="sub">{day.day_name}</p>
-      <div className="workout-summary-grid">
-        <div><b>{summary.minutes}</b><span>мин</span></div>
-        <div><b>{summary.sets}</b><span>{plural(summary.sets, 'подход', 'подхода', 'подходов')}</span></div>
-        <div><b>{summary.tonnage.toLocaleString('ru-RU')}</b><span>кг поднято</span></div>
-      </div>
-      {records.length > 0 && <ul className="workout-records">{records.map((r) => <li key={r}>Личный рекорд: {r}</li>)}</ul>}
-      {summary.xp > 0 && <p className="pos">+{summary.xp} XP</p>}
-      {!summary.xp && summary.note && <p className="sub">{summary.note}</p>}
-      {summary.tip && <p className="workout-tip">{summary.tip}</p>}
-      {diary?.protein_target && diary.protein < diary.protein_target * 0.8 &&
-        <p className="workout-tip">Белка сегодня {diary.protein} из {diary.protein_target} г — добери {Math.round(diary.protein_target - diary.protein)} г после тренировки: творог, яйца, курица.</p>}
-      {logId && <EffortPick logId={logId} />}
-      <button className="btn" onClick={onExit}>Готово</button>
-    </section>
-  )
+  if (summary) return <WorkoutSummary result={summary} records={records} recovery={diary?.protein_target && diary.protein < diary.protein_target * 0.8 ? `Белка сегодня ${diary.protein} из ${diary.protein_target} г — добери ${Math.round(diary.protein_target - diary.protein)} г после тренировки: творог, яйца, курица.` : undefined} effort={logId ? <EffortPick logId={logId} /> : undefined} onExit={onExit} />
 
   return (
     <>

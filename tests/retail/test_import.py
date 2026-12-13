@@ -68,4 +68,27 @@ class ImportTests(unittest.TestCase):
    extra.write_text(json.dumps([self.row()]))
    duplicate=subprocess.run([sys.executable,'-m','backend.seed.retail_import',str(base),'--supplement',str(extra)],capture_output=True,text=True)
    self.assertNotEqual(duplicate.returncode,0)
+ def test_reviewed_name_and_category_update_keep_identity(self):
+  row=self.row();import_products(self.s,[row]);self.s.commit();pid=self.s.scalar(select(Product.id))
+  row.update(name='Гречка Тест готовая замороженная',category='Готовые блюда')
+  self.assertEqual(import_products(self.s,[row])['updated'],1);self.s.commit()
+  p=self.s.get(Product,pid);self.assertEqual(p.name,row['name']);self.assertEqual(p.category,row['category']);self.assertEqual(p.kcal,350)
+  self.assertEqual(import_products(self.s,[row])['unchanged'],1)
+ def test_rename_does_not_collide_with_another_product(self):
+  row=self.row();import_products(self.s,[row]);self.s.commit()
+  self.s.add(Product(name='Другое название',brand='Тест',kcal=100,protein_g=5,fat_g=2,carbs_g=10));self.s.commit()
+  row['name']='Другое название'
+  self.assertEqual(import_products(self.s,[row])['conflicts'],1)
+  p=self.s.scalar(select(Product).where(Product.retail_key=='stable-a'));self.assertFalse(p.retail_searchable);self.assertEqual(p.name,'Гречка Тест 800г')
+ def test_review_composes_updates_and_holds_before_import(self):
+  from backend.seed.retail_import import apply_review
+  a=self.row();b={**a,'retail_key':'stable-b','name':'Рис'}
+  revised={**a,'name':'Гречка готовая'}
+  self.assertEqual(apply_review([a,b],{'updates':[revised],'hold_keys':['stable-b']}),[revised])
+  self.assertEqual(a['name'],'Гречка Тест 800г')
+ def test_review_rejects_unknown_and_duplicate_keys(self):
+  from backend.seed.retail_import import apply_review
+  row=self.row()
+  for review in [{'updates':[{**row,'retail_key':'unknown'}]}, {'updates':[row,row]}, {'hold_keys':['unknown']}, {'updates':[row],'hold_keys':['stable-a']}, {'hold_keys':['stable-a','stable-a']}]:
+   with self.assertRaises(ValueError):apply_review([row],review)
 if __name__=='__main__':unittest.main()

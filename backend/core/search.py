@@ -64,6 +64,9 @@ TRANSLIT = [("shch", "щ"), ("sch", "щ"), ("zh", "ж"), ("kh", "х"), ("ts", "�
             ("ya", "я"), ("yo", "е"), ("ck", "к"), ("ph", "ф"), ("oo", "у"), ("ee", "и"), ("x", "кс"), ("w", "в")]
 LETTERS = dict(zip("abcdefghijklmnopqrstuvyz", "абкдефгхийклмнопкрстувыз"))
 LETTER = "0-9a-zа-я"
+FROZEN_PATTERN = r"заморож|морожен|\b(?:быстро)?зам(?:\.|\b)|(?<![а-я])с(?:в)?/м(?![а-я])"
+ICE_CREAM_WORDS = {'мороженое', 'мороженное', 'мороженка'}
+COOKED_PATTERN = r"\bготов|отвар|варен|запеч|жарен|тушен|\bсу[ -]?вид"
 
 
 def norm(q: str) -> str:
@@ -95,6 +98,8 @@ def variants(word: str) -> list[str]:
         key = word
     out = [word, key, *SYNONYMS.get(key, []), *SEARCH_ALIASES.get(word, [])]
     out += [v for k, values in SEARCH_ALIASES.items() if stem(k) == stem(word) for v in values]
+    if word not in ICE_CREAM_WORDS and re.search(FROZEN_PATTERN, word):
+        out += ['заморож', 'быстрозам', 'зам.', 'с/м', 'св/м']
     if re.fullmatch(r"\d+[.,]\d+%?", word):
         out += [word.replace(',', '.'), word.replace('.', ',')]
     if word in ENGLISH:
@@ -167,6 +172,7 @@ def matching_query(q: str) -> str:
         quantity_free = re.sub(r'\bготовый\b', '', quantity_free)
     if re.match(r'^торт\b', quantity_free):
         quantity_free = re.sub(r'\bготовый\b', '', quantity_free)
+    quantity_free = re.sub(r'\bготов(?:ый|ая|ое|ые)\b', '', quantity_free)
     words = query_words(quantity_free)
     if fat_percentage(q) is not None:
         words = [w for w in words if not re.fullmatch(r"\d+(?:[.,]\d+)?%?", w) or float(w.rstrip('%').replace(',', '.')) > 100]
@@ -178,6 +184,7 @@ def matching_query(q: str) -> str:
 # These nouns are frequently mistaken for an ingredient or a completely different food.
 # Other searches remain broad (for example, 'мёд и фундук' in an explicitly requested cookie).
 SUBJECTS = {
+    **{word: r'^(?:мороженое\b|пломбир\b|эскимо\b|сорбет\b)' for word in ICE_CREAM_WORDS},
     'тыква': r'^тыкв[аы]\b',
     'мед': r'^(?:мед\b|крем[ -]мед\b)',
     'хлеб': r'^(?:(?:(?:бездрожжевой|цельнозерновой|ржаной|пшеничный)\s+)?хлеб\b(?!\s+мясн)|батон\b|лаваш\b|чиабатт|пита\b|лепешк)',
@@ -216,10 +223,20 @@ def candidate_allowed(q: str, name: str) -> bool:
         return False
     if words[0] in ('кофе','чай') and 'готовый' in words and not re.search(r'горяч|готов|завар|американо|эспрессо', text):
         return False
-    if re.search(r'\bсвеж(?:ий|ая|ее|ие)\b', norm(q)) and re.search(r'заморож|морожен|\bзам\.|сушен|вялен|консерв|сироп|марин(?:ад|ован)|солен|квашен|копчен|жарен|запеч|отвар|варен|тушен|протерт|\bс\s+сахар', text):
+    if not (set(words) & ICE_CREAM_WORDS) and re.search(FROZEN_PATTERN, norm(q)) and not re.search(FROZEN_PATTERN, text):
         return False
-    if re.search(r'\bсух(?:ой|ая|ое|ие)\b', norm(q)) and re.search(r'отвар|варен|готов|тушен|запеч|заморож|\bзам\.|гарнир|купеческ|с овощ|с гриб', text):
+    if re.search(r'\bготов(?:ый|ая|ое|ые)\b', norm(q)):
+        ready = COOKED_PATTERN + (r'|горяч|завар|американо|эспрессо' if words[0] in ('кофе','чай') else '')
+        ready_by_type = re.search(r'^(?:торт\b|салат\b.*\b(?:цезарь|оливье|винегрет|мимоза|греческий)\b)', text)
+        if not re.search(ready, text) and not ready_by_type:
+            return False
+    if re.search(r'\bсвеж(?:ий|ая|ее|ие)\b', norm(q)) and (re.search(FROZEN_PATTERN, text) or re.search(COOKED_PATTERN, text) or re.search(r'сушен|вялен|консерв|сироп|марин(?:ад|ован)|солен|квашен|копчен|протерт|\bс\s+сахар', text)):
         return False
+    if re.search(r'\bсух(?:ой|ая|ое|ие)\b', norm(q)):
+        if re.search(FROZEN_PATTERN, text) or re.search(COOKED_PATTERN, text):
+            return False
+        if not re.search(r'\bсух(?:ой|ая|ое|ие)\b', text) and re.search(r'гарнир|купеческ|с овощ|с гриб', text):
+            return False
     if words[0] in ('малина','ежевика','черника','клубника') and re.search(r'шоколад|сироп', text) and not re.search(r'шоколад|сироп', norm(q)):
         return False
     if re.search(r'копчен', norm(q)) and not re.search(r'копчен', re.sub(r'копчен\w*\s+паприк\w*', '', text)):
@@ -255,7 +272,7 @@ def candidate_allowed(q: str, name: str) -> bool:
     if any(w.startswith('запеч') for w in words) and not re.search(r'\bзапеч', text):
         return False
     if any(w.startswith('сырой') or w.startswith('сырая') or w.startswith('сырое') for w in words):
-        if re.search(r'варен|отварн|запеч|копчен|жарен|гриль|кляр|паниров|марин(?:ад|ован)|солен|вялен|консерв|собственном соку', text):
+        if re.search(COOKED_PATTERN, text) or re.search(r'копчен|гриль|кляр|паниров|марин(?:ад|ован)|солен|вялен|консерв|собственном соку', text):
             return False
     if words[0] in ('кофе', 'чай') and 'без сахара' in norm(q):
         if re.search(r'с\s+сахар|сладк|сироп', text):

@@ -1,0 +1,301 @@
+[
+  {
+    "retail_key": "3b9a8f46cd0c60e13f88",
+    "old_name": "Тыква кубиками Айс",
+    "new_name": "Тыква кубиками Айс, замороженная",
+    "action": "clarified",
+    "source_url": "https://vkusvill.ru/goods/tykva-kubikami-ays-31777/",
+    "checked_nutrition": [
+      22.5,
+      1,
+      0.1,
+      4.4
+    ],
+    "checked_date": "2026-12-13",
+    "storage_state": "frozen",
+    "preparation_state": "unspecified",
+    "storage_temperature_c": [
+      -18,
+      -18
+    ],
+    "method": "official_product_description_and_storage",
+    "evidence_note": "В описании указана шоковая заморозка кубиков; хранение при -18 °C."
+  },
+  {
+    "retail_key": "c760018118d215362c29",
+    "old_name": "Капуста брокколи быстрозам., 1 кг",
+    "new_name": "Капуста брокколи быстрозамороженная, 1 кг",
+    "action": "clarified",
+    "source_url": "https://vkusvill.ru/goods/kapusta-brokkoli-bystrozam-91448/",
+    "checked_nutrition": [
+      40.93,
+      2.8,
+      0.37,
+      6.6
+    ],
+    "checked_date": "2026-12-13",
+    "storage_state": "frozen",
+    "preparation_state": "unspecified",
+    "storage_temperature_c": [
+      -18,
+      -18
+    ],
+    "method": "official_product_description_and_storage",
+    "evidence_note": "Описана заморозка соцветий; перед подачей предлагается тепловая обработка."
+  },
+  {
+    "retail_key": "f9939b37a06d93982a99",
+    "old_name": "Морковь мини, быстрозам.",
+    "new_name": "Морковь мини, быстрозамороженная",
+    "action": "clarified",
+    "source_url": "https://vkusvill.ru/goods/morkov-mini-96776/",
+    "checked_nutrition": [
+      33.7,
+      1.3,
+      0.1,
+      6.9
+    ],
+    "checked_date": "2026-12-13",
+    "storage_state": "frozen",
+    "preparation_state": "unspecified",
+    "storage_temperature_c": [
+      -18,
+      -18
+    ],
+    "method": "official_product_description_and_storage",
+    "evidence_note": "Очищенные нарезанные овощи заморожены; для блюда требуется приготовление."
+  },
+  {
+    "retail_key": "6a9486ad108191211b6e",
+    "old_name": "Морковь резаная 'Сочная морковь'",
+    "new_name": "Морковь резаная 'Сочная морковь', свежая охлажденная",
+    "action": "clarified",
+    "source_url": "https://vkusvill.ru/goods/morkov-rezanaya-sochnaya-morkov-44310/",
+    "checked_nutrition": [
+      33.7,
+      1.3,
+      0.1,
+      6.9
+    ],
+    "checked_date": "2026-12-13",
+    "storage_state": "chilled",
+    "preparation_state": "raw",
+    "storage_temperature_c": [
+      2,
+      6
+    ],
+    "method": "official_product_description_and_storage",
+    "evidence_note": "Описание перечисляет мойку, очистку и нарезку, без варки; холодильное хранение."
+  },
+  {
+    "retail_key": "13f976d5fcbf8566431c",
+    "old_name": "Капуста белокочанная резаная 'Свежая капуста'",
+    "new_name": "Капуста белокочанная резаная 'Свежая капуста', охлажденная",
+    "action": "clarified",
+    "source_url": "https://vkusvill.ru/goods/kapusta-belokochannaya-rezanaya-svezhaya-kapusta-44309/",
+    "checked_nutrition": [
+      26.9,
+      1.8,
+      0.1,
+      4.7
+    ],
+    "checked_date": "2026-12-13",
+    "storage_state": "chilled",
+    "preparation_state": "raw",
+    "storage_temperature_c": [
+      2,
+      6
+    ],
+    "method": "official_product_description_and_storage",
+    "evidence_note": "Нарезанная капуста для салата или последующей готовки; холодильное хранение."
+  },
+  {
+    "retail_key": "2be7364dbd734988dc7e",
+    "old_name": "Филе куриной грудки 'Лимонный перец'",
+    "new_name": "Филе куриной грудки 'Лимонный перец', готовое су-вид охлажденное",
+    "action": "clarified",
+    "source_url": "https://vkusvill.ru/goods/file-kurinoy-grudki-limonnyy-perets-115410/",
+    "checked_nutrition": [
+      99.9,
+      19.5,
+      1.5,
+      2.1
+    ],
+    "checked_date": "2026-12-13",
+    "storage_state": "chilled",
+    "preparation_state": "ready",
+    "storage_temperature_c": [
+      2,
+      6
+    ],
+    "method": "official_product_description_and_storage",
+    "evidence_note": "Курица прошла приготовление су-вид; разрешена подача без разогревания."
+  },
+  {
+    "retail_key": "a05a291af31dfc7edc66",
+    "old_name": "Рис Басмати с овощами 'Бириани'",
+    "new_name": "Рис Басмати с овощами 'Бириани', сухая смесь для приготовления",
+    "action": "clarified",
+    "source_url": "https://vkusvill.ru/goods/ris-basmati-s-ovoshchami-biriani-37607/",
+    "checked_nutrition": [
+      357,
+      7.7,
+      1.4,
+      78.4
+    ],
+    "checked_date": "2026-12-13",
+    "storage_state": "ambient",
+    "preparation_state": "requires_cooking",
+    "storage_temperature_c": [
+      0,
+      25
+    ],
+    "method": "official_product_description_and_storage",
+    "evidence_note": "Инструкция требует варки смеси в воде с маслом в течение 15 минут."
+  },
+  {
+    "retail_key": "7bfd003e446788cdb2d7",
+    "old_name": "Гречка с грибами и овощами, зам.",
+    "new_name": "Гречка с грибами и овощами, готовая замороженная",
+    "action": "clarified",
+    "source_url": "https://vkusvill.ru/goods/grechka-s-gribami-i-ovoshchami-126724/",
+    "checked_nutrition": [
+      108.2,
+      3.3,
+      1.4,
+      20.6
+    ],
+    "checked_date": "2026-12-13",
+    "storage_state": "frozen",
+    "preparation_state": "ready",
+    "storage_temperature_c": null,
+    "method": "official_product_description_and_storage",
+    "evidence_note": "Описание прямо указывает предварительное приготовление и последующее замораживание."
+  },
+  {
+    "retail_key": "d3250424b15dbe1a4ca0",
+    "old_name": "Рис с овощами, зам.",
+    "new_name": "Рис с овощами, готовый замороженный",
+    "action": "clarified",
+    "source_url": "https://vkusvill.ru/goods/ris-s-ovoshchami-126842/",
+    "checked_nutrition": [
+      123.5,
+      2.2,
+      3.5,
+      20.8
+    ],
+    "checked_date": "2026-12-13",
+    "storage_state": "frozen",
+    "preparation_state": "ready",
+    "storage_temperature_c": null,
+    "method": "official_product_description_and_storage",
+    "evidence_note": "Гарнир уже приготовлен и затем заморожен в порционную форму."
+  },
+  {
+    "retail_key": "4ef77403e5cf81366aad",
+    "old_name": "Клубника дробленая с сахаром",
+    "new_name": "Клубника дробленая с сахаром, готовое ягодное пюре охлажденное",
+    "action": "clarified",
+    "source_url": "https://vkusvill.ru/goods/klubnika-droblenaya-s-sakharom-118766/",
+    "checked_nutrition": [
+      223.8,
+      0.3,
+      0.2,
+      55.2
+    ],
+    "checked_date": "2026-12-13",
+    "storage_state": "chilled",
+    "preparation_state": "ready",
+    "storage_temperature_c": [
+      -1,
+      6
+    ],
+    "method": "official_product_description_and_storage",
+    "evidence_note": "Перетертые с сахаром ягоды предназначены для подачи; хранение в холодильнике."
+  },
+  {
+    "retail_key": "484850f439e8953d7bfa",
+    "old_name": "Филе грудки цыпленка-бройлера",
+    "action": "hold",
+    "source_url": "https://vkusvill.ru/goods/file-grudki-tsyplenka-broylera-488/",
+    "checked_date": "2026-12-13",
+    "storage_state": "chilled",
+    "preparation_state": "raw",
+    "reason": "В текущей карточке три поставщика с разным КБЖУ; прежние 99.8 ккал не совпадают ни с одним. Нельзя выбрать вариант без этикетки.",
+    "nutrition_variants": [
+      [
+        116,
+        20,
+        4,
+        null
+      ],
+      [
+        120.9,
+        22.8,
+        3.3,
+        null
+      ],
+      [
+        115.6,
+        22.6,
+        2.8,
+        null
+      ]
+    ],
+    "previous_nutrition": [
+      99.8,
+      22.7,
+      1.0,
+      0.0
+    ]
+  },
+  {
+    "retail_key": "fe8e424ae212088d704c",
+    "old_name": "Филе куриной грудки с перцем и чесноком",
+    "action": "hold",
+    "source_url": "https://vkusvill.ru/goods/file-kurinoy-grudki-s-pertsem-i-chesnokom-110319/",
+    "checked_date": "2026-12-13",
+    "storage_state": "chilled",
+    "preparation_state": "ready",
+    "reason": "Готовое су-вид филе имеет два варианта поставщика. Прежняя карточка совпадает только с одним; производитель не установлен.",
+    "nutrition_variants": [
+      [
+        102.8,
+        22.1,
+        1.6,
+        null
+      ],
+      [
+        88.5,
+        18.3,
+        1.7,
+        0
+      ]
+    ],
+    "previous_nutrition": [
+      88.5,
+      18.3,
+      1.7,
+      0.0
+    ]
+  },
+  {
+    "retail_key": "expand-fe55a2e54c9cd77b4e25",
+    "old_name": "Пицца Dr.Oetker Ristorante 4 сыра, 340г",
+    "new_name": "Пицца Dr.Oetker Ristorante 4 сыра, замороженная, 340г",
+    "action": "clarified",
+    "source_url": "https://www.perekrestok.ru/cat/58/p/picca-dr-oetker-ristorante-4-syra-340g-18793",
+    "checked_nutrition": [
+      265,
+      11,
+      14,
+      24
+    ],
+    "checked_date": "2026-12-13",
+    "storage_state": "frozen",
+    "preparation_state": "unspecified",
+    "storage_temperature_c": null,
+    "method": "official_product_description",
+    "evidence_note": "Описание магазина прямо указывает глубокую заморозку. Числа минимальной и максимальной температуры противоречат друг другу, поэтому точный диапазон не записан."
+  }
+]

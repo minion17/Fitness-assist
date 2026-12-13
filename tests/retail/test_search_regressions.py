@@ -300,3 +300,51 @@ def test_fresh_ingredient_is_not_pickles_sweetened_fruit_or_seeds(query, name):
 def test_fresh_and_prepared_foods_keep_their_own_search(query, name):
     from backend.core.search import candidate_allowed
     assert candidate_allowed(query, name)
+
+
+@pytest.mark.parametrize('name', ['Капуста брокколи быстрозам., 1 кг', 'Филе минтая с/м 500г', 'Морковь мини, зам'])
+def test_frozen_abbreviations_are_not_fresh(name):
+    from backend.core.search import candidate_allowed
+    assert not candidate_allowed('продукт свежий',name)
+    assert candidate_allowed('продукт замороженный',name)
+
+
+def test_dry_mix_is_not_a_ready_side_dish():
+    from backend.core.search import candidate_allowed
+    name="Рис Басмати с овощами 'Бириани', сухая смесь для приготовления"
+    assert candidate_allowed('рис сухой',name)
+    assert not candidate_allowed('рис готовый',name)
+    assert candidate_allowed('рис готовый','Рис с овощами, готовый замороженный')
+    assert not candidate_allowed('рис сухой','Рис с овощами, готовый замороженный')
+
+
+def test_sous_vide_is_not_raw_chicken():
+    from backend.core.search import candidate_allowed
+    name="Филе куриной грудки 'Лимонный перец', готовое су-вид охлажденное"
+    assert not candidate_allowed('куриная грудка сырая',name)
+    assert not candidate_allowed('куриная грудка свежая',name)
+    assert candidate_allowed('куриная грудка готовая',name)
+
+
+def test_frozen_query_aliases_do_not_turn_ice_cream_into_frozen_fish():
+    from backend.core.search import variants, candidate_allowed
+    assert 'заморож' in variants('замороженная')
+    assert 'заморож' not in variants('мороженое')
+    assert not candidate_allowed('мороженое','Филе минтая мороженое 500г')
+    assert candidate_allowed('мороженое','Мороженое пломбир 15%')
+
+
+def test_ready_qualifier_preserves_cakes_and_prepared_salads():
+    from backend.core.search import candidate_allowed
+    assert candidate_allowed('торт медовик готовый','Торт Мэри Медовик, 500г')
+    assert candidate_allowed('салат готовый цезарь с курицей','Салат Цезарь с курицей')
+    assert not candidate_allowed('салат готовый','Салат Айсберг 400г')
+    assert not candidate_allowed('торт готовый','Смесь для торта Медовик 500г')
+
+
+def test_pan_fried_food_is_still_cooked():
+    from backend.core.search import candidate_allowed
+    name='Минтай обжаренный с овощами'
+    assert not candidate_allowed('минтай сырой',name)
+    assert not candidate_allowed('минтай свежий',name)
+    assert candidate_allowed('минтай готовый',name)

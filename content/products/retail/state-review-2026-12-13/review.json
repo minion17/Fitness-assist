@@ -1,0 +1,471 @@
+{
+  "updates": [
+    {
+      "retail_key": "3b9a8f46cd0c60e13f88",
+      "name": "Тыква кубиками Айс, замороженная",
+      "brand": null,
+      "category": "Замороженные овощи",
+      "manufacturer": null,
+      "barcode": null,
+      "kcal": 22.5,
+      "protein_g": 1.0,
+      "fat_g": 0.1,
+      "carbs_g": 4.4,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null,
+      "nutrition_basis": "100 g",
+      "stores": [
+        "ВкусВилл"
+      ],
+      "sources": [
+        {
+          "source_record_id": "vkusvill-31777-1de501ddebe3",
+          "store": "ВкусВилл",
+          "url": "https://vkusvill.ru/goods/tykva-kubikami-ays-31777/",
+          "observed_date": "2026-11-28",
+          "checked_date": "2026-12-02",
+          "kind": "direct_page",
+          "snapshot_sha256": "848292fd5f357bd6ead89475d5128b8ee1a92afde86ffdc3e9554e700708fb7e",
+          "basis": "100 g",
+          "state_review": {
+            "checked_date": "2026-12-13",
+            "storage_state": "frozen",
+            "preparation_state": "unspecified",
+            "storage_temperature_c": [
+              -18,
+              -18
+            ],
+            "method": "official_product_description_and_storage",
+            "evidence_note": "В описании указана шоковая заморозка кубиков; хранение при -18 °C."
+          }
+        }
+      ],
+      "review_state": "source_checked"
+    },
+    {
+      "retail_key": "c760018118d215362c29",
+      "name": "Капуста брокколи быстрозамороженная, 1 кг",
+      "brand": null,
+      "category": "Замороженные овощи",
+      "manufacturer": null,
+      "barcode": null,
+      "kcal": 40.93,
+      "protein_g": 2.8,
+      "fat_g": 0.37,
+      "carbs_g": 6.6,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null,
+      "nutrition_basis": "100 g",
+      "stores": [
+        "ВкусВилл"
+      ],
+      "sources": [
+        {
+          "source_record_id": "vkusvill-91448-26c17249f324",
+          "store": "ВкусВилл",
+          "url": "https://vkusvill.ru/goods/kapusta-brokkoli-bystrozam-91448/",
+          "observed_date": "2026-11-28",
+          "checked_date": "2026-12-02",
+          "kind": "direct_page",
+          "snapshot_sha256": "3d66dd975e570dd1156ca96f8707cd3a4e3d595d83469815c16ae3f04919490a",
+          "basis": "100 g",
+          "state_review": {
+            "checked_date": "2026-12-13",
+            "storage_state": "frozen",
+            "preparation_state": "unspecified",
+            "storage_temperature_c": [
+              -18,
+              -18
+            ],
+            "method": "official_product_description_and_storage",
+            "evidence_note": "Описана заморозка соцветий; перед подачей предлагается тепловая обработка."
+          }
+        }
+      ],
+      "review_state": "source_checked"
+    },
+    {
+      "retail_key": "f9939b37a06d93982a99",
+      "name": "Морковь мини, быстрозамороженная",
+      "brand": null,
+      "category": "Замороженные овощи",
+      "manufacturer": null,
+      "barcode": null,
+      "kcal": 33.7,
+      "protein_g": 1.3,
+      "fat_g": 0.1,
+      "carbs_g": 6.9,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null,
+      "nutrition_basis": "100 g",
+      "stores": [
+        "ВкусВилл"
+      ],
+      "sources": [
+        {
+          "source_record_id": "vkusvill-96776-8de587b3aef7",
+          "store": "ВкусВилл",
+          "url": "https://vkusvill.ru/goods/morkov-mini-96776/",
+          "observed_date": "2026-11-28",
+          "checked_date": "2026-12-02",
+          "kind": "direct_page",
+          "snapshot_sha256": "808bb82aae656d66ea1ed2cb68ab65e2213dcbdb433e607fbe30782f1d9882a7",
+          "basis": "100 g",
+          "state_review": {
+            "checked_date": "2026-12-13",
+            "storage_state": "frozen",
+            "preparation_state": "unspecified",
+            "storage_temperature_c": [
+              -18,
+              -18
+            ],
+            "method": "official_product_description_and_storage",
+            "evidence_note": "Очищенные нарезанные овощи заморожены; для блюда требуется приготовление."
+          }
+        }
+      ],
+      "review_state": "source_checked"
+    },
+    {
+      "retail_key": "6a9486ad108191211b6e",
+      "name": "Морковь резаная 'Сочная морковь', свежая охлажденная",
+      "brand": null,
+      "category": "Овощи",
+      "manufacturer": null,
+      "barcode": null,
+      "kcal": 33.7,
+      "protein_g": 1.3,
+      "fat_g": 0.1,
+      "carbs_g": 6.9,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null,
+      "nutrition_basis": "100 g",
+      "stores": [
+        "ВкусВилл"
+      ],
+      "sources": [
+        {
+          "source_record_id": "vkusvill-44310-8de587b3aef7",
+          "store": "ВкусВилл",
+          "url": "https://vkusvill.ru/goods/morkov-rezanaya-sochnaya-morkov-44310/",
+          "observed_date": "2026-11-28",
+          "checked_date": "2026-12-02",
+          "kind": "direct_page",
+          "snapshot_sha256": "fa81aba6fba84d05e817eba8abd7e57f3b8f2b4ec07ce8c1e8e575fadd154a6e",
+          "basis": "100 g",
+          "state_review": {
+            "checked_date": "2026-12-13",
+            "storage_state": "chilled",
+            "preparation_state": "raw",
+            "storage_temperature_c": [
+              2,
+              6
+            ],
+            "method": "official_product_description_and_storage",
+            "evidence_note": "Описание перечисляет мойку, очистку и нарезку, без варки; холодильное хранение."
+          }
+        }
+      ],
+      "review_state": "source_checked"
+    },
+    {
+      "retail_key": "13f976d5fcbf8566431c",
+      "name": "Капуста белокочанная резаная 'Свежая капуста', охлажденная",
+      "brand": null,
+      "category": "Овощи",
+      "manufacturer": null,
+      "barcode": null,
+      "kcal": 26.9,
+      "protein_g": 1.8,
+      "fat_g": 0.1,
+      "carbs_g": 4.7,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null,
+      "nutrition_basis": "100 g",
+      "stores": [
+        "ВкусВилл"
+      ],
+      "sources": [
+        {
+          "source_record_id": "vkusvill-44309-07c538f22f18",
+          "store": "ВкусВилл",
+          "url": "https://vkusvill.ru/goods/kapusta-belokochannaya-rezanaya-svezhaya-kapusta-44309/",
+          "observed_date": "2026-11-28",
+          "checked_date": "2026-12-02",
+          "kind": "direct_page",
+          "snapshot_sha256": "8ef99a00edb4df16724a85383c9703c7c8adb58c45006334ee22a24588e4551f",
+          "basis": "100 g",
+          "state_review": {
+            "checked_date": "2026-12-13",
+            "storage_state": "chilled",
+            "preparation_state": "raw",
+            "storage_temperature_c": [
+              2,
+              6
+            ],
+            "method": "official_product_description_and_storage",
+            "evidence_note": "Нарезанная капуста для салата или последующей готовки; холодильное хранение."
+          }
+        }
+      ],
+      "review_state": "source_checked"
+    },
+    {
+      "retail_key": "2be7364dbd734988dc7e",
+      "name": "Филе куриной грудки 'Лимонный перец', готовое су-вид охлажденное",
+      "brand": null,
+      "category": "Готовые блюда",
+      "manufacturer": null,
+      "barcode": null,
+      "kcal": 99.9,
+      "protein_g": 19.5,
+      "fat_g": 1.5,
+      "carbs_g": 2.1,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null,
+      "nutrition_basis": "100 g",
+      "stores": [
+        "ВкусВилл"
+      ],
+      "sources": [
+        {
+          "source_record_id": "1727",
+          "store": "ВкусВилл",
+          "url": "https://vkusvill.ru/goods/file-kurinoy-grudki-limonnyy-perets-115410/",
+          "observed_date": "2026-11-24",
+          "checked_date": "2026-12-02",
+          "kind": "refreshed_official_html",
+          "snapshot_sha256": "439342ae5dad4c5e05a8ddbd4f076fbfe90dae821496901101642ccb9d25267e",
+          "basis": "100 g",
+          "state_review": {
+            "checked_date": "2026-12-13",
+            "storage_state": "chilled",
+            "preparation_state": "ready",
+            "storage_temperature_c": [
+              2,
+              6
+            ],
+            "method": "official_product_description_and_storage",
+            "evidence_note": "Курица прошла приготовление су-вид; разрешена подача без разогревания."
+          }
+        }
+      ],
+      "review_state": "source_checked"
+    },
+    {
+      "retail_key": "a05a291af31dfc7edc66",
+      "name": "Рис Басмати с овощами 'Бириани', сухая смесь для приготовления",
+      "brand": null,
+      "category": "Крупы",
+      "manufacturer": null,
+      "barcode": null,
+      "kcal": 357.0,
+      "protein_g": 7.7,
+      "fat_g": 1.4,
+      "carbs_g": 78.4,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null,
+      "nutrition_basis": "100 g",
+      "stores": [
+        "ВкусВилл"
+      ],
+      "sources": [
+        {
+          "source_record_id": "vkusvill-37607-55626b14bcee",
+          "store": "ВкусВилл",
+          "url": "https://vkusvill.ru/goods/ris-basmati-s-ovoshchami-biriani-37607/",
+          "observed_date": "2026-11-28",
+          "checked_date": "2026-12-02",
+          "kind": "direct_page",
+          "snapshot_sha256": "9ec95278302dca26b9d2747c3ccd6f5c1bbf40ad64bd4e52e7de5fc9ff531af1",
+          "basis": "100 g",
+          "state_review": {
+            "checked_date": "2026-12-13",
+            "storage_state": "ambient",
+            "preparation_state": "requires_cooking",
+            "storage_temperature_c": [
+              0,
+              25
+            ],
+            "method": "official_product_description_and_storage",
+            "evidence_note": "Инструкция требует варки смеси в воде с маслом в течение 15 минут."
+          }
+        }
+      ],
+      "review_state": "source_checked"
+    },
+    {
+      "retail_key": "7bfd003e446788cdb2d7",
+      "name": "Гречка с грибами и овощами, готовая замороженная",
+      "brand": null,
+      "category": "Готовые блюда",
+      "manufacturer": null,
+      "barcode": null,
+      "kcal": 108.2,
+      "protein_g": 3.3,
+      "fat_g": 1.4,
+      "carbs_g": 20.6,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null,
+      "nutrition_basis": "100 g",
+      "stores": [
+        "ВкусВилл"
+      ],
+      "sources": [
+        {
+          "source_record_id": "vkusvill-126724-957fcd466f77",
+          "store": "ВкусВилл",
+          "url": "https://vkusvill.ru/goods/grechka-s-gribami-i-ovoshchami-126724/",
+          "observed_date": "2026-11-28",
+          "checked_date": "2026-12-02",
+          "kind": "direct_page",
+          "snapshot_sha256": "c90e62eacf69512f035869393f7a2ca643d8bc55aea93594ab91da646a1815e3",
+          "basis": "100 g",
+          "state_review": {
+            "checked_date": "2026-12-13",
+            "storage_state": "frozen",
+            "preparation_state": "ready",
+            "storage_temperature_c": null,
+            "method": "official_product_description_and_storage",
+            "evidence_note": "Описание прямо указывает предварительное приготовление и последующее замораживание."
+          }
+        }
+      ],
+      "review_state": "source_checked"
+    },
+    {
+      "retail_key": "d3250424b15dbe1a4ca0",
+      "name": "Рис с овощами, готовый замороженный",
+      "brand": null,
+      "category": "Готовые блюда",
+      "manufacturer": null,
+      "barcode": null,
+      "kcal": 123.5,
+      "protein_g": 2.2,
+      "fat_g": 3.5,
+      "carbs_g": 20.8,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null,
+      "nutrition_basis": "100 g",
+      "stores": [
+        "ВкусВилл"
+      ],
+      "sources": [
+        {
+          "source_record_id": "vkusvill-126842-6d278bb893fa",
+          "store": "ВкусВилл",
+          "url": "https://vkusvill.ru/goods/ris-s-ovoshchami-126842/",
+          "observed_date": "2026-11-28",
+          "checked_date": "2026-12-02",
+          "kind": "direct_page",
+          "snapshot_sha256": "3a2bb8178dbc25d2469b396fe085e61ff471024287f531db7d6fead9bbd1a4fe",
+          "basis": "100 g",
+          "state_review": {
+            "checked_date": "2026-12-13",
+            "storage_state": "frozen",
+            "preparation_state": "ready",
+            "storage_temperature_c": null,
+            "method": "official_product_description_and_storage",
+            "evidence_note": "Гарнир уже приготовлен и затем заморожен в порционную форму."
+          }
+        }
+      ],
+      "review_state": "source_checked"
+    },
+    {
+      "retail_key": "4ef77403e5cf81366aad",
+      "name": "Клубника дробленая с сахаром, готовое ягодное пюре охлажденное",
+      "brand": null,
+      "category": "Варенье, джемы, пюре",
+      "manufacturer": null,
+      "barcode": null,
+      "kcal": 223.8,
+      "protein_g": 0.3,
+      "fat_g": 0.2,
+      "carbs_g": 55.2,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null,
+      "nutrition_basis": "100 g",
+      "stores": [
+        "ВкусВилл"
+      ],
+      "sources": [
+        {
+          "source_record_id": "vkusvill-118766-642dc2dff577",
+          "store": "ВкусВилл",
+          "url": "https://vkusvill.ru/goods/klubnika-droblenaya-s-sakharom-118766/",
+          "observed_date": "2026-11-28",
+          "checked_date": "2026-12-02",
+          "kind": "direct_page",
+          "snapshot_sha256": "5aa9b0b54b08c5ed84a65b2ac9913a549f2819cffc9d264ef138db3cbd46b899",
+          "basis": "100 g",
+          "state_review": {
+            "checked_date": "2026-12-13",
+            "storage_state": "chilled",
+            "preparation_state": "ready",
+            "storage_temperature_c": [
+              -1,
+              6
+            ],
+            "method": "official_product_description_and_storage",
+            "evidence_note": "Перетертые с сахаром ягоды предназначены для подачи; хранение в холодильнике."
+          }
+        }
+      ],
+      "review_state": "source_checked"
+    },
+    {
+      "retail_key": "expand-fe55a2e54c9cd77b4e25",
+      "name": "Пицца Dr.Oetker Ristorante 4 сыра, замороженная, 340г",
+      "official_product_name": "Пицца Dr.Oetker Ristorante 4 сыра, 340г",
+      "brand": null,
+      "manufacturer": null,
+      "category": "Полуфабрикаты",
+      "kcal": 265.0,
+      "protein_g": 11.0,
+      "fat_g": 14.0,
+      "carbs_g": 24.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null,
+      "barcode": null,
+      "nutrition_basis": "100 g",
+      "review_state": "source_checked",
+      "sources": [
+        {
+          "store": "Перекрёсток",
+          "url": "https://www.perekrestok.ru/cat/58/p/picca-dr-oetker-ristorante-4-syra-340g-18793",
+          "basis": "100 g",
+          "checked_date": "2026-12-06",
+          "state_review": {
+            "checked_date": "2026-12-13",
+            "storage_state": "frozen",
+            "preparation_state": "unspecified",
+            "storage_temperature_c": null,
+            "method": "official_product_description",
+            "evidence_note": "Описание магазина прямо указывает глубокую заморозку. Числа минимальной и максимальной температуры противоречат друг другу, поэтому точный диапазон не записан."
+          }
+        }
+      ],
+      "evidence_file": "deficits/search/batch-67.json",
+      "evidence_sha256": "30235c2899b19219f089b11396148f0cd9753c1ac0bac2dd917fa664e248c8a5",
+      "search_aliases": [
+        "пицца замороженная"
+      ]
+    }
+  ],
+  "hold_keys": [
+    "484850f439e8953d7bfa",
+    "fe8e424ae212088d704c"
+  ]
+}

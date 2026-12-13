@@ -40,6 +40,24 @@ def validate(rows):
         if code:barcodes.add(code.zfill(14))
 
 
+def apply_review(rows, review):
+    """Compose a reviewed revision with the full snapshot, never import a partial update as the catalogue."""
+    if not isinstance(review, dict) or set(review) - {'updates', 'hold_keys'}:
+        raise ValueError('Invalid review document')
+    updates, holds = review.get('updates', []), review.get('hold_keys', [])
+    if not isinstance(updates, list) or not isinstance(holds, list) or any(not isinstance(k, str) for k in holds):
+        raise ValueError('Invalid review lists')
+    validate(rows)
+    validate(updates)
+    bykey = {r['retail_key']: r for r in rows}
+    revised = {r['retail_key']: r for r in updates}
+    if len(set(holds)) != len(holds) or set(revised) & set(holds) or (set(revised) | set(holds)) - set(bykey):
+        raise ValueError('Unknown, duplicate or overlapping review keys')
+    result = [revised.get(r['retail_key'], r) for r in rows if r['retail_key'] not in holds]
+    validate(result)
+    return result
+
+
 def import_products(session,rows):
     validate(rows)  # Validate the entire snapshot before modifying any row.
     active={r['retail_key'] for r in rows};result=dict(added=0,updated=0,unchanged=0,hidden=0,conflicts=0)
@@ -49,15 +67,18 @@ def import_products(session,rows):
         if p.retail_key not in active and p.retail_searchable:p.retail_searchable=False;result['hidden']+=1
     for r in rows:
         p=bykey.get(r['retail_key']) or byname.get((r['name'],r.get('brand')))
+        name_occupied=byname.get((r['name'],r.get('brand')))
         code=r.get('barcode');occupied=bycode.get(code.zfill(14)) if code else None
-        if (occupied is not None and occupied is not p) or (p is not None and (any(getattr(p,k)!=r[k] for k in NUTRIENTS[:4]) or (p.retail_key and p.retail_key!=r['retail_key']) or (p.barcode and code and p.barcode.zfill(14)!=code.zfill(14)) or any(getattr(p,k) is not None and r.get(k) is not None and getattr(p,k)!=r[k] for k in (*NUTRIENTS[4:],'manufacturer')))):
+        if (name_occupied is not None and p is not None and name_occupied is not p) or (occupied is not None and occupied is not p) or (p is not None and (any(getattr(p,k)!=r[k] for k in NUTRIENTS[:4]) or (p.retail_key and p.retail_key!=r['retail_key']) or (p.barcode and code and p.barcode.zfill(14)!=code.zfill(14)) or any(getattr(p,k) is not None and r.get(k) is not None and getattr(p,k)!=r[k] for k in (*NUTRIENTS[4:],'manufacturer')))):
             if p is not None and p.retail_key:p.retail_searchable=False
             result['conflicts']+=1;continue
         is_new=p is None
-        before=None if is_new else tuple(getattr(p,k) for k in ('search_text','retail_key','retail_searchable','retail_sources','nutrition_basis','manufacturer',*NUTRIENTS[4:],'barcode'))
+        before=None if is_new else tuple(getattr(p,k) for k in ('name','category','search_text','retail_key','retail_searchable','retail_sources','nutrition_basis','manufacturer',*NUTRIENTS[4:],'barcode'))
         if p is None:
             p=Product(name=r['name'],brand=r.get('brand'),category=r.get('category'),**{k:r[k] for k in NUTRIENTS[:4]})
             session.add(p);result['added']+=1
+        old_name=(p.name,p.brand)
+        p.name=r['name'];p.category=r.get('category')
         p.search_text=(' '.join([r['name'],r.get('brand') or '',*r.get('search_aliases',[])])).lower().replace('ё','е')
         p.retail_key=r['retail_key'];p.retail_searchable=True;p.retail_sources=r['sources'];p.nutrition_basis='100 g'
         if p.manufacturer is None:p.manufacturer=r.get('manufacturer')
@@ -65,21 +86,24 @@ def import_products(session,rows):
             if getattr(p,k) is None:setattr(p,k,r.get(k))
         if not p.barcode:p.barcode=code
         if not is_new:
-            after=tuple(getattr(p,k) for k in ('search_text','retail_key','retail_searchable','retail_sources','nutrition_basis','manufacturer',*NUTRIENTS[4:],'barcode'))
+            after=tuple(getattr(p,k) for k in ('name','category','search_text','retail_key','retail_searchable','retail_sources','nutrition_basis','manufacturer',*NUTRIENTS[4:],'barcode'))
             result['unchanged' if before==after else 'updated']+=1
-        bykey[p.retail_key]=p;byname[(p.name,p.brand)]=p
+        bykey[p.retail_key]=p
+        if byname.get(old_name) is p:byname.pop(old_name)
+        byname[(p.name,p.brand)]=p
         if p.barcode:bycode[p.barcode.zfill(14)]=p
     session.flush()
     return result
 
 
 async def main():
-    parser=argparse.ArgumentParser();parser.add_argument('input',type=Path);parser.add_argument('--supplement',type=Path,action='append',default=[]);parser.add_argument('--apply',action='store_true');args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('input',type=Path);parser.add_argument('--supplement',type=Path,action='append',default=[]);parser.add_argument('--review',type=Path,action='append',default=[]);parser.add_argument('--apply',action='store_true');args=parser.parse_args()
     rows=[]
     for path in [args.input,*args.supplement]:
         part=json.loads(path.read_text(encoding='utf-8'))
         if not isinstance(part,list):raise ValueError('Snapshot must be a product list')
         rows.extend(part)
+    for path in args.review:rows=apply_review(rows,json.loads(path.read_text(encoding='utf-8')))
     validate(rows)
     if not args.apply:print(json.dumps({'valid_products':len(rows),'applied':False}));return
     if not rows:raise SystemExit('Refusing to apply an empty search snapshot')

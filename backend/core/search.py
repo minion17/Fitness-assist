@@ -65,6 +65,7 @@ TRANSLIT = [("shch", "щ"), ("sch", "щ"), ("zh", "ж"), ("kh", "х"), ("ts", "�
 LETTERS = dict(zip("abcdefghijklmnopqrstuvyz", "абкдефгхийклмнопкрстувыз"))
 LETTER = "0-9a-zа-я"
 FROZEN_PATTERN = r"заморож|морожен|\b(?:быстро)?зам(?:\.|\b)|(?<![а-я])с(?:в)?/м(?![а-я])"
+PREPARED_VEGETABLE_PATTERN = r'^(?:морковь\b.*по[ -]корейски|капуста\b.*\bкимчи\b)'
 ICE_CREAM_WORDS = {'мороженое', 'мороженное', 'мороженка'}
 COOKED_PATTERN = r"\bготов|отвар|варен|запеч|жарен|тушен|\bсу[ -]?вид"
 
@@ -228,9 +229,9 @@ def candidate_allowed(q: str, name: str) -> bool:
     if re.search(r'\bготов(?:ый|ая|ое|ые)\b', norm(q)):
         ready = COOKED_PATTERN + (r'|горяч|завар|американо|эспрессо' if words[0] in ('кофе','чай') else '')
         ready_by_type = re.search(r'^(?:торт\b|салат\b.*\b(?:цезарь|оливье|винегрет|мимоза|греческий)\b)', text)
-        if not re.search(ready, text) and not ready_by_type:
+        if not re.search(ready, text) and not ready_by_type and not re.search(PREPARED_VEGETABLE_PATTERN, text):
             return False
-    if re.search(r'\bсвеж(?:ий|ая|ее|ие)\b', norm(q)) and (re.search(FROZEN_PATTERN, text) or re.search(COOKED_PATTERN, text) or re.search(r'сушен|вялен|консерв|сироп|марин(?:ад|ован)|солен|квашен|копчен|протерт|\bс\s+сахар', text)):
+    if re.search(r'\bсвеж(?:ий|ая|ее|ие)\b', norm(q)) and (re.search(FROZEN_PATTERN, text) or re.search(COOKED_PATTERN, text) or re.search(PREPARED_VEGETABLE_PATTERN, text) or re.search(r'сушен|вялен|консерв|сироп|марин(?:ад|ован)|солен|квашен|копчен|протерт|\bс\s+сахар', text)):
         return False
     if re.search(r'\bсух(?:ой|ая|ое|ие)\b', norm(q)):
         if re.search(FROZEN_PATTERN, text) or re.search(COOKED_PATTERN, text):

@@ -1,12 +1,17 @@
 # Текущий проверенный каталог
 
 Основа: `completion-2026-12-12/full-snapshot.json`.
-Последняя обязательная поправка: `state-review-2026-12-13/review.json` — 11 уточнений состояния и 2 временных исключения из поиска. Итог: 10681 активная карточка. КБЖУ не изменены.
+Обязательные поправки применяются последовательно:
+
+1. `state-review-2026-12-13/review.json` — 11 уточнений состояния и 2 временных исключения из поиска.
+2. `state-review-2026-12-13-b/review.json` — ещё 12 уточнений; прежние поправки и исключения сохраняются.
+
+Итог: 10681 активная карточка, суммарно 23 уточнения состояния. КБЖУ не изменены.
 
 Проверка итогового набора без записи:
 
 ```sh
-python -m backend.seed.retail_import content/products/retail/completion-2026-12-12/full-snapshot.json --review content/products/retail/state-review-2026-12-13/review.json
+python -m backend.seed.retail_import content/products/retail/completion-2026-12-12/full-snapshot.json --review content/products/retail/state-review-2026-12-13/review.json --review content/products/retail/state-review-2026-12-13-b/review.json
 ```
 
 Добавление `--apply` разрешено только для изолированной локальной базы `setly_quality_*`. Рабочий сервер не обновлялся.

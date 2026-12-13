@@ -348,3 +348,20 @@ def test_pan_fried_food_is_still_cooked():
     assert not candidate_allowed('минтай сырой',name)
     assert not candidate_allowed('минтай свежий',name)
     assert candidate_allowed('минтай готовый',name)
+
+
+@pytest.mark.parametrize('fresh,ready,name', [
+    ('морковь свежая','морковь готовая','Морковь по-корейски, 500 г'),
+    ('капуста свежая','капуста готовая','Капуста кимчи острая, 80 г'),
+])
+def test_prepared_vegetable_snack_is_not_plain_fresh_vegetable(fresh, ready, name):
+    from backend.core.search import candidate_allowed
+    assert not candidate_allowed(fresh,name)
+    assert candidate_allowed(ready,name)
+    assert candidate_allowed(name,name)
+
+
+def test_kimchi_spice_does_not_prove_chicken_is_ready():
+    from backend.core.search import candidate_allowed
+    assert not candidate_allowed('куриная грудка готовая','Филе куриной грудки Кимчи')
+    assert candidate_allowed('куриная грудка готовая','Филе куриной грудки Кимчи, готовое су-вид охлажденное')

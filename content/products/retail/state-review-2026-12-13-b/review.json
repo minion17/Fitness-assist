@@ -1,0 +1,521 @@
+{
+  "updates": [
+    {
+      "retail_key": "7039a953436f79dc6b70",
+      "name": "Филе куриной грудки с томатами, готовое су-вид охлажденное",
+      "brand": null,
+      "category": "Готовые блюда",
+      "manufacturer": null,
+      "barcode": null,
+      "kcal": 110.4,
+      "protein_g": 20.7,
+      "fat_g": 2.4,
+      "carbs_g": 1.5,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null,
+      "nutrition_basis": "100 g",
+      "stores": [
+        "ВкусВилл"
+      ],
+      "sources": [
+        {
+          "source_record_id": "1728",
+          "store": "ВкусВилл",
+          "url": "https://vkusvill.ru/goods/file-kurinoy-grudki-s-tomatami-114251/",
+          "observed_date": "2026-11-24",
+          "checked_date": "2026-12-02",
+          "kind": "refreshed_official_html",
+          "snapshot_sha256": "484e80a908a75101daa5f54ec108206a0fd6bd2b23de883b7b26db9efe6d314d",
+          "basis": "100 g",
+          "state_review": {
+            "checked_date": "2026-12-13",
+            "storage_state": "chilled",
+            "preparation_state": "ready",
+            "storage_temperature_c": [
+              0,
+              6
+            ],
+            "method": "official_product_description_and_storage",
+            "evidence_note": "Описание подтверждает приготовление су-вид и подачу без обязательного разогрева."
+          }
+        }
+      ],
+      "review_state": "source_checked"
+    },
+    {
+      "retail_key": "b2e73f5fa2ff1b28cee3",
+      "name": "Филе куриной грудки 'Легче', удобный формат, готовое су-вид охлажденное",
+      "brand": null,
+      "category": "Готовые блюда",
+      "manufacturer": null,
+      "barcode": null,
+      "kcal": 114.2,
+      "protein_g": 23.1,
+      "fat_g": 2.2,
+      "carbs_g": 0.5,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null,
+      "nutrition_basis": "100 g",
+      "stores": [
+        "ВкусВилл"
+      ],
+      "sources": [
+        {
+          "source_record_id": "vkusvill-112756-019ce578eb9d",
+          "store": "ВкусВилл",
+          "url": "https://vkusvill.ru/goods/file-kurinoy-grudki-legche-112756/",
+          "observed_date": "2026-11-28",
+          "checked_date": "2026-12-02",
+          "kind": "direct_page",
+          "snapshot_sha256": "1dea4ddc93a448031c467392861ad7d0761289071f900b9f3a180f781f401056",
+          "basis": "100 g",
+          "state_review": {
+            "checked_date": "2026-12-13",
+            "storage_state": "chilled",
+            "preparation_state": "ready",
+            "storage_temperature_c": [
+              0,
+              6
+            ],
+            "method": "official_product_description_and_storage",
+            "evidence_note": "Нарезка уже приготовлена методом су-вид; подходит для подачи и сэндвичей."
+          }
+        }
+      ],
+      "review_state": "source_checked"
+    },
+    {
+      "retail_key": "79df681f8b64cfead116",
+      "name": "Филе куриной грудки 'По-индийски', готовое су-вид охлажденное",
+      "brand": null,
+      "category": "Готовые блюда",
+      "manufacturer": null,
+      "barcode": null,
+      "kcal": 119.7,
+      "protein_g": 25.0,
+      "fat_g": 2.1,
+      "carbs_g": 0.2,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null,
+      "nutrition_basis": "100 g",
+      "stores": [
+        "ВкусВилл"
+      ],
+      "sources": [
+        {
+          "source_record_id": "vkusvill-116924-d783d5e667ca",
+          "store": "ВкусВилл",
+          "url": "https://vkusvill.ru/goods/file-kurinoy-grudki-po-indiyski-116924/",
+          "observed_date": "2026-11-28",
+          "checked_date": "2026-12-02",
+          "kind": "direct_page",
+          "snapshot_sha256": "c8066ea731635429c452366e397a6fb2bc3c0fecf641c9aa39e4513d91a8f3bc",
+          "basis": "100 g",
+          "state_review": {
+            "checked_date": "2026-12-13",
+            "storage_state": "chilled",
+            "preparation_state": "ready",
+            "storage_temperature_c": [
+              0,
+              6
+            ],
+            "method": "official_product_description_and_storage",
+            "evidence_note": "Магазин прямо указывает готовность к употреблению; допускает холодную подачу."
+          }
+        }
+      ],
+      "review_state": "source_checked"
+    },
+    {
+      "retail_key": "f41dfa3b846c755e0b9d",
+      "name": "Филе куриной грудки с грибами, готовое су-вид охлажденное",
+      "brand": null,
+      "category": "Готовые блюда",
+      "manufacturer": null,
+      "barcode": null,
+      "kcal": 122.3,
+      "protein_g": 25.2,
+      "fat_g": 2.3,
+      "carbs_g": 0.2,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null,
+      "nutrition_basis": "100 g",
+      "stores": [
+        "ВкусВилл"
+      ],
+      "sources": [
+        {
+          "source_record_id": "vkusvill-117654-93efd860b14f",
+          "store": "ВкусВилл",
+          "url": "https://vkusvill.ru/goods/file-kurinoy-grudki-s-gribami-117654/",
+          "observed_date": "2026-11-28",
+          "checked_date": "2026-12-02",
+          "kind": "direct_page",
+          "snapshot_sha256": "f73988dc05d98c6d1c4abe3a24b616983b4f72c0eb4dd199ff61eada9be954e2",
+          "basis": "100 g",
+          "state_review": {
+            "checked_date": "2026-12-13",
+            "storage_state": "chilled",
+            "preparation_state": "ready",
+            "storage_temperature_c": [
+              0,
+              6
+            ],
+            "method": "official_product_description_and_storage",
+            "evidence_note": "Грудка с грибами приготовлена су-вид, может подаваться холодной."
+          }
+        }
+      ],
+      "review_state": "source_checked"
+    },
+    {
+      "retail_key": "23ca683e3f6fc1df6598",
+      "name": "Филе куриной грудки 'Кимчи', готовое су-вид охлажденное",
+      "brand": null,
+      "category": "Готовые блюда",
+      "manufacturer": null,
+      "barcode": null,
+      "kcal": 120.9,
+      "protein_g": 25.3,
+      "fat_g": 2.1,
+      "carbs_g": 0.2,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null,
+      "nutrition_basis": "100 g",
+      "stores": [
+        "ВкусВилл"
+      ],
+      "sources": [
+        {
+          "source_record_id": "vkusvill-116923-c53fdf42990c",
+          "store": "ВкусВилл",
+          "url": "https://vkusvill.ru/goods/file-kurinoy-grudki-kimchi-116923/",
+          "observed_date": "2026-11-28",
+          "checked_date": "2026-12-02",
+          "kind": "direct_page",
+          "snapshot_sha256": "0facddfed0dde72d042d491a715ad75b70aff3067f77e9d5a09254d0742eeda9",
+          "basis": "100 g",
+          "state_review": {
+            "checked_date": "2026-12-13",
+            "storage_state": "chilled",
+            "preparation_state": "ready",
+            "storage_temperature_c": [
+              0,
+              6
+            ],
+            "method": "official_product_description_and_storage",
+            "evidence_note": "Грудка прошла томление су-вид, допускается употребление холодной."
+          }
+        }
+      ],
+      "review_state": "source_checked"
+    },
+    {
+      "retail_key": "77509ba8d9546c09f04a",
+      "name": "Филе куриной грудки с оливковым маслом, готовое су-вид охлажденное",
+      "brand": null,
+      "category": "Готовые блюда",
+      "manufacturer": null,
+      "barcode": null,
+      "kcal": 130.38,
+      "protein_g": 22.0,
+      "fat_g": 4.7,
+      "carbs_g": 0.02,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null,
+      "nutrition_basis": "100 g",
+      "stores": [
+        "ВкусВилл"
+      ],
+      "sources": [
+        {
+          "source_record_id": "vkusvill-116925-8e8c33b532e9",
+          "store": "ВкусВилл",
+          "url": "https://vkusvill.ru/goods/file-kurinoy-grudki-s-olivkovym-maslom-116925/",
+          "observed_date": "2026-11-28",
+          "checked_date": "2026-12-02",
+          "kind": "direct_page",
+          "snapshot_sha256": "f9afd25137e974a8c47e166bcbed2c0670570f4fb70eb1c6529ced858f6e55d3",
+          "basis": "100 g",
+          "state_review": {
+            "checked_date": "2026-12-13",
+            "storage_state": "chilled",
+            "preparation_state": "ready",
+            "storage_temperature_c": [
+              0,
+              6
+            ],
+            "method": "official_product_description_and_storage",
+            "evidence_note": "Грудка с маслом приготовлена су-вид и может подаваться без дальнейшей готовки."
+          }
+        }
+      ],
+      "review_state": "source_checked"
+    },
+    {
+      "retail_key": "4e3c7b4d047fabf008a3",
+      "name": "Филе грудки утки с апельсинами, маринованный охлажденный полуфабрикат для запекания",
+      "brand": null,
+      "category": "Полуфабрикаты из птицы",
+      "manufacturer": null,
+      "barcode": null,
+      "kcal": 195.0,
+      "protein_g": 11.0,
+      "fat_g": 15.0,
+      "carbs_g": 4.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null,
+      "nutrition_basis": "100 g",
+      "stores": [
+        "ВкусВилл"
+      ],
+      "sources": [
+        {
+          "source_record_id": "vkusvill-126994-9d164a187451",
+          "store": "ВкусВилл",
+          "url": "https://vkusvill.ru/goods/file-grudki-utki-s-apelsinami-126994/",
+          "observed_date": "2026-11-28",
+          "checked_date": "2026-12-02",
+          "kind": "direct_page",
+          "snapshot_sha256": "c362477fd72c7d2c61897ae4a02f73485a2a2d520d945b28528e1e6733903584",
+          "basis": "100 g",
+          "state_review": {
+            "checked_date": "2026-12-13",
+            "storage_state": "chilled",
+            "preparation_state": "requires_cooking",
+            "storage_temperature_c": [
+              0,
+              4
+            ],
+            "method": "official_product_description_and_storage",
+            "evidence_note": "Маринованная утка требует запекания 30–35 минут при 180 °C до полной готовности."
+          }
+        }
+      ],
+      "review_state": "source_checked"
+    },
+    {
+      "retail_key": "8e656350e0f5f951beb8",
+      "name": "Филе малое цыпленка-бройлера в хрустящих хлопьях, в панировке, охлажденный полуфабрикат для жарки",
+      "brand": null,
+      "category": "Полуфабрикаты из птицы",
+      "manufacturer": null,
+      "barcode": null,
+      "kcal": 131.9,
+      "protein_g": 15.3,
+      "fat_g": 3.1,
+      "carbs_g": 10.7,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null,
+      "nutrition_basis": "100 g",
+      "stores": [
+        "ВкусВилл"
+      ],
+      "sources": [
+        {
+          "source_record_id": "vkusvill-101935-4db92c5ffa54",
+          "store": "ВкусВилл",
+          "url": "https://vkusvill.ru/goods/file-maloe-tsyplenka-broylera-v-khrustyashchikh-khlopyakh-101935/",
+          "observed_date": "2026-11-28",
+          "checked_date": "2026-12-02",
+          "kind": "direct_page",
+          "snapshot_sha256": "c5d3df13552045ebe03ebbbc609281030a5235f0bf456e8a8e5744f57d12f909",
+          "basis": "100 g",
+          "state_review": {
+            "checked_date": "2026-12-13",
+            "storage_state": "chilled",
+            "preparation_state": "requires_cooking",
+            "storage_temperature_c": [
+              0,
+              2
+            ],
+            "method": "official_product_description_and_storage",
+            "evidence_note": "Филе в панировке относится к полуфабрикатам; инструкция требует жарки или запекания."
+          }
+        }
+      ],
+      "review_state": "source_checked"
+    },
+    {
+      "retail_key": "c60451c33736a793cfbe",
+      "name": "Капуста кимчи острая, готовая закуска, 80 г",
+      "brand": null,
+      "category": "Готовые закуски",
+      "manufacturer": null,
+      "barcode": null,
+      "kcal": 36.5,
+      "protein_g": 1.0,
+      "fat_g": 0.5,
+      "carbs_g": 7.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null,
+      "nutrition_basis": "100 g",
+      "stores": [
+        "ВкусВилл"
+      ],
+      "sources": [
+        {
+          "source_record_id": "vkusvill-115512-c97a2edd7438",
+          "store": "ВкусВилл",
+          "url": "https://vkusvill.ru/goods/kapusta-kimchi-ostraya-115512/",
+          "observed_date": "2026-11-28",
+          "checked_date": "2026-12-02",
+          "kind": "direct_page",
+          "snapshot_sha256": "ce51931de54b17a4dd34cbe56910f774a75839f52e5b282c34f2f4151554eaa3",
+          "basis": "100 g",
+          "state_review": {
+            "checked_date": "2026-12-13",
+            "storage_state": "ambient",
+            "preparation_state": "ready",
+            "storage_temperature_c": [
+              1,
+              25
+            ],
+            "method": "official_product_description_and_storage",
+            "evidence_note": "Готовая овощная закуска; до вскрытия указан диапазон хранения 1–25 °C, а не холодильная полка."
+          }
+        }
+      ],
+      "review_state": "source_checked"
+    },
+    {
+      "retail_key": "d7c67276bb5e6012deed",
+      "name": "Морковь по-корейски, готовый охлажденный салат, 500 г",
+      "brand": null,
+      "category": "Салаты",
+      "manufacturer": null,
+      "barcode": null,
+      "kcal": 81.2,
+      "protein_g": 1.3,
+      "fat_g": 4.4,
+      "carbs_g": 9.1,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null,
+      "nutrition_basis": "100 g",
+      "stores": [
+        "ВкусВилл"
+      ],
+      "sources": [
+        {
+          "source_record_id": "vkusvill-72149-f4897a6c34cb",
+          "store": "ВкусВилл",
+          "url": "https://vkusvill.ru/goods/morkov-po-koreyski-72149/",
+          "observed_date": "2026-11-28",
+          "checked_date": "2026-12-02",
+          "kind": "direct_page",
+          "snapshot_sha256": "db419d0478541d03a21137b78210f3ce3068d2ab4dc6b59c9e5c57672e1ba8e7",
+          "basis": "100 g",
+          "state_review": {
+            "checked_date": "2026-12-13",
+            "storage_state": "chilled",
+            "preparation_state": "ready",
+            "storage_temperature_c": [
+              0,
+              8
+            ],
+            "method": "official_product_description_and_storage",
+            "evidence_note": "Овощной салат с заправкой готов к подаче и хранится в холодильнике."
+          }
+        }
+      ],
+      "review_state": "source_checked"
+    },
+    {
+      "retail_key": "eca8ef7cb633d2a78c62",
+      "name": "Рис 'Басмати' (пакетики), сухая крупа для варки, 400 г",
+      "brand": null,
+      "category": "Крупы",
+      "manufacturer": null,
+      "barcode": null,
+      "kcal": 339.3,
+      "protein_g": 6.7,
+      "fat_g": 0.5,
+      "carbs_g": 77.0,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null,
+      "nutrition_basis": "100 g",
+      "stores": [
+        "ВкусВилл"
+      ],
+      "sources": [
+        {
+          "source_record_id": "1750",
+          "store": "ВкусВилл",
+          "url": "https://vkusvill.ru/goods/ris-basmati-paketiki-78936/",
+          "observed_date": "2026-11-24",
+          "checked_date": "2026-12-02",
+          "kind": "refreshed_official_html",
+          "snapshot_sha256": "7fc874fd0e9a0d8e099610671ee2e6ec60ea0870e268799759a15294d7fe9e86",
+          "basis": "100 g",
+          "state_review": {
+            "checked_date": "2026-12-13",
+            "storage_state": "ambient",
+            "preparation_state": "requires_cooking",
+            "storage_temperature_c": [
+              0,
+              25
+            ],
+            "method": "official_product_description_and_storage",
+            "evidence_note": "Шлифованная сухая рисовая крупа для приготовления гарниров, хранится при 0–25 °C."
+          }
+        }
+      ],
+      "review_state": "source_checked"
+    },
+    {
+      "retail_key": "76f5484135bd4e753159",
+      "name": "Рис 'Жасмин' (пакетики), сухая крупа для варки, 400 г",
+      "brand": null,
+      "category": "Крупы",
+      "manufacturer": null,
+      "barcode": null,
+      "kcal": 337.0,
+      "protein_g": 7.6,
+      "fat_g": 0.2,
+      "carbs_g": 76.2,
+      "sugar_g": null,
+      "salt_g": null,
+      "fiber_g": null,
+      "nutrition_basis": "100 g",
+      "stores": [
+        "ВкусВилл"
+      ],
+      "sources": [
+        {
+          "source_record_id": "1756",
+          "store": "ВкусВилл",
+          "url": "https://vkusvill.ru/goods/ris-zhasmin-paketiki-78937/",
+          "observed_date": "2026-11-24",
+          "checked_date": "2026-12-02",
+          "kind": "refreshed_official_html",
+          "snapshot_sha256": "c89d4973792eacac95ae4612bd70730b70dcd61c2c2df077e1684b496e90f96f",
+          "basis": "100 g",
+          "state_review": {
+            "checked_date": "2026-12-13",
+            "storage_state": "ambient",
+            "preparation_state": "requires_cooking",
+            "storage_temperature_c": [
+              0,
+              25
+            ],
+            "method": "official_product_description_and_storage",
+            "evidence_note": "Обработанная паром крупа требует варки; это не уже приготовленный рис."
+          }
+        }
+      ],
+      "review_state": "source_checked"
+    }
+  ],
+  "hold_keys": []
+}

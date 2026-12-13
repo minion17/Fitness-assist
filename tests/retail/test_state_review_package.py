@@ -48,3 +48,45 @@ def test_frozen_ready_meal_has_both_states():
     assert proof['preparation_state']=='ready'
     assert candidate_allowed('рис готовый замороженный',row['name'])
     assert not candidate_allowed('рис сухой',row['name'])
+
+
+BATCH = ROOT / 'content/products/retail/state-review-2026-12-13-b/review.json'
+
+
+def test_second_review_keeps_previous_clarifications_and_holds():
+    before=json.loads(BASE.read_text())
+    first=json.loads(REVIEW.read_text());second=json.loads(BATCH.read_text())
+    composed=apply_review(apply_review(before,first),second)
+    indexed={r['retail_key']:r for r in composed}
+    assert len(second['updates'])==12
+    assert len(composed)==10681
+    for row in first['updates']:
+        assert indexed[row['retail_key']]==row
+    assert not set(first['hold_keys']) & indexed.keys()
+    original={r['retail_key']:r for r in before}
+    for row in second['updates']:
+        for field in (*NUTRIENTS,'barcode','brand'):
+            assert row.get(field)==original[row['retail_key']].get(field)
+
+
+def test_second_review_separates_ready_chicken_and_uncooked_semifinished():
+    rows=json.loads(BATCH.read_text())['updates'];indexed={r['retail_key']:r for r in rows}
+    ready=indexed['7039a953436f79dc6b70']['name']
+    assert candidate_allowed('куриная грудка готовая',ready)
+    assert not candidate_allowed('куриная грудка сырая',ready)
+    duck=indexed['4e3c7b4d047fabf008a3']['name']
+    assert candidate_allowed('утка апельсины',duck)
+    assert not candidate_allowed('утка готовая',duck)
+    breaded=indexed['8e656350e0f5f951beb8']['name']
+    assert not candidate_allowed('филе готовое',breaded)
+
+
+def test_kimchi_does_not_get_an_invented_chilled_storage_label():
+    rows=json.loads(BATCH.read_text())['updates']
+    row=next(r for r in rows if r['retail_key']=='c60451c33736a793cfbe')
+    proof=next(s['state_review'] for s in row['sources'] if 'state_review' in s)
+    assert proof['preparation_state']=='ready'
+    assert proof['storage_state']=='ambient'
+    assert proof['storage_temperature_c']==[1,25]
+    assert 'охлажден' not in row['name']
+    assert not candidate_allowed('капуста свежая',row['name'])

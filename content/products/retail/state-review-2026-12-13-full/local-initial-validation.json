@@ -1,0 +1,28 @@
+{
+  "dry_run_rolled_back": {
+    "added": 0,
+    "updated": 6558,
+    "unchanged": 4123,
+    "hidden": 0,
+    "conflicts": 0
+  },
+  "applied": {
+    "added": 0,
+    "updated": 6558,
+    "unchanged": 4123,
+    "hidden": 0,
+    "conflicts": 0
+  },
+  "repeat_unchanged": {
+    "added": 0,
+    "updated": 0,
+    "unchanged": 10681,
+    "hidden": 0,
+    "conflicts": 0
+  },
+  "immutable_records_compared": 10705,
+  "active_after": 10681,
+  "ids_names_nutrition_barcodes_unchanged": true,
+  "hidden_records_preserved": 24,
+  "environment": "isolated_local_preview"
+}

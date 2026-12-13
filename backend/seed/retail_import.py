@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from sqlalchemy import select
 from sqlalchemy.engine import make_url
+from backend.core.product_state import state_search_aliases
 from backend.core.retail_selection import NUTRIENTS, valid_gtin
 from backend.database.models import Product
 
@@ -79,7 +80,7 @@ def import_products(session,rows):
             session.add(p);result['added']+=1
         old_name=(p.name,p.brand)
         p.name=r['name'];p.category=r.get('category')
-        p.search_text=(' '.join([r['name'],r.get('brand') or '',*r.get('search_aliases',[])])).lower().replace('ё','е')
+        p.search_text=(' '.join([r['name'],r.get('brand') or '',*r.get('search_aliases',[]),*state_search_aliases(r['sources'])])).lower().replace('ё','е')
         p.retail_key=r['retail_key'];p.retail_searchable=True;p.retail_sources=r['sources'];p.nutrition_basis='100 g'
         if p.manufacturer is None:p.manufacturer=r.get('manufacturer')
         for k in NUTRIENTS[4:]:

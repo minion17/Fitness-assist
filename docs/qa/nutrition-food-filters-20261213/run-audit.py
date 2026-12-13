@@ -9,7 +9,8 @@ base=repo/'content/products/retail/completion-2026-12-12'
 out=repo/'docs/qa/nutrition-food-filters-20261213'
 namespace={'__file__':str(repo/'backend/core/search.py')}
 exec(subprocess.check_output(['git','show','1b941bd:backend/core/search.py'],text=True),namespace)
-old=namespace['candidate_allowed'];new=api.candidate_allowed
+old=lambda q,name,**_:namespace['candidate_allowed'](q,name)
+new=api.candidate_allowed
 scenarios=json.loads((base/'scenarios.json').read_text());queries=list(dict.fromkeys(c['query'] for u in scenarios['users'] for c in u['queries']))
 queries=list(dict.fromkeys(queries+['мед','мёд','хлеб без глютена','лосось свежий','свежий лосось','помидоры свежие','медальоны','хлебцы без глютена']))
 async def run():

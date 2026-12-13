@@ -3,12 +3,17 @@ import type { Product } from './types'
 import './RetailCatalog.css'
 
 const safeSource = (url: string) => { try { return new URL(url).protocol === 'https:' } catch { return false } }
+const storageLabel = { frozen: 'замороженный продукт', chilled: 'охлаждённый продукт', ambient: 'без замораживания; температуру смотрите на упаковке' }
+const preparationLabel = { raw: 'сырой продукт', ready: 'готовый продукт', requires_cooking: 'требуется приготовление' }
 const quantity = (value: number | null | undefined) => value == null ? 'нет данных' : `${value.toLocaleString('ru-RU')} г`
 export function RetailInfo({ product: p }: { product: Product }) {
   if (!p.retail_key) return null
   return <div className="retail-info">
     <p>{p.stores?.join(', ')}</p>
     <p>На 100 г · Сахар: {quantity(p.sugar_g)} · Соль: {quantity(p.salt_g)} · Клетчатка: {quantity(p.fiber_g)}</p>
+    {p.storage_state && <p>Хранение: {storageLabel[p.storage_state]}</p>}
+    {p.preparation_state && <p>Готовность: {preparationLabel[p.preparation_state]}</p>}
+    {p.state_conflict && <p className="sub">Состояние в источниках различается — проверь упаковку.</p>}
     {p.manufacturer && <p>Производитель: {p.manufacturer}</p>}
     <p className="sub">Данные сверены с источником магазина. Упаковка и рецептура могут отличаться — сверяй этикетку.</p>
     <div className="retail-source-links">{p.sources?.filter((s) => safeSource(s.url)).map((s, i) => <a key={`${s.url}-${i}`} href={s.url} target="_blank" rel="noopener noreferrer">{s.store}{s.observed_date ? ` · ${s.observed_date}` : ''} ↗</a>)}</div>

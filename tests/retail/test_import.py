@@ -26,6 +26,16 @@ class ImportTests(unittest.TestCase):
   row['search_aliases']='not a list'
   from backend.seed.retail_import import validate
   with self.assertRaises(ValueError):validate([row])
+ def test_state_evidence_updates_search_and_output_without_changing_food(self):
+  row=self.row();import_products(self.s,[row]);self.s.commit()
+  pid=self.s.scalar(select(Product.id))
+  row['sources'][0]['state_review']={'checked_date':'2026-12-13','method':'official_product_scoped_fields','storage_state':'frozen','preparation_state':'ready'}
+  self.assertEqual(import_products(self.s,[row])['updated'],1);self.s.commit()
+  p=self.s.get(Product,pid);dto=product_out(p)
+  self.assertEqual((dto['storage_state'],dto['preparation_state'],dto['state_conflict']),('frozen','ready',False))
+  self.assertIn('замороженный',p.search_text);self.assertIn('готовый',p.search_text)
+  self.assertEqual((p.name,p.kcal,p.protein_g,p.fat_g,p.carbs_g),(row['name'],350,12,3,65))
+  self.assertEqual(import_products(self.s,[row])['unchanged'],1)
  def test_retail_liquid_without_density_is_not_assumed_one(self):
   row=self.row();row['name']='Молоко Тест 2.5% 1л'
   import_products(self.s,[row]);self.s.commit()

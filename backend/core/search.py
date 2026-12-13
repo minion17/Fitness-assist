@@ -132,14 +132,28 @@ def fat_percentage(q: str) -> str | None:
         return None
     if re.search(r'\d+(?:[.,]\d+)?\s*[-–]\s*\d+(?:[.,]\d+)?\s*%', norm(q)):
         return None  # a variable-fat range is a label, not one exact percentage
-    candidates = re.finditer(r"(?<![\d.,])\d+(?:[.,]\d+)?\s*%?(?![\d.,])", norm(q))
+    # A declared percentage wins over age, maturity or the number of cheese balls.
+    explicit = list(re.finditer(r"(?<![\d.,])\d+(?:[.,]\d+)?\s*%", norm(q)))
+    candidates = explicit or re.finditer(r"(?<![\d.,])\d+(?:[.,]\d+)?\s*%?(?![\d.,])", norm(q))
     for match in candidates:
-        if re.match(r'\s*(?:кг|гр|г|мл|л|шт)(?![а-я])', norm(q)[match.end():]):
+        if re.match(r'\s*(?:кг|гр|г|мл|л|шт|мес(?:яц[а-я]*)?|лет|год[а-я]*|шарик[а-я]*)(?![а-я])', norm(q)[match.end():]):
             continue
         value = match[0].strip().rstrip('%').strip().replace(',', '.')
         if float(value) <= 100:
             return str(float(value)).removesuffix('.0')
     return None
+
+
+def literal_product_match(q: str, name: str, brand: str | None = None) -> bool:
+    """A label copied in full is an identity request, not a generic ingredient/state request.
+
+    Also accept precisely the word-boundary truncation required by the API's 100-character limit.
+    A short prefix (e.g. 'рис готовый') never bypasses semantic filters.
+    """
+    query = norm(q).strip()
+    names = {norm(name).strip(), norm(name + ' ' + (brand or '')).strip()}
+    return query in names or (len(query) >= 60 and any(
+        len(value) > 100 and value[:100].rsplit(' ', 1)[0] == query for value in names))
 
 
 def fat_pattern(value: str) -> str:
@@ -216,20 +230,31 @@ SUBJECTS = {
 }
 
 
-def candidate_allowed(q: str, name: str) -> bool:
+def candidate_allowed(q: str, name: str, *, storage_state=None, preparation_state=None, state_conflict=False) -> bool:
     """Apply hard requested properties after both literal search and typo fallback."""
     text = norm(name)
     words = query_words(q)
     if not words:
         return False
-    if words[0] in ('кофе','чай') and 'готовый' in words and not re.search(r'горяч|готов|завар|американо|эспрессо', text):
+    state_request = re.search(FROZEN_PATTERN + r'|\b(?:свеж|готов|сырой|сырая|сырое|сух|охлажден)', norm(q))
+    if state_conflict and state_request:
         return False
-    if not (set(words) & ICE_CREAM_WORDS) and re.search(FROZEN_PATTERN, norm(q)) and not re.search(FROZEN_PATTERN, text):
+    if re.search(r'\bохлажден', norm(q)) and storage_state and storage_state != 'chilled':
+        return False
+    if preparation_state == 'ready' and re.search(r'\b(?:сырой|сырая|сырое|свеж(?:ий|ая|ее|ие)|сух(?:ой|ая|ое|ие))\b', norm(q)):
+        return False
+    if storage_state == 'frozen' and re.search(r'\b(?:свеж(?:ий|ая|ее|ие)|сух(?:ой|ая|ое|ие))\b', norm(q)):
+        return False
+    if words[0] in ('кофе','чай') and 'готовый' in words and preparation_state != 'ready' and not re.search(r'горяч|готов|завар|американо|эспрессо', text):
+        return False
+    if not (set(words) & ICE_CREAM_WORDS) and re.search(FROZEN_PATTERN, norm(q)) and (storage_state != 'frozen' if storage_state else not re.search(FROZEN_PATTERN, text)):
         return False
     if re.search(r'\bготов(?:ый|ая|ое|ые)\b', norm(q)):
         ready = COOKED_PATTERN + (r'|горяч|завар|американо|эспрессо' if words[0] in ('кофе','чай') else '')
         ready_by_type = re.search(r'^(?:торт\b|салат\b.*\b(?:цезарь|оливье|винегрет|мимоза|греческий)\b)', text)
-        if not re.search(ready, text) and not ready_by_type and not re.search(PREPARED_VEGETABLE_PATTERN, text):
+        if preparation_state and preparation_state != 'ready':
+            return False
+        if preparation_state != 'ready' and not re.search(ready, text) and not ready_by_type and not re.search(PREPARED_VEGETABLE_PATTERN, text):
             return False
     if re.search(r'\bсвеж(?:ий|ая|ее|ие)\b', norm(q)) and (re.search(FROZEN_PATTERN, text) or re.search(COOKED_PATTERN, text) or re.search(PREPARED_VEGETABLE_PATTERN, text) or re.search(r'сушен|вялен|консерв|сироп|марин(?:ад|ован)|солен|квашен|копчен|протерт|\bс\s+сахар', text)):
         return False
@@ -268,7 +293,7 @@ def candidate_allowed(q: str, name: str) -> bool:
         if re.search(r'^(?:сосиск|колбас|ветчин|фарш)', text):
             return False
     if any(w.startswith(('варен', 'отварн')) for w in words):
-        if not re.search(r'\b(?:варен|отварн)', text) or re.search(r'копчен|сыровял', text):
+        if not re.search(r'\b(?:варен|отварн)', text) or (re.search(r'копчен|сыровял', text) and not re.search(r'копчен|сыровял', norm(q))):
             return False
     if any(w.startswith('запеч') for w in words) and not re.search(r'\bзапеч', text):
         return False

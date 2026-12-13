@@ -18,11 +18,12 @@ from sqlalchemy import and_, delete, func, literal, or_, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import selectinload
 
+from backend.core.product_state import reviewed_product_states
 from backend.core import dev_auth
 from backend.core.config import settings
 from backend.core.search import (alternatives, first_words, fuzzy_match, has_word, norm, starts_with_word, typo_pool,
                                  word_start, matching_query, fat_percentage, fat_pattern, candidate_allowed,
-                                 relevance_tier, query_words)
+                                 relevance_tier, query_words, literal_product_match)
 from backend.core.gamification import MIN_WORKOUT_MINUTES, MIN_WORKOUT_SETS, level_progress
 from backend.core.nutrition import daily_targets
 from backend.core.programs import recommend
@@ -306,11 +307,18 @@ async def search_products(
     requested_fat = fat_percentage(q)
     if requested_fat is not None:
         match.append(Product.search_text.op('~')(fat_pattern(requested_fat)))
+    literal_query = norm(q).strip()
+    literal_prefix = Product.search_text.startswith(literal_query, autoescape=True)
+    literal_identity = func.coalesce(and_(literal_prefix, or_(
+        func.length(Product.name) == len(literal_query),
+        func.length(Product.name) + 1 + func.length(Product.brand) == len(literal_query),
+        literal(len(literal_query) >= 60))), False)
     firsts = first_words(q)
     mine = set(await session.scalars(select(FoodLog.product_id).where(FoodLog.user_id == user.id).distinct())) if user else set()
     rows = list(await session.scalars(
-        select(Product).where(owner, *match)
-        .order_by(or_(*(Product.search_text.startswith(a, autoescape=True) for a in groups[0])).desc(),
+        select(Product).where(owner, or_(and_(*match), literal_identity))
+        .order_by(literal_identity.desc(),
+                  or_(*(Product.search_text.startswith(a, autoescape=True) for a in groups[0])).desc(),
                   or_(*(starts_with_word(Product.search_text, w) for w in firsts)).desc(),
                   or_(*(has_word(Product.search_text, w) for w in firsts)).desc(),
                   or_(*(Product.search_text.startswith(a, autoescape=True) for a in groups[0])).desc(),  # «мол»: Молоко first
@@ -320,7 +328,7 @@ async def search_products(
                   Product.eaten_count.desc(), func.length(Product.name), Product.name)
         .limit(200)
     ))
-    rows = [p for p in rows if candidate_allowed(q, p.name)]
+    rows = [p for p in rows if literal_product_match(q, p.name, p.brand) or candidate_allowed(q, p.name, **reviewed_product_states(p.retail_sources))]
     if len(rows) < 3:  # maybe a typo: compare with products that have a similar word (same first letter, similar length)
         words = query_words(matched_query)
         seen = {p.id for p in rows}
@@ -337,8 +345,8 @@ async def search_products(
         ids = [pid for score, _, pid in scored if score][: 20 - len(rows)]
         if ids:
             found = {p.id: p for p in await session.scalars(select(Product).where(Product.id.in_(ids)))}
-            rows += [found[i] for i in ids if candidate_allowed(q, found[i].name)]
-    rows = sorted(rows, key=lambda p: relevance_tier(q, p.name))[:40]
+            rows += [found[i] for i in ids if candidate_allowed(q, found[i].name, **reviewed_product_states(found[i].retail_sources))]
+    rows = sorted(rows, key=lambda p: (not literal_product_match(q, p.name, p.brand), relevance_tier(q, p.name)))[:40]
     if not rows and user and not quiet:
         await session.execute(insert(SearchMiss).values(q=" ".join(norm(q).split())[:100], day=clock.today())
                               .on_conflict_do_update(index_elements=["q", "day"], set_={"count": SearchMiss.count + 1}))

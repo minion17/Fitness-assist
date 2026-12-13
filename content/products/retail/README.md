@@ -5,13 +5,16 @@
 
 1. `state-review-2026-12-13/review.json` — 11 уточнений состояния и 2 временных исключения из поиска.
 2. `state-review-2026-12-13-b/review.json` — ещё 12 уточнений; прежние поправки и исключения сохраняются.
+3. `state-review-2026-12-13-full/review.json` — полная сверка инвентаря: 6538 новых уточнений состояния по подтверждённым полям источников.
 
-Итог: 10681 активная карточка, суммарно 23 уточнения состояния. КБЖУ не изменены.
+Итог: 10681 активная карточка; у 6561 подтверждён хотя бы один признак состояния, включая 23 прежних уточнения. В локальной базе также сохранены 24 ранее скрытые записи с историей. КБЖУ, названия, идентификаторы и штрихкоды в полной сверке не изменены.
+
+[Полная таблица и ограничения проверки](../../../docs/qa/catalog-full-state-20261213/report.html). Не все состояния установлены: неизвестные и противоречивые сведения выделены в полном реестре, а не заполнены предположениями.
 
 Проверка итогового набора без записи:
 
 ```sh
-python -m backend.seed.retail_import content/products/retail/completion-2026-12-12/full-snapshot.json --review content/products/retail/state-review-2026-12-13/review.json --review content/products/retail/state-review-2026-12-13-b/review.json
+python -m backend.seed.retail_import content/products/retail/completion-2026-12-12/full-snapshot.json --review content/products/retail/state-review-2026-12-13/review.json --review content/products/retail/state-review-2026-12-13-b/review.json --review content/products/retail/state-review-2026-12-13-full/review.json
 ```
 
 Добавление `--apply` разрешено только для изолированной локальной базы `setly_quality_*`. Рабочий сервер не обновлялся.

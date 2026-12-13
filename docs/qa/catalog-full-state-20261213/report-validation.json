@@ -1,0 +1,8 @@
+{
+  "records": 10705,
+  "initial_page_rows": 50,
+  "updated_filter_records": 6538,
+  "invalid_temperature_filter_records": 13,
+  "product_search_passed": true,
+  "method": "Локальный DOM: выполнение встроенного сценария отчёта, фильтры и поиск; не визуальная проверка браузера."
+}

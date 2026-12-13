@@ -8,6 +8,9 @@ export type Product = Macros & {
   retail_key?: string | null; retail_searchable?: boolean
   manufacturer?: string | null; nutrition_basis?: string | null
   sugar_g?: number | null; salt_g?: number | null; fiber_g?: number | null
+  storage_state?: 'frozen' | 'chilled' | 'ambient' | null
+  preparation_state?: 'raw' | 'ready' | 'requires_cooking' | null
+  state_conflict?: boolean
   stores?: string[]
   sources?: { store: string; url: string; observed_date?: string | null; checked_date?: string | null; kind?: string | null; basis?: string }[]
   barcode?: string | null

@@ -1,0 +1,17 @@
+{
+  "backend_full_suite_passed": 404,
+  "frontend_full_suite_passed": 239,
+  "frontend_post_label_targeted_passed": 4,
+  "types_and_build_passed": true,
+  "lint_errors": 0,
+  "lint_warnings": 71,
+  "build_warning": "Existing chunks exceed 500 kB",
+  "catalogue_records_accounted": 10705,
+  "active_products_searched": 10681,
+  "own_name_misses_before": 243,
+  "own_name_misses_after": 0,
+  "scenario_queries_replayed": 1500,
+  "additional_state_queries_checked": 15,
+  "confirmed_state_constraint_violations": 0,
+  "production_changed": false
+}

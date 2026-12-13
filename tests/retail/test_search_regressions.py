@@ -33,6 +33,10 @@ def audit_products(client):
         'Рис для суши', 'Сардельки с горчицей', 'Тофу паста с томатом',
         'Окорочок с соевым соусом', 'Творог для сырников', 'Сосиски Мираторг с беконом',
         'Гречка отварная', 'Гречка сухая ядрица', 'Кефир 1% 200г', 'Кефир 1.5% 1000г',
+        'Творог детский классический с 6 месяцев Агуша 4.5% 100г',
+        'Сыр мягкий Bonfesto Моцарелла 1 шарик 45%, 100г',
+        'Колбаса варёно-копчёная Черкизово Балыковая 150г',
+        'Молоко кокосовое Aroy-D 250мл',
     ]
     async def add():
         async with SessionLocal() as session:
@@ -117,6 +121,37 @@ def test_package_quantity_is_not_fat_percentage():
     assert fat_percentage('сливки 200 мл') is None
     assert fat_percentage('творог 2% 200г') == '2'
     assert fat_percentage('молоко 3.4-6%') is None
+
+
+@pytest.mark.parametrize('query,expected',[
+    ('творог с 6 месяцев 4.5%','4.5'),
+    ('сыр 1 шарик 45%','45'),
+    ('сыр 6 месяцев 43%','43'),
+    ('сыр 12 мес.,100 г',None),
+])
+def test_age_and_maturity_are_not_fat(query,expected):
+    from backend.core.search import fat_percentage
+    assert fat_percentage(query)==expected
+
+
+@pytest.mark.parametrize('label',[
+    'Творог детский классический с 6 месяцев Агуша 4.5% 100г',
+    'Сыр мягкий Bonfesto Моцарелла 1 шарик 45%, 100г',
+    'Колбаса варёно-копчёная Черкизово Балыковая 150г',
+    'Молоко кокосовое Aroy-D 250мл',
+])
+def test_full_label_finds_its_product_first(client,audit_products,label):
+    assert names(client,label)[0]==label
+    assert names(client,label+' Audit regression')[0]==label
+
+
+def test_literal_identity_does_not_accept_short_prefixes():
+    from backend.core.search import literal_product_match
+    assert literal_product_match('Молоко кокосовое 250мл','Молоко кокосовое 250мл')
+    assert not literal_product_match('рис готовый','Рис готовый с овощами')
+    assert not literal_product_match('грудка вареная','Грудка варено-копченая')
+    label='Филе куриной грудки особого приготовления с овощами в соусе производителя Зелёная Линия охлаждённое, 250г'
+    assert literal_product_match(label[:100].rsplit(' ',1)[0],label)
 
 
 def test_package_quantity_does_not_break_search(client,audit_products):

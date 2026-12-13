@@ -1,0 +1,110 @@
+{
+  "total_cards": 10705,
+  "active_before": 10681,
+  "hidden_before": 24,
+  "cards_accounted": 10705,
+  "updates_proposed": 6538,
+  "counts": {
+    "state_supported": 6561,
+    "needs_source_review": 79,
+    "state_not_stated": 3931,
+    "source_unconfirmed": 110,
+    "previously_hidden": 24
+  },
+  "by_store": {
+    "ВкусВилл": {
+      "state_supported": 1314,
+      "needs_source_review": 12,
+      "source_unconfirmed": 22,
+      "state_not_stated": 42,
+      "previously_hidden": 3
+    },
+    "DopDrops": {
+      "needs_source_review": 1
+    },
+    "Магнит": {
+      "state_supported": 1277,
+      "state_not_stated": 931,
+      "needs_source_review": 56,
+      "previously_hidden": 19
+    },
+    "Перекрёсток": {
+      "state_supported": 2067,
+      "state_not_stated": 1776,
+      "needs_source_review": 4,
+      "source_unconfirmed": 37,
+      "previously_hidden": 2
+    },
+    "Пятёрочка": {
+      "state_supported": 845,
+      "state_not_stated": 297,
+      "source_unconfirmed": 8
+    },
+    "Лента": {
+      "state_not_stated": 400,
+      "state_supported": 1072,
+      "source_unconfirmed": 39,
+      "needs_source_review": 6
+    },
+    "Яндекс Лавка": {
+      "state_not_stated": 505,
+      "state_supported": 53,
+      "needs_source_review": 2
+    },
+    "Дикси": {
+      "state_not_stated": 13,
+      "state_supported": 1
+    },
+    "Купер / АШАН": {
+      "source_unconfirmed": 1
+    },
+    "Сойка": {
+      "state_not_stated": 1
+    },
+    "Яндекс Лавка / Яндекс Маркет": {
+      "source_unconfirmed": 2
+    },
+    "Купер / Перекрёсток": {
+      "source_unconfirmed": 1
+    }
+  },
+  "current_pages_used": 2785,
+  "source_pass": "current_and_retained",
+  "confirmed_active_states": {
+    "storage_state_chilled": 4215,
+    "storage_state_ambient": 1659,
+    "preparation_state_requires_cooking": 225,
+    "preparation_state_ready": 121,
+    "storage_state_frozen": 527,
+    "preparation_state_raw": 2
+  },
+  "previously_clarified_cards": 23,
+  "invalid_temperature_source_cards": [
+    "0fc27d09fa919263c65f",
+    "33ee5f7fecf6331c501b",
+    "3932970d8a12a505d6c7",
+    "4b45849d2b8ffb60cb6b",
+    "4e55efe207f4ad4c217b",
+    "72538531c853254aada5",
+    "807c29c90fafbae0056e",
+    "8de11e401d2319c4cb9e",
+    "923fb1b20cef4a92f6ed",
+    "969a80bcf223f7172c9c",
+    "d99039106870dad75550",
+    "expand-93559e5f7dd5f98f9fe6",
+    "gap251205-862ba589b982219e4ce9"
+  ],
+  "source_refresh": {
+    "catalogue_urls_accounted": 10807,
+    "individual_requests_attempted": 2846,
+    "status_counts": {
+      "host_access_unavailable": 7961,
+      "retrieved": 2843,
+      "access_challenge": 1,
+      "http_error": 1,
+      "network_error": 1
+    },
+    "cached_page_rechecks_requested": 1289,
+    "note": "При блокировке сайта отдельные страницы не запрашивались. HTTP 200 сам по себе не подтверждает товар. Сохранённые документы и индексированные копии не выдаются за свежие ответы сайтов."
+  }
+}

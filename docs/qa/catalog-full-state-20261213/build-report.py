@@ -1,0 +1,50 @@
+"""Create a standalone, searchable report of every catalogue record (no external assets)."""
+import csv,html,json
+from pathlib import Path
+HERE=Path(__file__).resolve().parent
+ROOT=HERE.parents[2]
+DATA=ROOT/'content/products/retail/state-review-2026-12-13-full'
+load=lambda path:json.loads(path.read_text())
+summary=load(DATA/'summary.json');ledger=load(DATA/'ledger.json');updated={r['retail_key'] for r in load(DATA/'review.json')['updates']}
+search=load(HERE/'search-summary.json') if (HERE/'search-summary.json').exists() else None
+labels={'state_supported':'Состояние подтверждено','needs_source_review':'Расхождения источника / названия','state_not_stated':'Недостаточно сведений о состоянии','source_unconfirmed':'Не подтверждена исходная карточка','previously_hidden':'Ранее исключён из поиска'}
+states={'frozen':'Замороженный','chilled':'Охлаждённый','ambient':'Без замораживания','raw':'Сырой','ready':'Готовый продукт','requires_cooking':'Требует приготовления'}
+reasons={'current_title_changed':'Текущее название отличается','storage_conflict':'Различаются условия хранения','preparation_conflict':'Различается готовность','invalid_temperature_range':'Некорректный температурный интервал','retained_observations_conflict':'Сохранённые сведения расходятся','source_identity_unconfirmed':'Не совпало название исходной карточки','source_document_unavailable':'Документ не найден'}
+rows=[]
+for r in ledger:
+ issues=sorted({reasons.get(i,i) for s in r['source_results'] for i in [s['status'],*s.get('issues',[])] if i in reasons})
+ known=r['audit_status']=='state_supported'
+ rows.append({'key':r['retail_key'],'name':r['name'],'active':r['active_before'],'status':r['audit_status'],'stores':sorted({s['store'] for s in r['source_results']}),'storage':states.get(r['storage_state'],'—') if known else '—','preparation':states.get(r['preparation_state'],'—') if known else '—','updated':r['retail_key'] in updated,'issues':issues,'sources':r['source_results']})
+def safe_csv(value):
+ text=str(value)
+ return "'"+text if text.startswith(('=','+','-','@','\t','\r')) else text
+with (HERE/'catalogue.csv').open('w',encoding='utf-8-sig',newline='') as f:
+ writer=csv.writer(f,delimiter=';',lineterminator='\n');writer.writerow(['Ключ','Товар','Магазины','Активен','Итог сверки','Хранение','Готовность','Уточнён сейчас','Проблемы','Ссылки'])
+ for r in rows:writer.writerow([safe_csv(x) for x in [r['key'],r['name'],' | '.join(r['stores']),'да' if r['active'] else 'нет',labels[r['status']],r['storage'],r['preparation'],'да' if r['updated'] else 'нет',' | '.join(r['issues']),' | '.join(s['url'] for s in r['sources'])]])
+counts=''.join('<div class="stat"><b>'+f'{n:,}'.replace(',',' ')+'</b><span>'+html.escape(labels[k])+'</span></div>' for k,n in summary['counts'].items())
+search_text=(f"Поиск по собственному названию: {search['after_found']} из {search['active_cards']}. До исправления не находились {search['before_missed']} карточки; после — {search['after_missed']}." if search else 'Повторная проверка поиска ещё выполняется.')
+payload=json.dumps({'rows':rows,'labels':labels},ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
+page='''<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Светли — полная проверка каталога</title>
+<style>body{font:16px/1.5 system-ui;margin:0;background:#f6f7f8;color:#202630}main{max-width:1500px;margin:35px auto;padding:0 24px}h1{font-size:30px}.stats{display:flex;gap:14px;flex-wrap:wrap}.stat{background:white;padding:17px;border:1px solid #dce2e6;border-radius:12px;flex:1;min-width:170px}.stat b{display:block;font-size:26px}.stat span{font-size:13px}.controls{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}input,select,button{font:inherit;padding:10px;border:1px solid #bbc5cd;border-radius:8px;background:white}input{flex:1;min-width:230px}table{border-collapse:collapse;width:100%;background:white}th,td{text-align:left;border-bottom:1px solid #ddd;padding:12px;vertical-align:top}th{background:#eaf0f4;position:sticky;top:0}td:first-child{width:30%}.scroll{overflow:auto}small{display:block;color:#5d6875;font-size:12px}a{color:#1765a8}details{font-size:13px}footer{padding:20px 0}.pager{display:flex;align-items:center;gap:15px;margin:14px 0}.note{color:#52606b;max-width:1100px}</style>
+<main><h1>Светли: проверка всего каталога</h1><p>Сверка завершена 13 декабря 2026 года. Учтены все <strong>10 705</strong> записи: <strong>10 681</strong> активная и <strong>24</strong> ранее скрытые.</p>
+<p>Уточнены <strong>6 538</strong> карточек. Вместе с 23 прежними уточнениями состояние подтверждено хотя бы по одному признаку у <strong>6 561</strong> товара. Хранение и готовность — независимые признаки: готовое блюдо может быть замороженным.</p>
+<div class="stats">__COUNTS__</div><p>__SEARCH__</p>
+<p class="note">Уточнялись состояние и поиск. Названия, КБЖУ, сахар, соль, клетчатка, штрихкоды и идентификаторы сохранены. Прочерк означает недостаток подтверждения, а не «свежий» или нулевое значение. У 13 источников обнаружены некорректные температурные интервалы; их не исправляли догадками. Они отмечены отдельно, в том числе у четырёх товаров с независимо подтверждённым состоянием.</p>
+<details><summary>Как проверялись сайты</summary><p>Учтены 10 807 адресов источников. Выполнено 2 846 отдельных запросов, получены 2 843 ответа со страницами. Из них название товара совпало у 2 785. При блокировке сайта оставшиеся страницы не запрашивались повторно: использованы сохранённые документы и доступные индексированные копии; дополнительно запрошена сверка 1 289 неполных источников. Получение страницы само по себе не считается подтверждением состояния. Дата сверки не подменяет дату исходного снимка.</p></details>
+<p><a href="catalogue.csv" download>Скачать всю таблицу CSV</a> · <a href="combined-summary.json">Результаты 1 500 запросов</a> · <a href="../../../content/products/retail/state-review-2026-12-13-full/summary.json">Числа по магазинам</a></p>
+<div class="controls"><input id="q" aria-label="Поиск по каталогу" placeholder="Название, бренд или ключ"><select id="status" aria-label="Результат сверки"><option value="">Все результаты</option><option value="updated">Уточнены сейчас</option><option value="unresolved">Все неуточнённые активные</option><option value="invalid">Ошибки температурных интервалов</option></select><select id="store" aria-label="Магазин"><option value="">Все магазины</option></select></div>
+<div class="pager"><button id="prev">Назад</button><span id="page"></span><button id="next">Далее</button></div>
+<div class="scroll"><table><thead><tr><th>Товар</th><th>Магазины</th><th>Результат</th><th>Хранение / готовность</th><th>Источники и проблемы</th></tr></thead><tbody id="body"></tbody></table></div>
+<footer>Количество по магазинам может суммироваться с пересечениями: один товар бывает в нескольких сетях. В этой таблице каждая карточка представлена один раз.</footer></main>
+<script id="data" type="application/json">__DATA__</script><script>
+const {rows,labels}=JSON.parse(document.getElementById('data').textContent);const $=id=>document.getElementById(id);let page=0;const size=50;
+for(const [value,label] of Object.entries(labels))$('status').add(new Option(label,value));for(const s of [...new Set(rows.flatMap(r=>r.stores))].sort())$('store').add(new Option(s,s));
+const normalize=s=>s.toLocaleLowerCase('ru').replaceAll('ё','е');let selected=[];
+function draw(){const term=normalize($('q').value.trim()),status=$('status').value,store=$('store').value;selected=rows.filter(r=>(!term||normalize(r.name+' '+r.key).includes(term))&&(!store||r.stores.includes(store))&&(!status||(status==='updated'?r.updated:status==='unresolved'?r.active&&r.status!=='state_supported':status==='invalid'?r.issues.includes('Некорректный температурный интервал'):r.status===status)));const pages=Math.max(1,Math.ceil(selected.length/size));page=Math.min(page,pages-1);$('page').textContent=`${selected.length.toLocaleString('ru-RU')} карточек · страница ${page+1} / ${pages}`;$('prev').disabled=page===0;$('next').disabled=page===pages-1;$('body').replaceChildren();
+for(const r of selected.slice(page*size,(page+1)*size)){const tr=document.createElement('tr');function cell(text){const td=document.createElement('td');td.textContent=text;tr.append(td);return td}const n=cell(r.name);const small=document.createElement('small');small.textContent=r.key+(r.updated?' · уточнён сейчас':'');n.append(small);cell(r.stores.join(', '));cell(labels[r.status]);cell(r.storage+' / '+r.preparation);const td=cell(r.issues.join('; '));const details=document.createElement('details'),title=document.createElement('summary');title.textContent='Открыть источники';details.append(title);
+for(const s of r.sources){const p=document.createElement('p'),a=document.createElement('a');if(s.url.startsWith('https://')){a.href=s.url;a.target='_blank';a.rel='noopener noreferrer'}a.textContent=s.store+' ↗';p.append(a);const note=document.createElement('small');const access={current:'Свежая страница',retained:'Сохранённый документ',indexed_cache:'Индексированная копия'}[s.source_access]||(s.status==='previously_reviewed'?'Ранее подтверждено':'Не подтверждено');note.textContent=access+(s.source_observed_date?' · дата снимка '+s.source_observed_date:' · дата исходного снимка не установлена')+(s.observed_title?' · название сейчас: '+s.observed_title:'');p.append(note);if(s.evidence_url?.startsWith('https://')){const m=document.createElement('a');m.href=s.evidence_url;m.textContent='Сведения производителя';m.target='_blank';m.rel='noopener noreferrer';p.append(m)}details.append(p)}td.append(details);$('body').append(tr)}}
+for(const id of ['q','status','store'])$(id).addEventListener(id==='q'?'input':'change',()=>{page=0;draw()});$('prev').onclick=()=>{page--;draw()};$('next').onclick=()=>{page++;draw()};draw();
+</script></html>'''
+page=page.replace('__COUNTS__',counts).replace('__SEARCH__',html.escape(search_text)).replace('__DATA__',payload)
+(HERE/'report.html').write_text(page)
+print('Report records:',len(rows),'CSV rows:',len(rows))

@@ -15,6 +15,7 @@ from sqlalchemy.orm import selectinload
 
 from backend.api.daily import local_start
 from backend.api.deps import get_or_create_user, telegram_user
+from backend.core.product_state import reviewed_product_states
 from backend.core.retail_selection import barcode_aliases, valid_gtin
 from backend.core import off
 from backend.core import clock
@@ -46,6 +47,7 @@ def product_out(p: Product) -> dict:
         "sources": p.retail_sources or [],
         "stores": sorted({r["store"] for r in (p.retail_sources or []) if r.get("store")}),
         "retail_searchable": bool(p.retail_searchable),
+        **reviewed_product_states(p.retail_sources),
     }
 
 

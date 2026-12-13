@@ -1585,8 +1585,7 @@ def test_search_ranks_own_history_and_logs_misses(client, seeded):
     branded = [i for i, p in enumerate(milk) if p["name"] == "Молоко 2.5%" and p["brand"]]
     assert plain and branded and plain[0] < branded[0]  # the plain product before its brands
 
-    # what I ate ranks within the query's own word, not above it: a cookie «…Мёд и фундук» once eaten, «мёд» still
-    # starts with «Мёд»
+    # History must not turn an ingredient query into a different food; the cookie remains findable by name.
     async def cookie():
         from sqlalchemy import select
 
@@ -1601,7 +1600,9 @@ def test_search_ranks_own_history_and_logs_misses(client, seeded):
     cid = client.portal.call(cookie)
     client.post("/api/food-logs", headers=h, json={"product_id": cid, "amount_g": 50, "meal_type": "snack"})
     honey = client.get("/api/products/search", params={"q": "мёд"}, headers=h).json()
-    assert honey[0]["name"].startswith("Мёд") and cid in [x["id"] for x in honey]
+    assert honey[0]["name"].startswith("Мёд") and cid not in [x["id"] for x in honey]
+    cookies = client.get("/api/products/search", params={"q": "печенье мёд фундук"}, headers=h).json()
+    assert cid in [x["id"] for x in cookies]
 
     async def stats():
         async with SessionLocal() as s:

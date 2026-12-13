@@ -48,4 +48,5 @@ def test_switched_off_keeps_the_messages(client):
         async with SessionLocal() as s:
             return await s.scalar(select(func.count()).select_from(ChatCleanup).where(ChatCleanup.chat_id == tg))
 
-    assert client.portal.call(run) == 0 and bot.deleted == []  # taken off the list, nothing deleted
+    assert client.portal.call(run) == 0
+    assert not any(chat_id == tg for chat_id, _ in bot.deleted)  # other tests may leave due jobs for other chats

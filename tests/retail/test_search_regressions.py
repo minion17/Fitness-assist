@@ -9,6 +9,10 @@ def audit_products(client):
     from backend.database.models import Product
     names = [
         'Томаты свежие', 'Томаты Помидорка в собственном соку',
+        'Мёд натуральный цветочный 250г', 'Медальоны из минтая с брокколи зам., 200г',
+        'Хлеб Schar Pan blanco без глютена нарезка 250г', 'Хлебцы Dr.Korner рисовые без глютена 100г',
+        'Лосось Мурманск стейк охлажденный', 'Лосось Mare рубленый подкопченный 150г',
+        'Томаты протертые',
         'Зелёный чай Весенний жасмин 50г', 'Черный чай Земляника со сливками 100г',
         'Напиток чайный Вкус & Польза Ромашка 20х1г', 'Хлопья Увелка Овсяные Тонкие 400г',
         'Апельсины свежие', 'Йогурт апельсин 2%',
@@ -216,3 +220,83 @@ def test_brand_word_order_through_search_api(client, audit_products):
     assert 'Черный чай Земляника со сливками 100г' in tea
     assert 'Напиток чайный Вкус & Польза Ромашка 20х1г' in tea
     assert 'Хлопья Увелка Овсяные Тонкие 400г' in names(client, 'овсянка')
+
+
+@pytest.mark.parametrize('query,name', [
+    ('мёд', 'Медальоны из минтая с брокколи зам., 200г'),
+    ('мед', 'Томаты Бархатный мед Узбекистан сладкие 300г'),
+    ('мед', 'Хлопья кукурузные мед и корица 250г'),
+    ('хлеб без глютена', 'Хлебцы Dr.Korner рисовые без глютена 100г'),
+    ('хлеб', "Филе куриной грудки 'Мясной хлеб' с паприкой"),
+    ('лосось свежий', 'Лосось Mare рубленый подкопченный 150г'),
+    ('помидоры свежие', 'Томаты протертые'),
+    ('рыба свежая', 'Рыба угольная стейк жареный'),
+])
+def test_explicit_food_and_fresh_state_reject_lookalikes(query, name):
+    from backend.core.search import candidate_allowed
+    assert not candidate_allowed(query, name)
+
+
+@pytest.mark.parametrize('query,name', [
+    ('мед', 'Мёд натуральный цветочный 250г'),
+    ('мед', 'Мед Вкус & Польза Цветочный натуральный 250г'),
+    ('хлеб без глютена', 'Хлеб Schar Pan blanco без глютена нарезка 250г'),
+    ('хлеб', 'Батон Нижегородский хлеб нарезной 400г'),
+    ('хлеб', 'Лаваш Рижский хлеб армянский 300г'),
+    ('хлебцы без глютена', 'Хлебцы Dr.Korner рисовые без глютена 100г'),
+    ('медальоны', 'Медальоны из минтая зам. 200г'),
+    ('лосось свежий', 'Лосось Мурманск стейк охлажденный'),
+    ('фарш свежий', 'Фарш говяжий охлажденный'),
+    ('лосось копченый', 'Лосось Mare рубленый подкопченный 150г'),
+])
+def test_specific_food_queries_remain_available(query, name):
+    from backend.core.search import candidate_allowed
+    assert candidate_allowed(query, name)
+
+
+@pytest.mark.parametrize('query,expected,rejected', [
+    ('мёд', 'Мёд натуральный цветочный 250г', 'Медальоны из минтая с брокколи зам., 200г'),
+    ('хлеб без глютена', 'Хлеб Schar Pan blanco без глютена нарезка 250г', 'Хлебцы Dr.Korner рисовые без глютена 100г'),
+    ('лосось свежий', 'Лосось Мурманск стейк охлажденный', 'Лосось Mare рубленый подкопченный 150г'),
+    ('свежий лосось', 'Лосось Мурманск стейк охлажденный', 'Лосось Mare рубленый подкопченный 150г'),
+    ('помидоры свежие', 'Томаты свежие', 'Томаты протертые'),
+])
+def test_specific_food_filters_through_search_api(client, audit_products, query, expected, rejected):
+    result = names(client, query)
+    assert expected in result
+    assert rejected not in result
+
+
+@pytest.mark.parametrize('query', ['лосось свежий', 'свежий лосось'])
+@pytest.mark.parametrize('name', [
+    'Икра кеты лососевая охл., вес',
+    'Оливки Fragata с лососем 200г',
+    'Филе-кусочки сельди Аля-лосось в майонезе 300г',
+])
+def test_fresh_salmon_is_not_caviar_or_an_ingredient(query, name):
+    from backend.core.search import candidate_allowed
+    assert not candidate_allowed(query, name)
+
+
+@pytest.mark.parametrize('query,name', [
+    ('шампиньоны свежие', "Шампиньоны маринованные 'Пикантные'"),
+    ('лосось сырой', 'Лосось маринованный 200г'),
+    ('клубника свежая', 'Клубника дробленая с сахаром'),
+    ('тыква свежая', 'Семена тыквенные очищенные'),
+    ('тыква свежая', 'Хлебцы с тыквой и морковью'),
+])
+def test_fresh_ingredient_is_not_pickles_sweetened_fruit_or_seeds(query, name):
+    from backend.core.search import candidate_allowed
+    assert not candidate_allowed(query, name)
+
+
+@pytest.mark.parametrize('query,name', [
+    ('тыква свежая', 'Тыква столовая свежая нарезанная 500г'),
+    ('шампиньоны свежие', 'Шампиньоны свежие 250г'),
+    ('клубника свежая', 'Клубника мытая, Фрешбар'),
+    ('лосось маринованный', 'Лосось маринованный 200г'),
+    ('семена тыквенные', 'Семена тыквенные очищенные'),
+])
+def test_fresh_and_prepared_foods_keep_their_own_search(query, name):
+    from backend.core.search import candidate_allowed
+    assert candidate_allowed(query, name)

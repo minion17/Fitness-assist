@@ -178,7 +178,11 @@ def matching_query(q: str) -> str:
 # These nouns are frequently mistaken for an ingredient or a completely different food.
 # Other searches remain broad (for example, 'мёд и фундук' in an explicitly requested cookie).
 SUBJECTS = {
+    'тыква': r'^тыкв[аы]\b',
+    'мед': r'^(?:мед\b|крем[ -]мед\b)',
+    'хлеб': r'^(?:(?:(?:бездрожжевой|цельнозерновой|ржаной|пшеничный)\s+)?хлеб\b(?!\s+мясн)|батон\b|лаваш\b|чиабатт|пита\b|лепешк)',
     'семга': r'^(?:семг|лосос|филе (?:семг|лосос))',
+    'лосось': r'^(?:семг|лосос|филе (?:семг|лосос))',
     'овсянка': r'^(?:каша|овсян|хлопья\b(?:(?!кукуруз|рисов|гречнев|пшенич|ржан).)*\bовсян|геркулес)',
     'моцарелла': r'^(?:сыр\b|моцарелл)',
     'малина': r'^малин', 'ежевика': r'^ежевик', 'черника': r'^черник',
@@ -212,7 +216,7 @@ def candidate_allowed(q: str, name: str) -> bool:
         return False
     if words[0] in ('кофе','чай') and 'готовый' in words and not re.search(r'горяч|готов|завар|американо|эспрессо', text):
         return False
-    if re.search(r'\bсвеж(?:ий|ая|ее|ие)\b', norm(q)) and re.search(r'заморож|морожен|\bзам\.|сушен|вялен|консерв|сироп|маринад|солен|квашен', text):
+    if re.search(r'\bсвеж(?:ий|ая|ее|ие)\b', norm(q)) and re.search(r'заморож|морожен|\bзам\.|сушен|вялен|консерв|сироп|марин(?:ад|ован)|солен|квашен|копчен|жарен|запеч|отвар|варен|тушен|протерт|\bс\s+сахар', text):
         return False
     if re.search(r'\bсух(?:ой|ая|ое|ие)\b', norm(q)) and re.search(r'отвар|варен|готов|тушен|запеч|заморож|\bзам\.|гарнир|купеческ|с овощ|с гриб', text):
         return False
@@ -231,7 +235,9 @@ def candidate_allowed(q: str, name: str) -> bool:
             if not any((('mass' if u in ('кг','гр','г') else 'volume' if u in ('мл','л') else 'pieces') == family)
                        and abs(float(a.replace(',', '.')) * (1000 if u in ('кг','л') else 1) - wanted) < 0.0001 for a,u in quantities):
                 return False
-    first = words[0]
+    # State qualifiers may precede the food: 'свежий лосось' still means salmon, not caviar.
+    states = {'свежий', 'свежая', 'свежее', 'свежие', 'сырой', 'сырая', 'сырое', 'сухой', 'сухая', 'сухое', 'сухие'}
+    first = next((w for w in words if w not in states), words[0])
     if first in SUBJECTS and not re.search(SUBJECTS[first], text):
         return False
     if first in ('скайр', 'skyr') and not re.search(r'\b(?:скайр|skyr)\b', text):
@@ -249,7 +255,7 @@ def candidate_allowed(q: str, name: str) -> bool:
     if any(w.startswith('запеч') for w in words) and not re.search(r'\bзапеч', text):
         return False
     if any(w.startswith('сырой') or w.startswith('сырая') or w.startswith('сырое') for w in words):
-        if re.search(r'варен|отварн|запеч|копчен|жарен|гриль|кляр|паниров|маринад|солен|вялен|консерв|собственном соку', text):
+        if re.search(r'варен|отварн|запеч|копчен|жарен|гриль|кляр|паниров|марин(?:ад|ован)|солен|вялен|консерв|собственном соку', text):
             return False
     if words[0] in ('кофе', 'чай') and 'без сахара' in norm(q):
         if re.search(r'с\s+сахар|сладк|сироп', text):
@@ -264,7 +270,7 @@ def relevance_tier(q: str, name: str) -> tuple[int, int]:
     starts = bool(groups and any(re.match(r'^' + re.escape(a), text) for a in groups[0]))
     # Default meat, fish, eggs, produce and dry staples should precede smoked/ready/marinated versions.
     plain_query = norm(q)
-    preparation = r'варен|отварн|запеч|копчен|жарен|гриль|маринад|солен|вялен|соус|собственном соку|кляр|паниров|сушен|сироп|кимчи|квашен|шоколад|с овощ|с гриб|гарнир|купеческ'
+    preparation = r'варен|отварн|запеч|копчен|жарен|гриль|марин(?:ад|ован)|солен|вялен|соус|собственном соку|кляр|паниров|сушен|сироп|кимчи|квашен|шоколад|с овощ|с гриб|гарнир|купеческ'
     if re.search(r'сельд|семг|лосос|скумбр|форел', plain_query) and not re.search(r'сыр(?:ой|ая|ое)', plain_query):
         preparation = preparation.replace('|солен', '')
     staple = re.search(r'банан|рис\b|говядин|яйц|индей|кури|грудк|филе|греч|булгур|чечевиц|нут\b|морков|помидор|томат|апельсин|баклажан|минтай|скумбр|капуст|персик|абрикос|малина|клубника', plain_query)

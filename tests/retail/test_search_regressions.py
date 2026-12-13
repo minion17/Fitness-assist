@@ -9,6 +9,8 @@ def audit_products(client):
     from backend.database.models import Product
     names = [
         'Томаты свежие', 'Томаты Помидорка в собственном соку',
+        'Зелёный чай Весенний жасмин 50г', 'Черный чай Земляника со сливками 100г',
+        'Напиток чайный Вкус & Польза Ромашка 20х1г', 'Хлопья Увелка Овсяные Тонкие 400г',
         'Апельсины свежие', 'Йогурт апельсин 2%',
         'Сыр творожный Hochland сливочный 60%', 'Хлебцы Dr.Korner Три злака',
         "Хлеб тостовый Harry's American Sandwich", 'Продукт кисломолочный ISEY SKYR Натуральный 1.5%',
@@ -185,3 +187,32 @@ def test_common_foods_do_not_match_other_subjects_or_prepared_dry_grain():
     assert not candidate_allowed('гречка сухая', 'Гречка Raisad гарнир с овощами по-домашнему, 200г')
     assert relevance_tier('рис','Рис длиннозерный') < relevance_tier('рис','Рис с овощами')
     assert relevance_tier('банан','Бананы мини') < relevance_tier('банан','Банан в шоколаде')
+
+
+@pytest.mark.parametrize('query,name', [
+    ('чай', 'Зелёный чай Весенний жасмин 50г'),
+    ('чай', 'Черный чай Земляника со сливками 100г'),
+    ('чай', 'Напиток чайный Вкус & Польза Ромашка 20х1г'),
+    ('овсянка', 'Хлопья Увелка Овсяные Тонкие 400г'),
+    ('овсянка', 'Хлопья Русский Продукт Овсяные Геркулес Нежный 450г'),
+])
+def test_common_food_subject_survives_brand_word_order(query, name):
+    from backend.core.search import candidate_allowed
+    assert candidate_allowed(query, name)
+
+
+@pytest.mark.parametrize('name', [
+    'Печенье овсяное с хлопьями', 'Хлопья кукурузные с овсяными отрубями',
+    'Напиток овсяный', 'Мука овсяная',
+])
+def test_oatmeal_does_not_expand_to_other_oat_products(name):
+    from backend.core.search import candidate_allowed
+    assert not candidate_allowed('овсянка', name)
+
+
+def test_brand_word_order_through_search_api(client, audit_products):
+    tea = names(client, 'чай')
+    assert 'Зелёный чай Весенний жасмин 50г' in tea
+    assert 'Черный чай Земляника со сливками 100г' in tea
+    assert 'Напиток чайный Вкус & Польза Ромашка 20х1г' in tea
+    assert 'Хлопья Увелка Овсяные Тонкие 400г' in names(client, 'овсянка')

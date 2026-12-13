@@ -35,10 +35,16 @@ python3 -m venv "$APP/.venv"
 (cd "$APP/frontend" && npm install --no-fund --no-audit --silent && npm run build --silent)
 
 if [ -f /root/restore.dump ] && [ ! -f "$APP/.restored" ]; then
+  # the backup comes from the PC's PostgreSQL 17; the server's 16 can't read its file header, the 17 client can
+  [ -x /usr/lib/postgresql/17/bin/pg_restore ] || { /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y >/dev/null; apt-get install -y -qq postgresql-client-17; }
+  systemctl stop nextly-api nextly-bot 2>/dev/null || true
   cp /root/restore.dump /tmp/restore.dump && chmod 644 /tmp/restore.dump
-  sudo -u postgres pg_restore --no-owner --no-acl -d fitness /tmp/restore.dump && touch "$APP/.restored"
+  # --clean: also fine over tables the app already made. Exit code 1 is expected (a PG17-only SET line), so judge by the data.
+  sudo -u postgres /usr/lib/postgresql/17/bin/pg_restore --clean --if-exists --no-owner --no-acl -d fitness /tmp/restore.dump || true
   sudo -u postgres psql -qd fitness -c "GRANT ALL ON ALL TABLES IN SCHEMA public TO fitness; GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO fitness"
   rm /tmp/restore.dump
+  [ "$(sudo -u postgres psql -tAd fitness -c 'SELECT count(*) FROM users' 2>/dev/null || echo 0)" -gt 0 ] && touch "$APP/.restored" \
+    || { echo "Копия базы не загрузилась — пришли мне вывод выше."; exit 1; }
 fi
 chown -R nextly: "$APP"
 

@@ -42,6 +42,8 @@ if [ -f /root/restore.dump ] && [ ! -f "$APP/.restored" ]; then
   # --clean: also fine over tables the app already made. Exit code 1 is expected (a PG17-only SET line), so judge by the data.
   sudo -u postgres /usr/lib/postgresql/17/bin/pg_restore --clean --if-exists --no-owner --no-acl -d fitness /tmp/restore.dump || true
   sudo -u postgres psql -qd fitness -c "GRANT ALL ON ALL TABLES IN SCHEMA public TO fitness; GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO fitness"
+  # --no-owner leaves the tables to postgres; the app (role fitness) must own them to migrate
+  sudo -u postgres psql -qd fitness -c "DO \$\$ DECLARE r record; BEGIN FOR r IN SELECT tablename AS n FROM pg_tables WHERE schemaname='public' LOOP EXECUTE format('ALTER TABLE %I OWNER TO fitness', r.n); END LOOP; FOR r IN SELECT sequencename AS n FROM pg_sequences WHERE schemaname='public' LOOP EXECUTE format('ALTER SEQUENCE %I OWNER TO fitness', r.n); END LOOP; END \$\$;"
   rm /tmp/restore.dump
   [ "$(sudo -u postgres psql -tAd fitness -c 'SELECT count(*) FROM users' 2>/dev/null || echo 0)" -gt 0 ] && touch "$APP/.restored" \
     || { echo "Копия базы не загрузилась — пришли мне вывод выше."; exit 1; }

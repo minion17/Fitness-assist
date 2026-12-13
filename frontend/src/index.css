@@ -2816,8 +2816,4 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 .streak-next p { margin: 0 0 8px; }
 .streak-bar { height: 8px; border-radius: 6px; background: var(--card-border); overflow: hidden; margin-bottom: 6px; }
 .streak-bar i { display: block; height: 100%; border-radius: 6px; background: var(--streak); transition: width .6s cubic-bezier(.2, .8, .2, 1); }
-.streak-freezes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.streak-freezes > span { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #7cc4ff; opacity: .4; }
-.streak-freezes > span.on { background: #7cc4ff; opacity: 1; }
-.streak-freezes .sub { flex-basis: 100%; margin: 2px 0 0; }
 .streak-tip { margin: 16px 0 4px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--streak) 14%, transparent); font-size: 14px; line-height: 1.4; }

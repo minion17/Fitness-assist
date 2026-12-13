@@ -32,7 +32,7 @@ export function StreakSheet({ onClose }: { onClose: () => void }) {
 }
 
 function Body({ d }: { d: StreakInfo }) {
-  const shown = d.days.filter((c) => c.state !== 'none') // days before the first one aren't drawn, and no empty row ahead of it
+  const shown = d.days.filter((c) => c.state !== 'none').map((c) => c.state === 'frozen' ? { ...c, state: 'on' as const } : c) // a covered day counts like any other // days before the first one aren't drawn, and no empty row ahead of it
   const cells = [...Array<null>(monday(shown[0]?.date ?? d.days[0].date)).fill(null), ...shown]
   const goal = d.next_milestone
   const status = d.today_done
@@ -58,23 +58,17 @@ function Body({ d }: { d: StreakInfo }) {
     <h3>Последние 5 недель</h3>
     <div className="streak-cal" role="img" aria-label={`Активных дней за последние 30: ${d.active_30}`}>
       {WEEKDAYS.map((w) => <span key={w} className="streak-wd">{w}</span>)}
-      {cells.map((c, i) => c ? <span key={c.date} className={`streak-day ${c.state}`} title={`${shortDate(c.date)}: ${c.state === 'on' ? 'был' : c.state === 'frozen' ? 'заморожен' : c.state === 'today' ? 'сегодня' : 'пропуск'}`}>{Number(c.date.slice(8))}</span> : <span key={`b${i}`} />)}
+      {cells.map((c, i) => c ? <span key={c.date} className={`streak-day ${c.state}`} title={`${shortDate(c.date)}: ${c.state === 'on' ? 'был' : c.state === 'today' ? 'сегодня' : 'пропуск'}`}>{Number(c.date.slice(8))}</span> : <span key={`b${i}`} />)}
     </div>
-    <p className="streak-legend"><i className="on" /> был <i className="frozen" /> заморожен <i className="off" /> пропуск</p>
+    <p className="streak-legend"><i className="on" /> был <i className="off" /> пропуск</p>
 
     <h3>Что дальше</h3>
     <div className="streak-next">
-      <p>До следующей недели серии {days(d.to_next_week)}: <b>+{d.week_xp} XP</b>{d.freezes < d.max_freezes ? ' и заморозка' : ''}.</p>
+      <p>До следующей недели серии {days(d.to_next_week)}: <b>+{d.week_xp} XP</b>.</p>
       {goal && <>
         <div className="streak-bar" aria-hidden="true"><i style={{ width: `${Math.min(100, d.streak / goal * 100)}%` }} /></div>
         <p className="sub">Веха {days(goal)}: ещё {days(goal - d.streak)}.</p>
       </>}
-    </div>
-
-    <h3>Заморозки</h3>
-    <div className="streak-freezes">
-      {Array.from({ length: d.max_freezes }, (_, i) => <span key={i} className={i < d.freezes ? 'on' : ''} aria-hidden="true" />)}
-      <p className="sub">{d.freezes} из {d.max_freezes}. Заморозка сама закрывает один пропущенный день, чтобы серия не сгорела. Новая даётся за каждые 7 дней серии.</p>
     </div>
 
     {d.weak_weekday !== null && <p className="streak-tip">Чаще всего серия пустует в {WEAK[d.weak_weekday]}. Поставь на этот вечер напоминание: Профиль, Напоминания.</p>}

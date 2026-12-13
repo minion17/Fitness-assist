@@ -5,7 +5,7 @@ import unicodedata
 
 from aiogram import Bot, Dispatcher, F, Router
 from aiogram.client.session.aiohttp import AiohttpSession
-from aiogram.exceptions import TelegramNetworkError
+from aiogram.exceptions import TelegramNetworkError, TelegramServerError
 from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.types import (
     CallbackQuery,
@@ -13,7 +13,6 @@ from aiogram.types import (
     BufferedInputFile,
     InlineKeyboardButton,
     InlineKeyboardMarkup,
-    MenuButtonDefault,
     MenuButtonWebApp,
     Message,
     BotCommand,
@@ -254,29 +253,14 @@ async def sync_menu_button(bot: Bot, shown: str | None) -> str | None:
     return url
 
 
-async def reset_chat_menu_buttons(bot: Bot) -> None:
-    """Older versions pinned a per-chat menu button to a fixed address; drop those so the shared one shows."""
-    async with SessionLocal() as s:
-        ids = list(await s.scalars(select(User.telegram_id)))
-    for chat_id in ids:
-        try:
-            await bot.set_chat_menu_button(chat_id=chat_id, menu_button=MenuButtonDefault())
-        except Exception:
-            pass  # chat never started or bot blocked
-        await asyncio.sleep(0.05)
-
-
 async def keep_menu_button(bot: Bot) -> None:
     """The "Nextly" button next to the message box always opens the current tunnel address.
     Message buttons keep the address they were sent with, so after a reconnect old ones show "no tunnel";
     this one follows every address change within ~10 s, no /start needed."""
-    shown, reset = None, False
+    shown = None
     while True:
         try:
             shown = await sync_menu_button(bot, shown)
-            if shown and not reset:
-                await reset_chat_menu_buttons(bot)
-                reset = True
         except Exception:
             log.warning("Не удалось обновить кнопку меню, попробую снова", exc_info=True)
         await asyncio.sleep(10)
@@ -325,7 +309,7 @@ async def main() -> None:
                 profile_synced = True
             await dp.start_polling(bot)
             return
-        except TelegramNetworkError as e:
+        except (TelegramNetworkError, TelegramServerError) as e:  # 5xx from Telegram itself is waited out, not a crash
             log.error("Нет связи с Telegram (%s). Проверь интернет/VPN или BOT_PROXY в .env. Повтор через 15 с…", e)
             await asyncio.sleep(15)
 

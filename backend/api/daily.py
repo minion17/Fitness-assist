@@ -156,6 +156,65 @@ async def week(tg: dict = Depends(telegram_user), session: AsyncSession = Depend
     return {"streak": n, "freezes": user.streak_freezes, "days": rows}
 
 
+MILESTONES = (7, 14, 30, 60, 100, 200, 365)
+CALENDAR_DAYS = 35  # five full-looking weeks, the first one cut at the person's own start
+
+
+def best_run(active: set[date]) -> int:
+    best = run = 0
+    prev = None
+    for d in sorted(active):
+        run = run + 1 if prev and d - prev == timedelta(days=1) else 1
+        best, prev = max(best, run), d
+    return best
+
+
+def weak_weekday(days: dict[date, dict], today: date) -> int | None:
+    """The weekday (0 = Monday) that most often stays empty over the last eight weeks; only when there is enough history and one clear loser."""
+    start = max(min((d for d, v in days.items() if is_active(v)), default=today), today - timedelta(days=55))
+    span = [start + timedelta(days=i) for i in range((today - start).days)]  # up to yesterday: today may still fill in
+    if len(span) < 28:
+        return None
+    miss = [0] * 7
+    seen = [0] * 7
+    for d in span:
+        seen[d.weekday()] += 1
+        if not is_active(days.get(d, {"kcal": 0, "water_ml": 0, "workouts": 0})):
+            miss[d.weekday()] += 1
+    rate = sorted(((miss[w] / seen[w], w) for w in range(7) if seen[w]), reverse=True)
+    if rate[0][0] >= .4 and rate[0][0] - rate[1][0] >= .15:
+        return rate[0][1]
+    return None
+
+
+@router.get("/streak")
+async def streak_details(tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+    """What stands behind the number on the home screen: calendar, record, freezes, the next milestone, what saves today."""
+    from backend.core.gamification import xp_for_rule
+
+    user = await get_or_create_user(tg, session)
+    today = clock.today()
+    n, days = await streak_state(session, user, today)
+    active = {d for d, v in days.items() if is_active(v)}
+    first = min(active, default=today)
+    cal = []
+    for i in range(CALENDAR_DAYS - 1, -1, -1):
+        d = today - timedelta(days=i)
+        v = days.get(d)
+        state = "none" if d < first else "frozen" if v and v.get("frozen") else "on" if d in active else "today" if d == today else "off"
+        cal.append({"date": d.isoformat(), "state": state})
+    today_done = today in active
+    started = (today if today_done else today - timedelta(days=1)) - timedelta(days=n - 1) if n else None
+    nxt = next((m for m in MILESTONES if m > n), None)
+    return {
+        "streak": n, "best": max(best_run(active), n), "started": started.isoformat() if started else None,
+        "today_done": today_done, "freezes": user.streak_freezes, "max_freezes": MAX_FREEZES,
+        "next_milestone": nxt, "to_next_week": 7 - n % 7, "week_xp": xp_for_rule("streak_week"),
+        "active_30": sum(1 for i in range(30) if today - timedelta(days=i) in active),
+        "weak_weekday": weak_weekday(days, today), "days": cal,
+    }
+
+
 # ---- Reminder settings (the bot sends them, see backend/bot/reminders.py) ----
 
 HHMM = r"^([01]\d|2[0-3]):[0-5]\d$"

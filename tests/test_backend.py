@@ -804,6 +804,42 @@ def test_streak_freeze_earned_and_spent(client):
     assert client.get("/api/week", headers=h).json()["streak"] == 7  # stays covered, no double spend
 
 
+def test_streak_details_calendar_record_and_next_goal(client):
+    from datetime import date, timedelta
+
+    from backend.api.daily import best_run, weak_weekday
+    from backend.database.db import SessionLocal
+    from backend.database.models import WaterIntake
+
+    h = new_user_headers()
+    uid = client.post("/api/auth", headers=h).json()["id"]
+    today = date.today()
+    d = client.get("/api/streak", headers=h).json()
+    assert (d["streak"], d["best"], d["started"], d["today_done"]) == (0, 0, None, False)
+    assert d["next_milestone"] == 7 and len(d["days"]) == 35 and {x["state"] for x in d["days"]} == {"none", "today"}
+
+    async def water_days(*offsets):
+        async with SessionLocal() as s:
+            s.add_all(WaterIntake(user_id=uid, day=today - timedelta(days=o), ml=250) for o in offsets)
+            await s.commit()
+
+    client.portal.call(water_days, 0, 1, 2, 3, 5, 6, 7, 8, 9)  # a gap four days ago: the old run was 5, now 4
+    d = client.get("/api/streak", headers=h).json()
+    assert (d["streak"], d["best"], d["today_done"], d["to_next_week"]) == (4, 5, True, 3)
+    assert d["started"] == (today - timedelta(days=3)).isoformat()
+    states = {x["date"]: x["state"] for x in d["days"]}
+    assert states[today.isoformat()] == "on" and states[(today - timedelta(days=4)).isoformat()] in ("off", "frozen")
+    assert states[(today - timedelta(days=20)).isoformat()] == "none"  # before the person's first day nothing is drawn
+
+    run = {date(2026, 1, i) for i in (1, 2, 3, 7, 8)}
+    assert best_run(run) == 3 and best_run(set()) == 0
+    # not enough history: no verdict on a «weak» day
+    assert weak_weekday({today - timedelta(days=i): {"kcal": 0, "water_ml": 1, "workouts": 0} for i in range(1, 10)}, today) is None
+    # eight weeks, every Sunday empty: that's the one to name
+    full = {today - timedelta(days=i): {"kcal": 0, "water_ml": 1, "workouts": 0} for i in range(1, 57) if (today - timedelta(days=i)).weekday() != 6}
+    assert weak_weekday(full, today) == 6
+
+
 def test_achievements_unlock_once(client, seeded):
     h = new_user_headers()
     a = client.get("/api/achievements", headers=h).json()

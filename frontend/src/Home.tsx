@@ -8,6 +8,7 @@ import type { Targets } from './profile'
 import { Sheet, Chevron } from './ui'
 import { useCountUp } from './motion'
 import { Moment, useMoment } from './Moment'
+import { StreakSheet } from './StreakSheet'
 import { nextDay, type FoodDay, type Program, type WorkoutLog } from './types'
 import { Icon, type IconName } from './icons'
 import { haptic } from './haptics'
@@ -192,6 +193,7 @@ export default function Home(props: {
     ...(trained ? [{ label: 'Тренировка', value: 1 }] : []),
   ]
   const progress = Math.round((parts.reduce((n, p) => n + p.value, 0) / parts.length) * 100)
+  const [streakOpen, setStreakOpen] = useState(false)
   const [moment, closeMoment] = useMoment(progress, props.streak, !!props.loading, todayIso)
   const shownProgress = Math.round(useCountUp(props.loading ? 0 : progress))
   const shownKcal = useCountUp(day.totals.kcal)
@@ -231,13 +233,14 @@ export default function Home(props: {
               ×1,5 XP<span className="sr-only">: бустер за победу в дуэли</span>
             </span>
           )}
-          <span className="pill" title="Дней подряд" style={props.loading ? { visibility: 'hidden' } : undefined}>
+          <button type="button" className="pill pill-streak" title="Серия дней: подробнее" onClick={() => setStreakOpen(true)} style={props.loading ? { visibility: 'hidden' } : undefined}>
             <svg className={props.streak > 0 ? 'flame lit' : 'flame'} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--streak)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3c1 3 4 4.5 4 8.5A4 4 0 0 1 8 12c0-1.5.7-2.6 1.5-3.5C10 10 11 10.5 11 10.5 11 7 12 3 12 3z" /></svg>
-            <span className="bump" key={props.streak}>{props.streak}</span><span className="sr-only"> дней подряд</span>
-          </span>
+            <span className="bump" key={props.streak}>{props.streak}</span><span className="sr-only"> дней подряд, подробнее</span>
+          </button>
         </div>
       </header>
 
+      {streakOpen && <StreakSheet onClose={() => setStreakOpen(false)} />}
       {moment && <Moment moment={moment} onClose={closeMoment} />}
       {props.intro}
 

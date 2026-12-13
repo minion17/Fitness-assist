@@ -2788,3 +2788,36 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 .workout-result-advice summary { color: var(--muted); font-size: 12px; }
 .workout-result-advice p { margin: 0; line-height: 1.55; }
 @media (max-width: 380px) { .workout-poster { padding: 18px 14px 16px; } .workout-result-head { min-height: 210px; } .workout-result-head .day-mascot { right: -4px; } .workout-result-head p { font-size: 10px; } }
+
+/* Streak details */
+.pill-streak { font: inherit; color: inherit; cursor: pointer; }
+.streak-hero { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.streak-hero .sub { margin: 4px 0 0; }
+.streak-big { font-size: 15px; font-weight: 700; color: var(--muted); }
+.streak-big span { font-family: var(--font-display); font-size: 44px; line-height: 1; color: var(--streak); margin-right: 4px; }
+.streak-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 6px; }
+.streak-tiles div { background: var(--card-2, var(--card)); border: 1px solid var(--card-border); border-radius: 14px; padding: 10px 10px 9px; min-width: 0; }
+.streak-tiles b { display: block; font-size: 15px; overflow-wrap: anywhere; }
+.streak-tiles small { color: var(--muted); font-size: 12px; }
+.streak-sheet h3 { margin: 16px 0 8px; font-size: 15px; }
+.streak-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.streak-wd { text-align: center; font-size: 11px; color: var(--muted); }
+.streak-day { aspect-ratio: 1; display: grid; place-items: center; border-radius: 10px; font-size: 12px; font-weight: 600; background: var(--card-2, var(--card)); color: var(--muted); }
+.streak-day.none { visibility: hidden; }
+.streak-day.on { background: color-mix(in srgb, var(--streak) 85%, transparent); color: #1b1206; }
+.streak-day.frozen { background: color-mix(in srgb, #7cc4ff 30%, transparent); color: color-mix(in srgb, #2f7fb8 60%, var(--text)); box-shadow: inset 0 0 0 1.5px #7cc4ff; }
+.streak-day.off { opacity: .55; }
+.streak-day.today { box-shadow: inset 0 0 0 1.5px var(--streak); color: var(--text); }
+.streak-legend { display: flex; gap: 6px; align-items: center; margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+.streak-legend i { width: 10px; height: 10px; border-radius: 3px; margin-left: 8px; background: var(--card-border); }
+.streak-legend i:first-child { margin-left: 0; }
+.streak-legend i.on { background: var(--streak); }
+.streak-legend i.frozen { background: #7cc4ff; }
+.streak-next p { margin: 0 0 8px; }
+.streak-bar { height: 8px; border-radius: 6px; background: var(--card-border); overflow: hidden; margin-bottom: 6px; }
+.streak-bar i { display: block; height: 100%; border-radius: 6px; background: var(--streak); transition: width .6s cubic-bezier(.2, .8, .2, 1); }
+.streak-freezes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.streak-freezes > span { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #7cc4ff; opacity: .4; }
+.streak-freezes > span.on { background: #7cc4ff; opacity: 1; }
+.streak-freezes .sub { flex-basis: 100%; margin: 2px 0 0; }
+.streak-tip { margin: 16px 0 4px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--streak) 14%, transparent); font-size: 14px; line-height: 1.4; }

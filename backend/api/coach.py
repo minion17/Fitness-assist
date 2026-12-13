@@ -12,12 +12,13 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import func, select
 
+from backend.api.daily import SLEEP_HOURS, checkin_insight
 from backend.api.deps import get_or_create_user, telegram_user
 from backend.api.social import bot_username, name
 from backend.api.stats import daily_series, targets
 from backend.core import clock
 from backend.database.db import AsyncSession, get_session
-from backend.database.models import BodyMeasurement, CoachLink, Outbox, Profile, User, WorkoutLog, WorkoutSet
+from backend.database.models import BodyMeasurement, CoachLink, DailyCheckin, Outbox, Profile, User, WorkoutLog, WorkoutSet
 
 router = APIRouter(prefix="/api/coach")
 MAX_COACHES = 3  # per client
@@ -108,6 +109,12 @@ async def accept(session: AsyncSession, code: str, coach: User) -> tuple[User | 
 
 # ---- the coach's side
 
+async def checkins(session: AsyncSession, client: User, since: date, until: date) -> dict:
+    """The morning answers by day: (sleep bucket, quality, energy)."""
+    return {c.day: c for c in await session.scalars(select(DailyCheckin).where(
+        DailyCheckin.user_id == client.id, DailyCheckin.day >= since, DailyCheckin.day <= until))}
+
+
 async def week_of(session: AsyncSession, client: User, until: date) -> dict:
     """The client's last 7 days in numbers (their own calendar)."""
     clock.use_tz(client.device_tz)
@@ -123,7 +130,13 @@ async def week_of(session: AsyncSession, client: User, until: date) -> dict:
             BodyMeasurement.measured_on >= until - timedelta(days=13)).order_by(BodyMeasurement.measured_on)))
         last_any = await session.scalar(select(func.max(WorkoutLog.completed_at)).where(WorkoutLog.user_id == client.id))
         kcal = avg("kcal")
+        nights = [c for c in (await checkins(session, client, since, until)).values() if c.sleep]
+        mean = lambda xs: round(sum(xs) / len(xs), 1) if xs else None  # noqa: E731
+        sleep_h = mean([SLEEP_HOURS[c.sleep] for c in nights])
+        quality = mean([c.quality for c in nights if c.quality])
         out = {
+            "sleep_nights": len(nights), "sleep_hours": sleep_h, "sleep_quality": quality,
+            "energy": mean([c.energy for c in nights if c.energy]),
             "id": client.id, "name": name(client), "goal": profile.goal if profile else None,
             "days_logged": len(full), "kcal": kcal, "norm": t and t["calories"],
             "kcal_pct": round(kcal / t["calories"] * 100) if kcal and t else None,
@@ -141,6 +154,8 @@ async def week_of(session: AsyncSession, client: User, until: date) -> dict:
             ("сильно выше нормы", bool(out["kcal_pct"] and out["kcal_pct"] > 115)),
             ("сильно ниже нормы", bool(out["kcal_pct"] and out["kcal_pct"] < 75)),
             ("без тренировок", out["workouts"] == 0),
+            ("мало спит", len(nights) >= 3 and sleep_h < 6.5),
+            ("плохой сон", len(nights) >= 3 and bool(quality and quality < 1.8)),
         ) if on]
         return out
     finally:
@@ -176,10 +191,14 @@ async def client_detail(client_id: int, tg: dict = Depends(telegram_user), sessi
                 .where(WorkoutSet.workout_log_id.in_([w.id for w in logs])).group_by(WorkoutSet.workout_log_id)):
             sets[log_id] = (n, round(tonnage))
         week = await week_of(session, client, until)
+        mornings = await checkins(session, client, since, until)
         profile = await session.get(Profile, client.id)
         return {
             **week, "targets": targets(profile),
-            "days": [{"date": (since + timedelta(days=i)).isoformat(), **{k: round(v) if isinstance(v, (int, float)) else v for k, v in d.items()}} for i, d in enumerate(days)],
+            "days": [{"date": (since + timedelta(days=i)).isoformat(), **{k: round(v) if isinstance(v, (int, float)) else v for k, v in d.items()},
+                      "sleep": (m := mornings.get(since + timedelta(days=i))) and m.sleep,
+                      "quality": m and m.quality, "energy_day": m and m.energy} for i, d in enumerate(days)],
+            "insight": await checkin_insight(session, client),
             "workouts": [{"date": clock.local(w.completed_at).date().isoformat(), "title": w.title,
                           "minutes": round((w.completed_at - w.started_at).total_seconds() / 60),
                           "sets": sets.get(w.id, (0, 0))[0], "tonnage": sets.get(w.id, (0, 0))[1], "effort": w.effort, "after": w.after} for w in logs],
@@ -211,6 +230,8 @@ def summary_line(c: dict) -> str:
     if c["protein_per_kg"]:
         parts.append(f"белок {c['protein_per_kg']:g} г/кг".replace(".", ","))
     parts.append(f"трен. {c['workouts']}")
+    if c["sleep_hours"]:
+        parts.append(f"сон {c['sleep_hours']:g} ч".replace(".", ",") + (f", качество {c['sleep_quality']:g}/3".replace(".", ",") if c["sleep_quality"] else ""))
     if c["weight_change"] is not None:
         parts.append(f"вес {'+' if c['weight_change'] > 0 else ''}{c['weight_change']:g} кг".replace(".", ","))
     flag = f" — ⚠️ {', '.join(c['flags'])}" if c["flags"] else ""

@@ -1154,6 +1154,7 @@ async def menu_photo(message: Message, image: dict) -> None:
 # ---- Morning check-in: sleep and energy ----
 
 SLEEP_BTN = (("<6 ч", 1), ("6–7", 2), ("7–8", 3), ("8+", 4))
+QUALITY_BTN = (("😣 плохой", 1), ("😐 так себе", 2), ("😴 крепкий", 3))
 ENERGY_BTN = (("😩 мало сил", 1), ("🙂 норм", 2), ("💪 бодро", 3))
 
 
@@ -1165,7 +1166,21 @@ async def sleep_pick(call: CallbackQuery) -> None:
         user, _ = await me(session, call.from_user)
         await save_checkin(session, user, int(call.data[3:]), None)
     label = dict((v, k) for k, v in SLEEP_BTN)[int(call.data[3:])]
-    await call.message.edit_text(f"Сон: {label}. А как энергия сейчас?",
+    await call.message.edit_text(f"Сон: {label}. Каким он был?",
+                                 reply_markup=kb([InlineKeyboardButton(text=t, callback_data=f"sq:{v}") for t, v in QUALITY_BTN]))
+    await call.answer()
+
+
+@router.callback_query(F.data.startswith("sq:"))
+async def quality_pick(call: CallbackQuery) -> None:
+    from backend.api.daily import save_checkin
+
+    async with SessionLocal() as session:
+        user, _ = await me(session, call.from_user)
+        await save_checkin(session, user, None, None, int(call.data[3:]))
+    label = dict((v, k) for k, v in QUALITY_BTN)[int(call.data[3:])].split(" ", 1)[1]
+    head = (call.message.text or "").split(". Каким", 1)[0]
+    await call.message.edit_text(f"{head}, {label}. А как энергия сейчас?",
                                  reply_markup=kb([InlineKeyboardButton(text=t, callback_data=f"en:{v}") for t, v in ENERGY_BTN]))
     await call.answer()
 

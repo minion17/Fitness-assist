@@ -320,6 +320,7 @@ class DailyCheckin(Base):
     day: Mapped[date] = mapped_column(Date, primary_key=True)
     sleep: Mapped[int | None] = mapped_column(SmallInteger)  # 1: <6 h, 2: 6–7, 3: 7–8, 4: 8+
     energy: Mapped[int | None] = mapped_column(SmallInteger)  # 1 low, 2 ok, 3 high
+    quality: Mapped[int | None] = mapped_column(SmallInteger)  # sleep quality: 1 poor, 2 so-so, 3 good
 
 
 class FastingPlan(Base):

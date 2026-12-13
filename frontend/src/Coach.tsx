@@ -2,6 +2,7 @@
 // CoachAccess: the client's side (invite, who has access, end it). CoachClients: the coach's one screen for all clients.
 import { useEffect, useState } from 'react'
 import { haptic } from './haptics'
+import { BarChart } from './charts'
 import { api, postJson, tg } from './telegram'
 
 type Coach = { id: number; name: string; since: string | null }
@@ -9,15 +10,23 @@ type Client = {
   id: number; link_id: number; name: string; days_logged: number; kcal: number | null; kcal_pct: number | null
   protein: number | null; protein_per_kg: number | null; workouts: number; weight: number | null; weight_change: number | null
   last_workout: string | null; flags: string[]
+  sleep_nights: number; sleep_hours: number | null; sleep_quality: number | null; energy: number | null
 }
 type Detail = Client & {
   targets: { calories: number; protein: number; fat: number; carbs: number } | null
-  days: { date: string; kcal: number; protein: number; fat: number; carbs: number; water_ml: number; workouts: number }[]
+  days: { date: string; kcal: number; protein: number; fat: number; carbs: number; water_ml: number; workouts: number; sleep: number | null; quality: number | null; energy_day: number | null }[]
+  insight: string | null
   workouts: { date: string; title: string; minutes: number; sets: number; tonnage: number; effort: string | null; after?: boolean }[]
 }
 
 const n = (x: number) => x.toLocaleString('ru-RU')
 const dm = (iso: string) => new Date(iso + 'T00:00:00').toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'numeric' })
+const c1 = (x: number) => String(x).replace('.', ',')
+const QUALITY = ['', 'плохо', 'так себе', 'крепко']
+const SLEEP = ['', '<6 ч', '6–7', '7–8', '8+']
+const ENERGY = ['', 'мало', 'норм', 'бодро']
+const FACE = ['', '😣', '😐', '😴']
+const dshort = (iso: string) => new Date(iso + 'T00:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'numeric' })
 const signed = (x: number) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${String(Math.abs(x)).replace('.', ',')}`
 
 export function CoachAccess() {
@@ -58,6 +67,24 @@ export function CoachAccess() {
   )
 }
 
+/** Which numbers are worth a coach's glance: 'bad' is orange, 'ok' is plain, null is no data. */
+const tone = (bad: boolean) => (bad ? 'bad' : '')
+
+function Metric({ label, value, sub, bad }: { label: string; value: string; sub?: string; bad?: boolean }) {
+  return <div className={`coach-metric ${tone(!!bad)}`}><small>{label}</small><b>{value}</b>{sub && <i>{sub}</i>}</div>
+}
+
+function Metrics({ c }: { c: Client }) {
+  return (
+    <div className="coach-metrics">
+      <Metric label="Питание" value={c.kcal_pct ? `${c.kcal_pct} %` : '—'} sub={`дневник ${c.days_logged}/7`} bad={c.days_logged <= 2 || (c.kcal_pct ?? 100) < 75 || (c.kcal_pct ?? 0) > 115} />
+      <Metric label="Белок, г/кг" value={c.protein_per_kg ? c1(c.protein_per_kg) : '—'} sub={c.protein ? `${c.protein} г в день` : undefined} bad={c.flags.includes('мало белка')} />
+      <Metric label="Тренировки" value={String(c.workouts)} sub="за неделю" bad={c.workouts === 0} />
+      <Metric label="Сон" value={c.sleep_hours ? `${c1(c.sleep_hours)} ч` : '—'} sub={c.sleep_quality ? `качество: ${QUALITY[Math.round(c.sleep_quality)]}` : c.sleep_nights ? `${c.sleep_nights} ноч.` : 'нет ответов'} bad={c.flags.includes('мало спит') || c.flags.includes('плохой сон')} />
+    </div>
+  )
+}
+
 export function CoachClients() {
   const [clients, setClients] = useState<Client[] | null>(null)
   const [open, setOpen] = useState<Detail | null>(null)
@@ -73,12 +100,27 @@ export function CoachClients() {
     <section className="card coach-clients coach-detail" aria-label={`Клиент ${open.name}`}>
       <div className="card-head"><h2>{open.name}</h2><button className="link" onClick={() => { setOpen(null); setNote('') }}>← Все клиенты</button></div>
       <p className="sub">Норма: {open.targets ? `${n(open.targets.calories)} ккал · Б ${open.targets.protein} · Ж ${open.targets.fat} · У ${open.targets.carbs} г` : 'анкета не заполнена'}
-        {open.weight ? ` · вес ${String(open.weight).replace('.', ',')} кг` : ''}{open.weight_change != null ? ` (${signed(open.weight_change)} за 2 нед.)` : ''}</p>
+        {open.weight ? ` · вес ${c1(open.weight)} кг` : ''}{open.weight_change != null ? ` (${signed(open.weight_change)} за 2 нед.)` : ''}</p>
+      {open.flags.length ? <div className="coach-attn"><b>Обратить внимание</b>{open.flags.map((f) => <i key={f} className="coach-flag">{f}</i>)}</div>
+        : <p className="sub coach-ok">✓ За неделю всё в порядке</p>}
+      <Metrics c={{ ...open, workouts: open.days.slice(-7).reduce((a, d) => a + d.workouts, 0) }} />
+      <h3>Питание, ккал</h3>
+      <BarChart data={open.days.map((d) => ({ date: d.date, value: d.kcal }))} color="var(--accent)" goal={open.targets?.calories} unit="ккал" height={110} />
+      <h3>Сон</h3>
+      <div className="coach-sleep" role="img" aria-label="Сон за 14 дней">
+        {open.days.map((d) => (
+          <span key={d.date} className={`coach-night q${d.quality ?? 0}${d.sleep ? '' : ' none'}`} title={`${dm(d.date)}: ${d.sleep ? `${SLEEP[d.sleep]}, ${d.quality ? QUALITY[d.quality] : 'качество не отмечено'}` : 'нет ответа'}`}>
+            <b>{d.sleep ? SLEEP[d.sleep] : '·'}</b><small>{new Date(d.date + 'T12:00').getDate()}</small>
+          </span>
+        ))}
+      </div>
+      <p className="sub">Цвет — качество сна: зелёный крепкий, жёлтый так себе, красный плохой.{open.insight ? ` ${open.insight}` : ''}</p>
       <table className="coach-days">
-        <thead><tr><th>День</th><th>Ккал</th><th>Б</th><th>Ж</th><th>У</th><th>Трен.</th></tr></thead>
+        <thead><tr><th>День</th><th>Ккал</th><th>Б</th><th>Трен.</th><th>Сон</th><th>Энергия</th></tr></thead>
         <tbody>{[...open.days].reverse().map((d) => (
           <tr key={d.date} className={d.kcal ? '' : 'coach-day-empty'}>
-            <td>{dm(d.date)}</td><td>{d.kcal ? n(d.kcal) : '—'}</td><td>{d.kcal ? d.protein : ''}</td><td>{d.kcal ? d.fat : ''}</td><td>{d.kcal ? d.carbs : ''}</td><td>{d.workouts || ''}</td>
+            <td>{dshort(d.date)}</td><td>{d.kcal ? n(d.kcal) : '—'}</td><td>{d.kcal ? d.protein : ''}</td><td>{d.workouts || ''}</td>
+            <td>{d.sleep ? `${SLEEP[d.sleep]} ${d.quality ? FACE[d.quality] : ''}` : ''}</td><td>{d.energy_day ? ENERGY[d.energy_day] : ''}</td>
           </tr>
         ))}</tbody>
       </table>
@@ -93,17 +135,17 @@ export function CoachClients() {
     </section>
   )
 
+  const needs = clients.filter((c) => c.flags.length).length
   return (
     <section className="card coach-clients" aria-label="Мои клиенты">
       <h2>Мои клиенты · {clients.length}</h2>
-      <p className="sub">Последние 7 дней. Сверху те, кому нужно внимание.</p>
+      <p className="sub">Последние 7 дней. {needs ? `Внимания требуют: ${needs}. Они сверху.` : 'Все в порядке.'}</p>
       {clients.map((c) => (
-        <button key={c.id} className="coach-client" onClick={() => api<Detail>(`/api/coach/clients/${c.id}`).then((d) => d && setOpen({ ...d, link_id: c.link_id }))}>
-          <span className="coach-client-head"><b>{c.name}</b>{c.flags.map((f) => <i key={f} className="coach-flag">{f}</i>)}</span>
-          <small>
-            Дневник {c.days_logged} из 7 дней{c.kcal ? `, в среднем ${n(c.kcal)} ккал${c.kcal_pct ? ` (${c.kcal_pct} %)` : ''}` : ''}{c.protein_per_kg ? `, белок ${String(c.protein_per_kg).replace('.', ',')} г/кг` : ''}.
-            {' '}Тренировок: {c.workouts}.{c.weight_change != null ? ` Вес ${signed(c.weight_change)} кг.` : ''}
-          </small>
+        <button key={c.id} className={`coach-client ${c.flags.length ? 'attn' : ''}`} onClick={() => api<Detail>(`/api/coach/clients/${c.id}`).then((d) => d && setOpen({ ...d, link_id: c.link_id }))}>
+          <span className="coach-client-head"><b>{c.name}</b>
+            {c.weight ? <small>{c1(c.weight)} кг{c.weight_change != null ? ` (${signed(c.weight_change)})` : ''}</small> : null}</span>
+          <Metrics c={c} />
+          {c.flags.length > 0 && <span className="coach-flags">{c.flags.map((f) => <i key={f} className="coach-flag">{f}</i>)}</span>}
         </button>
       ))}
     </section>

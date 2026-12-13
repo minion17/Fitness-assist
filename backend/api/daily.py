@@ -314,16 +314,18 @@ async def save_reminders(body: RemindersIn, tg: dict = Depends(telegram_user), s
 
 SLEEP = {1: "меньше 6 ч", 2: "6–7 ч", 3: "7–8 ч", 4: "8+ ч"}
 ENERGY = {1: "мало сил", 2: "нормально", 3: "бодро"}
+SLEEP_HOURS = {1: 5.5, 2: 6.5, 3: 7.5, 4: 8.5}  # the middle of each answer: "<6", "6–7", "7–8", "8+"
 
 
 class CheckinIn(BaseModel):
     sleep: int | None = Field(default=None, ge=1, le=4)
     energy: int | None = Field(default=None, ge=1, le=3)
+    quality: int | None = Field(default=None, ge=1, le=3)
 
 
-async def save_checkin(session: AsyncSession, user, sleep: int | None, energy: int | None) -> None:
-    """Today's answers; one call may carry only one of them (the bot asks sleep, then energy)."""
-    values = {k: v for k, v in (("sleep", sleep), ("energy", energy)) if v is not None}
+async def save_checkin(session: AsyncSession, user, sleep: int | None, energy: int | None, quality: int | None = None) -> None:
+    """Today's answers; one call may carry only one of them (the bot asks sleep, its quality, then energy)."""
+    values = {k: v for k, v in (("sleep", sleep), ("energy", energy), ("quality", quality)) if v is not None}
     stmt = insert(DailyCheckin).values(user_id=user.id, day=clock.today(), **values)
     await session.execute(stmt.on_conflict_do_update(index_elements=["user_id", "day"], set_=values) if values else stmt.on_conflict_do_nothing())
     await session.commit()
@@ -372,11 +374,11 @@ async def get_checkin(tg: dict = Depends(telegram_user), session: AsyncSession =
     c = await session.get(DailyCheckin, (user.id, clock.today()))
     profile = await session.get(Profile, user.id)
     tip = c and profile and body_facts.sleep_tip(profile.sex, c.sleep)  # a short night today: why sleep matters
-    return {"sleep": c and c.sleep, "energy": c and c.energy, "insight": tip or await checkin_insight(session, user)}
+    return {"sleep": c and c.sleep, "quality": c and c.quality, "energy": c and c.energy, "insight": tip or await checkin_insight(session, user)}
 
 
 @router.post("/checkin")
 async def post_checkin(body: CheckinIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     user = await get_or_create_user(tg, session)
-    await save_checkin(session, user, body.sleep, body.energy)
+    await save_checkin(session, user, body.sleep, body.energy, body.quality)
     return await get_checkin(tg, session)

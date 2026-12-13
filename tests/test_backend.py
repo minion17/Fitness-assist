@@ -2653,6 +2653,9 @@ def test_morning_checkin_and_its_insight(client):
     r = client.post("/api/checkin", headers=h, json={"energy": 2}).json()
     assert (r["sleep"], r["energy"], r["insight"]) == (3, 2, None)  # sleep kept, too early for insights
     assert client.post("/api/checkin", headers=h, json={"sleep": 5}).status_code == 422
+    assert client.post("/api/checkin", headers=h, json={"quality": 4}).status_code == 422
+    r = client.post("/api/checkin", headers=h, json={"quality": 1}).json()
+    assert (r["sleep"], r["quality"], r["energy"]) == (3, 1, 2)  # quality is its own answer, the others stay
 
     async def history():  # 5 good nights with light days, 5 short nights with heavy days
         async with SessionLocal() as s:
@@ -3554,8 +3557,22 @@ def test_coach_sees_clients_by_invite_only(client, monkeypatch):
     board = client.get("/api/coach/clients", headers=hs[1]).json()
     assert [c["name"] for c in board] == ["Аня"] and "без тренировок" in board[0]["flags"]
     me = board[0]["id"]
+    assert board[0]["sleep_nights"] == 0 and board[0]["sleep_hours"] is None  # no answers yet: nothing to judge
+
+    async def sleepless():  # four short, poor nights
+        from backend.core import clock
+        from backend.database.models import DailyCheckin
+        async with SessionLocal() as s:
+            for i in range(4):
+                s.add(DailyCheckin(user_id=me, day=clock.today() - timedelta(days=i), sleep=1, quality=1, energy=1))
+            await s.commit()
+    client.portal.call(sleepless)
+    board = client.get("/api/coach/clients", headers=hs[1]).json()
+    assert (board[0]["sleep_nights"], board[0]["sleep_hours"], board[0]["sleep_quality"]) == (4, 5.5, 1.0)
+    assert {"мало спит", "плохой сон"} <= set(board[0]["flags"])
     detail = client.get(f"/api/coach/clients/{me}", headers=hs[1]).json()
     assert len(detail["days"]) == 14 and detail["targets"]["calories"] > 0 and detail["workouts"] == []
+    assert sum(1 for d in detail["days"] if d["sleep"] == 1 and d["quality"] == 1) >= 3 and "insight" in detail
     assert client.get(f"/api/coach/clients/{me}", headers=hs[2]).status_code == 404  # not their client
     assert client.get("/api/coach/clients", headers=hs[2]).json() == []
     assert client.post(f"/api/coach/clients/{me}/report", headers=hs[1], json={"days": 30}).json() == {"ok": True}

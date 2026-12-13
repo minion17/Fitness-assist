@@ -4,8 +4,9 @@ import { useEffect, useState } from 'react'
 import { haptic } from './haptics'
 import { api, postJson } from './telegram'
 
-type State = { sleep: number | null; energy: number | null; insight: string | null }
+type State = { sleep: number | null; quality: number | null; energy: number | null; insight: string | null }
 const SLEEP: [string, number][] = [['<6 ч', 1], ['6–7', 2], ['7–8', 3], ['8+', 4]]
+const QUALITY: [string, number][] = [['плохой', 1], ['так себе', 2], ['крепкий', 3]]
 const ENERGY: [string, number][] = [['мало сил', 1], ['норм', 2], ['💪 бодро', 3]]
 
 export default function Checkin() {
@@ -16,7 +17,7 @@ export default function Checkin() {
   useEffect(() => {
     if (morning) api<State>('/api/checkin').then((r) => r && setS(r)).catch(() => {})
   }, [morning])
-  if (!morning || !s || closed || (s.sleep && s.energy && !s.insight)) return null
+  if (!morning || !s || closed || (s.sleep && s.quality && s.energy && !s.insight)) return null
 
   const send = (body: Partial<State>) => {
     haptic('select')
@@ -28,6 +29,9 @@ export default function Checkin() {
       {!s.sleep ? <>
         <h2>Как спалось?</h2>
         <div className="checkin-row">{SLEEP.map(([t, v]) => <button key={v} className="chip" onClick={() => send({ sleep: v })}>{t}</button>)}</div>
+      </> : !s.quality ? <>
+        <h2>Каким был сон?</h2>
+        <div className="checkin-row">{QUALITY.map(([t, v]) => <button key={v} className="chip" onClick={() => send({ quality: v })}>{t}</button>)}</div>
       </> : !s.energy ? <>
         <h2>А как энергия?</h2>
         <div className="checkin-row">{ENERGY.map(([t, v]) => <button key={v} className="chip" onClick={() => send({ energy: v })}>{t}</button>)}</div>

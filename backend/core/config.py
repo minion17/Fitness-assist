@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -26,6 +27,11 @@ class Settings(BaseSettings):
     anthropic_api_key: str = ""
     ai_model: str = "claude-haiku-5-5"
     ai_daily_limit: int = 30  # AI requests per user per day (cost guard)
+
+    @field_validator("dev_auth", mode="before")
+    @classmethod
+    def _empty_is_off(cls, v):  # `.env` copied from .env.example has an empty `DEV_AUTH=`
+        return False if v == "" else v
 
 
 settings = Settings()

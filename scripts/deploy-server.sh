@@ -14,6 +14,7 @@ apt-get install -y -qq git postgresql python3-venv python3-pip caddy curl ca-cer
 node -v 2>/dev/null | grep -q '^v2[2-9]' || { curl -fsSL https://deb.nodesource.com/setup_22.x | bash - ; apt-get install -y -qq nodejs; }
 id nextly >/dev/null 2>&1 || useradd --system --home "$APP" --shell /usr/sbin/nologin nextly
 
+git config --global --add safe.directory "$APP"  # the folder belongs to the nextly user after the first run
 if [ -d "$APP/.git" ]; then git -C "$APP" pull -q --ff-only; else git clone -q https://github.com/minion17/Fitness-assist "$APP"; fi
 
 if [ ! -f "$APP/.env" ]; then

@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Nextly on an Ubuntu 24.04 server: first run installs everything, every later run is an update.
+#   curl -fsSL https://raw.githubusercontent.com/minion17/Fitness-assist/main/scripts/deploy-server.sh | sudo bash
+# The first run stops after creating /opt/nextly/.env: put BOT_TOKEN (and ANTHROPIC_API_KEY) there yourself, run it again.
+# An optional /root/restore.dump (a backup from backups/) is loaded once, before the first start.
+# Touches nothing outside /opt/nextly, the nextly-* services and one Caddy site (other things on the server stay as they are).
+set -euo pipefail
+APP=/opt/nextly
+IP=$(curl -fsS https://api.ipify.org)
+HOST=${NEXTLY_HOST:-${IP//./-}.sslip.io}  # a real HTTPS name for the bare IP, no domain to buy
+
+apt-get update -qq
+apt-get install -y -qq git postgresql python3-venv python3-pip caddy curl ca-certificates
+node -v 2>/dev/null | grep -q '^v2[2-9]' || { curl -fsSL https://deb.nodesource.com/setup_22.x | bash - ; apt-get install -y -qq nodejs; }
+id nextly >/dev/null 2>&1 || useradd --system --home "$APP" --shell /usr/sbin/nologin nextly
+
+if [ -d "$APP/.git" ]; then git -C "$APP" pull -q --ff-only; else git clone -q https://github.com/minion17/Fitness-assist "$APP"; fi
+
+if [ ! -f "$APP/.env" ]; then
+  PW=$(openssl rand -hex 16)
+  sudo -u postgres psql -qc "CREATE ROLE fitness LOGIN PASSWORD '$PW'" -c "CREATE DATABASE fitness OWNER fitness"
+  cp "$APP/.env.example" "$APP/.env"
+  sed -i "s|^WEBAPP_URL=.*|WEBAPP_URL=https://$HOST|; s|^DATABASE_URL=.*|DATABASE_URL=postgresql+asyncpg://fitness:$PW@localhost:5432/fitness|; s|^CORS_ORIGINS=.*|CORS_ORIGINS=https://$HOST|" "$APP/.env"
+fi
+chmod 600 "$APP/.env"
+if ! grep -q '^BOT_TOKEN=.\+' "$APP/.env"; then
+  chown -R nextly: "$APP"
+  echo "Готово наполовину: впиши BOT_TOKEN (и ANTHROPIC_API_KEY, если нужен Некс) в $APP/.env командой  nano $APP/.env  и запусти скрипт ещё раз."
+  exit 0
+fi
+
+python3 -m venv "$APP/.venv"
+"$APP/.venv/bin/pip" install -q -r "$APP/backend/requirements.txt"
+(cd "$APP/frontend" && npm install --no-fund --no-audit --silent && npm run build --silent)
+
+if [ -f /root/restore.dump ] && [ ! -f "$APP/.restored" ]; then
+  cp /root/restore.dump /tmp/restore.dump && chmod 644 /tmp/restore.dump
+  sudo -u postgres pg_restore --no-owner --no-acl -d fitness /tmp/restore.dump && touch "$APP/.restored"
+  sudo -u postgres psql -qd fitness -c "GRANT ALL ON ALL TABLES IN SCHEMA public TO fitness; GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO fitness"
+  rm /tmp/restore.dump
+fi
+chown -R nextly: "$APP"
+
+for svc in api bot; do
+  case $svc in api) cmd="$APP/.venv/bin/python -m uvicorn backend.api.main:app --host 127.0.0.1 --port 8000 --proxy-headers";; bot) cmd="$APP/.venv/bin/python -m backend.bot.main";; esac
+  cat > /etc/systemd/system/nextly-$svc.service <<UNIT
+[Unit]
+Description=Nextly $svc
+After=network.target postgresql.service
+
+[Service]
+User=nextly
+WorkingDirectory=$APP
+ExecStart=$cmd
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+done
+grep -q "$HOST" /etc/caddy/Caddyfile 2>/dev/null || printf '\n%s {\n\treverse_proxy 127.0.0.1:8000\n}\n' "$HOST" >> /etc/caddy/Caddyfile
+ufw status 2>/dev/null | grep -q 'Status: active' && ufw allow 80,443/tcp >/dev/null || true
+
+systemctl daemon-reload
+systemctl enable --now -q nextly-api nextly-bot
+systemctl reload caddy || systemctl restart caddy
+systemctl restart nextly-api nextly-bot
+sleep 8
+curl -fsS "http://127.0.0.1:8000/health" && echo && echo "Nextly работает: https://$HOST  (логи: journalctl -u nextly-api -u nextly-bot -f)"

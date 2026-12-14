@@ -4,6 +4,7 @@ from typing import Literal
 
 import logging
 import re
+from decimal import Decimal
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException
@@ -16,6 +17,7 @@ from sqlalchemy.orm import selectinload
 from backend.api.daily import local_start
 from backend.api.deps import get_or_create_user, telegram_user
 from backend.core import off
+from backend.core.food_units import round_food
 from backend.core import clock
 from backend.database.db import AsyncSession, get_session
 from backend.database.models import BarcodeMiss, FavoriteProduct, FoodLog, Product, ProductCheck, User, UserBarcode
@@ -27,18 +29,13 @@ log = logging.getLogger(__name__)
 BARCODE = re.compile(r"\d{8,14}")
 
 
-# shortcut: drinks from Open Food Facts carry no density; by the name they count in ml at 1 g/ml (good to ±5%)
-LIQUID = re.compile(r"молоко|кефир|ряженк|айран|тан\b|снежок|простокваш|напит|сок\b|нектар|морс|компот|квас|лимонад|"
-                    r"вода\b|чай|кофе|капучино|латте|какао|пиво|вино|сидр|энергетик|кола|тоник|смузи|йогурт питьев|бульон")
-
-
 def product_out(p: Product) -> dict:
-    ml_g = p.ml_g or (1.0 if LIQUID.search(p.name.lower()) else None)
+    ml_g = p.ml_g
     return {
         "id": p.id, "name": p.name, "brand": p.brand, "category": p.category,
         "kcal": p.kcal, "protein_g": p.protein_g, "fat_g": p.fat_g, "carbs_g": p.carbs_g,
         "portion_g": p.portion_g, "portion_name": p.portion_name,
-        "piece_g": p.piece_g, "piece_name": p.piece_name, "ml_g": ml_g, "tbsp_g": p.tbsp_g or (round(15 * ml_g, 1) if ml_g else None),
+        "piece_g": p.piece_g, "piece_name": p.piece_name, "ml_g": ml_g, "tbsp_g": p.tbsp_g or (round_food(Decimal(str(ml_g))*15) if ml_g else None),
         "barcode": p.barcode, "unverified": bool(p.unverified),
     }
 

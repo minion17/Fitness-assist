@@ -34,15 +34,15 @@ def amount(text: str | None) -> tuple[int, float, bool] | None:
 
 
 def units(p: dict) -> dict:
-    """How to count an OFF product besides grams: a piece of a multipack or a labelled piece, the whole package,
-    a serving from the label; drinks in ml. shortcut: 1 ml = 1 g (milk 1.03, juice 1.05: within 5%)."""
+    """Only explicitly gram-based package/serving facts. Volume alone does not establish density."""
     out: dict = {}
     pack = amount(p.get("quantity"))
     q, unit = _num(p, "product_quantity"), str(p.get("product_quantity_unit") or "").lower()
     if not pack and q and unit in ("g", "ml"):
         pack = (1, q, unit == "ml")
-    liquid = bool(pack and pack[2])
-    serving = _num(p, "serving_quantity")
+    if pack and pack[2]:pack=None
+    serving_label=amount(p.get('serving_size'))
+    serving=serving_label[0]*serving_label[1] if serving_label and not serving_label[2] else None
     if pack and pack[0] > 1 and 1 <= pack[1] <= 1500:
         out.update(piece_g=pack[1], piece_name="шт")  # one of a multipack
     elif serving and 1 <= serving <= 1500 and PIECE.search(p.get("serving_size") or ""):
@@ -55,8 +55,6 @@ def units(p: dict) -> dict:
             out.update(portion_g=whole, portion_name="упаковка")
     if serving and 1 <= serving <= 1500 and "portion_g" not in out and all(abs(serving - out.get(k, -99)) > 1 for k in ("piece_g",)):
         out.update(portion_g=serving, portion_name="порция")
-    if liquid:
-        out["ml_g"] = 1.0
     return {k: round(v, 1) if isinstance(v, float) else v for k, v in out.items()}
 
 
@@ -72,9 +70,9 @@ def parse(data: dict) -> dict | None:
     if kcal is None and (kj := _num(n, "energy_100g")) is not None:
         kcal = kj / 4.184
     macros = [_num(n, k) for k in ("proteins_100g", "fat_100g", "carbohydrates_100g")]
-    if not name or kcal is None:
+    if not name or kcal is None or any(m is None for m in macros):
         return None
-    protein, fat, carbs = (m or 0.0 for m in macros)
+    protein, fat, carbs = macros
     # crowd-sourced data: reject physically impossible values instead of storing them
     if not (0 <= kcal <= 900 and all(0 <= m <= 100 for m in (protein, fat, carbs)) and protein + fat + carbs <= 101):
         return None

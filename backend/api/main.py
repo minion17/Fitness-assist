@@ -17,7 +17,8 @@ from sqlalchemy.orm import selectinload
 
 from backend.core import dev_auth
 from backend.core.config import settings
-from backend.core.search import alternatives, first_words, fuzzy_match, has_word, norm, starts_with_word, typo_pool, word_start
+from backend.core.search import (alternatives,first_words,fuzzy_match,has_word,norm,starts_with_word,typo_pool,word_start,
+                                 matching_query,query_words,fat_percentage,fat_pattern,candidate_allowed)
 from backend.core.gamification import MIN_WORKOUT_MINUTES, MIN_WORKOUT_SETS, level_progress
 from backend.core.nutrition import daily_targets
 from backend.core.programs import recommend
@@ -64,6 +65,7 @@ from backend.database.models import (
     WorkoutSet,
 )
 from backend.core import alerts, backup, barcode_misses, off_sync, popularity
+from backend.core.food_units import validate_counted_amount,round_food,scaled_food
 from backend.database import db as database
 from backend.database.rewards import award_xp, revoke_xp, settle_meal_xp, sync_evolution
 
@@ -285,28 +287,34 @@ async def search_products(
     user = await get_or_create_user(tg, session) if tg else None
     if user:
         owner = owner | (Product.owner_user_id == user.id)
-    groups = alternatives(q)
+    matched_query=matching_query(q)
+    groups = alternatives(matched_query)
     if not groups:
         return []
     # the plain substring lets the trigram index pick the candidates (147 → 31 ms on 120k products); the regex keeps
     # «a word starts with it» exact
     match = [and_(or_(*(Product.search_text.contains(a, autoescape=True) for a in alts)),
                   or_(*(word_start(Product.search_text, a) for a in alts))) for alts in groups]
+    fat=fat_percentage(q)
+    if fat is not None:match.append(Product.search_text.op('~')(fat_pattern(fat)))
+    literal_query=' '.join(norm(q).split())
+    exact_name=and_(Product.search_text.startswith(literal_query,autoescape=True),func.length(Product.name)==len(literal_query))
     firsts = first_words(q)
     mine = set(await session.scalars(select(FoodLog.product_id).where(FoodLog.user_id == user.id).distinct())) if user else set()
     rows = list(await session.scalars(
         select(Product).where(owner, *match)
-        .order_by(or_(*(starts_with_word(Product.search_text, w) for w in firsts)).desc(),
+        .order_by(exact_name.desc(),or_(*(starts_with_word(Product.search_text, w) for w in firsts)).desc(),
                   or_(*(has_word(Product.search_text, w) for w in firsts)).desc(),
                   or_(*(Product.search_text.startswith(a, autoescape=True) for a in groups[0])).desc(),  # «мол»: Молоко first
                   Product.id.in_(mine or [0]).desc(),  # inside a tier: a cookie once eaten must not beat «Мёд» for «мёд»
                   Product.brand.is_not(None),  # the plain product before its brands ("Молоко 2.5%" before 12 brands of it)
                   Product.category.in_(DISHES),  # «кура»: chicken before «Курица в сливочном соусе»
                   Product.eaten_count.desc(), func.length(Product.name), Product.name)
-        .limit(40)
+        .limit(200)
     ))
+    rows=[p for p in rows if candidate_allowed(q,p.name)]
     if len(rows) < 3:  # maybe a typo: compare with products that have a similar word (same first letter, similar length)
-        words = norm(q).split()
+        words = query_words(matched_query)
         seen = {p.id for p in rows}
         if database.trgm:  # the index finds words that look alike; Python then checks every word and the first letter
             await session.execute(text("SET LOCAL pg_trgm.word_similarity_threshold = 0.3"))
@@ -321,7 +329,8 @@ async def search_products(
         ids = [pid for score, _, pid in scored if score][: 20 - len(rows)]
         if ids:
             found = {p.id: p for p in await session.scalars(select(Product).where(Product.id.in_(ids)))}
-            rows += [found[i] for i in ids]
+            rows += [found[i] for i in ids if candidate_allowed(q,found[i].name)]
+    rows=rows[:40]
     if not rows and user and not quiet:
         await session.execute(insert(SearchMiss).values(q=" ".join(norm(q).split())[:100], day=clock.today())
                               .on_conflict_do_update(index_elements=["q", "day"], set_={"count": SearchMiss.count + 1}))
@@ -513,14 +522,14 @@ async def meal_xp(session: AsyncSession, user: User, day: date, meal_type: str) 
 
 
 def food_log_out(log: FoodLog) -> dict:
-    k = log.amount_g / 100  # product nutrition is per 100 g
     p = log.product
+    scaled=scaled_food(p,log.amount_g)
     return {
         "id": log.id, "meal_type": log.meal_type, "snack_slot": log.snack_slot, "amount_g": log.amount_g, "logged_at": log.logged_at.isoformat(),
         "unit": log.unit, "qty": log.qty,
         "product": product_out(p),
-        "kcal": round(p.kcal * k), "protein_g": round(p.protein_g * k, 1),
-        "fat_g": round(p.fat_g * k, 1), "carbs_g": round(p.carbs_g * k, 1),
+        "kcal": int(round_food(scaled['kcal'],0)), "protein_g": round_food(scaled['protein_g']),
+        "fat_g": round_food(scaled['fat_g']), "carbs_g": round_food(scaled['carbs_g']),
     }
 
 
@@ -530,6 +539,7 @@ async def add_food_log(body: FoodLogIn, tg: dict = Depends(telegram_user), sessi
     product = await session.get(Product, body.product_id)
     if product is None or product.owner_user_id not in (None, user.id):
         raise HTTPException(404, "Продукт не найден")
+    validate_counted_amount(product,body.amount_g,body.unit,body.qty)
     when, day = entry_time(body.day, body.meal_type, body.snack_slot)
     log = FoodLog(user_id=user.id, **{**body.model_dump(exclude={"day"}), **when})
     session.add(log)
@@ -549,14 +559,15 @@ async def get_food_logs(
     day = day or clock.today()
     # Day bounds computed in Python in the user's timezone, not func.date(): the DB may run in UTC.
     start = clock.local_start(day)
-    rows = await session.scalars(
+    rows = list(await session.scalars(
         select(FoodLog)
         .options(selectinload(FoodLog.product))
         .where(FoodLog.user_id == user.id, FoodLog.logged_at >= start, FoodLog.logged_at < start + timedelta(days=1))
         .order_by(FoodLog.logged_at)
-    )
+    ))
     items = [food_log_out(log) for log in rows]
-    totals = {k: round(sum(i[k] for i in items), 1) for k in ("kcal", "protein_g", "fat_g", "carbs_g")}
+    original=[scaled_food(log.product,log.amount_g) for log in rows]
+    totals = {k: round_food(sum(row[k] for row in original)) for k in ("kcal", "protein_g", "fat_g", "carbs_g")}
     return {"date": day.isoformat(), "items": items, "totals": totals}
 
 
@@ -588,7 +599,10 @@ async def change_food_log(log_id: int, body: FoodLogPatch, tg: dict = Depends(te
     if log is None or log.user_id != user.id:
         raise HTTPException(404, "Запись не найдена")
     if body.amount_g is not None:
+        validate_counted_amount(log.product,body.amount_g,body.unit,body.qty)
         log.amount_g, log.unit, log.qty = body.amount_g, body.unit, body.qty
+    elif body.unit is not None or body.qty is not None:
+        raise HTTPException(422,'Для изменения единицы укажи вес в граммах')
     was = log.meal_type
     if body.meal_type and body.meal_type != log.meal_type:
         # a snack keeps to its day: the slot is the entry's own local time

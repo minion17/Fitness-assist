@@ -17,7 +17,7 @@ import { api, ApiError, postJson, putJson, publicGet } from './telegram'
 import { MEALS, mealNow, type FoodDay, type FoodItem, type MealType, type Product } from './types'
 import { emojiSrc, foodIcon } from './foodIcon'
 import { FeedbackForm } from './Feedback'
-import { applyWanted, defaultAmount, fmtQty, parseQuery, unitWord, unitsFor, type Unit, type Wanted } from './units'
+import { applyWanted, defaultAmount, fmtQty, parseQuery, unitWord, unitsFor, roundFood, type Unit, type Wanted } from './units'
 import { Bar, Chevron, Ring, Sheet, Tip } from './ui'
 import { plural } from './plural'
 import { Icon } from './icons'
@@ -47,7 +47,7 @@ const MACROS = [
   { label: 'Углеводы', key: 'carbs_g', goal: 'carbs', color: 'var(--carbs)' },
 ] as const
 
-const r1 = (n: number) => (Math.round(n * 10) / 10).toLocaleString('ru-RU') // 35,5, not 35.5
+const r1 = (n: number) => roundFood(n,1).toLocaleString('ru-RU') // 35,5, not 35.5
 type RecentProduct = Product & { last_amount_g: number; meals?: Partial<Record<MealType, number>> }
 type TodayPlan = { finished: boolean; day?: number; upcoming?: string; next_start?: string | null; meals: (Meal & { completed: boolean; away?: boolean; vote?: 'like' | 'dislike' | null })[] }
 const planDay = (day: string) => new Date(`${day}T12:00`).toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })
@@ -83,38 +83,48 @@ function FoodRow({ item: i, canEdit, onDelete, onGrams, onMove, onCopyToday }: {
   const [open, setOpen] = useState(false)
   const [menu, setMenu] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
   const press = useRef<ReturnType<typeof setTimeout> | null>(null)
   const stopPress = () => { if (press.current) clearTimeout(press.current); press.current = null }
-  const act = (run: () => Promise<void>) => { setBusy(true); run().then(() => setMenu(false)).catch(() => {}).finally(() => setBusy(false)) }
+  const act = (run: () => Promise<void>) => { if(busy)return;setBusy(true);setError('');run().then(() => setMenu(false)).catch(() => setError('Изменение не сохранилось. Проверь связь и повтори')).finally(() => setBusy(false)) }
   const [drag, setDrag] = useState<number | null>(null) // live offset while the finger moves
   const [mode, setMode] = useState<'grams' | null>(null)
   const [grams, setGrams] = useState(String(i.amount_g))
   const start = useRef<{ x: number; y: number; base: number } | null>(null)
   const g = Number(grams.replace(',', '.'))
   const gramsOk = Number.isFinite(g) && g > 0 && g <= 5000
+  async function saveGrams() {
+    if(busy||!gramsOk)return
+    setBusy(true);setError('')
+    try { await onGrams(i.id,g);setMode(null);setOpen(false) }
+    catch { setError('Количество не сохранилось. Проверь связь и повтори') }
+    finally { setBusy(false) }
+  }
 
   if (mode === 'grams') return (
     <div className="row food-row-edit">
       <span className="food-icon" aria-hidden="true"><FoodEmoji e={foodIcon(i.product.name, i.product.category)} /></span>
       <div className="row-main"><div className="row-title">{i.product.name}</div>
         <div className="input-wrap grams-input"><input autoFocus inputMode="decimal" aria-label={`Граммы, ${i.product.name}`} value={grams}
-          onChange={(e) => setGrams(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && gramsOk) onGrams(i.id, g).then(() => setMode(null)) }} /><i>г</i></div>
+          onChange={(e) => setGrams(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void saveGrams() }} /><i>г</i></div>
       </div>
       <div className="confirm">
-        <button className="link" disabled={!gramsOk} onClick={() => onGrams(i.id, g).then(() => { setMode(null); setOpen(false) })}>Сохранить</button>
+        <button className="link" disabled={!gramsOk||busy} onClick={saveGrams}>Сохранить</button>
         <button className="link muted-link" onClick={() => setMode(null)}>Отмена</button>
       </div>
+      {error && <p className="error" role="alert">{error}</p>}
     </div>
   )
 
   const offset = drag ?? (open ? -ACTIONS_W : 0)
   return (
     <div className={i.id < 0 ? 'swipe pending' : 'swipe'} onContextMenu={(e) => { if (canEdit) e.preventDefault() }}>
+      {error && <p className="error" role="alert">{error}</p>}
       {canEdit && (
         <div className={`swipe-actions${drag === null ? '' : ' dragging'}`} aria-hidden={!open}
           style={{ clipPath: `inset(0 0 0 ${Math.max(0, ACTIONS_W + offset)}px)` }}>
           <button tabIndex={open ? 0 : -1} onClick={() => { setGrams(String(i.amount_g)); setMode('grams') }}>Граммы</button>
-          <button className="swipe-delete" tabIndex={open ? 0 : -1} onClick={() => { setOpen(false); onDelete(i.id).catch(() => {}) }}>Удалить</button>
+          <button className="swipe-delete" tabIndex={open ? 0 : -1} disabled={busy} onClick={() => { setOpen(false); act(() => onDelete(i.id)) }}>Удалить</button>
         </div>
       )}
       <div className={`row swipe-front${drag === null ? '' : ' dragging'}`} style={{ transform: `translateX(${offset}px)` }}
@@ -665,7 +675,7 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
   function done(p: Product, grams: number, undo?: (() => Promise<void>) | void) {
     haptic('light')
     keepQuery(q); setQueries(pastQueries()); setPortions(null)
-    setAdded((a) => [...a, { name: p.name, kcal: Math.round((p.kcal * grams) / 100), undo: undo || undefined }])
+    setAdded((a) => [...a, { name: p.name, kcal: roundFood((p.kcal * grams) / 100), undo: undo || undefined }])
     setJustAdded(p.id)
     setTimeout(() => setJustAdded((id) => (id === p.id ? null : id)), 1200)
     setPicked(null); setQ(''); setFound(null); setWanted(null); setThanks('')
@@ -676,8 +686,9 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
   /** "+" on a row: the last amount for recent products, else what the row shows (typed amount, a piece, a portion, 100 g). */
   async function quickAdd(p: Product | RecentProduct, amount?: { unit: Unit; qty: number }) {
     if (busy) return
+    if(!amount&&wanted?.unit&&!applyWanted(p,wanted)){setError('Для этой единицы нет пересчёта. Укажи вес в граммах');return}
     const shown = amount ?? ('last_amount_g' in p ? { unit: GRAM, qty: Number(p.last_amount_g) } : (wanted && applyWanted(p, wanted)) || defaultAmount(p))
-    const grams = Math.round(shown.qty * shown.unit.g * 10) / 10
+    const grams = roundFood(shown.qty * shown.unit.g,1)
     setBusy(true)
     setError('')
     try {
@@ -758,6 +769,7 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
     setChecked(false)
     setPicked(p)
     const typed = wanted && q.trim().length >= 2 ? applyWanted(p, wanted) : null // "яйцо 2" opens with 2 шт
+    if(wanted?.unit&&!typed){setUnit(GRAM);setGrams('');setError('Для этой единицы нет пересчёта. Укажи вес в граммах');return}
     if (typed) { setUnit(typed.unit); setGrams(fmtQty(typed.qty)); return }
     if ('last_amount_g' in p) { setUnit(GRAM); setGrams(String(p.last_amount_g)); return }
     const d = defaultAmount(p)
@@ -783,7 +795,8 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
           const items = await Promise.all(list.map(async (part) => {
             const r = await searchQuery(part, ctrl.signal)
             const p = r.items[0] ?? null
-            const a = p ? (r.wanted && applyWanted(p, r.wanted)) || defaultAmount(p) : { unit: GRAM, qty: 0 }
+            const typed=p&&r.wanted?applyWanted(p,r.wanted):null
+            const a = p&&!(r.wanted?.unit&&!typed) ? typed || defaultAmount(p) : { unit: GRAM, qty: 0 }
             return { part, p, ...a }
           }))
           if (!ctrl.signal.aborted) setMany({ q, items })
@@ -803,12 +816,14 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
     setBusy(true); setError('')
     const s = meal === 'snack' ? slot : null
     try {
-      for (const { p, unit: u, qty: n } of many.items) {
-        if (!p) continue
-        const grams = Math.round(n * u.g * 10) / 10
+      for (const item of many.items) {
+        const {p,unit:u,qty:n}=item
+        if (!p||n<=0) continue
+        const grams = roundFood(n * u.g,1)
         eaten(p)
         const undo = await (u.label === 'г' ? onAdd(p.id, grams, meal, s) : onAdd(p.id, grams, meal, s, { unit: u.label, qty: n }))
-        setAdded((a) => [...a, { name: p.name, kcal: Math.round((p.kcal * grams) / 100), undo: undo || undefined }])
+        setMany(current=>current?{...current,items:current.items.filter(x=>x!==item)}:current)
+        setAdded((a) => [...a, { name: p.name, kcal: roundFood((p.kcal * grams) / 100), undo: undo || undefined }])
       }
       searchCache.clear(); haptic('light')
       setQ(''); setMany(null); setFound(null)
@@ -845,7 +860,7 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
     // everything for what the user would add: the amount typed ("яйцо 2"), else one piece / portion / 100 g
     const shown = (wanted && applyWanted(p, wanted)) || defaultAmount(p)
     const k = (shown.qty * shown.unit.g) / 100
-    const kcal = Math.round(p.kcal * k)
+    const kcal = roundFood(p.kcal * k)
     const amount = `${fmtQty(shown.qty)} ${unitWord(shown.unit.label, shown.qty)}`
     const open = portions === p.id
     return (
@@ -867,7 +882,7 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
           <div className="portion-row" role="group" aria-label={`Порция: ${p.name}`}>
             {portionsFor(p).map((o) => (
               <button type="button" key={o.qty} className="habit-chip" disabled={busy} onClick={() => quickAdd(p, o)}>
-                {({ 0.5: '½' } as Record<number, string>)[o.qty] ?? o.qty} {o.unit.label}<small> · {Math.round((p.kcal * o.qty * o.unit.g) / 100)}</small>
+                {({ 0.5: '½' } as Record<number, string>)[o.qty] ?? o.qty} {o.unit.label}<small> · {roundFood((p.kcal * o.qty * o.unit.g) / 100)}</small>
               </button>
             ))}
           </div>
@@ -886,11 +901,11 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
   }
 
   const qty = Number(grams.replace(',', '.'))
-  const g = Math.round(qty * unit.g * 10) / 10 // grams
+  const g = roundFood(qty * unit.g,1) // grams
   const valid = Number.isFinite(g) && g > 0 && g <= 5000
 
   async function add() {
-    if (!picked || !valid) return
+    if (!picked || !valid || busy) return
     setBusy(true)
     setError('')
     try {
@@ -1004,7 +1019,7 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
                   {(list === 'recent' ? recentForMeal! : favorites).map((p, i, all) => {
                     const d = 'last_amount_g' in p ? { unit: GRAM, qty: Number(p.last_amount_g) } : defaultAmount(p)
                     const amount = `${fmtQty(d.qty)} ${unitWord(d.unit.label, d.qty)}`
-                    const kcal = Math.round((p.kcal * d.qty * d.unit.g) / 100)
+                    const kcal = roundFood((p.kcal * d.qty * d.unit.g) / 100)
                     // what this meal usually has heads the list; the rest of the recent ones follow under their own line
                     const usual = (x: Product | RecentProduct) => 'meals' in x && (x.meals?.[meal] ?? 0) > 0
                     const head = list !== 'recent' ? null : i === 0 && usual(p) ? `Обычно на ${MEALS[meal].toLowerCase()}`
@@ -1032,17 +1047,17 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
               <p className="list-head">{parts.length} {plural(parts.length, 'продукт', 'продукта', 'продуктов')} одной строкой</p>
               {many?.q !== q ? <p className="sub">Ищем…</p> : (
                 <div className="list">
-                  {many.items.map(({ part, p, qty: n, unit: u }) => p ? (
-                    <div className="row" key={part}>
+                  {many.items.map(({ part, p, qty: n, unit: u },index) => p ? (
+                    <div className="row" key={`${index}-${part}`}>
                       <span className="food-icon" aria-hidden="true"><FoodEmoji e={foodIcon(p.name, p.category)} /></span>
-                      <div className="row-main"><div className="row-title">{p.name}</div><div className="row-sub">{fmtQty(n)} {unitWord(u.label, n)}</div></div>
-                      <span className="row-end">{Math.round((p.kcal * n * u.g) / 100)} ккал</span>
+                      <div className="row-main"><div className="row-title">{p.name}</div><div className="row-sub">{n>0?`${fmtQty(n)} ${unitWord(u.label,n)}`:'Нет пересчёта: укажи вес в граммах в запросе'}</div></div>
+                      <span className="row-end">{roundFood((p.kcal * n * u.g) / 100)} ккал</span>
                     </div>
-                  ) : <p className="sub" key={part}>«{part}» не нашли. Добавь его отдельно</p>)}
+                  ) : <p className="sub" key={`${index}-${part}`}>«{part}» не нашли. Добавь его отдельно</p>)}
                 </div>
               )}
-              {many?.q === q && many.items.some((x) => x.p) && (() => {
-                const n = many.items.filter((x) => x.p).length
+              {many?.q === q && many.items.some((x) => x.p&&x.qty>0) && (() => {
+                const n = many.items.filter((x) => x.p&&x.qty>0).length
                 const kcal = many.items.reduce((t, x) => t + (x.p ? (x.p.kcal * x.qty * x.unit.g) / 100 : 0), 0)
                 return <button className="btn" disabled={busy} onClick={addMany}>Добавить {n} {plural(n, 'продукт', 'продукта', 'продуктов')} · {Math.round(kcal)} ккал</button>
               })()}
@@ -1130,7 +1145,7 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
           </div>
           {valid && ( // what this amount is, big: it changes as the amount does
             <div className="amount-sum" aria-live="polite">
-              <div className="amount-kcal"><strong>{Math.round((picked.kcal * g) / 100)}</strong> ккал{kcalLeft !== undefined && <small>{leftAfter((picked.kcal * g) / 100)}</small>}</div>
+              <div className="amount-kcal"><strong>{roundFood((picked.kcal * g) / 100)}</strong> ккал{kcalLeft !== undefined && <small>{leftAfter((picked.kcal * g) / 100)}</small>}</div>
               <div className="amount-macros">
                 <span className="macro-chip p"><b>{r1((picked.protein_g * g) / 100)}</b> белки</span>
                 <span className="macro-chip f"><b>{r1((picked.fat_g * g) / 100)}</b> жиры</span>

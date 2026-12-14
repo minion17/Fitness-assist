@@ -86,6 +86,7 @@ def variants(word: str) -> list[str]:
     if similar(word, key) < 0.85:
         key = word
     out = [word, key, *SYNONYMS.get(key, [])]  # a typo of an everyday word: "кртошка" -> "картошка" -> "картофель"
+    if re.fullmatch(r'\d+[.,]\d+%?',word):out += [word.replace(',','.'),word.replace('.',',')]
     if word in ENGLISH:
         return list(dict.fromkeys([word, ENGLISH[word], *SYNONYMS.get(ENGLISH[word], [])]))
     if re.fullmatch(r"[a-z\[\];',.`]+", word):
@@ -95,7 +96,47 @@ def variants(word: str) -> list[str]:
 
 def alternatives(q: str) -> list[list[str]]:
     """Per query word, the stems any of which must start a word of the product ("картошка" → картошк | картофел)."""
-    return [list(dict.fromkeys(stem(v) for v in variants(w))) for w in norm(q).split()]
+    return [list(dict.fromkeys(stem(v) for v in variants(w))) for w in query_words(q)]
+
+
+def query_words(q):
+    return re.findall(r"[a-z]+(?:[\[\];',`][a-z]+)+|[a-zа-я0-9]+(?:[.,]\d+)?%?",norm(q))
+
+
+def fat_percentage(q):
+    if not re.search(r'\b(?:молок|творог|кефир|сметан|сливк|сыр\b|йогурт)',norm(q)):return None
+    if re.search(r'\d+(?:[.,]\d+)?\s*[-–]\s*\d+(?:[.,]\d+)?\s*%',norm(q)):return None
+    explicit=list(re.finditer(r'(?<![\d.,])\d+(?:[.,]\d+)?\s*%',norm(q)))
+    for m in explicit or re.finditer(r'(?<![\d.,])\d+(?:[.,]\d+)?\s*%?(?![\d.,])',norm(q)):
+        if re.match(r'\s*(?:кг|гр|г|мл|л|шт|месяц[а-я]*|мес|лет|год[а-я]*)(?![а-я])',norm(q)[m.end():]):continue
+        value=m[0].strip().rstrip('%').strip().replace(',','.')
+        if float(value)<=100:return str(float(value)).removesuffix('.0')
+    return None
+
+
+def fat_pattern(value):
+    whole,_,fraction=value.partition('.')
+    number=re.escape(whole)+(r'[.,]'+re.escape(fraction)+r'0*' if fraction else r'(?:[.,]0+)?')
+    return r'(^|[^0-9.,])'+number+r'\s*%'
+
+
+def matching_query(q):
+    words=query_words(re.sub(r'\b(?:сырой|сырая|сырое|сырые|сухой|сухая|сухое|сухие|готовый|готовая|готовое|готовые)\b',' ',norm(q)))
+    if fat_percentage(q) is not None:words=[w for w in words if not re.fullmatch(r'\d+(?:[.,]\d+)?%?',w)]
+    return ' '.join(words)
+
+
+def candidate_allowed(q,name):
+    query,text=norm(q),norm(name)
+    fat=fat_percentage(q)
+    if fat is not None and not re.search(fat_pattern(fat),text):return False
+    main=re.split(r'\b(?:со? вкусом|с добавлением)\b',text)[0]
+    cooked=bool(re.search(r'\b(?:готов|отвар|варен|жарен|запеч|тушен)|\bсу[ -]?вид',main))
+    frozen=bool(re.search(r'заморож|морожен|\bзам\.',main))
+    if re.search(r'\bготов(?:ый|ая|ое|ые)\b',query) and not cooked:return False
+    if re.search(r'\bсыр(?:ой|ая|ое|ые)\b',query) and (cooked or re.search(r'копчен|вялен|солен|марин|консерв',main)):return False
+    if re.search(r'\bсух(?:ой|ая|ое|ие)\b',query) and (cooked or frozen or re.search(r'гарнир|с овощ|с гриб',main)):return False
+    return True
 
 
 def first_words(q: str) -> list[str]:

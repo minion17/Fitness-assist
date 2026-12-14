@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-14",
+  "repository": "minion17/Fitness-assist",
+  "base_commit": "b98fef20560dd836ec05d38867514f8c40e3acf8",
+  "branch": "nextly/food-tests",
+  "baseline_backend_passed": 228,
+  "baseline_frontend_passed": 277,
+  "backend_passed": 270,
+  "frontend_passed": 284,
+  "controlled_backend_cases_passed": 42,
+  "controlled_backend_cases_total": 42,
+  "new_user_flow_component_cases_passed": 4,
+  "build_and_types_passed": true,
+  "lint_errors": 0,
+  "lint_warning_lines": 73,
+  "production_changed": false,
+  "merge_performed": false,
+  "schema_migration_performed": false,
+  "browser": {
+    "environment": "isolated localhost Mini App",
+    "test_user": "dev=31",
+    "initial_rice_per_100g": {
+      "kcal": 130,
+      "protein_g": 2.7,
+      "fat_g": 0.3,
+      "carbs_g": 28
+    },
+    "saved_150g": {
+      "kcal": 195,
+      "protein_g": 4.1,
+      "fat_g": 0.5,
+      "carbs_g": 42
+    },
+    "edited_200g": {
+      "kcal": 260,
+      "protein_g": 5.4,
+      "fat_g": 0.6,
+      "carbs_g": 56
+    },
+    "persisted_after_reload": true,
+    "deleted_and_absent_after_reload": true,
+    "unknown_ml_conversion_blocked": true,
+    "telegram_webview_tested": false,
+    "physical_camera_tested": false
+  },
+  "remaining": [
+    "Missing branded SKUs in the repository-seeded source snapshot; see catalogue-probes.json",
+    "Legacy assumed density/unknown-as-zero values require source verification",
+    "End-to-end lost-acknowledgement/offline replay idempotency is not implemented; App.tsx is shared with another active task",
+    "Telegram WebView and physical camera not checked"
+  ]
+}

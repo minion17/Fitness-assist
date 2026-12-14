@@ -174,7 +174,7 @@ def test_food_diary_totals_and_xp(client, seeded):
 
     day = client.get("/api/food-logs", headers=h).json()
     assert len(day["items"]) == 2
-    assert day["totals"]["kcal"] == 242 + 60  # 121 * 0.5 = 60.5 -> 60
+    assert day["totals"]["kcal"] == 302.5  # sum the original 121 kcal/100g * 250g, then round once
 
     assert client.post("/api/food-logs", headers=h, json={"product_id": 10**9, "amount_g": 100, "meal_type": "lunch"}).status_code == 404
     assert client.post("/api/food-logs", headers=h, json={"product_id": pid, "amount_g": 0, "meal_type": "lunch"}).status_code == 422
@@ -449,10 +449,10 @@ def test_off_parse():
     ok = {"status": 1, "product": {"product_name": "Milk", "product_name_ru": "Молоко 3,2%", "brands": "Простоквашино, ПепсиКо",
           "nutriments": {"energy-kcal_100g": 59, "proteins_100g": 2.9, "fat_100g": 3.2, "carbohydrates_100g": 4.7}}}
     assert parse(ok) == {"name": "Молоко 3,2%", "brand": "Простоквашино", "kcal": 59, "protein_g": 2.9, "fat_g": 3.2, "carbs_g": 4.7}
-    kj = {"status": 1, "product": {"product_name": "Сок", "nutriments": {"energy_100g": 188}}}
-    assert parse(kj)["kcal"] == 45 and parse(kj)["protein_g"] == 0  # kJ converted, missing macros = 0
+    kj = {"status": 1, "product": {"product_name": "Сок", "nutriments": {"energy_100g": 188,"proteins_100g":0,"fat_100g":0,"carbohydrates_100g":11.3}}}
+    assert parse(kj)["kcal"] == 45 and parse(kj)["protein_g"] == 0  # kJ converted; explicit zero is preserved
     quoted = {"status": 1, "product": {"product_name": "Сок &quot;яблоко вишня&quot;", "brands": "Сады &amp; Ко",
-              "nutriments": {"energy-kcal_100g": 45}}}
+              "nutriments": {"energy-kcal_100g": 45,"proteins_100g":0,"fat_100g":0,"carbohydrates_100g":11.3}}}
     assert (parse(quoted)["name"], parse(quoted)["brand"]) == ('Сок "яблоко вишня"', "Сады & Ко")
     assert parse({"status": 0}) is None
     assert parse({"status": 1, "product": {"product_name": "Без КБЖУ", "nutriments": {}}}) is None
@@ -462,13 +462,12 @@ def test_off_parse():
 def test_off_units_from_package_and_serving():
     from backend.core.off import units
 
-    assert units({"quantity": "500 мл", "serving_size": "200 мл", "serving_quantity": 200}) == {
-        "piece_g": 500.0, "piece_name": "упаковка", "portion_g": 200.0, "portion_name": "порция", "ml_g": 1.0}
+    assert units({"quantity": "500 мл", "serving_size": "200 мл", "serving_quantity": 200}) == {}  # volume is not mass
     assert units({"quantity": "6 x 50 г"}) == {"piece_g": 50.0, "piece_name": "шт", "portion_g": 300.0, "portion_name": "упаковка"}
     assert units({"quantity": "40 г", "serving_size": "1 батончик (40 г)", "serving_quantity": 40}) == {"piece_g": 40.0, "piece_name": "шт"}
-    assert units({"product_quantity": "330", "product_quantity_unit": "ml"})["ml_g"] == 1.0
-    assert units({"quantity": "0.33l"})["piece_g"] == 330.0
-    assert units({"quantity": "5 л"}) == {"ml_g": 1.0}  # too big to be "one", still counted in ml
+    assert units({"product_quantity": "330", "product_quantity_unit": "ml"}) == {}
+    assert units({"quantity": "0.33l"}) == {}
+    assert units({"quantity": "5 л"}) == {}
     assert units({}) == {} and units({"quantity": "без веса"}) == {}
 
 
@@ -1237,7 +1236,7 @@ def test_change_grams_of_a_diary_entry(client, seeded):
     assert client.patch(f"/api/food-logs/{log['id']}", headers=other, json={"amount_g": 50}).status_code == 404
     assert client.patch(f"/api/food-logs/{log['id']}", headers=h, json={"amount_g": 0}).status_code == 422
     r = client.patch(f"/api/food-logs/{log['id']}", headers=h, json={"amount_g": 250}).json()
-    assert r["amount_g"] == 250 and r["kcal"] == round(log["kcal"] * 2.5)
+    assert r["amount_g"] == 250 and r["kcal"] == 303  # 121 * 2.5 = 302.5, same half-up rule as the preview
 
 
 def test_open_food_facts_bulk_sync(client, seeded, tmp_path, monkeypatch):
@@ -1286,10 +1285,10 @@ def test_open_food_facts_bulk_sync(client, seeded, tmp_path, monkeypatch):
     assert client.get("/api/products/search", params={"q": f"кефир тестовый {code}"}).json()[0]["name"] == f"Кефир тестовый {code}"
 
     # a new version of the sync goes over again and adds the package to products it already has
-    page1[0]["quantity"] = "900 мл"
+    page1[0]["quantity"] = "900 г"  # an explicitly weighed package; volume alone cannot supply grams
     monkeypatch.setattr(off_sync, "VERSION", off_sync.VERSION + 1)
     found = client.portal.call(go)
-    assert (found[0].piece_g, found[0].piece_name, found[0].ml_g, found[0].kcal) == (900, "упаковка", 1.0, 53)
+    assert (found[0].piece_g, found[0].piece_name, found[0].ml_g, found[0].kcal) == (900, "упаковка", None, 53)
 
 
 def test_errors_reach_the_owner_once(client, seeded, monkeypatch):

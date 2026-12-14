@@ -1,0 +1,86 @@
+[
+  {
+    "name": "Молоко QA 2.5%",
+    "kcal": 52,
+    "protein_g": 3,
+    "fat_g": 2.5,
+    "carbs_g": 4.5,
+    "ml_g": 1.03
+  },
+  {
+    "name": "Молоко QA 3.2%",
+    "kcal": 60,
+    "protein_g": 3,
+    "fat_g": 3.2,
+    "carbs_g": 4.7
+  },
+  {
+    "name": "Рис QA сухой",
+    "kcal": 350,
+    "protein_g": 7,
+    "fat_g": 1,
+    "carbs_g": 78
+  },
+  {
+    "name": "Рис QA отварной",
+    "kcal": 130,
+    "protein_g": 2.7,
+    "fat_g": 0.3,
+    "carbs_g": 28
+  },
+  {
+    "name": "Грудка куриная QA охлажденная",
+    "kcal": 110,
+    "protein_g": 23,
+    "fat_g": 1,
+    "carbs_g": 0
+  },
+  {
+    "name": "Грудка куриная QA отварная",
+    "kcal": 165,
+    "protein_g": 31,
+    "fat_g": 3.6,
+    "carbs_g": 0
+  },
+  {
+    "name": "Фасоль QA в томатном соусе",
+    "kcal": 93,
+    "protein_g": 5.1,
+    "fat_g": 0.4,
+    "carbs_g": 16
+  },
+  {
+    "name": "Батончик QA",
+    "kcal": 400,
+    "protein_g": 12,
+    "fat_g": 16,
+    "carbs_g": 52,
+    "piece_g": 40,
+    "piece_name": "шт",
+    "portion_g": 80,
+    "portion_name": "порция",
+    "barcode": "2000000999996"
+  },
+  {
+    "name": "Мёд QA",
+    "kcal": 300,
+    "protein_g": 0.1,
+    "fat_g": 0,
+    "carbs_g": 75
+  },
+  {
+    "name": "Йогурт QA Активиа",
+    "brand": "Activia",
+    "kcal": 66,
+    "protein_g": 4,
+    "fat_g": 2,
+    "carbs_g": 8
+  },
+  {
+    "name": "Контроль округления QA",
+    "kcal": 49,
+    "protein_g": 4.9,
+    "fat_g": 4.9,
+    "carbs_g": 4.9
+  }
+]

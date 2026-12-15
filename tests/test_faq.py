@@ -30,3 +30,20 @@ def test_every_bot_callback_prefix_is_used_once():
     src = (Path(__file__).resolve().parents[1] / "backend" / "bot" / "chat.py").read_text(encoding="utf-8")
     prefixes = re.findall(r'callback_query\(F\.data\.startswith\("([a-z]+:)"\)\)', src)
     assert [p for p, n in Counter(prefixes).items() if n > 1] == []
+
+
+def test_faq_topic_questions_do_not_steal_each_other():
+    """Every entry must be found by its own question text (a regression net for keys that overlap)."""
+    for i in faq.data()["items"]:
+        assert faq.find(i["q"])["id"] == i["id"], i["q"]
+
+
+def test_faq_api_serves_topics_and_answers(client, seeded):
+    from tests.conftest import make_init_data
+
+    h = {"Authorization": f"tma {make_init_data({'id': 424242, 'first_name': 'F'})}"}
+    r = client.get("/api/faq", headers=h)
+    assert r.status_code == 200
+    d = r.json()
+    assert len(d["items"]) >= 100 and {i["topic"] for i in d["items"]} <= {t["id"] for t in d["topics"]} and "keys" not in d["items"][0]
+    assert client.get("/api/faq").status_code in (401, 403)

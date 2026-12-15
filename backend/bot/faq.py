@@ -15,12 +15,16 @@ def data() -> dict:
     return json.loads(PATH.read_text(encoding="utf-8"))
 
 
+def norm(text: str) -> str:
+    return re.sub(r"\s+", " ", text.lower().replace("ё", "е")).strip(" ?!.")
+
+
 def find(text: str) -> dict | None:
     """The best answer for a typed question, or None when nothing fits well enough (then Nex answers)."""
-    t = re.sub(r"\s+", " ", text.lower().replace("ё", "е"))
+    t = norm(text)
     best, top = None, MIN_SCORE - 1
     for item in data()["items"]:
-        score = sum(len(k) for k in item["keys"] if k in t)
+        score = sum(len(k) for k in {*item["keys"], norm(item["q"])} if k in t)  # the question itself is a key: a tapped/pasted question always lands
         if score > top:
             best, top = item, score
     return best

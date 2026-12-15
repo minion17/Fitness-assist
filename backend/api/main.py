@@ -40,6 +40,7 @@ from backend.api.report import router as report_router
 from backend.api.library import router as library_router
 from backend.api.workout_import import router as workout_import_router
 from backend.api.teams import router as teams_router
+from backend.api.faq import router as faq_router
 from backend.api.feedback import router as feedback_router
 from backend.api.quick_food import product_out, router as quick_food_router
 from backend.api.quests import router as quests_router
@@ -1061,6 +1062,7 @@ async def yesterday_meals(tg: dict, session: AsyncSession) -> dict:
 
 
 app.include_router(ai_router)
+app.include_router(faq_router)
 app.include_router(feedback_router)
 app.include_router(daily_router)
 app.include_router(wrap_router)

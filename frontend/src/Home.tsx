@@ -3,6 +3,7 @@ import Checkin from './Checkin'
 import { Mascot } from './Mascot'
 import { dayMascotEmotion } from './mascotSkins'
 import Fasting from './Fasting'
+import Faq from './Faq'
 import { useRef, useState, type ReactNode } from 'react'
 import type { Targets } from './profile'
 import { Sheet, Chevron } from './ui'
@@ -277,6 +278,7 @@ export default function Home(props: {
       {props.canEdit && !props.loading && <Checkin />}
       {props.canEdit && !props.loading && props.tTip && <TestosteroneTip text={props.tTip} />}
       {props.canEdit && !props.loading && <Fasting home refresh={day.totals.kcal} />}
+      {props.canEdit && !props.loading && <Faq />}
       {habitsOpen && <Sheet title="Привычки" onClose={() => setHabitsOpen(false)}>{props.habits}</Sheet>}
       {arranging && <Sheet title="Дополнительные действия" onClose={() => setArranging(false)}>
         <div className="home-extra-actions">{props.habits}{props.quests}{props.weight}

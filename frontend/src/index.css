@@ -2843,3 +2843,8 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 .faq-list li + li { border-top: 1px solid var(--line); }
 .faq-q { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; background: none; border: 0; color: inherit; font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
 .faq-a { margin: 0 0 12px; line-height: 1.5; white-space: pre-line; }
+.faq-body { min-height: 60vh; display: flex; flex-direction: column; gap: 10px; }
+.faq-body .habit-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -2px; padding: 2px; }
+.faq-body .habit-chip { flex: none; }
+.faq-body .faq-list { margin: 0; }
+.faq-body input[type='search']::-webkit-search-cancel-button { filter: invert(.6); }

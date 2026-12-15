@@ -2848,3 +2848,11 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 .faq-body .habit-chip { flex: none; }
 .faq-body .faq-list { margin: 0; }
 .faq-body input[type='search']::-webkit-search-cancel-button { filter: invert(.6); }
+
+/* План дня: из чего складывается процент */
+.mascot-more { margin-top: 6px; padding: 0; background: none; border: 0; color: var(--accent); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.plan-list { list-style: none; margin: 12px 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.plan-row { display: flex; flex-direction: column; gap: 6px; }
+.plan-row p { margin: 0; }
+.plan-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.plan-head .warn { color: var(--warn); font-size: 14px; }

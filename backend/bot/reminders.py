@@ -405,7 +405,7 @@ async def candidates(session, user: User, cfg: ReminderSettings, now: datetime) 
     if getattr(cfg, "checkin", False) and due(cfg.checkin_at or "09:00", now) and \
             not await session.get(DailyCheckin, (user.id, today)):
         out.append((f"{today}:checkin", "☀️ Доброе утро! Некс на связи: как спалось?", NO_CARD,
-                    [("<6 ч", "cb:sl:1"), ("6–7", "cbr:sl:2"), ("7–8", "cbr:sl:3"), ("8+", "cbr:sl:4")]))
+                    [("<6 ч", "cb:sn:1"), ("6–7", "cbr:sn:2"), ("7–8", "cbr:sn:3"), ("8+", "cbr:sn:4")]))
     if clock.local(user.created_at).date() == today - timedelta(days=2) and due("13:00", now):
         out.append(await day_three_tip(session, user))
     if now.weekday() != 6 and due(GROUP_TIP_AT, now) and clock.local(user.created_at).date() <= today - timedelta(days=7):

@@ -5,12 +5,13 @@
 # An optional /root/restore.dump (a backup from backups/) is loaded once, before the first start.
 # Touches nothing outside /opt/nextly, the nextly-* services and one Caddy site (other things on the server stay as they are).
 set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a  # nothing here may ask a question: the script runs from a pipe
 APP=/opt/nextly
 IP=$(curl -fsS https://api.ipify.org)
 HOST=${NEXTLY_HOST:-${IP//./-}.sslip.io}  # a real HTTPS name for the bare IP, no domain to buy
 
 apt-get update -qq
-apt-get install -y -qq git postgresql python3-venv python3-pip caddy curl ca-certificates
+apt-get install -y -qq git postgresql-16 python3-venv python3-pip caddy curl ca-certificates
 node -v 2>/dev/null | grep -q '^v2[2-9]' || { curl -fsSL https://deb.nodesource.com/setup_22.x | bash - ; apt-get install -y -qq nodejs; }
 id nextly >/dev/null 2>&1 || useradd --system --home "$APP" --shell /usr/sbin/nologin nextly
 

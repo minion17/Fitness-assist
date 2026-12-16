@@ -593,6 +593,48 @@ def test_reminder_settings_and_collect(client, seeded):
     assert noon[0][1]().startswith(b"\x89PNG")  # the card renders
 
 
+def test_reminders_daily_cap_leaves_what_the_user_set_up(client, seeded):
+    import random
+    from datetime import datetime
+
+    from sqlalchemy import select
+
+    from backend.bot.reminders import collect, soft
+    from backend.database.db import SessionLocal
+    from backend.database.models import ReminderSent, User
+    from conftest import USER, make_init_data
+
+    assert soft("2026-12-16:lunch") and soft("2026-12-16:water12:00") and soft("2026-12-16:protein")
+    assert not soft("2026-12-16:weekly") and not soft("2026-12-16:habits09:00") and not soft("2026-12-16:checkin") and not soft("2026-12-16:fast_open")
+
+    now = datetime.now().astimezone().replace(hour=14, minute=5, second=0, microsecond=0)
+    day = now.date()
+
+    def user_with(sent: list[str]) -> int:
+        tg = random.randint(3 * 10**9, 4 * 10**9)
+        h = {"Authorization": f"tma {make_init_data({**USER, 'id': tg})}"}
+        client.put("/api/profile", headers=h, json=PROFILE)
+
+        async def seed():
+            async with SessionLocal() as s:
+                uid = await s.scalar(select(User.id).where(User.telegram_id == tg))
+                s.add_all(ReminderSent(user_id=uid, key=f"{day}:{k}") for k in sent)
+                await s.commit()
+        client.portal.call(seed)
+        return tg
+
+    async def run():
+        async with SessionLocal() as s:
+            return await collect(s, now)
+
+    def got(tg):
+        return [t for chat, t, _, _ in client.portal.call(run) if chat == tg]
+
+    full = user_with(["weekly", "checkin", "habits09:00", "a", "b", "c"])  # three nudges already sent today; the others are not counted
+    assert not any("обед" in t for t in got(full))
+    room = user_with(["weekly", "a", "b"])  # two sent: a meal still goes out
+    assert any("обед" in t for t in got(room))
+
 def test_user_products_become_shared_after_three_confirmations(client):
     import random
 

@@ -35,11 +35,19 @@ Buttons = list[tuple[str, str]] | None
 # (time, share of the daily goal that should be drunk by then)
 WATER_CHECKS = (("12:00", 0.35), ("16:00", 0.6), ("19:00", 0.85))
 PROTEIN_CHECK = "16:30"  # the afternoon protein check (meal reminders on)
+SOFT_CAP = 3  # "nudges" per day (meals, water, protein, streak, workout, tips); what the user set up or asked for is not counted
+WATER_CAP = 2  # water yields to the rest: it only goes while fewer than this many nudges were sent
+EXEMPT = ("weekly", "norm", "close", "fast_", "plan", "habits", "checkin", "onb")  # key suffixes: the week's summary, a plan, a habit's own time, the sleep question
 WINDOW = timedelta(minutes=45)  # a reminder missed by a restart is still sent within this window, not hours later
 
 
 def liters(ml: float) -> str:
     return f"{ml / 1000:.2f}".rstrip("0").rstrip(".").replace(".", ",")
+
+
+def soft(key: str) -> bool:
+    """A nudge that counts towards the daily cap (keys look like "2026-11-01:lunch")."""
+    return not key.partition(":")[2].startswith(EXEMPT)
 
 
 def due(at: str, now: datetime) -> bool:
@@ -433,11 +441,17 @@ async def collect(session, now: datetime) -> list[tuple[int, str, Render, Button
         clock.use_tz(user.device_tz)
         cfg = cfg or ReminderSettings(meals=True, water=True, streak=True, weekly=True, workout=True, checkin=True, breakfast_at="10:00",
                                       lunch_at="14:00", dinner_at="20:00", streak_at="21:00", weekly_at="19:00", workout_at="09:00")
+        day = clock.local(now).date()
+        nudged = sum(soft(k) for k in await session.scalars(
+            select(ReminderSent.key).where(ReminderSent.user_id == user.id, ReminderSent.key.like(f"{day}:%"))))
         for key, text, card, buttons in await candidates(session, user, cfg, clock.local(now)):
+            if soft(key) and nudged >= (WATER_CAP if key.partition(":")[2].startswith("water") else SOFT_CAP):
+                continue  # not recorded as sent: it goes out later only if its window is still open, and by then the day is just as full
             fresh = await session.scalar(
                 insert(ReminderSent).values(user_id=user.id, key=key).on_conflict_do_nothing().returning(ReminderSent.key)
             )
             if fresh:
+                nudged += soft(key)
                 messages.append((user.telegram_id, text, card, buttons))
     clock.use_tz(None)
     for user, key, text in await nudges(session, now):

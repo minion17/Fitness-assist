@@ -23,6 +23,7 @@ import { animate, canMorph, tabSwitch } from './motion'
 import Consent, { PrivacyCard, type ConsentState } from './Consent'
 import FeedbackCard from './Feedback'
 import EnergyCard from './Energy'
+import IntakeCard from './Intake'
 import ReportCard from './Report'
 import { CoachAccess, CoachClients } from './Coach'
 import { canStory, shareStory } from './story'
@@ -799,7 +800,7 @@ function NextlyApp() {
         {tab === 'profile' && (
           <Profile synced={synced} progress={xp} data={me} onEdit={() => setEditing(true)} theme={theme} canEdit={canEdit}
             awards={ach.items} onAwards={() => { try { sessionStorage.setItem('setly-progress-part', 'awards') } catch { /* private mode */ } go('progress') }}
-            top={canEdit && <CoachClients />} share={canEdit && <><CoachAccess /><ReportCard /></>} help={canEdit && <FeedbackCard />}
+            top={canEdit && <CoachClients />} share={canEdit && <><CoachAccess /><IntakeCard /><ReportCard /></>} help={canEdit && <FeedbackCard />}
             privacy={canEdit && consent && <PrivacyCard consent={consent} onHealth={(health) => {
               setConsent({ ...consent, health })
               if (!health && me) setMe({ ...me, allergies: [], injury: null })

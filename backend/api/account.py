@@ -10,7 +10,7 @@ from backend.api.deps import get_or_create_user, telegram_user
 from backend.core import clock
 from backend.core.config import settings
 from backend.database.db import AsyncSession, get_session
-from backend.database.models import MealPreferences, Profile, SavedMealPlan, User
+from backend.database.models import ClientIntake, MealPreferences, Profile, SavedMealPlan, User
 
 router = APIRouter(prefix="/api")
 
@@ -30,6 +30,7 @@ async def consent(body: ConsentIn, tg: dict = Depends(telegram_user), session: A
     if not body.health:
         await session.execute(update(Profile).where(Profile.user_id == user.id).values(allergies=None, injury=None))
         await session.execute(delete(SavedMealPlan).where(SavedMealPlan.user_id == user.id))
+        await session.execute(delete(ClientIntake).where(ClientIntake.user_id == user.id))  # the questionnaire is health data
         await session.execute(update(MealPreferences).where(MealPreferences.user_id == user.id).values(allergies=""))
     await session.commit()
     return {"consent": True, "health_consent": body.health}

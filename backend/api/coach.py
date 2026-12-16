@@ -18,7 +18,7 @@ from backend.api.social import bot_username, name
 from backend.api.stats import daily_series, targets
 from backend.core import clock
 from backend.database.db import AsyncSession, get_session
-from backend.database.models import BodyMeasurement, CoachLink, DailyCheckin, Outbox, Profile, User, WorkoutLog, WorkoutSet
+from backend.database.models import ClientIntake, BodyMeasurement, CoachLink, DailyCheckin, Outbox, Profile, User, WorkoutLog, WorkoutSet
 
 router = APIRouter(prefix="/api/coach")
 MAX_COACHES = 3  # per client
@@ -202,6 +202,7 @@ async def client_detail(client_id: int, tg: dict = Depends(telegram_user), sessi
                       "sleep": (m := mornings.get(since + timedelta(days=i))) and m.sleep,
                       "quality": m and m.quality, "energy_day": m and m.energy} for i, d in enumerate(days)],
             "insight": await checkin_insight(session, client),
+            "intake": bool(client.health_consent_at and (row := await session.get(ClientIntake, client.id)) and row.share_with_coach),  # a shared questionnaire to download
             "workouts": [{"date": clock.local(w.completed_at).date().isoformat(), "title": w.title,
                           "minutes": round((w.completed_at - w.started_at).total_seconds() / 60),
                           "sets": sets.get(w.id, (0, 0))[0], "tonnage": sets.get(w.id, (0, 0))[1], "effort": w.effort, "after": w.after} for w in logs],

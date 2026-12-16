@@ -14,6 +14,8 @@ type Client = {
   sleep_nights: number; sleep_hours: number | null; sleep_quality: number | null; energy: number | null
 }
 type Detail = Client & {
+  intake?: boolean // the client shared their questionnaire
+
   targets: { calories: number; protein: number; fat: number; carbs: number } | null
   days: { date: string; kcal: number; protein: number; fat: number; carbs: number; water_ml: number; workouts: number; sleep: number | null; quality: number | null; energy_day: number | null }[]
   insight: string | null
@@ -153,6 +155,7 @@ export function CoachClients() {
           <small className="sub"> {dm(w.date)}, {w.minutes} мин, {w.sets} подх.{w.tonnage ? `, ${n(w.tonnage)} кг` : ''}{w.effort ? `, ${{ easy: 'легко', ok: 'нормально', hard: 'тяжело' }[w.effort] ?? ''}` : ''}{w.after ? ', записано после' : ''}</small></div></div>
       )) : <p className="sub">Не было.</p>}
       <button className="btn btn-ghost" onClick={() => { haptic('success'); api(`/api/coach/clients/${open.id}/report`, postJson({ days: 30 })).then(() => setNote('PDF-отчёт за 30 дней придёт тебе в чат с ботом')).catch(() => setNote('Не получилось. Попробуй ещё раз')) }}>PDF-отчёт за 30 дней</button>
+      {open.intake && <button className="btn btn-ghost" onClick={() => { haptic('success'); api(`/api/coach/clients/${open.id}/intake/pdf`, postJson({})).then(() => setNote('Анкета клиента придёт тебе в чат с ботом')).catch(() => setNote('Не получилось. Попробуй ещё раз')) }}>Анкета клиента (PDF)</button>}
       {note && <p className="sub" role="status">{note}</p>}
       <button className="link danger" onClick={() => { api(`/api/coach/links/${open.link_id}`, { method: 'DELETE' }).then(() => { setOpen(null); load() }).catch(() => {}) }}>Убрать из клиентов</button>
     </section>

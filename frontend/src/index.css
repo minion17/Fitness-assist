@@ -2864,3 +2864,18 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 .coach-trend i.off { background: var(--warn); }
 .coach-trend i.none { height: 3px !important; background: var(--line); opacity: 1; }
 .coach-advice { display: block; width: 100%; font-size: 13px; line-height: 1.45; color: var(--text); }
+
+/* Анкета для тренера */
+.intake-sheet h3 { margin: 18px 0 8px; font-size: 16px; }
+.intake-form { display: flex; flex-direction: column; gap: 12px; }
+.intake-field { display: flex; flex-direction: column; gap: 6px; }
+.intake-label { font-size: 13px; color: var(--muted); }
+.intake-form textarea, .intake-form input:not([type='checkbox']) { width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--card-2); border: 1px solid transparent; border-radius: 12px; padding: 10px 12px; }
+.intake-form textarea { resize: none; }
+.intake-form textarea:focus, .intake-form input:focus { outline: none; border-color: var(--accent); }
+.intake-row { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 14px; background: color-mix(in srgb, var(--card-2) 55%, transparent); }
+.intake-row .link { align-self: flex-end; }
+.intake-share { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.4; }
+.intake-share input { margin-top: 3px; flex: none; }
+.intake-actions { display: flex; flex-direction: column; gap: 8px; }
+.intake-consent { display: flex; flex-direction: column; gap: 12px; }

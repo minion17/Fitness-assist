@@ -146,6 +146,9 @@ async def week_of(session: AsyncSession, client: User, until: date) -> dict:
             "weight": weights[-1][1] if weights else None,
             "weight_change": round(weights[-1][1] - weights[0][1], 1) if len(weights) >= 2 else None,
             "last_workout": last_any.date().isoformat() if last_any else None,
+            # the week at a glance: each day's food as % of the norm (0 = nothing logged), and how long ago they were last active
+            "trend": [round(d["kcal"] / t["calories"] * 100) if t and d["kcal"] else 0 for d in days],
+            "last_seen_days": next(((until - date.fromisoformat(d["date"])).days for d in reversed(days) if d["kcal"] or d["workouts"]), None),
         }
         # who needs a word from the coach this week
         out["flags"] = [f for f, on in (

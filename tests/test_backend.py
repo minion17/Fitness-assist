@@ -3632,6 +3632,7 @@ def test_coach_sees_clients_by_invite_only(client, monkeypatch):
     board = client.get("/api/coach/clients", headers=hs[1]).json()
     assert (board[0]["sleep_nights"], board[0]["sleep_hours"], board[0]["sleep_quality"]) == (4, 5.5, 1.0)
     assert {"мало спит", "плохой сон"} <= set(board[0]["flags"])
+    assert len(board[0]["trend"]) == 7 and board[0]["last_seen_days"] is None or board[0]["last_seen_days"] >= 0  # the week by day; None when nothing was logged
     detail = client.get(f"/api/coach/clients/{me}", headers=hs[1]).json()
     assert len(detail["days"]) == 14 and detail["targets"]["calories"] > 0 and detail["workouts"] == []
     assert sum(1 for d in detail["days"] if d["sleep"] == 1 and d["quality"] == 1) >= 3 and "insight" in detail

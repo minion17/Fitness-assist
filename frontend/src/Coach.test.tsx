@@ -6,6 +6,7 @@ afterEach(cleanup)
 const client = {
   id: 7, link_id: 1, name: 'Аня', days_logged: 5, kcal: 1800, kcal_pct: 96, protein: 110, protein_per_kg: 1.6, workouts: 2, weight: 62.4, weight_change: -0.8,
   last_workout: null, flags: ['плохой сон'], sleep_nights: 5, sleep_hours: 6.1, sleep_quality: 1.4, energy: 2,
+  goal: 'muscle_gain', trend: [100, 90, 0, 120, 95, 60, 100], last_seen_days: 1,
 }
 const detail = {
   ...client, targets: { calories: 1900, protein: 110, fat: 60, carbs: 220 }, insight: null, workouts: [],
@@ -22,6 +23,9 @@ it('карточка клиента показывает питание, бел�
   expect(screen.getByText('6,1 ч')).toBeTruthy()
   expect(screen.getByText('качество: плохо')).toBeTruthy()
   expect(screen.getByText('96 %')).toBeTruthy()
+  expect(screen.getByText('набор мышц · активность вчера')).toBeTruthy()  // goal and last activity
+  expect(screen.getByText(/Спроси про режим/)).toBeTruthy()  // a line for the coach under the first flag
+  expect(document.querySelectorAll('.coach-trend i')).toHaveLength(7)
   fireEvent.click(screen.getByText('Аня'))
   await waitFor(() => expect(screen.getByText('Обратить внимание')).toBeTruthy())
   expect(screen.getByText('<6 ч 😣')).toBeTruthy()

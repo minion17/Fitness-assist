@@ -2026,10 +2026,7 @@ body:has(.award-overlay) .nav-inner { backdrop-filter: none; -webkit-backdrop-fi
 .privacy-card { display: block; padding: 14px 20px; }
 .privacy-card summary { display: flex; align-items: center; justify-content: space-between; min-height: 28px; font-weight: 700; font-size: 16px; cursor: pointer; list-style: none; }
 .privacy-card summary::-webkit-details-marker { display: none; }
-.privacy-card summary span { color: var(--muted); font-size: 20px; transition: transform .2s ease; }
-.privacy-card[open] summary span { transform: rotate(180deg); }
 .privacy-content { display: flex; flex-direction: column; gap: 12px; padding-top: 12px; }
-@media (prefers-reduced-motion: reduce) { .privacy-card summary span { transition: none; } }
 
 /* Compact profile header */
 .profile-identity { padding: 16px; gap: 10px; }

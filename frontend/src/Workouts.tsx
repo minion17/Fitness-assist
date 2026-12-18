@@ -746,7 +746,7 @@ function WorkoutPreview({ day }: { day: ProgramDay }) {
         <span>{sets} {plural(sets, 'подход', 'подхода', 'подходов')}</span>
         {primary.length > 0 && <span>{primary.slice(0, 3).map((m) => MUSCLES[m as Muscle] ?? m).join(', ')}{primary.length > 3 ? '…' : ''}</span>}
       </div>
-      {primary.length > 0 && <MuscleMap primary={primary} compact />}
+      {primary.length > 0 && <MuscleMap primary={primary} mini />}
     </div>
   )
 }

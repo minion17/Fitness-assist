@@ -18,7 +18,7 @@ from backend.api.social import bot_username, name
 from backend.api.stats import daily_series, targets
 from backend.core import clock
 from backend.database.db import AsyncSession, get_session
-from backend.database.models import BodyMeasurement, CoachLink, DailyCheckin, Outbox, Profile, User, WorkoutLog, WorkoutSet
+from backend.database.models import ClientIntake, BodyMeasurement, CoachLink, DailyCheckin, Outbox, Profile, User, WorkoutLog, WorkoutSet
 
 router = APIRouter(prefix="/api/coach")
 MAX_COACHES = 3  # per client
@@ -146,6 +146,9 @@ async def week_of(session: AsyncSession, client: User, until: date) -> dict:
             "weight": weights[-1][1] if weights else None,
             "weight_change": round(weights[-1][1] - weights[0][1], 1) if len(weights) >= 2 else None,
             "last_workout": last_any.date().isoformat() if last_any else None,
+            # the week at a glance: each day's food as % of the norm (0 = nothing logged), and how long ago they were last active
+            "trend": [round(d["kcal"] / t["calories"] * 100) if t and d["kcal"] else 0 for d in days],
+            "last_seen_days": next(((until - date.fromisoformat(d["date"])).days for d in reversed(days) if d["kcal"] or d["workouts"]), None),
         }
         # who needs a word from the coach this week
         out["flags"] = [f for f, on in (
@@ -199,6 +202,7 @@ async def client_detail(client_id: int, tg: dict = Depends(telegram_user), sessi
                       "sleep": (m := mornings.get(since + timedelta(days=i))) and m.sleep,
                       "quality": m and m.quality, "energy_day": m and m.energy} for i, d in enumerate(days)],
             "insight": await checkin_insight(session, client),
+            "intake": bool(client.health_consent_at and (row := await session.get(ClientIntake, client.id)) and row.share_with_coach),  # a shared questionnaire to download
             "workouts": [{"date": clock.local(w.completed_at).date().isoformat(), "title": w.title,
                           "minutes": round((w.completed_at - w.started_at).total_seconds() / 60),
                           "sets": sets.get(w.id, (0, 0))[0], "tonnage": sets.get(w.id, (0, 0))[1], "effort": w.effort, "after": w.after} for w in logs],
@@ -224,18 +228,22 @@ async def client_report(client_id: int, body: ReportIn, tg: dict = Depends(teleg
 
 
 def summary_line(c: dict) -> str:
-    parts = [f"дневник {c['days_logged']}/7"]
+    """One client as a block: the name, then one fact per line, each with its own sign."""
+    num = lambda x: f"{x:g}".replace(".", ",")
+    lines = [f"👤 {c['name']}", f"🍽 Дневник: {c['days_logged']} из 7 дней"]
     if c["kcal"]:
-        parts.append(f"{c['kcal']:,} ккал".replace(",", " ") + (f" ({c['kcal_pct']} %)" if c["kcal_pct"] else ""))
+        lines.append(f"🔥 Калории: {c['kcal']:,} ккал".replace(",", " ") + (f" ({c['kcal_pct']} % нормы)" if c["kcal_pct"] else ""))
     if c["protein_per_kg"]:
-        parts.append(f"белок {c['protein_per_kg']:g} г/кг".replace(".", ","))
-    parts.append(f"трен. {c['workouts']}")
+        lines.append(f"🥩 Белок: {num(c['protein_per_kg'])} г/кг")
+    lines.append(f"💪 Тренировок: {c['workouts']}")
     if c["sleep_hours"]:
-        parts.append(f"сон {c['sleep_hours']:g} ч".replace(".", ",") + (f", качество {c['sleep_quality']:g}/3".replace(".", ",") if c["sleep_quality"] else ""))
+        lines.append(f"😴 Сон: {num(c['sleep_hours'])} ч" + (f", качество {num(c['sleep_quality'])}/3" if c["sleep_quality"] else ""))
     if c["weight_change"] is not None:
-        parts.append(f"вес {'+' if c['weight_change'] > 0 else ''}{c['weight_change']:g} кг".replace(".", ","))
-    flag = f" — ⚠️ {', '.join(c['flags'])}" if c["flags"] else ""
-    return f"• {c['name']}: " + " · ".join(parts) + flag
+        lines.append(f"⚖️ Вес: {'+' if c['weight_change'] > 0 else ''}{num(c['weight_change'])} кг")
+    if c["flags"]:
+        flags = ", ".join(c["flags"])
+        lines.append(f"⚠️ {flags[0].upper()}{flags[1:]}")
+    return "\n".join(lines)
 
 
 async def weekly_summaries(session: AsyncSession) -> int:
@@ -258,7 +266,7 @@ async def weekly_summaries(session: AsyncSession) -> int:
             cl.summary_for = monday
             week.append(await week_of(session, await session.get(User, cl.client_id), monday - timedelta(days=1)))
         week.sort(key=lambda c: (-len(c["flags"]), c["name"]))
-        text = f"📋 Неделя твоих клиентов ({len(week)}):\n\n" + "\n".join(summary_line(c) for c in week)
+        text = f"📋 Неделя твоих клиентов ({len(week)})\n\n" + "\n\n".join(summary_line(c) for c in week)
         text += "\n\nПодробно по каждому — в приложении: Профиль → Мои клиенты."
         session.add(Outbox(telegram_id=coach.telegram_id, kind="coach", text=text[:4000]))
         sent += 1

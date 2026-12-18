@@ -3,6 +3,8 @@ import Checkin from './Checkin'
 import { Mascot } from './Mascot'
 import { dayMascotEmotion } from './mascotSkins'
 import Fasting from './Fasting'
+import Faq from './Faq'
+import { DayPlan, type PlanPart } from './DayPlan'
 import { useRef, useState, type ReactNode } from 'react'
 import type { Targets } from './profile'
 import { Sheet, Chevron } from './ui'
@@ -130,7 +132,7 @@ function DayMenuRow({ label, icon, value, ratio, onClick, children, water = fals
       <span className="day-menu-content"><span className="day-menu-label">{label}</span><span className="day-menu-value">{value}</span>
         {ratio !== undefined && <span className="day-menu-track" aria-hidden="true"><i style={{ width: `${Math.max(0, Math.min(1, ratio)) * 100}%` }} /></span>}
       </span>
-      <Chevron dir="right" />
+      <Chevron dir={expanded ? 'down' : 'right'} />
     </button>
     {children}
   </div>
@@ -169,6 +171,7 @@ export default function Home(props: {
   const [why, setWhy] = useState(false) // the ring tapped: Nex says what is left to 100%
   const [waterOpen, setWaterOpen] = useState(false) // the glass with +/- and portions, under the day card
   const [arranging, setArranging] = useState(false)
+  const [planOpen, setPlanOpen] = useState(false) // «Подробнее» in the mascot's line: what the day's percent is made of
   const [habitsOpen, setHabitsOpen] = useState(false)
   const [portion, setPortion] = useState(savedPortion)
   const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -216,6 +219,17 @@ export default function Home(props: {
     hTotal && hDone < hTotal ? `${hTotal - hDone} ${hTotal - hDone === 1 ? 'привычка' : hTotal - hDone < 5 ? 'привычки' : 'привычек'}` : '',
   ].filter(Boolean)
   const whyLine = progress >= 100 || !left.length ? 'Всё по плану — день закрыт!' : `До 100%: ${left.join(', ')}.`
+  const protein = targets?.protein ? Math.round(targets.protein - day.totals.protein_g) : 0
+  const plan: PlanPart[] = [
+    { label: 'Питание', pct: Math.round(foodProgress * 100), text: `${fmt(day.totals.kcal)} из ${fmt(goal)} ккал`, over: foodRatio > 1.1,
+      hint: foodRatio < 0.9 ? `Ещё ${fmt(Math.ceil(goal * 0.9 - day.totals.kcal))} ккал до зоны нормы.${protein > 0 ? ` Белка не хватает ${fmt(protein)} г: подойдут творог, яйца, курица.` : ''}`
+        : foodRatio > 1.1 ? `Перебор на ${fmt(Math.round(day.totals.kcal - goal * 1.1))} ккал. Завтра вернёмся в свой ритм.` : 'Калории в норме.' },
+    { label: 'Вода', pct: Math.round(waterProgress * 100), text: `${liters(water.ml)} из ${liters(water.goal_ml)} л`,
+      hint: waterProgress < 1 ? `Ещё ${liters(Math.ceil((water.goal_ml - water.ml) / 50) * 50)} л, это около ${Math.ceil((water.goal_ml - water.ml) / portion)} порц. по ${portion} мл.` : 'Норма воды выполнена.' },
+    ...(hTotal ? [{ label: 'Привычки', pct: Math.round((hDone / hTotal) * 100), text: `${hDone} из ${hTotal}`, hint: hDone < hTotal ? 'Отметь выполненные в блоке привычек на главной.' : 'Все привычки на сегодня отмечены.' }] : []),
+    { label: 'Тренировка', pct: trained ? 100 : null, text: trained ? 'выполнена' : restDay ? 'день отдыха' : next ? next.day_name : 'не выбрана',
+      hint: trained ? 'Засчитана в процент дня.' : restDay ? 'Сегодня отдых, процент он не снижает.' : 'Появится в расчёте, когда закончишь тренировку.' },
+  ]
   const mascotLine = why ? whyLine : mascotEmotion === 'sad' ? 'Я рядом. Завтра продолжим в своём темпе.' : mascotEmotion === 'rest' ? 'Отдых — тоже часть прогресса. Набираемся сил.' : MASCOT_LINES.find(line => progress < line.below)!.text
 
   return (
@@ -240,6 +254,7 @@ export default function Home(props: {
         </div>
       </header>
 
+      {planOpen && <DayPlan total={progress} parts={plan} onClose={() => setPlanOpen(false)} />}
       {streakOpen && <StreakSheet onClose={() => setStreakOpen(false)} />}
       {moment && <Moment moment={moment} onClose={closeMoment} />}
       {props.intro}
@@ -249,6 +264,7 @@ export default function Home(props: {
         <Mascot progress={progress} emotion={mascotEmotion} onTap={() => setMascotPulse(v => v + 1)} />
         <div className="mascot-speech" role="status" aria-label="Реплика маскота" aria-live="polite" aria-atomic="true">
           <p key={`${props.loading ? 'loading' : mascotLine}-${mascotPulse}`} className="mascot-speech-bubble">{props.loading ? 'Готовлю твой день…' : mascotLine}</p>
+          {why && !props.loading && props.canEdit && <button type="button" className="mascot-more" onClick={() => setPlanOpen(true)}>Подробнее</button>}
         </div>
         <button className="daily-progress-ring" aria-expanded={why} disabled={props.loading} aria-label={props.loading ? 'Загрузка' : `Прогресс дня: ${progress}%. Что осталось до 100%`} onClick={() => { haptic('light'); setWhy(v => !v) }}>
           <svg viewBox="0 0 200 200" aria-hidden="true"><circle className="daily-ring-track" cx="100" cy="100" r="86" />{!props.loading && shownProgress > 0 && <circle className={foodRatio > 1.1 ? 'daily-ring-value over' : 'daily-ring-value'} cx="100" cy="100" r="86" pathLength="100" strokeDasharray={`${shownProgress} 100`} />}</svg>
@@ -267,16 +283,16 @@ export default function Home(props: {
             onPointerUp={() => { if (pressTimer.current) clearTimeout(pressTimer.current) }} onPointerLeave={() => { if (pressTimer.current) clearTimeout(pressTimer.current) }} onPointerCancel={() => { if (pressTimer.current) clearTimeout(pressTimer.current) }}
             onContextMenu={e => e.preventDefault()} onClick={() => { if (!longPressed.current) props.onWater(portion) }}>+{portion}</button>}
         </DayMenuRow>
+        {waterOpen && <WaterCard water={water} canEdit={props.canEdit} onWater={props.onWater} onPortion={choosePortion} />}
         <DayMenuRow label="Тренировки" icon="dumbbell" value={props.loading ? '…' : trained ? 'Выполнено' : restDay ? 'День отдыха' : next ? next.day_name : 'Выбрать программу'} onClick={props.onWorkouts} />
         {hTotal > 0 && <DayMenuRow label="Привычки" icon="check" value={`${hDone} / ${hTotal}`} ratio={hDone / hTotal} onClick={() => setHabitsOpen(true)} />}
         <DayMenuRow label="Белок" icon="leaf" value={props.loading ? '…' : `${fmt(day.totals.protein_g)}${targets?.protein ? ` / ${fmt(targets.protein)}` : ''} г`} ratio={targets?.protein ? day.totals.protein_g / targets.protein : undefined} onClick={props.onNutrition} />
       </section>
 
-      {waterOpen && <WaterCard water={water} canEdit={props.canEdit} onWater={props.onWater} onPortion={choosePortion} />}
-
       {props.canEdit && !props.loading && <Checkin />}
       {props.canEdit && !props.loading && props.tTip && <TestosteroneTip text={props.tTip} />}
       {props.canEdit && !props.loading && <Fasting home refresh={day.totals.kcal} />}
+      {props.canEdit && !props.loading && <Faq />}
       {habitsOpen && <Sheet title="Привычки" onClose={() => setHabitsOpen(false)}>{props.habits}</Sheet>}
       {arranging && <Sheet title="Дополнительные действия" onClose={() => setArranging(false)}>
         <div className="home-extra-actions">{props.habits}{props.quests}{props.weight}

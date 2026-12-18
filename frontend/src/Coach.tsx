@@ -10,9 +10,12 @@ type Client = {
   id: number; link_id: number; name: string; days_logged: number; kcal: number | null; kcal_pct: number | null
   protein: number | null; protein_per_kg: number | null; workouts: number; weight: number | null; weight_change: number | null
   last_workout: string | null; flags: string[]
+  goal?: string | null; trend?: number[]; last_seen_days?: number | null
   sleep_nights: number; sleep_hours: number | null; sleep_quality: number | null; energy: number | null
 }
 type Detail = Client & {
+  intake?: boolean // the client shared their questionnaire
+
   targets: { calories: number; protein: number; fat: number; carbs: number } | null
   days: { date: string; kcal: number; protein: number; fat: number; carbs: number; water_ml: number; workouts: number; sleep: number | null; quality: number | null; energy_day: number | null }[]
   insight: string | null
@@ -74,6 +77,28 @@ function Metric({ label, value, sub, bad }: { label: string; value: string; sub?
   return <div className={`coach-metric ${tone(!!bad)}`}><small>{label}</small><b>{value}</b>{sub && <i>{sub}</i>}</div>
 }
 
+const GOALS: Record<string, string> = { weight_loss: 'похудение', fat_loss: 'сушка', maintenance: 'поддержание', muscle_gain: 'набор мышц', mass_gain: 'набор массы' }
+const SEEN = (d: number | null | undefined) => d == null ? 'за неделю не заходил(а)' : d === 0 ? 'активность сегодня' : d === 1 ? 'активность вчера' : `активность ${d} дн. назад`
+// one thing the coach can say, for the first thing that needs attention
+const ADVICE: [string, string][] = [
+  ['дневник почти пустой', 'Напомни вести дневник: хватит записывать основные приёмы пищи.'],
+  ['мало белка', 'Предложи добавить белок в каждый приём: творог, яйца, курица, рыба.'],
+  ['плохой сон', 'Спроси про режим и вечерние привычки: сон влияет на аппетит и силу.'],
+  ['мало спит', 'Обсуди время отбоя: цель 7–9 часов.'],
+  ['без тренировок', 'Уточни, что мешает, и предложи короткую тренировку на 20–30 минут.'],
+  ['сильно выше нормы', 'Посмотри, что даёт лишние калории: напитки, соусы, перекусы.'],
+  ['сильно ниже нормы', 'Проверь, не слишком ли жёсткий дефицит: слабость и срывы это сигнал.'],
+]
+
+/** The week as seven small columns: food as a share of the norm (empty = nothing logged). */
+function Trend({ values }: { values: number[] }) {
+  return (
+    <div className="coach-trend" role="img" aria-label="Питание по дням недели, % от нормы">
+      {values.map((v, i) => <i key={i} className={v === 0 ? 'none' : v > 115 || v < 75 ? 'off' : 'ok'} style={{ height: `${Math.max(8, Math.min(100, v * 0.8))}%` }} title={v ? `${v} %` : 'нет записей'} />)}
+    </div>
+  )
+}
+
 function Metrics({ c }: { c: Client }) {
   return (
     <div className="coach-metrics">
@@ -130,6 +155,7 @@ export function CoachClients() {
           <small className="sub"> {dm(w.date)}, {w.minutes} мин, {w.sets} подх.{w.tonnage ? `, ${n(w.tonnage)} кг` : ''}{w.effort ? `, ${{ easy: 'легко', ok: 'нормально', hard: 'тяжело' }[w.effort] ?? ''}` : ''}{w.after ? ', записано после' : ''}</small></div></div>
       )) : <p className="sub">Не было.</p>}
       <button className="btn btn-ghost" onClick={() => { haptic('success'); api(`/api/coach/clients/${open.id}/report`, postJson({ days: 30 })).then(() => setNote('PDF-отчёт за 30 дней придёт тебе в чат с ботом')).catch(() => setNote('Не получилось. Попробуй ещё раз')) }}>PDF-отчёт за 30 дней</button>
+      {open.intake && <button className="btn btn-ghost" onClick={() => { haptic('success'); api(`/api/coach/clients/${open.id}/intake/pdf`, postJson({})).then(() => setNote('Анкета клиента придёт тебе в чат с ботом')).catch(() => setNote('Не получилось. Попробуй ещё раз')) }}>Анкета клиента (PDF)</button>}
       {note && <p className="sub" role="status">{note}</p>}
       <button className="link danger" onClick={() => { api(`/api/coach/links/${open.link_id}`, { method: 'DELETE' }).then(() => { setOpen(null); load() }).catch(() => {}) }}>Убрать из клиентов</button>
     </section>
@@ -139,13 +165,16 @@ export function CoachClients() {
   return (
     <section className="card coach-clients" aria-label="Мои клиенты">
       <h2>Мои клиенты · {clients.length}</h2>
-      <p className="sub">Последние 7 дней. {needs ? `Внимания требуют: ${needs}. Они сверху.` : 'Все в порядке.'}</p>
+      <p className="sub">Последние 7 дней, столбики это питание по дням. {needs ? `Внимания требуют: ${needs}. Они сверху.` : 'Все в порядке.'}</p>
       {clients.map((c) => (
         <button key={c.id} className={`coach-client ${c.flags.length ? 'attn' : ''}`} onClick={() => api<Detail>(`/api/coach/clients/${c.id}`).then((d) => d && setOpen({ ...d, link_id: c.link_id }))}>
           <span className="coach-client-head"><b>{c.name}</b>
             {c.weight ? <small>{c1(c.weight)} кг{c.weight_change != null ? ` (${signed(c.weight_change)})` : ''}</small> : null}</span>
           <Metrics c={c} />
+          <span className="coach-client-meta">{c.goal && GOALS[c.goal] ? `${GOALS[c.goal]} · ` : ''}{SEEN(c.last_seen_days)}</span>
+          {c.trend && c.trend.length > 0 && <Trend values={c.trend} />}
           {c.flags.length > 0 && <span className="coach-flags">{c.flags.map((f) => <i key={f} className="coach-flag">{f}</i>)}</span>}
+          {c.flags.length > 0 && <span className="coach-advice">{ADVICE.find(([f]) => c.flags.includes(f))?.[1]}</span>}
         </button>
       ))}
     </section>

@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useBack } from './back'
-import { MASCOT_SKINS, MASCOT_EMOTIONS, readMascotSkin, saveMascotSkin, mascotImage, type MascotEmotion } from './mascotSkins'
+import { MASCOT_SKINS, MASCOT_EMOTIONS, AVATAR_CHOICES, readAvatarPick, saveAvatarPick, readMascotSkin, saveMascotSkin, mascotImage, type MascotEmotion } from './mascotSkins'
 import { NEX_ARMS } from './mascotRig'
 import './mascot-motion.css'
 
@@ -107,8 +107,10 @@ export default function MascotSettings({ onClose }: { onClose: () => void }) {
   useBack(onClose)
   const [skin, setSkin] = useState(readMascotSkin)
   const [emotion, setEmotion] = useState<MascotEmotion | undefined>()
+  const [pick, setPick] = useState(readAvatarPick)
+  const choose = (id: string | null) => { saveAvatarPick(id); setPick(id) }
   return <>
-    <div className="card-head"><h1>Маскот</h1><button className="link" onClick={onClose}>← Профиль</button></div>
+    <div className="card-head"><h1>NEX</h1><button className="link" onClick={onClose}>← Настройки</button></div>
     <section className="card mascot-settings-preview" aria-label="Предпросмотр маскота">
       <Mascot skin={skin} emotion={emotion} />
       <h2>{skin.name}</h2>
@@ -129,5 +131,13 @@ export default function MascotSettings({ onClose }: { onClose: () => void }) {
       </div>
       <p className="sub">На главной настроение меняется по прогрессу дня.</p>
     </section>}
+    <section className="card avatar-picker">
+      <h2>Аватарка</h2>
+      <div className="avatar-picker-grid" role="group" aria-label="Аватарка профиля">
+        <button aria-pressed={pick === null} aria-label="Фото из Telegram" onClick={() => choose(null)}><span className="avatar-picker-photo">Фото</span><small>Telegram</small></button>
+        {AVATAR_CHOICES.map(c => <button key={c.id} aria-pressed={pick === c.id} aria-label={`Аватарка: ${c.name}`} onClick={() => choose(c.id)}>
+          <img src={c.src} alt="" /><small>{c.name}</small></button>)}
+      </div>
+    </section>
   </>
 }

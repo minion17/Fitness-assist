@@ -5,12 +5,13 @@
 # An optional /root/restore.dump (a backup from backups/) is loaded once, before the first start.
 # Touches nothing outside /opt/nextly, the nextly-* services and one Caddy site (other things on the server stay as they are).
 set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a  # nothing here may ask a question: the script runs from a pipe
 APP=/opt/nextly
 IP=$(curl -fsS https://api.ipify.org)
 HOST=${NEXTLY_HOST:-${IP//./-}.sslip.io}  # a real HTTPS name for the bare IP, no domain to buy
 
 apt-get update -qq
-apt-get install -y -qq git postgresql python3-venv python3-pip caddy curl ca-certificates
+apt-get install -y -qq git postgresql-16 python3-venv python3-pip caddy curl ca-certificates
 node -v 2>/dev/null | grep -q '^v2[2-9]' || { curl -fsSL https://deb.nodesource.com/setup_22.x | bash - ; apt-get install -y -qq nodejs; }
 id nextly >/dev/null 2>&1 || useradd --system --home "$APP" --shell /usr/sbin/nologin nextly
 
@@ -32,7 +33,8 @@ fi
 
 python3 -m venv "$APP/.venv"
 "$APP/.venv/bin/pip" install -q -r "$APP/backend/requirements.txt"
-(cd "$APP/frontend" && npm install --no-fund --no-audit --silent && npm run build --silent)
+# the build writes to a log, not the terminal: vite's live progress lines scramble the screen and leave the shell messy
+(cd "$APP/frontend" && npm install --no-fund --no-audit --silent && npm run build >/tmp/nextly-build.log 2>&1) || { tail -30 /tmp/nextly-build.log; exit 1; }
 
 if [ -f /root/restore.dump ] && [ ! -f "$APP/.restored" ]; then
   # the backup comes from the PC's PostgreSQL 17; the server's 16 can't read its file header, the 17 client can
@@ -77,3 +79,4 @@ systemctl reload caddy || systemctl restart caddy
 systemctl restart nextly-api nextly-bot
 sleep 8
 curl -fsS "http://127.0.0.1:8000/health" && echo && echo "Nextly работает: https://$HOST  (логи: journalctl -u nextly-api -u nextly-bot -f)"
+printf '\033[0m\n'; stty sane 2>/dev/null || true  # a clean prompt after the run

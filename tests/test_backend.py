@@ -593,6 +593,48 @@ def test_reminder_settings_and_collect(client, seeded):
     assert noon[0][1]().startswith(b"\x89PNG")  # the card renders
 
 
+def test_reminders_daily_cap_leaves_what_the_user_set_up(client, seeded):
+    import random
+    from datetime import datetime
+
+    from sqlalchemy import select
+
+    from backend.bot.reminders import collect, soft
+    from backend.database.db import SessionLocal
+    from backend.database.models import ReminderSent, User
+    from conftest import USER, make_init_data
+
+    assert soft("2026-12-16:lunch") and soft("2026-12-16:water12:00") and soft("2026-12-16:protein")
+    assert not soft("2026-12-16:weekly") and not soft("2026-12-16:habits09:00") and not soft("2026-12-16:checkin") and not soft("2026-12-16:fast_open")
+
+    now = datetime.now().astimezone().replace(hour=14, minute=5, second=0, microsecond=0)
+    day = now.date()
+
+    def user_with(sent: list[str]) -> int:
+        tg = random.randint(3 * 10**9, 4 * 10**9)
+        h = {"Authorization": f"tma {make_init_data({**USER, 'id': tg})}"}
+        client.put("/api/profile", headers=h, json=PROFILE)
+
+        async def seed():
+            async with SessionLocal() as s:
+                uid = await s.scalar(select(User.id).where(User.telegram_id == tg))
+                s.add_all(ReminderSent(user_id=uid, key=f"{day}:{k}") for k in sent)
+                await s.commit()
+        client.portal.call(seed)
+        return tg
+
+    async def run():
+        async with SessionLocal() as s:
+            return await collect(s, now)
+
+    def got(tg):
+        return [t for chat, t, _, _ in client.portal.call(run) if chat == tg]
+
+    full = user_with(["weekly", "checkin", "habits09:00", "a", "b", "c"])  # three nudges already sent today; the others are not counted
+    assert not any("обед" in t for t in got(full))
+    room = user_with(["weekly", "a", "b"])  # two sent: a meal still goes out
+    assert any("обед" in t for t in got(room))
+
 def test_user_products_become_shared_after_three_confirmations(client):
     import random
 
@@ -2306,6 +2348,26 @@ def buttons_of(markup) -> list:
     return [b for row in (markup.inline_keyboard if markup else []) for b in row]
 
 
+def test_bot_faq_topics_questions_answer_and_free_text(client, seeded):
+    import random
+
+    from backend.bot import chat
+
+    tg_id = random.randint(3 * 10**9, 4 * 10**9)
+    log: list = []
+    client.portal.call(chat.faq_cmd, FakeMsg(tg_id, "/faq", log))
+    topics = buttons_of(log[-1][1])
+    assert len(topics) >= 8 and topics[0].callback_data == "fq:0"
+    client.portal.call(chat.faq_pick, FakeCall(tg_id, "fq:0", log))
+    text, markup = log[-1]
+    assert "Набор массы" in text and buttons_of(markup)[0].callback_data == "fq:0:0" and buttons_of(markup)[-1].callback_data == "fq:t"
+    client.portal.call(chat.faq_pick, FakeCall(tg_id, "fq:0:0", log))
+    assert "профицит" in log[-1][0] and [b.callback_data for b in buttons_of(log[-1][1])] == ["fq:0", "fq:t"]
+    client.portal.call(chat.faq_pick, FakeCall(tg_id, "fq:99:99", log))  # stale or forged buttons do nothing
+    client.portal.call(chat.any_text, FakeMsg(tg_id, "Как набрать массу?", log))
+    assert log[-1][0].startswith("Как набрать мышечную массу?") and buttons_of(log[-1][1])[0].callback_data == "fq:t"
+
+
 def test_bot_splits_food_text():
     from backend.bot.chat import guess_meal, pack, split_food, unpack
 
@@ -2486,20 +2548,21 @@ def test_tour_copies_the_channel_post_and_falls_back_to_slides(client, tmp_path,
             copied.append((chat_id, from_chat_id, ids))
 
     class Msg(FakeMsg):
-        async def answer_photo(self, photo, caption=None, reply_markup=None):
-            self.log.append(("photo", reply_markup))
+        async def answer_media_group(self, media):
+            self.log.append(("album", len(media)))
 
     call = FakeCall(42, "tour", log)
     call.message = Msg(42, "", log)
     monkeypatch.setattr(chat, "TOUR_POST", tmp_path / ".tour_post")
-    client.portal.call(chat.tour, call, Bot())  # no post saved: the slides with arrows
-    assert log[-1][0] == "photo"
+    client.portal.call(chat.tour, call, Bot())  # no post saved: our own album of the slides, then the invite
+    assert ("album", 5) in log and log[-1][0] == chat.TOUR_INVITE
     (tmp_path / ".tour_post").write_text(json.dumps({"chat_id": -100123, "ids": [5, 6, 7, 8]}))
     client.portal.call(chat.tour, call, Bot())
     assert copied == [(42, -100123, [5, 6, 7, 8])] and log[-1][0] == chat.TOUR_INVITE
     (tmp_path / ".tour_post").write_text(json.dumps({"chat_id": -1, "ids": [5]}))
-    client.portal.call(chat.tour, call, Bot())  # copying failed: still the slides
-    assert log[-1][0] == "photo"
+    log.clear()
+    client.portal.call(chat.tour, call, Bot())  # copying failed: still the album
+    assert ("album", 5) in log
 
 
 def test_bot_products_in_a_row_join_one_card(client, seeded):
@@ -3570,6 +3633,7 @@ def test_coach_sees_clients_by_invite_only(client, monkeypatch):
     board = client.get("/api/coach/clients", headers=hs[1]).json()
     assert (board[0]["sleep_nights"], board[0]["sleep_hours"], board[0]["sleep_quality"]) == (4, 5.5, 1.0)
     assert {"мало спит", "плохой сон"} <= set(board[0]["flags"])
+    assert len(board[0]["trend"]) == 7 and board[0]["last_seen_days"] is None or board[0]["last_seen_days"] >= 0  # the week by day; None when nothing was logged
     detail = client.get(f"/api/coach/clients/{me}", headers=hs[1]).json()
     assert len(detail["days"]) == 14 and detail["targets"]["calories"] > 0 and detail["workouts"] == []
     assert sum(1 for d in detail["days"] if d["sleep"] == 1 and d["quality"] == 1) >= 3 and "insight" in detail
@@ -3597,7 +3661,7 @@ def test_coach_sees_clients_by_invite_only(client, monkeypatch):
     client.portal.call(summaries)
     client.portal.call(summaries)
     sent = client.portal.call(outbox, ids[1], "coach")
-    assert len(sent) == 1 and sent[0].text.startswith("📋 Неделя твоих клиентов (1):") and "• Аня: дневник" in sent[0].text
+    assert len(sent) == 1 and sent[0].text.startswith("📋 Неделя твоих клиентов (1)\n\n👤 Аня\n🍽 Дневник: ") and "\n💪 Тренировок: " in sent[0].text
 
     # the client takes access back: the coach is told, the client is gone from the list
     link_id = client.get("/api/coach/mine", headers=hs[0]).json()[0]["id"]

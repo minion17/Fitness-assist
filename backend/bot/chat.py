@@ -821,8 +821,8 @@ def tour_post() -> dict | None:
 
 @router.callback_query(F.data == "tour")
 async def tour(call: CallbackQuery, bot: Bot) -> None:
-    """The owner's carousel post from the Nextly channel, copied (no "forwarded from"); bots can't send a carousel
-    themselves. Without that post, or if copying fails: one slide flipped with arrows."""
+    """The owner's carousel post from the Nextly channel, copied (no "forwarded from"). Without that post, or if copying
+    fails: the same slides as an album of our own (swipeable like the post)."""
     await call.answer()
     post = tour_post()
     if post:
@@ -832,7 +832,12 @@ async def tour(call: CallbackQuery, bot: Bot) -> None:
             return
         except Exception:
             log.warning("tour post copy failed, sending slides", exc_info=True)
-    await call.message.answer_photo(await tour_card(call.from_user.id, 0), caption=TOUR_CAPTIONS[0], reply_markup=tour_keyboard(0))
+    async with SessionLocal() as session:
+        user = await session.scalar(select(User).where(User.telegram_id == call.from_user.id))
+    theme = user.theme if user and user.theme in cards.THEMES else None
+    squares = [await asyncio.to_thread(cards.tour_square, i, theme, user and user.accent) for i in range(len(cards.TOUR))]
+    await call.message.answer_media_group([InputMediaPhoto(media=BufferedInputFile(png, f"nextly-{i + 1}.png")) for i, png in enumerate(squares)])
+    await call.message.answer(TOUR_INVITE, reply_markup=kb([app_button("Заполнить анкету →")]))
 
 
 _tour_parts: dict[str, list[int]] = {}  # media_group_id -> channel message ids, while an album arrives in parts

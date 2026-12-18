@@ -2548,20 +2548,21 @@ def test_tour_copies_the_channel_post_and_falls_back_to_slides(client, tmp_path,
             copied.append((chat_id, from_chat_id, ids))
 
     class Msg(FakeMsg):
-        async def answer_photo(self, photo, caption=None, reply_markup=None):
-            self.log.append(("photo", reply_markup))
+        async def answer_media_group(self, media):
+            self.log.append(("album", len(media)))
 
     call = FakeCall(42, "tour", log)
     call.message = Msg(42, "", log)
     monkeypatch.setattr(chat, "TOUR_POST", tmp_path / ".tour_post")
-    client.portal.call(chat.tour, call, Bot())  # no post saved: the slides with arrows
-    assert log[-1][0] == "photo"
+    client.portal.call(chat.tour, call, Bot())  # no post saved: our own album of the slides, then the invite
+    assert ("album", 5) in log and log[-1][0] == chat.TOUR_INVITE
     (tmp_path / ".tour_post").write_text(json.dumps({"chat_id": -100123, "ids": [5, 6, 7, 8]}))
     client.portal.call(chat.tour, call, Bot())
     assert copied == [(42, -100123, [5, 6, 7, 8])] and log[-1][0] == chat.TOUR_INVITE
     (tmp_path / ".tour_post").write_text(json.dumps({"chat_id": -1, "ids": [5]}))
-    client.portal.call(chat.tour, call, Bot())  # copying failed: still the slides
-    assert log[-1][0] == "photo"
+    log.clear()
+    client.portal.call(chat.tour, call, Bot())  # copying failed: still the album
+    assert ("album", 5) in log
 
 
 def test_bot_products_in_a_row_join_one_card(client, seeded):

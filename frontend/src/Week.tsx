@@ -33,7 +33,7 @@ export default function WeekCard({ week, goal, norm, onRecap }: { week: WeekDay[
       </button> : <div className="card-head"><h2>Неделя</h2><span className="sub">{empty ? 'пока без записей' : `${norm} из 7 дней в норме`}</span></div>}
       <div className="week">
         {week.map((w, i) => (
-          <button key={w.date} className={`week-day${i === 6 ? ' today' : ''}${picked === i ? ' picked' : ''}`} aria-pressed={picked === i}
+          <button key={w.date} className={`week-day${i === 6 ? ' today' : ''}${(picked ?? 6) === i ? ' picked' : ''}`} aria-pressed={picked === i}
             aria-label={`${new Date(w.date + 'T12:00').toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })}: ${Math.round(w.kcal)} ккал`}
             onClick={() => setPicked(picked === i ? null : i)}>
             <MiniRing frac={w.kcal / (w.goal ?? goal)} today={i === 6} />

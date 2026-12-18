@@ -1,3 +1,4 @@
+import SpeechOutline from './SpeechOutline'
 // Daily overview with compact food and workout summaries.
 import Checkin from './Checkin'
 import { Mascot } from './Mascot'
@@ -22,6 +23,14 @@ export type FoodIntent = 'photo' | 'text' | 'search'
 
 const fmt = (n: number) => Math.round(n).toLocaleString('ru-RU')
 const liters = (ml: number) => (ml / 1000).toLocaleString('ru-RU', { maximumFractionDigits: 2 })
+
+function posterReply(text: string) {
+  const split = text.match(/^(.+?[.!?…])\s+(.+)$/)
+  if (split) return <><strong>{split[1]}</strong>{' '}<em>{split[2]}</em></>
+  const words = text.split(' ')
+  if (words.length < 4) return <strong>{text}</strong>
+  return <>{words.slice(0, -2).join(' ')}{' '}<em>{words.slice(-2).join(' ')}</em></>
+}
 
 const MASCOT_LINES = [
   { below: 10, text: 'Начнём с малого. Я рядом.' },
@@ -263,7 +272,7 @@ export default function Home(props: {
       <section className={!props.loading && progress >= 100 ? 'card day-card day-card-mascot closed' : 'card day-card day-card-mascot'} aria-busy={props.loading}>
         <Mascot progress={progress} emotion={mascotEmotion} onTap={() => setMascotPulse(v => v + 1)} />
         <div className="mascot-speech" role="status" aria-label="Реплика маскота" aria-live="polite" aria-atomic="true">
-          <p key={`${props.loading ? 'loading' : mascotLine}-${mascotPulse}`} className="mascot-speech-bubble">{props.loading ? 'Готовлю твой день…' : mascotLine}</p>
+          <p key={`${props.loading ? 'loading' : mascotLine}-${mascotPulse}`} className="mascot-speech-bubble"><SpeechOutline />{posterReply(props.loading ? 'Готовлю твой день…' : mascotLine)}</p>
           {why && !props.loading && props.canEdit && <button type="button" className="mascot-more" onClick={() => setPlanOpen(true)}>Подробнее</button>}
         </div>
         <button className="daily-progress-ring" aria-expanded={why} disabled={props.loading} aria-label={props.loading ? 'Загрузка' : `Прогресс дня: ${progress}%. Что осталось до 100%`} onClick={() => { haptic('light'); setWhy(v => !v) }}>

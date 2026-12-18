@@ -1,4 +1,6 @@
+import SpeechOutline from './SpeechOutline'
 import TrainingGuidance from './TrainingGuidance'
+import { Mascot } from './Mascot'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { repsLabel } from './reps'
 import WorkoutSummary from './WorkoutSummary'
@@ -61,6 +63,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   onChanged: (xp: number) => void
   onProgramsChange?: (programs: Program[]) => void
 }) {
+  const [extraView, setExtraView] = useState<'readiness' | 'days' | 'history' | null>(null)
   const [historyLog, setHistoryLog] = useState<WorkoutLog | null>(null)
   const [historySets, setHistorySets] = useState<{ id: number; name: string; set_number: number; reps: number | null; duration_seconds: number | null; weight_kg: number }[] | null>(null)
   const [historyError, setHistoryError] = useState(false)
@@ -249,7 +252,6 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
       <section className="card workout-feature">
         <div className="card-head"><h2>Следующая тренировка</h2></div>
         <div className="workout-next-title">{next.day_name}</div>
-        <TrainingGuidance />
         <WorkoutPreview day={next} />
         <div className="list">
           {next.exercises.map((e, i) => (
@@ -265,13 +267,22 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
           : <p className="sub">Демо-режим: чтобы записывать тренировки, открой приложение из Telegram.</p>}
       </section>
 
-      {programsButton}
-      {libraryEntries}
+      <section className="card nex-resources workout-resource-poster">
+        <div className="nex-discovery resource-poster-head"><Mascot /><div className="resource-poster-copy"><span className="resource-poster-kicker">NEX · твой тренер</span><h2 className="resource-poster-title"><SpeechOutline />Твой ритм.<br /><em>Твой план.</em></h2><p>Помогу с восстановлением, техникой и выбором тренировки.</p></div></div>
+        <div className="nex-resource-links">
+          {canEdit && <button className="link" onClick={() => setExtraView('readiness')}><Icon name="heart" size={24} /><span>Готовность мышц</span></button>}
+          <button className="link" onClick={() => setPersonalList(true)}><Icon name="dumbbell" size={24} /><span>Программы</span></button>
+          <button className="link" onClick={() => setLibrary('browse')}><Icon name="book" size={24} /><span>Упражнения</span></button>
+          <button className="link" onClick={() => setLibrary('build')}><Icon name="target" size={24} /><span>Собрать тренировку</span></button>
+          {canEdit && program.days.length > 1 && <button className="link" onClick={() => setExtraView('days')}><Icon name="repeat" size={24} /><span>Другие дни программы</span></button>}
+          <button className="link" onClick={() => setExtraView('history')}><Icon name="clock" size={24} /><span>История тренировок</span></button>
+        </div>
+      </section>
       {builderError && <p className="error" role="alert">{builderError}</p>}
+      {extraView && <Sheet title={extraView === 'readiness' ? 'Готовность мышц' : extraView === 'days' ? 'Другие дни программы' : 'История тренировок'} onClose={() => setExtraView(null)}>
+      {extraView === 'readiness' && canEdit && <MuscleReadiness upcoming={[...new Set(next.exercises.flatMap((e) => MUSCLES_BY_NAME.get(e.name.toLocaleLowerCase('ru-RU')) ?? []))]} />}
 
-      {canEdit && <MuscleReadiness upcoming={[...new Set(next.exercises.flatMap((e) => MUSCLES_BY_NAME.get(e.name.toLocaleLowerCase('ru-RU')) ?? []))]} />}
-
-      {canEdit && program.days.length > 1 && (
+      {extraView === 'days' && canEdit && program.days.length > 1 && (
         <section className="card">
           <h2>Другие дни программы</h2>
           <div className="list">
@@ -285,7 +296,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
         </section>
       )}
 
-      <section className="card">
+      {extraView === 'history' && <section className="card">
         <div className="card-head"><h2>История</h2>{canEdit && <button className="link" onClick={() => setPast(next.id)}>+ Добавить тренировку</button>}</div>
         {logs.length === 0 ? <Empty nex="workout-done" title="Здесь будет история тренировок" text="Проведи первую: подходы и веса сохранятся, а в следующий раз подскажем, с чего начать." /> : (
           <div className="list">
@@ -298,7 +309,8 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
           </div>
         )}
         {canEdit && <WorkoutImport onDone={() => onChanged(0)} />}
-      </section>
+      </section>}
+      </Sheet>}
       {historyLog && <Sheet title="Тренировка" onClose={() => setHistoryLog(null)}>
         <h2>{historyLog.title}</h2><p className="sub">{dateRu(historyLog.started_at)} · подходов: {historyLog.sets}</p>
         {historyError ? <p className="error" role="alert">Не удалось загрузить подходы.</p> : !historySets ? <p className="sub">Загрузка…</p> : historySets.length === 0 ? <p className="sub">Подходы не записаны.</p> : <div className="list">{historySets.map(item => <div className="row" key={item.id}><div className="row-main"><div className="row-title">{item.name}</div><div className="row-sub">Подход {item.set_number}</div></div><span className="row-end">{item.duration_seconds != null ? `${item.duration_seconds} сек` : `${item.reps ?? '—'} повт.`}{item.weight_kg ? ` · ${String(item.weight_kg).replace('.', ',')} кг` : ''}</span></div>)}</div>}

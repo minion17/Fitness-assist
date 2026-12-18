@@ -41,7 +41,7 @@ test('shows the average of nutrition and water progress', () => {
   render(<Home name="Тест" level={1} streak={0} targets={{ calories: 2000, protein: 100, fat: 70, carbs: 200 }} day={{date:'2026-11-05', meals: [], totals:{kcal:1000, protein_g:0, fat_g:0, carbs_g:0}} as never} logs={[]} water={{ml:500,goal_ml:1000}} aiEnabled={false} canEdit onFood={() => {}} onNutrition={() => {}} onWorkouts={() => {}} onWater={() => {}} />)
   const ring = screen.getByRole('button', { name: /Прогресс дня: 50%/ })
   fireEvent.click(ring) // Nex says what is left: food to 90% of 2000, half a litre of water
-  expect(screen.getByText('До 100%: ещё 800 ккал, ещё 0,5 л воды.')).toBeTruthy()
+  expect(screen.getByRole('status', { name: 'Реплика маскота' }).textContent).toContain('До 100%: ещё 800 ккал, ещё 0,5 л воды.')
   fireEvent.click(ring)
   expect(screen.queryByText(/До 100%/)).toBeNull()
 })

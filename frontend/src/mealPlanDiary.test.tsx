@@ -109,10 +109,13 @@ test.each([true, false])('рекомендации учитывают выбра
   render(<Food day={{ date: '', items: [], totals: { kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0 } }} canEdit targets={{ calories: 2200, protein: 120, fat: 70, carbs: 270 }} onAdd={vi.fn()} onDelete={vi.fn()} onLogBatch={vi.fn()} />)
   if (chosen) {
     await screen.findByRole('button', { name: /Открыть .*Выбранное блюдо/ })
-    expect(screen.queryByRole('heading', { name: /^Что съесть/ })).toBeNull()
+    expect(screen.queryByRole('heading', { name: /^Подсказка NEX/ })).toBeNull()
     expect(mock.mock.calls.some(([path]) => path.startsWith('/api/suggest/'))).toBe(false)
   } else {
-    expect(await screen.findByRole('heading', { name: /^Что съесть/ })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: /^Подсказка NEX/ })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /Идея для еды/ })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Посмотреть идеи' }))
+    expect(screen.getByRole('button', { name: /Идея для еды/ })).toBeTruthy()
   }
 })
 

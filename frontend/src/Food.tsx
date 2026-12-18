@@ -1,5 +1,7 @@
+import SpeechOutline from './SpeechOutline'
 import { Fragment, lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Offline } from './NexNote'
+import { Mascot } from './Mascot'
 import './food-date.css'
 import Fasting from './Fasting'
 import type { ProfileData, Targets } from './profile'
@@ -209,27 +211,40 @@ function WhatToEat({ eaten, onLog }: { eaten: number; onLog: (meal: MealType, it
   const meal = mealNow()
   const key = `suggest-hidden-${today()}-${meal}`
   const [hidden, setHidden] = useState(() => { try { return localStorage.getItem(key) === '1' } catch { return false } })
+  const [ideasOpen, setIdeasOpen] = useState(false)
   const [s, setS] = useState<Suggest | null>(null)
   const [busy, setBusy] = useState(false)
   const show = !hidden
   useEffect(() => {
     if (show) api<Suggest>(`/api/suggest/meal?meal_type=${meal}`).then((r) => setS(r)).catch(() => {})
   }, [show, meal, eaten])
-  if (!show || !s?.options.length) return null
+  if (!show) return <button className="link" onClick={() => { setHidden(false); try { localStorage.removeItem(key) } catch { /* private mode */ } }}>Вернуть подсказку NEX</button>
+  if (!s?.options.length) return null
   return (
-    <section className="card suggest">
-      <div className="card-head">
-        <h2>Что съесть на {MEALS[meal].toLowerCase()}</h2>
-        <button className="link" aria-label="Скрыть на сегодня" onClick={() => { setHidden(true); try { localStorage.setItem(key, '1') } catch { /* private mode */ } }}>✕</button>
+    <section className="suggest nex-meal-hint" aria-label="Подсказка NEX">
+      <h2 className="nex-hint-heading">Подсказка NEX</h2>
+      <button className="link nex-hint-dismiss" aria-label="Скрыть на сегодня" onClick={() => { setHidden(true); try { localStorage.setItem(key, '1') } catch { /* private mode */ } }}>✕</button>
+      <div className="nex-discovery nex-food-poster">
+        <Mascot onTap={() => setIdeasOpen(v => !v)} />
+        <button className="nex-speech-trigger" aria-label={ideasOpen ? 'Скрыть идеи' : 'Посмотреть идеи'} aria-expanded={ideasOpen} aria-controls="nex-meal-ideas" onClick={() => setIdeasOpen(v => !v)}>
+          <span className="nex-speech-intro">NEX · питание</span>
+          <span className="nex-poster-title"><SpeechOutline />Есть идея<br /><em>для тебя</em></span>
+          <span className="nex-poster-caption">На сегодня осталось</span>
+          <span className="nex-poster-stats"><span><strong>{Math.max(0, Math.round(s.kcal_left)).toLocaleString('ru-RU')}</strong><small>ккал</small></span><span><strong>{Math.max(0, Math.round(s.protein_left))} г</strong><small>белка</small></span></span>
+          <span className="nex-speech-invite">{ideasOpen ? 'Скрыть идеи' : 'Выбрать блюдо'} <span aria-hidden="true">›</span></span>
+        </button>
       </div>
-      <p className="sub">Осталось {s.kcal_left.toLocaleString('ru-RU')} ккал{s.protein_left > 10 ? ` и ${s.protein_left} г белка` : ''} — {s.options.some((o) => !o.idea) ? 'из твоих прошлых записей' : 'пара идей, пока мало истории'}:</p>
-      <div className="list">
+      <div className={ideasOpen ? 'nex-ideas-reveal is-open' : 'nex-ideas-reveal'} aria-hidden={!ideasOpen} inert={!ideasOpen}>
+      <div className="nex-ideas-clip">
+      <div className="list nex-meal-ideas" id="nex-meal-ideas" aria-label="Идеи блюд">
         {s.options.map((o) => (
           <button className="row row-btn" key={o.title} disabled={busy} onClick={() => { setBusy(true); onLog(meal, o.items).finally(() => setBusy(false)) }}>
             <div className="row-main"><div className="row-title">{o.title}</div><div className="row-sub">белок {Math.round(o.protein_g)} г</div></div>
             <div className="row-end result-kcal">{Math.round(o.kcal)} ккал<small>+ записать</small></div>
           </button>
         ))}
+      </div>
+      </div>
       </div>
     </section>
   )
@@ -277,6 +292,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
   const [todayPlan, setTodayPlan] = useState<TodayPlan | null>(() => planCache ?? null)
   const [planReady, setPlanReady] = useState(planCache !== undefined)
   useEffect(() => { if (planReady) planCache = todayPlan }, [todayPlan, planReady])
+  const [askNex, setAskNex] = useState(false)
   const [extrasOpen, setExtrasOpen] = useState(() => new URLSearchParams(window.location.search).get('open') === 'fasting')
   const [planBusy, setPlanBusy] = useState<number | null>(null)
   const [planMenu, setPlanMenu] = useState<TodayPlan['meals'][number] | null>(null) // «⋯» of a plan dish: eaten out, like / dislike
@@ -470,7 +486,8 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
         <button className="link nutrition-extras-toggle" aria-expanded={extrasOpen} aria-controls="nutrition-extras" onClick={() => setExtrasOpen(v => !v)}>Дополнительно <Chevron dir={extrasOpen ? 'down' : 'right'} /></button>
         {extrasOpen && <div id="nutrition-extras"><Fasting protein={targets?.protein} refresh={day.items.length} /></div>}
       </div>}
-      {canEdit && isToday && planReady && !mealChosen && targets && onLogBatch && <WhatToEat eaten={Math.round(day.totals.kcal)} onLog={onLogBatch} />}
+      {canEdit && isToday && planReady && mealChosen && !askNex && targets && onLogBatch && <button className="link" onClick={() => setAskNex(true)}>Спросить NEX о питании</button>}
+      {canEdit && isToday && planReady && (!mealChosen || askNex) && targets && onLogBatch && <WhatToEat eaten={Math.round(day.totals.kcal)} onLog={onLogBatch} />}
       {!canEdit && <p className="sub">Демо-режим: чтобы вести дневник, открой приложение из Telegram.</p>}
       {planMenu && todayPlan && <Sheet title={planMenu.name} onClose={() => setPlanMenu(null)}>
         <div className="food-menu">

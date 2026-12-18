@@ -10,6 +10,7 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
+from backend.seed.program_updates import is_original_home
 from backend.database.db import SessionLocal, engine, init_db
 from backend.database.models import Exercise, Product, Program, ProgramDay, ProgramExercise
 
@@ -120,6 +121,13 @@ async def import_programs(s) -> int:
             .options(selectinload(Program.days).selectinload(ProgramDay.items))
         )
         if existing:
+            if is_original_home(existing, exercise_ids):
+                existing.description = p.get("description")
+                for day, data in zip(existing.days, p["days"]):
+                    day.day_name = data["day_name"]
+                    day.items.clear()
+                    for position, item in enumerate(data["exercises"], 1):
+                        day.items.append(ProgramExercise(exercise_id=exercise_ids[item["name"]], sets=item["sets"], reps=item["reps"], rest_seconds=item["rest_seconds"], notes=item.get("notes"), unit=item.get("unit", "reps"), position=position))
             # Update only the original built-in version; retain day IDs used by workout history.
             legacy = [
                 ['Гоблет-приседания', 'Тяга гири с пола', 'Тяга гири одной рукой в наклоне', 'Отжимания руками от опоры', 'Мёртвый жук'],

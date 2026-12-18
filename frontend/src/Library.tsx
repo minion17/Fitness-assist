@@ -1,6 +1,5 @@
 // Exercise library: ~880 exercises with photos, technique and the muscles they work. Browse by muscle (tap the body map),
 // equipment and kind; or "Собрать тренировку": pick muscles, get 4–6 fitting exercises, swap any, save as a program.
-import { plural } from './plural'
 import { useEffect, useMemo, useState } from 'react'
 import { getExerciseGuideImage } from './KettlebellExercise'
 import MuscleMap from './MuscleMap'
@@ -9,10 +8,11 @@ import type { ProfileData } from './profile'
 import type { ProgramDraft } from './ProgramBuilder'
 import { api, publicGet } from './telegram'
 import { Sheet } from './ui'
+import { availableExercise, matchesExercise, workoutCandidates, pickWorkout, exercisePrescription, similarMovement, EQUIPMENT } from './workoutSelection'
 
 export type LibExercise = {
   id: number; name: string; equipment: string[]; difficulty: string; description: string | null; is_bodyweight: boolean
-  primary: string[]; secondary: string[]; images: string[]; category: string | null; mechanic: string | null; mine?: boolean
+  primary: string[]; secondary: string[]; images: string[]; category: string | null; mechanic: string | null; mine?: boolean; aliases?: string[]; unit?: 'reps' | 'seconds'
 }
 
 const LEVELS: Record<string, string> = { beginner: 'Новичок', intermediate: 'Средний', advanced: 'Продвинутый', expert: 'Продвинутый' }
@@ -25,6 +25,7 @@ const GEAR: Record<string, string[]> = {
   machine: ['Тренажёр', 'Блок', 'Римский стул'], ball: ['Фитбол', 'Медбол'], other: ['Петли TRX', 'Тумба', 'Скакалка', 'Ролик'],
 }
 const GEAR_NAMES: Record<string, string> = {
+  bodyweight: 'Без инвентаря', cable_machine: 'Блочный тренажёр',
   none: 'Без инвентаря', dumbbells: 'Гантели', barbell: 'Штанга', bench: 'Скамья', kettlebell: 'Гиря', bar: 'Турник / брусья',
   band: 'Резина', machine: 'Тренажёры', ball: 'Мяч', other: 'TRX, тумба, ролик',
 }
@@ -34,17 +35,11 @@ const doable = (e: LibExercise, gear: string[]) => {
   const need = e.equipment.filter((x) => !FREE.includes(x))
   return need.length ? need.every((x) => gear.some((g) => GEAR[g].includes(x))) : gear.includes('none')
 }
-// the questionnaire's equipment codes -> labels the user has
-const HAVE: Record<string, string[]> = {
-  bodyweight: ['Собственный вес', 'Коврик'], dumbbells: ['Гантели', 'Гантель'], barbell: ['Штанга', 'EZ-гриф', 'Стойки'], bench: ['Скамья'],
-  pullup_bar: ['Турник', 'Брусья'], cable_machine: ['Блок', 'Тренажёр'], machine: ['Тренажёр', 'Римский стул'],
-}
 const PAGE = 40
 
 const photo = (e: LibExercise, n = 0): string | null =>
   e.images[n] ? `/api/exercise-image/${encodeURIComponent(e.images[n].split('/')[0])}/${n}.webp` : n === 0 ? getExerciseGuideImage(e.name) : null
 
-const norm = (s: string) => s.toLocaleLowerCase('ru-RU').replaceAll('ё', 'е')
 const usesNoGear = (e: LibExercise) => e.is_bodyweight || e.equipment.every((x) => ['Собственный вес', 'Коврик', 'Оборудование не указано'].includes(x))
 
 const RANK: Record<string, number> = { beginner: 0, intermediate: 1, advanced: 2, expert: 2 }
@@ -115,13 +110,13 @@ export function ExerciseCard({ e, onClose, onAdd, onMuscle }: { e: LibExercise; 
   )
 }
 
-function Row({ e, onOpen, end }: { e: LibExercise; onOpen: () => void; end?: React.ReactNode }) {
+function Row({ e, onOpen, end, subtitle }: { subtitle?: React.ReactNode; e: LibExercise; onOpen: () => void; end?: React.ReactNode }) {
   const img = photo(e)
   return (
     <div className="lib-row">
       <button className="lib-row-main" onClick={onOpen}>
         {img ? <img src={img} alt="" loading="lazy" /> : <span className="lib-noimg" aria-hidden="true">🏋️</span>}
-        <span className="step-text"><b>{e.name}</b><span className="sub">{e.primary.map((m) => MUSCLES[m as Muscle] ?? m).join(', ') || '—'}</span></span>
+        <span className="step-text"><b>{e.name}</b><span className="sub">{subtitle || e.primary.map((m) => MUSCLES[m as Muscle] ?? m).join(', ') || '—'}</span></span>
       </button>
       {end}
     </div>
@@ -154,8 +149,7 @@ export default function Library({ canEdit, profile, mode, onClose, onSaveWorkout
 
   const list = useMemo(() => {
     if (!all) return []
-    const words = norm(q).split(/\s+/).filter(Boolean)
-    return all.filter((e) => (!words.length || words.every((w) => norm(e.name).includes(w)))
+    return all.filter((e) => matchesExercise(e, q)
       && (!muscles.length || muscles.some((m) => e.primary.includes(m) || e.secondary.includes(m)))
       && (!gear.length || doable(e, gear))
       && (q || KIND_OF(e) === kind))
@@ -188,7 +182,7 @@ export default function Library({ canEdit, profile, mode, onClose, onSaveWorkout
           </div>
           <span className="lib-label">Что есть под рукой</span>
           <div className="lib-chips" role="group" aria-label="Оборудование">
-            {Object.entries(GEAR_NAMES).map(([k, t]) => <button key={k} className="habit-chip" aria-pressed={gear.includes(k)}
+            {Object.entries(GEAR_NAMES).filter(([k]) => Object.hasOwn(GEAR, k)).map(([k, t]) => <button key={k} className="habit-chip" aria-pressed={gear.includes(k)}
               onClick={() => { setGear(gear.includes(k) ? gear.filter((g) => g !== k) : [...gear, k]); setShown(PAGE) }}>{t}</button>)}
             {gear.length > 0 && <button className="link" onClick={() => setGear([])}>Сбросить</button>}
           </div>
@@ -204,82 +198,77 @@ export default function Library({ canEdit, profile, mode, onClose, onSaveWorkout
   )
 }
 
-/** Exercises that fit: strength, the user's equipment and level, a known main muscle. */
-function candidates(all: LibExercise[], muscle: Muscle, profile: ProfileData | null): LibExercise[] {
-  const have = new Set((profile?.equipment ?? ['bodyweight']).flatMap((c) => HAVE[c] ?? []))
-  const level = profile?.experience ?? 'beginner'
-  const allowed = level === 'beginner' ? ['beginner'] : level === 'intermediate' ? ['beginner', 'intermediate'] : ['beginner', 'intermediate', 'expert', 'advanced']
-  return all.filter((e) => KIND_OF(e) === 'strength' && e.primary.includes(muscle) && allowed.includes(e.difficulty)
-    && (usesNoGear(e) || e.equipment.every((x) => have.has(x) || x === 'Скамья' && have.has('Штанга'))))
-    .sort((a, b) => Number(Boolean(b.images.length || getExerciseGuideImage(b.name))) - Number(Boolean(a.images.length || getExerciseGuideImage(a.name)))
-      || Number(b.mechanic === 'compound') - Number(a.mechanic === 'compound') || Number(Boolean(b.mine)) - Number(Boolean(a.mine)))
-}
-
-/** 4–6 exercises over the chosen muscles: a base (compound) one first for each, then isolation. */
-function pickWorkout(all: LibExercise[], muscles: Muscle[], profile: ProfileData | null): LibExercise[] {
-  const total = Math.min(6, Math.max(4, muscles.length * 2))
-  const per = muscles.map((m) => candidates(all, m, profile))
-  const out: LibExercise[] = []
-  for (let round = 0; out.length < total && round < 6; round++) {
-    for (const list of per) {
-      const next = list.find((e) => !out.includes(e))
-      if (next && out.length < total) out.push(next)
-    }
-  }
-  return out
-}
-
 function WorkoutPlan({ plan: initial, all, profile, muscles, onBack, onSave }: {
   plan: LibExercise[]; all: LibExercise[]; profile: ProfileData | null; muscles: Muscle[]; onBack: () => void; onSave: (d: ProgramDraft, names?: Map<number, string>) => Promise<void>
 }) {
-  const [plan, setPlan] = useState(initial)
+  const [plan, setPlan] = useState(() => initial.map(e => ({ e, ...exercisePrescription(e, profile) })))
   const [open, setOpen] = useState<LibExercise | null>(null)
-  const [name, setName] = useState(`Тренировка: ${muscles.map((m) => MUSCLES[m]).join(' + ')}`)
+  const [catalogOpen, setCatalogOpen] = useState(false)
+  const [active, setActive] = useState(muscles[0])
+  const [query, setQuery] = useState('')
+  const [equipment, setEquipment] = useState<string[] | null>(profile?.equipment ?? ['bodyweight'])
+  const [replacement, setReplacement] = useState<number | null>(null)
+  const [swapQuery, setSwapQuery] = useState('')
+  const [fullGroup, setFullGroup] = useState(false)
+  const [pending, setPending] = useState<LibExercise | null>(null)
+  const [name, setName] = useState(`Тренировка: ${muscles.map(m => MUSCLES[m]).join(' + ')}`)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const strength = profile?.goal === 'muscle_gain' || profile?.goal === 'mass_gain'
-  const reps = strength ? '8-12' : '10-15', rest = strength ? 90 : 60
-
-  /** Another exercise on the same main muscle, not already in the plan. */
-  function swap(i: number) {
-    const e = plan[i]
-    const muscle = (muscles.find((m) => e.primary.includes(m)) ?? e.primary[0]) as Muscle
-    const list = candidates(all, muscle, profile).filter((x) => !plan.includes(x))
-    if (!list.length) return setError('Других подходящих упражнений нет. Можно убрать это')
-    const pos = list.findIndex((x) => x.id > e.id)
-    setPlan(plan.map((x, j) => (j === i ? list[pos < 0 ? 0 : pos] : x)))
-    setError('')
+  const [shown, setShown] = useState(PAGE)
+  const original = replacement === null ? null : plan[replacement]
+  const group = original?.e.primary[0]
+  const filtered = all.filter(e => e.primary.includes(active) && (!equipment || availableExercise(e, equipment)) && matchesExercise(e, query))
+  const alternatives = original && group ? all.filter(e => e.primary.includes(group) && e.id !== original.e.id
+    && !plan.some(item => item.e.id === e.id) && (!equipment || availableExercise(e, equipment))
+    && (fullGroup || similarMovement(e, original.e) && workoutCandidates([e], group as Muscle, profile, equipment ?? Object.keys(EQUIPMENT)).length > 0)
+    && matchesExercise(e, swapQuery)) : []
+  function choose(e: LibExercise) {
+    if (replacement === null) return
+    const prescription = exercisePrescription(e, profile)
+    if (original?.unit !== prescription.unit && pending?.id !== e.id) { setPending(e); return }
+    setPlan(items => items.map((item, index) => index === replacement ? { e, ...(item.unit === prescription.unit ? { sets: item.sets, reps: item.reps, rest_seconds: item.rest_seconds, unit: item.unit } : prescription) } : item))
+    setReplacement(null); setPending(null)
   }
-
   async function save() {
-    setBusy(true)
-    setError('')
+    setBusy(true); setError('')
     try {
-      await onSave({ name: name.trim() || 'Моя тренировка', days: [{ name: name.trim() || 'Моя тренировка', exercises: plan.map((e) => ({ exercise_id: e.id, sets: 3, reps, rest_seconds: rest, unit: 'reps' as const })) }] }, new Map(plan.map((e) => [e.id, e.name])))
-    } catch {
-      setError('Не сохранилось: нет связи. Попробуй ещё раз')
-      setBusy(false)
-    }
+      await onSave({ name: name.trim() || 'Моя тренировка', days: [{ name: name.trim() || 'Моя тренировка', exercises: [...plan].sort((a, b) => muscles.findIndex(m => a.e.primary.includes(m)) - muscles.findIndex(m => b.e.primary.includes(m))).map(({ e, ...load }) => ({ exercise_id: e.id, ...load })) }] }, new Map(plan.map(({ e }) => [e.id, e.name])))
+    } catch { setError('Не сохранилось: нет связи. Попробуй ещё раз'); setBusy(false) }
   }
-
-  return (
-    <div className="library">
-      <div className="card-head"><h1>Твоя тренировка</h1><button className="link" onClick={onBack}>Назад</button></div>
-      <MuscleMap primary={muscles} secondary={[...new Set(plan.flatMap((e) => [...e.primary, ...e.secondary]))].filter((m) => !muscles.includes(m as Muscle))} compact />
-      <p className="sub">{plan.length ? `${plan.length} ${plural(plan.length, 'упражнение', 'упражнения', 'упражнений')}, 3 подхода по ${reps}, отдых ${rest} с. Любое можно заменить или убрать.` : 'Под твоё оборудование упражнений нет. Отметь его в анкете или выбери другие мышцы.'}</p>
-      <div className="lib-list">
-        {plan.map((e, i) => (
-          <Row key={e.id} e={e} onOpen={() => setOpen(e)} end={
-            <span className="lib-row-actions">
-              <button className="icon-btn" aria-label={`Заменить: ${e.name}`} onClick={() => swap(i)}>⇄</button>
-              <button className="icon-btn" aria-label={`Убрать: ${e.name}`} onClick={() => setPlan(plan.filter((_, j) => j !== i))}>✕</button>
-            </span>} />
-        ))}
+  return <div className="library workout-planner">
+    <div className="card-head"><h1>Твоя тренировка</h1><button className="link" onClick={onBack}>Назад</button></div>
+    {muscles.map(m => <section key={m} aria-label={`Рекомендации: ${MUSCLES[m]}`}>
+      <h3>{MUSCLES[m]}</h3>
+      {!plan.some(item => item.e.primary.includes(m)) && <p className="sub">Нет выбранного упражнения: проверь оборудование или добавь из списка ниже.</p>}
+      {plan.map((item, i) => item.e.primary.includes(m) && <div key={item.e.id}>
+        <Row e={item.e} subtitle={<> {item.sets} × {item.reps} {item.unit === 'seconds' ? 'сек' : 'повт.'} · отдых {item.rest_seconds} с</>} onOpen={() => setOpen(item.e)} end={<span className="lib-row-actions"><button className="icon-btn" aria-label={`Заменить: ${item.e.name}`} onClick={() => { setReplacement(i); setSwapQuery(''); setFullGroup(false); setPending(null) }}>⇄</button><button className="icon-btn" aria-label={`Убрать: ${item.e.name}`} onClick={() => setPlan(items => items.filter((_, n) => n !== i))}>✕</button></span>} />
+      </div>)}
+    </section>)}
+    <label className="field"><span>Название</span><div className="input-wrap"><input value={name} maxLength={100} onChange={e => setName(e.target.value)} /></div></label>
+    {error && <p className="error" role="alert">{error}</p>}
+    <button className="btn btn-ghost" disabled={busy || !plan.length} onClick={save}>{busy ? 'Сохраняем…' : 'Сохранить и выбрать'}</button>
+    <button className="link planner-add" aria-expanded={catalogOpen} onClick={() => setCatalogOpen(!catalogOpen)}>
+      {catalogOpen ? 'Скрыть каталог' : '+ Добавить упражнение'}
+    </button>
+    {catalogOpen && <>
+      <div className="lib-chips" role="tablist" aria-label="Списки мышц">{muscles.map(m => <button key={m} role="tab" aria-selected={active === m} className="habit-chip" onClick={() => { setActive(m); setQuery(''); setShown(PAGE) }}>{MUSCLES[m]}</button>)}</div>
+      <div className="planner-filter"><span className="sub">{equipment ? `Оборудование: ${equipment.map(x => GEAR_NAMES[x === 'bodyweight' ? 'none' : x === 'pullup_bar' ? 'bar' : x] ?? x).join(', ')}` : 'Всё оборудование'}</span><button className="link" onClick={() => setEquipment(equipment ? null : profile?.equipment ?? ['bodyweight'])}>{equipment ? 'Снять фильтр оборудования' : 'Моё оборудование'}</button></div>
+      <div role="tabpanel" aria-label={MUSCLES[active]}>
+        <input aria-label={`Поиск: ${MUSCLES[active]}`} placeholder="Название или синоним" value={query} onChange={e => { setQuery(e.target.value); setShown(PAGE) }} />
+        <p className="sub">Нашлось: {filtered.length} · все уровни сложности</p>
+        {!filtered.length && <><p>Ничего не найдено для этой мышцы и фильтров.</p><button className="link" onClick={() => { setQuery(''); setEquipment(null) }}>Сбросить поиск и фильтры</button></>}
+        {filtered.slice(0, shown).map(e => <Row key={e.id} e={e} onOpen={() => setOpen(e)} end={<button className="icon-btn" disabled={plan.some(item => item.e.id === e.id)} aria-label={`Добавить: ${e.name}`} onClick={() => setPlan(items => [...items, { e, ...exercisePrescription(e, profile) }])}>{plan.some(item => item.e.id === e.id) ? '✓' : '+'}</button>} />)}
+        {filtered.length > shown && <button className="link" onClick={() => setShown(n => n + PAGE)}>Показать ещё</button>}
       </div>
-      <label className="field"><span>Название</span><div className="input-wrap"><input value={name} maxLength={100} onChange={(e) => setName(e.target.value)} /></div></label>
-      {error && <p className="error" role="alert">{error}</p>}
-      <button className="btn" disabled={busy || !plan.length} onClick={save}>{busy ? 'Сохраняем…' : 'Сохранить и выбрать'}</button>
-      {open && <ExerciseCard e={open} onClose={() => setOpen(null)} />}
-    </div>
-  )
+    </>}
+    {open && <ExerciseCard e={open} onClose={() => setOpen(null)} />}
+    {original && <Sheet title={`Заменить: ${original.e.name}`} onClose={() => setReplacement(null)}>
+      <p className="sub">Та же основная мышца{fullGroup ? ' · вся группа' : ' и тип движения'} · {equipment ? 'моё оборудование' : 'всё оборудование'}</p>
+      <input aria-label="Поиск замены" placeholder="Найти упражнение" value={swapQuery} onChange={e => setSwapQuery(e.target.value)} />
+      <button className="link" onClick={() => setFullGroup(!fullGroup)}>{fullGroup ? 'Сходные движения' : 'Полный список группы'}</button>
+      {!alternatives.length && <><p>Совместимых вариантов не найдено.</p><button className="link" onClick={() => { setSwapQuery(''); setFullGroup(true) }}>Сбросить поиск и открыть группу</button></>}
+      {alternatives.map(e => <button className="planner-swap-option" key={e.id} onClick={() => choose(e)}>{e.name}</button>)}
+      {pending && <div role="alert"><p>Тип нагрузки изменится: {exercisePrescription(pending, profile).sets} × {exercisePrescription(pending, profile).reps} {exercisePrescription(pending, profile).unit === 'seconds' ? 'секунд' : 'повторений'}, отдых {exercisePrescription(pending, profile).rest_seconds} с.</p><button className="btn btn-ghost" onClick={() => choose(pending)}>Подтвердить замену</button><button className="link" onClick={() => setPending(null)}>Отмена</button></div>}
+    </Sheet>}
+  </div>
 }

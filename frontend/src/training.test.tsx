@@ -41,9 +41,12 @@ test('readiness warns when the next workout hits a tired muscle; the CSV import 
       : url === '/api/import/workouts' ? { workouts: 12, sets: 140, skipped_workouts: 0, matched: 9, new_exercises: ['Zottman Curl'] } : null)
   const onChanged = vi.fn()
   render(<Workouts programs={[program]} logs={[]} programId={1} onSelectProgram={() => {}} canEdit onChanged={onChanged} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Готовность мышц' }))
   const card = await screen.findByRole('region', { name: 'Готовность мышц' })
   expect(card.textContent).toMatch(/30% · готова через 33 ч/)
   expect(card.textContent).toMatch(/В следующей тренировке грудь — ещё не восстановились/)
+  fireEvent.click(screen.getByRole('button', { name: 'Закрыть' }))
+  fireEvent.click(screen.getByRole('button', { name: 'История тренировок' }))
   const input = screen.getByLabelText('CSV-файл с тренировками') as HTMLInputElement
   const file = new File(['Date;Exercise Name;Reps\n2026-10-01;Bench Press (Barbell);8\n'], 'strong.csv', { type: 'text/csv' })
   fireEvent.change(input, { target: { files: [file] } })

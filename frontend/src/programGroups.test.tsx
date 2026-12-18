@@ -4,7 +4,7 @@ import Workouts from './Workouts'
 import type { Program } from './types'
 
 afterEach(cleanup)
-const makeProgram = (id: number, name: string, level: string): Program => ({ id, name, level, goal: '', days_per_week: 1, description: null, days: [{ id, day_name: 'День 1', day_order: 1, exercises: [] }] })
+const makeProgram = (id: number, name: string, level: string): Program => ({ id, name, level, goal: '', days_per_week: 2, description: null, days: [{ id, day_name: 'День 1', day_order: 1, exercises: [] }] })
 
 test('готовые программы сгруппированы по уровню и доступны для просмотра', () => {
   const select = vi.fn()

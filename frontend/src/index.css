@@ -2883,3 +2883,6 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 .intake-share input { margin-top: 3px; flex: none; }
 .intake-actions { display: flex; flex-direction: column; gap: 8px; }
 .intake-consent { display: flex; flex-direction: column; gap: 12px; }
+
+/* the glass opens right under the water row, inside the day card */
+.day-menu .card.water { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; margin: 0; padding: 12px 0 14px; }

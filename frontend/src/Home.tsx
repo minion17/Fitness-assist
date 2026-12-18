@@ -283,12 +283,11 @@ export default function Home(props: {
             onPointerUp={() => { if (pressTimer.current) clearTimeout(pressTimer.current) }} onPointerLeave={() => { if (pressTimer.current) clearTimeout(pressTimer.current) }} onPointerCancel={() => { if (pressTimer.current) clearTimeout(pressTimer.current) }}
             onContextMenu={e => e.preventDefault()} onClick={() => { if (!longPressed.current) props.onWater(portion) }}>+{portion}</button>}
         </DayMenuRow>
+        {waterOpen && <WaterCard water={water} canEdit={props.canEdit} onWater={props.onWater} onPortion={choosePortion} />}
         <DayMenuRow label="Тренировки" icon="dumbbell" value={props.loading ? '…' : trained ? 'Выполнено' : restDay ? 'День отдыха' : next ? next.day_name : 'Выбрать программу'} onClick={props.onWorkouts} />
         {hTotal > 0 && <DayMenuRow label="Привычки" icon="check" value={`${hDone} / ${hTotal}`} ratio={hDone / hTotal} onClick={() => setHabitsOpen(true)} />}
         <DayMenuRow label="Белок" icon="leaf" value={props.loading ? '…' : `${fmt(day.totals.protein_g)}${targets?.protein ? ` / ${fmt(targets.protein)}` : ''} г`} ratio={targets?.protein ? day.totals.protein_g / targets.protein : undefined} onClick={props.onNutrition} />
       </section>
-
-      {waterOpen && <WaterCard water={water} canEdit={props.canEdit} onWater={props.onWater} onPortion={choosePortion} />}
 
       {props.canEdit && !props.loading && <Checkin />}
       {props.canEdit && !props.loading && props.tTip && <TestosteroneTip text={props.tTip} />}

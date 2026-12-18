@@ -12,7 +12,6 @@
 .workout-overview-body .muscle-view { min-width: 0; }
 .workout-overview-body .muscle-key { display: none; }
 .workout-overview-body .muscle-sides { font-size: 10px; color: var(--muted); margin-top: 2px; }
-.workout-overview-body .muscle-zone.on { stroke: var(--card); stroke-width: 1.1; stroke-linejoin: round; }
 .workout-overview-facts { grid-column: 1; display: grid; gap: 6px; min-width: 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
 .workout-info-list { margin: 14px 0; display: grid; gap: 14px; }
 .workout-info-list dt { color: var(--muted); font-size: 12px; margin-bottom: 3px; }

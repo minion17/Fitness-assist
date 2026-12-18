@@ -20,7 +20,7 @@ export default function WorkoutOverview({day,primary,onRecord}:{day:ProgramDay;p
         <p className="workout-overview-kicker">Следующая тренировка</p>
         <div className="workout-overview-title"><h2>{day.day_name}</h2><button className="workout-info" aria-label={`О тренировке: ${day.day_name}`} onClick={()=>setInfo(true)}>i</button></div>
       </div>
-      <div className="workout-overview-body"><MuscleMap primary={primary} mini enhanced /></div>
+      <div className="workout-overview-body"><MuscleMap primary={primary} mini /></div>
       <div className="workout-overview-facts">
         <span>≈ {workoutMinutes(day)} мин · {sets} {plural(sets,'подход','подхода','подходов')}</span>
         <span>{muscles.length?muscles.join(', '):'Мышцы не указаны в программе'}</span>

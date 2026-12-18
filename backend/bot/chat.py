@@ -46,7 +46,7 @@ CODE = {"b": "breakfast", "l": "lunch", "d": "dinner", "s": "snack"}  # short fo
 SHORT = {v: k for k, v in CODE.items()}
 DAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
 
-BTN_FOOD, BTN_WATER, BTN_TODAY, BTN_WORKOUT = "🍽 Еда", "💧 +250 мл", "📊 Сегодня", "💪 Тренировка"
+BTN_FOOD, BTN_WATER, BTN_TODAY, BTN_WORKOUT = "🥘 Еда", "💧 +250 мл", "📊 Сегодня", "💪🏻 Тренировка"
 KEYBOARD = ReplyKeyboardMarkup(
     keyboard=[[KeyboardButton(text=BTN_FOOD), KeyboardButton(text=BTN_WATER)],
               [KeyboardButton(text=BTN_TODAY), KeyboardButton(text=BTN_WORKOUT)]],
@@ -56,9 +56,11 @@ EXAMPLE = "«овсянка 60 г, банан» или «гречка 150 г и 
 
 
 def labels(button: str) -> set[str]:
-    """A reply-keyboard label as old keyboards send it («🍽 Еда») and as icons.Polish shows it now («Еда»)."""
-    from backend.bot.icons import strip
-    return {button, strip(button)[0]}
+    """A reply-keyboard label as any keyboard sent it: with today's emoji, an older one («🍽 Еда», «💪 Тренировка») or none."""
+    plain = button.split(" ", 1)[1]
+    return {button, plain, *(f"{e} {plain}" for e in ("🍽", "🥘", "💪", "💪🏻", "💧", "📊"))}
+
+
 HELP = (
     f"Пиши, что ешь, например {EXAMPLE}, или пришли фото тарелки. Посчитаю и запишу.\n\n"
     "Вода: «500 мл». Вес: «вес 76,4». Поправить: «убери хлеб» или «риса было 200».\n\n"

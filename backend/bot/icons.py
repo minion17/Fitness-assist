@@ -12,7 +12,7 @@ import logging
 from pathlib import Path
 
 from aiogram.client.session.middlewares.base import BaseRequestMiddleware
-from aiogram.types import FSInputFile, InlineKeyboardButton, InlineKeyboardMarkup, InputSticker, KeyboardButton, ReplyKeyboardMarkup
+from aiogram.types import FSInputFile, InlineKeyboardButton, InlineKeyboardMarkup, InputSticker
 
 from backend.core import alerts
 
@@ -55,11 +55,6 @@ class Polish(BaseRequestMiddleware):
             for row in markup.inline_keyboard:
                 for b in row:
                     if isinstance(b, InlineKeyboardButton):
-                        dress(b)
-        elif isinstance(markup, ReplyKeyboardMarkup):
-            for row in markup.keyboard:
-                for b in row:
-                    if isinstance(b, KeyboardButton):
                         dress(b)
         return await make_request(bot, method)
 

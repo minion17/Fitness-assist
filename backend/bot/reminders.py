@@ -503,11 +503,12 @@ async def run(bot, keyboard, app_url=lambda: "") -> None:
                     # a strong week («5 из 7 дней в норме» and up) arrives with fire on top
                     good = text.startswith("📊 Итоги недели") and (m := re.search(r"(\d) из 7 дней в норме", text)) and int(m.group(1)) >= 5
                     if png:
-                        await effects.send(bot.send_photo, chat_id, BufferedInputFile(png, "card.png"), caption=text, reply_markup=kb,
-                                           effect="fire" if good else None)
+                        sent = await effects.send(bot.send_photo, chat_id, BufferedInputFile(png, "card.png"), caption=text, reply_markup=kb,
+                                                  effect="fire" if good else None)
                     else:
                         sent = await bot.send_message(chat_id, text, reply_markup=kb)
-                        await tidy.later(chat_id, sent.message_id)  # a plain reminder is stale in a few hours; cards (weekly, shared) stay
+                    if not text.startswith("📊 Итоги недели"):  # a reminder, card or plain, is stale in a few hours; the weekly summary stays
+                        await tidy.later(chat_id, sent.message_id)
                 except TelegramForbiddenError:
                     log.info("user %s blocked the bot", chat_id)  # nothing to do; they can /start again
                 except Exception:

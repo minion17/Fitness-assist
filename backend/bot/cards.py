@@ -185,23 +185,28 @@ def today(title: str, accent_line: str, eaten: float, goal: float, chips: list[s
 
 
 def meal(meal_name: str, eaten: float, goal: float, macros: dict[str, tuple[float, float]], theme=None, accent=None) -> bytes:
-    """Reminder that a meal isn't logged, with today's calorie ring. macros: label -> (eaten, goal)."""
-    c = Card(theme, accent)
+    """Reminder that a meal isn't logged: the meal, what is left of the day in one panel, today's ring. macros: label -> (eaten, goal)."""
+    c = Card(theme, accent, glow=(900, 350, "accent"))
     c.brand("Напоминание")
-    c.text((64, 190), meal_name, 72, "text", 700, "Unbounded")
-    c.text((64, 290), "ещё не записан", 40, "muted", 600)
     left = goal - eaten
-    c.text((64, 410), "Осталось на сегодня" if left >= 0 else "Сверх нормы", 26, "muted", 600)
-    c.text((64, 448), f"{num(abs(left))} ккал", 58, "accent" if left >= 0 else "fat", 700, "Unbounded")
+    ok = left >= 0
+    c.text((64, 150), meal_name, 76, "text", 700, "Unbounded")
+    c.rect((64, 262, 64 + c.width("ещё не записан", 30, 700) + 72, 322), 30, "card")  # status pill
+    c.d.ellipse([(88) * K, 285 * K, 104 * K, 301 * K], fill=c.p["accent"])
+    c.text((120, 275), "ещё не записан", 30, "text", 700)
+    c.rect((64, 370, 650, 700), 36, "card")  # what is left, and the macros
+    c.text((100, 400), "Осталось на сегодня" if ok else "Сверх нормы", 26, "muted", 600)
+    c.text((100, 438), f"{num(abs(left))} ккал", 62, "accent_text" if ok else "fat", 700, "Unbounded")
+    c.d.line([100 * K, 538 * K, 614 * K, 538 * K], fill=c.p["track"], width=2 * K)
     for i, ((label, (v, g)), color) in enumerate(zip(macros.items(), ("protein", "fat", "carbs"))):
-        bx = 64 + i * 190
-        c.text((bx, 580), label, 22, "muted", 600)
-        c.text((bx, 610), f"{num(v)} / {num(g)} г", 24, "text", 700)
-        c.bar((bx, 652, bx + 165, 664), v / g if g else 0, color)
-    c.ring(920, 390, 200, 36, eaten / goal if goal else 0, "accent" if left >= 0 else "fat")
-    c.text((920, 360), num(eaten), 70, "text", 700, "Unbounded", anchor="mm")
-    c.text((920, 432), f"из {num(goal)} ккал", 26, "muted", 600, anchor="mm")
-    c.nex("encouraging", 995, 545, 175)
+        bx = 100 + i * 178
+        c.text((bx, 562), label, 24, "muted", 600)
+        c.text((bx, 596), f"{num(v)} из {num(g)} г", 26, "text", 700)
+        c.bar((bx, 650, bx + 150, 664), v / g if g else 0, color)
+    c.ring(900, 340, 170, 36, eaten / goal if goal else 0, "accent" if ok else "fat")
+    c.text((900, 322), num(eaten), 60, "text", 700, "Unbounded", anchor="mm")
+    c.text((900, 392), f"из {num(goal)} ккал", 26, "muted", 600, anchor="mm")
+    c.nex("encouraging", 1010, 560, 170)
     return c.png()
 
 

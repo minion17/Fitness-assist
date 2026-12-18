@@ -132,7 +132,7 @@ function DayMenuRow({ label, icon, value, ratio, onClick, children, water = fals
       <span className="day-menu-content"><span className="day-menu-label">{label}</span><span className="day-menu-value">{value}</span>
         {ratio !== undefined && <span className="day-menu-track" aria-hidden="true"><i style={{ width: `${Math.max(0, Math.min(1, ratio)) * 100}%` }} /></span>}
       </span>
-      <Chevron dir="right" />
+      <Chevron dir={expanded ? 'down' : 'right'} />
     </button>
     {children}
   </div>

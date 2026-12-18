@@ -85,12 +85,14 @@ async def weekly_summary(session, user: User, today, look: dict) -> tuple[str, s
     in_norm = sum(1 for d in logged if goal and abs(d["kcal"] - goal["calories"]) <= 0.1 * goal["calories"])
     water = [d["water_ml"] for d in days if d["water_ml"] > 0]
     workouts = sum(d["workouts"] for d in days)
-    text = (f"📊 Итоги недели: {in_norm} из 7 дней в норме"
-            + (f", в среднем {round(sum(d['kcal'] for d in logged) / len(logged))} ккал" if logged else "")
-            + f", тренировок — {workouts}.")
+    lines = ["📊 Итоги недели", "", f"✅ {in_norm} из 7 дней в норме"]
+    if logged:
+        lines.append(f"🔥 Калории в среднем: {round(sum(d['kcal'] for d in logged) / len(logged)):,} ккал в день".replace(",", " "))
+    lines.append(f"💪 Тренировок: {workouts}")
     ticks = await session.scalar(select(func.count()).where(HabitCheck.user_id == user.id, HabitCheck.day > today - timedelta(days=7)))
     if ticks:
-        text += f" Привычки отмечены {ticks} {'раза' if ticks % 10 in (2, 3, 4) and ticks % 100 not in (12, 13, 14) else 'раз'}."
+        lines.append(f"🧩 Привычки: отмечены {ticks} {'раза' if ticks % 10 in (2, 3, 4) and ticks % 100 not in (12, 13, 14) else 'раз'}")
+    text = "\n".join(lines)
     from backend.api.findings import week_finding
 
     if found := await week_finding(session, user, today, days, goal):
@@ -100,7 +102,7 @@ async def weekly_summary(session, user: User, today, look: dict) -> tuple[str, s
     buttons: list = [("📸 Неделя в историю", "app:open=story")]
     stuck = await plateau(session, user, await session.get(Profile, user.id))
     if stuck["plateau"]:  # more useful than a general tip this week
-        text += "\n\n⚖️ Вес стоит две недели. " + " ".join(stuck["plateau_tips"][:2])
+        text += "\n\n⚖️ Вес стоит две недели.\n" + "\n".join(stuck["plateau_tips"][:2])
         if stuck["plateau_kcal"]:
             buttons.insert(0, (f"Сделать норму {stuck['plateau_kcal']} ккал", f"cb:kc:{stuck['plateau_kcal']}"))
     elif tip := await weekly_tip(session, user):
@@ -136,9 +138,9 @@ async def day_one(session, user: User, today) -> tuple[str, str, Render, Buttons
     ml = await session.scalar(select(WaterIntake.ml).where(WaterIntake.user_id == user.id, WaterIntake.day == today)) or 0
     if eaten or ml:
         parts = [f"записано приёмов пищи: {len(eaten)}, {round(t['kcal'])} ккал" if eaten else "", f"воды {liters(ml)} л" if ml else ""]
-        text = f"🌙 Первый день с Nextly: {', '.join(p for p in parts if p)}. Завтра повтори, со второго дня уже легче."
+        text = f"🌙 Первый день с Nextly: {', '.join(p for p in parts if p)}.\n\nЗавтра повтори, со второго дня уже легче."
     else:
-        text = ("🌙 Первый день позади, а записей нет. Завтра начни с завтрака: напиши «овсянка 60 г, банан», "
+        text = ("🌙 Первый день позади, а записей нет.\n\nЗавтра начни с завтрака: напиши «овсянка 60 г, банан», "
                 "остальное посчитаю.")
     return "onb:day1", text, NO_CARD, None
 
@@ -154,19 +156,17 @@ async def day_close(session, user: User, today) -> tuple[str, str, Render, Butto
     text = f"🌙 Итог дня: {kcal:,} из {norm:,} ккал".replace(",", " ")
     if kcal > norm * 1.1:
         # no guilt: a heavy day is normal, people quit trackers over the blame, not over the calories
-        text += f" — на {kcal - norm:,} ккал больше.".replace(",", " ") + " Так бывает, один день ничего не решает. Завтра — обычный день 🙂"
+        text += f", на {kcal - norm:,} ккал больше.".replace(",", " ") + "\n\nТак бывает, один день ничего не решает.\nЗавтра — обычный день 🙂"
     elif kcal >= norm * 0.9:
         text += " — в норме 👌"
-    else:
-        text += "."
     short = goal["protein"] - t["protein"]
     picks: Buttons = None
     if short >= goal["protein"] * 0.15:
         line, picks = await protein_offer(session, user, short, norm - t["kcal"], "s")
-        text += f" Белка не хватает {round(short)} г{line}"
+        text += f"\n\n🥩 Белка не хватает {round(short)} г{line}"
     ml = await session.scalar(select(WaterIntake.ml).where(WaterIntake.user_id == user.id, WaterIntake.day == today)) or 0
     if ml < water_goal(p) * 0.7:
-        text += f" Воды {liters(ml)} из {liters(water_goal(p))} л."
+        text += f"\n\n💧 Воды {liters(ml)} из {liters(water_goal(p))} л"
     buttons = [("🍽 Записать ужин", "cb:ask:d"), ("Что поесть?", "cbr:eat")] if "dinner" not in eaten else None
     return f"{today}:close", text, NO_CARD, (picks or []) + (buttons or []) or None
 
@@ -195,7 +195,7 @@ async def protein_check(session, user: User, now: datetime) -> tuple[str, str, R
         return None
     short = goal["protein"] - t["protein"]
     line, picks = await protein_offer(session, user, short, goal["calories"] - t["kcal"], "s")
-    return (f"{today}:protein", f"🥩 Белка пока {round(t['protein'])} из {goal['protein']} г, а день уже на середине. "
+    return (f"{today}:protein", f"🥩 Белка пока {round(t['protein'])} из {goal['protein']} г, а день уже на середине.\n\n"
             f"Добрать {round(short)} г проще сейчас, чем вечером{line}", NO_CARD, picks)
 
 

@@ -3661,7 +3661,7 @@ def test_coach_sees_clients_by_invite_only(client, monkeypatch):
     client.portal.call(summaries)
     client.portal.call(summaries)
     sent = client.portal.call(outbox, ids[1], "coach")
-    assert len(sent) == 1 and sent[0].text.startswith("📋 Неделя твоих клиентов (1):") and "• Аня: дневник" in sent[0].text
+    assert len(sent) == 1 and sent[0].text.startswith("📋 Неделя твоих клиентов (1)\n\n👤 Аня\n🍽 Дневник: ") and "\n💪 Тренировок: " in sent[0].text
 
     # the client takes access back: the coach is told, the client is gone from the list
     link_id = client.get("/api/coach/mine", headers=hs[0]).json()[0]["id"]

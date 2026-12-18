@@ -228,18 +228,22 @@ async def client_report(client_id: int, body: ReportIn, tg: dict = Depends(teleg
 
 
 def summary_line(c: dict) -> str:
-    parts = [f"дневник {c['days_logged']}/7"]
+    """One client as a block: the name, then one fact per line, each with its own sign."""
+    num = lambda x: f"{x:g}".replace(".", ",")
+    lines = [f"👤 {c['name']}", f"🍽 Дневник: {c['days_logged']} из 7 дней"]
     if c["kcal"]:
-        parts.append(f"{c['kcal']:,} ккал".replace(",", " ") + (f" ({c['kcal_pct']} %)" if c["kcal_pct"] else ""))
+        lines.append(f"🔥 Калории: {c['kcal']:,} ккал".replace(",", " ") + (f" ({c['kcal_pct']} % нормы)" if c["kcal_pct"] else ""))
     if c["protein_per_kg"]:
-        parts.append(f"белок {c['protein_per_kg']:g} г/кг".replace(".", ","))
-    parts.append(f"трен. {c['workouts']}")
+        lines.append(f"🥩 Белок: {num(c['protein_per_kg'])} г/кг")
+    lines.append(f"💪 Тренировок: {c['workouts']}")
     if c["sleep_hours"]:
-        parts.append(f"сон {c['sleep_hours']:g} ч".replace(".", ",") + (f", качество {c['sleep_quality']:g}/3".replace(".", ",") if c["sleep_quality"] else ""))
+        lines.append(f"😴 Сон: {num(c['sleep_hours'])} ч" + (f", качество {num(c['sleep_quality'])}/3" if c["sleep_quality"] else ""))
     if c["weight_change"] is not None:
-        parts.append(f"вес {'+' if c['weight_change'] > 0 else ''}{c['weight_change']:g} кг".replace(".", ","))
-    flag = f" — ⚠️ {', '.join(c['flags'])}" if c["flags"] else ""
-    return f"• {c['name']}: " + " · ".join(parts) + flag
+        lines.append(f"⚖️ Вес: {'+' if c['weight_change'] > 0 else ''}{num(c['weight_change'])} кг")
+    if c["flags"]:
+        flags = ", ".join(c["flags"])
+        lines.append(f"⚠️ {flags[0].upper()}{flags[1:]}")
+    return "\n".join(lines)
 
 
 async def weekly_summaries(session: AsyncSession) -> int:
@@ -262,7 +266,7 @@ async def weekly_summaries(session: AsyncSession) -> int:
             cl.summary_for = monday
             week.append(await week_of(session, await session.get(User, cl.client_id), monday - timedelta(days=1)))
         week.sort(key=lambda c: (-len(c["flags"]), c["name"]))
-        text = f"📋 Неделя твоих клиентов ({len(week)}):\n\n" + "\n".join(summary_line(c) for c in week)
+        text = f"📋 Неделя твоих клиентов ({len(week)})\n\n" + "\n\n".join(summary_line(c) for c in week)
         text += "\n\nПодробно по каждому — в приложении: Профиль → Мои клиенты."
         session.add(Outbox(telegram_id=coach.telegram_id, kind="coach", text=text[:4000]))
         sent += 1

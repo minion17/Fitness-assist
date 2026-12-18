@@ -31,7 +31,7 @@ const ACTIVITY: Opt = {
 }
 const PLACE: Opt = { home: 'Дома', gym: 'В зале', outdoor: 'На улице' }
 const EQUIPMENT: Opt = {
-  bodyweight: 'Собственный вес', dumbbells: 'Гантели', barbell: 'Штанга', bench: 'Скамья', pullup_bar: 'Турник / брусья',
+  kettlebell: 'Гиря', band: 'Резина / эспандер', bodyweight: 'Собственный вес', dumbbells: 'Гантели', barbell: 'Штанга', bench: 'Скамья', pullup_bar: 'Турник / брусья',
   cable_machine: 'Блочный тренажёр', machine: 'Силовые тренажёры', treadmill: 'Беговая дорожка', exercise_bike: 'Велотренажёр',
 }
 // what the place usually has; one can change it on the next screen

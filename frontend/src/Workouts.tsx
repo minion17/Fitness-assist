@@ -1,3 +1,4 @@
+import TrainingGuidance from './TrainingGuidance'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { repsLabel } from './reps'
 import WorkoutSummary from './WorkoutSummary'
@@ -157,8 +158,9 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
     const preview = programs.find(item => item.id === previewProgramId)
     if (preview) return <div className="ready-program-page">
       <div className="card-head"><h1>{programLabel(preview)}</h1><button className="link" onClick={() => setPreviewProgramId(null)}>Назад</button></div>
-      <span className="sub">{LEVEL[preview.level] ?? preview.level}</span>
-      {preview.name.startsWith('Гиря · ') && preview.description && <p className="sub">{preview.description}</p>}
+      <span className="sub">{LEVEL[preview.level] ?? preview.level} · {preview.name.startsWith('Модуль ·') || preview.days_per_week === 1 ? 'Отдельная тренировка / модуль' : `Программа на 6 недель · ${preview.days_per_week} дня в неделю`}</span>
+      {preview.description && <p className="sub">{preview.description}</p>}
+      <TrainingGuidance />
       {preview.days.map(day => <details className="card ready-program-day" key={day.id}>
         <summary><strong>{day.day_name}</strong><span>{day.exercises.length} упр. <Chevron /></span></summary>
         <div>{day.exercises.map((exercise, index) => {
@@ -188,13 +190,14 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
       {(() => {
         const ready = programs.filter(p => !p.is_personal)
         const groups = [
+          { key: 'module', title: 'Отдельные тренировки и модули' },
           { key: 'beginner', title: 'Для новичков' },
           { key: 'intermediate', title: 'Средний уровень' },
           { key: 'advanced', title: 'Для опытных' },
           ...(ready.some(p => !['beginner', 'intermediate', 'advanced'].includes(p.level)) ? [{ key: 'other', title: 'Другие программы' }] : []),
         ]
         return groups.map(group => {
-          const items = ready.filter(p => group.key === 'other' ? !['beginner', 'intermediate', 'advanced'].includes(p.level) : p.level === group.key)
+          const items = ready.filter(p => group.key === 'module' ? p.name.startsWith('Модуль ·') || p.days_per_week === 1 : !p.name.startsWith('Модуль ·') && p.days_per_week !== 1 && (group.key === 'other' ? !['beginner', 'intermediate', 'advanced'].includes(p.level) : p.level === group.key))
             .sort((a, b) => Number(b.id === recommended?.program_id) - Number(a.id === recommended?.program_id))
           if (!items.length) return null // an empty level is just a dead row to tap
           return <details className="program-level-group" key={group.key}>
@@ -246,6 +249,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
       <section className="card workout-feature">
         <div className="card-head"><h2>Следующая тренировка</h2></div>
         <div className="workout-next-title">{next.day_name}</div>
+        <TrainingGuidance />
         <WorkoutPreview day={next} />
         <div className="list">
           {next.exercises.map((e, i) => (

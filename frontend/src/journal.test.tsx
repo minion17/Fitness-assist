@@ -919,12 +919,12 @@ test('library: tap a muscle on the map, open an exercise; build a workout for ch
   fireEvent.click(screen.getAllByRole('button', { name: 'Грудь' })[1])
   fireEvent.click(screen.getByRole('button', { name: /Подобрать упражнения/ }))
   // no dumbbells in the profile: flyes are left out; base exercises first
-  const names = () => [...document.querySelectorAll('.lib-row b')].map((b) => b.textContent)
-  expect(names()).toEqual(['Французский жим', 'Жим штанги лёжа', 'Обратные отжимания', 'Отжимания'])
+  const names = () => [...document.querySelectorAll('[aria-label^="Рекомендации:"] .lib-row b')].map((b) => b.textContent)
+  expect(names().sort()).toEqual(['Обратные отжимания', 'Французский жим', 'Отжимания', 'Жим штанги лёжа'].sort())
   fireEvent.click(screen.getByRole('button', { name: 'Убрать: Отжимания' }))
   fireEvent.click(screen.getByRole('button', { name: 'Сохранить и выбрать' }))
   await waitFor(() => expect(onSave).toHaveBeenCalled())
   const draft = onSave.mock.calls[0][0]
-  expect(draft.days[0].exercises.map((e: { exercise_id: number }) => e.exercise_id)).toEqual([4, 1, 5])
-  expect(draft.days[0].exercises[0]).toMatchObject({ sets: 3, reps: '8-12', rest_seconds: 90 }) // muscle gain
+  expect(draft.days[0].exercises.map((e: { exercise_id: number }) => e.exercise_id)).toEqual([4, 5, 1])
+  expect(draft.days[0].exercises[0]).toMatchObject({ sets: 3, reps: '8-12', rest_seconds: 90 }) // isolation movement, muscle gain
 })

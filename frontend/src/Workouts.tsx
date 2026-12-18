@@ -18,12 +18,10 @@ import WorkoutImport from './WorkoutImport'
 import { Chevron, Sheet } from './ui'
 import { plural } from './plural'
 import { Icon } from './icons'
-import { workoutMinutes } from './workoutTime'
 import { loadActive, saveActive } from './activeWorkout'
 import { canFullscreen, isFullscreen, setFullscreen } from './device'
-import MuscleMap from './MuscleMap'
+import WorkoutOverview from './WorkoutOverview'
 import PastWorkout from './PastWorkout'
-import { MUSCLES, type Muscle } from './muscles'
 import { haptic, sound } from './haptics'
 import { morph } from './motion'
 import { cancel, localId, real, sendOrQueue } from './offline'
@@ -242,11 +240,8 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   const next = nextDay(program, logs)
   return (
     <>
-      <h1>Тренировки</h1>
-      <section className="card workout-feature">
-        <div className="card-head"><h2>Следующая тренировка</h2></div>
-        <div className="workout-next-title">{next.day_name}</div>
-        <WorkoutPreview day={next} />
+      <section className="card workout-feature workout-feature-efficient">
+        <WorkoutPreview day={next} onRecord={canEdit ? () => setPast(next.id) : undefined} />
         <div className="list">
           {next.exercises.map((e, i) => (
             <div className="row" key={i}>
@@ -256,8 +251,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
           ))}
         </div>
         {canEdit
-          ? <><button className="btn workout-start" onClick={() => morph(() => setSession(next))}>Начать тренировку</button>
-            <button className="link past-entry" onClick={() => setPast(next.id)}>Тренировка без телефона? Записать после</button></>
+          ? <button className="btn workout-start" onClick={() => morph(() => setSession(next))}>Начать тренировку</button>
           : <p className="sub">Демо-режим: чтобы записывать тренировки, открой приложение из Telegram.</p>}
       </section>
 
@@ -732,19 +726,9 @@ const MUSCLES_BY_NAME = new Map<string, string[]>([
   ...Object.entries(exerciseIndex).map(([name, [, primary]]) => [name.toLocaleLowerCase('ru-RU'), primary] as [string, string[]])])
 
 /** Before the start: about how long, how many sets, and which muscles work. */
-function WorkoutPreview({ day }: { day: ProgramDay }) {
+function WorkoutPreview({ day, onRecord }: { day: ProgramDay; onRecord?: () => void }) {
   const primary = [...new Set(day.exercises.flatMap((e) => MUSCLES_BY_NAME.get(e.name.toLocaleLowerCase('ru-RU')) ?? []))]
-  const sets = day.exercises.reduce((n, e) => n + e.sets, 0)
-  return (
-    <div className="workout-preview">
-      <div className="workout-preview-facts">
-        <span><Icon name="clock" size={16} /> ≈ {workoutMinutes(day)} мин</span>
-        <span>{sets} {plural(sets, 'подход', 'подхода', 'подходов')}</span>
-        {primary.length > 0 && <span>{primary.slice(0, 3).map((m) => MUSCLES[m as Muscle] ?? m).join(', ')}{primary.length > 3 ? '…' : ''}</span>}
-      </div>
-      {primary.length > 0 && <MuscleMap primary={primary} mini />}
-    </div>
-  )
+  return <WorkoutOverview day={day} primary={primary} onRecord={onRecord} />
 }
 
 /** "Как ощущения?" after a workout: next time an easy one goes up sooner, a hard one keeps the weight. */

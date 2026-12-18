@@ -5,13 +5,14 @@ import { MUSCLES, ZONES, type Muscle } from './muscles'
 
 const BASE = figure('male', 0.15, 0.55)
 
-export default function MuscleMap({ primary = [], secondary = [], heat, onPick, compact = false, mini = false }: {
+export default function MuscleMap({ primary = [], secondary = [], heat, onPick, compact = false, mini = false, enhanced = false }: {
   primary?: string[]
   secondary?: string[]
   heat?: Partial<Record<string, number>> // 0..1 per muscle: the week's load
   onPick?: (m: Muscle) => void
   compact?: boolean
   mini?: boolean // the small card figure: only the worked muscles, accent colour, labels outside the picture
+  enhanced?: boolean
 }) {
   const id = useId()
   const fill = (m: Muscle) => {
@@ -25,14 +26,15 @@ export default function MuscleMap({ primary = [], secondary = [], heat, onPick, 
     : `Мышцы: ${[...primary, ...secondary].map((m) => MUSCLES[m as Muscle] ?? m).join(', ') || 'не указаны'}`
   const view = (side: 'front' | 'back') => (
     <svg viewBox="0 0 200 400" className="muscle-view" aria-hidden={!onPick}>
-      <g className="muscle-base">
+      {enhanced&&<defs><linearGradient id={`${id}-${side}-body`} x1="0" x2="1"><stop offset="0" stopColor="var(--muted)" stopOpacity=".3"/><stop offset=".5" stopColor="var(--muted)" stopOpacity=".65"/><stop offset="1" stopColor="var(--muted)" stopOpacity=".3"/></linearGradient><linearGradient id={`${id}-${side}-muscle`} x1="0" x2="1" y1="0" y2="1"><stop stopColor="var(--accent-text)"/><stop offset="1" stopColor="var(--accent)"/></linearGradient></defs>}
+      <g className="muscle-base" style={enhanced?{fill:`url(#${id}-${side}-body)`}:undefined}>
         {BASE.arms.map((d) => <path key={d} d={d} />)}
         {BASE.legs.map((d) => <path key={d} d={d} />)}
         <path d={BASE.body} />
         <ellipse {...BASE.head} />
       </g>
       {(Object.entries(ZONES[side]) as [Muscle, string[]][]).map(([m, paths]) => (
-        <g key={m} className={`muscle-zone${onPick ? ' pick' : ''}${fill(m) ? ' on' : ''}`} style={{ fill: fill(m) }}
+        <g key={m} className={`muscle-zone${onPick ? ' pick' : ''}${fill(m) ? ' on' : ''}`} style={{ fill: enhanced&&fill(m)?`url(#${id}-${side}-muscle)`:fill(m) }}
           onClick={onPick ? () => onPick(m) : undefined} role={onPick ? 'button' : undefined} aria-label={onPick ? MUSCLES[m] : undefined}>
           {paths.map((d) => <path key={d} d={d} />)}
         </g>

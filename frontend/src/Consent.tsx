@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { saveSnapshot } from './snapshot'
 import { api, ApiError, postJson, tg } from './telegram'
-import { Sheet } from './ui'
+import { Chevron, Sheet } from './ui'
 import { Icon } from './icons'
 
 export type ConsentState = { ok: boolean; health: boolean; url: string | null }
@@ -92,7 +92,7 @@ export function PrivacyCard({ consent, onHealth }: { consent: ConsentState; onHe
 
   return (
     <details className="card privacy-card">
-      <summary>Данные и конфиденциальность <span aria-hidden="true">⌄</span></summary>
+      <summary>Данные и конфиденциальность <Chevron /></summary>
       <div className="privacy-content">
       <label className="consent-check">
         <input type="checkbox" checked={consent.health} onChange={toggleHealth} />

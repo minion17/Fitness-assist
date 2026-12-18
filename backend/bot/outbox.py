@@ -114,6 +114,26 @@ async def send_report(bot, session, m) -> None:
                                     "Перешли этот файл специалисту.")
 
 
+async def send_intake(bot, session, m) -> None:
+    """The client's questionnaire as a PDF: to the client (to forward) or, shared, to their coach."""
+    from aiogram.types import BufferedInputFile
+
+    from backend.api.social import name
+    from backend.bot.intake import render
+    from backend.database.models import ClientIntake, Profile
+
+    user, row = await session.get(User, m.user_id), await session.get(ClientIntake, m.user_id)
+    if not row or not user.health_consent_at:
+        return  # withdrawn in the meantime
+    p, person = await session.get(Profile, user.id), []
+    if p:
+        person = [("Пол", "мужской" if p.sex == "male" else "женский"), ("Возраст", f"{clock.today().year - p.birth_year} лет"), ("Рост", f"{p.height_cm} см"),
+                  ("Вес", f"{p.weight_kg:g} кг".replace(".", ","))]
+    pdf = await asyncio.to_thread(render, {"name": name(user), "person": person, "form": row.data})
+    await bot.send_document(m.telegram_id, BufferedInputFile(pdf, f"nextly-anketa-{clock.today():%Y-%m-%d}.pdf"),
+                            caption="📋 Анкета клиента: спортивный опыт, здоровье, анализы и образ жизни. Данные внесены клиентом, это не медицинское заключение.")
+
+
 async def send_export(bot, session, m) -> None:
     from aiogram.types import BufferedInputFile
 
@@ -198,6 +218,8 @@ async def send_pending(bot, keyboard) -> None:
                     await send_group(bot, session, m)
                 elif m.kind == "report" and m.user_id:
                     await send_report(bot, session, m)
+                elif m.kind == "intake" and m.user_id:
+                    await send_intake(bot, session, m)
                 elif m.kind == "export" and m.user_id:
                     await send_export(bot, session, m)
                 elif m.kind == "plan" and m.user_id:

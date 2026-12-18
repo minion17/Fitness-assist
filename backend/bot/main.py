@@ -5,7 +5,7 @@ import unicodedata
 
 from aiogram import Bot, Dispatcher, F, Router
 from aiogram.client.session.aiohttp import AiohttpSession
-from aiogram.exceptions import TelegramNetworkError
+from aiogram.exceptions import TelegramNetworkError, TelegramServerError
 from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.types import (
     CallbackQuery,
@@ -13,7 +13,6 @@ from aiogram.types import (
     BufferedInputFile,
     InlineKeyboardButton,
     InlineKeyboardMarkup,
-    MenuButtonDefault,
     MenuButtonWebApp,
     Message,
     BotCommand,
@@ -41,7 +40,7 @@ WELCOME = (  # the card above already says what the bot does: the caption only g
 )
 UNFINISHED = "Привет, {name}! 👋\n\nАнкета не закончена. Две минуты, и план готов: норма КБЖУ, вода, тренировки."
 COMMANDS = [("today", "Сегодня: калории, вода, тренировка"), ("eat", "Что поесть сейчас"), ("workout", "Тренировка на сегодня"),
-            ("water", "+250 мл воды"), ("fast", "Интервальное голодание"), ("month", "Челлендж месяца"), ("group", "Рейтинг в чате друзей"), ("weight", "Записать вес"), ("stickers", "Стикеры с Нексом"), ("help", "Что я умею")]
+            ("water", "+250 мл воды"), ("fast", "Интервальное голодание"), ("month", "Челлендж месяца"), ("group", "Рейтинг в чате друзей"), ("weight", "Записать вес"), ("faq", "Частые вопросы"), ("stickers", "Стикеры с Нексом"), ("help", "Что я умею")]
 
 
 def clean_name(first_name: str | None) -> str:
@@ -121,8 +120,9 @@ async def welcome(message: Message, command: CommandObject | None, as_new: bool 
     except Exception:
         log.warning("welcome card failed, sending text", exc_info=True)
         await message.answer(caption, reply_markup=keyboard, parse_mode="HTML")
-    if day and await first_time(user.id, f"onb:kb:{settings.bot_token.split(':')[0]}"):  # the quick-action keyboard, once per bot (a new bot after the move is a new chat)
-        await message.answer(f"Быстрые действия теперь на кнопках внизу 👇 А еду можно просто написать сюда, например {chat.EXAMPLE}.",
+    if await first_time(user.id, f"onb:kb:{settings.bot_token.split(':')[0]}"):  # the quick-action keyboard, once per bot (a new bot after the move is a new chat); newcomers get it too
+        await message.answer((f"Быстрые действия теперь на кнопках внизу 👇 А еду можно просто написать сюда, например {chat.EXAMPLE}." if day else
+                              "Быстрые действия — на кнопках внизу 👇 Для начала заполни анкету, и я всё посчитаю под тебя."),
                              reply_markup=chat.KEYBOARD)
     if group:
         await message.answer(f"✋ Ты в рейтинге чата «{html.escape(group.title)}». Очки — XP за тренировки, еду, воду и привычки; "
@@ -254,29 +254,14 @@ async def sync_menu_button(bot: Bot, shown: str | None) -> str | None:
     return url
 
 
-async def reset_chat_menu_buttons(bot: Bot) -> None:
-    """Older versions pinned a per-chat menu button to a fixed address; drop those so the shared one shows."""
-    async with SessionLocal() as s:
-        ids = list(await s.scalars(select(User.telegram_id)))
-    for chat_id in ids:
-        try:
-            await bot.set_chat_menu_button(chat_id=chat_id, menu_button=MenuButtonDefault())
-        except Exception:
-            pass  # chat never started or bot blocked
-        await asyncio.sleep(0.05)
-
-
 async def keep_menu_button(bot: Bot) -> None:
     """The "Nextly" button next to the message box always opens the current tunnel address.
     Message buttons keep the address they were sent with, so after a reconnect old ones show "no tunnel";
     this one follows every address change within ~10 s, no /start needed."""
-    shown, reset = None, False
+    shown = None
     while True:
         try:
             shown = await sync_menu_button(bot, shown)
-            if shown and not reset:
-                await reset_chat_menu_buttons(bot)
-                reset = True
         except Exception:
             log.warning("Не удалось обновить кнопку меню, попробую снова", exc_info=True)
         await asyncio.sleep(10)
@@ -325,7 +310,7 @@ async def main() -> None:
                 profile_synced = True
             await dp.start_polling(bot)
             return
-        except TelegramNetworkError as e:
+        except (TelegramNetworkError, TelegramServerError) as e:  # 5xx from Telegram itself is waited out, not a crash
             log.error("Нет связи с Telegram (%s). Проверь интернет/VPN или BOT_PROXY в .env. Повтор через 15 с…", e)
             await asyncio.sleep(15)
 

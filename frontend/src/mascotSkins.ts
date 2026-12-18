@@ -37,3 +37,17 @@ export function dayMascotEmotion({ progress, hour, trained = false, restDay = fa
   if (hour >= 21 && progress < 50) return 'sad'
   return progress < 25 ? 'calm' : progress < 50 ? 'encouraging' : 'happy'
 }
+
+// The profile picture: the Telegram photo (default) or Nex in a skin and mood. Kept on this phone, like the mascot's skin.
+const AVATAR_PICK_KEY = 'setly-avatar-pick'
+export const AVATAR_CHOICES: { id: string; name: string; src: string }[] = [
+  ...MASCOT_EMOTIONS.map(e => ({ id: `original:${e.id}`, name: e.name, src: `/images/mascot/nex-${e.id}.png` })),
+  ...MASCOT_SKINS.filter(k => !k.emotions).map(k => ({ id: k.id, name: k.name, src: k.src })),
+]
+export function readAvatarPick(): string | null {
+  try { return localStorage.getItem(AVATAR_PICK_KEY) } catch { return null }
+}
+export function saveAvatarPick(id: string | null) {
+  try { id ? localStorage.setItem(AVATAR_PICK_KEY, id) : localStorage.removeItem(AVATAR_PICK_KEY) } catch { /* private mode */ }
+}
+export const avatarChoice = (id: string | null) => AVATAR_CHOICES.find(c => c.id === id) ?? null

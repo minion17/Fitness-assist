@@ -43,7 +43,7 @@ MAX_PENDING_CHALLENGES = 3
 
 
 def name(u: User) -> str:
-    return u.first_name or (u.username and f"@{u.username}") or "Друг"
+    return (u.first_name or "").strip() or (u.username and f"@{u.username}") or "Друг"
 
 
 def bot_username() -> str:

@@ -83,7 +83,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T | 
   if (!tg?.initData) return null
   const res = await fetch(path, { ...init, headers: { ...init.headers, Authorization: `tma ${tg.initData}`, 'X-Timezone': deviceTz() } })
   if (!res.ok) throw new ApiError(res.status, await res.text())
-  return res.json()
+  return res.status === 204 ? null : res.json() // an empty answer (account deletion) is a success, not a JSON error
 }
 
 /** A signed GET for a binary answer (an image): null outside Telegram or on 404. */

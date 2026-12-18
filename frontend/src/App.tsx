@@ -1,4 +1,4 @@
-import { NavIcon } from './icons'
+import { Icon, NavIcon } from './icons'
 import AchievementBadge from './AchievementBadge'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { demoAchievements, demoFoodDay, demoMeasurements, profile } from './demo'
@@ -8,7 +8,9 @@ import { cancel, CHANGED, enqueue, flush, pending, unreachable } from './offline
 import { confirmClosing, keepAwake } from './device'
 import HomeScreenOffer from './HomeScreenOffer'
 import MascotSettings from './Mascot'
-import { readMascotSkin } from './mascotSkins'
+import { avatarChoice, readAvatarPick, readMascotSkin } from './mascotSkins'
+import BodyFigure from './BodyFigure'
+import { targetAvatar } from './bodyShape'
 import { known, syncCatalog } from './catalog'
 import Body, { QuickWeight, type MeasurementInput } from './Body'
 import Food from './Food'
@@ -23,6 +25,7 @@ import { animate, tabSwitch } from './motion'
 import Consent, { PrivacyCard, type ConsentState } from './Consent'
 import FeedbackCard from './Feedback'
 import EnergyCard from './Energy'
+import IntakeCard from './Intake'
 import ReportCard from './Report'
 import { CoachAccess, CoachClients } from './Coach'
 import { canStory, shareStory } from './story'
@@ -141,6 +144,7 @@ const AVATAR_KEY = 'setly-avatar'
 /** Telegram's photo, fetched by the bot through our own server (Telegram's photo_url may be missing, or blocked on the
  * phone's network like telegram.org); photo_url is only the fallback. Kept on the phone for the next open. */
 function Avatar() {
+  const nex = avatarChoice(readAvatarPick())
   const [src, setSrc] = useState<string | null>(() => { try { return localStorage.getItem(AVATAR_KEY) } catch { return null } })
   useEffect(() => {
     let stale = false
@@ -157,11 +161,39 @@ function Avatar() {
     }).catch(() => { if (!stale && tgUser?.photo_url) setSrc((s) => s ?? tgUser!.photo_url!) })
     return () => { stale = true }
   }, [])
+  if (nex) return <div className="avatar avatar-nex"><img src={nex.src} alt="" /></div>
   return <div className="avatar">{src ? <img src={src} alt="" onError={() => setSrc(null)} /> : name[0]}</div>
 }
 
-function Profile({ synced, progress, data, onEdit, top, share, help, privacy, theme, canEdit, awards = [], onAwards }: {
+/** «Мои данные»: where the person is and where they are heading: the body now and the body they chose, and the weight between. */
+function GoalPath({ data, weights }: { data: ProfileData; weights: number[] }) {
+  const now = weights.length ? weights[weights.length - 1] : data.weight_kg
+  const start = weights.length ? weights[0] : data.weight_kg
+  const goal = data.target_weight_kg
+  const bodies = data.body_now != null && data.body_target != null
+  if (!bodies && !goal) return null
+  const span = goal != null ? start - goal : 0
+  const done = goal == null ? 0 : Math.abs(span) < 0.1 ? 1 : Math.max(0, Math.min(1, (start - now) / span))
+  const left = goal == null ? 0 : Math.abs(now - goal)
+  const fmtKg = (n: number) => n.toLocaleString('ru-RU', { maximumFractionDigits: 1 })
+  return (
+    <div className="goal-path" aria-label="Путь к цели">
+      {bodies && <div className="goal-path-bodies">
+        <figure><BodyFigure sex={data.sex} level={data.body_now!} label="Сейчас" /><figcaption>Сейчас</figcaption></figure>
+        <span className="goal-path-arrow" aria-hidden="true"><Chevron dir="right" /><Chevron dir="right" /><Chevron dir="right" /></span>
+        <figure className="is-target"><BodyFigure sex={data.sex} level={targetAvatar(data.body_target!)} label="Цель" /><figcaption>Цель</figcaption></figure>
+      </div>}
+      {goal != null && <div className="goal-path-weight">
+        <div className="goal-path-labels"><b>{fmtKg(now)} кг</b><span>{left < 0.1 ? 'цель достигнута' : `осталось ${fmtKg(left)} кг`}</span><b>{fmtKg(goal)} кг</b></div>
+        <div className="goal-path-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(done * 100)} aria-label="Путь к цели по весу"><i style={{ width: `${done * 100}%` }} /></div>
+      </div>}
+    </div>
+  )
+}
+
+function Profile({ synced, progress, data, onEdit, top, share, help, privacy, theme, canEdit, awards = [], onAwards, streak = 0, weights = [] }: {
   synced: string; progress: Progress; data: ProfileData | null; onEdit: () => void
+  streak?: number; weights?: number[] // days in a row; recorded weights, oldest first
   top?: React.ReactNode; share?: React.ReactNode; help?: React.ReactNode; privacy?: React.ReactNode // coach board; coach + PDF; feedback; data
   awards?: Achievement[]; onAwards?: () => void // unlocked badges as medals; the full list is in Прогресс → Награды
   theme: ReturnType<typeof useTheme>
@@ -179,6 +211,9 @@ function Profile({ synced, progress, data, onEdit, top, share, help, privacy, th
   if (settings) return (
     <>
       <div className="card-head"><h1>Настройки</h1><button className="link" onClick={() => setSettings(false)}>← Профиль</button></div>
+      <button className="card profile-mascot-entry" aria-label="Настроить NEX" onClick={() => setMascotSettings(true)}>
+        <img src={readMascotSkin().src} alt="" /><span><b>NEX</b><small>Образ, эмоции и аватарка</small></span><Chevron dir="right" />
+      </button>
       {share && <h3 className="profile-group">Поделиться прогрессом</h3>}
       {share}
       {canEdit && <Reminders />}
@@ -195,7 +230,7 @@ function Profile({ synced, progress, data, onEdit, top, share, help, privacy, th
         <div className="profile-person">
         <Avatar />
         <div>
-          <h1 style={{ fontSize: 22 }}>{name}{pin && <span className="medal" title={pin.title}><AchievementBadge code={pin.code} fallback={pin.icon} /></span>}</h1>
+          <h1 style={{ fontSize: 22 }}>{name}{streak > 0 && <span className="streak-chip" title="Ударные дни подряд" aria-label={`Ударных дней подряд: ${streak}`}><Icon name="flame" size={16} />{streak}</span>}{pin && <span className="medal" title={pin.title}><AchievementBadge code={pin.code} fallback={pin.icon} /></span>}</h1>
           {title && <div className="profile-title">{title.title}</div>}
           {tgUser?.username && <div className="sub">@{tgUser.username}</div>}
           {synced && <div className="sub">{synced}</div>}
@@ -213,6 +248,7 @@ function Profile({ synced, progress, data, onEdit, top, share, help, privacy, th
       </section>
       <section className="card profile-overview">
         <div className="card-head"><h2 className="profile-data-title"><img src={readMascotSkin().src} alt="" aria-hidden="true" />Мои данные</h2><button className="link" aria-label={data ? 'Изменить анкету' : 'Заполнить анкету'} onClick={onEdit}>{data ? 'Моя анкета' : 'Заполнить'}</button></div>
+      {data && <GoalPath data={data} weights={weights} />}
       <div className="grid2 profile-metrics">
         <section className="card"><span className="sub">Возраст</span><div className="stat">{shown.age}<small>лет</small></div></section>
         <section className="card"><span className="sub">Рост</span><div className="stat">{shown.height}<small>см</small></div></section>
@@ -232,11 +268,8 @@ function Profile({ synced, progress, data, onEdit, top, share, help, privacy, th
           углеводы {data.targets.carbs} г — это норма в «Питании» на сегодня.</p>}
       </>}
       </section>
-      <button className="card profile-mascot-entry" aria-label="Настроить маскота" onClick={() => setMascotSettings(true)}>
-        <img src={readMascotSkin().src} alt="" /><span><b>Маскот</b><small>Образы и предпросмотр</small></span><Chevron dir="right" />
-      </button>
       <button className="card profile-settings-entry" onClick={() => setSettings(true)}>
-        <span><b>Настройки</b><small className="sub">{share ? 'Тренер, отчёт врачу, напоминания, оформление и данные' : 'Напоминания, оформление, данные и конфиденциальность'}</small></span><Chevron dir="right" />
+        <span><b>Настройки</b><small className="sub">{share ? 'Тренер, отчёт врачу, напоминания, NEX, оформление и данные' : 'Напоминания, NEX, оформление, данные и конфиденциальность'}</small></span><Chevron dir="right" />
       </button>
     </>
   )
@@ -797,9 +830,10 @@ function NextlyApp() {
             body={<Body measurements={canEdit ? measurements : demoMeasurements} canEdit={canEdit} hideWeight={canEdit} onSave={saveMeasurement} onDelete={deleteMeasurement} />} />
         )}
         {tab === 'profile' && (
-          <Profile synced={synced} progress={xp} data={me} onEdit={() => setEditing(true)} theme={theme} canEdit={canEdit}
+          <Profile synced={synced} progress={xp} data={me} streak={week.streak}
+            weights={[...measurements].filter(m => m.weight_kg != null).sort((a, b) => a.measured_on.localeCompare(b.measured_on)).map(m => m.weight_kg as number)} onEdit={() => setEditing(true)} theme={theme} canEdit={canEdit}
             awards={ach.items} onAwards={() => { try { sessionStorage.setItem('setly-progress-part', 'awards') } catch { /* private mode */ } go('progress') }}
-            top={canEdit && <CoachClients />} share={canEdit && <><CoachAccess /><ReportCard /></>} help={canEdit && <FeedbackCard />}
+            top={canEdit && <CoachClients />} share={canEdit && <><CoachAccess /><IntakeCard /><ReportCard /></>} help={canEdit && <FeedbackCard />}
             privacy={canEdit && consent && <PrivacyCard consent={consent} onHealth={(health) => {
               setConsent({ ...consent, health })
               if (!health && me) setMe({ ...me, allergies: [], injury: null })

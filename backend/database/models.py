@@ -320,6 +320,7 @@ class DailyCheckin(Base):
     day: Mapped[date] = mapped_column(Date, primary_key=True)
     sleep: Mapped[int | None] = mapped_column(SmallInteger)  # 1: <6 h, 2: 6–7, 3: 7–8, 4: 8+
     energy: Mapped[int | None] = mapped_column(SmallInteger)  # 1 low, 2 ok, 3 high
+    quality: Mapped[int | None] = mapped_column(SmallInteger)  # sleep quality: 1 poor, 2 so-so, 3 good
 
 
 class FastingPlan(Base):
@@ -726,6 +727,17 @@ class Duel(Base):
     ends_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     winner_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))  # null + done = a draw
     rewarded: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")  # the win passed the anti-abuse rules
+
+
+class ClientIntake(Base):
+    """The client's extended questionnaire for a coach (sports history, health, analyses, lifestyle): see backend/api/intake.py.
+    Health data: only with the health consent, erased when it is withdrawn, shown to a coach only if the client shared it."""
+    __tablename__ = "client_intakes"
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    data: Mapped[dict] = mapped_column(JSON, nullable=False)
+    share_with_coach: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
 
 class Outbox(Base):

@@ -35,11 +35,19 @@ Buttons = list[tuple[str, str]] | None
 # (time, share of the daily goal that should be drunk by then)
 WATER_CHECKS = (("12:00", 0.35), ("16:00", 0.6), ("19:00", 0.85))
 PROTEIN_CHECK = "16:30"  # the afternoon protein check (meal reminders on)
+SOFT_CAP = 3  # "nudges" per day (meals, water, protein, streak, workout, tips); what the user set up or asked for is not counted
+WATER_CAP = 2  # water yields to the rest: it only goes while fewer than this many nudges were sent
+EXEMPT = ("weekly", "norm", "close", "fast_", "plan", "habits", "checkin", "onb")  # key suffixes: the week's summary, a plan, a habit's own time, the sleep question
 WINDOW = timedelta(minutes=45)  # a reminder missed by a restart is still sent within this window, not hours later
 
 
 def liters(ml: float) -> str:
     return f"{ml / 1000:.2f}".rstrip("0").rstrip(".").replace(".", ",")
+
+
+def soft(key: str) -> bool:
+    """A nudge that counts towards the daily cap (keys look like "2026-11-01:lunch")."""
+    return not key.partition(":")[2].startswith(EXEMPT)
 
 
 def due(at: str, now: datetime) -> bool:
@@ -77,12 +85,14 @@ async def weekly_summary(session, user: User, today, look: dict) -> tuple[str, s
     in_norm = sum(1 for d in logged if goal and abs(d["kcal"] - goal["calories"]) <= 0.1 * goal["calories"])
     water = [d["water_ml"] for d in days if d["water_ml"] > 0]
     workouts = sum(d["workouts"] for d in days)
-    text = (f"📊 Итоги недели: {in_norm} из 7 дней в норме"
-            + (f", в среднем {round(sum(d['kcal'] for d in logged) / len(logged))} ккал" if logged else "")
-            + f", тренировок — {workouts}.")
+    lines = ["📊 Итоги недели", "", f"✅ {in_norm} из 7 дней в норме"]
+    if logged:
+        lines.append(f"🔥 Калории в среднем: {round(sum(d['kcal'] for d in logged) / len(logged)):,} ккал в день".replace(",", " "))
+    lines.append(f"💪 Тренировок: {workouts}")
     ticks = await session.scalar(select(func.count()).where(HabitCheck.user_id == user.id, HabitCheck.day > today - timedelta(days=7)))
     if ticks:
-        text += f" Привычки отмечены {ticks} {'раза' if ticks % 10 in (2, 3, 4) and ticks % 100 not in (12, 13, 14) else 'раз'}."
+        lines.append(f"🧩 Привычки: отмечены {ticks} {'раза' if ticks % 10 in (2, 3, 4) and ticks % 100 not in (12, 13, 14) else 'раз'}")
+    text = "\n".join(lines)
     from backend.api.findings import week_finding
 
     if found := await week_finding(session, user, today, days, goal):
@@ -92,7 +102,7 @@ async def weekly_summary(session, user: User, today, look: dict) -> tuple[str, s
     buttons: list = [("📸 Неделя в историю", "app:open=story")]
     stuck = await plateau(session, user, await session.get(Profile, user.id))
     if stuck["plateau"]:  # more useful than a general tip this week
-        text += "\n\n⚖️ Вес стоит две недели. " + " ".join(stuck["plateau_tips"][:2])
+        text += "\n\n⚖️ Вес стоит две недели.\n" + "\n".join(stuck["plateau_tips"][:2])
         if stuck["plateau_kcal"]:
             buttons.insert(0, (f"Сделать норму {stuck['plateau_kcal']} ккал", f"cb:kc:{stuck['plateau_kcal']}"))
     elif tip := await weekly_tip(session, user):
@@ -128,9 +138,9 @@ async def day_one(session, user: User, today) -> tuple[str, str, Render, Buttons
     ml = await session.scalar(select(WaterIntake.ml).where(WaterIntake.user_id == user.id, WaterIntake.day == today)) or 0
     if eaten or ml:
         parts = [f"записано приёмов пищи: {len(eaten)}, {round(t['kcal'])} ккал" if eaten else "", f"воды {liters(ml)} л" if ml else ""]
-        text = f"🌙 Первый день с Nextly: {', '.join(p for p in parts if p)}. Завтра повтори, со второго дня уже легче."
+        text = f"🌙 Первый день с Nextly: {', '.join(p for p in parts if p)}.\n\nЗавтра повтори, со второго дня уже легче."
     else:
-        text = ("🌙 Первый день позади, а записей нет. Завтра начни с завтрака: напиши «овсянка 60 г, банан», "
+        text = ("🌙 Первый день позади, а записей нет.\n\nЗавтра начни с завтрака: напиши «овсянка 60 г, банан», "
                 "остальное посчитаю.")
     return "onb:day1", text, NO_CARD, None
 
@@ -146,19 +156,17 @@ async def day_close(session, user: User, today) -> tuple[str, str, Render, Butto
     text = f"🌙 Итог дня: {kcal:,} из {norm:,} ккал".replace(",", " ")
     if kcal > norm * 1.1:
         # no guilt: a heavy day is normal, people quit trackers over the blame, not over the calories
-        text += f" — на {kcal - norm:,} ккал больше.".replace(",", " ") + " Так бывает, один день ничего не решает. Завтра — обычный день 🙂"
+        text += f", на {kcal - norm:,} ккал больше.".replace(",", " ") + "\n\nТак бывает, один день ничего не решает.\nЗавтра — обычный день 🙂"
     elif kcal >= norm * 0.9:
         text += " — в норме 👌"
-    else:
-        text += "."
     short = goal["protein"] - t["protein"]
     picks: Buttons = None
     if short >= goal["protein"] * 0.15:
         line, picks = await protein_offer(session, user, short, norm - t["kcal"], "s")
-        text += f" Белка не хватает {round(short)} г{line}"
+        text += f"\n\n🥩 Белка не хватает {round(short)} г{line}"
     ml = await session.scalar(select(WaterIntake.ml).where(WaterIntake.user_id == user.id, WaterIntake.day == today)) or 0
     if ml < water_goal(p) * 0.7:
-        text += f" Воды {liters(ml)} из {liters(water_goal(p))} л."
+        text += f"\n\n💧 Воды {liters(ml)} из {liters(water_goal(p))} л"
     buttons = [("🍽 Записать ужин", "cb:ask:d"), ("Что поесть?", "cbr:eat")] if "dinner" not in eaten else None
     return f"{today}:close", text, NO_CARD, (picks or []) + (buttons or []) or None
 
@@ -187,7 +195,7 @@ async def protein_check(session, user: User, now: datetime) -> tuple[str, str, R
         return None
     short = goal["protein"] - t["protein"]
     line, picks = await protein_offer(session, user, short, goal["calories"] - t["kcal"], "s")
-    return (f"{today}:protein", f"🥩 Белка пока {round(t['protein'])} из {goal['protein']} г, а день уже на середине. "
+    return (f"{today}:protein", f"🥩 Белка пока {round(t['protein'])} из {goal['protein']} г, а день уже на середине.\n\n"
             f"Добрать {round(short)} г проще сейчас, чем вечером{line}", NO_CARD, picks)
 
 
@@ -405,7 +413,7 @@ async def candidates(session, user: User, cfg: ReminderSettings, now: datetime) 
     if getattr(cfg, "checkin", False) and due(cfg.checkin_at or "09:00", now) and \
             not await session.get(DailyCheckin, (user.id, today)):
         out.append((f"{today}:checkin", "☀️ Доброе утро! Некс на связи: как спалось?", NO_CARD,
-                    [("<6 ч", "cb:sl:1"), ("6–7", "cbr:sl:2"), ("7–8", "cbr:sl:3"), ("8+", "cbr:sl:4")]))
+                    [("<6 ч", "cb:sn:1"), ("6–7", "cbr:sn:2"), ("7–8", "cbr:sn:3"), ("8+", "cbr:sn:4")]))
     if clock.local(user.created_at).date() == today - timedelta(days=2) and due("13:00", now):
         out.append(await day_three_tip(session, user))
     if now.weekday() != 6 and due(GROUP_TIP_AT, now) and clock.local(user.created_at).date() <= today - timedelta(days=7):
@@ -433,11 +441,17 @@ async def collect(session, now: datetime) -> list[tuple[int, str, Render, Button
         clock.use_tz(user.device_tz)
         cfg = cfg or ReminderSettings(meals=True, water=True, streak=True, weekly=True, workout=True, checkin=True, breakfast_at="10:00",
                                       lunch_at="14:00", dinner_at="20:00", streak_at="21:00", weekly_at="19:00", workout_at="09:00")
+        day = clock.local(now).date()
+        nudged = sum(soft(k) for k in await session.scalars(
+            select(ReminderSent.key).where(ReminderSent.user_id == user.id, ReminderSent.key.like(f"{day}:%"))))
         for key, text, card, buttons in await candidates(session, user, cfg, clock.local(now)):
+            if soft(key) and nudged >= (WATER_CAP if key.partition(":")[2].startswith("water") else SOFT_CAP):
+                continue  # not recorded as sent: it goes out later only if its window is still open, and by then the day is just as full
             fresh = await session.scalar(
                 insert(ReminderSent).values(user_id=user.id, key=key).on_conflict_do_nothing().returning(ReminderSent.key)
             )
             if fresh:
+                nudged += soft(key)
                 messages.append((user.telegram_id, text, card, buttons))
     clock.use_tz(None)
     for user, key, text in await nudges(session, now):
@@ -489,11 +503,12 @@ async def run(bot, keyboard, app_url=lambda: "") -> None:
                     # a strong week («5 из 7 дней в норме» and up) arrives with fire on top
                     good = text.startswith("📊 Итоги недели") and (m := re.search(r"(\d) из 7 дней в норме", text)) and int(m.group(1)) >= 5
                     if png:
-                        await effects.send(bot.send_photo, chat_id, BufferedInputFile(png, "card.png"), caption=text, reply_markup=kb,
-                                           effect="fire" if good else None)
+                        sent = await effects.send(bot.send_photo, chat_id, BufferedInputFile(png, "card.png"), caption=text, reply_markup=kb,
+                                                  effect="fire" if good else None)
                     else:
                         sent = await bot.send_message(chat_id, text, reply_markup=kb)
-                        await tidy.later(chat_id, sent.message_id)  # a plain reminder is stale in a few hours; cards (weekly, shared) stay
+                    if not text.startswith("📊 Итоги недели"):  # a reminder, card or plain, is stale in a few hours; the weekly summary stays
+                        await tidy.later(chat_id, sent.message_id)
                 except TelegramForbiddenError:
                     log.info("user %s blocked the bot", chat_id)  # nothing to do; they can /start again
                 except Exception:

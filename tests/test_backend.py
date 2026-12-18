@@ -593,6 +593,48 @@ def test_reminder_settings_and_collect(client, seeded):
     assert noon[0][1]().startswith(b"\x89PNG")  # the card renders
 
 
+def test_reminders_daily_cap_leaves_what_the_user_set_up(client, seeded):
+    import random
+    from datetime import datetime
+
+    from sqlalchemy import select
+
+    from backend.bot.reminders import collect, soft
+    from backend.database.db import SessionLocal
+    from backend.database.models import ReminderSent, User
+    from conftest import USER, make_init_data
+
+    assert soft("2026-12-16:lunch") and soft("2026-12-16:water12:00") and soft("2026-12-16:protein")
+    assert not soft("2026-12-16:weekly") and not soft("2026-12-16:habits09:00") and not soft("2026-12-16:checkin") and not soft("2026-12-16:fast_open")
+
+    now = datetime.now().astimezone().replace(hour=14, minute=5, second=0, microsecond=0)
+    day = now.date()
+
+    def user_with(sent: list[str]) -> int:
+        tg = random.randint(3 * 10**9, 4 * 10**9)
+        h = {"Authorization": f"tma {make_init_data({**USER, 'id': tg})}"}
+        client.put("/api/profile", headers=h, json=PROFILE)
+
+        async def seed():
+            async with SessionLocal() as s:
+                uid = await s.scalar(select(User.id).where(User.telegram_id == tg))
+                s.add_all(ReminderSent(user_id=uid, key=f"{day}:{k}") for k in sent)
+                await s.commit()
+        client.portal.call(seed)
+        return tg
+
+    async def run():
+        async with SessionLocal() as s:
+            return await collect(s, now)
+
+    def got(tg):
+        return [t for chat, t, _, _ in client.portal.call(run) if chat == tg]
+
+    full = user_with(["weekly", "checkin", "habits09:00", "a", "b", "c"])  # three nudges already sent today; the others are not counted
+    assert not any("обед" in t for t in got(full))
+    room = user_with(["weekly", "a", "b"])  # two sent: a meal still goes out
+    assert any("обед" in t for t in got(room))
+
 def test_user_products_become_shared_after_three_confirmations(client):
     import random
 
@@ -802,6 +844,42 @@ def test_streak_freeze_earned_and_spent(client):
     w = client.get("/api/week", headers=h).json()
     assert (w["streak"], w["freezes"]) == (7, 0) and w["days"][-2]["frozen"] is True
     assert client.get("/api/week", headers=h).json()["streak"] == 7  # stays covered, no double spend
+
+
+def test_streak_details_calendar_record_and_next_goal(client):
+    from datetime import date, timedelta
+
+    from backend.api.daily import best_run, weak_weekday
+    from backend.database.db import SessionLocal
+    from backend.database.models import WaterIntake
+
+    h = new_user_headers()
+    uid = client.post("/api/auth", headers=h).json()["id"]
+    today = date.today()
+    d = client.get("/api/streak", headers=h).json()
+    assert (d["streak"], d["best"], d["started"], d["today_done"]) == (0, 0, None, False)
+    assert d["next_milestone"] == 7 and len(d["days"]) == 35 and {x["state"] for x in d["days"]} == {"none", "today"}
+
+    async def water_days(*offsets):
+        async with SessionLocal() as s:
+            s.add_all(WaterIntake(user_id=uid, day=today - timedelta(days=o), ml=250) for o in offsets)
+            await s.commit()
+
+    client.portal.call(water_days, 0, 1, 2, 3, 5, 6, 7, 8, 9)  # a gap four days ago: the old run was 5, now 4
+    d = client.get("/api/streak", headers=h).json()
+    assert (d["streak"], d["best"], d["today_done"], d["to_next_week"]) == (4, 5, True, 3)
+    assert d["started"] == (today - timedelta(days=3)).isoformat()
+    states = {x["date"]: x["state"] for x in d["days"]}
+    assert states[today.isoformat()] == "on" and states[(today - timedelta(days=4)).isoformat()] in ("off", "frozen")
+    assert states[(today - timedelta(days=20)).isoformat()] == "none"  # before the person's first day nothing is drawn
+
+    run = {date(2026, 1, i) for i in (1, 2, 3, 7, 8)}
+    assert best_run(run) == 3 and best_run(set()) == 0
+    # not enough history: no verdict on a «weak» day
+    assert weak_weekday({today - timedelta(days=i): {"kcal": 0, "water_ml": 1, "workouts": 0} for i in range(1, 10)}, today) is None
+    # eight weeks, every Sunday empty: that's the one to name
+    full = {today - timedelta(days=i): {"kcal": 0, "water_ml": 1, "workouts": 0} for i in range(1, 57) if (today - timedelta(days=i)).weekday() != 6}
+    assert weak_weekday(full, today) == 6
 
 
 def test_achievements_unlock_once(client, seeded):
@@ -2270,6 +2348,26 @@ def buttons_of(markup) -> list:
     return [b for row in (markup.inline_keyboard if markup else []) for b in row]
 
 
+def test_bot_faq_topics_questions_answer_and_free_text(client, seeded):
+    import random
+
+    from backend.bot import chat
+
+    tg_id = random.randint(3 * 10**9, 4 * 10**9)
+    log: list = []
+    client.portal.call(chat.faq_cmd, FakeMsg(tg_id, "/faq", log))
+    topics = buttons_of(log[-1][1])
+    assert len(topics) >= 8 and topics[0].callback_data == "fq:0"
+    client.portal.call(chat.faq_pick, FakeCall(tg_id, "fq:0", log))
+    text, markup = log[-1]
+    assert "Набор массы" in text and buttons_of(markup)[0].callback_data == "fq:0:0" and buttons_of(markup)[-1].callback_data == "fq:t"
+    client.portal.call(chat.faq_pick, FakeCall(tg_id, "fq:0:0", log))
+    assert "профицит" in log[-1][0] and [b.callback_data for b in buttons_of(log[-1][1])] == ["fq:0", "fq:t"]
+    client.portal.call(chat.faq_pick, FakeCall(tg_id, "fq:99:99", log))  # stale or forged buttons do nothing
+    client.portal.call(chat.any_text, FakeMsg(tg_id, "Как набрать массу?", log))
+    assert log[-1][0].startswith("Как набрать мышечную массу?") and buttons_of(log[-1][1])[0].callback_data == "fq:t"
+
+
 def test_bot_splits_food_text():
     from backend.bot.chat import guess_meal, pack, split_food, unpack
 
@@ -2450,20 +2548,21 @@ def test_tour_copies_the_channel_post_and_falls_back_to_slides(client, tmp_path,
             copied.append((chat_id, from_chat_id, ids))
 
     class Msg(FakeMsg):
-        async def answer_photo(self, photo, caption=None, reply_markup=None):
-            self.log.append(("photo", reply_markup))
+        async def answer_media_group(self, media):
+            self.log.append(("album", len(media)))
 
     call = FakeCall(42, "tour", log)
     call.message = Msg(42, "", log)
     monkeypatch.setattr(chat, "TOUR_POST", tmp_path / ".tour_post")
-    client.portal.call(chat.tour, call, Bot())  # no post saved: the slides with arrows
-    assert log[-1][0] == "photo"
+    client.portal.call(chat.tour, call, Bot())  # no post saved: our own album of the slides, then the invite
+    assert ("album", 5) in log and log[-1][0] == chat.TOUR_INVITE
     (tmp_path / ".tour_post").write_text(json.dumps({"chat_id": -100123, "ids": [5, 6, 7, 8]}))
     client.portal.call(chat.tour, call, Bot())
     assert copied == [(42, -100123, [5, 6, 7, 8])] and log[-1][0] == chat.TOUR_INVITE
     (tmp_path / ".tour_post").write_text(json.dumps({"chat_id": -1, "ids": [5]}))
-    client.portal.call(chat.tour, call, Bot())  # copying failed: still the slides
-    assert log[-1][0] == "photo"
+    log.clear()
+    client.portal.call(chat.tour, call, Bot())  # copying failed: still the album
+    assert ("album", 5) in log
 
 
 def test_bot_products_in_a_row_join_one_card(client, seeded):
@@ -2617,6 +2716,9 @@ def test_morning_checkin_and_its_insight(client):
     r = client.post("/api/checkin", headers=h, json={"energy": 2}).json()
     assert (r["sleep"], r["energy"], r["insight"]) == (3, 2, None)  # sleep kept, too early for insights
     assert client.post("/api/checkin", headers=h, json={"sleep": 5}).status_code == 422
+    assert client.post("/api/checkin", headers=h, json={"quality": 4}).status_code == 422
+    r = client.post("/api/checkin", headers=h, json={"quality": 1}).json()
+    assert (r["sleep"], r["quality"], r["energy"]) == (3, 1, 2)  # quality is its own answer, the others stay
 
     async def history():  # 5 good nights with light days, 5 short nights with heavy days
         async with SessionLocal() as s:
@@ -3518,8 +3620,23 @@ def test_coach_sees_clients_by_invite_only(client, monkeypatch):
     board = client.get("/api/coach/clients", headers=hs[1]).json()
     assert [c["name"] for c in board] == ["Аня"] and "без тренировок" in board[0]["flags"]
     me = board[0]["id"]
+    assert board[0]["sleep_nights"] == 0 and board[0]["sleep_hours"] is None  # no answers yet: nothing to judge
+
+    async def sleepless():  # four short, poor nights
+        from backend.core import clock
+        from backend.database.models import DailyCheckin
+        async with SessionLocal() as s:
+            for i in range(4):
+                s.add(DailyCheckin(user_id=me, day=clock.today() - timedelta(days=i), sleep=1, quality=1, energy=1))
+            await s.commit()
+    client.portal.call(sleepless)
+    board = client.get("/api/coach/clients", headers=hs[1]).json()
+    assert (board[0]["sleep_nights"], board[0]["sleep_hours"], board[0]["sleep_quality"]) == (4, 5.5, 1.0)
+    assert {"мало спит", "плохой сон"} <= set(board[0]["flags"])
+    assert len(board[0]["trend"]) == 7 and board[0]["last_seen_days"] is None or board[0]["last_seen_days"] >= 0  # the week by day; None when nothing was logged
     detail = client.get(f"/api/coach/clients/{me}", headers=hs[1]).json()
     assert len(detail["days"]) == 14 and detail["targets"]["calories"] > 0 and detail["workouts"] == []
+    assert sum(1 for d in detail["days"] if d["sleep"] == 1 and d["quality"] == 1) >= 3 and "insight" in detail
     assert client.get(f"/api/coach/clients/{me}", headers=hs[2]).status_code == 404  # not their client
     assert client.get("/api/coach/clients", headers=hs[2]).json() == []
     assert client.post(f"/api/coach/clients/{me}/report", headers=hs[1], json={"days": 30}).json() == {"ok": True}
@@ -3544,7 +3661,7 @@ def test_coach_sees_clients_by_invite_only(client, monkeypatch):
     client.portal.call(summaries)
     client.portal.call(summaries)
     sent = client.portal.call(outbox, ids[1], "coach")
-    assert len(sent) == 1 and sent[0].text.startswith("📋 Неделя твоих клиентов (1):") and "• Аня: дневник" in sent[0].text
+    assert len(sent) == 1 and sent[0].text.startswith("📋 Неделя твоих клиентов (1)\n\n👤 Аня\n🍽 Дневник: ") and "\n💪 Тренировок: " in sent[0].text
 
     # the client takes access back: the coach is told, the client is gone from the list
     link_id = client.get("/api/coach/mine", headers=hs[0]).json()[0]["id"]

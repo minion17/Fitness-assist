@@ -744,7 +744,7 @@ function WorkoutPreview({ day, programName }: { day: ProgramDay; programName: st
         <span>{sets} {plural(sets, 'подход', 'подхода', 'подходов')}</span>
       </div>
     </div>
-    {primary.length > 0 && <details className="workout-result-details workout-upcoming-muscles"><summary>Какие мышцы работают <Chevron dir="right" /></summary><div className="workout-preview"><p className="sub">{primary.map(m => MUSCLES[m as Muscle] ?? m).join(', ')}</p><MuscleMap primary={primary} compact /></div></details>}
+    {primary.length > 0 && <details className="workout-result-details workout-upcoming-muscles"><summary>Какие мышцы работают <Chevron dir="right" /></summary><div className="workout-preview"><p className="sub">{primary.map(m => MUSCLES[m as Muscle] ?? m).join(', ')}</p><MuscleMap primary={primary} mini /></div></details>}
   </>
 }
 

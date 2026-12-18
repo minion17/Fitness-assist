@@ -25,7 +25,7 @@ from backend.api.daily import GLASS_ML, WaterIn, add_water, local_start, water_g
 from backend.api.deps import get_or_create_user
 from backend.api.quests import plural
 from backend.api.stats import today_targets
-from backend.bot import cards, daycard, effects, nex, stickers, tidy
+from backend.bot import cards, daycard, effects, faq, nex, stickers, tidy
 from backend.core import alerts, clock
 from backend.core.config import Settings
 from backend.core.search import norm, stem
@@ -46,7 +46,7 @@ CODE = {"b": "breakfast", "l": "lunch", "d": "dinner", "s": "snack"}  # short fo
 SHORT = {v: k for k, v in CODE.items()}
 DAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
 
-BTN_FOOD, BTN_WATER, BTN_TODAY, BTN_WORKOUT = "🍽 Еда", "💧 +250 мл", "📊 Сегодня", "💪 Тренировка"
+BTN_FOOD, BTN_WATER, BTN_TODAY, BTN_WORKOUT = "🥘 Еда", "💧 +250 мл", "📊 Сегодня", "💪🏻 Тренировка"
 KEYBOARD = ReplyKeyboardMarkup(
     keyboard=[[KeyboardButton(text=BTN_FOOD), KeyboardButton(text=BTN_WATER)],
               [KeyboardButton(text=BTN_TODAY), KeyboardButton(text=BTN_WORKOUT)]],
@@ -56,9 +56,11 @@ EXAMPLE = "«овсянка 60 г, банан» или «гречка 150 г и 
 
 
 def labels(button: str) -> set[str]:
-    """A reply-keyboard label as old keyboards send it («🍽 Еда») and as icons.Polish shows it now («Еда»)."""
-    from backend.bot.icons import strip
-    return {button, strip(button)[0]}
+    """A reply-keyboard label as any keyboard sent it: with today's emoji, an older one («🍽 Еда», «💪 Тренировка») or none."""
+    plain = button.split(" ", 1)[1]
+    return {button, plain, *(f"{e} {plain}" for e in ("🍽", "🥘", "💪", "💪🏻", "💧", "📊"))}
+
+
 HELP = (
     f"Пиши, что ешь, например {EXAMPLE}, или пришли фото тарелки. Посчитаю и запишу.\n\n"
     "Вода: «500 мл». Вес: «вес 76,4». Поправить: «убери хлеб» или «риса было 200».\n\n"
@@ -821,8 +823,8 @@ def tour_post() -> dict | None:
 
 @router.callback_query(F.data == "tour")
 async def tour(call: CallbackQuery, bot: Bot) -> None:
-    """The owner's carousel post from the Nextly channel, copied (no "forwarded from"); bots can't send a carousel
-    themselves. Without that post, or if copying fails: one slide flipped with arrows."""
+    """The owner's carousel post from the Nextly channel, copied (no "forwarded from"). Without that post, or if copying
+    fails: the same slides as an album of our own (swipeable like the post)."""
     await call.answer()
     post = tour_post()
     if post:
@@ -832,7 +834,12 @@ async def tour(call: CallbackQuery, bot: Bot) -> None:
             return
         except Exception:
             log.warning("tour post copy failed, sending slides", exc_info=True)
-    await call.message.answer_photo(await tour_card(call.from_user.id, 0), caption=TOUR_CAPTIONS[0], reply_markup=tour_keyboard(0))
+    async with SessionLocal() as session:
+        user = await session.scalar(select(User).where(User.telegram_id == call.from_user.id))
+    theme = user.theme if user and user.theme in cards.THEMES else None
+    squares = [await asyncio.to_thread(cards.tour_square, i, theme, user and user.accent) for i in range(len(cards.TOUR))]
+    await call.message.answer_media_group([InputMediaPhoto(media=BufferedInputFile(png, f"nextly-{i + 1}.png")) for i, png in enumerate(squares)])
+    await call.message.answer(TOUR_INVITE, reply_markup=kb([app_button("Заполнить анкету →")]))
 
 
 _tour_parts: dict[str, list[int]] = {}  # media_group_id -> channel message ids, while an album arrives in parts
@@ -1154,10 +1161,11 @@ async def menu_photo(message: Message, image: dict) -> None:
 # ---- Morning check-in: sleep and energy ----
 
 SLEEP_BTN = (("<6 ч", 1), ("6–7", 2), ("7–8", 3), ("8+", 4))
+QUALITY_BTN = (("😣 плохой", 1), ("😐 так себе", 2), ("😴 крепкий", 3))
 ENERGY_BTN = (("😩 мало сил", 1), ("🙂 норм", 2), ("💪 бодро", 3))
 
 
-@router.callback_query(F.data.startswith("sl:"))
+@router.callback_query(F.data.startswith("sn:"))  # not "sl:": that is the shopping list tap above, which would take these
 async def sleep_pick(call: CallbackQuery) -> None:
     from backend.api.daily import save_checkin
 
@@ -1165,7 +1173,21 @@ async def sleep_pick(call: CallbackQuery) -> None:
         user, _ = await me(session, call.from_user)
         await save_checkin(session, user, int(call.data[3:]), None)
     label = dict((v, k) for k, v in SLEEP_BTN)[int(call.data[3:])]
-    await call.message.edit_text(f"Сон: {label}. А как энергия сейчас?",
+    await call.message.edit_text(f"Сон: {label}. Каким он был?",
+                                 reply_markup=kb([InlineKeyboardButton(text=t, callback_data=f"sq:{v}") for t, v in QUALITY_BTN]))
+    await call.answer()
+
+
+@router.callback_query(F.data.startswith("sq:"))
+async def quality_pick(call: CallbackQuery) -> None:
+    from backend.api.daily import save_checkin
+
+    async with SessionLocal() as session:
+        user, _ = await me(session, call.from_user)
+        await save_checkin(session, user, None, None, int(call.data[3:]))
+    label = dict((v, k) for k, v in QUALITY_BTN)[int(call.data[3:])].split(" ", 1)[1]
+    head = (call.message.text or "").split(". Каким", 1)[0]
+    await call.message.edit_text(f"{head}, {label}. А как энергия сейчас?",
                                  reply_markup=kb([InlineKeyboardButton(text=t, callback_data=f"en:{v}") for t, v in ENERGY_BTN]))
     await call.answer()
 
@@ -1235,6 +1257,35 @@ async def month_command(message: Message) -> None:
         text = f"{head}\n\nУ тебя {monthly.days(rows[place][2], t)} — {monthly.places(rows)[place]}-е место из {len(rows)}."
         button = "Открыть рейтинг"
     await message.answer(text, reply_markup=kb([app_button(button, "open=month")]))
+
+
+def faq_topics() -> InlineKeyboardMarkup | None:
+    topics = faq.data()["topics"]
+    return kb(*[[InlineKeyboardButton(text=t["title"], callback_data=f"fq:{i}") for i, t in enumerate(topics) if i // 2 == row] for row in range((len(topics) + 1) // 2)])
+
+
+@router.message(Command("faq"))
+async def faq_cmd(message: Message) -> None:
+    await message.answer("О чём хочешь узнать? Выбери тему или просто напиши вопрос.", reply_markup=faq_topics())
+
+
+@router.callback_query(F.data.startswith("fq:"))
+async def faq_pick(call: CallbackQuery) -> None:
+    """fq:t - the topics; fq:<topic> - its questions; fq:<topic>:<n> - one answer."""
+    topics, items = faq.data()["topics"], faq.data()["items"]
+    _, a, *b = call.data.split(":")
+    if a == "t":
+        await call.message.edit_text("О чём хочешь узнать? Выбери тему или просто напиши вопрос.", reply_markup=faq_topics())
+    elif a.isdigit() and int(a) < len(topics):
+        mine = [i for i in items if i["topic"] == topics[int(a)]["id"]]
+        if b and b[0].isdigit() and int(b[0]) < len(mine):
+            await call.message.edit_text(faq.render(mine[int(b[0])]), reply_markup=kb(
+                [InlineKeyboardButton(text="← К вопросам темы", callback_data=f"fq:{a}")], [InlineKeyboardButton(text="← Все темы", callback_data="fq:t")]))
+        else:
+            await call.message.edit_text(topics[int(a)]["title"], reply_markup=kb(
+                *[[InlineKeyboardButton(text=i["q"][:60], callback_data=f"fq:{a}:{n}")] for n, i in enumerate(mine)],
+                [InlineKeyboardButton(text="← Все темы", callback_data="fq:t")]))
+    await call.answer()
 
 
 @router.message(Command("fast"))
@@ -1314,6 +1365,8 @@ async def any_text(message: Message) -> None:
         await water(message, ml)
     elif m := WEIGHT.match(text):
         await weight(message, float((m[1] or m[2]).replace(",", ".")))
+    elif nex.is_question(text) and (hit := faq.find(text)):  # a ready answer: free, no AI quota
+        await message.answer(faq.render(hit), reply_markup=kb([InlineKeyboardButton(text="Все вопросы", callback_data="fq:t")]))
     elif Settings().anthropic_api_key and nex.is_question(text):
         async with SessionLocal() as session:
             user, _ = await me(session, message.from_user)

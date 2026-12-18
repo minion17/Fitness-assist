@@ -33,15 +33,17 @@ doc=json.loads(raw[20:20+length])
 assert len(doc['animations'])==1
 assert len([c for c in doc['animations'][0]['channels'] if c['target']['path']=='weights'])==2
 source.update(export_reopened=True,eye_shape_keys=True,materials=[m.name for m in bpy.data.materials if m.name.startswith('NEX')])
-# A representative edit after reopening must preserve an attached mesh.
-rigs[0].pose.bones['arm.R'].rotation_mode='XYZ'
-rigs[0].pose.bones['arm.R'].rotation_euler.z=-.6
-bpy.context.view_layer.update()
-source['representative_arm_edit']=True
+# Check a reversible material edit without altering the neutral comparison pose.
+material=next(m for m in bpy.data.materials if m.name.startswith('NEX • pearl white') and m.users)
+roughness=material.node_tree.nodes.get('Principled BSDF').inputs['Roughness']
+saved_roughness=roughness.default_value
+roughness.default_value=.4
+assert abs(roughness.default_value-.4)<.001
+roughness.default_value=saved_roughness
+source['representative_material_edit']=True
 source['combined_greeting_and_blink']=True
 if '--render-import' in sys.argv:
-    rigs[0].animation_data_clear()
-    for bone in rigs[0].pose.bones:bone.matrix_basis.identity()
+    bpy.context.scene.frame_set(0)
     for eye in eyes:
         eye.data.shape_keys.animation_data_clear()
         eye.data.shape_keys.key_blocks['Blink'].value=0

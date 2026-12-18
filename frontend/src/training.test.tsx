@@ -5,6 +5,7 @@ import type { Program } from './types'
 import Workouts from './Workouts'
 import Teams from './Teams'
 import { trainingToday } from './trainingToday'
+import * as device from './device'
 
 vi.mock('./trainingToday', () => ({ trainingToday: vi.fn(async () => null) }))
 
@@ -23,7 +24,8 @@ test('an exercise is swapped for today when the rack is taken; its sets go to th
       : url === '/api/workout-logs' ? { id: 99 } : url.endsWith('/sets') ? { id: 1, record: null } : null)
   render(<Workouts programs={[program]} logs={[]} programId={1} onSelectProgram={() => {}} canEdit onChanged={() => {}} />)
   fireEvent.click(screen.getByRole('button', { name: 'Начать тренировку' }))
-  fireEvent.click(screen.getByRole('button', { name: 'Занято? Заменить упражнение' }))
+  fireEvent.click(screen.getByLabelText(/Действия с упражнением/))
+  fireEvent.click(screen.getByRole('button', { name: 'Заменить упражнение' }))
   fireEvent.click(await screen.findByRole('button', { name: /Жим гантелей лежа/ }))
   expect(screen.getByText('На сегодня вместо «Жим штанги лежа»')).toBeTruthy()
   // the new exercise's own history fills the set
@@ -32,7 +34,7 @@ test('an exercise is swapped for today when the rack is taken; its sets go to th
   await waitFor(() => expect(apiMock.mock.calls.some(([u]) => u === '/api/workout-logs/99/sets')).toBe(true))
   const body = JSON.parse(apiMock.mock.calls.find(([u]) => u === '/api/workout-logs/99/sets')![1]!.body as string)
   expect(body.exercise_id).toBe(8)
-  expect(screen.queryByRole('button', { name: 'Занято? Заменить упражнение' })).toBeNull() // after a set: no more swapping
+  expect(screen.queryByRole('button', { name: 'Заменить упражнение' })).toBeNull() // after a set: no more swapping
 })
 
 test('readiness warns when the next workout hits a tired muscle; the CSV import reports what came over', async () => {
@@ -96,4 +98,46 @@ test('per-set effort, warm-up, a short night and protein after the workout', asy
   await waitFor(() => expect(apiMock).toHaveBeenCalledWith('/api/workout-logs/99/sets/5/effort', expect.objectContaining({ body: JSON.stringify({ effort: 'hard' }) })))
   fireEvent.click(screen.getByRole('button', { name: /Завершить тренировку/ }))
   expect(await screen.findByText(/Белка сегодня 40 из 130 г — добери 90 г/)).toBeTruthy()
+})
+
+
+test('session menu groups actions and progress belongs to the current exercise', async () => {
+  vi.spyOn(device, 'canFullscreen').mockReturnValue(true)
+  const fullscreen = vi.spyOn(device, 'setFullscreen').mockImplementation(() => {})
+  const minimize = vi.fn()
+  const plan: Program = { ...program, days: [{ ...program.days[0], day_name: 'День 3: Всё тело', exercises: [
+    { ...program.days[0].exercises[0], sets: 3, reps: '10', notes: 'Держи спину ровно' },
+    { exercise_id: 8, name: 'Тяга', sets: 2, reps: '12', rest_seconds: 0, notes: null },
+  ] }] }
+  apiMock.mockImplementation(async url => url.startsWith('/api/exercises/last') ? {} : url === '/api/workout-logs' ? { id: 99 } : { id: 5 })
+  const view = render(<Workouts programs={[plan]} logs={[]} programId={1} onSelectProgram={() => {}} canEdit onChanged={() => {}} onMinimize={minimize} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Начать тренировку' }))
+  expect(screen.queryByRole('heading', { name: /День 3/ })).toBeNull()
+  expect(screen.queryByText('Подсказка')).toBeNull()
+  expect(screen.getByLabelText('Меню тренировки').closest('details')?.open).toBe(false)
+  expect(screen.getByRole('group', { name: 'Подходы текущего упражнения: 0 из 3' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: /Отметить подход 1/ }).textContent).toBe('10 повторений✓')
+  const menu = screen.getByLabelText('Меню тренировки')
+  fireEvent.click(menu)
+  fireEvent.click(screen.getByRole('button', { name: 'На весь экран' }))
+  expect(fullscreen).toHaveBeenCalledWith(true)
+  expect(menu.closest('details')?.open).toBe(false)
+  expect(fullscreen).toHaveBeenCalledTimes(1)
+  fireEvent.click(menu)
+  fireEvent.keyDown(document, { key: 'Escape' })
+  expect(menu.closest('details')?.open).toBe(false)
+  fireEvent.click(menu)
+  fireEvent.pointerDown(document.body)
+  expect(menu.closest('details')?.open).toBe(false)
+  fireEvent.click(screen.getByRole('button', { name: /Отметить подход 1/ }))
+  expect(await screen.findByRole('group', { name: 'Подходы текущего упражнения: 1 из 3' })).toBeTruthy()
+  fireEvent.click(screen.getByRole('tab', { name: '2. Тяга' }))
+  expect(screen.getByRole('group', { name: 'Подходы текущего упражнения: 0 из 2' })).toBeTruthy()
+  fireEvent.click(screen.getByRole('tab', { name: '1. Жим штанги лежа' }))
+  expect(screen.getByRole('group', { name: 'Подходы текущего упражнения: 1 из 3' })).toBeTruthy()
+  fireEvent.click(menu)
+  fireEvent.click(screen.getByRole('button', { name: 'Свернуть' }))
+  expect(minimize).toHaveBeenCalledOnce()
+  view.unmount()
+  vi.restoreAllMocks()
 })

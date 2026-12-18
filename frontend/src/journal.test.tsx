@@ -87,12 +87,14 @@ test('a workout left to log food comes back with its saved set', async () => {
   fireEvent.change(screen.getByLabelText('Жим лёжа, подход 1, вес'), { target: { value: '60' } })
   fireEvent.click(screen.getByRole('button', { name: 'Сохранить подход 1' }))
   await waitFor(() => expect(screen.getByRole('button', { name: /Завершить тренировку · 1/ })).toBeTruthy())
-  fireEvent.click(screen.getByRole('button', { name: /Свернуть тренировку/ }))
+  fireEvent.click(screen.getByLabelText('Меню тренировки'))
+  fireEvent.click(screen.getByRole('button', { name: 'Свернуть' }))
   expect(onMinimize).toHaveBeenCalled()
   unmount() // the tab changes
 
   render(<Workouts programs={[program]} logs={[]} programId={1} onSelectProgram={() => {}} canEdit onChanged={() => {}} />)
   expect(screen.getByRole('button', { name: /Завершить тренировку · 1/ })).toBeTruthy() // the same workout, the set kept
+  fireEvent.click(screen.getByLabelText('Меню тренировки'))
   fireEvent.click(screen.getByRole('button', { name: 'Выйти' }))
   expect(localStorage.getItem('setly-active-workout')).toBeNull()
 })
@@ -464,10 +466,17 @@ test('workout player: one exercise at a time, moves on when its sets are done', 
   expect(screen.getByText('Упражнение 1 из 2')).toBeTruthy()
   expect(screen.queryByLabelText('Тяга, подход 1, вес')).toBeNull()
   fireEvent.change(screen.getByLabelText('Жим лёжа, подход 1, вес'), { target: { value: '60' } })
-  // ± without the keyboard, then one big button saves the current set
-  fireEvent.click(screen.getByRole('button', { name: 'Плюс 2,5 кг' }))
-  fireEvent.click(screen.getByRole('button', { name: 'Минус повтор' }))
-  fireEvent.click(screen.getByRole('button', { name: '✓ Подход 1: 7 повт. × 62,5 кг' }))
+  // Manual editing remains available after removing the quick ± controls.
+  expect(screen.queryByRole('button', { name: 'Плюс 2,5 кг' })).toBeNull()
+  fireEvent.click(screen.getByText('Все подходы'))
+  fireEvent.change(screen.getByLabelText('Жим лёжа, подход 1, вес'), { target: { value: '62,5' } })
+  fireEvent.change(screen.getByLabelText('Жим лёжа, подход 1, повторы'), { target: { value: '7' } })
+  const markSet = screen.getByRole('button', { name: 'Отметить подход 1: 7 повт. × 62,5 кг' })
+  expect(markSet.textContent).toContain('7 повторений')
+  expect(markSet.textContent).not.toContain('Подход')
+  expect(markSet.textContent).toContain('62,5 кг')
+  expect(screen.getByText('1 подход — 8 повторений')).toBeTruthy()
+  fireEvent.click(markSet)
   await waitFor(() => expect(apiMock.mock.calls.some((c) => String(c[0]).endsWith('/sets'))).toBe(true))
   const sent = JSON.parse(String(apiMock.mock.calls.find((c) => String(c[0]).endsWith('/sets'))![1]!.body))
   expect(sent).toMatchObject({ reps: 7, weight_kg: 62.5 })

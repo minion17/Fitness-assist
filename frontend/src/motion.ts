@@ -35,13 +35,8 @@ export function morph(change: () => void): Promise<void> {
   return d.startViewTransition(() => flushSync(change)).finished.catch(() => {})
 }
 
-/** Switching tabs: the old screen eases out, the new one glides in from its tab's side, the tab bar stays put
- * (styles: html[data-tab-nav] in index.css). Where the browser can't, the screen's own entrance runs instead. */
-export function tabSwitch(dir: number, change: () => void) {
-  const root = document.documentElement
-  root.dataset.tabNav = ''
-  root.style.setProperty('--tab-dir', String(dir))
-  morph(change).finally(() => { delete root.dataset.tabNav })
+/** Tab changes use the same CSS entrance everywhere. This also animates content that
+ * mounts after lazy code/data arrives, rather than capturing only its loading placeholder. */
+export function tabSwitch(change: () => void) {
+  flushSync(change)
 }
-/** The browser morphs whole screens: their children skip the staggered entrance. */
-export const canMorph = () => typeof document !== 'undefined' && 'startViewTransition' in document && animate()

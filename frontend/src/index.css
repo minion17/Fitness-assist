@@ -790,7 +790,7 @@ button:not(:disabled):active, .btn:not(:disabled):active, summary:active { trans
 :root:not([data-theme]) h1, [data-theme='dark'] h1 { font-family: var(--font-display); font-weight: 750; letter-spacing: -.025em; font-size: 24px; }
 :root:not([data-theme]) .btn, [data-theme='dark'] .btn { border-radius: 14px; }
 :root:not([data-theme]) .card:not(.card .card):not(.nutrition-summary), [data-theme='dark'] .card:not(.card .card):not(.nutrition-summary) {
-  background-image: var(--panel-gradient), linear-gradient(180deg, rgba(255,255,255,.018), transparent 40%);
+  background-image: var(--progress-wash, var(--panel-gradient)), linear-gradient(180deg, rgba(255,255,255,.018), transparent 40%);
 }
 
 [data-theme='light'] { --radius: 24px; }
@@ -1731,8 +1731,8 @@ details[open] > :not(summary) { animation: fade .22s ease-out; }
 .food-search:active { transform: scale(.99); }
 .meal-hint { margin-left: 8px; font-size: 13px; color: var(--muted); font-weight: 500; }
 /* a workout left open: a bar above the tab bar */
-.active-workout { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 30;
-  width: min(528px, calc(100% - 24px)); display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; border-radius: 18px;
+.active-workout { position: fixed; left: 12px; right: 12px; margin-inline: auto; transform: none; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 30;
+  width: auto; max-width: 528px; display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; border-radius: 18px;
   background: color-mix(in srgb, var(--accent) 16%, var(--card)); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
   box-shadow: 0 8px 24px rgba(0, 0, 0, .3); color: var(--text); text-align: left; animation: fade-in .25s ease-out; }
 .active-workout .step-text { flex: 1; min-width: 0; }
@@ -2660,18 +2660,20 @@ body::before {
   .mascot-led-eye, .day-mascot .mascot-figure { animation: none !important; }
 }
 
-/* Tab switches (motion.ts tabSwitch): one quick, soft move of the whole screen instead of a slow wave of cards.
-   The old screen eases out in 160 ms, the new one glides in from its tab's side; the tab bar doesn't move. */
-.nav { view-transition-name: tabbar; }
-::view-transition-group(tabbar) { animation: none; }
-html[data-tab-nav]::view-transition-old(root) { animation: tab-out .16s cubic-bezier(.4, 0, 1, 1) both; }
-html[data-tab-nav]::view-transition-new(root) { animation: tab-in .34s cubic-bezier(.16, 1, .3, 1) both; }
-@keyframes tab-out { to { opacity: 0; transform: translateX(calc(var(--tab-dir, 0) * -16px)) scale(.985); filter: blur(2px); } }
-@keyframes tab-in { from { opacity: 0; transform: translateX(calc(var(--tab-dir, 0) * 24px)); } }
-html.vt .screen > * { animation: none; }
-/* without the browser's morph: a shorter, tighter entrance */
-html:not(.vt) .screen > * { animation-duration: .3s; }
-html:not(.vt) .screen > :nth-child(n+2) { animation-delay: .03s; } html:not(.vt) .screen > :nth-child(n+4) { animation-delay: .06s; }
+/* A single entrance for all tabs, including blocks mounted after a loading state. */
+.screen > * { animation-duration: .32s; }
+.screen > :nth-child(n+2) { animation-delay: .025s; }
+.screen > :nth-child(n+4) { animation-delay: .05s; }
+/* Centering never depends on transform: hover cannot move the button out from under the pointer. */
+button.active-workout:not(:disabled):not([aria-disabled="true"]):is(:hover, :active, :focus-visible) { transform: none; }
+button.active-workout { transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease; }
+@media (hover: hover) and (pointer: fine) {
+  button.active-workout:hover { border-color: var(--accent-text); box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 12%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .screen > *, .active-workout, .active-workout-dot { animation: none !important; }
+  button.active-workout { transition: none; }
+}
 button.daily-progress-ring { border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .15s ease; }
 button.daily-progress-ring:active { transform: scale(.96); }
 button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 50%; }
@@ -2788,3 +2790,85 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 .workout-result-advice summary { color: var(--muted); font-size: 12px; }
 .workout-result-advice p { margin: 0; line-height: 1.55; }
 @media (max-width: 380px) { .workout-poster { padding: 18px 14px 16px; } .workout-result-head { min-height: 210px; } .workout-result-head .day-mascot { right: -4px; } .workout-result-head p { font-size: 10px; } }
+
+/* Compact upcoming session; the full cinematic poster is reserved for results. */
+.workout-feature.workout-feature-compact { padding: 0 16px 16px; overflow: hidden; gap: 10px; }
+.workout-upcoming-preview { margin: 0 -16px; padding: 18px 16px 14px; background: radial-gradient(ellipse at 90% 15%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%); border-bottom: 1px solid var(--line); }
+.workout-upcoming-head { display: flex; align-items: center; gap: 12px; }
+.workout-upcoming-head > div { flex: 1; min-width: 0; }
+.workout-upcoming-kicker { display: block; font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+.workout-feature-compact .workout-next-title { margin: 0; color: var(--text); font-size: clamp(20px, 4.5vw, 24px); line-height: 1.2; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.workout-upcoming-head .workout-next-title > span { color: var(--accent-text); text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 18%, transparent); }
+.workout-upcoming-head .workout-next-title small { display: block; margin-top: 5px; font-size: 12px; font-weight: 400; line-height: 1.4; letter-spacing: 0; color: var(--muted); }
+.workout-upcoming-head p { font-size: 11px; margin: 7px 0 0; line-height: 1.4; }
+.workout-upcoming-head .day-mascot { width: 82px; height: 100px; flex: 0 0 82px; }
+.workout-upcoming-head .mascot-art { width: 125px; height: 125px; }
+.workout-upcoming-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; margin-top: 12px; }
+.workout-upcoming-facts span { white-space: nowrap; }
+.workout-upcoming-facts i { color: var(--accent-text); font-style: normal; opacity: .7; }
+.workout-upcoming-muscles { border-top: 0; }
+.workout-upcoming-muscles .workout-preview > p { flex: 1; font-size: 12px; line-height: 1.5; }
+.workout-upcoming-muscles[open] > summary > .icon { transform: rotate(90deg); }
+@media (max-width: 380px) { .workout-upcoming-head { gap: 8px; } .workout-upcoming-head .day-mascot { width: 70px; flex-basis: 70px; height: 88px; } .workout-upcoming-head .mascot-art { width: 110px; height: 110px; } .workout-upcoming-facts { font-size: 11px; gap: 6px; } }
+
+/* Progress follows one vertical wash, with matching stops between adjacent sections. */
+.screen[data-screen='progress'] > .card:is(.week-card, .progress-overview, .progress-chart) {
+  background: var(--progress-wash), var(--card);
+  border-color: color-mix(in srgb, var(--accent-text) 7%, var(--card-border));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 3%, transparent);
+}
+.card.week-card { --progress-wash: linear-gradient(180deg, color-mix(in srgb, var(--accent) 15%, transparent), color-mix(in srgb, var(--accent) 10%, transparent)); }
+.card.progress-overview { --progress-wash: linear-gradient(180deg, color-mix(in srgb, var(--accent) 10%, transparent), color-mix(in srgb, var(--accent) 6%, transparent)); }
+.card.progress-chart { --progress-wash: linear-gradient(180deg, color-mix(in srgb, var(--accent) 6%, transparent), color-mix(in srgb, var(--accent) 2%, transparent)); }
+.card.progress-overview .progress-summary > .card, .card.progress-overview .progress-summary > .card:first-child { background: color-mix(in srgb, var(--card-2) 65%, transparent); border-color: color-mix(in srgb, var(--accent-text) 5%, transparent); }
+
+/* Active workout: prescription stays beside its image; one quiet action marks the set. */
+.session-heading-copy { display: flex; flex-direction: column; min-width: 0; gap: 5px; }
+.session-heading-copy > .row-title { line-height: 1.25; }
+.session-prescription-inline { display: block; color: var(--muted); font-size: 12px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.session-prescription-inline b { color: var(--text); font-weight: 550; }
+.session-guide-trigger .session-heading-copy small { margin-top: 0; font-size: 11px; }
+.session-heading-static { cursor: default; }
+.compact-session .session-exercise-title { gap: 10px; }
+.compact-session .session-dock { margin-top: 4px; background: transparent; padding-top: 8px; }
+.session-dock button.set-go { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; background: color-mix(in srgb, var(--accent) 4%, transparent); border: 1px solid color-mix(in srgb, var(--accent-text) 55%, transparent); color: var(--accent-text); font-size: 15px; font-weight: 600; box-shadow: inset 0 0 12px color-mix(in srgb, var(--accent) 3%, transparent); text-shadow: 0 0 9px color-mix(in srgb, var(--accent-text) 30%, transparent); }
+.session-dock button.set-go .set-go-tick { font-size: 21px; line-height: 1; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent-text) 35%, transparent)); }
+.session-dock button.set-go:not(:disabled):hover { background: color-mix(in srgb, var(--accent) 8%, transparent); border-color: var(--accent-text); }
+.session-dock button.set-go:disabled { opacity: .5; text-shadow: none; }
+
+/* Session controls: readable prescription, quiet icons and one secondary action row. */
+.session-icon-action { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 40px; width: 40px; min-height: 40px; padding: 8px; color: var(--muted); }
+.session-icon-action:hover, .session-icon-action:focus-visible { color: var(--accent-text); }
+.session-prescription-inline { display: flex; flex-wrap: wrap; column-gap: 12px; row-gap: 3px; }
+.session-prescription-inline b { display: block; font-size: 14px; font-weight: 550; line-height: 1.4; }
+.session-prescription-inline > span { flex-basis: 100%; font-size: 11px; }
+.session-guide-trigger .session-guide-caption { display: inline-flex; align-items: center; gap: 5px; width: fit-content; margin-top: 4px; }
+.session-manual > summary { display: flex; align-items: center; gap: 8px; list-style: none; width: fit-content; min-height: 44px; padding: 4px 0; color: var(--muted); font-size: 12px; }
+.session-manual > summary::-webkit-details-marker { display: none; }
+.session-manual > summary > .icon:last-child { width: 13px; }
+.session-manual[open] > summary > .icon:last-child { transform: rotate(90deg); }
+.session-exercise-menu { position: relative; justify-self: end; width: 44px; height: 0; z-index: 6; }
+.session-exercise-menu > summary { display: flex; align-items: center; justify-content: center; list-style: none; width: 44px; height: 44px; color: var(--muted); cursor: pointer; }
+.session-exercise-menu > summary::-webkit-details-marker { display: none; }
+.session-exercise-menu[open] > summary { color: var(--accent-text); }
+.session-exercise-menu > div { position: absolute; top: 44px; right: 0; min-width: 220px; padding: 8px; border: 1px solid var(--surface-border); border-radius: 14px; background: var(--surface-glass); box-shadow: var(--shadow); }
+.session-exercise-menu .session-swap { display: flex; gap: 8px; align-items: center; width: 100%; min-height: 44px; padding: 6px; white-space: nowrap; }
+.session-dock button.set-go { font-size: 14px; }
+
+.session-prescription-below { display: grid; gap: 5px; margin-top: 12px; }
+.session-prescription-below b { font-size: 17px; font-weight: 600; line-height: 1.4; color: var(--text); }
+.session-prescription-below > span { font-size: 11px; color: var(--muted); }
+
+/* Compact workout menu and soft action edges. */
+.session-timer-row { display: flex; align-items: center; gap: 6px; }
+.session-actions { position: relative; z-index: 20; }
+.session-actions > summary { display: grid; place-items: center; width: 44px; height: 44px; list-style: none; cursor: pointer; color: var(--muted); border-radius: 12px; }
+.session-actions > summary::-webkit-details-marker { display: none; }
+.session-actions[open] > summary { color: var(--accent-text); background: var(--card-2); }
+.session-actions > summary:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.session-actions > div { position: absolute; left: 0; top: 46px; display: grid; min-width: 190px; padding: 6px; border: 1px solid var(--surface-border); border-radius: 14px; background: var(--bg); box-shadow: var(--shadow); }
+.session-actions .link { min-height: 44px; padding: 10px 12px; text-align: left; }
+.compact-session.player { border-bottom-color: color-mix(in srgb, var(--line) 35%, transparent); }
+.session-dock button.set-go { border-color: color-mix(in srgb, var(--accent-text) 25%, transparent); box-shadow: none; text-shadow: none; }
+.session-dock button.set-go .set-go-tick { filter: none; }
+.session-dock .set-go-weight { font-size: 12px; font-weight: 500; }

@@ -4,6 +4,7 @@ Run with Blender --background --python build_nex.py -- <output directory>.
 import bpy, bmesh, math, sys, json, struct
 from pathlib import Path
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 OUT = Path(sys.argv[sys.argv.index('--') + 1]) if '--' in sys.argv else Path(__file__).parent
 OUT.mkdir(parents=True, exist_ok=True)
@@ -97,11 +98,13 @@ def ellipsoid(name, pos, scale, tilt=0):
     return o
 
 parts=[body]
+foot_profiles=[]
 def reference_foot(name,pixels):
     table=[]
     for py,left,right in reversed(pixels):
         rx=(right-left)*.0015
         table.append(((1070-py)*.003,rx,max(.008,rx*1.12),((left+right)*.5-627)*.003))
+    foot_profiles.append(table)
     vv=[];ff=[];nz=72;na=64
     for i in range(nz):
         z=table[0][0]+(table[-1][0]-table[0][0])*i/(nz-1)
@@ -146,10 +149,55 @@ for island in islands[1:]:
     assert len(island)<100, 'Unexpected disconnected body part'
     bmesh.ops.delete(bm,geom=island,context='VERTS')
 bm.to_mesh(body.data);bm.free()
+# Blend the depth envelope at the contacts instead of keeping a hard Boolean crease.
+# X/Z stay on the measured silhouette; only depth is softened into a continuous shoulder/leg.
+def smooth_min(a,b,k=.18):
+    h=max(k-abs(a-b),0)/k
+    return min(a,b)-h*h*k*.25
+def section_bounds(x,z,table,cy=0):
+    if not table[0][0]<=z<=table[-1][0]:return None
+    rx,ry,cx=profile(z,table)
+    q=1-((x-cx)/max(rx,.001))**2
+    if q<=0:return None
+    d=ry*math.sqrt(q);return cy-d,cy+d
+def envelope(x,z):
+    spans=[]
+    base=section_bounds(x,z,P)
+    if base:spans.append(base)
+    for table in foot_profiles:
+        span=section_bounds(x,z,table,-.07)
+        if span:spans.append(span)
+    for s in (-1,1):
+        cx=-.965 if s<0 else .940;rx=.200 if s<0 else .180
+        a=s*-.55;dx=x-cx;dz=z-.68
+        lx=math.cos(a)*dx-math.sin(a)*dz
+        lz=math.sin(a)*dx+math.cos(a)*dz
+        q=1-(lx/rx)**2-(lz/.28)**2
+        if q>0:
+            d=.26*math.sqrt(q);spans.append((-.10-d,-.10+d))
+    if len(spans)<2:return None
+    lo,hi=spans[0]
+    for a,b in spans[1:]:lo=smooth_min(lo,a);hi=-smooth_min(-hi,-b)
+    return lo,hi
+body.data.update()
+for v in body.data.vertices:
+    if v.co.z>1.10:continue
+    bounds=envelope(v.co.x,v.co.z)
+    if bounds and abs(v.normal.y)>.12:
+        target=bounds[0] if v.normal.y<0 else bounds[1]
+        delta=max(-.085,min(.085,target-v.co.y))
+        v.co.y+=delta*min(1,abs(v.normal.y)/.35)
+bpy.context.view_layer.objects.active=body
+mod=body.modifiers.new('Soft contact transitions','SMOOTH');mod.factor=.55;mod.iterations=32
+bpy.ops.object.modifier_apply(modifier=mod.name)
 body.data.materials.append(pearl)
 for p in body.data.polygons:p.use_smooth=True
 
+body.data.update();bpy.context.view_layer.update()
+surface=BVHTree.FromObject(body,bpy.context.evaluated_depsgraph_get())
 def front_y(x,z):
+    hit,normal,index,distance=surface.ray_cast(Vector((x,-4,z)),Vector((0,1,0)))
+    if hit is not None:return hit.y
     rx,ry,cx=profile(z)
     return -ry*math.sqrt(max(.02,1-((x-cx)/rx)**2))
 
@@ -181,12 +229,17 @@ def panel(name,scale,offset,mat):
     for p in me.polygons:p.use_smooth=True
     return ob
 
-rim=panel('NEX_VisorRim',1.022,.028,edge)
-visor=panel('NEX_Visor',1.0,.044,glass)
+rim=panel('NEX_VisorRim',1.022,.001,edge)
+visor=panel('NEX_Visor',1.0,.002,glass)
 for ob in [rim,visor]:
     sub=ob.modifiers.new('Soft screen contour','SUBSURF');sub.levels=2;sub.render_levels=2
     bpy.ops.object.select_all(action='DESELECT');ob.select_set(True)
     bpy.context.view_layer.objects.active=ob;bpy.ops.object.modifier_apply(modifier=sub.name)
+    # Subdivision vertices are seated on the actual sculpted shell, not an approximate loft.
+    offset=.001 if ob==rim else .002
+    for v in ob.data.vertices:v.co.y=front_y(v.co.x,v.co.z)-offset
+    solid=ob.modifiers.new('Inset glass contact','SOLIDIFY');solid.thickness=.018;solid.offset=-1
+    bpy.ops.object.modifier_apply(modifier=solid.name)
 
 def eye(name,cx):
     cu=bpy.data.curves.new(name,'CURVE');cu.dimensions='3D';cu.resolution_u=24
@@ -208,7 +261,7 @@ def eye(name,cx):
     # LED geometry lies almost flush on the glass rather than protruding as a tube.
     for v in ob.data.vertices:
         fy=front_y(v.co.x,v.co.z)
-        v.co.y=fy-.055+.08*(v.co.y-fy+.084)
+        v.co.y=fy-.008+.06*(v.co.y-fy+.084)
     ob.data.materials.append(led)
     for p in ob.data.polygons:p.use_smooth=True
     ob.shape_key_add(name='Basis'); key=ob.shape_key_add(name='Blink')
@@ -242,7 +295,7 @@ for v in body.data.vertices:
     for k,w in weights.items():
         if w:groups[k].add([v.index],w,'REPLACE')
 mod=body.modifiers.new('NEX skeleton deformation','ARMATURE');mod.object=rig;mod.use_deform_preserve_volume=True
-mod=body.modifiers.new('Surface subdivision','SUBSURF');mod.levels=0;mod.render_levels=1
+mod=body.modifiers.new('Surface subdivision','SUBSURF');mod.levels=0;mod.render_levels=0
 for ob in [rim,visor]+eyes:
     ob.parent=rig;mod=ob.modifiers.new('Follow NEX body','ARMATURE');mod.object=rig
     vg=ob.vertex_groups.new(name='body');vg.add(list(range(len(ob.data.vertices))),1,'REPLACE')

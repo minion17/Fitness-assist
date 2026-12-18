@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { repsLabel } from './reps'
 import WorkoutSummary from './WorkoutSummary'
+import { Mascot } from './Mascot'
+import { readMascotSkin } from './mascotSkins'
 import { resultFromHistory, type WorkoutResult } from './workoutShare'
 import type { ProfileData, Recommendation } from './profile'
 import Library from './Library'
@@ -243,10 +245,8 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   return (
     <>
       <h1>Тренировки</h1>
-      <section className="card workout-feature">
-        <div className="card-head"><h2>Следующая тренировка</h2></div>
-        <div className="workout-next-title">{next.day_name}</div>
-        <WorkoutPreview day={next} />
+      <section className="card workout-feature workout-feature-compact">
+        <WorkoutPreview day={next} programName={programLabel(program)} />
         <div className="list">
           {next.exercises.map((e, i) => (
             <div className="row" key={i}>
@@ -377,7 +377,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
   }
   // shortcut: unsaved inputs live in component state and are lost on tab switch; saved sets are on the server
   const [logId, setLogId] = useState<number | null>(kept?.logId ?? null)
-  const [sets, setSets] = useState<SetState[][]>(() => kept?.sets ?? 
+  const [sets, setSets] = useState<SetState[][]>(() => kept?.sets ??
     day.exercises.map((e) => Array.from({ length: e.sets }, (_, i) => ({ reps: firstNumber(e.reps), weight: e.planned_weights?.[i] == null ? '' : String(e.planned_weights[i]), saved: false }))),
   )
   const [busy, setBusy] = useState(false)
@@ -553,29 +553,21 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
   const total = day.exercises.length
   const swipe = useRef<{ x: number; y: number } | null>(null)
   const timedOf = (ei: number) => day.exercises[ei].unit === 'seconds' || /сек/i.test(day.exercises[ei].reps)
-  /** ± on the current set without the keyboard: reps by 1 (seconds by 5), weight by 2.5 kg. */
-  const nudge = (ei: number, si: number, field: 'reps' | 'weight', d: number) => {
-    const v = Number(String(sets[ei][si][field]).replace(',', '.')) || 0
-    update(ei, si, { [field]: String(Math.max(0, Math.round((v + d) * 10) / 10)).replace('.', ',') })
-    haptic('select')
-  }
   const shown = list ? day.exercises.map((e, ei) => [e, ei] as const) : total ? [[day.exercises[cur], cur] as const] : []
   const doneEx = (ei: number) => sets[ei].length > 0 && sets[ei].every((x) => x.saved)
 
-  const totalSets = sets.flat().length
+  const currentSets = sets[cur] ?? []
+  const currentSaved = currentSets.filter(set => set.saved).length
   if (summary) return <WorkoutSummary result={summary} records={records} recovery={diary?.protein_target && diary.protein < diary.protein_target * 0.8 ? `Белка сегодня ${diary.protein} из ${diary.protein_target} г — добери ${Math.round(diary.protein_target - diary.protein)} г после тренировки: творог, яйца, курица.` : undefined} effort={logId ? <EffortPick logId={logId} /> : undefined} onExit={onExit} />
 
   return (
     <>
-      <div className="card-head">
-        <h1 className="session-title" title={day.day_name}>{day.day_name}</h1>
-        {canFullscreen() && <FullscreenToggle />}
-        {onMinimize && <button className="link" onClick={onMinimize} aria-label="Свернуть тренировку и открыть Главную">Свернуть</button>}
-        <button className="link" onClick={exit}>Выйти</button>
-      </div>
-      <div className="session-progress" aria-label={`Сделано ${savedCount} из ${totalSets} ${plural(totalSets, 'подхода', 'подходов', 'подходов')}`}>
-        <div className="bar thin"><i style={{ width: `${totalSets ? (savedCount / totalSets) * 100 : 0}%`, background: 'var(--accent)' }} /></div>
-        <span className="sub"><span>{clockLabel(Math.floor((now - startedAt) / 1000))}</span> · {savedCount} из {totalSets} {plural(totalSets, 'подхода', 'подходов', 'подходов')}</span>
+      <div className="session-progress" role="group" aria-label={`Подходы текущего упражнения: ${currentSaved} из ${currentSets.length}`}>
+        <div className="bar thin"><i style={{ width: `${currentSets.length ? (currentSaved / currentSets.length) * 100 : 0}%`, background: 'var(--accent)' }} /></div>
+        <div className="session-timer-row">
+          <SessionMenu onMinimize={onMinimize} onExit={exit} />
+          <span className="sub"><span>{clockLabel(Math.floor((now - startedAt) / 1000))}</span> · {currentSaved} из {currentSets.length}</span>
+        </div>
       </div>
       {total > 1 && (
         <div className="player-top">
@@ -585,7 +577,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
                 className={doneEx(ei) ? 'done' : ''} onClick={() => { setList(false); setCur(ei) }} />
             ))}
           </div>
-          <button className="link" onClick={() => setList(!list)}>{list ? 'По одному' : 'Все упражнения'}</button>
+          <button className="link session-icon-action" onClick={() => setList(!list)} aria-label={list ? 'По одному' : 'Все упражнения'} title={list ? 'По одному упражнению' : 'Все упражнения'}><Icon name="list" /></button>
         </div>
       )}
       {timer?.phase === 'work' && <div className="session-clock">
@@ -643,16 +635,20 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
             {hasExerciseGuide(e.name)
               ? <button className="session-guide-trigger" onClick={() => setGuideExercise(e)} aria-label={`Как выполнять ${e.name}`}>
                   <ExerciseThumbnail name={e.name} index={ei} />
-                  <span className="row-title">{e.name}<small>Как выполнять</small></span>
+                  <span className="session-heading-copy"><span className="row-title">{e.name}</span>
+                    <small className="session-guide-caption"><Icon name="book" size={14} /> Как выполнять</small>
+                  </span>
                 </button>
-              : <div className="row-title">{e.name}</div>}
+              : <div className="session-guide-trigger session-heading-static">
+                  <ExerciseThumbnail name={e.name} index={ei} /><span className="session-heading-copy"><span className="row-title">{e.name}</span>
+                  </span>
+                </div>}
+            <div className="session-prescription-below">
+              <b>{e.sets} {plural(e.sets, 'подход', 'подхода', 'подходов')} — {repsLabel(e.reps)} {timed ? /сек/i.test(e.reps) ? '' : 'секунд' : 'повторений'}</b>
+              {e.rest_seconds > 0 && <span>Отдых {e.rest_seconds} с</span>}
+            </div>
             {e.superset && !timed && <small className="sub">{program.name.startsWith('Гиря ·') ? 'Круг' : 'Суперсет'} {e.superset}</small>}
-            <dl className="session-prescription">
-              <div><dt>Подходы</dt><dd>{e.sets} × {repsLabel(e.reps)}{timed && !/сек/i.test(e.reps) ? ' с' : ''}</dd></div>
-              {e.rest_seconds > 0 && <div><dt>Отдых</dt><dd>{e.rest_seconds} с</dd></div>}
-            </dl>
-            {e.notes && <details className="session-note"><summary>Подсказка</summary><p>{e.notes}</p></details>}
-            {!sets[ei].some((x) => x.saved) && <button className="link session-swap" onClick={() => openSwap(ei)}>Занято? Заменить упражнение</button>}
+
             {swapped[ei] && <small className="sub">На сегодня вместо «{planned.exercises[ei].name}»</small>}
             {last[e.exercise_id]?.sets.length ? (
               <div className="sub session-last">В прошлый раз ({new Date(last[e.exercise_id].date + 'T12:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}): {lastLabel(last[e.exercise_id].sets)}</div>
@@ -664,6 +660,10 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
             {!timed && !sets[ei].some((x) => x.saved) && warmup(Number(sets[ei][0]?.weight.replace(',', '.'))).length > 0 &&
               <div className="sub session-warmup">Разминка перед рабочим весом: {warmup(Number(sets[ei][0].weight.replace(',', '.'))).map((w) => `${String(w.weight).replace('.', ',')} кг × ${w.reps}`).join(', ')}</div>}
           </div>
+          {!sets[ei].some(x => x.saved) && <details className="session-exercise-menu">
+            <summary aria-label={`Действия с упражнением ${e.name}`} title="Действия с упражнением"><Icon name="more" /></summary>
+            <div><button className="link session-swap" aria-label="Заменить упражнение" onClick={ev => { ev.currentTarget.closest('details')?.removeAttribute('open'); openSwap(ei) }}><Icon name="shuffle" size={17} /> Заменить упражнение</button></div>
+          </details>}
           {timed ? <>
             {nextSet >= 0 && timer?.phase !== 'work' &&
               <div className="session-start"><span>{e.superset ? 'Круг' : 'Подход'} {nextSet + 1} из {e.sets}</span>
@@ -674,7 +674,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
           </> : list ? setTable : <>
             {sets[ei].some(s => s.saved) && <div className="session-splits">{sets[ei].map((s, i) => s.saved &&
               <span key={i}>✓ {i + 1} · {s.reps}{s.weight && s.weight !== '0' ? ` × ${s.weight}` : ''}</span>)}</div>}
-            <details className="session-manual"><summary>Все подходы</summary>{setTable}</details>
+            <details className="session-manual"><summary><Icon name="settings" size={17} /><span>Все подходы</span><Chevron dir="right" /></summary>{setTable}</details>
           </>}
           {!timed && !list && (() => {
             const si = sets[ei].findIndex((x) => !x.saved)
@@ -682,16 +682,8 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
             const s = sets[ei][si], timed = timedOf(ei)
             return (
               <div className="session-dock">
-                <div className="set-nudge" role="group" aria-label={`Подход ${si + 1}: поправить`}>
-                  <button aria-label={timed ? 'Минус 5 секунд' : 'Минус повтор'} onClick={() => nudge(ei, si, 'reps', timed ? -5 : -1)}>−{timed ? '5 с' : '1'}</button>
-                  <button aria-label={timed ? 'Плюс 5 секунд' : 'Плюс повтор'} onClick={() => nudge(ei, si, 'reps', timed ? 5 : 1)}>+{timed ? '5 с' : '1'}</button>
-                  {!timed && <>
-                    <button aria-label="Минус 2,5 кг" onClick={() => nudge(ei, si, 'weight', -2.5)}>−2,5 кг</button>
-                    <button aria-label="Плюс 2,5 кг" onClick={() => nudge(ei, si, 'weight', 2.5)}>+2,5 кг</button>
-                  </>}
-                </div>
-                <button className="btn set-go" disabled={busy} onClick={() => saveSet(ei, si)}>
-                  ✓ Подход {si + 1}: {s.reps || '—'} {timed ? 'с' : 'повт.'}{!timed && s.weight && s.weight !== '0' ? ` × ${s.weight} кг` : ''}
+                <button className="btn set-go" disabled={busy} onClick={() => saveSet(ei, si)} aria-label={`Отметить подход ${si + 1}: ${s.reps || '—'} ${timed ? 'с' : 'повт.'}${!timed && s.weight && s.weight !== '0' ? ` × ${s.weight} кг` : ''}`}>
+                  <span>{s.reps || '—'} {timed ? 'секунд' : plural(Number(s.reps), 'повторение', 'повторения', 'повторений')}</span>{s.weight && Number(s.weight.replace(',', '.')) > 0 && <small className="set-go-weight">{s.weight.replace('.', ',')} кг</small>}<span className="set-go-tick" aria-hidden="true">✓</span>
                 </button>
               </div>
             )
@@ -732,19 +724,28 @@ const MUSCLES_BY_NAME = new Map<string, string[]>([
   ...Object.entries(exerciseIndex).map(([name, [, primary]]) => [name.toLocaleLowerCase('ru-RU'), primary] as [string, string[]])])
 
 /** Before the start: about how long, how many sets, and which muscles work. */
-function WorkoutPreview({ day }: { day: ProgramDay }) {
+function WorkoutPreview({ day, programName }: { day: ProgramDay; programName: string }) {
+  const [skin] = useState(readMascotSkin)
   const primary = [...new Set(day.exercises.flatMap((e) => MUSCLES_BY_NAME.get(e.name.toLocaleLowerCase('ru-RU')) ?? []))]
   const sets = day.exercises.reduce((n, e) => n + e.sets, 0)
-  return (
-    <div className="workout-preview">
-      <div className="workout-preview-facts">
-        <span><Icon name="clock" size={16} /> ≈ {workoutMinutes(day)} мин</span>
+  const title = day.day_name.match(/^(.*?:)\s*(.*?)(?:\s*\(([^()]*)\))?$/)
+  return <>
+    <div className="workout-upcoming-preview">
+      <header className="workout-upcoming-head">
+        <div><span className="workout-upcoming-kicker">Следующая тренировка</span>
+          <h2 className="workout-next-title" aria-label={day.day_name}>{title ? <>{title[1]} <span>{title[2]}</span>{title[3] && <small>{title[3]}</small>}</> : day.day_name}</h2>
+          <p className="sub">{programName}</p>
+        </div>
+        <Mascot emotion="encouraging" skin={skin} />
+      </header>
+      <div className="workout-upcoming-facts">
+        <span>≈ {workoutMinutes(day)} мин</span><i aria-hidden="true">·</i>
+        <span>{day.exercises.length} {plural(day.exercises.length, 'упражнение', 'упражнения', 'упражнений')}</span><i aria-hidden="true">·</i>
         <span>{sets} {plural(sets, 'подход', 'подхода', 'подходов')}</span>
-        {primary.length > 0 && <span>{primary.slice(0, 3).map((m) => MUSCLES[m as Muscle] ?? m).join(', ')}{primary.length > 3 ? '…' : ''}</span>}
       </div>
-      {primary.length > 0 && <MuscleMap primary={primary} compact />}
     </div>
-  )
+    {primary.length > 0 && <details className="workout-result-details workout-upcoming-muscles"><summary>Какие мышцы работают <Chevron dir="right" /></summary><div className="workout-preview"><p className="sub">{primary.map(m => MUSCLES[m as Muscle] ?? m).join(', ')}</p><MuscleMap primary={primary} compact /></div></details>}
+  </>
 }
 
 /** "Как ощущения?" after a workout: next time an easy one goes up sooner, a hard one keeps the weight. */
@@ -766,6 +767,33 @@ function EffortPick({ logId }: { logId: number }) {
       </div>
     </div>
   )
+}
+
+/** Closing the menu keeps fullscreen mounted and active. */
+function SessionMenu({ onMinimize, onExit }: { onMinimize?: () => void; onExit: () => void }) {
+  const menu = useRef<HTMLDetailsElement>(null)
+  useEffect(() => {
+    const outside = (event: PointerEvent) => {
+      if (!menu.current?.contains(event.target as Node)) menu.current?.removeAttribute('open')
+    }
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && menu.current?.open) {
+        menu.current.removeAttribute('open')
+        menu.current.querySelector('summary')?.focus()
+      }
+    }
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('keydown', escape)
+    return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape) }
+  }, [])
+  return <details className="session-actions" ref={menu}>
+    <summary aria-label="Меню тренировки" title="Свернуть или выйти"><Icon name="close" /></summary>
+    <div onClick={event => { if ((event.target as Element).closest('button')) menu.current?.removeAttribute('open') }}>
+      {canFullscreen() && <FullscreenToggle />}
+      {onMinimize && <button className="link" onClick={onMinimize}>Свернуть</button>}
+      <button className="link" onClick={onExit}>Выйти</button>
+    </div>
+  </details>
 }
 
 /** Full screen for the workout: no Telegram header, the timer and buttons get the whole phone. */

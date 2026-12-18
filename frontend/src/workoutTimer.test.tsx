@@ -40,7 +40,8 @@ test('a running timed set continues across collapse with its original set and el
   await waitFor(() => expect(screen.getByRole('button', { name: /Завершить тренировку · 1/ })).toBeTruthy())
   fireEvent.click(screen.getByRole('button', { name: 'Засечь время' }))
   clock.mockReturnValue(start + 47000)
-  fireEvent.click(screen.getByRole('button', { name: /Свернуть тренировку/ }))
+  fireEvent.click(screen.getByLabelText('Меню тренировки'))
+  fireEvent.click(screen.getByRole('button', { name: 'Свернуть' }))
   first.unmount()
 
   clock.mockReturnValue(start + 60000)

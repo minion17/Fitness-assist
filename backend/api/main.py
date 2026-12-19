@@ -20,7 +20,8 @@ from backend.core.config import settings
 from backend.core.search import alternatives, first_words, fuzzy_match, has_word, norm, starts_with_word, typo_pool, word_start
 from backend.core.gamification import MIN_WORKOUT_MINUTES, MIN_WORKOUT_SETS, level_progress
 from backend.core.nutrition import daily_targets
-from backend.core.programs import recommend
+from backend.core.plan import MARK, build as build_plan
+from backend.core.programs import recommend, training_level
 from backend.api.ai import router as ai_router
 from backend.api.daily import router as daily_router
 from backend.api.monthly import router as monthly_router
@@ -223,7 +224,7 @@ class ProfileIn(BaseModel):
     squats: Literal["lt15", "15_30", "gt30", "unknown"] | None = None
     pushups: Literal["lt10", "10_20", "gt20", "unknown"] | None = None
     pullups: Literal["none", "1_5", "6_10", "gt10", "unknown"] | None = None
-    place: Literal["home", "gym", "outdoor"] | None = None
+    place: Literal["home", "gym", "gym_s", "outdoor"] | None = None
     focus: list[Literal["arms", "chest", "belly", "glutes", "legs", "back"]] | None = Field(default=None, max_length=6)
     target_weight_kg: float | None = Field(default=None, ge=30, le=300)
     training_days: list[Annotated[int, Field(ge=0, le=6)]] | None = Field(default=None, max_length=7)
@@ -463,6 +464,26 @@ async def save_personal_program(body: PersonalProgramIn, user: User, session: As
 @app.post("/api/programs")
 async def create_personal_program(body: PersonalProgramIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     return await save_personal_program(body, await get_or_create_user(tg, session), session, tg)
+
+
+@app.post("/api/programs/generate")
+async def generate_program(tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+    """A program made from the questionnaire: goal, level, days, minutes, gear, injury, focus. One per user, rebuilt in place."""
+    user = await get_or_create_user(tg, session)
+    profile = await session.get(Profile, user.id)
+    if profile is None:
+        raise HTTPException(422, "Сначала заполни анкету")
+    plan = build_plan(profile, (await session.scalars(select(Exercise).where(Exercise.owner_user_id.is_(None)))).all())
+    if not plan["days"]:
+        raise HTTPException(422, "С таким оборудованием не из чего собрать программу. Отметь его в анкете")
+    old = await session.scalar(select(Program).where(Program.owner_user_id == user.id, Program.goal == MARK).options(selectinload(Program.days).selectinload(ProgramDay.items)))
+    out = await save_personal_program(PersonalProgramIn(**plan), user, session, tg, old)
+    program = await session.get(Program, out["id"])
+    program.goal, program.level = MARK, training_level(profile)[0] or "beginner"
+    program.description = f"{len(plan['days'])} трен. в неделю, по {profile.session_minutes or 45} мин. Под твою цель, уровень и оборудование"
+    user.program_id = program.id
+    await session.commit()
+    return {**out, "goal": MARK, "level": program.level, "description": program.description}
 
 
 @app.put("/api/programs/{program_id}")

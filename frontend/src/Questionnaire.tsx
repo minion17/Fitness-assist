@@ -30,7 +30,7 @@ const ACTIVITY: Opt = {
   high: 'Высокая — 6–7 дней в неделю',
   very_high: 'Очень высокая — физический труд + спорт',
 }
-const PLACE: Opt = { home: 'Дома', gym: 'В зале', outdoor: 'На улице' }
+const PLACE: Opt = { home: 'Дома', gym_s: 'В небольшом зале', gym: 'В большом зале', outdoor: 'На улице' }
 const EQUIPMENT: Opt = {
   bodyweight: 'Собственный вес', dumbbells: 'Гантели', barbell: 'Штанга', bench: 'Скамья', pullup_bar: 'Турник / брусья',
   cable_machine: 'Блочный тренажёр', machine: 'Силовые тренажёры', treadmill: 'Беговая дорожка', exercise_bike: 'Велотренажёр',
@@ -38,6 +38,7 @@ const EQUIPMENT: Opt = {
 // what the place usually has; one can change it on the next screen
 const PLACE_EQUIPMENT: Record<string, string[]> = {
   home: ['bodyweight'],
+  gym_s: ['bodyweight', 'dumbbells', 'barbell', 'bench', 'pullup_bar'],
   gym: ['bodyweight', 'dumbbells', 'barbell', 'bench', 'pullup_bar', 'cable_machine', 'machine', 'treadmill', 'exercise_bike'],
   outdoor: ['bodyweight', 'pullup_bar'],
 }

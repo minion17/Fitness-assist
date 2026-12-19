@@ -130,7 +130,7 @@ const SCREENS: Screen[] = [
   { key: 'goal', title: 'Какая у тебя цель?', check: (d) => (!d.goal ? 'Выбери цель' : null) },
   { key: 'body_now', title: 'Каково твоё телосложение?', hint: 'Сдвинь ползунок, чтобы фигура была похожа на твою.', check: (d) => (!d.body_now ? 'Сдвинь ползунок' : null) },
   { key: 'body_target', title: 'Какое телосложение — цель?', check: (d) => (!d.body_target ? 'Сдвинь ползунок' : null) },
-  { key: 'target', title: 'Желаемый вес', check: (d) => checkNum(d, 'target_weight_kg') },
+  { key: 'target', title: 'Желаемый вес', check: (d) => checkNum(d, 'target_weight_kg') ?? (d.target_date && d.target_date < isoIn(1) ? 'Дата цели должна быть в будущем' : null) },
   { key: 'body_summary', title: 'Твой ориентир' },
   { key: 'experience', title: 'Как давно тренируешься?', check: (d) => (!d.experience ? 'Выбери уровень подготовки' : null) },
   { key: 'squats', title: 'Сколько приседаний подряд ты сделаешь?', check: (d) => (!d.squats ? 'Выбери ответ' : null) },

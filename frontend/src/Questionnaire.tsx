@@ -1,6 +1,7 @@
 // Registration questionnaire: one question per screen with explicit navigation. Besides the numbers for the norms it
 // asks what the program needs: body now and the goal shape, a quick self-test (squats, push-ups, pull-ups), where and how
 // often one trains. Ends with an honest plan summary. All calculations stay on the server.
+import { ApiError } from './telegram'
 import { useEffect, useState } from 'react'
 import { datePace, dateRu, isoIn, planWeeks } from './pace'
 import BodyFigure from './BodyFigure'
@@ -283,8 +284,9 @@ export default function Questionnaire({ initial, health = false, onSave, onCance
     try {
       await onSave(build())
       try { localStorage.removeItem(DRAFT_KEY) } catch { /* private mode */ }
-    } catch {
-      setError('Не сохранилось: нет связи. Попробуй ещё раз')
+    } catch (e) {
+      // an answer from the server says what is wrong (a field it refused, an error); only a silent failure is «no connection»
+      setError(e instanceof ApiError ? `Не сохранилось: ${e.message}` : 'Не сохранилось: нет связи. Попробуй ещё раз')
       setBusy(false)
     }
   }

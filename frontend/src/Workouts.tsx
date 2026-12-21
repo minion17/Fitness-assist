@@ -1,5 +1,6 @@
 import SpeechOutline from './SpeechOutline'
 import TrainingGuidance from './TrainingGuidance'
+import TrainingIntentPreview from './TrainingIntentPreview'
 import { Mascot } from './Mascot'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { repsLabel } from './reps'
@@ -150,6 +151,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
       <Chevron dir="right" />
     </button>
     {makeError && <p className="error" role="alert">{makeError}</p>}
+    <TrainingIntentPreview profileGoal={profile.goal} onSave={async draft => { await saveProgram(draft, 'new'); setPersonalList(false) }} />
   </>
 
   if (editing) return <ProgramBuilder exercises={exercises} initial={editing === 'new' ? undefined : editing} onSave={saveProgram} onCancel={() => setEditing(null)} onCreateExercise={async name => {

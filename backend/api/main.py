@@ -21,6 +21,7 @@ from backend.core.search import alternatives, first_words, fuzzy_match, has_word
 from backend.core.gamification import MIN_WORKOUT_MINUTES, MIN_WORKOUT_SETS, level_progress
 from backend.core.nutrition import daily_targets
 from backend.core.plan import MARK, build as build_plan
+from backend.core.training_intent import IntentError, build_preview
 from backend.core.programs import recommend, training_level
 from backend.api.ai import router as ai_router
 from backend.api.daily import router as daily_router
@@ -464,6 +465,28 @@ async def save_personal_program(body: PersonalProgramIn, user: User, session: As
 @app.post("/api/programs")
 async def create_personal_program(body: PersonalProgramIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     return await save_personal_program(body, await get_or_create_user(tg, session), session, tg)
+
+
+class TrainingPreviewIn(BaseModel):
+    goal: Literal["lose_fat", "gain_muscle", "maintain", "recompose"]
+    priority: Literal["none", "bench", "powerlifting", "first_pullup", "pullups", "dips"] = "none"
+    equipment: list[str] = Field(max_length=20)
+
+
+@app.post("/api/programs/generate/preview")
+async def preview_training_intent(body: TrainingPreviewIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+    user_id = await session.scalar(select(User.id).where(User.telegram_id == int(tg["id"])))
+    profile = await session.get(Profile, user_id) if user_id is not None else None
+    if profile is None:
+        raise HTTPException(422, "Сначала заполни анкету")
+    birth_year = getattr(profile, "birth_year", None)
+    if birth_year is not None and date.today().year - birth_year <= 18:
+        raise HTTPException(422, "Тестовый подбор пока доступен только для взрослых")
+    exercises = (await session.scalars(select(Exercise).where(Exercise.owner_user_id.is_(None)))).all()
+    try:
+        return build_preview(profile, exercises, goal=body.goal, priority=body.priority, equipment=set(body.equipment))
+    except IntentError as exc:
+        raise HTTPException(422, str(exc)) from exc
 
 
 @app.post("/api/programs/generate")

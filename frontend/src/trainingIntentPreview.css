@@ -1,0 +1,8 @@
+.training-intent { padding: 14px; }
+.training-intent summary { cursor: pointer; }
+.training-intent fieldset { display: grid; gap: 12px; min-width: 0; border: 0; padding: 0; margin: 0; }
+.training-intent fieldset > label { display: grid; gap: 4px; }
+.training-intent select { width: 100%; font: inherit; }
+.training-intent-gear { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px; }
+.training-intent-gear label { display: flex; gap: 6px; align-items: center; min-height: 36px; }
+.training-intent section details { margin-block: 8px; }

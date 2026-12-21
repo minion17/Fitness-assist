@@ -57,12 +57,15 @@ def prescription(goal: str, level: str, compound: bool) -> tuple[int, str, int]:
     return (sets, "6-10", 120) if compound and level != "beginner" else (sets, "10-12" if level == "beginner" else "10-15", 90 if level == "beginner" else 75)
 
 
-def build(profile, exercises) -> dict:
+def build(profile, exercises, *, exact_equipment: set[str] | None = None) -> dict:
     """{'name', 'days': [{'name', 'exercises': [{exercise_id, sets, reps, rest_seconds}]}]}; no days when nothing fits the gear."""
     level = training_level(profile)[0] or "beginner"
     level = level if level in ALLOWED_LEVEL else "beginner"
-    have = set(ALWAYS_AVAILABLE).union(*(EQUIPMENT.get(c, set()) for c in profile.equipment or []))
-    have |= {"Скамья"} if "Штанга" in have else set()  # a barbell rack comes with a bench
+    if exact_equipment is None:
+        have = set(ALWAYS_AVAILABLE).union(*(EQUIPMENT.get(c, set()) for c in profile.equipment or []))
+        have |= {"Скамья"} if "Штанга" in have else set()  # legacy questionnaire presumption
+    else:
+        have = set(ALWAYS_AVAILABLE) | exact_equipment
     pool = [e for e in exercises if usable(e, have, level, profile.injury)]
     sessions = len(profile.training_days or []) or profile.sessions_per_week or 3
     count = max(3, min(10, (profile.session_minutes or 45) // 8))  # ~8 min per exercise with warm-up sets and rest

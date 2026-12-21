@@ -1,0 +1,80 @@
+import json
+from pathlib import Path
+from types import SimpleNamespace as Obj
+import unittest
+
+from backend.core.training_intent import build_preview, IntentError
+
+CONTENT = Path(__file__).resolve().parents[1] / "content" / "exercises"
+
+def catalog():
+    rows = {}
+    for filename in ("exercises.json", "translated_exercises.json"):
+        for r in json.loads((CONTENT / filename).read_text()):
+            i = len(rows)+1
+            base = dict(category=None, primary_muscles=[], mechanic=None, images=[], equipment=[], difficulty="beginner")
+            rows.setdefault(r.get("source_id") or r["name"], Obj(**(base | r | {"id":i,"owner_user_id":None})))
+    return list(rows.values())
+
+def profile(level="beginner", days=3, minutes=45, injury=None):
+    return Obj(experience=level, equipment=["barbell"], training_days=[],
+               sessions_per_week=days, session_minutes=minutes, goal="muscle_gain", injury=injury, focus=[])
+
+class IntentTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rows = catalog()
+        cls.by_id = {x.id:x for x in cls.rows}
+
+    def build(self, p, gear, priority="none", goal="gain_muscle"):
+        return build_preview(p,self.rows,goal=goal,priority=priority,equipment=set(gear))
+
+    def test_base_three_goals_and_recomposition(self):
+        for goal in ("lose_fat","gain_muscle","maintain","recompose"):
+            with self.subTest(goal=goal):
+                x = self.build(profile(days=2), [], goal=goal)
+                self.assertEqual(len(x["days"]),2)
+                self.assertEqual(x["goal"],goal)
+                self.assertTrue(all(i["rest_seconds"]>=60 for d in x["days"] for i in d["exercises"]))
+
+    def test_does_not_infer_bench_rack_ez_or_dips(self):
+        x = self.build(profile(level="intermediate"), ["Штанга","Турник"])
+        for d in x["days"]:
+            for i in d["exercises"]:
+                self.assertLessEqual(set(self.by_id[i["exercise_id"]].equipment),
+                                     {"Штанга","Турник","Собственный вес","Коврик"})
+
+    def test_bench_stays_exact_and_extra_to_goal(self):
+        x = self.build(profile(), ["Штанга","Скамья","Стойки"], "bench","maintain")
+        self.assertEqual(x["goal"],"maintain")
+        self.assertEqual(sum(any(i["source_id"]=="Barbell_Bench_Press_-_Medium_Grip" for i in d["exercises"]) for d in x["days"]),2)
+
+    def test_bench_without_rack_explains_block(self):
+        with self.assertRaisesRegex(IntentError, "Стойки"):
+            self.build(profile(), ["Штанга","Скамья"], "bench")
+
+    def test_sbd_anchors_exist(self):
+        x = self.build(profile(), ["Штанга","Скамья","Стойки"], "powerlifting")
+        sources = {i["source_id"] for d in x["days"] for i in d["exercises"] if i["priority"]}
+        self.assertEqual(sources,{"Barbell_Bench_Press_-_Medium_Grip","Barbell_Squat","Barbell_Deadlift"})
+
+    def test_first_pullup_requires_and_uses_matching_aid(self):
+        with self.assertRaisesRegex(IntentError, "Резина"):
+            self.build(profile(), ["Турник"], "first_pullup")
+        x = self.build(profile(), ["Турник","Резина"], "first_pullup")
+        self.assertEqual(sum(any(i["source_id"]=="Band_Assisted_Pull-Up" for i in d["exercises"]) for d in x["days"]),2)
+
+    def test_dips_and_existing_pullup(self):
+        for pr, eq, sid in [("dips","Брусья","Parallel_Bar_Dip"),("pullups","Турник","Pullups")]:
+            x=self.build(profile(), [eq],pr)
+            self.assertTrue(any(i["source_id"]==sid and i["priority"] for d in x["days"] for i in d["exercises"]))
+
+    def test_time_and_unsupported_schedule(self):
+        x = self.build(profile(days=2,minutes=20), ["Гиря"])
+        self.assertTrue(all(d["estimated_minutes"]<=20 for d in x["days"]))
+        with self.assertRaises(IntentError):
+            self.build(profile(days=7), [])
+
+    def test_known_injury_blocks_self_service_preview(self):
+        with self.assertRaises(IntentError):
+            self.build(profile(injury="shoulders"), ["Штанга","Скамья","Стойки"], "bench")

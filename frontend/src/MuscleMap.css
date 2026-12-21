@@ -1,0 +1,13 @@
+/* Keep the anatomical zones visible at every size, including workout thumbnails. */
+.muscle-map.anatomical .muscle-base {
+  fill: color-mix(in srgb, var(--muted) 6%, var(--card-2));
+  opacity: .35;
+}
+.muscle-map.anatomical .muscle-zone {
+  fill: color-mix(in srgb, var(--muted) 30%, var(--card-2));
+  stroke: var(--bg);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.muscle-map.anatomical.mini .muscle-zone:not(.on) { display: inline; }
+.muscle-map.anatomical .muscle-zone.on { stroke: var(--bg); stroke-width: 1.2; }

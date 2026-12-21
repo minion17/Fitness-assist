@@ -121,3 +121,35 @@ def test_seed_updates_legacy_kettlebell_program_without_changing_day_ids(client,
             assert len({item.exercise_id for day in program.days for item in day.items}) == 12
             await session.rollback()
     client.portal.call(exercise_migration)
+
+
+def _profile(**over):
+    base = {'sex': 'male', 'birth_year': 1995, 'height_cm': 180, 'weight_kg': 80, 'activity': 'moderate', 'goal': 'muscle_gain',
+            'experience': 'intermediate', 'equipment': ['bodyweight', 'dumbbells', 'barbell', 'bench', 'pullup_bar'],
+            'sessions_per_week': 4, 'session_minutes': 60, 'place': 'gym_s'}
+    return {**base, **over}
+
+
+def test_generated_program_fits_the_person(client, seeded):
+    h = new_user_headers()
+    assert client.post('/api/programs/generate', headers=h).status_code == 422  # no questionnaire yet
+    assert client.put('/api/profile', json=_profile(), headers=h).status_code == 200
+    made = client.post('/api/programs/generate', headers=h)
+    assert made.status_code == 200, made.text
+    p = made.json()
+    assert p['is_personal'] and len(p['days']) == 4 and [d['day_name'] for d in p['days']] == ['Верх тела A', 'Низ тела A', 'Верх тела B', 'Низ тела B']
+    assert all(len(d['exercises']) >= 5 for d in p['days'])  # 60 minutes
+    owned = {e['id']: e for e in client.get('/api/exercises', headers=h).json()}
+    gear = {'Штанга', 'Стойки', 'EZ-гриф', 'Гантели', 'Гантель', 'Скамья', 'Турник', 'Брусья', 'Собственный вес', 'Коврик', 'Скакалка', 'Оборудование не указано'}
+    assert all(set(owned[e['exercise_id']]['equipment']) <= gear for d in p['days'] for e in d['exercises'])
+    assert client.get('/api/settings', headers=h).json()['program_id'] == p['id']
+    client.post('/api/consent', headers=h, json={'health': True})  # an injury is health data: only with its consent
+    # a new questionnaire rebuilds the same program: knees hurt, home, 3 short sessions
+    client.put('/api/profile', json=_profile(equipment=['bodyweight'], injury='knees', sessions_per_week=3, session_minutes=30, place='home'), headers=h)
+    again = client.post('/api/programs/generate', headers=h)
+    assert again.status_code == 200, again.text
+    again = again.json()
+    assert again['id'] == p['id'] and len(again['days']) == 3
+    names = ' '.join(e['name'] for d in again['days'] for e in d['exercises']).lower()
+    assert 'присед' not in names and 'выпад' not in names
+    assert sum(1 for x in client.get('/api/programs', headers=h).json() if x['is_personal']) == 1

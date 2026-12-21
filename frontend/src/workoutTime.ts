@@ -6,7 +6,7 @@ export function workoutMinutes(day: ProgramDay): number {
   const sec = day.exercises.reduce((n, e) => {
     const timed = e.unit === 'seconds' || /сек/i.test(e.reps)
     const work = timed ? Number(e.reps.match(/\d+/)?.[0] ?? 30) : 40
-    return n + 60 + e.sets * work + Math.max(0, e.sets - 1) * (e.rest_seconds || 60)
+    return n + 60 + e.sets * work + Math.max(0, e.sets - 1) * (e.rest_seconds ?? 60)
   }, 0)
   return Math.max(5, Math.round(sec / 300) * 5)
 }

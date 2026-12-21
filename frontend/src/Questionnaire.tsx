@@ -1,6 +1,7 @@
 // Registration questionnaire: one question per screen with explicit navigation. Besides the numbers for the norms it
 // asks what the program needs: body now and the goal shape, a quick self-test (squats, push-ups, pull-ups), where and how
 // often one trains. Ends with an honest plan summary. All calculations stay on the server.
+import { ApiError } from './telegram'
 import { useEffect, useState } from 'react'
 import { datePace, dateRu, isoIn, planWeeks } from './pace'
 import BodyFigure from './BodyFigure'
@@ -29,7 +30,7 @@ const ACTIVITY: Opt = {
   high: 'Высокая — 6–7 дней в неделю',
   very_high: 'Очень высокая — физический труд + спорт',
 }
-const PLACE: Opt = { home: 'Дома', gym: 'В зале', outdoor: 'На улице' }
+const PLACE: Opt = { home: 'Дома', gym_s: 'В небольшом зале', gym: 'В большом зале', outdoor: 'На улице' }
 const EQUIPMENT: Opt = {
   kettlebell: 'Гиря', band: 'Резина / эспандер', bodyweight: 'Собственный вес', dumbbells: 'Гантели', barbell: 'Штанга', bench: 'Скамья', pullup_bar: 'Турник / брусья',
   cable_machine: 'Блочный тренажёр', machine: 'Силовые тренажёры', treadmill: 'Беговая дорожка', exercise_bike: 'Велотренажёр',
@@ -37,6 +38,7 @@ const EQUIPMENT: Opt = {
 // what the place usually has; one can change it on the next screen
 const PLACE_EQUIPMENT: Record<string, string[]> = {
   home: ['bodyweight'],
+  gym_s: ['bodyweight', 'dumbbells', 'barbell', 'bench', 'pullup_bar'],
   gym: ['bodyweight', 'dumbbells', 'barbell', 'bench', 'pullup_bar', 'cable_machine', 'machine', 'treadmill', 'exercise_bike'],
   outdoor: ['bodyweight', 'pullup_bar'],
 }
@@ -129,7 +131,7 @@ const SCREENS: Screen[] = [
   { key: 'goal', title: 'Какая у тебя цель?', check: (d) => (!d.goal ? 'Выбери цель' : null) },
   { key: 'body_now', title: 'Каково твоё телосложение?', hint: 'Сдвинь ползунок, чтобы фигура была похожа на твою.', check: (d) => (!d.body_now ? 'Сдвинь ползунок' : null) },
   { key: 'body_target', title: 'Какое телосложение — цель?', check: (d) => (!d.body_target ? 'Сдвинь ползунок' : null) },
-  { key: 'target', title: 'Желаемый вес', check: (d) => checkNum(d, 'target_weight_kg') },
+  { key: 'target', title: 'Желаемый вес', check: (d) => checkNum(d, 'target_weight_kg') ?? (d.target_date && d.target_date < isoIn(1) ? 'Дата цели должна быть в будущем' : null) },
   { key: 'body_summary', title: 'Твой ориентир' },
   { key: 'experience', title: 'Как давно тренируешься?', check: (d) => (!d.experience ? 'Выбери уровень подготовки' : null) },
   { key: 'squats', title: 'Сколько приседаний подряд ты сделаешь?', check: (d) => (!d.squats ? 'Выбери ответ' : null) },
@@ -283,8 +285,9 @@ export default function Questionnaire({ initial, health = false, onSave, onCance
     try {
       await onSave(build())
       try { localStorage.removeItem(DRAFT_KEY) } catch { /* private mode */ }
-    } catch {
-      setError('Не сохранилось: нет связи. Попробуй ещё раз')
+    } catch (e) {
+      // an answer from the server says what is wrong (a field it refused, an error); only a silent failure is «no connection»
+      setError(e instanceof ApiError ? `Не сохранилось: ${e.message}` : 'Не сохранилось: нет связи. Попробуй ещё раз')
       setBusy(false)
     }
   }

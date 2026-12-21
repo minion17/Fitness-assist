@@ -5,7 +5,7 @@ import re
 EQUIPMENT = {
     "bodyweight": {"Собственный вес", "Коврик"},
     "dumbbells": {"Гантели", "Гантель"},
-    "barbell": {"Штанга", "Стойки"},
+    "barbell": {"Штанга", "Стойки", "EZ-гриф"},
     "bench": {"Скамья"},
     "pullup_bar": {"Турник", "Брусья"},
     "cable_machine": {"Блок"},

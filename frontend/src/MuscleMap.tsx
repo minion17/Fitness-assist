@@ -2,6 +2,7 @@
 import { useId } from 'react'
 import { figure } from './bodyShape'
 import { MUSCLES, ZONES, type Muscle } from './muscles'
+import './MuscleMap.css'
 
 const BASE = figure('male', 0.15, 0.55)
 
@@ -42,7 +43,7 @@ export default function MuscleMap({ primary = [], secondary = [], heat, onPick, 
   )
   return (
     <div className={mini ? 'muscle-map-wrap compact mini' : compact ? 'muscle-map-wrap compact' : 'muscle-map-wrap'}>
-      <div className={mini ? 'muscle-map compact mini' : compact ? 'muscle-map compact' : 'muscle-map'} role={onPick ? 'group' : 'img'} aria-label={label} id={id}>
+      <div className={mini ? 'muscle-map anatomical compact mini' : compact ? 'muscle-map anatomical compact' : 'muscle-map anatomical'} role={onPick ? 'group' : 'img'} aria-label={label} id={id}>
         {view('front')}{view('back')}
       </div>
       {mini && <div className="muscle-sides"><span>спереди</span><span>сзади</span></div>}

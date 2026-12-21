@@ -7,4 +7,6 @@ test('a workout length from sets and rests', () => {
   expect(workoutMinutes({ id: 1, day_name: 'A', day_order: 1, exercises: Array.from({ length: 4 }, () => ex(3, '8-10', 90)) })).toBe(25)
   // a plank: the seconds asked count as work
   expect(workoutMinutes({ id: 1, day_name: 'B', day_order: 1, exercises: [ex(3, '60 сек', 60)] })).toBe(5)
+  // An explicit zero rest is not a missing value: 60 + 9 * 40 = 420s, rounded to 5 min.
+  expect(workoutMinutes({id:1,day_name:'C',day_order:1,exercises:[ex(9,'8-10',0)]})).toBe(5)
 })

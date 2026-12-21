@@ -76,3 +76,30 @@ def test_preview_save_log_prescribe_and_finish_without_rewriting_history(client,
         exercise_day(day, offset, n, weight, count)
     assert cycle() == {"weeks": 4, "completed_rounds": 4, "next_day_id": None}
     assert all(s["weight_kg"] == 50 for s in read("GET", f"/api/workout-logs/{old}")["sets"])
+
+
+def test_intake_survives_old_client_and_new_plan_replaces_only_preference(client, seeded):
+    headers = new_user_headers()
+    def req(method, path, **kwargs):
+        response = client.request(method, path, headers=headers, **kwargs)
+        assert response.status_code == 200, response.text
+        return response.json()
+    setup = _profile(sessions_per_week=2)
+    bench = {"priority":"bench", "benchmarks":{"bench":{"reps":8,"weight_kg":65}},
+             "target_weight_kg":95,"target_reps":1}
+    assert req("PUT","/api/profile",json={**setup,"training_intake":bench})["training_intake"]["priority"] == "bench"
+    assert req("PUT","/api/profile",json=setup)["training_intake"]["benchmarks"]["bench"]["weight_kg"] == 65
+    found = req("POST","/api/programs/generate/preview",json={
+        **bench,"goal":"maintain","equipment":["Штанга","Стойки","Скамья"],"barbell_step_kg":2.5,
+    })
+    draft = {"adaptive":True,"cycle_weeks":8,"name":"Новый план","strength_target":found["strength_target"],
+             "days":[{"name":d["name"],"exercises":d["exercises"]} for d in found["days"]]}
+    original = req("POST","/api/programs",json=draft)
+    assert original["days"][0]["exercises"][0]["planned_weights"][0] < 65
+    latest = {"priority":"pushups","benchmarks":{"pushups":{"reps":12}}}
+    actual = req("POST","/api/programs/generate/preview",json={**latest,"goal":"maintain","equipment":[]})
+    req("POST","/api/programs",json={**draft,"training_intake":latest,"strength_target":None,
+         "days":[{"name":d["name"],"exercises":d["exercises"]} for d in actual["days"]]})
+    assert req("GET","/api/profile")["training_intake"]["priority"] == "pushups"
+    after = next(row for row in req("GET","/api/programs") if row["id"] == original["id"])
+    assert after["days"] == original["days"]

@@ -20,3 +20,18 @@ describe('next-session prescriptions', () => {
     expect(result[0][1].weight).toBe('52.5')
   })
 })
+
+it('replaces only adaptive starter suggestions once the journal has a better target', () => {
+  const suggested = { reps: '6', weight: '45', saved: false }
+  const target = [{ exercise_id: 18, message: '', code: 'ready', next_target: { weight_kg: 50, reps: [5,5,5] } }]
+  const out = fillTrainingTargets([[suggested,suggested,suggested]],
+    [{exercise_id:18, planned_weights:[45,45,45]}], target, new Set(['0:1']), true)
+  expect(out[0].map(x => x.weight)).toEqual(['50','45','50'])
+})
+
+it('removes an obsolete adaptive suggestion after a gap but preserves manual input', () => {
+  const s = { reps: '6', weight: '45', saved: false }
+  const out = fillTrainingTargets([[s,s]], [{exercise_id:18, planned_weights:[45,45]}],
+    [{exercise_id:18,message:'',code:'return',next_target:null}], new Set(['0:1']), true)
+  expect(out[0].map(x => x.weight)).toEqual(['','45'])
+})

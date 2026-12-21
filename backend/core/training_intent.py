@@ -1,4 +1,5 @@
 """Build a finite strength block from confirmed inventory and the existing catalog."""
+from math import ceil
 from types import SimpleNamespace as Obj
 
 from backend.core.plan import build
@@ -17,6 +18,10 @@ DEADLIFT = "Barbell_Deadlift"
 ASSISTED = "Band_Assisted_Pull-Up"
 PULLUPS = "Pullups"
 DIPS = "Parallel_Bar_Dip"
+PUSHUPS = "Pushups"
+INCLINE = "Incline_Push-Up"
+BENCHMARK_KEYS = {BENCH:"bench", SQUAT:"squat", DEADLIFT:"deadlift", PULLUPS:"pullups",
+                  ASSISTED:"pullups", DIPS:"dips", PUSHUPS:"pushups"}
 PRIORITIES = {
     "none": ([], set()),
     "bench": ([BENCH], {"Штанга", "Стойки", "Скамья"}),
@@ -25,6 +30,7 @@ PRIORITIES = {
     "powerlifting": ([SQUAT, BENCH, DEADLIFT], {"Штанга", "Стойки", "Скамья"}),
     "first_pullup": ([ASSISTED], {"Турник", "Резина"}),
     "pullups": ([PULLUPS], {"Турник"}),
+    "pushups": ([PUSHUPS], set()),
     "dips": ([DIPS], {"Брусья"}),
     "streetlifting": ([PULLUPS, DIPS], {"Турник", "Брусья"}),
 }
@@ -49,7 +55,7 @@ class IntentError(ValueError):
 
 
 def build_preview(profile, exercises, *, goal: str, priority: str, equipment: set[str], cycle_weeks: int = 8, barbell_step_kg: float | None = None,
-                  target_reps: int | None = None, target_weight_kg: float | None = None) -> dict:
+                  target_reps: int | None = None, target_weight_kg: float | None = None, benchmarks: dict | None = None) -> dict:
     if goal not in GOALS or priority not in PRIORITIES or equipment - EQUIPMENT:
         raise IntentError("Проверь цель и оборудование")
     if cycle_weeks not in (4, 8, 12) or (barbell_step_kg is not None and (
@@ -66,15 +72,25 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
     if minutes < 15:
         raise IntentError("Для первого плана укажи хотя бы 15 минут на занятие")
 
+    benchmarks = benchmarks or {}
     label, base_goal, reason = GOALS[goal]
     ids, required = PRIORITIES[priority]
     if target_reps is not None or target_weight_kg is not None:
-        if priority not in {"bench", "squat", "deadlift", "pullups", "dips"} or target_reps is None or not 1 <= target_reps <= 30:
+        if priority not in {"bench", "squat", "deadlift", "pullups", "pushups", "dips"} or target_reps is None or not 1 <= target_reps <= 30:
             raise IntentError("Укажи число повторов для отдельного силового движения")
         if priority in {"bench", "squat", "deadlift"} and not (target_weight_kg and 0 < target_weight_kg <= 500):
             raise IntentError("Укажи вес для силовой цели")
-        if priority in {"pullups", "dips"} and target_weight_kg not in (None, 0):
+        if priority in {"pullups", "pushups", "dips"} and target_weight_kg not in (None, 0):
             raise IntentError("В этой цели считаются повторы с собственным весом")
+    ids = list(ids)
+    anchor_for_target = ids[0] if len(ids) == 1 else None
+    if PULLUPS in ids and (benchmarks.get("pullups", {}).get("reps") == 0 or
+                           benchmarks.get("pullups", {}).get("mode") == "band"):
+        ids[ids.index(PULLUPS)] = ASSISTED
+        required = required | {"Резина"}
+    for sid in (PUSHUPS, DIPS):
+        if sid in ids and benchmarks.get(BENCHMARK_KEYS[sid], {}).get("reps") == 0:
+            ids[ids.index(sid)] = INCLINE
     have = equipment | ALWAYS_AVAILABLE
     missing = required - have
     if missing:
@@ -100,7 +116,7 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
             continue
         if sid == ASSISTED and "Резина" not in have:
             continue
-        if priority == "first_pullup" and sid != ASSISTED and (
+        if ASSISTED in ids and sid != ASSISTED and (
             "pull-up" in str(sid).lower() or "pullup" in str(sid).lower() or
             ("подтягив" in e.name.lower() and sid != "Inverted_Row")
         ):
@@ -108,6 +124,8 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
         pool[e.id] = e
         if sid and sid not in anchor_by_source:
             anchor_by_source[sid] = e
+    if INCLINE in ids and INCLINE not in anchor_by_source:
+        raise IntentError("В каталоге нет облегчённых отжиманий для старта с нуля")
     if set(ids) - anchor_by_source.keys():
         raise IntentError("Для выбранного приоритета нет подходящего упражнения в каталоге")
 
@@ -140,16 +158,38 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
             light = exposures.get(sid, 0) > 0
             exposures[sid] = exposures.get(sid, 0) + 1
             barbell = sid in {BENCH, SQUAT, DEADLIFT}
-            if sid == ASSISTED:
+            if sid in {ASSISTED, INCLINE}:
                 sets, reps = (2, "5-8") if not light else (1, "5-8")
             elif barbell:
                 sets, reps = (2, "8-10") if light else (3, "5-8")
             else:
                 sets, reps = (2, "5-8") if light else (3, "5-8")
+            baseline = benchmarks.get(BENCHMARK_KEYS.get(sid, "")) or {}
+            recent_reps = baseline.get("reps")
+            recent_kg = baseline.get("weight_kg")
+            planned_weights = None
+            if barbell and recent_kg and recent_reps and recent_reps >= 3:
+                # Conservative starting suggestion, not an estimated max. Never exceed a reported working set.
+                ratio = (0.75 if light else 0.90) * min(1, recent_reps / (8 if light else 5))
+                step = barbell_step_kg
+                start = recent_kg - ceil(recent_kg * (1 - ratio) / step) * step if step else None
+                if start is not None and start > 0:
+                    planned_weights = [round(start, 2)] * sets
+            if sid in {PULLUPS, DIPS} and recent_reps and recent_kg and baseline.get("mode") == "weighted":
+                # Reuse only the known load on the work day, with spare reps. No guessed plates.
+                if not light and recent_reps >= 7:
+                    planned_weights = [recent_kg] * sets
+                    reps = f"3-{min(recent_reps - 2, 8)}"
+                elif light:
+                    reps = "3-5"
+            elif sid in {PUSHUPS, PULLUPS, DIPS} and recent_reps:
+                high = max(1, min(15, recent_reps - 2))
+                low = max(1, high - (2 if light else 1))
+                reps = f"{low}-{high}" if low != high else str(high)
             items.append(dict(exercise_id=e.id, source_id=sid, name=e.name, sets=sets,
                               reps=reps, rest_seconds=120 if light else 180, priority=True,
                               emphasis="light" if light else "work",
-                              load_step_kg=barbell_step_kg if barbell else None))
+                              load_step_kg=barbell_step_kg if barbell else None, planned_weights=planned_weights))
         for item in day["exercises"]:
             e = pool[item["exercise_id"]]
             if e.id in all_anchor_ids:
@@ -164,6 +204,8 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
             raise IntentError("План не помещается в это время с выбранным приоритетом")
         results.append({"name":day["name"], "estimated_minutes":estimate(), "exercises":items})
     target = (dict(exercise_id=anchor_by_source[ids[0]].id, reps=target_reps,
-                   weight_kg=target_weight_kg or 0) if target_reps is not None else None)
+                   weight_kg=target_weight_kg or 0) if target_reps is not None and anchor_for_target in ids else None)
+    if INCLINE in ids or ASSISTED in ids:
+        reason += " Начинаем с облегчённого варианта и фиксируем первый рабочий подход."
     return {"strength_target":target,"goal":goal, "goal_label":label, "priority":priority,
             "explanation":reason, "cycle_weeks": cycle_weeks, "days":results}

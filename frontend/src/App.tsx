@@ -292,6 +292,7 @@ function NextlyApp() {
   const [boostUntil, setBoostUntil] = useState<string | null>(boot?.auth.settings.boost_until ?? null) // x2 XP after a duel win
   const [me, setMe] = useState<ProfileData | null>(boot?.auth.profile ?? null)
   const [editing, setEditing] = useState(false)
+  const [openAdaptiveFromProfile, setOpenAdaptiveFromProfile] = useState(false)
   const [profileResult, setProfileResult] = useState<{ profile: ProfileData; recommendation: Recommendation | null } | null>(null)
   const [canEdit, setCanEdit] = useState(Boolean(boot))
   const [foodDay, setFoodDay] = useState<FoodDay>(boot?.food_day ?? demoFoodDay)
@@ -740,8 +741,13 @@ function NextlyApp() {
     window.scrollTo(0, 0)
   }
 
+  useEffect(() => {
+    if (tab !== 'workouts' && !profileResult) setOpenAdaptiveFromProfile(false)
+  }, [tab, profileResult])
+
   if (profileResult) {
     const targets = profileResult.profile.targets
+    const wantsAdaptive = canEdit && profileResult.profile.training_intake?.priority && profileResult.profile.training_intake.priority !== 'none'
     const suggestion = programs?.find((p) => p.id === profileResult.recommendation?.program_id)
     const finish = (destination: Tab) => { setProfileResult(null); go(destination) }
     return <div className="app"><main className="screen profile-results">
@@ -750,9 +756,10 @@ function NextlyApp() {
         {targets ? <><div className="profile-results-calories">{targets.calories} <span>ккал</span></div><div className="sub">Белки {targets.protein} г · Жиры {targets.fat} г · Углеводы {targets.carbs} г</div><p className="sub">Это расчётные ориентиры, не готовый рацион. Их можно уточнять по мере наблюдения за результатами.</p></> : <p className="sub">Ориентиры недоступны в деморежиме. Открой приложение с подключённым аккаунтом.</p>}
       </section>
       <section className="card"><h2>Тренировки</h2>
-        {suggestion ? <><div className="profile-results-program">{suggestion.name}</div>{profileResult.recommendation?.reasons.length ? <p className="sub">{profileResult.recommendation.reasons.join(' · ')}</p> : <p className="sub">Посмотри программу и реши, подходит ли она тебе.</p>}<p className="sub">Подбор учитывает уровень, оборудование и частоту занятий; ограничения и травмы автоматически не проверяются.</p></> : <p className="sub">Рекомендация пока недоступна. Можно посмотреть готовые программы и создать свою.</p>}
+        {wantsAdaptive ? <p className="sub">Силовая цель сохранена. Проверь инвентарь и посмотри программу перед сохранением.</p> : suggestion ? <><div className="profile-results-program">{suggestion.name}</div>{profileResult.recommendation?.reasons.length ? <p className="sub">{profileResult.recommendation.reasons.join(' · ')}</p> : <p className="sub">Посмотри программу и реши, подходит ли она тебе.</p>}<p className="sub">Подбор учитывает уровень, оборудование и частоту занятий; ограничения и травмы автоматически не проверяются.</p></> : <p className="sub">Рекомендация пока недоступна. Можно посмотреть готовые программы и создать свою.</p>}
       </section>
-      <button className="btn" onClick={() => finish('workouts')}>Посмотреть тренировки</button>
+      <button className="btn" onClick={() => { setOpenAdaptiveFromProfile(Boolean(wantsAdaptive)); finish('workouts') }}>
+        {wantsAdaptive ? 'Собрать программу под цель' : 'Посмотреть тренировки'}</button>
       <button className="btn btn-ghost" onClick={() => finish('food')}>Перейти к питанию</button>
       <button className="link profile-results-close" onClick={() => finish('profile')}>Вернуться в профиль</button>
     </main></div>
@@ -808,6 +815,8 @@ function NextlyApp() {
           <Suspense fallback={<Skeletons rows={3} />}>
           <Workouts programs={programs} logs={logs} programId={programId} onSelectProgram={selectProgram} recommended={recommended}
             canEdit={canEdit} profile={me} onChanged={workoutChanged} onProgramsChange={setPrograms} onRecord={(t) => { celebrate(t); refreshJournal().catch(() => {}) }}
+            openAdaptiveOnEntry={openAdaptiveFromProfile}
+            onTrainingIntake={training_intake => { setMe(p => p ? {...p, training_intake} : p); setOpenAdaptiveFromProfile(false) }}
             onMinimize={() => go('home')} />
           </Suspense>
         )}

@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlalchemy import and_, delete, func, literal, or_, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import selectinload
@@ -203,6 +203,43 @@ Allergy = Literal["dairy", "eggs", "gluten", "nuts", "fish"]
 BASE_FIELDS = ("sex", "birth_year", "height_cm", "weight_kg", "activity", "goal")
 
 
+TrainingPriority = Literal["none", "bench", "squat", "deadlift", "powerlifting", "first_pullup", "pullups", "pushups", "dips", "streetlifting"]
+TrainingMovement = Literal["bench", "squat", "deadlift", "pullups", "pushups", "dips"]
+
+
+class TrainingBenchmarkIn(BaseModel):
+    reps: int = Field(ge=0, le=100)
+    weight_kg: float | None = Field(default=None, gt=0, le=500, allow_inf_nan=False)
+    mode: Literal["bodyweight", "weighted", "band"] | None = None
+
+
+class TrainingIntakeIn(BaseModel):
+    priority: TrainingPriority = "none"
+    benchmarks: dict[TrainingMovement, TrainingBenchmarkIn] = Field(default_factory=dict, max_length=3)
+    target_reps: int | None = Field(default=None, ge=1, le=30)
+    target_weight_kg: float | None = Field(default=None, gt=0, le=500, allow_inf_nan=False)
+
+    @model_validator(mode="after")
+    def matching_results(self):
+        expected = {"none": set(), "powerlifting":{"squat","bench","deadlift"},
+                    "streetlifting":{"pullups","dips"}, "first_pullup":{"pullups"}}
+        if set(self.benchmarks) - expected.get(self.priority, {self.priority}):
+            raise ValueError("Результат не относится к выбранной цели")
+        if self.target_reps is not None or self.target_weight_kg is not None:
+            weighted = self.priority in {"bench","squat","deadlift"}
+            if self.priority not in {"bench","squat","deadlift","pullups","dips","pushups"} or not self.target_reps or (
+                    weighted != (self.target_weight_kg is not None)):
+                raise ValueError("Укажи измеримую цель полностью")
+        for movement, value in self.benchmarks.items():
+            if movement in {"bench","squat","deadlift"}:
+                if not value.reps or value.weight_kg is None or value.mode is not None:
+                    raise ValueError("Укажи вес и повторы рабочего подхода")
+            elif (value.mode == "weighted") != (value.weight_kg is not None) or (
+                    value.mode == "band" and movement != "pullups"):
+                raise ValueError("Проверь вид помощи или дополнительный вес")
+        return self
+
+
 class ProfileIn(BaseModel):
     sex: Literal["male", "female"]
     birth_year: int = Field(ge=date.today().year - 100, le=date.today().year - 12)
@@ -210,6 +247,7 @@ class ProfileIn(BaseModel):
     weight_kg: float = Field(ge=30, le=300)
     activity: Literal["low", "light", "moderate", "high", "very_high"]
     goal: Literal["weight_loss", "fat_loss", "maintenance", "muscle_gain", "mass_gain"]
+    training_intake: TrainingIntakeIn | None = None
     # extended questionnaire; optional so older clients/profiles keep working
     experience: Literal["beginner", "intermediate", "advanced"] | None = None
     equipment: list[Equipment] | None = Field(default=None, max_length=9)
@@ -252,6 +290,8 @@ async def save_profile(
     existing = await session.get(Profile, user.id)
     profile = existing or Profile(user_id=user.id)
     data = body.model_dump()
+    if "training_intake" not in body.model_fields_set:
+        data.pop("training_intake")  # older client: keep the saved training choices
     if data["target_weight_kg"] is None:
         data.pop("target_weight_kg")  # an older client: keep the target set elsewhere (Прогресс)
     if data["target_date"] is not None and data["target_date"] <= clock.today():
@@ -476,6 +516,7 @@ class StrengthTargetIn(BaseModel):
 
 
 class PersonalProgramIn(BaseModel):
+    training_intake: TrainingIntakeIn | None = None
     adaptive: bool = False
     cycle_weeks: Literal[4, 8, 12] | None = None
     strength_target: StrengthTargetIn | None = None
@@ -494,6 +535,10 @@ async def save_personal_program(body: PersonalProgramIn, user: User, session: As
     existing = set((await session.scalars(select(Exercise.id).where(Exercise.id.in_(ids), (Exercise.owner_user_id.is_(None)) | (Exercise.owner_user_id == user.id)))).all())
     if ids != existing or not body.name.strip() or any(not d.name.strip() or any(not e.reps.strip() for e in d.exercises) for d in body.days):
         raise HTTPException(422, "Проверь название, упражнения и повторения")
+    if body.training_intake and body.adaptive and program is None:
+        profile = await session.get(Profile, user.id)
+        if profile is not None:
+            profile.training_intake = body.training_intake.model_dump()
     if program is None:
         program = Program(name=body.name.strip(), owner_user_id=user.id, goal="Своя программа", level="beginner", days_per_week=len(body.days), days=[])
         session.add(program)
@@ -536,14 +581,11 @@ async def create_personal_program(body: PersonalProgramIn, tg: dict = Depends(te
     return await save_personal_program(body, await get_or_create_user(tg, session), session, tg)
 
 
-class TrainingPreviewIn(BaseModel):
+class TrainingPreviewIn(TrainingIntakeIn):
     goal: Literal["lose_fat", "gain_muscle", "maintain", "recompose"]
-    priority: Literal["none", "bench", "squat", "deadlift", "powerlifting", "first_pullup", "pullups", "dips", "streetlifting"] = "none"
     equipment: list[str] = Field(max_length=20)
     cycle_weeks: Literal[4, 8, 12] = 8
     barbell_step_kg: float | None = Field(default=None, ge=0.5, le=5, allow_inf_nan=False)
-    target_reps: int | None = Field(default=None, ge=1, le=30)
-    target_weight_kg: float | None = Field(default=None, gt=0, le=500, allow_inf_nan=False)
 
 
 @app.post("/api/programs/generate/preview")
@@ -559,7 +601,8 @@ async def preview_training_intent(body: TrainingPreviewIn, tg: dict = Depends(te
     try:
         return build_preview(profile, exercises, goal=body.goal, priority=body.priority, equipment=set(body.equipment),
                              cycle_weeks=body.cycle_weeks, barbell_step_kg=body.barbell_step_kg,
-                             target_reps=body.target_reps, target_weight_kg=body.target_weight_kg)
+                             target_reps=body.target_reps, target_weight_kg=body.target_weight_kg,
+                             benchmarks=body.model_dump()["benchmarks"])
     except IntentError as exc:
         raise HTTPException(422, str(exc)) from exc
 
@@ -594,7 +637,9 @@ async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends
                  effort="hard" if log.effort == "hard" else x.effort)
             for x in log.sets if x.exercise_id == item.exercise_id
         ]) for log in logs]
-        if advice := training_feedback(item.reps, item.sets, events, now, load_step_kg=getattr(item, "load_step_kg", None)):
+        if advice := training_feedback(item.reps, item.sets, events, now,
+                load_step_kg=getattr(item, "load_step_kg", None),
+                bodyweight_progression=item.exercise.source_id in {"Pushups", "Incline_Push-Up", "Pullups", "Parallel_Bar_Dip"}):
             out.append({"exercise_id": item.exercise_id, **advice})
     return out
 

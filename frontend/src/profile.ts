@@ -1,3 +1,5 @@
+import type { TrainingIntake } from './TrainingFocusFields'
+
 // day / carbs_shift: today's norm from the server — more carbs on a training day, a bit less on a rest day
 export type Targets = { calories: number; protein: number; fat: number; carbs: number; day?: 'training' | 'rest' | null; carbs_shift?: number }
 
@@ -9,6 +11,7 @@ export type ProfileData = {
   weight_kg: number
   activity: 'low' | 'light' | 'moderate' | 'high' | 'very_high'
   goal: Goal
+  training_intake?: TrainingIntake | null
   // extended questionnaire (null for profiles saved before it)
   experience?: 'beginner' | 'intermediate' | 'advanced' | null
   equipment?: string[] | null

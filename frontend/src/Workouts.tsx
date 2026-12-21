@@ -2,6 +2,7 @@ import TrainingFeedback, { type Feedback } from './TrainingFeedback'
 import { fillTrainingTargets } from './trainingTargets'
 import SpeechOutline from './SpeechOutline'
 import TrainingGuidance from './TrainingGuidance'
+import type { TrainingIntake } from './TrainingFocusFields'
 import TrainingIntentPreview from './TrainingIntentPreview'
 import { Mascot } from './Mascot'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -51,7 +52,9 @@ function ExerciseThumbnail({ name, index }: { name: string; index: number }) {
   </span>
 }
 
-export default function Workouts({ programs, logs, programId, onSelectProgram, canEdit, onChanged, recommended = null, onProgramsChange, onRecord, profile = null, onMinimize }: {
+export default function Workouts({ programs, logs, programId, onSelectProgram, canEdit, onChanged, recommended = null, onProgramsChange, onRecord, profile = null, onMinimize, openAdaptiveOnEntry, onTrainingIntake }: {
+  openAdaptiveOnEntry?: boolean
+  onTrainingIntake?: (intake: TrainingIntake) => void
   onMinimize?: () => void // leave a workout open and go to Home
   onRecord?: (text: string) => void // a personal record: confetti in the app
   profile?: ProfileData | null // equipment and level for "Собрать тренировку"
@@ -69,7 +72,8 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   const [historySets, setHistorySets] = useState<{ id: number; name: string; set_number: number; reps: number | null; duration_seconds: number | null; weight_kg: number }[] | null>(null)
   const [historyError, setHistoryError] = useState(false)
   const [historyResult, setHistoryResult] = useState<WorkoutResult | null>(null)
-  const [personalList, setPersonalList] = useState(false)
+  const [personalList, setPersonalList] = useState(Boolean(openAdaptiveOnEntry))
+  const [openAdaptive, setOpenAdaptive] = useState(Boolean(openAdaptiveOnEntry))
   const [making, setMaking] = useState(false)
   const [makeError, setMakeError] = useState('')
   const [past, setPast] = useState<number | null>(null) // a program day being written in afterwards
@@ -129,7 +133,8 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
     }
     const path = target === 'new' ? '/api/programs' : `/api/programs/${(target as Program).id}`
     const result = await api<Program>(path, { ...postJson(draft), method: target === 'new' ? 'POST' : 'PUT' })
-    if (!result) throw new Error('No account')
+    if (!result) throw new Error('Не удалось сохранить программу')
+    if (target === 'new' && draft.adaptive && draft.training_intake) onTrainingIntake?.(draft.training_intake)
     onProgramsChange?.([...(programs ?? []).filter(p => p.id !== result.id), result])
     onSelectProgram(result.id)
     setEditing(null)
@@ -147,7 +152,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
     } catch (e) { setMakeError(e instanceof Error ? e.message : 'Не получилось собрать программу') } finally { setMaking(false) }
   }
   const makeButton = canEdit && profile && <>
-    <TrainingIntentPreview profileGoal={profile.goal} onSave={async draft => { await saveProgram(draft, 'new'); setPersonalList(false) }} />
+    <TrainingIntentPreview initiallyOpen={openAdaptive} profileGoal={profile.goal} initialIntake={profile.training_intake} profileEquipment={profile.equipment} onSave={async draft => { await saveProgram(draft, 'new'); setOpenAdaptive(false); setPersonalList(false) }} />
     <button className="card program-pick" disabled={making} onClick={generate}>
       <span className="program-pick-icon" aria-hidden="true"><Icon name="target" size={26} /></span>
       <span className="program-pick-text"><b>{making ? 'Собираю…' : 'Быстрый подбор'}</b><span className="sub">Разовый подбор по анкете, без адаптивного цикла</span></span>
@@ -204,7 +209,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   }
 
   if (personalList) return <div className="personal-programs">
-    <div className="card-head programs-page-head"><h1>Программы</h1><button className="link" onClick={() => setPersonalList(false)}>Назад</button></div>
+    <div className="card-head programs-page-head"><h1>Программы</h1><button className="link" onClick={() => { setOpenAdaptive(false); setPersonalList(false) }}>Назад</button></div>
     <div className="personal-programs-list">
       {makeButton}
       <div className="programs-section-title"><h2>Мои программы</h2><span className="sub">{programs.filter(p => p.is_personal).length}</span></div>
@@ -212,7 +217,9 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
       {programs.filter(p => p.is_personal).map(p => <section className={p.id === programId ? 'card program-card is-selected' : 'card program-card'} key={p.id}>
         <div className="card-head"><h2>{programLabel(p)}</h2>{p.id === programId && <span className="program-selected">✓ Выбрана</span>}</div>
         <span className="sub">Тренировок: {p.days.length}</span>
-        <div className="program-card-actions"><button className="program-select" onClick={() => { onSelectProgram(p.id); setPersonalList(false) }}>{p.id === programId ? 'Открыть' : 'Выбрать'}</button>{(canEdit || p.id < 0) && <button className="link" onClick={() => openBuilder(p)}>Изменить</button>}</div>
+        <div className="program-card-actions"><button className="program-select" onClick={() => { onSelectProgram(p.id); setPersonalList(false) }}>{p.id === programId ? 'Открыть' : 'Выбрать'}</button>{(canEdit || p.id < 0) && (p.goal === 'nextly_adaptive_v1'
+          ? <button className="link" onClick={() => {setOpenAdaptive(true); window.scrollTo(0,0)}}>Изменить цель</button>
+          : <button className="link" onClick={() => openBuilder(p)}>Изменить</button>)}</div>
       </section>)}
       {programs.some(p => !p.is_personal) && <div className="programs-section-title"><h2>Готовые программы</h2></div>}
       {(() => {
@@ -435,7 +442,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
     if (program.goal !== 'nextly_adaptive_v1' || kept) return
     let active = true
     api<Feedback[]>(`/api/programs/${program.id}/days/${day.id}/feedback`).then(rows => {
-      if (rows && active) setSets(prev => fillTrainingTargets(prev, day.exercises, rows, changedSets.current))
+      if (rows && active) setSets(prev => fillTrainingTargets(prev, day.exercises, rows, changedSets.current, true))
     }).catch(() => {}) // manual entry and offline still work
     return () => { active = false }
   }, [day, kept, program.goal, program.id])

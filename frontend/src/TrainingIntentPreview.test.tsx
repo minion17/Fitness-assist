@@ -1,5 +1,5 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, expect, it, vi } from 'vitest'
 import TrainingIntentPreview from './TrainingIntentPreview'
 import { api } from './telegram'
 
@@ -7,6 +7,8 @@ vi.mock('./telegram', () => ({
   api: vi.fn(),
   postJson: (body: unknown) => ({ method: 'POST', body: JSON.stringify(body) }),
 }))
+
+afterEach(cleanup)
 
 it('sends only checked equipment, previews the priority, and saves only when asked', async () => {
   vi.mocked(api).mockResolvedValue({
@@ -33,8 +35,20 @@ it('sends only checked equipment, previews the priority, and saves only when ask
   expect(save).not.toHaveBeenCalled()
   fireEvent.click(screen.getByRole('button', { name: 'Сохранить новой программой' }))
   await waitFor(() => expect(save).toHaveBeenCalledWith({
-    adaptive: true, cycle_weeks: 8, strength_target: { exercise_id: 7, reps: 8, weight_kg: 75 }, name: 'Мой план · Поддерживать форму', days: [{ name:'Всё тело', exercises:[
+    adaptive: true, training_intake:{ priority:"bench", benchmarks:{}, target_reps:8, target_weight_kg:75 }, cycle_weeks: 8, strength_target: { exercise_id: 7, reps: 8, weight_kg: 75 }, name: 'Мой план · Поддерживать форму', days: [{ name:'Всё тело', exercises:[
       { exercise_id:7, sets:2, reps:'6-8', rest_seconds:120, load_step_kg: 2.5 },
     ] }],
   }))
+})
+
+it('shows saved strength benchmarks and changes questions immediately with the focus', () => {
+  render(<TrainingIntentPreview profileGoal="maintenance" onSave={vi.fn()} initialIntake={{
+    priority:'powerlifting', benchmarks:{bench:{reps:8,weight_kg:60}},
+  }} />)
+  expect((screen.getByLabelText('Жим лёжа: текущий вес, кг') as HTMLInputElement).value).toBe('60')
+  expect(screen.getByLabelText('Присед: текущие повторы')).toBeTruthy()
+  expect(screen.getByLabelText('Становая тяга: текущие повторы')).toBeTruthy()
+  fireEvent.change(screen.getByLabelText('Силовой приоритет'), { target: { value: 'pushups' } })
+  expect(screen.queryByLabelText('Жим лёжа: текущий вес, кг')).toBeNull()
+  expect(screen.getByLabelText('Отжимания: текущие повторы')).toBeTruthy()
 })

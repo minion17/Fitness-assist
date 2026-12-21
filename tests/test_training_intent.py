@@ -29,6 +29,31 @@ class IntentTests(unittest.TestCase):
     def build(self, p, gear, priority="none", goal="gain_muscle"):
         return build_preview(p,self.rows,goal=goal,priority=priority,equipment=set(gear))
 
+    def test_bench_prescription_depends_on_recent_set_not_goal(self):
+        def first(kg):
+            x = build_preview(profile(), self.rows, goal="maintain", priority="bench",
+                equipment={"Штанга","Скамья","Стойки"}, target_weight_kg=100,
+                target_reps=1, barbell_step_kg=2.5,
+                benchmarks={"bench":{"reps":8,"weight_kg":kg}})
+            return x["days"][0]["exercises"][0]["planned_weights"][0]
+        self.assertLess(first(40), first(75))
+        self.assertLessEqual(first(40), 40)
+        self.assertLessEqual(first(75), 75)
+
+    def test_powerlifting_does_not_borrow_one_benchmark_for_another(self):
+        x = build_preview(profile(), self.rows, goal="maintain", priority="powerlifting",
+            equipment={"Штанга","Скамья","Стойки"}, barbell_step_kg=2.5,
+            benchmarks={"bench":{"reps":8,"weight_kg":40},"deadlift":{"reps":6,"weight_kg":100}})
+        items = {i["source_id"]:i for d in x["days"] for i in d["exercises"] if i["priority"]}
+        self.assertIsNone(items["Barbell_Squat"].get("planned_weights"))
+        self.assertLess(items["Barbell_Bench_Press_-_Medium_Grip"]["planned_weights"][0],
+                        items["Barbell_Deadlift"]["planned_weights"][0])
+
+    def test_known_zero_pullup_selects_assisted_path(self):
+        x = build_preview(profile(), self.rows, goal="maintain", priority="pullups",
+            equipment={"Турник","Резина"}, benchmarks={"pullups":{"reps":0}})
+        self.assertEqual(x["days"][0]["exercises"][0]["source_id"],"Band_Assisted_Pull-Up")
+
     def test_base_three_goals_and_recomposition(self):
         for goal in ("lose_fat","gain_muscle","maintain","recompose"):
             with self.subTest(goal=goal):

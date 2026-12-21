@@ -52,6 +52,7 @@ ADDED_COLUMNS = [
     "ALTER TABLE program_exercises ADD COLUMN IF NOT EXISTS unit VARCHAR(10) NOT NULL DEFAULT 'reps'",
     "ALTER TABLE program_exercises ADD COLUMN IF NOT EXISTS superset INTEGER",
     "ALTER TABLE program_exercises ADD COLUMN IF NOT EXISTS planned_weights DOUBLE PRECISION[]",
+    "ALTER TABLE profiles ADD COLUMN IF NOT EXISTS training_intake JSON",
     "ALTER TABLE program_exercises ADD COLUMN IF NOT EXISTS load_step_kg DOUBLE PRECISION",
     "ALTER TABLE programs ADD COLUMN IF NOT EXISTS cycle_weeks INTEGER",
     "ALTER TABLE programs ADD COLUMN IF NOT EXISTS strength_target JSON",

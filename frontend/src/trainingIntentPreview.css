@@ -6,3 +6,8 @@
 .training-intent-gear { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px; }
 .training-intent-gear label { display: flex; gap: 6px; align-items: center; min-height: 36px; }
 .training-intent section details { margin-block: 8px; }
+.training-intent label > input[type="number"], .training-intent label > select {
+  display: block; width: 100%; min-height: 42px; font: inherit;
+}
+.training-intent fieldset.field { margin-block: 10px; }
+.training-intent fieldset.field legend { font-weight: 600; }

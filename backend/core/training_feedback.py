@@ -15,7 +15,7 @@ ADVICE = {
 }
 
 
-def decide(reps, count, history, now, *, load_step_kg=None):
+def decide(reps, count, history, now, *, load_step_kg=None, bodyweight_progression=False):
     target = re.fullmatch(r"\s*(\d{1,2})(?:\s*[-–—]\s*(\d{1,2}))?\s*", reps)
     if not target or not 1 <= count <= 50:
         return None
@@ -44,7 +44,15 @@ def decide(reps, count, history, now, *, load_step_kg=None):
             small = reliable and step is not None and 0.5 <= step <= min(5, kg * 0.1)
             if reliable:
                 reps = [min(high, max(low, s["reps"])) for s in ordered]
-                if code in ("hard", "below_range"):
+                if code == "bodyweight" and bodyweight_progression:
+                    stable = min(s["reps"] for e in history[:2] for s in e["sets"])
+                    ceiling = max(high, 15)
+                    if stable < ceiling:
+                        reps = [stable + 1] * count
+                        message = f"Две тренировки с запасом. Предлагаем {stable + 1} повторов без дополнительного веса."
+                    else:
+                        reps = [min(ceiling, s["reps"]) for s in ordered]
+                elif code in ("hard", "below_range"):
                     if small and kg > step:
                         kg = round(kg - step, 3)
                         reps = [low] * count

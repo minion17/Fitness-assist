@@ -51,6 +51,7 @@ class Profile(Base):
     weight_kg: Mapped[float] = mapped_column(Float)
     activity: Mapped[str] = mapped_column(String(16))
     goal: Mapped[str] = mapped_column(String(16))
+    training_intake: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
     # Extended questionnaire (Logos engine). Nullable: profiles saved before it stay valid.
     experience: Mapped[str | None] = mapped_column(String(16))
     equipment: Mapped[list[str] | None] = mapped_column(ARRAY(String))

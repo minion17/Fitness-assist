@@ -35,3 +35,11 @@ def test_stale_second_result_does_not_count():
 
 def test_timed_exercise_is_not_adapted():
     assert decide("45 сек", 2, [log(2)], NOW) is None
+
+
+def test_bodyweight_can_add_one_rep_without_adding_weight():
+    rows = [log(2, reps=(10,10), weight=0), log(4, reps=(10,10), weight=0)]
+    assert decide("8-10", 2, rows, NOW, bodyweight_progression=True)["next_target"] == {
+        "reps":[11,11],"weight_kg":0,
+    }
+    assert decide("8-10", 2, rows, NOW + timedelta(days=7), bodyweight_progression=True)["next_target"] is None

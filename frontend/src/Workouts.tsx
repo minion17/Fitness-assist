@@ -1,4 +1,5 @@
-import TrainingFeedback from './TrainingFeedback'
+import TrainingFeedback, { type Feedback } from './TrainingFeedback'
+import { fillTrainingTargets } from './trainingTargets'
 import SpeechOutline from './SpeechOutline'
 import TrainingGuidance from './TrainingGuidance'
 import TrainingIntentPreview from './TrainingIntentPreview'
@@ -146,13 +147,13 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
     } catch (e) { setMakeError(e instanceof Error ? e.message : 'Не получилось собрать программу') } finally { setMaking(false) }
   }
   const makeButton = canEdit && profile && <>
+    <TrainingIntentPreview profileGoal={profile.goal} onSave={async draft => { await saveProgram(draft, 'new'); setPersonalList(false) }} />
     <button className="card program-pick" disabled={making} onClick={generate}>
       <span className="program-pick-icon" aria-hidden="true"><Icon name="target" size={26} /></span>
-      <span className="program-pick-text"><b>{making ? 'Собираю…' : 'Собрать под тебя'}</b><span className="sub">По анкете: цель, зал, дни, время, травмы</span></span>
+      <span className="program-pick-text"><b>{making ? 'Собираю…' : 'Быстрый подбор'}</b><span className="sub">Разовый подбор по анкете, без адаптивного цикла</span></span>
       <Chevron dir="right" />
     </button>
     {makeError && <p className="error" role="alert">{makeError}</p>}
-    <TrainingIntentPreview profileGoal={profile.goal} onSave={async draft => { await saveProgram(draft, 'new'); setPersonalList(false) }} />
   </>
 
   if (editing) return <ProgramBuilder exercises={exercises} initial={editing === 'new' ? undefined : editing} onSave={saveProgram} onCancel={() => setEditing(null)} onCreateExercise={async name => {
@@ -271,9 +272,19 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   }
 
   const next = nextDay(program, logs)
+  const finishedCycle = program.cycle?.next_day_id === null
   return (
     <>
-      <section className="card workout-feature workout-feature-efficient">
+      {finishedCycle ? <section className="card">
+        <h2>Цикл завершён</h2>
+        <p className="sub">Все круги плана закрыты. История сохранена. Выбери следующую цель и собери новый план.</p>
+        {canEdit && <button className="btn" onClick={() => setPersonalList(true)}>К программам</button>}
+      </section> : <section className="card workout-feature workout-feature-efficient">
+        {program.cycle && <p className="sub">Круг {program.cycle.completed_rounds + 1} из {program.cycle.weeks}</p>}
+        {program.strength_target?.reached && <div className="card">
+          <p>Силовая цель отмечена в журнале. Можно продолжить этот цикл или выбрать следующую цель.</p>
+          {canEdit && <button className="link" onClick={() => setPersonalList(true)}>Выбрать новую цель</button>}
+        </div>}
         <WorkoutPreview day={next} onRecord={canEdit ? () => setPast(next.id) : undefined} />
         <div className="list">
           {next.exercises.map((e, i) => (
@@ -288,7 +299,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
         {canEdit
           ? <button className="btn workout-start" onClick={() => morph(() => setSession(next))}>Начать тренировку</button>
           : <p className="sub">Демо-режим: чтобы записывать тренировки, открой приложение из Telegram.</p>}
-      </section>
+      </section>}
 
       <section className="card nex-resources workout-resource-poster">
         <div className="nex-discovery resource-poster-head"><Mascot /><div className="resource-poster-copy"><span className="resource-poster-kicker">NEX · твой тренер</span><h2 className="resource-poster-title"><SpeechOutline />Твой ритм.<br /><em>Твой план.</em></h2><p>Помогу с восстановлением, техникой и выбором тренировки.</p></div></div>
@@ -297,7 +308,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
           <button className="link" onClick={() => setPersonalList(true)}><Icon name="dumbbell" size={24} /><span>Программы</span></button>
           <button className="link" onClick={() => setLibrary('browse')}><Icon name="book" size={24} /><span>Упражнения</span></button>
           <button className="link" onClick={() => setLibrary('build')}><Icon name="target" size={24} /><span>Собрать тренировку</span></button>
-          {canEdit && program.days.length > 1 && <button className="link" onClick={() => setExtraView('days')}><Icon name="repeat" size={24} /><span>Другие дни программы</span></button>}
+          {canEdit && !finishedCycle && program.days.length > 1 && <button className="link" onClick={() => setExtraView('days')}><Icon name="repeat" size={24} /><span>Другие дни программы</span></button>}
           <button className="link" onClick={() => setExtraView('history')}><Icon name="clock" size={24} /><span>История тренировок</span></button>
         </div>
       </section>
@@ -305,7 +316,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
       {extraView && <Sheet title={extraView === 'readiness' ? 'Готовность мышц' : extraView === 'days' ? 'Другие дни программы' : 'История тренировок'} onClose={() => setExtraView(null)}>
       {extraView === 'readiness' && canEdit && <MuscleReadiness upcoming={[...new Set(next.exercises.flatMap((e) => MUSCLES_BY_NAME.get(e.name.toLocaleLowerCase('ru-RU')) ?? []))]} />}
 
-      {extraView === 'days' && canEdit && program.days.length > 1 && (
+      {extraView === 'days' && canEdit && !finishedCycle && program.days.length > 1 && (
         <section className="card">
           <h2>Другие дни программы</h2>
           <div className="list">
@@ -320,7 +331,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
       )}
 
       {extraView === 'history' && <section className="card">
-        <div className="card-head"><h2>История</h2>{canEdit && <button className="link" onClick={() => setPast(next.id)}>+ Добавить тренировку</button>}</div>
+        <div className="card-head"><h2>История</h2>{canEdit && !finishedCycle && <button className="link" onClick={() => setPast(next.id)}>+ Добавить тренировку</button>}</div>
         {logs.length === 0 ? <Empty nex="workout-done" title="Здесь будет история тренировок" text="Проведи первую: подходы и веса сохранятся, а в следующий раз подскажем, с чего начать." /> : (
           <div className="list">
             {logs.slice(0, 10).map((l) => (
@@ -419,6 +430,15 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
   const [sets, setSets] = useState<SetState[][]>(() => kept?.sets ??
     day.exercises.map((e) => Array.from({ length: e.sets }, (_, i) => ({ reps: firstNumber(e.reps), weight: e.planned_weights?.[i] == null ? '' : String(e.planned_weights[i]), saved: false }))),
   )
+  const changedSets = useRef(new Set<string>())
+  useEffect(() => {
+    if (program.goal !== 'nextly_adaptive_v1' || kept) return
+    let active = true
+    api<Feedback[]>(`/api/programs/${program.id}/days/${day.id}/feedback`).then(rows => {
+      if (rows && active) setSets(prev => fillTrainingTargets(prev, day.exercises, rows, changedSets.current))
+    }).catch(() => {}) // manual entry and offline still work
+    return () => { active = false }
+  }, [day, kept, program.goal, program.id])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [last, setLast] = useState<Last>({})
@@ -468,8 +488,10 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
 
   const savedCount = sets.flat().filter((s) => s.saved).length
 
-  const update = (ei: number, si: number, patch: Partial<SetState>) =>
+  const update = (ei: number, si: number, patch: Partial<SetState>) => {
+    changedSets.current.add(`${ei}:${si}`)
     setSets((prev) => prev.map((row, i) => (i !== ei ? row : row.map((s, j) => (j === si ? { ...s, ...patch } : s)))))
+  }
 
   // Without a connection the workout goes on: it gets a local id, and it and its sets wait on the phone (offline.ts)
   const [offline, setOffline] = useState(false)

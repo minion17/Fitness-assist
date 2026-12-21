@@ -1,4 +1,4 @@
-"""Conservative advice from comparable completed sessions. Never changes a log or prescribed load."""
+"""Derive next-session targets from comparable completed sessions without changing the journal."""
 import re
 
 ADAPTIVE_PROGRAM = "nextly_adaptive_v1"
@@ -15,7 +15,7 @@ ADVICE = {
 }
 
 
-def decide(reps, count, history, now):
+def decide(reps, count, history, now, *, load_step_kg=None):
     target = re.fullmatch(r"\s*(\d{1,2})(?:\s*[-–—]\s*(\d{1,2}))?\s*", reps)
     if not target or not 1 <= count <= 50:
         return None
@@ -33,7 +33,35 @@ def decide(reps, count, history, now):
         return valid(event) and all(s["reps"] >= high and s["effort"] == "easy" for s in event["sets"])
 
     def result(code):
-        return {"code": code, "message": ADVICE[code]}
+        message = ADVICE[code]
+        next_target = None
+        if code not in ("baseline", "return", "insufficient"):
+            ordered = sorted(history[0]["sets"], key=lambda s: s["number"])
+            kg_set = {s["weight"] for s in ordered}
+            kg = next(iter(kg_set)) if len(kg_set) == 1 else None
+            reliable = kg is not None and 0 <= kg <= 500
+            step = load_step_kg
+            small = reliable and step is not None and 0.5 <= step <= min(5, kg * 0.1)
+            if reliable:
+                reps = [min(high, max(low, s["reps"])) for s in ordered]
+                if code in ("hard", "below_range"):
+                    if small and kg > step:
+                        kg = round(kg - step, 3)
+                        reps = [low] * count
+                        message = f"Следующая тренировка легче: {kg:g} кг и {low} повторов. Если техника не держится, остановись и подбери посильный вариант."
+                    elif code == "hard" and min(reps) > low:
+                        reps = [max(low, n - 1) for n in reps]
+                    else:
+                        kg = None
+                elif code == "ready" and small and kg + step <= 500:
+                    kg = round(kg + step, 3)
+                    reps = [low] * count
+                    message = f"Два сопоставимых занятия с запасом. Следующая цель: {kg:g} кг и {low} повторов."
+                elif code == "more_reps":
+                    reps = [min(high, n + (s["effort"] == "easy")) for n, s in zip(reps, ordered)]
+                if kg is not None:
+                    next_target = {"weight_kg": kg, "reps": reps}
+        return {"code": code, "message": message, "next_target": next_target}
 
     history = sorted((e for e in history if e["at"] <= now), key=lambda e: e["at"], reverse=True)
     if not history:

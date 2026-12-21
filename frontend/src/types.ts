@@ -22,6 +22,8 @@ export type ProgramDay = { id: number; day_name: string; day_order: number; exer
 export type Program = {
   id: number; name: string; goal: string; level: string; days_per_week: number; description: string | null; is_personal?: boolean
   days: ProgramDay[]
+  cycle?: { weeks: number; completed_rounds: number; next_day_id: number | null } | null
+  strength_target?: { exercise_id: number; weight_kg: number; reps: number; reached: boolean } | null
 }
 
 export type WorkoutLog = {
@@ -39,6 +41,8 @@ export function mealNow(hour = new Date().getHours()): MealType {
 
 /** Next day of the program after the last completed one (wraps around). */
 export function nextDay(program: Program, logs: WorkoutLog[]): ProgramDay {
+  const prescribed = program.days.find(d => d.id === program.cycle?.next_day_id)
+  if (prescribed) return prescribed
   const ids = new Set(program.days.map((d) => d.id))
   const last = logs.find((l) => l.completed_at && l.program_day_id !== null && ids.has(l.program_day_id))
   if (!last) return program.days[0]

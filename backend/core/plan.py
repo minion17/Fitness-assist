@@ -57,7 +57,7 @@ def prescription(goal: str, level: str, compound: bool) -> tuple[int, str, int]:
     return (sets, "6-10", 120) if compound and level != "beginner" else (sets, "10-12" if level == "beginner" else "10-15", 90 if level == "beginner" else 75)
 
 
-def build(profile, exercises, *, exact_equipment: set[str] | None = None) -> dict:
+def build(profile, exercises, *, exact_equipment: set[str] | None = None, foundation_ids: set[str] | None = None) -> dict:
     """{'name', 'days': [{'name', 'exercises': [{exercise_id, sets, reps, rest_seconds}]}]}; no days when nothing fits the gear."""
     level = training_level(profile)[0] or "beginner"
     level = level if level in ALLOWED_LEVEL else "beginner"
@@ -86,7 +86,7 @@ def build(profile, exercises, *, exact_equipment: set[str] | None = None) -> dic
             options = [e for e in pool if SLOT[slot] & set(e.primary_muscles) and e not in today]
             if not options:
                 continue
-            options.sort(key=lambda e: (used.get(e.id, 0), (e.mechanic != "compound") == (i < 3), "Другое оборудование" in (e.equipment or []),
+            options.sort(key=lambda e: (bool(foundation_ids and getattr(e, 'source_id', None) not in foundation_ids), used.get(e.id, 0), (e.mechanic != "compound") == (i < 3), "Другое оборудование" in (e.equipment or []),
                                         not e.images, (e.id + n * 7) % 11))
             today.append(options[0])
             used[options[0].id] = used.get(options[0].id, 0) + 1

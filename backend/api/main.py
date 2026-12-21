@@ -379,16 +379,61 @@ async def list_programs(tg: dict | None = Depends(optional_telegram_user), sessi
     access = Program.owner_user_id.is_(None)
     if user:
         access = access | (Program.owner_user_id == user.id)
-    rows = await session.scalars(
+    rows = (await session.scalars(
         select(Program)
         .where(access)
         .options(selectinload(Program.days).selectinload(ProgramDay.items).selectinload(ProgramExercise.exercise))
         .order_by(Program.id)
-    )
+    )).all()
+    cycles = {p.id: p for p in rows if user and p.owner_user_id == user.id and p.cycle_weeks}
+    progress = {}
+    if cycles:
+        clock.use_tz(user.device_tz)
+        now = clock.now()
+        logs = (await session.execute(
+            select(ProgramDay.program_id, ProgramDay.id, WorkoutLog.completed_at)
+            .join(WorkoutLog, WorkoutLog.program_day_id == ProgramDay.id)
+            .where(ProgramDay.program_id.in_(cycles), WorkoutLog.user_id == user.id,
+                   WorkoutLog.completed_at <= now,
+                   select(WorkoutSet.id).where(WorkoutSet.workout_log_id == WorkoutLog.id).exists())
+            .order_by(WorkoutLog.completed_at, WorkoutLog.id)
+        )).all()
+        counts = {pid: {d.id: 0 for d in p.days} for pid, p in cycles.items()}
+        dates = set()
+        for pid, day_id, at in logs:
+            day = (pid, at.astimezone(now.tzinfo).date())
+            if day not in dates and counts[pid][day_id] < cycles[pid].cycle_weeks:
+                dates.add(day)
+                counts[pid][day_id] += 1
+        for pid, by_day in counts.items():
+            completed = min(by_day.values(), default=0)
+            total = cycles[pid].cycle_weeks
+            next_id = next((i for i, n in by_day.items() if n == completed and n < total), None)
+            progress[pid] = {"weeks": total, "completed_rounds": completed, "next_day_id": next_id}
+    targets = {p.id: p.strength_target for p in rows if user and p.owner_user_id == user.id and p.strength_target}
+    reached = set()
+    if targets:
+        done = (await session.execute(
+            select(ProgramDay.program_id, WorkoutSet.exercise_id, WorkoutSet.reps,
+                   func.max(WorkoutSet.weight_kg), func.min(WorkoutSet.weight_kg))
+            .join(WorkoutLog, WorkoutLog.program_day_id == ProgramDay.id)
+            .join(WorkoutSet, WorkoutSet.workout_log_id == WorkoutLog.id)
+            .where(ProgramDay.program_id.in_(targets), WorkoutLog.user_id == user.id,
+                   WorkoutLog.completed_at <= clock.now(), WorkoutSet.duration_seconds.is_(None),
+                   WorkoutSet.reps.is_not(None), WorkoutSet.exercise_id.in_({t["exercise_id"] for t in targets.values()}))
+            .group_by(ProgramDay.program_id, WorkoutSet.exercise_id, WorkoutSet.reps)
+        )).all()
+        for pid, eid, reps, max_kg, min_kg in done:
+            target = targets[pid]
+            if eid == target["exercise_id"] and reps >= target["reps"] and (
+                (target["weight_kg"] == 0 and min_kg == 0) or (target["weight_kg"] > 0 and max_kg >= target["weight_kg"])
+            ):
+                reached.add(pid)
     return [
         {
             "id": p.id, "name": p.name, "goal": p.goal, "level": p.level, "is_personal": p.owner_user_id is not None,
-            "days_per_week": p.days_per_week, "description": p.description,
+            "days_per_week": p.days_per_week, "description": p.description, "cycle": progress.get(p.id),
+            "strength_target": ({**targets[p.id], "reached": p.id in reached} if p.id in targets else None),
             "days": [
                 {
                     "id": d.id, "day_name": d.day_name, "day_order": d.day_order,
@@ -415,6 +460,7 @@ class PersonalExerciseIn(BaseModel):
     unit: Literal["reps", "seconds"] = "reps"
     superset: int | None = Field(default=None, ge=1, le=50)
     planned_weights: list[float | None] | None = Field(default=None, max_length=50)
+    load_step_kg: float | None = Field(default=None, ge=0.5, le=5, allow_inf_nan=False)
 
 
 class PersonalDayIn(BaseModel):
@@ -423,8 +469,16 @@ class PersonalDayIn(BaseModel):
     exercises: list[PersonalExerciseIn] = Field(min_length=1, max_length=50)
 
 
+class StrengthTargetIn(BaseModel):
+    exercise_id: int = Field(gt=0)
+    reps: int = Field(ge=1, le=30)
+    weight_kg: float = Field(ge=0, le=500, allow_inf_nan=False)
+
+
 class PersonalProgramIn(BaseModel):
     adaptive: bool = False
+    cycle_weeks: Literal[4, 8, 12] | None = None
+    strength_target: StrengthTargetIn | None = None
     name: str = Field(min_length=1, max_length=200)
     days: list[PersonalDayIn] = Field(min_length=1, max_length=14)
 
@@ -432,7 +486,11 @@ class PersonalProgramIn(BaseModel):
 async def save_personal_program(body: PersonalProgramIn, user: User, session: AsyncSession, tg: dict, program: Program | None = None):
     if any(e.planned_weights is not None and (len(e.planned_weights) != e.sets or any(w is not None and not 0 <= w <= 500 for w in e.planned_weights)) for d in body.days for e in d.exercises):
         raise HTTPException(422, "Проверь веса подходов")
+    if body.adaptive and body.cycle_weeks and not 2 <= len(body.days) <= 4:
+        raise HTTPException(422, "Для цикла нужно от 2 до 4 разных дней")
     ids = {item.exercise_id for day in body.days for item in day.exercises}
+    if body.strength_target and (not body.adaptive or body.strength_target.exercise_id not in ids):
+        raise HTTPException(422, "Движение силовой цели должно входить в план")
     existing = set((await session.scalars(select(Exercise.id).where(Exercise.id.in_(ids), (Exercise.owner_user_id.is_(None)) | (Exercise.owner_user_id == user.id)))).all())
     if ids != existing or not body.name.strip() or any(not d.name.strip() or any(not e.reps.strip() for e in d.exercises) for d in body.days):
         raise HTTPException(422, "Проверь название, упражнения и повторения")
@@ -441,9 +499,13 @@ async def save_personal_program(body: PersonalProgramIn, user: User, session: As
         session.add(program)
     if body.adaptive and program.id is None:
         program.goal = ADAPTIVE_PROGRAM
+        program.cycle_weeks = body.cycle_weeks
+        program.strength_target = body.strength_target.model_dump() if body.strength_target else None
     elif program.goal == ADAPTIVE_PROGRAM:
         # Edited days no longer share the same prescription as older log entries.
         program.goal = "Своя программа"
+        program.cycle_weeks = None
+        program.strength_target = None
     program.name = body.name.strip()
     program.days_per_week = len(body.days)
     existing_days = {day.id: day for day in program.days}
@@ -460,7 +522,7 @@ async def save_personal_program(body: PersonalProgramIn, user: User, session: As
             program.days.append(day)
         day.day_name, day.day_order = day_data.name.strip(), index + 1
         for pos, item in enumerate(day_data.exercises, 1):
-            day.items.append(ProgramExercise(exercise_id=item.exercise_id, sets=item.sets, reps=item.reps.strip(), rest_seconds=item.rest_seconds, position=pos, unit=item.unit, superset=item.superset, planned_weights=item.planned_weights))
+            day.items.append(ProgramExercise(exercise_id=item.exercise_id, sets=item.sets, reps=item.reps.strip(), rest_seconds=item.rest_seconds, position=pos, unit=item.unit, superset=item.superset, planned_weights=item.planned_weights, load_step_kg=item.load_step_kg if program.goal == ADAPTIVE_PROGRAM else None))
     for day in existing_days.values():
         if day.id not in requested_ids:
             program.days.remove(day)
@@ -476,8 +538,12 @@ async def create_personal_program(body: PersonalProgramIn, tg: dict = Depends(te
 
 class TrainingPreviewIn(BaseModel):
     goal: Literal["lose_fat", "gain_muscle", "maintain", "recompose"]
-    priority: Literal["none", "bench", "powerlifting", "first_pullup", "pullups", "dips"] = "none"
+    priority: Literal["none", "bench", "squat", "deadlift", "powerlifting", "first_pullup", "pullups", "dips", "streetlifting"] = "none"
     equipment: list[str] = Field(max_length=20)
+    cycle_weeks: Literal[4, 8, 12] = 8
+    barbell_step_kg: float | None = Field(default=None, ge=0.5, le=5, allow_inf_nan=False)
+    target_reps: int | None = Field(default=None, ge=1, le=30)
+    target_weight_kg: float | None = Field(default=None, gt=0, le=500, allow_inf_nan=False)
 
 
 @app.post("/api/programs/generate/preview")
@@ -491,7 +557,9 @@ async def preview_training_intent(body: TrainingPreviewIn, tg: dict = Depends(te
         raise HTTPException(422, "Тестовый подбор пока доступен только для взрослых")
     exercises = (await session.scalars(select(Exercise).where(Exercise.owner_user_id.is_(None)))).all()
     try:
-        return build_preview(profile, exercises, goal=body.goal, priority=body.priority, equipment=set(body.equipment))
+        return build_preview(profile, exercises, goal=body.goal, priority=body.priority, equipment=set(body.equipment),
+                             cycle_weeks=body.cycle_weeks, barbell_step_kg=body.barbell_step_kg,
+                             target_reps=body.target_reps, target_weight_kg=body.target_weight_kg)
     except IntentError as exc:
         raise HTTPException(422, str(exc)) from exc
 
@@ -526,7 +594,7 @@ async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends
                  effort="hard" if log.effort == "hard" else x.effort)
             for x in log.sets if x.exercise_id == item.exercise_id
         ]) for log in logs]
-        if advice := training_feedback(item.reps, item.sets, events, now):
+        if advice := training_feedback(item.reps, item.sets, events, now, load_step_kg=getattr(item, "load_step_kg", None)):
             out.append({"exercise_id": item.exercise_id, **advice})
     return out
 

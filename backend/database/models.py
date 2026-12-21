@@ -202,6 +202,8 @@ class Program(Base):
     goal: Mapped[str] = mapped_column(String(50))
     level: Mapped[str] = mapped_column(String(20))
     days_per_week: Mapped[int] = mapped_column(Integer)
+    cycle_weeks: Mapped[int | None] = mapped_column(Integer)
+    strength_target: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
     description: Mapped[str | None] = mapped_column(Text)
     days: Mapped[list["ProgramDay"]] = relationship(cascade="all, delete-orphan", order_by="ProgramDay.day_order")
 
@@ -230,6 +232,7 @@ class ProgramExercise(Base):
     superset: Mapped[int | None] = mapped_column(Integer)
     rest_seconds: Mapped[int] = mapped_column(Integer)
     planned_weights: Mapped[list[float | None] | None] = mapped_column(ARRAY(Float), nullable=True)
+    load_step_kg: Mapped[float | None] = mapped_column(Float)
     notes: Mapped[str | None] = mapped_column(Text)
     position: Mapped[int] = mapped_column(Integer)
     exercise: Mapped[Exercise] = relationship()

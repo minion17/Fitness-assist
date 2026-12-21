@@ -63,6 +63,8 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   const [historyError, setHistoryError] = useState(false)
   const [historyResult, setHistoryResult] = useState<WorkoutResult | null>(null)
   const [personalList, setPersonalList] = useState(false)
+  const [making, setMaking] = useState(false)
+  const [makeError, setMakeError] = useState('')
   const [past, setPast] = useState<number | null>(null) // a program day being written in afterwards
   useEffect(() => {
     if (!historyLog) return
@@ -126,6 +128,26 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
     setEditing(null)
   }
 
+  async function generate() {
+    setMaking(true); setMakeError('')
+    try {
+      const result = await api<Program>('/api/programs/generate', { method: 'POST' })
+      if (result) {
+        onProgramsChange?.([...(programs ?? []).filter(p => p.id !== result.id), result])
+        onSelectProgram(result.id)
+        setPersonalList(false)
+      }
+    } catch (e) { setMakeError(e instanceof Error ? e.message : 'Не получилось собрать программу') } finally { setMaking(false) }
+  }
+  const makeButton = canEdit && profile && <>
+    <button className="card program-pick" disabled={making} onClick={generate}>
+      <span className="program-pick-icon" aria-hidden="true"><Icon name="target" size={26} /></span>
+      <span className="program-pick-text"><b>{making ? 'Собираю…' : 'Собрать под тебя'}</b><span className="sub">По анкете: цель, зал, дни, время, травмы</span></span>
+      <Chevron dir="right" />
+    </button>
+    {makeError && <p className="error" role="alert">{makeError}</p>}
+  </>
+
   if (editing) return <ProgramBuilder exercises={exercises} initial={editing === 'new' ? undefined : editing} onSave={saveProgram} onCancel={() => setEditing(null)} onCreateExercise={async name => {
     if (!canEdit) {
       const created = { id: -Date.now(), name }
@@ -175,6 +197,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   if (personalList) return <div className="personal-programs">
     <div className="card-head programs-page-head"><h1>Программы</h1><button className="link" onClick={() => setPersonalList(false)}>Назад</button></div>
     <div className="personal-programs-list">
+      {makeButton}
       <div className="programs-section-title"><h2>Мои программы</h2><span className="sub">{programs.filter(p => p.is_personal).length}</span></div>
       {!programs.some(p => p.is_personal) && <div className="programs-empty"><p>У тебя пока нет своих программ</p><span className="sub">Создай программу под свои тренировки</span></div>}
       {programs.filter(p => p.is_personal).map(p => <section className={p.id === programId ? 'card program-card is-selected' : 'card program-card'} key={p.id}>
@@ -224,6 +247,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
     const ready = (programs ?? []).filter((p) => !p.is_personal)
     const picks = [...ready.filter((p) => p.id === recommended?.program_id), ...ready.filter((p) => p.id !== recommended?.program_id && p.level === 'beginner')].slice(0, 3)
     return <><h1>Тренировки</h1>
+      {makeButton}
       {picks.length > 0 && <section className="program-picks" aria-label="С чего начать">
         <h2>С чего начать</h2>
         {picks.map((p) => <button className="card program-pick" key={p.id} onClick={() => { setPersonalList(true); setPreviewProgramId(p.id) }}>

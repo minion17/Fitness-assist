@@ -25,7 +25,7 @@ export type ProfileData = {
   squats?: 'lt15' | '15_30' | 'gt30' | 'unknown' | null
   pushups?: 'lt10' | '10_20' | 'gt20' | 'unknown' | null
   pullups?: 'none' | '1_5' | '6_10' | 'gt10' | 'unknown' | null
-  place?: 'home' | 'gym' | 'outdoor' | null
+  place?: 'home' | 'gym' | 'gym_s' | 'outdoor' | null
   focus?: string[] | null
   target_weight_kg?: number | null
   training_days?: number[] | null // weekdays, 0 = Mon

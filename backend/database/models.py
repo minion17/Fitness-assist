@@ -68,7 +68,7 @@ class Profile(Base):
     squats: Mapped[str | None] = mapped_column(String(8))  # lt15 | 15_30 | gt30 | unknown
     pushups: Mapped[str | None] = mapped_column(String(8))  # lt10 | 10_20 | gt20 | unknown
     pullups: Mapped[str | None] = mapped_column(String(8))  # none | 1_5 | 6_10 | gt10 | unknown
-    place: Mapped[str | None] = mapped_column(String(8))  # home | gym | outdoor
+    place: Mapped[str | None] = mapped_column(String(8))  # home | gym (big) | gym_s (small) | outdoor
     focus: Mapped[list[str] | None] = mapped_column(ARRAY(String))  # arms, chest, belly, glutes, legs, back
     training_days: Mapped[list[int] | None] = mapped_column(ARRAY(Integer))  # weekdays 0 = Mon .. 6 = Sun
     target_date: Mapped[date | None] = mapped_column(Date)  # "к какой дате": optional

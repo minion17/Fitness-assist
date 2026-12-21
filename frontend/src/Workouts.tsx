@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { repsLabel } from './reps'
 import WorkoutSummary from './WorkoutSummary'
-import { Mascot } from './Mascot'
-import { readMascotSkin } from './mascotSkins'
 import { resultFromHistory, type WorkoutResult } from './workoutShare'
 import type { ProfileData, Recommendation } from './profile'
 import Library from './Library'
@@ -20,12 +18,10 @@ import WorkoutImport from './WorkoutImport'
 import { Chevron, Sheet } from './ui'
 import { plural } from './plural'
 import { Icon } from './icons'
-import { workoutMinutes } from './workoutTime'
 import { loadActive, saveActive } from './activeWorkout'
 import { canFullscreen, isFullscreen, setFullscreen } from './device'
-import MuscleMap from './MuscleMap'
+import WorkoutOverview from './WorkoutOverview'
 import PastWorkout from './PastWorkout'
-import { MUSCLES, type Muscle } from './muscles'
 import { haptic, sound } from './haptics'
 import { morph } from './motion'
 import { cancel, localId, real, sendOrQueue } from './offline'
@@ -67,6 +63,8 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   const [historyError, setHistoryError] = useState(false)
   const [historyResult, setHistoryResult] = useState<WorkoutResult | null>(null)
   const [personalList, setPersonalList] = useState(false)
+  const [making, setMaking] = useState(false)
+  const [makeError, setMakeError] = useState('')
   const [past, setPast] = useState<number | null>(null) // a program day being written in afterwards
   useEffect(() => {
     if (!historyLog) return
@@ -130,6 +128,26 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
     setEditing(null)
   }
 
+  async function generate() {
+    setMaking(true); setMakeError('')
+    try {
+      const result = await api<Program>('/api/programs/generate', { method: 'POST' })
+      if (result) {
+        onProgramsChange?.([...(programs ?? []).filter(p => p.id !== result.id), result])
+        onSelectProgram(result.id)
+        setPersonalList(false)
+      }
+    } catch (e) { setMakeError(e instanceof Error ? e.message : 'Не получилось собрать программу') } finally { setMaking(false) }
+  }
+  const makeButton = canEdit && profile && <>
+    <button className="card program-pick" disabled={making} onClick={generate}>
+      <span className="program-pick-icon" aria-hidden="true"><Icon name="target" size={26} /></span>
+      <span className="program-pick-text"><b>{making ? 'Собираю…' : 'Собрать под тебя'}</b><span className="sub">По анкете: цель, зал, дни, время, травмы</span></span>
+      <Chevron dir="right" />
+    </button>
+    {makeError && <p className="error" role="alert">{makeError}</p>}
+  </>
+
   if (editing) return <ProgramBuilder exercises={exercises} initial={editing === 'new' ? undefined : editing} onSave={saveProgram} onCancel={() => setEditing(null)} onCreateExercise={async name => {
     if (!canEdit) {
       const created = { id: -Date.now(), name }
@@ -179,6 +197,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   if (personalList) return <div className="personal-programs">
     <div className="card-head programs-page-head"><h1>Программы</h1><button className="link" onClick={() => setPersonalList(false)}>Назад</button></div>
     <div className="personal-programs-list">
+      {makeButton}
       <div className="programs-section-title"><h2>Мои программы</h2><span className="sub">{programs.filter(p => p.is_personal).length}</span></div>
       {!programs.some(p => p.is_personal) && <div className="programs-empty"><p>У тебя пока нет своих программ</p><span className="sub">Создай программу под свои тренировки</span></div>}
       {programs.filter(p => p.is_personal).map(p => <section className={p.id === programId ? 'card program-card is-selected' : 'card program-card'} key={p.id}>
@@ -228,6 +247,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
     const ready = (programs ?? []).filter((p) => !p.is_personal)
     const picks = [...ready.filter((p) => p.id === recommended?.program_id), ...ready.filter((p) => p.id !== recommended?.program_id && p.level === 'beginner')].slice(0, 3)
     return <><h1>Тренировки</h1>
+      {makeButton}
       {picks.length > 0 && <section className="program-picks" aria-label="С чего начать">
         <h2>С чего начать</h2>
         {picks.map((p) => <button className="card program-pick" key={p.id} onClick={() => { setPersonalList(true); setPreviewProgramId(p.id) }}>
@@ -244,9 +264,8 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   const next = nextDay(program, logs)
   return (
     <>
-      <h1>Тренировки</h1>
-      <section className="card workout-feature workout-feature-compact">
-        <WorkoutPreview day={next} programName={programLabel(program)} />
+      <section className="card workout-feature workout-feature-efficient">
+        <WorkoutPreview day={next} onRecord={canEdit ? () => setPast(next.id) : undefined} />
         <div className="list">
           {next.exercises.map((e, i) => (
             <div className="row" key={i}>
@@ -256,8 +275,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
           ))}
         </div>
         {canEdit
-          ? <><button className="btn workout-start" onClick={() => morph(() => setSession(next))}>Начать тренировку</button>
-            <button className="link past-entry" onClick={() => setPast(next.id)}>Тренировка без телефона? Записать после</button></>
+          ? <button className="btn workout-start" onClick={() => morph(() => setSession(next))}>Начать тренировку</button>
           : <p className="sub">Демо-режим: чтобы записывать тренировки, открой приложение из Telegram.</p>}
       </section>
 
@@ -724,28 +742,9 @@ const MUSCLES_BY_NAME = new Map<string, string[]>([
   ...Object.entries(exerciseIndex).map(([name, [, primary]]) => [name.toLocaleLowerCase('ru-RU'), primary] as [string, string[]])])
 
 /** Before the start: about how long, how many sets, and which muscles work. */
-function WorkoutPreview({ day, programName }: { day: ProgramDay; programName: string }) {
-  const [skin] = useState(readMascotSkin)
+function WorkoutPreview({ day, onRecord }: { day: ProgramDay; onRecord?: () => void }) {
   const primary = [...new Set(day.exercises.flatMap((e) => MUSCLES_BY_NAME.get(e.name.toLocaleLowerCase('ru-RU')) ?? []))]
-  const sets = day.exercises.reduce((n, e) => n + e.sets, 0)
-  const title = day.day_name.match(/^(.*?:)\s*(.*?)(?:\s*\(([^()]*)\))?$/)
-  return <>
-    <div className="workout-upcoming-preview">
-      <header className="workout-upcoming-head">
-        <div><span className="workout-upcoming-kicker">Следующая тренировка</span>
-          <h2 className="workout-next-title" aria-label={day.day_name}>{title ? <>{title[1]} <span>{title[2]}</span>{title[3] && <small>{title[3]}</small>}</> : day.day_name}</h2>
-          <p className="sub">{programName}</p>
-        </div>
-        <Mascot emotion="encouraging" skin={skin} />
-      </header>
-      <div className="workout-upcoming-facts">
-        <span>≈ {workoutMinutes(day)} мин</span><i aria-hidden="true">·</i>
-        <span>{day.exercises.length} {plural(day.exercises.length, 'упражнение', 'упражнения', 'упражнений')}</span><i aria-hidden="true">·</i>
-        <span>{sets} {plural(sets, 'подход', 'подхода', 'подходов')}</span>
-      </div>
-    </div>
-    {primary.length > 0 && <details className="workout-result-details workout-upcoming-muscles"><summary>Какие мышцы работают <Chevron dir="right" /></summary><div className="workout-preview"><p className="sub">{primary.map(m => MUSCLES[m as Muscle] ?? m).join(', ')}</p><MuscleMap primary={primary} mini /></div></details>}
-  </>
+  return <WorkoutOverview day={day} primary={primary} onRecord={onRecord} />
 }
 
 /** "Как ощущения?" after a workout: next time an easy one goes up sooner, a hard one keeps the weight. */

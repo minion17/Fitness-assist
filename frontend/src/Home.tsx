@@ -1,4 +1,5 @@
 import SpeechOutline from './SpeechOutline'
+import { plural } from './plural'
 // Daily overview with compact food and workout summaries.
 import Checkin from './Checkin'
 import { Mascot } from './Mascot'
@@ -15,7 +16,6 @@ import { StreakSheet } from './StreakSheet'
 import { nextDay, type FoodDay, type Program, type WorkoutLog } from './types'
 import { Icon, type IconName } from './icons'
 import { haptic } from './haptics'
-import { hello, insight } from './greeting'
 
 export type Water = { ml: number; goal_ml: number }
 export type WeekDay = { date: string; kcal: number; water_ml: number; workouts: number; goal?: number } // goal: that day's norm
@@ -23,24 +23,6 @@ export type FoodIntent = 'photo' | 'text' | 'search'
 
 const fmt = (n: number) => Math.round(n).toLocaleString('ru-RU')
 const liters = (ml: number) => (ml / 1000).toLocaleString('ru-RU', { maximumFractionDigits: 2 })
-
-function posterReply(text: string) {
-  const split = text.match(/^(.+?[.!?…])\s+(.+)$/)
-  if (split) return <><strong>{split[1]}</strong>{' '}<em>{split[2]}</em></>
-  const words = text.split(' ')
-  if (words.length < 4) return <strong>{text}</strong>
-  return <>{words.slice(0, -2).join(' ')}{' '}<em>{words.slice(-2).join(' ')}</em></>
-}
-
-const MASCOT_LINES = [
-  { below: 10, text: 'Начнём с малого. Я рядом.' },
-  { below: 20, text: 'Первый шаг уже сделан. Продолжим?' },
-  { below: 50, text: 'Хороший старт! Двигаемся дальше.' },
-  { below: 80, text: 'Половина позади. Отличный темп!' },
-  { below: 90, text: 'Почти у цели. Ещё немного!' },
-  { below: 100, text: 'Финиш рядом. Ты здорово идёшь!' },
-  { below: Infinity, text: 'Молодец! План дня выполнен.' },
-]
 
 const PORTIONS = [150, 250, 330, 500]
 
@@ -176,20 +158,15 @@ export default function Home(props: {
   usual?: { meal: string; title: string; kcal: number; run: () => void } | null // "Как обычно": the usual meal in one tap
 }) {
   const { targets, day, water } = props
-  const [mascotPulse, setMascotPulse] = useState(0)
-  const [why, setWhy] = useState(false) // the ring tapped: Nex says what is left to 100%
+
   const [waterOpen, setWaterOpen] = useState(false) // the glass with +/- and portions, under the day card
   const [arranging, setArranging] = useState(false)
-  const [planOpen, setPlanOpen] = useState(false) // «Подробнее» in the mascot's line: what the day's percent is made of
+  const [planOpen, setPlanOpen] = useState(false)
   const [habitsOpen, setHabitsOpen] = useState(false)
   const [portion, setPortion] = useState(savedPortion)
   const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const longPressed = useRef(false)
   const choosePortion = (ml: number) => { setPortion(ml); try { localStorage.setItem(PORTION_KEY, String(ml)) } catch { /* private mode */ } }
-  const [today] = useState(() => {
-    const s = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })
-    return s[0].toUpperCase() + s.slice(1)
-  })
   const goal = targets?.calories ?? 2000
   const foodRatio = goal > 0 ? Math.max(0, day.totals.kcal / goal) : 0
   const foodProgress = foodRatio < 0.9 ? foodRatio : foodRatio <= 1.1 ? 1 : Math.max(0, 2.1 - foodRatio)
@@ -212,22 +189,10 @@ export default function Home(props: {
   const shownWater = useCountUp(water.ml)
   const next = props.program && nextDay(props.program, props.logs)
   const [hour] = useState(() => new Date().getHours())
-  const weekStart = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime() })()
-  const line = insight({
-    hour, streak: props.streak, kcalToday: day.totals.kcal, goal: props.targets?.calories,
-    workoutsThisWeek: props.logs.filter((l) => l.completed_at && Date.parse(l.started_at) >= weekStart).length,
-    yesterday: props.yesterday, trainingDay: (props.trainingDays ?? []).includes((new Date().getDay() + 6) % 7),
-  })
   const [weekday] = useState(() => (new Date().getDay() + 6) % 7) // 0 = Mon, as in the questionnaire
   const days = props.trainingDays ?? []
   const restDay = !!next && days.length > 0 && !days.includes(weekday) && !trained
   const mascotEmotion = dayMascotEmotion({ progress, hour, trained, restDay, loading: props.loading || !props.canEdit })
-  const left = [
-    foodRatio < 0.9 ? `ещё ${fmt(Math.ceil(goal * 0.9 - day.totals.kcal))} ккал` : foodRatio > 1.1 ? `перебор ${fmt(Math.round(day.totals.kcal - goal * 1.1))} ккал` : '',
-    waterProgress < 1 ? `ещё ${liters(Math.ceil((water.goal_ml - water.ml) / 50) * 50)} л воды` : '',
-    hTotal && hDone < hTotal ? `${hTotal - hDone} ${hTotal - hDone === 1 ? 'привычка' : hTotal - hDone < 5 ? 'привычки' : 'привычек'}` : '',
-  ].filter(Boolean)
-  const whyLine = progress >= 100 || !left.length ? 'Всё по плану — день закрыт!' : `До 100%: ${left.join(', ')}.`
   const protein = targets?.protein ? Math.round(targets.protein - day.totals.protein_g) : 0
   const plan: PlanPart[] = [
     { label: 'Питание', pct: Math.round(foodProgress * 100), text: `${fmt(day.totals.kcal)} из ${fmt(goal)} ккал`, over: foodRatio > 1.1,
@@ -239,30 +204,10 @@ export default function Home(props: {
     { label: 'Тренировка', pct: trained ? 100 : null, text: trained ? 'выполнена' : restDay ? 'день отдыха' : next ? next.day_name : 'не выбрана',
       hint: trained ? 'Засчитана в процент дня.' : restDay ? 'Сегодня отдых, процент он не снижает.' : 'Появится в расчёте, когда закончишь тренировку.' },
   ]
-  const mascotLine = why ? whyLine : mascotEmotion === 'sad' ? 'Я рядом. Завтра продолжим в своём темпе.' : mascotEmotion === 'rest' ? 'Отдых — тоже часть прогресса. Набираемся сил.' : MASCOT_LINES.find(line => progress < line.below)!.text
+  const openStreak = () => setStreakOpen(true)
 
   return (
     <>
-      <header className="home-head">
-        <div>
-          <p className="hello">{today}</p>
-          <h1 className="home-title">{hello(hour, props.name)}</h1>
-          {!props.loading && line && <p className="home-insight">{line}</p>}
-        </div>
-        <div className="home-chips">
-          {props.canEdit && <button className="home-arrange" aria-label="Дополнительные действия" title="Дополнительные действия" onClick={() => setArranging(true)}><Icon name="settings" size={21} /></button>}
-          {props.boostUntil && ( // the server sends it only while the boost lasts
-            <span className="pill pill-boost" title={`Бустер за победу в дуэли: ×1,5 XP до ${new Date(props.boostUntil).toLocaleString('ru-RU', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}`}>
-              ×1,5 XP<span className="sr-only">: бустер за победу в дуэли</span>
-            </span>
-          )}
-          <button type="button" className="pill pill-streak" title="Серия дней: подробнее" onClick={() => setStreakOpen(true)} style={props.loading ? { visibility: 'hidden' } : undefined}>
-            <svg className={props.streak > 0 ? 'flame lit' : 'flame'} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--streak)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3c1 3 4 4.5 4 8.5A4 4 0 0 1 8 12c0-1.5.7-2.6 1.5-3.5C10 10 11 10.5 11 10.5 11 7 12 3 12 3z" /></svg>
-            <span className="bump" key={props.streak}>{props.streak}</span><span className="sr-only"> дней подряд, подробнее</span>
-          </button>
-        </div>
-      </header>
-
       {planOpen && <DayPlan total={progress} parts={plan} onClose={() => setPlanOpen(false)} />}
       {streakOpen && <StreakSheet onClose={() => setStreakOpen(false)} />}
       {moment && <Moment moment={moment} onClose={closeMoment} />}
@@ -270,12 +215,27 @@ export default function Home(props: {
 
       {/* The ambassador and daily progress sit above the permanent daily menu. */}
       <section className={!props.loading && progress >= 100 ? 'card day-card day-card-mascot closed' : 'card day-card day-card-mascot'} aria-busy={props.loading}>
-        <Mascot progress={progress} emotion={mascotEmotion} onTap={() => setMascotPulse(v => v + 1)} />
-        <div className="mascot-speech" role="status" aria-label="Реплика маскота" aria-live="polite" aria-atomic="true">
-          <p key={`${props.loading ? 'loading' : mascotLine}-${mascotPulse}`} className="mascot-speech-bubble"><SpeechOutline />{posterReply(props.loading ? 'Готовлю твой день…' : mascotLine)}</p>
-          {why && !props.loading && props.canEdit && <button type="button" className="mascot-more" onClick={() => setPlanOpen(true)}>Подробнее</button>}
-        </div>
-        <button className="daily-progress-ring" aria-expanded={why} disabled={props.loading} aria-label={props.loading ? 'Загрузка' : `Прогресс дня: ${progress}%. Что осталось до 100%`} onClick={() => { haptic('light'); setWhy(v => !v) }}>
+        <header className="home-head">
+          <h1 className="home-title">
+            <button type="button" className="home-streak" title="Серия дней: подробнее" onClick={openStreak} aria-haspopup="dialog" disabled={props.loading}>
+              <SpeechOutline tail="bottom" />
+              {props.loading ? <span className="skeleton skeleton-num" /> : <>
+                <span>{props.streak > 0 ? <>Уже <em>{props.streak} {plural(props.streak, 'день', 'дня', 'дней')}</em> <span className="streak-mode">в ударном режиме</span></> : <>Начни <em>ударную серию</em></>}</span>
+                <Icon name="flame" size={28} />
+              </>}
+            </button>
+          </h1>
+          <div className="home-chips">
+            {props.canEdit && <button className="home-arrange" aria-label="Дополнительные действия" title="Дополнительные действия" onClick={() => setArranging(true)}><Icon name="settings" size={21} /></button>}
+            {props.boostUntil && ( // the server sends it only while the boost lasts
+              <span className="pill pill-boost" title={`Бустер за победу в дуэли: ×1,5 XP до ${new Date(props.boostUntil).toLocaleString('ru-RU', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}`}>
+                ×1,5 XP<span className="sr-only">: бустер за победу в дуэли</span>
+              </span>
+            )}
+          </div>
+        </header>
+        <Mascot progress={progress} emotion={mascotEmotion} action={{ label: 'Некс: открыть ударный режим', onClick: openStreak }} />
+        <button className="daily-progress-ring" aria-haspopup="dialog" disabled={props.loading} aria-label={props.loading ? 'Загрузка' : `Прогресс дня: ${progress}%. Что осталось до 100%`} onClick={() => { haptic('light'); setPlanOpen(true) }}>
           <svg viewBox="0 0 200 200" aria-hidden="true"><circle className="daily-ring-track" cx="100" cy="100" r="86" />{!props.loading && shownProgress > 0 && <circle className={foodRatio > 1.1 ? 'daily-ring-value over' : 'daily-ring-value'} cx="100" cy="100" r="86" pathLength="100" strokeDasharray={`${shownProgress} 100`} />}</svg>
           <div className="daily-progress-center">{props.loading ? <span className="skeleton skeleton-num" /> : <><strong>{shownProgress}%</strong><span className="sub day-why-hint">плана дня</span></>}</div>
         </button>

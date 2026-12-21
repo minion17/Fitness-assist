@@ -33,7 +33,7 @@ import WeekCard from './Week'
 import { loadSnapshot, saveSnapshot } from './snapshot'
 import { prefetchStats } from './stats'
 import Progress, { type Achievement } from './Progress'
-import Reward, { AchievementUnlocked, AchievementPreview } from './Reward'
+import Reward, { AchievementUnlocked, AchievementPreview, LevelPreview } from './Reward'
 import { ACCENTS, LIGHT, THEMES, useTheme, type ThemePref, type ThemeSettings } from './theme'
 import Questionnaire from './Questionnaire'
 import { GOALS, YEAR, calculateTargets, type ProfileData, type Recommendation } from './profile'
@@ -276,7 +276,8 @@ function Profile({ synced, progress, data, onEdit, top, share, help, privacy, th
 }
 
 export default function App() {
-  return new URLSearchParams(window.location.search).get('preview') === 'achievement' ? <AchievementPreview /> : <NextlyApp />
+  const preview = new URLSearchParams(window.location.search).get('preview')
+  return preview === 'achievement' ? <AchievementPreview /> : preview === 'level' ? <LevelPreview /> : <NextlyApp />
 }
 
 function NextlyApp() {

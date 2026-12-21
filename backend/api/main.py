@@ -392,7 +392,7 @@ async def list_programs(tg: dict | None = Depends(optional_telegram_user), sessi
                     "id": d.id, "day_name": d.day_name, "day_order": d.day_order,
                     "exercises": [
                         {
-                            "exercise_id": i.exercise_id, "name": i.exercise.name, "sets": i.sets,
+                            "exercise_id": i.exercise_id, "name": i.exercise.name, "is_bodyweight": i.exercise.is_bodyweight, "sets": i.sets,
                             "reps": i.reps, "rest_seconds": i.rest_seconds, "notes": i.notes, "unit": i.unit, "superset": i.superset, "planned_weights": i.planned_weights,
                         }
                         for i in d.items

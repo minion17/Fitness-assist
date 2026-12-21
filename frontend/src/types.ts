@@ -16,7 +16,7 @@ export type FoodItem = Macros & { id: number; meal_type: MealType; snack_slot?: 
 export type FoodDay = { date: string; items: FoodItem[]; totals: Macros }
 
 export type PlannedExercise = {
-  exercise_id: number; name: string; sets: number; reps: string; rest_seconds: number; notes: string | null; unit?: 'reps' | 'seconds'; superset?: number | null; planned_weights?: (number | null)[] | null
+  exercise_id: number; name: string; is_bodyweight?: boolean; sets: number; reps: string; rest_seconds: number; notes: string | null; unit?: 'reps' | 'seconds'; superset?: number | null; planned_weights?: (number | null)[] | null
 }
 export type ProgramDay = { id: number; day_name: string; day_order: number; exercises: PlannedExercise[] }
 export type Program = {

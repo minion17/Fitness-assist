@@ -52,12 +52,12 @@ test('workout session: logs sets, then completes', async () => {
   render(<Workouts programs={[program]} logs={[]} programId={1} onSelectProgram={() => {}} canEdit onChanged={onChanged} />)
 
   fireEvent.click(screen.getByRole('button', { name: 'Начать тренировку' }))
-  expect(screen.queryByRole('button', { name: /Завершить тренировку/ })).toBeNull()
+  expect(screen.queryByRole('group', { name: 'Управление отдыхом' })).toBeNull()
 
   expect((screen.getByLabelText('Жим лёжа, подход 1, повторы') as HTMLInputElement).value).toBe('6') // from "6-8"
   fireEvent.change(screen.getByLabelText('Жим лёжа, подход 1, вес'), { target: { value: '62,5' } })
   fireEvent.click(screen.getByRole('button', { name: 'Сохранить подход 1' }))
-  await waitFor(() => expect(screen.getByRole('button', { name: /Завершить тренировку · 1/ })).toBeTruthy())
+  await waitFor(() => expect(screen.getByRole('group', { name: 'Управление отдыхом' })).toBeTruthy())
 
   expect(apiMock.mock.calls[0][0]).toBe('/api/exercises/last?ids=7')
   expect(apiMock.mock.calls[1][0]).toBe('/api/workout-logs')
@@ -65,12 +65,13 @@ test('workout session: logs sets, then completes', async () => {
 
   // a set saved by mistake comes back to the inputs
   fireEvent.click(screen.getByRole('button', { name: 'Отменить' }))
-  await waitFor(() => expect(screen.queryByRole('button', { name: /Завершить тренировку/ })).toBeNull())
+  await waitFor(() => expect(screen.queryByRole('group', { name: 'Управление отдыхом' })).toBeNull())
   expect(apiMock.mock.calls.map((c) => c[0])).toContain('/api/workout-logs/99/sets/1')
   fireEvent.click(screen.getByRole('button', { name: 'Сохранить подход 1' }))
-  await waitFor(() => expect(screen.getByRole('button', { name: /Завершить тренировку · 1/ })).toBeTruthy())
+  await waitFor(() => expect(screen.getByRole('group', { name: 'Управление отдыхом' })).toBeTruthy())
 
-  fireEvent.click(screen.getByRole('button', { name: /Завершить тренировку/ }))
+  fireEvent.click(screen.getByLabelText('Меню тренировки'))
+  fireEvent.click(screen.getByRole('button', { name: 'Завершить тренировку' }))
   await waitFor(() => expect(onChanged).toHaveBeenCalledWith(50))
   expect(apiMock.mock.calls.map((c) => c[0])).toContain('/api/workout-logs/99/complete')
   // the summary: sets and kilograms lifted (6 × 62,5)
@@ -86,17 +87,17 @@ test('a workout left to log food comes back with its saved set', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Начать тренировку' }))
   fireEvent.change(screen.getByLabelText('Жим лёжа, подход 1, вес'), { target: { value: '60' } })
   fireEvent.click(screen.getByRole('button', { name: 'Сохранить подход 1' }))
-  await waitFor(() => expect(screen.getByRole('button', { name: /Завершить тренировку · 1/ })).toBeTruthy())
+  await waitFor(() => expect(screen.getByRole('group', { name: 'Управление отдыхом' })).toBeTruthy())
   fireEvent.click(screen.getByLabelText('Меню тренировки'))
   fireEvent.click(screen.getByRole('button', { name: 'Свернуть' }))
   expect(onMinimize).toHaveBeenCalled()
   unmount() // the tab changes
 
   render(<Workouts programs={[program]} logs={[]} programId={1} onSelectProgram={() => {}} canEdit onChanged={() => {}} />)
-  expect(screen.getByRole('button', { name: /Завершить тренировку · 1/ })).toBeTruthy() // the same workout, the set kept
+  expect(JSON.parse(localStorage.getItem('setly-active-workout')!).sets[0][0].saved).toBe(true) // the same workout, the set kept
   fireEvent.click(screen.getByLabelText('Меню тренировки'))
-  fireEvent.click(screen.getByRole('button', { name: 'Выйти' }))
-  expect(localStorage.getItem('setly-active-workout')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Завершить тренировку' }))
+  await waitFor(() => expect(localStorage.getItem('setly-active-workout')).toBeNull())
 })
 
 test('workout session shows last time and prefills its weights', async () => {
@@ -104,7 +105,7 @@ test('workout session shows last time and prefills its weights', async () => {
     { reps: 8, duration_seconds: null, weight_kg: 60 }, { reps: 6, duration_seconds: null, weight_kg: 62.5 }] } })
   render(<Workouts programs={[program]} logs={[]} programId={1} onSelectProgram={() => {}} canEdit onChanged={() => {}} />)
   fireEvent.click(screen.getByRole('button', { name: 'Начать тренировку' }))
-  expect((await screen.findByText(/В прошлый раз/)).textContent).toMatch(/3 нояб.*60 кг × 8, 62,5 кг × 6/)
+  expect((await screen.findByText(/Прошлый результат/)).textContent).toMatch(/3 ноября.*60 кг × 8, 62,5 кг × 6/)
   expect((screen.getByLabelText('Жим лёжа, подход 2, вес') as HTMLInputElement).value).toBe('62.5')
   expect(lastLabel([{ reps: 8, duration_seconds: null, weight_kg: 60 }, { reps: 8, duration_seconds: null, weight_kg: 60 }])).toBe('2 подх. по 60 кг × 8')
   expect(lastLabel([{ reps: 12, duration_seconds: null, weight_kg: 0 }])).toBe('12 повт.')
@@ -475,7 +476,7 @@ test('workout player: one exercise at a time, moves on when its sets are done', 
   expect(markSet.textContent).toContain('7 повторений')
   expect(markSet.textContent).not.toContain('Подход')
   expect(markSet.textContent).toContain('62,5 кг')
-  expect(screen.getByText('1 подход — 8 повторений')).toBeTruthy()
+  expect(screen.getByText('1 подход: 8 повторений')).toBeTruthy()
   fireEvent.click(markSet)
   await waitFor(() => expect(apiMock.mock.calls.some((c) => String(c[0]).endsWith('/sets'))).toBe(true))
   const sent = JSON.parse(String(apiMock.mock.calls.find((c) => String(c[0]).endsWith('/sets'))![1]!.body))
@@ -711,7 +712,7 @@ test('круговая тренировка ведёт по упражнения
     await waitFor(() => expect(screen.getByRole('timer').textContent).toBe('00:17'))
   } finally { clock.mockRestore() }
   await waitFor(() => expect(screen.getByLabelText('Второе упражнение, подход 1, повторы')).toBeTruthy())
-  expect(screen.getByText('Подход 1 · 47 с')).toBeTruthy()
+  expect(screen.getByRole('group', { name: 'Управление отдыхом' })).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Сохранить подход 1' }))
   await waitFor(() => expect(screen.getByLabelText('Первое упражнение, подход 2, секунды')).toBeTruthy())
   expect(screen.getByText(/Круг 2 из 2/)).toBeTruthy()

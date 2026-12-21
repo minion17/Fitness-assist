@@ -1,8 +1,8 @@
-import SpeechOutline from './SpeechOutline'
+import NexAssistant from './NexAssistant'
 import TrainingGuidance from './TrainingGuidance'
-import { Mascot } from './Mascot'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { repsLabel } from './reps'
+import { usesWeight, weightLabel } from './exerciseLoad'
 import WorkoutSummary from './WorkoutSummary'
 import { resultFromHistory, type WorkoutResult } from './workoutShare'
 import type { ProfileData, Recommendation } from './profile'
@@ -61,6 +61,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   onChanged: (xp: number) => void
   onProgramsChange?: (programs: Program[]) => void
 }) {
+  const [coachOpen, setCoachOpen] = useState(false)
   const [extraView, setExtraView] = useState<'readiness' | 'days' | 'history' | null>(null)
   const [historyLog, setHistoryLog] = useState<WorkoutLog | null>(null)
   const [historySets, setHistorySets] = useState<{ id: number; name: string; set_number: number; reps: number | null; duration_seconds: number | null; weight_kg: number }[] | null>(null)
@@ -285,17 +286,19 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
           : <p className="sub">Демо-режим: чтобы записывать тренировки, открой приложение из Telegram.</p>}
       </section>
 
-      <section className="card nex-resources workout-resource-poster">
-        <div className="nex-discovery resource-poster-head"><Mascot /><div className="resource-poster-copy"><span className="resource-poster-kicker">NEX · твой тренер</span><h2 className="resource-poster-title"><SpeechOutline />Твой ритм.<br /><em>Твой план.</em></h2><p>Помогу с восстановлением, техникой и выбором тренировки.</p></div></div>
-        <div className="nex-resource-links">
-          {canEdit && <button className="link" onClick={() => setExtraView('readiness')}><Icon name="heart" size={24} /><span>Готовность мышц</span></button>}
-          <button className="link" onClick={() => setPersonalList(true)}><Icon name="dumbbell" size={24} /><span>Программы</span></button>
-          <button className="link" onClick={() => setLibrary('browse')}><Icon name="book" size={24} /><span>Упражнения</span></button>
-          <button className="link" onClick={() => setLibrary('build')}><Icon name="target" size={24} /><span>Собрать тренировку</span></button>
-          {canEdit && program.days.length > 1 && <button className="link" onClick={() => setExtraView('days')}><Icon name="repeat" size={24} /><span>Другие дни программы</span></button>}
-          <button className="link" onClick={() => setExtraView('history')}><Icon name="clock" size={24} /><span>История тренировок</span></button>
+      <NexAssistant role="Твой тренер" title="Меню тренера" detail="Программы, упражнения и история"
+        open={coachOpen} onToggle={() => setCoachOpen(v => !v)}>
+        <div className="nex-choices">
+          <h3>План тренировок</h3>
+          <button onClick={() => setPersonalList(true)}><Icon name="dumbbell" />Программы</button>
+          {canEdit && program.days.length > 1 && <button onClick={() => setExtraView('days')}><Icon name="repeat" />Другие дни программы</button>}
+          <button onClick={() => setLibrary('build')}><Icon name="target" />Собрать тренировку</button>
+          <h3>Техника и прогресс</h3>
+          <button onClick={() => setLibrary('browse')}><Icon name="book" />Упражнения</button>
+          {canEdit && <button onClick={() => setExtraView('readiness')}><Icon name="heart" />Готовность мышц</button>}
+          <button onClick={() => setExtraView('history')}><Icon name="clock" />История тренировок</button>
         </div>
-      </section>
+      </NexAssistant>
       {builderError && <p className="error" role="alert">{builderError}</p>}
       {extraView && <Sheet title={extraView === 'readiness' ? 'Готовность мышц' : extraView === 'days' ? 'Другие дни программы' : 'История тренировок'} onClose={() => setExtraView(null)}>
       {extraView === 'readiness' && canEdit && <MuscleReadiness upcoming={[...new Set(next.exercises.flatMap((e) => MUSCLES_BY_NAME.get(e.name.toLocaleLowerCase('ru-RU')) ?? []))]} />}
@@ -362,14 +365,14 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
   // exercises swapped for today only («стойка занята»): by their place in the day; the program stays as it is
   const [swapped, setSwapped] = useState<Record<number, PlannedExercise>>(kept?.swapped ?? {})
   const day = useMemo(() => ({ ...planned, exercises: planned.exercises.map((e, i) => swapped[i] ?? e) }), [planned, swapped])
-  const [swapFor, setSwapFor] = useState<{ ei: number; options: { id: number; name: string; equipment: string[] }[] | null } | null>(null)
+  const [swapFor, setSwapFor] = useState<{ ei: number; options: { id: number; name: string; equipment: string[]; is_bodyweight?: boolean }[] | null } | null>(null)
   async function openSwap(ei: number) {
     setSwapFor({ ei, options: null })
-    try { setSwapFor({ ei, options: await api<{ id: number; name: string; equipment: string[] }[]>(`/api/exercises/${day.exercises[ei].exercise_id}/alternatives`) ?? [] }) }
+    try { setSwapFor({ ei, options: await api<{ id: number; name: string; equipment: string[]; is_bodyweight?: boolean }[]>(`/api/exercises/${day.exercises[ei].exercise_id}/alternatives`) ?? [] }) }
     catch { setSwapFor({ ei, options: [] }) }
   }
-  function swap(ei: number, to: { id: number; name: string } | null) {
-    setSwapped((prev) => { const next = { ...prev }; if (to) next[ei] = { ...planned.exercises[ei], exercise_id: to.id, name: to.name, notes: null, planned_weights: null }; else delete next[ei]; return next })
+  function swap(ei: number, to: { id: number; name: string; is_bodyweight?: boolean } | null) {
+    setSwapped((prev) => { const next = { ...prev }; if (to) next[ei] = { ...planned.exercises[ei], exercise_id: to.id, name: to.name, is_bodyweight: to.is_bodyweight, notes: null, planned_weights: null }; else delete next[ei]; return next })
     setSets((prev) => prev.map((row, i) => i !== ei ? row : row.map((x) => x.saved ? x : { ...x, weight: '' }))) // its own «в прошлый раз» fills them
     setSwapFor(null)
   }
@@ -412,16 +415,17 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
   // shortcut: unsaved inputs live in component state and are lost on tab switch; saved sets are on the server
   const [logId, setLogId] = useState<number | null>(kept?.logId ?? null)
   const [sets, setSets] = useState<SetState[][]>(() => kept?.sets ??
-    day.exercises.map((e) => Array.from({ length: e.sets }, (_, i) => ({ reps: firstNumber(e.reps), weight: e.planned_weights?.[i] == null ? '' : String(e.planned_weights[i]), saved: false }))),
+    day.exercises.map((e) => Array.from({ length: e.sets }, (_, i) => ({ reps: firstNumber(e.reps), weight: !usesWeight(e) || e.planned_weights?.[i] == null ? '' : String(e.planned_weights[i]), saved: false }))),
   )
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [last, setLast] = useState<Last>({})
   const [cur, setCur] = useState(kept?.cur ?? 0) // the exercise on screen ("player": one at a time)
+  const [confirmSwap, setConfirmSwap] = useState<number | null>(null)
   const [list, setList] = useState(false)  // or all of them as a list
   const [guideExercise, setGuideExercise] = useState<PlannedExercise | null>(null)
   const [timer, setTimer] = useState<SessionTimer | null>(() => kept?.workClock ? { phase: 'work', ...kept.workClock }
-    : kept?.restClock && kept.restClock.end > Date.now() ? { phase: 'rest', ...kept.restClock } : null)
+    : kept?.restClock ? { phase: 'rest', ...kept.restClock } : null)
   useEffect(() => {
     if (!timer || (timer.phase === 'work' && timer.stoppedSeconds !== undefined)) return
     const id = window.setInterval(() => {
@@ -440,7 +444,6 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
   }
 
   const [diary, setDiary] = useState<TrainingToday | null>(null) // today's sleep and protein from the diary
-  const [marks, setMarks] = useState<Record<number, Effort>>({}) // set id -> how it felt, tapped during the rest
   useEffect(() => {
     let stale = false
     Promise.all([api<Last>(`/api/exercises/last?ids=${day.exercises.map((e) => e.exercise_id).join(',')}`), trainingToday()]).then(([r, today]) => {
@@ -453,6 +456,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
         // every set hit the top last time: a bit heavier — not after a short night; a plateau: a lighter day
         const up = today?.short_sleep ? null : nextWeight(done, day.exercises[ei].reps, entry?.effort)
         const target = up ?? deloadWeight(entry, day.exercises[ei].reps)
+        if (!usesWeight(day.exercises[ei])) return row.map(x => x.saved ? x : { ...x, weight: '' })
         return !done?.length ? row : row.map((x, si) => x.saved || x.weight !== '' ? x
           : { ...x, weight: String(target ?? ((done[si] ?? done[done.length - 1]).weight_kg || '')) })
       }))
@@ -485,7 +489,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
     const s = sets[ei][si]
     const reps = measuredSeconds ?? Number(s.reps)
     const timed = timedExercise(day.exercises[ei])
-    const weight = s.weight ? Number(s.weight.replace(',', '.')) : 0
+    const weight = usesWeight(day.exercises[ei]) && s.weight ? Number(s.weight.replace(',', '.')) : 0
     if (!Number.isInteger(reps) || reps <= 0 || reps > (timed ? 86400 : 500)) return setError(timed ? 'Время: укажи секунды' : 'Повторы: целое число от 1 до 500')
     if (!Number.isFinite(weight) || weight < 0 || weight > 500) return setError('Вес: от 0 до 500 кг')
     setError('')
@@ -556,13 +560,13 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
       const r = sent.queued ? { xp_awarded: 0, xp_note: 'Нет связи. Тренировка сохранена на телефоне и отправится сама, XP придёт тогда же' } : sent.value
       if (!sent.queued) onChanged(r?.xp_awarded ?? 0)
       const done = sets.flat().filter((x) => x.saved)
-      const tonnage = sets.reduce((n, row, ei) => n + (timedExercise(day.exercises[ei]) ? 0
+      const tonnage = sets.reduce((n, row, ei) => n + ((!usesWeight(day.exercises[ei]) || timedExercise(day.exercises[ei])) ? 0
         : row.filter((x) => x.saved).reduce((m, x) => m + Number(x.reps) * (Number(x.weight.replace(',', '.')) || 0), 0)), 0)
       saveActive(null)
       setSummary({ title: day.day_name, completedAt: new Date().toISOString(), plannedSets: sets.flat().length, exercises: day.exercises.map((exercise, ei) => {
         const done = sets[ei].filter(set => set.saved)
         const timed = timedExercise(exercise)
-        return { name: exercise.name, sets: done.length, plannedSets: sets[ei].length, reps: timed ? 0 : done.reduce((n, set) => n + Number(set.reps), 0), seconds: timed ? done.reduce((n, set) => n + Number(set.reps), 0) : 0, maxWeight: timed ? 0 : Math.max(0, ...done.map(set => Number(set.weight.replace(',', '.')) || 0)) }
+        return { name: exercise.name, sets: done.length, plannedSets: sets[ei].length, reps: timed ? 0 : done.reduce((n, set) => n + Number(set.reps), 0), seconds: timed ? done.reduce((n, set) => n + Number(set.reps), 0) : 0, maxWeight: timed || !usesWeight(exercise) ? 0 : Math.max(0, ...done.map(set => Number(set.weight.replace(',', '.')) || 0)) }
       }).filter(exercise => exercise.sets > 0), minutes: Math.max(1, Math.round((Date.now() - startedAt) / 60000)), sets: done.length, tonnage: Math.round(tonnage), xp: r?.xp_awarded ?? 0, note: r?.xp_note ?? null, tip: sent.queued ? null : sent.value?.tip ?? null })
       setBusy(false)
     } catch (e) {
@@ -570,6 +574,16 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
       setBusy(false)
     }
   }
+
+  const allSetsDone = sets.length > 0 && sets.every(row => row.length > 0 && row.every(set => set.saved))
+  const autoCompleted = useRef(false)
+  const completeWorkout = useEffectEvent(() => { void finish() })
+  useEffect(() => {
+    if (!allSetsDone) { autoCompleted.current = false; return }
+    if (busy || summary || logId === null || autoCompleted.current) return
+    autoCompleted.current = true
+    completeWorkout()
+  }, [allSetsDone, busy, summary, logId])
 
   useEffect(() => { // kept on the phone as it goes; cleared on «Назад» and at the summary
     if (summary) return
@@ -597,23 +611,19 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
   return (
     <>
       <div className="session-progress" role="group" aria-label={`Подходы текущего упражнения: ${currentSaved} из ${currentSets.length}`}>
-        <div className="bar thin"><i style={{ width: `${currentSets.length ? (currentSaved / currentSets.length) * 100 : 0}%`, background: 'var(--accent)' }} /></div>
-        <div className="session-timer-row">
-          <SessionMenu onMinimize={onMinimize} onExit={exit} />
-          <span className="sub"><span>{clockLabel(Math.floor((now - startedAt) / 1000))}</span> · {currentSaved} из {currentSets.length}</span>
-        </div>
-      </div>
-      {total > 1 && (
-        <div className="player-top">
+        <div className="player-top session-control-row">
+          <SessionMenu onMinimize={onMinimize} onFinish={() => savedCount > 0 ? void finish() : exit()} disabled={busy || timer?.phase === 'work'} />
           <div className="player-dots" role="tablist" aria-label="Упражнения">
             {day.exercises.map((e, ei) => (
               <button key={ei} role="tab" aria-selected={!list && ei === cur} aria-label={`${ei + 1}. ${e.name}`}
                 className={doneEx(ei) ? 'done' : ''} onClick={() => { setList(false); setCur(ei) }} />
             ))}
           </div>
-          <button className="link session-icon-action" onClick={() => setList(!list)} aria-label={list ? 'По одному' : 'Все упражнения'} title={list ? 'По одному упражнению' : 'Все упражнения'}><Icon name="list" /></button>
+          {timer?.phase === 'rest' && <span className="session-rest-time">{now < timer.end ? 'Отдых' : 'Отдых завершён'} <span role="timer">{clockLabel(Math.max(0, Math.ceil((timer.end - now) / 1000)))}</span></span>}
+          <span className="sub session-elapsed"><span>{clockLabel(Math.floor((now - startedAt) / 1000))}</span> · {currentSaved} из {currentSets.length}</span>
+          {total > 1 && <button className="link session-icon-action" onClick={() => setList(!list)} aria-label={list ? 'По одному' : 'Все упражнения'} title={list ? 'По одному упражнению' : 'Все упражнения'}><Icon name="list" /></button>}
         </div>
-      )}
+      </div>
       {timer?.phase === 'work' && <div className="session-clock">
         <div><small>{day.exercises[timer.exercise].name} · подход {timer.set + 1}</small>
           <strong role="timer">{clockLabel(timer.stoppedSeconds ?? Math.max(0, Math.floor((now - timer.start) / 1000)))}</strong></div>
@@ -621,32 +631,20 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
           {busy ? 'Сохраняем…' : timer.stoppedSeconds !== undefined ? 'Сохранить подход' : 'Завершить подход'}</button>
         {timer.stoppedSeconds !== undefined && !busy && <button className="link" onClick={() => setTimer(null)}>Сбросить</button>}
       </div>}
-      {timer?.phase === 'rest' && <div className="session-clock rest-clock">
-        <div><small><span>{timer.result}</span>{sets[timer.ei]?.[timer.si]?.id && <> · <button className="link inline-undo" disabled={busy} onClick={() => undoSet(timer.ei, timer.si)}>Отменить</button></>}</small><strong>{now < timer.end ? 'Отдых' : 'Отдых завершён'} <span role="timer">{clockLabel(Math.max(0, Math.ceil((timer.end - now) / 1000)))}</span></strong></div>
-        <button className="link" onClick={() => { skipRest(); setTimer(null) }}>{now < timer.end ? 'Пропустить' : 'Готово'}</button>
-        {(() => {
-          const id = sets[timer.ei]?.[timer.si]?.id
-          if (!id || id < 0 || !logId || logId < 0 || timedOf(timer.ei)) return null // still on the phone: no mark
-          const mark = (effort: Effort) => { setMarks((m) => ({ ...m, [id]: effort })); api(`/api/workout-logs/${logId}/sets/${id}/effort`, postJson({ effort })).catch(() => {}) }
-          return <div className="set-effort" role="group" aria-label="Как прошёл подход">
-            {([['easy', 'Легко'], ['ok', 'Нормально'], ['hard', 'Тяжело']] as [Effort, string][]).map(([k, label]) =>
-              <button key={k} className="habit-chip" aria-pressed={marks[id] === k} onClick={() => mark(k)}>{label}</button>)}
-          </div>
-        })()}
-      </div>}
       {shown.map(([e, ei]) => {
         const nextSet = sets[ei].findIndex(s => !s.saved)
         const timed = timedExercise(e)
+        const weighted = usesWeight(e)
         const setTable = (
           <>
-          <div className="session-set-labels" aria-hidden="true"><span>Подход</span><span>{timed ? 'Время' : 'Повторы'}</span><span>Вес</span><span>Готово</span></div>
+          <div className={weighted ? "session-set-labels" : "session-set-labels no-weight"} aria-hidden="true"><span>Подход</span><span>{timed ? 'Время' : 'Повторы'}</span>{weighted && <span>{weightLabel(e)}</span>}<span>Готово</span></div>
           {sets[ei].map((s, si) => (
-            <div className={si === nextSet ? 'set-row current' : 'set-row'} key={si}>
+            <div className={`set-row${si === nextSet ? ' current' : ''}${weighted ? '' : ' no-weight'}`} key={si}>
               <span className="sub">{si + 1}</span>
               <div className="input-wrap"><input inputMode="numeric" aria-label={`${e.name}, подход ${si + 1}, ${timed ? 'секунды' : 'повторы'}`} value={s.reps}
                 disabled={s.saved} onChange={(ev) => update(ei, si, { reps: ev.target.value })} /><i>{timed ? 'сек' : 'повт.'}</i></div>
-              <div className="input-wrap"><input inputMode="decimal" aria-label={`${e.name}, подход ${si + 1}, вес`} value={s.weight}
-                disabled={s.saved} placeholder="0" onChange={(ev) => update(ei, si, { weight: ev.target.value })} /><i>кг</i></div>
+              {weighted && <div className="input-wrap"><input inputMode="decimal" aria-label={`${e.name}, подход ${si + 1}, вес`} value={s.weight}
+                disabled={s.saved} placeholder="0" onChange={(ev) => update(ei, si, { weight: ev.target.value })} /><i>кг</i></div>}
               <button className="check" aria-label={`Сохранить подход ${si + 1}`} aria-pressed={s.saved}
                 disabled={s.saved || busy || timer?.phase === 'work'} onClick={() => saveSet(ei, si)}>✓</button>
             </div>
@@ -666,38 +664,37 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
           }}>
           {!list && total > 1 && <span className="sr-only">Упражнение {ei + 1} из {total}</span> /* the dots above show it */}
           <div className="session-exercise-title">
+            <div className="session-heading-row">
             {hasExerciseGuide(e.name)
               ? <button className="session-guide-trigger" onClick={() => setGuideExercise(e)} aria-label={`Как выполнять ${e.name}`}>
                   <ExerciseThumbnail name={e.name} index={ei} />
                   <span className="session-heading-copy"><span className="row-title">{e.name}</span>
-                    <small className="session-guide-caption"><Icon name="book" size={14} /> Как выполнять</small>
+                    <small className="session-guide-caption">Как выполнять?</small>
                   </span>
                 </button>
               : <div className="session-guide-trigger session-heading-static">
                   <ExerciseThumbnail name={e.name} index={ei} /><span className="session-heading-copy"><span className="row-title">{e.name}</span>
                   </span>
                 </div>}
+            {!sets[ei].some(x => x.saved) && <button className="link session-swap-trigger" aria-label={`Заменить упражнение ${e.name}`} title="Заменить упражнение" disabled={busy || timer?.phase === 'work'} onClick={() => setConfirmSwap(ei)}><Icon name="shuffle" size={21} /></button>}
+            </div>
             <div className="session-prescription-below">
-              <b>{e.sets} {plural(e.sets, 'подход', 'подхода', 'подходов')} — {repsLabel(e.reps)} {timed ? /сек/i.test(e.reps) ? '' : 'секунд' : 'повторений'}</b>
+              <b>{e.sets} {plural(e.sets, 'подход', 'подхода', 'подходов')}: {repsLabel(e.reps)} {timed ? /сек/i.test(e.reps) ? '' : 'секунд' : 'повторений'}</b>
               {e.rest_seconds > 0 && <span>Отдых {e.rest_seconds} с</span>}
             </div>
             {e.superset && !timed && <small className="sub">{program.name.startsWith('Гиря ·') ? 'Круг' : 'Суперсет'} {e.superset}</small>}
 
             {swapped[ei] && <small className="sub">На сегодня вместо «{planned.exercises[ei].name}»</small>}
             {last[e.exercise_id]?.sets.length ? (
-              <div className="sub session-last">В прошлый раз ({new Date(last[e.exercise_id].date + 'T12:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}): {lastLabel(last[e.exercise_id].sets)}</div>
+              <div className="sub session-last">Прошлый результат ({new Date(last[e.exercise_id].date + 'T12:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}): {lastLabel(last[e.exercise_id].sets.map(set => weighted ? set : { ...set, weight_kg: 0 })).replace(/(\d+) повт\./g, (_, n) => `${n} ${plural(Number(n), 'повторение', 'повторения', 'повторений')}`)}</div>
             ) : null}
-            {nextWeight(last[e.exercise_id]?.sets, e.reps, last[e.exercise_id]?.effort) ? (diary?.short_sleep
+            {weighted && (nextWeight(last[e.exercise_id]?.sets, e.reps, last[e.exercise_id]?.effort) ? (diary?.short_sleep
               ? <div className="session-up">Ты спал меньше 6 часов — сегодня без прибавки, держим вес прошлой тренировки.</div>
               : <div className="session-up">Все подходы были по {e.reps.match(/\d+/g)?.pop()} — сегодня попробуй {String(nextWeight(last[e.exercise_id]?.sets, e.reps, last[e.exercise_id]?.effort)).replace('.', ',')} кг</div>
-            ) : advice(last[e.exercise_id], e.reps) && <div className="session-up">{advice(last[e.exercise_id], e.reps)}</div>}
-            {!timed && !sets[ei].some((x) => x.saved) && warmup(Number(sets[ei][0]?.weight.replace(',', '.'))).length > 0 &&
+            ) : advice(last[e.exercise_id], e.reps) && <div className="session-up">{advice(last[e.exercise_id], e.reps)}</div>)}
+            {weighted && !timed && !sets[ei].some((x) => x.saved) && warmup(Number(sets[ei][0]?.weight.replace(',', '.'))).length > 0 &&
               <div className="sub session-warmup">Разминка перед рабочим весом: {warmup(Number(sets[ei][0].weight.replace(',', '.'))).map((w) => `${String(w.weight).replace('.', ',')} кг × ${w.reps}`).join(', ')}</div>}
           </div>
-          {!sets[ei].some(x => x.saved) && <details className="session-exercise-menu">
-            <summary aria-label={`Действия с упражнением ${e.name}`} title="Действия с упражнением"><Icon name="more" /></summary>
-            <div><button className="link session-swap" aria-label="Заменить упражнение" onClick={ev => { ev.currentTarget.closest('details')?.removeAttribute('open'); openSwap(ei) }}><Icon name="shuffle" size={17} /> Заменить упражнение</button></div>
-          </details>}
           {timed ? <>
             {nextSet >= 0 && timer?.phase !== 'work' &&
               <div className="session-start"><span>{e.superset ? 'Круг' : 'Подход'} {nextSet + 1} из {e.sets}</span>
@@ -707,7 +704,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
             <details className="session-manual"><summary>Вес и подходы</summary>{setTable}</details>
           </> : list ? setTable : <>
             {sets[ei].some(s => s.saved) && <div className="session-splits">{sets[ei].map((s, i) => s.saved &&
-              <span key={i}>✓ {i + 1} · {s.reps}{s.weight && s.weight !== '0' ? ` × ${s.weight}` : ''}</span>)}</div>}
+              <span key={i}>✓ {i + 1} · {s.reps}{weighted && s.weight && s.weight !== '0' ? ` × ${s.weight}` : ''}</span>)}</div>}
             <details className="session-manual"><summary><Icon name="settings" size={17} /><span>Все подходы</span><Chevron dir="right" /></summary>{setTable}</details>
           </>}
           {!timed && !list && (() => {
@@ -716,8 +713,8 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
             const s = sets[ei][si], timed = timedOf(ei)
             return (
               <div className="session-dock">
-                <button className="btn set-go" disabled={busy} onClick={() => saveSet(ei, si)} aria-label={`Отметить подход ${si + 1}: ${s.reps || '—'} ${timed ? 'с' : 'повт.'}${!timed && s.weight && s.weight !== '0' ? ` × ${s.weight} кг` : ''}`}>
-                  <span>{s.reps || '—'} {timed ? 'секунд' : plural(Number(s.reps), 'повторение', 'повторения', 'повторений')}</span>{s.weight && Number(s.weight.replace(',', '.')) > 0 && <small className="set-go-weight">{s.weight.replace('.', ',')} кг</small>}<span className="set-go-tick" aria-hidden="true">✓</span>
+                <button className="btn set-go" disabled={busy} onClick={() => saveSet(ei, si)} aria-label={`Отметить подход ${si + 1}: ${s.reps || '—'} ${timed ? 'с' : 'повт.'}${weighted && !timed && s.weight && s.weight !== '0' ? ` × ${s.weight} кг` : ''}`}>
+                  <span>{s.reps || '—'} {timed ? 'секунд' : plural(Number(s.reps), 'повторение', 'повторения', 'повторений')}</span>{weighted && s.weight && Number(s.weight.replace(',', '.')) > 0 && <small className="set-go-weight">{s.weight.replace('.', ',')} кг</small>}<span className="set-go-tick" aria-hidden="true">✓</span>
                 </button>
               </div>
             )
@@ -730,6 +727,11 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
           {cur < total - 1 && <button className="link" onClick={() => setCur(cur + 1)}>{doneEx(cur) ? 'Следующее' : 'Дальше →'}</button>}
         </div>
       )}
+      {confirmSwap !== null && <Sheet title="Заменить упражнение?" onClose={() => setConfirmSwap(null)}>
+        <p>{day.exercises[confirmSwap].name}</p>
+        <button className="btn" onClick={() => { const ei = confirmSwap; setConfirmSwap(null); void openSwap(ei) }}>Заменить упражнение</button>
+        <button className="link" onClick={() => setConfirmSwap(null)}>Оставить упражнение</button>
+      </Sheet>}
       {swapFor && <Sheet title="Чем заменить" onClose={() => setSwapFor(null)}>
         <h2>Вместо «{day.exercises[swapFor.ei].name}»</h2>
         <p className="sub">Те же мышцы, другое оборудование. Только на сегодня — программа не изменится.</p>
@@ -742,9 +744,10 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
       {guideExercise && <KettlebellExercise exercise={guideExercise} onClose={() => setGuideExercise(null)} />}
       {error && <p className="error" role="alert">{error}</p>}
       {offline && <p className="queued" role="status">Нет связи. Подходы сохраняются на телефоне и отправятся сами</p>}
-      {savedCount > 0 && <button className="btn btn-ghost" disabled={busy || timer?.phase === 'work'} onClick={finish}>
-        Завершить тренировку · {savedCount} подх.
-      </button>}
+      {timer?.phase === 'rest' && <div className="session-rest-actions" role="group" aria-label="Управление отдыхом">
+        {sets[timer.ei]?.[timer.si]?.id && <button className="link" disabled={busy} onClick={() => undoSet(timer.ei, timer.si)}>Отменить</button>}
+        <button className="link" onClick={() => { skipRest(); setTimer(null) }}>{now < timer.end ? 'Пропустить' : 'Готово'}</button>
+      </div>}
     </>
   )
 }
@@ -771,21 +774,21 @@ function EffortPick({ logId }: { logId: number }) {
     haptic('select')
     sendOrQueue({ path: `/api/workout-logs/${logId}/effort`, body: { effort: e }, kind: 'workout' }, (p, i) => api(p, i)).catch(() => setPicked(null))
   }
-  if (picked) return <p className="sub effort-done">{{ easy: 'Понял: в следующий раз прибавим.', ok: 'Отлично, держим темп.', hard: 'Понял: в следующий раз держим вес.' }[picked]}</p>
+  if (picked) return <p className="sub effort-done">Спасибо, оценка тренировки сохранена</p>
   return (
-    <div className="effort">
-      <p className="sub">Как ощущения?</p>
+    <div className="effort" role="group" aria-label="Оцени тренировку">
+      <p className="sub">Оцени тренировку</p>
       <div className="effort-row">
-        <button className="chip" onClick={() => choose('easy')}>Легко</button>
-        <button className="chip" onClick={() => choose('ok')}>Норм</button>
-        <button className="chip" onClick={() => choose('hard')}>Тяжело</button>
+        <button className="chip" aria-label="Легко" onClick={() => choose('easy')}><span aria-hidden="true">😌</span> Легко</button>
+        <button className="chip" aria-label="Нормально" onClick={() => choose('ok')}><span aria-hidden="true">🙂</span> Нормально</button>
+        <button className="chip" aria-label="Тяжело" onClick={() => choose('hard')}><span aria-hidden="true">🥵</span> Тяжело</button>
       </div>
     </div>
   )
 }
 
 /** Closing the menu keeps fullscreen mounted and active. */
-function SessionMenu({ onMinimize, onExit }: { onMinimize?: () => void; onExit: () => void }) {
+function SessionMenu({ onMinimize, onFinish, disabled }: { onMinimize?: () => void; onFinish: () => void; disabled: boolean }) {
   const menu = useRef<HTMLDetailsElement>(null)
   useEffect(() => {
     const outside = (event: PointerEvent) => {
@@ -802,11 +805,11 @@ function SessionMenu({ onMinimize, onExit }: { onMinimize?: () => void; onExit: 
     return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape) }
   }, [])
   return <details className="session-actions" ref={menu}>
-    <summary aria-label="Меню тренировки" title="Свернуть или выйти"><Icon name="close" /></summary>
+    <summary aria-label="Меню тренировки" title="Свернуть или завершить тренировку"><Icon name="close" /></summary>
     <div onClick={event => { if ((event.target as Element).closest('button')) menu.current?.removeAttribute('open') }}>
       {canFullscreen() && <FullscreenToggle />}
       {onMinimize && <button className="link" onClick={onMinimize}>Свернуть</button>}
-      <button className="link" onClick={onExit}>Выйти</button>
+      <button className="link" disabled={disabled} onClick={onFinish}>Завершить тренировку</button>
     </div>
   </details>
 }

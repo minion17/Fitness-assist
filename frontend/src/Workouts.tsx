@@ -1,3 +1,4 @@
+import TrainingFeedback from './TrainingFeedback'
 import SpeechOutline from './SpeechOutline'
 import TrainingGuidance from './TrainingGuidance'
 import TrainingIntentPreview from './TrainingIntentPreview'
@@ -282,6 +283,8 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
             </div>
           ))}
         </div>
+        {canEdit && program.goal === 'nextly_adaptive_v1' && <TrainingFeedback
+          programId={program.id} day={next} revision={logs.find(l => l.completed_at)?.id} />}
         {canEdit
           ? <button className="btn workout-start" onClick={() => morph(() => setSession(next))}>Начать тренировку</button>
           : <p className="sub">Демо-режим: чтобы записывать тренировки, открой приложение из Telegram.</p>}
@@ -449,6 +452,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
       if (stale || !r) return
       setLast(r)
       setDiary(today)
+      if (program.goal === 'nextly_adaptive_v1') return // don't apply legacy load guesses to the pilot
       // empty weight fields take last time's weight for the same set (or the last set done)
       setSets((prev) => prev.map((row, ei) => {
         const entry = r[day.exercises[ei].exercise_id], done = entry?.sets
@@ -460,7 +464,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
       }))
     }).catch(() => {})  // hint only: the workout works without it
     return () => { stale = true }
-  }, [day])
+  }, [day, program.goal])
 
   const savedCount = sets.flat().filter((s) => s.saved).length
 
@@ -594,7 +598,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
 
   const currentSets = sets[cur] ?? []
   const currentSaved = currentSets.filter(set => set.saved).length
-  if (summary) return <WorkoutSummary result={summary} records={records} recovery={diary?.protein_target && diary.protein < diary.protein_target * 0.8 ? `Белка сегодня ${diary.protein} из ${diary.protein_target} г — добери ${Math.round(diary.protein_target - diary.protein)} г после тренировки: творог, яйца, курица.` : undefined} effort={logId ? <EffortPick logId={logId} /> : undefined} onExit={onExit} />
+  if (summary) return <WorkoutSummary result={summary} records={records} recovery={diary?.protein_target && diary.protein < diary.protein_target * 0.8 ? `Белка сегодня ${diary.protein} из ${diary.protein_target} г — добери ${Math.round(diary.protein_target - diary.protein)} г после тренировки: творог, яйца, курица.` : undefined} effort={logId ? <EffortPick logId={logId} adaptive={program.goal === 'nextly_adaptive_v1'} /> : undefined} onExit={onExit} />
 
   return (
     <>
@@ -689,10 +693,10 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
             {last[e.exercise_id]?.sets.length ? (
               <div className="sub session-last">В прошлый раз ({new Date(last[e.exercise_id].date + 'T12:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}): {lastLabel(last[e.exercise_id].sets)}</div>
             ) : null}
-            {nextWeight(last[e.exercise_id]?.sets, e.reps, last[e.exercise_id]?.effort) ? (diary?.short_sleep
+            {program.goal !== 'nextly_adaptive_v1' && (nextWeight(last[e.exercise_id]?.sets, e.reps, last[e.exercise_id]?.effort) ? (diary?.short_sleep
               ? <div className="session-up">Ты спал меньше 6 часов — сегодня без прибавки, держим вес прошлой тренировки.</div>
               : <div className="session-up">Все подходы были по {e.reps.match(/\d+/g)?.pop()} — сегодня попробуй {String(nextWeight(last[e.exercise_id]?.sets, e.reps, last[e.exercise_id]?.effort)).replace('.', ',')} кг</div>
-            ) : advice(last[e.exercise_id], e.reps) && <div className="session-up">{advice(last[e.exercise_id], e.reps)}</div>}
+            ) : advice(last[e.exercise_id], e.reps) && <div className="session-up">{advice(last[e.exercise_id], e.reps)}</div>)}
             {!timed && !sets[ei].some((x) => x.saved) && warmup(Number(sets[ei][0]?.weight.replace(',', '.'))).length > 0 &&
               <div className="sub session-warmup">Разминка перед рабочим весом: {warmup(Number(sets[ei][0].weight.replace(',', '.'))).map((w) => `${String(w.weight).replace('.', ',')} кг × ${w.reps}`).join(', ')}</div>}
           </div>
@@ -766,13 +770,14 @@ function WorkoutPreview({ day, onRecord }: { day: ProgramDay; onRecord?: () => v
 }
 
 /** "Как ощущения?" after a workout: next time an easy one goes up sooner, a hard one keeps the weight. */
-function EffortPick({ logId }: { logId: number }) {
+function EffortPick({ logId, adaptive }: { logId: number; adaptive: boolean }) {
   const [picked, setPicked] = useState<Effort | null>(null)
   const choose = (e: Effort) => {
     setPicked(e)
     haptic('select')
     sendOrQueue({ path: `/api/workout-logs/${logId}/effort`, body: { effort: e }, kind: 'workout' }, (p, i) => api(p, i)).catch(() => setPicked(null))
   }
+  if (picked && adaptive) return <p className="sub effort-done">Записал ощущения.</p>
   if (picked) return <p className="sub effort-done">{{ easy: 'Понял: в следующий раз прибавим.', ok: 'Отлично, держим темп.', hard: 'Понял: в следующий раз держим вес.' }[picked]}</p>
   return (
     <div className="effort">

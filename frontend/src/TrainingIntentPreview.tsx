@@ -64,6 +64,7 @@ export default function TrainingIntentPreview({ profileGoal, onSave }: { profile
     setSaving(true); setError('')
     try {
       await onSave({
+        adaptive: true,
         name: `Мой план · ${result.goal_label}`,
         days: result.days.map(d => ({ name: d.name, exercises: d.exercises.map(i => ({
           exercise_id: i.exercise_id, sets: i.sets, reps: i.reps, rest_seconds: i.rest_seconds,

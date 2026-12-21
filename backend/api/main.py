@@ -21,6 +21,7 @@ from backend.core.search import alternatives, first_words, fuzzy_match, has_word
 from backend.core.gamification import MIN_WORKOUT_MINUTES, MIN_WORKOUT_SETS, level_progress
 from backend.core.nutrition import daily_targets
 from backend.core.plan import MARK, build as build_plan
+from backend.core.training_feedback import ADAPTIVE_PROGRAM, decide as training_feedback
 from backend.core.training_intent import IntentError, build_preview
 from backend.core.programs import recommend, training_level
 from backend.api.ai import router as ai_router
@@ -423,6 +424,7 @@ class PersonalDayIn(BaseModel):
 
 
 class PersonalProgramIn(BaseModel):
+    adaptive: bool = False
     name: str = Field(min_length=1, max_length=200)
     days: list[PersonalDayIn] = Field(min_length=1, max_length=14)
 
@@ -437,6 +439,11 @@ async def save_personal_program(body: PersonalProgramIn, user: User, session: As
     if program is None:
         program = Program(name=body.name.strip(), owner_user_id=user.id, goal="Своя программа", level="beginner", days_per_week=len(body.days), days=[])
         session.add(program)
+    if body.adaptive and program.id is None:
+        program.goal = ADAPTIVE_PROGRAM
+    elif program.goal == ADAPTIVE_PROGRAM:
+        # Edited days no longer share the same prescription as older log entries.
+        program.goal = "Своя программа"
     program.name = body.name.strip()
     program.days_per_week = len(body.days)
     existing_days = {day.id: day for day in program.days}
@@ -487,6 +494,41 @@ async def preview_training_intent(body: TrainingPreviewIn, tg: dict = Depends(te
         return build_preview(profile, exercises, goal=body.goal, priority=body.priority, equipment=set(body.equipment))
     except IntentError as exc:
         raise HTTPException(422, str(exc)) from exc
+
+
+@app.get("/api/programs/{program_id}/days/{day_id}/feedback")
+async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+    user_id = await session.scalar(select(User.id).where(User.telegram_id == int(tg["id"])))
+    if user_id is None:
+        raise HTTPException(404, "День программы не найден")
+    day = await session.scalar(
+        select(ProgramDay).join(Program).where(ProgramDay.id == day_id, Program.id == program_id,
+                                              Program.owner_user_id == user_id, Program.goal == ADAPTIVE_PROGRAM)
+        .options(selectinload(ProgramDay.items).selectinload(ProgramExercise.exercise))
+    )
+    if day is None:
+        raise HTTPException(404, "День программы не найден")
+    logs = (await session.scalars(select(WorkoutLog).where(WorkoutLog.user_id == user_id, WorkoutLog.program_day_id == day_id,
+                                                          WorkoutLog.completed_at.is_not(None))
+                                  .order_by(WorkoutLog.completed_at.desc(), WorkoutLog.id.desc())
+                                  .limit(2).options(selectinload(WorkoutLog.sets)))).all()
+    clock.use_tz(tg.get("tz"))
+    now = clock.now()
+    out = []
+    for item in day.items:
+        # V1 cannot compare assistance, circulation through a circuit, or timed exercises safely.
+        if item.unit != "reps" or item.superset or set(item.exercise.equipment or []) & {"Резина", "Эспандер"}:
+            continue
+        if "assist" in (item.exercise.source_id or "").lower() or sum(i.exercise_id == item.exercise_id for i in day.items) != 1:
+            continue
+        events = [dict(at=log.completed_at, sets=[
+            dict(number=x.set_number, reps=x.reps, duration=x.duration_seconds, weight=x.weight_kg,
+                 effort="hard" if log.effort == "hard" else x.effort)
+            for x in log.sets if x.exercise_id == item.exercise_id
+        ]) for log in logs]
+        if advice := training_feedback(item.reps, item.sets, events, now):
+            out.append({"exercise_id": item.exercise_id, **advice})
+    return out
 
 
 @app.post("/api/programs/generate")

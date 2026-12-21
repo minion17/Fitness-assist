@@ -28,7 +28,7 @@ it('sends only checked equipment, previews the priority, and saves only when ask
   expect(save).not.toHaveBeenCalled()
   fireEvent.click(screen.getByRole('button', { name: 'Сохранить новой программой' }))
   await waitFor(() => expect(save).toHaveBeenCalledWith({
-    name: 'Мой план · Поддерживать форму', days: [{ name:'Всё тело', exercises:[
+    adaptive: true, name: 'Мой план · Поддерживать форму', days: [{ name:'Всё тело', exercises:[
       { exercise_id:7, sets:2, reps:'6-8', rest_seconds:120 },
     ] }],
   }))

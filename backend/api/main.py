@@ -196,7 +196,7 @@ async def save_settings(body: SettingsIn, tg: dict = Depends(telegram_user), ses
     return settings_out(user)
 
 
-Equipment = Literal["bodyweight", "dumbbells", "barbell", "bench", "pullup_bar", "cable_machine", "machine", "treadmill", "exercise_bike"]
+Equipment = Literal["kettlebell", "band", "bodyweight", "dumbbells", "barbell", "bench", "pullup_bar", "cable_machine", "machine", "treadmill", "exercise_bike"]
 Allergy = Literal["dairy", "eggs", "gluten", "nuts", "fish"]
 BASE_FIELDS = ("sex", "birth_year", "height_cm", "weight_kg", "activity", "goal")
 

@@ -1,25 +1,28 @@
-"""Pick the best-fitting training program for questionnaire answers (idea from the Logos engine)."""
+"""Conservative program recommendations for healthy adults; no equipment guessing."""
+import re
 
 # questionnaire equipment code -> equipment names used in content/exercises/exercises.json
 EQUIPMENT = {
-    "bodyweight": {"Собственный вес", "Коврик", "Скакалка"},
+    "bodyweight": {"Собственный вес", "Коврик"},
     "dumbbells": {"Гантели", "Гантель"},
     "barbell": {"Штанга", "Стойки", "EZ-гриф"},
     "bench": {"Скамья"},
     "pullup_bar": {"Турник", "Брусья"},
-    "cable_machine": {"Тренажёр", "Блок"},
+    "cable_machine": {"Блок"},
     "machine": {"Тренажёр", "Римский стул"},
+    "kettlebell": {"Гиря", "Гири"},
+    "band": {"Резина", "Эспандер"},
 }
-ALWAYS_AVAILABLE = {"Собственный вес", "Коврик", "Скакалка", "Оборудование не указано"}
+ALWAYS_AVAILABLE = {"Собственный вес", "Коврик"}
 LEVELS = ["beginner", "intermediate", "advanced"]
 
 
-def score_program(program, experience: str | None, equipment: list[str] | None, sessions: int | None) -> tuple[float, list[str]]:
+def score_program(program, experience: str | None, equipment: list[str] | None, sessions: int | None, goal: str | None = None, minutes: int | None = None) -> tuple[float, list[str]]:
     """0..100 and human-readable reasons. `program` has .level, .days_per_week, .days[].items[].exercise.equipment."""
     reasons = []
     have = set(ALWAYS_AVAILABLE).union(*(EQUIPMENT.get(e, set()) for e in equipment or []))
     exercises = [i.exercise for d in program.days for i in d.items]
-    usable = [e for e in exercises if set(e.equipment or []) <= have]
+    usable = [e for e in exercises if required_equipment(e) <= have]
     coverage = len(usable) / len(exercises) if exercises else 0
     score = 40 * coverage
     if coverage == 1:
@@ -29,16 +32,49 @@ def score_program(program, experience: str | None, equipment: list[str] | None, 
 
     if experience in LEVELS and program.level in LEVELS:
         gap = abs(LEVELS.index(experience) - LEVELS.index(program.level))
-        score += 30 * {0: 1, 1: 0.4}.get(gap, 0)
+        score += 20 * {0: 1, 1: 0.4}.get(gap, 0)
         if gap == 0:
             reasons.append("по твоему уровню подготовки")
 
     if sessions:
         diff = abs(program.days_per_week - sessions)
-        score += 30 * max(0.0, 1 - diff / 3)
+        score += 20 * max(0.0, 1 - diff / 3)
         if diff == 0:
             reasons.append(f"{sessions} тренировки в неделю, как ты хочешь")
+        else:
+            reasons.append(f"план рассчитан на {program.days_per_week} дня в неделю, выбрано {sessions}")
+    if goal:
+        muscle_goal = goal in ("muscle_gain", "mass_gain")
+        compatible = ("мыш" in program.goal.lower() or "масс" in program.goal.lower()) if muscle_goal else any(x in program.goal.lower() for x in ("офп", "здоров", "жир", "поддерж"))
+        if compatible:
+            score += 10
+            reasons.append("цель программы соответствует твоей цели")
+    if minutes:
+        estimate = max((estimate_day_minutes(d) for d in program.days), default=0)
+        score += 10 * min(1, minutes / max(1, estimate))
+        reasons.append(f"около {estimate} мин на занятие" if estimate <= minutes else f"потребуется около {estimate} мин, больше выбранных {minutes}")
     return round(score, 1), reasons
+
+
+def estimate_day_minutes(day) -> int:
+    seconds = 300  # general warm-up, an estimate rather than a promise
+    for item in day.items:
+        numbers = re.findall(r"\d+", str(item.reps))
+        upper = max(map(int, numbers), default=10)
+        work = upper if getattr(item, "unit", "reps") == "seconds" or "сек" in str(item.reps) else upper * 3
+        seconds += item.sets * work + max(0, item.sets - 1) * item.rest_seconds + 60
+    return round(seconds / 60)
+
+
+def compatible_program(program, equipment) -> bool:
+    have = set(ALWAYS_AVAILABLE).union(*(EQUIPMENT.get(e, set()) for e in equipment or []))
+    return bool(program.days) and all(required_equipment(i.exercise) <= have for d in program.days for i in d.items)
+
+
+def required_equipment(exercise) -> set[str]:
+    cable = re.search("блок|кроссовер", getattr(exercise, "name", ""), re.IGNORECASE)
+    return {"Блок" if item == "Тренажёр" and cable else item for item in exercise.equipment or []}
+
 
 
 # questionnaire self-test -> points: 0 weak, 1 fair, 2 strong ("не знаю" doesn't count)
@@ -72,7 +108,16 @@ def recommend(programs, profile) -> dict | None:
     if profile is None or not programs:
         return None
     level, by_test = training_level(profile)
-    scored = [(score_program(p, level, profile.equipment, profile.sessions_per_week), p) for p in programs]
+    # An accessory module cannot replace a balanced weekly program.
+    level_limit = LEVELS.index(level) if level in LEVELS else 0
+    eligible = [p for p in programs if not p.name.startswith("Модуль ·") and "хват и кисти" not in p.name.lower() and p.days_per_week >= 2
+                and p.level in LEVELS and LEVELS.index(p.level) <= level_limit and compatible_program(p, profile.equipment)]
+    if not eligible:
+        return None
+    same_schedule = [p for p in eligible if p.days_per_week == profile.sessions_per_week]
+    if same_schedule:
+        eligible = same_schedule
+    scored = [(score_program(p, level, profile.equipment, profile.sessions_per_week, getattr(profile, "goal", None), getattr(profile, "session_minutes", None)), p) for p in eligible]
     (score, reasons), best = max(scored, key=lambda x: x[0][0])
     if by_test and "по твоему уровню подготовки" in reasons:
         reasons = [("по твоей форме сейчас (приседания, отжимания)" if r == "по твоему уровню подготовки" else r) for r in reasons]

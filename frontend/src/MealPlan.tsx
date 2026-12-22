@@ -47,6 +47,8 @@ const FORBIDDEN: Record<Diet, string[]> = { omnivore: [], pescatarian: ['meat'],
 /** Only dishes the chosen diet allows are offered to like: no goulash for a vegan. */
 const fitsDiet = (r: typeof RECIPES[number], diet: Diet) => !r.ingredients.some(i => INGREDIENTS[i.product].tags.some((t: string) => FORBIDDEN[diet].includes(t)))
 // what the profile already knows is not asked again: it's on the review screen, where it can be changed
+/** The plan's sum without a chosen shop: one big chain's regular prices, said plainly to be a market average. */
+const AVERAGE_PRICES = `Цены примерные, средние по рынку на ${pricesAge().date}, без акций: в дискаунтерах («Светофор», «Чижик») обычно дешевле, в «Перекрёстке» и «ВкусВилле» — дороже.`
 const ALL_KITCHEN: Appliance[] = ['oven', 'blender', 'microwave']
 type StepId = 'days' | 'goal' | 'persons' | 'meals' | 'cooking' | 'kitchen' | 'budget' | 'sex' | 'diet' | 'tastes' | 'limits'
 
@@ -387,7 +389,9 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
           {plan.basketCostRub != null && <p className="plan-cost">Продукты ≈ {rub(plan.basketCostRub)} на весь срок{plan.days.length > 7 || persons > 1 ? ` · ≈ ${rub(plan.basketCostRub / plan.days.length * 7 / persons)} в неделю на человека` : ''}
             {plan.budgetRub != null && plan.basketCostRub <= plan.budgetRub && <span className="pos"> · в рамках бюджета</span>}
             {Number(currentSpend) > plan.basketCostRub / plan.days.length * 7 && <span className="pos"> · на {rub(Number(currentSpend) - plan.basketCostRub / plan.days.length * 7)} в неделю меньше, чем сейчас</span>}</p>}
-          <div className="meal-result-disclaimer">Цены — обычные, без акций, по сайту сети «{SHOPS[planInput?.shop ?? 'magnit']}» на {pricesAge(planInput?.shop).date}{pricesAge(planInput?.shop).stale ? ' — с тех пор цены могли вырасти, держи запас 10–15%' : ''}{planInput?.shop && planInput.shop !== 'magnit' ? `, около ${Math.round(shopCoverage(planInput.shop) * 10) * 10}% продуктов; остальные — по «Магниту»` : ''}; в твоём магазине могут отличаться. Считаем целыми упаковками. {persons > 1 && `Общие блюда рассчитаны на порции по твоей норме${children ? `, детские — около ${Math.round(CHILD * 100)}% взрослой` : ''}. `}При аллергии проверяй состав и следы аллергенов.</div></div>
+          <div className="meal-result-disclaimer">{planInput?.shop && planInput.shop !== 'magnit'
+            ? <>Цены — обычные, без акций, по сайту сети «{SHOPS[planInput.shop]}» на {pricesAge(planInput.shop).date}, около {Math.round(shopCoverage(planInput.shop) * 10) * 10}% продуктов; остальные — средние по рынку{pricesAge(planInput.shop).stale ? '. С тех пор цены могли вырасти, держи запас 10–15%' : ''}; в твоём магазине могут отличаться.</>
+            : <>{AVERAGE_PRICES}{pricesAge().stale ? ' С тех пор цены могли вырасти, держи запас 10–15%.' : ''}</>} Считаем целыми упаковками. {persons > 1 && `Общие блюда рассчитаны на порции по твоей норме${children ? `, детские — около ${Math.round(CHILD * 100)}% взрослой` : ''}. `}При аллергии проверяй состав и следы аллергенов.</div></div>
         <div className="plan-variants" role="group" aria-label="Пересобрать рацион">
           <button className="chip" onClick={() => rework('cheaper')}><Icon name="wallet" size={16} /> Дешевле</button>
           <button className="chip" onClick={() => rework('protein')}><Icon name="dumbbell" size={16} /> Больше белка</button>
@@ -470,7 +474,7 @@ function BudgetStep({ range, shop, onShop, persons, budget, currentSpend, limits
     <div className="shop-pick" role="radiogroup" aria-label="Где покупаешь продукты">
       {(Object.keys(SHOPS) as Shop[]).map(s => <button type="button" key={s} role="radio" aria-checked={shop === s} onClick={() => onShop(s)}>{SHOPS[s]}</button>)}
     </div>
-    <p className="sub">{persons > 1 ? `На всех, ${persons} чел.: подберём` : 'Подберём'} блюда под эту сумму по ценам «{SHOP_OF[shop]}» на {pricesAge(shop).date}{pricesAge(shop).stale ? ' (цены могли вырасти)' : ''}. Можно пропустить.</p>
+    <p className="sub">{persons > 1 ? `На всех, ${persons} чел.: подберём` : 'Подберём'} блюда под эту сумму {shop === 'magnit' ? `по средним ценам на ${pricesAge().date}` : `по ценам «${SHOP_OF[shop]}» на ${pricesAge(shop).date}`}{pricesAge(shop).stale ? ' (цены могли вырасти)' : ''}. Можно пропустить.</p>
     <div className="budget-presets" role="group" aria-label="Готовые варианты">
       {presets.map(([label, sum]) => <button type="button" key={label} aria-pressed={b === sum} onClick={() => onBudget(String(sum))}><b>{label}</b><small>{rub(sum)}</small></button>)}
       <button type="button" aria-pressed={!budget} onClick={() => onBudget('')}><b>Без лимита</b><small>не важно</small></button>
@@ -514,7 +518,7 @@ function buildLines(plan: GeneratedPlan, input: PlanInput): string[] {
   const meals = new Set(plan.days.flatMap(d => d.meals.map(m => m.id))).size
   const protein = Math.round(plan.days.reduce((n, d) => n + d.totals.protein_g, 0) / plan.days.length)
   return [`Подбираю блюда под ${input.calories.toLocaleString('ru-RU')} ккал в день…`, `Добираю белок: ${protein} г в день…`,
-    `Считаю покупки по ценам ${SHOP_OF[input.shop ?? 'magnit']}…`, `Готово: ${meals} ${plural(meals, 'блюдо', 'блюда', 'блюд')} на ${plan.days.length} ${plural(plan.days.length, 'день', 'дня', 'дней')}`]
+    input.shop && input.shop !== 'magnit' ? `Считаю покупки по ценам ${SHOP_OF[input.shop]}…` : 'Считаю покупки по средним ценам…', `Готово: ${meals} ${plural(meals, 'блюдо', 'блюда', 'блюд')} на ${plan.days.length} ${plural(plan.days.length, 'день', 'дня', 'дней')}`]
 }
 
 /** What a rework changed: the sum, the protein a day, the minutes at the stove. */

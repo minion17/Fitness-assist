@@ -48,7 +48,7 @@ describe('анкета подбора рациона', () => {
     build()
     expect(screen.getByRole('button', { name: 'Открыть день 1' })).toBeTruthy()
     expect(screen.getByText('Список продуктов')).toBeTruthy()
-    expect(screen.getByText(/по сайту сети «Магнит»/i)).toBeTruthy()
+    expect(screen.getByText(/Цены примерные, средние по рынку.*в дискаунтерах/i)).toBeTruthy()
   })
 
   it('загружает и сохраняет ответы в аккаунте', async () => {
@@ -442,7 +442,7 @@ it('магазин выбирается на шаге бюджета и меня
   expect(screen.getByText(/по ценам «ВкусВилла»/)).toBeTruthy()
   expect(screen.getByRole('status').textContent).not.toBe(before)
   build()
-  expect(screen.getByText(/по сайту сети «ВкусВилл».*остальные — по «Магниту»/)).toBeTruthy()
+  expect(screen.getByText(/по сайту сети «ВкусВилл».*остальные — средние по рынку/)).toBeTruthy()
 })
 
 it('вкусы колодой: вправо — хочу, влево — не моё, «Назад» отменяет; только блюда своего типа питания', () => {

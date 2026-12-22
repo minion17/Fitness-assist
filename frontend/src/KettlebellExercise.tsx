@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { repsLabel } from './reps'
+import { ExerciseMuscles, ExerciseNote, ExercisePlan, ExerciseSteps } from './ExercisePoster'
+import { MUSCLES_BY_NAME } from './exerciseMuscles'
 import './MealDay.css'
 import type { PlannedExercise } from './types'
 import exerciseIndex from 'virtual:exercise-index'
@@ -148,6 +149,7 @@ export default function KettlebellExercise({ exercise, onClose }: { exercise: Pl
   const name = exercise.name
   const dialog = useRef<HTMLDialogElement>(null)
   const guide = findGuide(name)!
+  const [photoFailed, setPhotoFailed] = useState(false)
   const [zoomed, setZoomed] = useState(false)
   const [position, setPosition] = useState<'start' | 'finish'>('start')
   const [steps, setSteps] = useState(guide.steps)
@@ -164,29 +166,31 @@ export default function KettlebellExercise({ exercise, onClose }: { exercise: Pl
     if (element && typeof element.showModal === 'function') element.showModal()
     else element?.setAttribute('open', '')
     return () => {
-      if (element?.open) element.close()
+      if (element?.open) element.close?.()
       if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus()
     }
   }, [])
-  return <dialog className="plan-recipe" ref={dialog} aria-labelledby="exercise-guide-title" onCancel={event => { event.preventDefault(); onClose() }} onClick={event => { if (event.target === dialog.current) onClose() }}>
+  return <dialog className="plan-recipe exercise-poster" ref={dialog} aria-labelledby="exercise-guide-title" onCancel={event => { event.preventDefault(); onClose() }} onClick={event => { if (event.target === dialog.current) onClose() }}>
     <div className="plan-recipe-scroll">
       <button autoFocus className="plan-recipe-close" aria-label="Закрыть упражнение" onClick={onClose}>×</button>
-      {guide.image && <button className={zoomed ? 'exercise-image-button is-zoomed' : 'exercise-image-button'} onClick={() => setZoomed(value => !value)} aria-label={zoomed ? 'Уменьшить изображение' : 'Увеличить изображение'} aria-pressed={zoomed}>
+      {guide.image && !photoFailed && <button className={zoomed ? 'exercise-image-button is-zoomed' : 'exercise-image-button'} onClick={() => setZoomed(value => !value)} aria-label={zoomed ? 'Уменьшить изображение' : 'Увеличить изображение'} aria-pressed={zoomed}>
         <img className="plan-recipe-cover exercise-guide-image" src={(position === 'start' && guide.startImage ? guideSrc(guide.startImage) : position === 'finish' && guide.endImage ? guideSrc(guide.endImage) : getExerciseGuideImage(name)) ?? undefined} alt={`Пример выполнения: ${name}`}
-          onError={(e) => { const img = e.currentTarget, main = getExerciseGuideImage(name); if (main && !img.src.endsWith(main)) img.src = main; else img.hidden = true }} />
+          onError={(e) => { const img = e.currentTarget, main = getExerciseGuideImage(name); if (main && !img.src.endsWith(main)) img.src = main; else setPhotoFailed(true) }} />
         <span>{zoomed ? 'Уменьшить' : 'Увеличить'}</span>
       </button>}
-      {(guide.startImage || guide.endImage) && <div className="exercise-positions" role="group" aria-label="Положение упражнения">
+      {!photoFailed && (guide.startImage || guide.endImage) && <div className="exercise-positions" role="group" aria-label="Положение упражнения">
         <button aria-pressed={position === 'start'} onClick={() => { setPosition('start'); setZoomed(false) }}>1 · Исходное положение</button>
         <button aria-pressed={position === 'finish'} onClick={() => { setPosition('finish'); setZoomed(false) }}>2 · {guide.endLabel ?? 'Конечное положение'}</button>
       </div>}
-      <div className="plan-recipe-body exercise-guide-body"><h2 id="exercise-guide-title">{name}</h2>
-        <dl className="exercise-plan-stats">
-          <div><dt>Подходы</dt><dd>{exercise.sets}</dd></div>
-          <div><dt>{exercise.unit === 'seconds' ? 'Секунды' : 'Повторы'}</dt><dd>{repsLabel(exercise.reps)}</dd></div>
-          <div><dt>Отдых</dt><dd>{exercise.rest_seconds} с</dd></div>
-        </dl>
-        <h3>Работают мышцы</h3><p>{guide.muscles}</p>{steps && <><h3>Как выполнять</h3><p>{steps}</p></>}{exercise.notes && <><h3>Рекомендации</h3><p>{exercise.notes}</p></>}</div>
+      <div className="plan-recipe-body exercise-guide-body">
+        <h2 id="exercise-guide-title">{name}</h2>
+        <ExercisePlan exercise={exercise} />
+        {guide.muscles && <ExerciseMuscles primary={MUSCLES_BY_NAME.get(name.toLocaleLowerCase('ru-RU')) ?? []}>
+          <p>{guide.muscles}</p>
+        </ExerciseMuscles>}
+        <ExerciseSteps text={steps} />
+        <ExerciseNote text={exercise.notes} />
+      </div>
     </div>
   </dialog>
 }

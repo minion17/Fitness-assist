@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { getExerciseGuideImage } from './KettlebellExercise'
 import MuscleMap from './MuscleMap'
+import { ExerciseMuscles, ExerciseSteps } from './ExercisePoster'
 import { MUSCLES, MUSCLE_GROUPS, type Muscle } from './muscles'
 import type { ProfileData } from './profile'
 import type { ProgramDraft } from './ProgramBuilder'
@@ -88,23 +89,23 @@ function Motion({ e }: { e: LibExercise }) {
 }
 
 export function ExerciseCard({ e, onClose, onAdd, onMuscle }: { e: LibExercise; onClose: () => void; onAdd?: () => void; onMuscle?: (m: Muscle) => void }) {
-  const steps = (e.description ?? '').split(/(?<=[.!?])\s+(?=[А-ЯЁA-Z])/).filter((s) => s.trim().length > 2)
   return (
-    <Sheet title={e.name} onClose={onClose}>
+    <Sheet smooth className="exercise-poster" title={e.name} onClose={onClose}>
       <Motion e={e} />
-      <div className="lib-tags">
-        {e.primary.map((m) => <button key={m} className="chip chip-accent" onClick={() => onMuscle?.(m as Muscle)}>{MUSCLES[m as Muscle] ?? m}</button>)}
-        {e.secondary.map((m) => <button key={m} className="chip" onClick={() => onMuscle?.(m as Muscle)}>{MUSCLES[m as Muscle] ?? m}</button>)}
-      </div>
-      <MuscleMap primary={e.primary} secondary={e.secondary} compact />
+      {(e.primary.length > 0 || e.secondary.length > 0) && <ExerciseMuscles primary={e.primary} secondary={e.secondary}>
+        <div className="lib-tags">
+          {[...e.primary, ...e.secondary].map(m => {
+            const label = MUSCLES[m as Muscle] ?? m
+            const style = e.primary.includes(m) ? 'chip chip-accent' : 'chip'
+            return onMuscle
+              ? <button key={m} className={style} onClick={() => onMuscle(m as Muscle)}>{label}</button>
+              : <span key={m} className={style}>{label}</span>
+          })}
+        </div>
+      </ExerciseMuscles>}
       <p className="sub">{[LEVELS[e.difficulty], usesNoGear(e) ? 'без инвентаря' : e.equipment.filter((x) => x !== 'Оборудование не указано').join(', '),
         e.mechanic === 'compound' ? 'базовое' : e.mechanic === 'isolation' ? 'изолирующее' : ''].filter(Boolean).join(' · ')}</p>
-      {steps.length > 0 && (
-        <>
-          <h3 className="lib-h">Техника</h3>
-          <ol className="lib-steps">{steps.map((s, i) => <li key={i}>{s}</li>)}</ol>
-        </>
-      )}
+      <ExerciseSteps text={e.description} title="Техника" />
       {onAdd && <button className="btn" onClick={() => { onAdd(); onClose() }}>Добавить в тренировку</button>}
     </Sheet>
   )

@@ -266,11 +266,11 @@ export default function Home(props: {
       </section>
 
       <section className="card day-menu" aria-label="Прогресс дня" aria-busy={props.loading}>
-        <div className="day-menu-head"><span className="day-menu-beacon" aria-hidden="true" /><h2>Прогресс дня</h2></div>
-        <DayMenuRow label="Питание" icon="utensils" value={props.loading ? '…' : `${fmt(shownKcal)} / ${fmt(goal)} ккал`} ratio={props.loading ? 0 : foodRatio} over={!props.loading && foodRatio > 1.1} onClick={props.onNutrition}>
+        <div className="day-menu-head"><h2>Прогресс <em>дня</em></h2></div>
+        <DayMenuRow label="Питание" icon="utensils" value={props.loading ? '…' : <><b>{fmt(shownKcal)}</b> / {fmt(goal)} ккал</>} ratio={props.loading ? 0 : foodRatio} over={!props.loading && foodRatio > 1.1} onClick={props.onNutrition}>
           {props.canEdit && <button className="day-menu-quick-add day-menu-food-add" aria-label="Добавить продукты" onClick={() => props.onFood('search')}><span aria-hidden="true">+</span></button>}
         </DayMenuRow>
-        <DayMenuRow label="Вода" icon="drop" water expanded={waterOpen} value={props.loading ? '…' : `${liters(Math.round(shownWater / 10) * 10)} / ${liters(water.goal_ml)} л`} ratio={props.loading ? 0 : waterProgress} onClick={() => setWaterOpen(v => !v)}>
+        <DayMenuRow label="Вода" icon="drop" water expanded={waterOpen} value={props.loading ? '…' : <><b>{liters(Math.round(shownWater / 10) * 10)}</b> / {liters(water.goal_ml)} л</>} ratio={props.loading ? 0 : waterProgress} onClick={() => setWaterOpen(v => !v)}>
           {props.canEdit && <button className="day-menu-quick-add" aria-label={`Добавить воды, ${portion} мл`} title="Зажми, чтобы выбрать порцию"
             onPointerDown={() => { longPressed.current = false; pressTimer.current = setTimeout(() => { longPressed.current = true; haptic('light'); setWaterOpen(true) }, 450) }}
             onPointerUp={() => { if (pressTimer.current) clearTimeout(pressTimer.current) }} onPointerLeave={() => { if (pressTimer.current) clearTimeout(pressTimer.current) }} onPointerCancel={() => { if (pressTimer.current) clearTimeout(pressTimer.current) }}
@@ -278,18 +278,20 @@ export default function Home(props: {
         </DayMenuRow>
         <DayPanel open={waterOpen}><WaterCard water={water} canEdit={props.canEdit} onWater={props.onWater} onPortion={choosePortion} /></DayPanel>
         <DayMenuRow label="Тренировки" icon="dumbbell" value={props.loading ? '…' : trained ? 'Выполнено' : restDay ? 'День отдыха' : next ? next.day_name : 'Выбрать программу'} onClick={props.onWorkouts} />
-        {props.onHabits && <DayMenuRow label="Привычки" icon="check" value={hTotal ? `${hDone} / ${hTotal}` : 'Добавить'} ratio={hTotal ? hDone / hTotal : undefined} onClick={props.onHabits} />}
+        {props.onHabits && <DayMenuRow label="Привычки" icon="check" value={hTotal ? <b>{hDone} / {hTotal}</b> : 'Добавить'} ratio={hTotal ? hDone / hTotal : undefined} onClick={props.onHabits} />}
       </section>
 
       {props.canEdit && !props.loading && <Checkin />}
       {props.canEdit && !props.loading && props.tTip && <TestosteroneTip text={props.tTip} />}
       {props.canEdit && !props.loading && <Fasting home refresh={day.totals.kcal} />}
       {props.canEdit && !props.loading && <Faq />}
-      {arranging && <Sheet title="Дополнительные действия" onClose={() => setArranging(false)}>
+      {arranging && <Sheet smooth className="home-actions-sheet" title="Дополнительные действия" heading={<>Дополнительные <em>действия</em></>} onClose={() => setArranging(false)}>
         <div className="home-extra-actions">
           {props.onHabits && <button className="home-row" onClick={props.onHabits}>
             <span className="home-row-icon"><Icon name="check" /></span>
-            <span className="step-text"><b>Мои привычки</b></span><Chevron dir="right" />
+            <span className="step-text"><b>Мои привычки</b>
+              <span className="sub">{hTotal ? `Сегодня выполнено ${hDone} из ${hTotal}` : 'Выбрать привычки'}</span>
+            </span><Chevron dir="right" />
           </button>}
           {props.quests}{props.weight}
           {props.usual && <UsualCard {...props.usual} />}

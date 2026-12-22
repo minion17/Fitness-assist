@@ -398,7 +398,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
           if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(e.clientY - s0.y)) go(dx > 0 ? -1 : 1) // swipe right = the day before
         }}>
         <div className="card-head nutrition-summary-head">
-          <div className="nutrition-summary-title"><h2>{isToday ? 'КБЖУ за сегодня' : `КБЖУ · ${dayLabel(date)}`}</h2><span className="nutrition-total"><strong>{Math.round(t.kcal).toLocaleString('ru-RU')}</strong> / {goals.calories.toLocaleString('ru-RU')} ккал</span></div>
+          <div className="nutrition-summary-title"><h2><em>КБЖУ</em> {isToday ? 'за сегодня' : `· ${dayLabel(date)}`}</h2><span className="nutrition-total"><strong>{Math.round(t.kcal).toLocaleString('ru-RU')}</strong> / {goals.calories.toLocaleString('ru-RU')} ккал</span></div>
         </div>
         <div className="ring-wrap">
           <Ring value={t.kcal} goal={goals.calories} />

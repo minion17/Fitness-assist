@@ -1,3 +1,4 @@
+import './WorkoutSession.css'
 import NexAssistant from './NexAssistant'
 import TrainingGuidance from './TrainingGuidance'
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
@@ -10,7 +11,8 @@ import Library from './Library'
 import { api, postJson, publicGet, tg } from './telegram'
 import { lastLabel, nextDay, type Effort, type Last, type Program, type ProgramDay, type PlannedExercise, type WorkoutLog } from './types'
 import Empty from './Empty'
-import exerciseIndex from 'virtual:exercise-index'
+import { MUSCLES_BY_NAME } from './exerciseMuscles'
+import { ExercisePlan, ExerciseNote } from './ExercisePoster'
 import exerciseCatalog from '../../content/exercises/exercises.json'
 import KettlebellExercise, { getExerciseGuideImage, hasExerciseGuide } from './KettlebellExercise'
 import ProgramBuilder, { type ExerciseOption, type ProgramDraft } from './ProgramBuilder'
@@ -256,7 +258,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
     return <><h1>Тренировки</h1>
       {makeButton}
       {picks.length > 0 && <section className="program-picks" aria-label="С чего начать">
-        <h2>С чего начать</h2>
+        <h2>С чего <em>начать</em></h2>
         {picks.map((p) => <button className="card program-pick" key={p.id} onClick={() => { setPersonalList(true); setPreviewProgramId(p.id) }}>
           <span className="program-pick-icon" aria-hidden="true"><Icon name={/гир/i.test(p.name) ? 'kettlebell' : /дом/i.test(p.name) ? 'home' : 'dumbbell'} size={26} /></span>
           <span className="program-pick-text"><b>{programLabel(p)}</b><span className="sub">{LEVEL[p.level] ?? p.level}{p.id === recommended?.program_id ? ' · Подходит тебе' : ''}</span></span>
@@ -275,10 +277,15 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
         <WorkoutPreview day={next} onRecord={canEdit ? () => setPast(next.id) : undefined} />
         <div className="list">
           {next.exercises.map((e, i) => (
-            <div className="row" key={i}>
+            <button type="button" className="row row-btn" key={i} aria-haspopup="dialog"
+              aria-label={`Открыть ${e.name}`} onClick={() => setGuideExercise(e)}>
               <ExerciseThumbnail name={e.name} index={i} />
-              <div className="row-main"><div className="row-title">{e.superset ? `Суперсет ${e.superset} · ` : ''}{e.name}</div><div className="row-sub">{e.sets} × {repsLabel(e.reps)}{e.unit === 'seconds' ? ' сек' : ''}</div></div>
-            </div>
+              <span className="row-main">
+                <span className="row-title">{e.superset ? `Суперсет ${e.superset} · ` : ''}{e.name}</span>
+                <span className="row-sub">{e.sets} × {repsLabel(e.reps)}{e.unit === 'seconds' ? ' сек' : ''}</span>
+              </span>
+              <Chevron dir="right" />
+            </button>
           ))}
         </div>
         {canEdit
@@ -288,7 +295,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
 
       <NexAssistant role="Твой тренер" title="Меню тренера" detail="Программы, упражнения и история"
         open={coachOpen} onToggle={() => setCoachOpen(v => !v)}>
-        <div className="nex-choices">
+        <div className="nex-choices workout-choices">
           <h3>План тренировок</h3>
           <button onClick={() => setPersonalList(true)}><Icon name="dumbbell" />Программы</button>
           {canEdit && program.days.length > 1 && <button onClick={() => setExtraView('days')}><Icon name="repeat" />Другие дни программы</button>}
@@ -300,7 +307,13 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
         </div>
       </NexAssistant>
       {builderError && <p className="error" role="alert">{builderError}</p>}
-      {extraView && <Sheet title={extraView === 'readiness' ? 'Готовность мышц' : extraView === 'days' ? 'Другие дни программы' : 'История тренировок'} onClose={() => setExtraView(null)}>
+      {guideExercise && (hasExerciseGuide(guideExercise.name)
+        ? <KettlebellExercise exercise={guideExercise} onClose={() => setGuideExercise(null)} />
+        : <Sheet smooth className="exercise-poster" title={guideExercise.name} onClose={() => setGuideExercise(null)}>
+            <ExercisePlan exercise={guideExercise} />
+            <ExerciseNote text={guideExercise.notes} />
+          </Sheet>)}
+      {extraView && <Sheet smooth title={extraView === 'readiness' ? 'Готовность мышц' : extraView === 'days' ? 'Другие дни программы' : 'История тренировок'} onClose={() => setExtraView(null)}>
       {extraView === 'readiness' && canEdit && <MuscleReadiness upcoming={[...new Set(next.exercises.flatMap((e) => MUSCLES_BY_NAME.get(e.name.toLocaleLowerCase('ru-RU')) ?? []))]} />}
 
       {extraView === 'days' && canEdit && program.days.length > 1 && (
@@ -680,7 +693,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
             </div>
             <div className="session-prescription-below">
               <b>{e.sets} {plural(e.sets, 'подход', 'подхода', 'подходов')}: {repsLabel(e.reps)} {timed ? /сек/i.test(e.reps) ? '' : 'секунд' : 'повторений'}</b>
-              {e.rest_seconds > 0 && <span>Отдых {e.rest_seconds} с</span>}
+              {e.rest_seconds > 0 && <span>Отдых <strong>{e.rest_seconds} с</strong></span>}
             </div>
             {e.superset && !timed && <small className="sub">{program.name.startsWith('Гиря ·') ? 'Круг' : 'Суперсет'} {e.superset}</small>}
 
@@ -701,7 +714,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
                 <button className="session-clock-action" disabled={busy} onClick={() => startWork(ei, nextSet)}>Засечь время</button></div>}
             {sets[ei].some(s => s.saved) && <div className="session-splits">{sets[ei].map((s, i) => s.saved &&
               <span key={i}>✓ {i + 1} · {clockLabel(Number(s.reps))}</span>)}</div>}
-            <details className="session-manual"><summary>Вес и подходы</summary>{setTable}</details>
+            <details className="session-manual"><summary><Icon name="settings" size={17} /><span>{weighted ? 'Вес и подходы' : 'Все подходы'}</span><Chevron dir="right" /></summary>{setTable}</details>
           </> : list ? setTable : <>
             {sets[ei].some(s => s.saved) && <div className="session-splits">{sets[ei].map((s, i) => s.saved &&
               <span key={i}>✓ {i + 1} · {s.reps}{weighted && s.weight && s.weight !== '0' ? ` × ${s.weight}` : ''}</span>)}</div>}
@@ -727,12 +740,12 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
           {cur < total - 1 && <button className="link" onClick={() => setCur(cur + 1)}>{doneEx(cur) ? 'Следующее' : 'Дальше →'}</button>}
         </div>
       )}
-      {confirmSwap !== null && <Sheet title="Заменить упражнение?" onClose={() => setConfirmSwap(null)}>
+      {confirmSwap !== null && <Sheet smooth title="Заменить упражнение?" onClose={() => setConfirmSwap(null)}>
         <p>{day.exercises[confirmSwap].name}</p>
         <button className="btn" onClick={() => { const ei = confirmSwap; setConfirmSwap(null); void openSwap(ei) }}>Заменить упражнение</button>
         <button className="link" onClick={() => setConfirmSwap(null)}>Оставить упражнение</button>
       </Sheet>}
-      {swapFor && <Sheet title="Чем заменить" onClose={() => setSwapFor(null)}>
+      {swapFor && <Sheet smooth title="Чем заменить" onClose={() => setSwapFor(null)}>
         <h2>Вместо «{day.exercises[swapFor.ei].name}»</h2>
         <p className="sub">Те же мышцы, другое оборудование. Только на сегодня — программа не изменится.</p>
         {swapFor.options === null ? <p className="sub">Подбираем…</p> : swapFor.options.length === 0 ? <p className="sub">Замены не нашлось.</p> :
@@ -754,11 +767,6 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
 
 /** The picker's exercise list, kept while the app is open: ~0,2 MB that doesn't change between openings. */
 let exerciseCache: ExerciseOption[] | null = null
-
-// main muscles by exercise name, from the bundled catalogs (the same names the programs use)
-const MUSCLES_BY_NAME = new Map<string, string[]>([
-  ...exerciseCatalog.map((e) => [e.name.toLocaleLowerCase('ru-RU'), (e as { primary_muscles?: string[] }).primary_muscles ?? []] as [string, string[]]),
-  ...Object.entries(exerciseIndex).map(([name, [, primary]]) => [name.toLocaleLowerCase('ru-RU'), primary] as [string, string[]])])
 
 /** Before the start: about how long, how many sets, and which muscles work. */
 function WorkoutPreview({ day, onRecord }: { day: ProgramDay; onRecord?: () => void }) {

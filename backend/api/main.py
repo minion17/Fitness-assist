@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import time
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -108,6 +109,18 @@ async def client_error(body: ClientError, tg: dict = Depends(telegram_user)):
     """A crash in the Mini App on someone's phone (only from real Telegram users, so it can't be spammed anonymously)."""
     await alerts.report(f"приложение {body.where or ''}".strip(), f"{body.message}\n{body.stack[:800]}".strip())
     return {"ok": True}
+@app.middleware("http")
+async def timing(request, call_next):
+    """Where the app waits: requests slower than SLOW_MS go to the journal (journalctl -u nextly-api | grep slow)."""
+    started = time.perf_counter()
+    response = await call_next(request)
+    ms = (time.perf_counter() - started) * 1000
+    if ms > SLOW_MS and request.url.path.startswith("/api/"):
+        log.info("slow %s %s %.0f ms", request.method, request.url.path, ms)
+    return response
+
+
+SLOW_MS = 500
 app.add_middleware(GZipMiddleware, minimum_size=1000)  # JS/CSS/JSON shrink ~3x: matters through the tunnel
 app.add_middleware(
     CORSMiddleware,

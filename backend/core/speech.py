@@ -11,7 +11,7 @@ _lock = threading.Lock()  # one recording at a time: the CPU is shared with othe
 _model = None
 
 
-def _load():
+def load():
     global _model
     if _model is None:
         from faster_whisper import WhisperModel
@@ -23,5 +23,5 @@ def _load():
 def transcribe(data: bytes) -> str:
     """Russian text of a recording (webm, ogg, mp4…); blocking, run it in a thread."""
     with _lock:
-        segments, _ = _load().transcribe(io.BytesIO(data), language="ru", beam_size=1, vad_filter=True, initial_prompt=PROMPT)
+        segments, _ = load().transcribe(io.BytesIO(data), language="ru", beam_size=1, vad_filter=True, initial_prompt=PROMPT)
         return " ".join(s.text.strip() for s in segments if s.start < MAX_SECONDS).strip()

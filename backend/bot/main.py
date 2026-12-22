@@ -1,6 +1,7 @@
 import asyncio
 import html
 import logging
+import time
 import unicodedata
 
 from aiogram import Bot, Dispatcher, F, Router
@@ -26,7 +27,7 @@ from backend.api.account import delete_account
 from backend.api.habits import tick_from_bot
 from backend.api.social import USERNAME_FILE, befriend, name
 from backend.bot import admin, cards, chat, daycard, groups, icons, moved, outbox, profile, reminders, stickers, tidy
-from backend.core import alerts
+from backend.core import alerts, speech
 from backend.database.db import SessionLocal
 from backend.database.models import ReminderSent, User
 from backend.core.config import Settings, settings
@@ -267,6 +268,17 @@ async def keep_menu_button(bot: Bot) -> None:
         await asyncio.sleep(10)
 
 
+async def timing(handler, event, data):
+    """How long each answer takes, by kind (journalctl -u nextly-bot | grep took): to see where the bot is slow."""
+    started = time.perf_counter()
+    try:
+        return await handler(event, data)
+    finally:
+        m = event.message
+        kind = event.event_type if not m else "voice" if m.voice or m.video_note else "photo" if m.photo else "command" if (m.text or "").startswith("/") else "text"
+        log.info("took %s %.0f ms", kind, (time.perf_counter() - started) * 1000)
+
+
 async def main() -> None:
     logging.basicConfig(level=logging.INFO)
     if not settings.bot_token:
@@ -274,6 +286,7 @@ async def main() -> None:
     if not settings.webapp_url.startswith("https://"):
         log.warning("WEBAPP_URL не HTTPS — Telegram не откроет Mini App")
     dp = Dispatcher()
+    dp.update.outer_middleware(timing)
     dp.include_router(groups.router)  # group chats only
     dp.include_router(router)
     dp.include_router(chat.owner)
@@ -293,6 +306,8 @@ async def main() -> None:
     tidy_task = asyncio.create_task(tidy.forever(bot))
     card_task = asyncio.create_task(daycard.forever(bot))  # noqa: F841 - kept referenced, as the tasks above
     menu_task = asyncio.create_task(keep_menu_button(bot))
+    if settings.speech_model:  # the first voice message after an update waited 10-20 s for the model to load
+        speech_task = asyncio.create_task(asyncio.to_thread(speech.load))  # noqa: F841
     # start_polling fails right away if Telegram is unreachable at startup; keep retrying instead of exiting.
     profile_synced = False
     while True:

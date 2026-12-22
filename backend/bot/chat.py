@@ -321,8 +321,10 @@ async def log_food(message: Message, text: str = "", image: dict | None = None, 
             content = [image, {"type": "text", "text": "Что на фото и сколько примерно грамм?" + (f" Подпись: {text}" if text else "")}] \
                 if image else [{"type": "text", "text": f"Пользователь пишет: {text}"}]
             try:
+                started = time.perf_counter()
                 async with effects.typing(message.bot, message.chat.id):  # «Некс печатает…» instead of a «Считаю…» message
                     draft = await recognise(session, user, "meal_photo" if image else "meal_text", content, text)
+                log.info("took ai %s %.0f ms", "photo" if image else "text", (time.perf_counter() - started) * 1000)
             except HTTPException as e:
                 if not items:
                     why = f": {e.detail}" if e.status_code != 503 else ""  # 503 is our setup (no AI key), not the user's business
@@ -486,7 +488,9 @@ async def voice(message: Message) -> None:
         return
     try:
         audio = await message.bot.download(message.voice or message.video_note)
+        started = time.perf_counter()
         text = await asyncio.to_thread(speech.transcribe, audio.read())
+        log.info("took speech %.0f ms", (time.perf_counter() - started) * 1000)
     except Exception:
         log.exception("voice")
         text = ""

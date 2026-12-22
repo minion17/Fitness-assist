@@ -591,6 +591,12 @@ def test_reminder_settings_and_collect(client, seeded):
     noon = [(t, card) for chat, t, card, _ in client.portal.call(run, (12, 1)) if chat == tg2]
     assert [t for t, _ in noon] == ["💧 Некс на связи: выпито 0,25 л из 2,5 л. Выпей стакан сейчас."]
     assert noon[0][1]().startswith(b"\x89PNG")  # the card renders
+    # a training day: the workout poster with the week's count, and a button into the workout
+    tg3 = random.randint(3 * 10**9, 4 * 10**9)
+    client.put("/api/profile", headers={"Authorization": f"tma {make_init_data({**USER, 'id': tg3})}"},
+               json={**PROFILE, "training_days": list(range(7))})
+    gym = [(t, card, b) for chat, t, card, b in client.portal.call(run, (9, 5)) if chat == tg3 and "тренировку" in t]
+    assert len(gym) == 1 and gym[0][1]().startswith(b"\xff\xd8") and gym[0][2] == [("💪 Начать тренировку", "app:open=workout")]
 
 
 def test_reminders_daily_cap_leaves_what_the_user_set_up(client, seeded):
@@ -745,6 +751,8 @@ def test_cards_render_in_every_theme():
             cards.story_duel("Егор", "Саша", 3, 1, "workouts", 3, False, "setly_bot", theme),
         ):
             assert png[:8] == b"\x89PNG\r\n\x1a\n" and len(png) < 400_000
+    for jpg in (cards.workout(3, 4, 37, 320, "Сплит А"), cards.workout(9, 7, 120, 1250, "Очень длинное название дня программы")):
+        assert jpg[:3] == b"\xff\xd8\xff" and len(jpg) < 300_000  # the poster has a photo in it: JPEG
 
 
 def test_bot_greeting_handles_empty_and_invisible_names():

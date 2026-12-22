@@ -132,6 +132,19 @@ async def habit_reminders(session, user: User, now: datetime) -> list[tuple[str,
     return out
 
 
+async def workout_card(session, user: User, p: Profile, today: date) -> Render:
+    """The poster: this week's workouts done of those planned, and today's — time, rough burn, the day of the plan."""
+    from backend.bot.chat import day_minutes, next_workout
+
+    monday = today - timedelta(days=today.weekday())
+    done = await session.scalar(select(func.count(WorkoutLog.id)).where(
+        WorkoutLog.user_id == user.id, WorkoutLog.completed_at.is_not(None), WorkoutLog.started_at >= local_start(monday))) or 0
+    day = await next_workout(session, user, p)
+    minutes = day_minutes(day) if day else p.session_minutes or 45
+    kcal = round(5 * float(p.weight_kg or 70) * minutes / 60)  # strength training ≈ 5 MET
+    return Render(cards.workout, done, len(p.training_days), minutes, kcal, day.day_name if day else "Своя")
+
+
 async def day_one(session, user: User, today) -> tuple[str, str, Render, Buttons]:
     """The evening of the first day: what got logged, and one small step for tomorrow."""
     eaten, t = await eaten_today(session, user, local_start(today))
@@ -409,7 +422,7 @@ async def candidates(session, user: User, cfg: ReminderSettings, now: datetime) 
                 WorkoutLog.user_id == user.id, WorkoutLog.started_at >= local_start(today)).limit(1))
             if not trained:
                 out.append((f"{today}:workout", "🏋️ Некс зовёт на тренировку: сегодня твой день, веса подставлены с прошлого раза.",
-                            NO_CARD, None))
+                            await workout_card(session, user, p, today), [("💪 Начать тренировку", "app:open=workout")]))
     if getattr(cfg, "checkin", False) and due(cfg.checkin_at or "09:00", now) and \
             not await session.get(DailyCheckin, (user.id, today)):
         out.append((f"{today}:checkin", "☀️ Доброе утро! Некс на связи: как спалось?", NO_CARD,

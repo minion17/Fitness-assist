@@ -876,7 +876,7 @@ test('home: secondary actions stay behind the tools button, the day menu is alwa
   const empty: FoodDay = { date: '', items: [], totals: { kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0 } }
   render(<Home name="Егор" level={1} streak={0} day={empty} logs={[]} water={{ ml: 0, goal_ml: 2000 }} aiEnabled={false} canEdit
     onFood={vi.fn()} onNutrition={vi.fn()} onWorkouts={vi.fn()} onWater={vi.fn()}
-    habits={<div>Блок привычек</div>} quests={<div>Блок заданий</div>} weight={<div>Блок веса</div>} />)
+    habits={() => <div>Блок привычек</div>} quests={<div>Блок заданий</div>} weight={<div>Блок веса</div>} />)
   expect(screen.queryByText('Блок привычек')).toBeNull()
   expect(screen.queryByText('Блок заданий')).toBeNull()
   expect(screen.queryByText('Блок веса')).toBeNull()

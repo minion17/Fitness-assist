@@ -14,9 +14,10 @@ const PRESETS = [
 ]
 const MAX = 8
 
-export default function Habits({ habits, onChange, onQueued }: { habits: Habit[]; onChange: (list: Habit[]) => void; onQueued?: () => void }) {
+export default function Habits({ habits, onChange, onQueued, inline = false }: { inline?: boolean; habits: Habit[]; onChange: (list: Habit[]) => void; onQueued?: () => void }) {
   const [editing, setEditing] = useState(false)
-  const [expanded, setExpanded] = useState(false)
+  const [expanded, setExpanded] = useState(inline)
+  const showEditor = editing || (inline && !habits.length)
   const [title, setTitle] = useState('')
   const [error, setError] = useState('')
   const [removed, setRemoved] = useState<Habit | null>(null) // just removed: «Вернуть» for a few seconds
@@ -53,7 +54,7 @@ export default function Habits({ habits, onChange, onQueued }: { habits: Habit[]
   const has = (t: string) => habits.some((h) => h.title.toLowerCase() === t.toLowerCase())
   const done = habits.filter((h) => h.done).length
 
-  if (!habits.length && !editing) {
+  if (!habits.length && !showEditor) {
     return (
       <button className="home-row" onClick={() => { setEditing(true); setExpanded(true) }}>
         <span className="home-row-icon" aria-hidden="true"><Icon name="check" /></span>
@@ -65,15 +66,15 @@ export default function Habits({ habits, onChange, onQueued }: { habits: Habit[]
 
   return (
     <div className="habits">
-      <button className="home-row habits-head" type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+      {!inline && <button className="home-row habits-head" type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
         <span className="home-row-icon" aria-hidden="true"><Icon name="check" /></span>
         <span className="step-text"><b>Привычки{habits.length ? ` · ${done} из ${habits.length}` : ''}</b></span>
         <span className={`step-go${expanded ? ' open' : ''}`} aria-hidden="true"><Chevron dir="right" /></span>
-      </button>
+      </button>}
 
-      {expanded && <button className="link habits-edit-toggle" onClick={() => { setEditing(!editing); setError('') }}>{editing ? 'Готово' : 'Изменить'}</button>}
+      {expanded && (!inline || habits.length > 0) && <button className="link habits-edit-toggle" onClick={() => { setEditing(!editing); setError('') }}>{editing ? 'Готово' : 'Изменить'}</button>}
 
-      {expanded && !editing && (
+      {expanded && !showEditor && (
         <div className="habit-chips habit-today" role="group" aria-label="Привычки на сегодня">
           {habits.map((h) => (
             <button key={h.id} className="habit-chip" aria-pressed={h.done} onClick={() => tick(h)}>
@@ -84,7 +85,7 @@ export default function Habits({ habits, onChange, onQueued }: { habits: Habit[]
         </div>
       )}
 
-      {expanded && editing && (
+      {expanded && showEditor && (
         <div className="habit-edit">
           {habits.length > 0 && <p className="sub">Во сколько напомнить, если привычка не отмечена. Отметить можно прямо в чате.</p>}
           {removed && <p className="sub habit-removed" role="status">Убрали «{removed.title}» · <button className="link" onClick={async () => { if (await send(`/api/habits/${removed.id}/restore`, { method: 'POST' })) setRemoved(null) }}>Вернуть</button></p>}

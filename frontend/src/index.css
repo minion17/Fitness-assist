@@ -3002,7 +3002,9 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 .intake-actions { display: flex; flex-direction: column; gap: 8px; }
 .intake-consent { display: flex; flex-direction: column; gap: 12px; }
 
-/* the glass opens right under the water row, inside the day card */
+.day-menu > .habits { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding: 12px 0; }
+.day-menu .habits-edit-toggle { order: 1; margin: 0 0 0 auto; }
+.day-menu .habit-today .habit-chip { flex: 0 1 auto; max-width: 100%; overflow-wrap: anywhere; }
 .day-menu .card.water { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; margin: 0; padding: 12px 0 14px; }
 
 /* Profile: streak flame, the path to the goal, NEX avatar picker */

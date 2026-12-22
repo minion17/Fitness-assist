@@ -151,7 +151,7 @@ export default function Home(props: {
   tTip?: string | null
   intro?: React.ReactNode
   quests?: React.ReactNode
-  habits?: React.ReactNode
+  habits?: (inline: boolean) => ReactNode
   habitsDone?: [number, number] // done, total: they count in the day's ring
   weight?: React.ReactNode // quick weigh-in, below the day's main cards
   repeat?: { title: string; kcal: number; run: () => void } | null
@@ -254,7 +254,8 @@ export default function Home(props: {
         </DayMenuRow>
         {waterOpen && <WaterCard water={water} canEdit={props.canEdit} onWater={props.onWater} onPortion={choosePortion} />}
         <DayMenuRow label="Тренировки" icon="dumbbell" value={props.loading ? '…' : trained ? 'Выполнено' : restDay ? 'День отдыха' : next ? next.day_name : 'Выбрать программу'} onClick={props.onWorkouts} />
-        {hTotal > 0 && <DayMenuRow label="Привычки" icon="check" value={`${hDone} / ${hTotal}`} ratio={hDone / hTotal} onClick={() => setHabitsOpen(true)} />}
+        {props.habits && <DayMenuRow label="Привычки" icon="check" expanded={habitsOpen} value={hTotal ? `${hDone} / ${hTotal}` : 'Добавить'} ratio={hTotal ? hDone / hTotal : undefined} onClick={() => setHabitsOpen(v => !v)} />}
+        {habitsOpen && props.habits?.(true)}
         <DayMenuRow label="Белок" icon="leaf" value={props.loading ? '…' : `${fmt(day.totals.protein_g)}${targets?.protein ? ` / ${fmt(targets.protein)}` : ''} г`} ratio={targets?.protein ? day.totals.protein_g / targets.protein : undefined} onClick={props.onNutrition} />
       </section>
 
@@ -262,9 +263,8 @@ export default function Home(props: {
       {props.canEdit && !props.loading && props.tTip && <TestosteroneTip text={props.tTip} />}
       {props.canEdit && !props.loading && <Fasting home refresh={day.totals.kcal} />}
       {props.canEdit && !props.loading && <Faq />}
-      {habitsOpen && <Sheet title="Привычки" onClose={() => setHabitsOpen(false)}>{props.habits}</Sheet>}
       {arranging && <Sheet title="Дополнительные действия" onClose={() => setArranging(false)}>
-        <div className="home-extra-actions">{props.habits}{props.quests}{props.weight}
+        <div className="home-extra-actions">{props.habits?.(false)}{props.quests}{props.weight}
           {props.usual && <UsualCard {...props.usual} />}
           {props.repeat && <button className="btn btn-ghost" onClick={props.repeat.run}>↻ {props.repeat.title.toLowerCase()} · {fmt(props.repeat.kcal)} ккал</button>}
         </div>

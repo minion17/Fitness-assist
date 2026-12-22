@@ -43,3 +43,23 @@ def test_bodyweight_can_add_one_rep_without_adding_weight():
         "reps":[11,11],"weight_kg":0,
     }
     assert decide("8-10", 2, rows, NOW + timedelta(days=7), bodyweight_progression=True)["next_target"] is None
+
+
+@pytest.mark.parametrize("previous,current,effort,age,expected", [
+    ("зелёная, стопа", "зелёная, стопа", "easy", 2, "less_assistance"),
+    ("зелёная, колено", "зелёная, стопа", "easy", 2, "hold"),
+    (None, None, "easy", 2, "assistance_unknown"),
+    ("зелёная, стопа", "зелёная, стопа", "hard", 2, "hard"),
+    ("зелёная, стопа", "зелёная, стопа", "easy", 7, "return"),
+])
+def test_band_uses_matching_setup_not_weight(previous, current, effort, age, expected):
+    first = log(age+2, weight=0)
+    last = log(age, weight=0, effort=effort)
+    for event, band in ((first, previous), (last, current)):
+        for s in event["sets"]:
+            s["assistance"] = band
+    result = decide("8-10", 2, [last, first], NOW, band_assisted=True)
+    assert result["code"] == expected
+    if expected == "less_assistance":
+        assert result["next_target"] is None
+        assert "меньшей" in result["message"]

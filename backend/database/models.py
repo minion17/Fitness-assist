@@ -406,6 +406,7 @@ class WorkoutSet(Base):
     reps: Mapped[int | None] = mapped_column(Integer)
     duration_seconds: Mapped[int | None] = mapped_column(Integer)
     weight_kg: Mapped[float] = mapped_column(Float, default=0)
+    assistance: Mapped[str | None] = mapped_column(String(80))  # band/attachment label, never kg
     effort: Mapped[str | None] = mapped_column(String(5))  # how this set felt: easy / ok / hard
 
 

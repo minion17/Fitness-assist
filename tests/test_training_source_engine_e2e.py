@@ -103,3 +103,70 @@ def test_intake_survives_old_client_and_new_plan_replaces_only_preference(client
     assert req("GET","/api/profile")["training_intake"]["priority"] == "pushups"
     after = next(row for row in req("GET","/api/programs") if row["id"] == original["id"])
     assert after["days"] == original["days"]
+
+
+def test_band_setup_survives_journal_and_drives_feedback(client, seeded):
+    h = new_user_headers()
+    def req(method, path, **kwargs):
+        result = client.request(method, path, headers=h, **kwargs)
+        assert result.status_code == 200, result.text
+        return result.json()
+    req("PUT", "/api/profile", json=_profile(sessions_per_week=2))
+    preview = req("POST", "/api/programs/generate/preview", json={
+        "goal":"gain_muscle","priority":"first_pullup","equipment":["Турник","Резина"],"cycle_weeks":4,
+    })
+    program = req("POST","/api/programs",json={"adaptive":True,"cycle_weeks":4,"name":"QA band",
+        "days":[{"name":d["name"],"exercises":d["exercises"]} for d in preview["days"]]})
+    day = program["days"][0]
+    movement = day["exercises"][0]
+    assert movement["source_id"] == "Band_Assisted_Pull-Up"
+    for offset in (3,1):
+        log_id = req("POST","/api/workout-logs",json={"program_day_id":day["id"]})["id"]
+        for i in range(1,movement["sets"]+1):
+            row=req("POST",f"/api/workout-logs/{log_id}/sets",json={
+                "exercise_id":movement["exercise_id"],"set_number":i,"reps":8,"weight_kg":0,"assistance":"зелёная, стопа",
+            })
+            assert row["record"] is None
+            req("POST",f"/api/workout-logs/{log_id}/sets/{row['id']}/effort",json={"effort":"easy"})
+        req("POST",f"/api/workout-logs/{log_id}/complete")
+        assert req("GET", f"/api/workout-logs/{log_id}")["sets"][0]["assistance"] == "зелёная, стопа"
+        async def move():
+            ended=clock.now()-timedelta(days=offset)
+            async with SessionLocal() as session:
+                await session.execute(update(WorkoutLog).where(WorkoutLog.id==log_id).values(started_at=ended-timedelta(minutes=25),completed_at=ended))
+                await session.commit()
+        client.portal.call(move)
+    rows=req("GET",f"/api/programs/{program['id']}/days/{day['id']}/feedback")
+    row=next(r for r in rows if r["exercise_id"]==movement["exercise_id"])
+    assert row["code"]=="less_assistance"
+    assert row["next_target"] is None
+
+
+def test_first_pullup_is_earned_only_after_unassisted_set(client, seeded):
+    h=new_user_headers()
+    def req(method,path,**kwargs):
+        r=client.request(method,path,headers=h,**kwargs)
+        assert r.status_code==200,r.text
+        return r.json()
+    req("PUT","/api/profile",json=_profile(sessions_per_week=2))
+    plan=req("POST","/api/programs/generate/preview",json={
+        "goal":"maintain","priority":"first_pullup","equipment":["Турник","Резина"],"cycle_weeks":4})
+    target=plan["strength_target"]
+    assert target and target["reps"]==1 and target["weight_kg"]==0
+    movement=plan["days"][0]["exercises"][0]["exercise_id"]
+    assert target["exercise_id"]!=movement
+    program=req("POST","/api/programs",json={"adaptive":True,"cycle_weeks":4,"name":"First pullup QA",
+        "strength_target":target,"days":[{"name":d["name"],"exercises":d["exercises"]} for d in plan["days"]]})
+    day=program["days"][0]["id"]
+    def reached():
+        return next(p for p in req("GET","/api/programs") if p["id"]==program["id"])["strength_target"]["reached"]
+    for eid,aid in [(movement,"зелёная, стопа"),(target["exercise_id"],None)]:
+        log=req("POST","/api/workout-logs",json={"program_day_id":day})["id"]
+        if aid is None:
+            bad=client.post(f"/api/workout-logs/{log}/sets",headers=h,json={"exercise_id":eid,"set_number":1,"reps":1,
+                "assistance":"зелёная, стопа"})
+            assert bad.status_code==422
+        req("POST",f"/api/workout-logs/{log}/sets",json={"exercise_id":eid,"set_number":1,"reps":1,"weight_kg":0,"assistance":aid})
+        assert not reached()
+        req("POST",f"/api/workout-logs/{log}/complete")
+        assert reached()==(aid is None)

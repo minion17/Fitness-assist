@@ -6,7 +6,7 @@ import { plural } from './plural'
 import { api, postJson } from './telegram'
 import type { Program } from './types'
 
-type Row = { reps: string; weight: string }
+type Row = { reps: string; weight: string; assistance?: string }
 type Result = { xp_awarded: number; xp_note: string | null; tip: string | null }
 
 const iso = (d: Date) => d.toLocaleDateString('sv-SE')
@@ -28,8 +28,10 @@ export default function PastWorkout({ program, dayId, onDone, onClose }: { progr
   const pick = (newId: number) => { setId(newId); const d = program.days.find((x) => x.id === newId); if (d) setRows(plan(d)) }
   const edit = (ei: number, si: number, patch: Partial<Row>) => setRows(rows.map((r, i) => i !== ei ? r : r.map((x, j) => j === si ? { ...x, ...patch } : x)))
   const timed = (ei: number) => day.exercises[ei].unit === 'seconds' || /сек/i.test(day.exercises[ei].reps)
+  const band = (ei: number) => day.exercises[ei].source_id === "Band_Assisted_Pull-Up"
   const sets = rows.flatMap((r, ei) => r.filter((x) => num(x.reps) > 0).map((x, si) => ({
-    exercise_id: day.exercises[ei].exercise_id, set_number: si + 1, weight_kg: num(x.weight),
+    exercise_id: day.exercises[ei].exercise_id, set_number: si + 1, weight_kg: band(ei) ? 0 : num(x.weight),
+    ...(band(ei) && x.assistance?.trim() ? {assistance:x.assistance.trim()} : {}),
     ...(timed(ei) ? { duration_seconds: Math.round(num(x.reps)) } : { reps: Math.round(num(x.reps)) }),
   })))
 
@@ -77,7 +79,8 @@ export default function PastWorkout({ program, dayId, onDone, onClose }: { progr
             <div className="past-set" key={si}>
               <span className="sub">{si + 1}</span>
               <label><input inputMode="numeric" aria-label={`${e.name}, подход ${si + 1}: ${timed(ei) ? 'секунды' : 'повторы'}`} value={x.reps} onChange={(ev) => edit(ei, si, { reps: ev.target.value.replace(/\D/g, '').slice(0, 4) })} /> {timed(ei) ? 'сек' : 'повт.'}</label>
-              <label><input inputMode="decimal" aria-label={`${e.name}, подход ${si + 1}: вес`} value={x.weight} placeholder="0" onChange={(ev) => edit(ei, si, { weight: ev.target.value.replace(/[^\d.,]/g, '').slice(0, 5) })} /> кг</label>
+              {band(ei) ? <label><input aria-label={`${e.name}, подход ${si + 1}: помощь резинки`} value={x.assistance ?? ''} maxLength={80} placeholder="Цвет, опора" onChange={ev=>edit(ei,si,{assistance:ev.target.value})}/></label> :
+              <label><input inputMode="decimal" aria-label={`${e.name}, подход ${si + 1}: вес`} value={x.weight} placeholder="0" onChange={(ev) => edit(ei, si, { weight: ev.target.value.replace(/[^\d.,]/g, '').slice(0, 5) })} /> кг</label>}
               <button className="link" aria-label="Убрать подход" onClick={() => setRows(rows.map((r, i) => i === ei ? r.filter((_, j) => j !== si) : r))}>✕</button>
             </div>
           ))}

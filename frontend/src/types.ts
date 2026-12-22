@@ -16,7 +16,7 @@ export type FoodItem = Macros & { id: number; meal_type: MealType; snack_slot?: 
 export type FoodDay = { date: string; items: FoodItem[]; totals: Macros }
 
 export type PlannedExercise = {
-  exercise_id: number; name: string; sets: number; reps: string; rest_seconds: number; notes: string | null; unit?: 'reps' | 'seconds'; superset?: number | null; planned_weights?: (number | null)[] | null
+  exercise_id: number; name: string; source_id?: string | null; sets: number; reps: string; rest_seconds: number; notes: string | null; unit?: 'reps' | 'seconds'; superset?: number | null; planned_weights?: (number | null)[] | null
 }
 export type ProgramDay = { id: number; day_name: string; day_order: number; exercises: PlannedExercise[] }
 export type Program = {
@@ -85,13 +85,13 @@ export function latestValues(ms: Measurement[]): Partial<Record<MeasureKey, { va
 }
 
 // "В прошлый раз": sets from the latest workout with this exercise (GET /api/exercises/last)
-export type LastSet = { reps: number | null; duration_seconds: number | null; weight_kg: number }
+export type LastSet = { reps: number | null; duration_seconds: number | null; weight_kg: number; assistance?: string | null }
 export type Effort = 'easy' | 'ok' | 'hard'
 export type Last = Record<string, { date: string; sets: LastSet[]; effort?: Effort | null; history?: { weight_kg: number; reps: number }[] }>
 
 const kg = (n: number) => n.toLocaleString('ru-RU', { maximumFractionDigits: 2 })
 export function lastLabel(sets: LastSet[]): string {
-  const one = (x: LastSet) => x.duration_seconds != null ? `${x.duration_seconds} с${x.weight_kg ? ` · ${kg(x.weight_kg)} кг` : ''}`
+  const one = (x: LastSet) => x.assistance ? `${x.reps} повт. · ${x.assistance}` : x.duration_seconds != null ? `${x.duration_seconds} с${x.weight_kg ? ` · ${kg(x.weight_kg)} кг` : ''}`
     : x.weight_kg ? `${kg(x.weight_kg)} кг × ${x.reps}` : `${x.reps} повт.`
   const parts = sets.map(one)
   if (parts.every((p) => p === parts[0])) return parts.length > 1 ? `${parts.length} подх. по ${parts[0]}` : parts[0]

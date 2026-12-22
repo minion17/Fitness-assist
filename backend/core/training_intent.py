@@ -205,6 +205,12 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
         results.append({"name":day["name"], "estimated_minutes":estimate(), "exercises":items})
     target = (dict(exercise_id=anchor_by_source[ids[0]].id, reps=target_reps,
                    weight_kg=target_weight_kg or 0) if target_reps is not None and anchor_for_target in ids else None)
+    if priority == "first_pullup":
+        strict = next((e for e in exercises if getattr(e, "source_id", None) == PULLUPS and e.owner_user_id is None
+                       and not (set(e.equipment or []) - have)), None)
+        if strict is None:
+            raise IntentError("Не найдена карточка самостоятельных подтягиваний")
+        target = dict(exercise_id=strict.id, reps=1, weight_kg=0)
     if INCLINE in ids or ASSISTED in ids:
         reason += " Начинаем с облегчённого варианта и фиксируем первый рабочий подход."
     return {"strength_target":target,"goal":goal, "goal_label":label, "priority":priority,

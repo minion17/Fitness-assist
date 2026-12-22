@@ -15,7 +15,7 @@ ADVICE = {
 }
 
 
-def decide(reps, count, history, now, *, load_step_kg=None, bodyweight_progression=False):
+def decide(reps, count, history, now, *, load_step_kg=None, bodyweight_progression=False, band_assisted=False):
     target = re.fullmatch(r"\s*(\d{1,2})(?:\s*[-–—]\s*(\d{1,2}))?\s*", reps)
     if not target or not 1 <= count <= 50:
         return None
@@ -33,6 +33,16 @@ def decide(reps, count, history, now, *, load_step_kg=None, bodyweight_progressi
         return valid(event) and all(s["reps"] >= high and s["effort"] == "easy" for s in event["sets"])
 
     def result(code):
+        if band_assisted:
+            band_messages = {
+                "assistance_unknown": "Запиши конкретную резинку и положение опоры (стопа или колено). Без этого нагрузки несопоставимы.",
+                "less_assistance": "Два сопоставимых занятия с запасом. Попробуй небольшое снижение помощи с резинкой меньшей поддержки, если техника сохраняется; иначе верни прежнюю.",
+                "hold": "Оставь ту же резинку и положение опоры, пока нет двух сопоставимых лёгких занятий.",
+                "hard": "Не уменьшай помощь. Если тяжело выполнять чистые повторы, возьми резинку с большей поддержкой.",
+                "below_range": "Не добрал повторы. Выбери больше помощи или посильное число повторов.",
+                "more_reps": "С той же резинкой и опорой постепенно добирай повторы, сохраняя технику и запас.",
+            }
+            return {"code": code, "message": band_messages.get(code) or ADVICE[code], "next_target": None}
         message = ADVICE[code]
         next_target = None
         if code not in ("baseline", "return", "insufficient"):
@@ -81,6 +91,13 @@ def decide(reps, count, history, now, *, load_step_kg=None, bodyweight_progressi
     if not valid(last):
         return result("insufficient")
     sets = last["sets"]
+    def setup(event):
+        if not valid(event) or any(s.get("weight") != 0 or not (s.get("assistance") or "").strip() for s in event["sets"]):
+            return None
+        labels = {" ".join(s["assistance"].casefold().split()) for s in event["sets"]}
+        return next(iter(labels)) if len(labels) == 1 else None
+    if band_assisted and setup(last) is None:
+        return result("assistance_unknown")
     if any(s["effort"] == "hard" for s in sets):
         return result("hard")
     if any(s["reps"] < low for s in sets):
@@ -91,6 +108,8 @@ def decide(reps, count, history, now, *, load_step_kg=None, bodyweight_progressi
         prev = history[1]
         if 0 < (now.date() - local_date(prev)).days < 7 or (now.date() == local_date(prev)):
             if local_date(prev) != local_date(last) and ready(prev):
+                if band_assisted:
+                    return result("less_assistance" if setup(last) == setup(prev) else "hold")
                 weights = {s["weight"] for e in [last, prev] for s in e["sets"]}
                 if len(weights) == 1:
                     kg = next(iter(weights))

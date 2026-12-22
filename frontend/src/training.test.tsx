@@ -144,3 +144,54 @@ test('session menu groups actions and progress belongs to the current exercise',
   view.unmount()
   vi.restoreAllMocks()
 })
+
+test('band assisted pull-ups record the band setup rather than kilograms', async () => {
+  const assisted = { ...program, goal:'nextly_adaptive_v1', days:[{...program.days[0],exercises:[{
+    ...program.days[0].exercises[0], name:'Подтягивания с резиновой петлёй', source_id:'Band_Assisted_Pull-Up'
+  }]}] }
+  apiMock.mockImplementation(async url => url.startsWith('/api/exercises/last') ? {} : url.endsWith('/feedback') ? []
+    : url === '/api/workout-logs' ? {id:99} : url.endsWith('/sets') ? {id:2,record:null} : null)
+  render(<Workouts programs={[assisted]} logs={[]} programId={1} onSelectProgram={() => {}} canEdit onChanged={() => {}} />)
+  fireEvent.click(screen.getByRole('button',{name:'Начать тренировку'}))
+  const input=screen.getByLabelText(/подход 1, помощь резинки/)
+  fireEvent.change(input,{target:{value:'зелёная, стопа'}})
+  fireEvent.click(screen.getByRole('button',{name:'Сохранить подход 1'}))
+  await waitFor(()=>expect(apiMock.mock.calls.some(([url])=>url==='/api/workout-logs/99/sets')).toBe(true))
+  const body=JSON.parse(apiMock.mock.calls.find(([url])=>url==='/api/workout-logs/99/sets')![1]!.body as string)
+  expect(body).toMatchObject({exercise_id:7,weight_kg:0,assistance:'зелёная, стопа'})
+})
+
+test('first unassisted pull-up is an explicit one-rep test, not prescribed automatically', async () => {
+  const assisted = { ...program, goal:'nextly_adaptive_v1',
+    strength_target:{exercise_id:18,weight_kg:0,reps:1,reached:false},
+    days:[{...program.days[0],exercises:[{...program.days[0].exercises[0],
+    name:'Подтягивания с резиновой петлёй', source_id:'Band_Assisted_Pull-Up'}]}] }
+  apiMock.mockImplementation(async url => url.startsWith('/api/exercises/last') ? {} : url.endsWith('/feedback') ? []
+    : url === '/api/workout-logs' ? {id:99} : url.endsWith('/sets') ? {id:2,record:null} : null)
+  render(<Workouts programs={[assisted]} logs={[]} programId={1} onSelectProgram={() => {}} canEdit onChanged={() => {}} />)
+  fireEvent.click(screen.getByRole('button',{name:'Начать тренировку'}))
+  fireEvent.click(screen.getByRole('button',{name:'Попробовать одно подтягивание без резинки'}))
+  expect(screen.getByLabelText('Подтягивания, подход 1, повторы')).toHaveProperty('value','1')
+  expect(screen.queryByLabelText('Подтягивания, подход 2, повторы')).toBeNull()
+  fireEvent.click(screen.getByRole('button',{name:'Вернуться к резинке'}))
+  expect(screen.getByLabelText(/подход 2, помощь резинки/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button',{name:'Попробовать одно подтягивание без резинки'}))
+  fireEvent.click(screen.getByRole('button',{name:'Сохранить подход 1'}))
+  await waitFor(()=>expect(apiMock.mock.calls.some(([url])=>url==='/api/workout-logs/99/sets')).toBe(true))
+  const body=JSON.parse(apiMock.mock.calls.find(([url])=>url==='/api/workout-logs/99/sets')![1]!.body as string)
+  expect(body).toMatchObject({exercise_id:18,reps:1,weight_kg:0})
+  expect(body.assistance).toBeUndefined()
+})
+
+test('a retrospectively logged band set records assistance, not load', async () => {
+  const {default:PastWorkout}=await import('./PastWorkout')
+  const assisted={...program,days:[{...program.days[0],exercises:[{...program.days[0].exercises[0],
+    name:'Подтягивания с резиновой петлёй',source_id:'Band_Assisted_Pull-Up'}]}]}
+  apiMock.mockResolvedValue({xp_awarded:0,xp_note:null,tip:null})
+  render(<PastWorkout program={assisted} dayId={11} onDone={()=>{}} onClose={()=>{}}/>)
+  fireEvent.change(screen.getByLabelText(/подход 1: помощь резинки/),{target:{value:'синяя, колено'}})
+  fireEvent.click(screen.getByRole('button',{name:/Сохранить ·/}))
+  await waitFor(()=>expect(apiMock.mock.calls.some(([url])=>url==='/api/workout-logs/past')).toBe(true))
+  const body=JSON.parse(apiMock.mock.calls.find(([url])=>url==='/api/workout-logs/past')![1]!.body as string)
+  expect(body.sets[0]).toMatchObject({weight_kg:0,assistance:'синяя, колено'})
+})

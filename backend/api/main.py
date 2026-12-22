@@ -22,7 +22,7 @@ from backend.core.gamification import MIN_WORKOUT_MINUTES, MIN_WORKOUT_SETS, lev
 from backend.core.nutrition import daily_targets
 from backend.core.plan import MARK, build as build_plan
 from backend.core.training_feedback import ADAPTIVE_PROGRAM, decide as training_feedback
-from backend.core.training_intent import IntentError, build_preview
+from backend.core.training_intent import ASSISTED, PULLUPS, IntentError, build_preview
 from backend.core.programs import recommend, training_level
 from backend.api.ai import router as ai_router
 from backend.api.daily import router as daily_router
@@ -479,7 +479,7 @@ async def list_programs(tg: dict | None = Depends(optional_telegram_user), sessi
                     "id": d.id, "day_name": d.day_name, "day_order": d.day_order,
                     "exercises": [
                         {
-                            "exercise_id": i.exercise_id, "name": i.exercise.name, "sets": i.sets,
+                            "exercise_id": i.exercise_id, "name": i.exercise.name, "source_id": i.exercise.source_id, "sets": i.sets,
                             "reps": i.reps, "rest_seconds": i.rest_seconds, "notes": i.notes, "unit": i.unit, "superset": i.superset, "planned_weights": i.planned_weights,
                         }
                         for i in d.items
@@ -530,8 +530,19 @@ async def save_personal_program(body: PersonalProgramIn, user: User, session: As
     if body.adaptive and body.cycle_weeks and not 2 <= len(body.days) <= 4:
         raise HTTPException(422, "Для цикла нужно от 2 до 4 разных дней")
     ids = {item.exercise_id for day in body.days for item in day.exercises}
-    if body.strength_target and (not body.adaptive or body.strength_target.exercise_id not in ids):
-        raise HTTPException(422, "Движение силовой цели должно входить в план")
+    if body.strength_target:
+        target = body.strength_target
+        if not body.adaptive:
+            raise HTTPException(422, "Движение силовой цели должно входить в план")
+        if target.exercise_id not in ids:
+            # The first unassisted rep is a milestone for a band-assisted plan,
+            # not a prescribed working exercise. Allow only that exact catalog pair.
+            strict = await session.get(Exercise, target.exercise_id)
+            band = await session.scalar(select(Exercise.id).where(
+                Exercise.id.in_(ids), Exercise.source_id == ASSISTED, Exercise.owner_user_id.is_(None)))
+            if not (strict and strict.source_id == PULLUPS and strict.owner_user_id is None
+                    and band and target.reps == 1 and target.weight_kg == 0):
+                raise HTTPException(422, "Движение силовой цели должно входить в план")
     existing = set((await session.scalars(select(Exercise.id).where(Exercise.id.in_(ids), (Exercise.owner_user_id.is_(None)) | (Exercise.owner_user_id == user.id)))).all())
     if ids != existing or not body.name.strip() or any(not d.name.strip() or any(not e.reps.strip() for e in d.exercises) for d in body.days):
         raise HTTPException(422, "Проверь название, упражнения и повторения")
@@ -627,18 +638,19 @@ async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends
     now = clock.now()
     out = []
     for item in day.items:
-        # V1 cannot compare assistance, circulation through a circuit, or timed exercises safely.
-        if item.unit != "reps" or item.superset or set(item.exercise.equipment or []) & {"Резина", "Эспандер"}:
+        band = item.exercise.source_id == ASSISTED
+        # Other types of assistance, circuits and timed sets remain incomparable.
+        if item.unit != "reps" or item.superset or (not band and set(item.exercise.equipment or []) & {"Резина", "Эспандер"}):
             continue
-        if "assist" in (item.exercise.source_id or "").lower() or sum(i.exercise_id == item.exercise_id for i in day.items) != 1:
+        if (not band and "assist" in (item.exercise.source_id or "").lower()) or sum(i.exercise_id == item.exercise_id for i in day.items) != 1:
             continue
         events = [dict(at=log.completed_at, sets=[
-            dict(number=x.set_number, reps=x.reps, duration=x.duration_seconds, weight=x.weight_kg,
+            dict(number=x.set_number, reps=x.reps, duration=x.duration_seconds, weight=x.weight_kg, assistance=getattr(x, "assistance", None),
                  effort="hard" if log.effort == "hard" else x.effort)
             for x in log.sets if x.exercise_id == item.exercise_id
         ]) for log in logs]
         if advice := training_feedback(item.reps, item.sets, events, now,
-                load_step_kg=getattr(item, "load_step_kg", None),
+                load_step_kg=getattr(item, "load_step_kg", None), band_assisted=band,
                 bodyweight_progression=item.exercise.source_id in {"Pushups", "Incline_Push-Up", "Pullups", "Parallel_Bar_Dip"}):
             out.append({"exercise_id": item.exercise_id, **advice})
     return out
@@ -901,6 +913,17 @@ class WorkoutSetIn(BaseModel):
     reps: int | None = Field(default=None, gt=0, le=500)
     duration_seconds: int | None = Field(default=None, gt=0, le=86400)
     weight_kg: float = Field(default=0, ge=0, le=500)
+    assistance: str | None = Field(default=None, max_length=80)
+
+    @field_validator("assistance")
+    @classmethod
+    def clean_assistance(cls, value):
+        return " ".join(value.split()) or None if value is not None else None
+
+
+def validate_assistance(body: WorkoutSetIn, exercise: Exercise):
+    if body.assistance is not None and (exercise.source_id != ASSISTED or body.weight_kg != 0 or body.duration_seconds is not None):
+        raise HTTPException(422, "Помощь резинки записывается отдельно от веса и времени")
 
 
 async def own_workout(log_id: int, user: User, session: AsyncSession) -> WorkoutLog:
@@ -936,7 +959,8 @@ async def log_set(
         raise HTTPException(404, "Упражнение не найдено")
     if (body.reps is None) == (body.duration_seconds is None):
         raise HTTPException(422, "Укажи повторы или время")
-    record = await personal_record(session, user, body)  # before adding: compare with what was there
+    validate_assistance(body, exercise)
+    record = None if exercise.source_id == ASSISTED else await personal_record(session, user, body)  # do not compare band setups as weight/rep PR
     ws = WorkoutSet(workout_log_id=w.id, **body.model_dump())
     session.add(ws)
     await session.commit()
@@ -1100,6 +1124,7 @@ async def past_workout(body: PastWorkoutIn, tg: dict = Depends(telegram_user), s
             raise HTTPException(404, "Упражнение не найдено")
         if (s.reps is None) == (s.duration_seconds is None):
             raise HTTPException(422, "Укажи повторы или время")
+        validate_assistance(s, exercise)
     w = WorkoutLog(user_id=user.id, program_day_id=body.program_day_id, title=body.title, started_at=started, completed_at=completed, after=True)
     w.sets = [WorkoutSet(**s.model_dump()) for s in body.sets]
     session.add(w)
@@ -1169,7 +1194,7 @@ async def workout_log_detail(log_id: int, tg: dict = Depends(telegram_user), ses
     )).all()
     return {"sets": [{"id": item.id, "name": name, "set_number": item.set_number,
                       "reps": item.reps, "duration_seconds": item.duration_seconds,
-                      "weight_kg": item.weight_kg} for item, name in rows]}
+                      "weight_kg": item.weight_kg, "assistance": item.assistance} for item, name in rows]}
 
 
 @app.get("/api/exercises/last")
@@ -1191,7 +1216,7 @@ async def last_sets(
         last = out.setdefault(ws.exercise_id, {"log_id": log_id, "date": at.astimezone(clock.tz()).date().isoformat(), "sets": [],
                                                "effort": effort, "set_efforts": [], "history": {}})
         if last["log_id"] == log_id:
-            last["sets"].append({"reps": ws.reps, "duration_seconds": ws.duration_seconds, "weight_kg": ws.weight_kg})
+            last["sets"].append({"reps": ws.reps, "duration_seconds": ws.duration_seconds, "weight_kg": ws.weight_kg, **({"assistance": ws.assistance} if ws.assistance else {})})
             if ws.effort:
                 last["set_efforts"].append(ws.effort)
         best = last["history"].get(log_id)

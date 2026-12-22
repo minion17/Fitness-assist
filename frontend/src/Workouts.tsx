@@ -69,7 +69,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
 }) {
   const [extraView, setExtraView] = useState<'readiness' | 'days' | 'history' | null>(null)
   const [historyLog, setHistoryLog] = useState<WorkoutLog | null>(null)
-  const [historySets, setHistorySets] = useState<{ id: number; name: string; set_number: number; reps: number | null; duration_seconds: number | null; weight_kg: number }[] | null>(null)
+  const [historySets, setHistorySets] = useState<{ id: number; name: string; set_number: number; reps: number | null; duration_seconds: number | null; weight_kg: number; assistance?: string | null }[] | null>(null)
   const [historyError, setHistoryError] = useState(false)
   const [historyResult, setHistoryResult] = useState<WorkoutResult | null>(null)
   const [personalList, setPersonalList] = useState(Boolean(openAdaptiveOnEntry))
@@ -81,7 +81,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
     if (!historyLog) return
     let active = true
     setHistorySets(null); setHistoryError(false)
-    api<{ sets: { id: number; name: string; set_number: number; reps: number | null; duration_seconds: number | null; weight_kg: number }[] }>(`/api/workout-logs/${historyLog.id}`)
+    api<{ sets: { id: number; name: string; set_number: number; reps: number | null; duration_seconds: number | null; weight_kg: number; assistance?: string | null }[] }>(`/api/workout-logs/${historyLog.id}`)
       .then(data => { if (active) { if (data) setHistorySets(data.sets); else setHistoryError(true) } })
       .catch(() => { if (active) setHistoryError(true) })
     return () => { active = false }
@@ -354,7 +354,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
       </Sheet>}
       {historyLog && <Sheet title="Тренировка" onClose={() => setHistoryLog(null)}>
         <h2>{historyLog.title}</h2><p className="sub">{dateRu(historyLog.started_at)} · подходов: {historyLog.sets}</p>
-        {historyError ? <p className="error" role="alert">Не удалось загрузить подходы.</p> : !historySets ? <p className="sub">Загрузка…</p> : historySets.length === 0 ? <p className="sub">Подходы не записаны.</p> : <div className="list">{historySets.map(item => <div className="row" key={item.id}><div className="row-main"><div className="row-title">{item.name}</div><div className="row-sub">Подход {item.set_number}</div></div><span className="row-end">{item.duration_seconds != null ? `${item.duration_seconds} сек` : `${item.reps ?? '—'} повт.`}{item.weight_kg ? ` · ${String(item.weight_kg).replace('.', ',')} кг` : ''}</span></div>)}</div>}
+        {historyError ? <p className="error" role="alert">Не удалось загрузить подходы.</p> : !historySets ? <p className="sub">Загрузка…</p> : historySets.length === 0 ? <p className="sub">Подходы не записаны.</p> : <div className="list">{historySets.map(item => <div className="row" key={item.id}><div className="row-main"><div className="row-title">{item.name}</div><div className="row-sub">Подход {item.set_number}</div></div><span className="row-end">{item.duration_seconds != null ? `${item.duration_seconds} сек` : `${item.reps ?? '—'} повт.`}{item.assistance ? ` · ${item.assistance}` : item.weight_kg ? ` · ${String(item.weight_kg).replace('.', ',')} кг` : ''}</span></div>)}</div>}
         {historyLog.completed_at && !historyLog.after && historySets && historySets.length > 0 && !historyError && <button className="btn btn-ghost" onClick={() => setHistoryResult(resultFromHistory(historyLog, historySets))}>Итоги и карточка</button>}
       </Sheet>}
     </>
@@ -369,7 +369,8 @@ const clockLabel = (seconds: number) =>
   `${Math.floor(seconds / 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}`
 const timedExercise = (exercise: PlannedExercise) => exercise.unit === 'seconds' || /сек/i.test(exercise.reps)
 
-type SetState = { reps: string; weight: string; saved: boolean; id?: number }
+const bandAssisted = (e: PlannedExercise) => e.source_id === 'Band_Assisted_Pull-Up'
+type SetState = { reps: string; weight: string; assistance?: string; saved: boolean; id?: number }
 
 type Rest = { until: number; total: number; next: string }
 
@@ -385,16 +386,25 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
   // exercises swapped for today only («стойка занята»): by their place in the day; the program stays as it is
   const [swapped, setSwapped] = useState<Record<number, PlannedExercise>>(kept?.swapped ?? {})
   const day = useMemo(() => ({ ...planned, exercises: planned.exercises.map((e, i) => swapped[i] ?? e) }), [planned, swapped])
-  const [swapFor, setSwapFor] = useState<{ ei: number; options: { id: number; name: string; equipment: string[] }[] | null } | null>(null)
+  const [swapFor, setSwapFor] = useState<{ ei: number; options: { id: number; name: string; source_id?: string | null; equipment: string[] }[] | null } | null>(null)
   async function openSwap(ei: number) {
     setSwapFor({ ei, options: null })
-    try { setSwapFor({ ei, options: await api<{ id: number; name: string; equipment: string[] }[]>(`/api/exercises/${day.exercises[ei].exercise_id}/alternatives`) ?? [] }) }
+    try { setSwapFor({ ei, options: await api<{ id: number; name: string; source_id?: string | null; equipment: string[] }[]>(`/api/exercises/${day.exercises[ei].exercise_id}/alternatives`) ?? [] }) }
     catch { setSwapFor({ ei, options: [] }) }
   }
-  function swap(ei: number, to: { id: number; name: string } | null) {
-    setSwapped((prev) => { const next = { ...prev }; if (to) next[ei] = { ...planned.exercises[ei], exercise_id: to.id, name: to.name, notes: null, planned_weights: null }; else delete next[ei]; return next })
-    setSets((prev) => prev.map((row, i) => i !== ei ? row : row.map((x) => x.saved ? x : { ...x, weight: '' }))) // its own «в прошлый раз» fills them
+  function swap(ei: number, to: { id: number; name: string; source_id?: string | null } | null) {
+    setSwapped((prev) => { const next = { ...prev }; if (to) next[ei] = { ...planned.exercises[ei], exercise_id: to.id, name: to.name, source_id: to.source_id, notes: null, planned_weights: null }; else delete next[ei]; return next })
+    setSets((prev) => prev.map((row, i) => i !== ei ? row : (row.length !== planned.exercises[ei].sets || (bandAssisted(planned.exercises[ei]) && swapped[ei]?.source_id === "Pullups"))
+      ? Array.from({length:planned.exercises[ei].sets},()=>({reps:firstNumber(planned.exercises[ei].reps),weight:'',saved:false}))
+      : row.map((x) => x.saved ? x : { ...x, weight: '', assistance: undefined }))) // its own «в прошлый раз» fills them
     setSwapFor(null)
+  }
+  function tryFirstPullup(ei: number) {
+    const target = program.strength_target
+    if (!target || target.reached || sets[ei].some(s => s.saved) || !bandAssisted(day.exercises[ei])) return
+    setSwapped(prev => ({...prev, [ei]: {...planned.exercises[ei], exercise_id:target.exercise_id, source_id:'Pullups',
+      name:'Подтягивания', sets:1, reps:'1', notes:null, planned_weights:null}}))
+    setSets(prev => prev.map((row,i) => i === ei ? [{reps:'1',weight:'',saved:false}] : row))
   }
   const [rest, setRest] = useState<Rest | null>(() => kept?.rest && kept.rest.until > Date.now() ? kept.rest : null)
   const [now, setNow] = useState(() => Date.now())
@@ -482,6 +492,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
       if (program.goal === 'nextly_adaptive_v1') return // don't apply legacy load guesses to the pilot
       // empty weight fields take last time's weight for the same set (or the last set done)
       setSets((prev) => prev.map((row, ei) => {
+        if (bandAssisted(day.exercises[ei])) return row
         const entry = r[day.exercises[ei].exercise_id], done = entry?.sets
         // every set hit the top last time: a bit heavier — not after a short night; a plateau: a lighter day
         const up = today?.short_sleep ? null : nextWeight(done, day.exercises[ei].reps, entry?.effort)
@@ -520,7 +531,8 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
     const s = sets[ei][si]
     const reps = measuredSeconds ?? Number(s.reps)
     const timed = timedExercise(day.exercises[ei])
-    const weight = s.weight ? Number(s.weight.replace(',', '.')) : 0
+    const assisted = bandAssisted(day.exercises[ei])
+    const weight = !assisted && s.weight ? Number(s.weight.replace(',', '.')) : 0
     if (!Number.isInteger(reps) || reps <= 0 || reps > (timed ? 86400 : 500)) return setError(timed ? 'Время: укажи секунды' : 'Повторы: целое число от 1 до 500')
     if (!Number.isFinite(weight) || weight < 0 || weight > 500) return setError('Вес: от 0 до 500 кг')
     setError('')
@@ -529,7 +541,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
       const id = await ensureLog()
       const local = localId()
       const sent = await sendOrQueue<{ id: number; record: { kind: string } | null }>({ path: `/api/workout-logs/${id}/sets`, local, kind: 'workout',
-        name: day.exercises[ei].name, body: { exercise_id: day.exercises[ei].exercise_id, set_number: si + 1, ...(timed ? { duration_seconds: reps } : { reps }), weight_kg: weight } }, send)
+        name: day.exercises[ei].name, body: { exercise_id: day.exercises[ei].exercise_id, set_number: si + 1, ...(timed ? { duration_seconds: reps } : { reps }), weight_kg: weight, ...(assisted && s.assistance?.trim() ? {assistance: s.assistance.trim()} : {}) } }, send)
       const r = sent.queued ? null : sent.value
       setOffline(sent.queued)
       update(ei, si, { saved: true, reps: String(reps), id: sent.queued ? local : r?.id })
@@ -537,6 +549,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
       const time = Date.now()
       setNow(time)
       setTimer({ phase: 'rest', end: time + rest * 1000, result: `Подход ${si + 1} · ${reps} ${timed ? 'с' : 'повт.'}`, ei, si })
+      if (assisted && s.assistance?.trim()) setSets(prev => prev.map((row, i) => i !== ei ? row : row.map((x, j) => j > si && !x.saved && x.assistance === undefined ? { ...x, assistance: s.assistance } : x)))
       if (weight) setSets(prev => prev.map((row, i) => i !== ei ? row : row.map((x, j) => j > si && !x.saved && x.weight === '' ? { ...x, weight: s.weight } : x)))
       if (r?.record) { onRecord?.(`Личный рекорд: ${day.exercises[ei].name}`); setRecords((x) => x.includes(day.exercises[ei].name) ? x : [...x, day.exercises[ei].name]) }
       const nextName = day.exercises[ei + 1]?.name ?? day.exercises[ei].name
@@ -674,14 +687,16 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
         const timed = timedExercise(e)
         const setTable = (
           <>
-          <div className="session-set-labels" aria-hidden="true"><span>Подход</span><span>{timed ? 'Время' : 'Повторы'}</span><span>Вес</span><span>Готово</span></div>
+          <div className="session-set-labels" aria-hidden="true"><span>Подход</span><span>{timed ? 'Время' : 'Повторы'}</span><span>{bandAssisted(e) ? 'Помощь' : 'Вес'}</span><span>Готово</span></div>
           {sets[ei].map((s, si) => (
             <div className={si === nextSet ? 'set-row current' : 'set-row'} key={si}>
               <span className="sub">{si + 1}</span>
               <div className="input-wrap"><input inputMode="numeric" aria-label={`${e.name}, подход ${si + 1}, ${timed ? 'секунды' : 'повторы'}`} value={s.reps}
                 disabled={s.saved} onChange={(ev) => update(ei, si, { reps: ev.target.value })} /><i>{timed ? 'сек' : 'повт.'}</i></div>
+              {bandAssisted(e) ? <div className="input-wrap band-setup"><input aria-label={`${e.name}, подход ${si + 1}, помощь резинки`} value={s.assistance ?? ''}
+                disabled={s.saved} maxLength={80} placeholder="Цвет, опора" onChange={ev => update(ei, si, {assistance:ev.target.value})} /></div> :
               <div className="input-wrap"><input inputMode="decimal" aria-label={`${e.name}, подход ${si + 1}, вес`} value={s.weight}
-                disabled={s.saved} placeholder="0" onChange={(ev) => update(ei, si, { weight: ev.target.value })} /><i>кг</i></div>
+                disabled={s.saved} placeholder="0" onChange={(ev) => update(ei, si, { weight: ev.target.value })} /><i>кг</i></div>}
               <button className="check" aria-label={`Сохранить подход ${si + 1}`} aria-pressed={s.saved}
                 disabled={s.saved || busy || timer?.phase === 'work'} onClick={() => saveSet(ei, si)}>✓</button>
             </div>
@@ -719,14 +734,22 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
             {e.superset && !timed && <small className="sub">{program.name.startsWith('Гиря ·') ? 'Круг' : 'Суперсет'} {e.superset}</small>}
 
             {swapped[ei] && <small className="sub">На сегодня вместо «{planned.exercises[ei].name}»</small>}
+            {swapped[ei]?.source_id === 'Pullups' && bandAssisted(planned.exercises[ei]) && !sets[ei].some(s=>s.saved) &&
+              <button className="link" onClick={()=>swap(ei,null)} disabled={busy}>Вернуться к резинке</button>}
+            {bandAssisted(e) && <small className="sub">Укажи свою резинку и опору: стопа или колено. Сравниваем только одинаковые условия.</small>}
+            {bandAssisted(e) && program.strength_target && !program.strength_target.reached
+              && program.strength_target.reps === 1 && program.strength_target.weight_kg === 0
+              && !program.days.some(d=>d.exercises.some(x=>x.exercise_id === program.strength_target?.exercise_id))
+              && !sets[ei].some(s=>s.saved) && <><button className="link" disabled={busy} onClick={()=>tryFirstPullup(ei)}>Попробовать одно подтягивание без резинки</button>
+              <small className="sub">Только если уверен в чистом повторе после разминки. Не получилось — верни резинку.</small></>}
             {last[e.exercise_id]?.sets.length ? (
               <div className="sub session-last">В прошлый раз ({new Date(last[e.exercise_id].date + 'T12:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}): {lastLabel(last[e.exercise_id].sets)}</div>
             ) : null}
-            {program.goal !== 'nextly_adaptive_v1' && (nextWeight(last[e.exercise_id]?.sets, e.reps, last[e.exercise_id]?.effort) ? (diary?.short_sleep
+            {!bandAssisted(e) && program.goal !== 'nextly_adaptive_v1' && (nextWeight(last[e.exercise_id]?.sets, e.reps, last[e.exercise_id]?.effort) ? (diary?.short_sleep
               ? <div className="session-up">Ты спал меньше 6 часов — сегодня без прибавки, держим вес прошлой тренировки.</div>
               : <div className="session-up">Все подходы были по {e.reps.match(/\d+/g)?.pop()} — сегодня попробуй {String(nextWeight(last[e.exercise_id]?.sets, e.reps, last[e.exercise_id]?.effort)).replace('.', ',')} кг</div>
             ) : advice(last[e.exercise_id], e.reps) && <div className="session-up">{advice(last[e.exercise_id], e.reps)}</div>)}
-            {!timed && !sets[ei].some((x) => x.saved) && warmup(Number(sets[ei][0]?.weight.replace(',', '.'))).length > 0 &&
+            {!bandAssisted(e) && !timed && !sets[ei].some((x) => x.saved) && warmup(Number(sets[ei][0]?.weight.replace(',', '.'))).length > 0 &&
               <div className="sub session-warmup">Разминка перед рабочим весом: {warmup(Number(sets[ei][0].weight.replace(',', '.'))).map((w) => `${String(w.weight).replace('.', ',')} кг × ${w.reps}`).join(', ')}</div>}
           </div>
           {!sets[ei].some(x => x.saved) && <details className="session-exercise-menu">
@@ -742,8 +765,8 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
             <details className="session-manual"><summary>Вес и подходы</summary>{setTable}</details>
           </> : list ? setTable : <>
             {sets[ei].some(s => s.saved) && <div className="session-splits">{sets[ei].map((s, i) => s.saved &&
-              <span key={i}>✓ {i + 1} · {s.reps}{s.weight && s.weight !== '0' ? ` × ${s.weight}` : ''}</span>)}</div>}
-            <details className="session-manual"><summary><Icon name="settings" size={17} /><span>Все подходы</span><Chevron dir="right" /></summary>{setTable}</details>
+              <span key={i}>✓ {i + 1} · {s.reps}{s.assistance ? ` · ${s.assistance}` : s.weight && s.weight !== '0' ? ` × ${s.weight}` : ''}</span>)}</div>}
+            <details className="session-manual" open={bandAssisted(e) || undefined}><summary><Icon name="settings" size={17} /><span>Все подходы</span><Chevron dir="right" /></summary>{setTable}</details>
           </>}
           {!timed && !list && (() => {
             const si = sets[ei].findIndex((x) => !x.saved)

@@ -7,7 +7,7 @@ import AiSummary from './AiSummary'
 import { cancel, CHANGED, enqueue, flush, pending, unreachable } from './offline'
 import { confirmClosing, keepAwake } from './device'
 import HomeScreenOffer from './HomeScreenOffer'
-import MascotSettings from './Mascot'
+import MascotSettings, { Mascot } from './Mascot'
 import { avatarChoice, readAvatarPick, readMascotSkin } from './mascotSkins'
 import BodyFigure from './BodyFigure'
 import { targetAvatar } from './bodyShape'
@@ -33,7 +33,7 @@ import WeekCard from './Week'
 import { loadSnapshot, saveSnapshot } from './snapshot'
 import { prefetchStats } from './stats'
 import Progress, { type Achievement } from './Progress'
-import Reward, { AchievementUnlocked, AchievementPreview } from './Reward'
+import Reward, { AchievementUnlocked, AchievementPreview, LevelPreview } from './Reward'
 import { ACCENTS, LIGHT, THEMES, useTheme, type ThemePref, type ThemeSettings } from './theme'
 import Questionnaire from './Questionnaire'
 import { GOALS, YEAR, calculateTargets, type ProfileData, type Recommendation } from './profile'
@@ -228,17 +228,22 @@ function Profile({ synced, progress, data, onEdit, top, share, help, privacy, th
       {top}
       <section className="card profile-identity">
         <div className="profile-person">
-        <Avatar />
-        <div>
-          <h1 style={{ fontSize: 22 }}>{name}{streak > 0 && <span className="streak-chip" title="Ударные дни подряд" aria-label={`Ударных дней подряд: ${streak}`}><Icon name="flame" size={16} />{streak}</span>}{pin && <span className="medal" title={pin.title}><AchievementBadge code={pin.code} fallback={pin.icon} /></span>}</h1>
-          {title && <div className="profile-title">{title.title}</div>}
-          {tgUser?.username && <div className="sub">@{tgUser.username}</div>}
-          {synced && <div className="sub">{synced}</div>}
-        </div>
+          <Avatar />
+          <div className="profile-name">
+            <h1>{name}{pin && <span className="medal" title={pin.title}><AchievementBadge code={pin.code} fallback={pin.icon} /></span>}</h1>
+            {title && <div className="profile-title">{title.title}</div>}
+            <div className="profile-meta">
+              {tgUser?.username && <span className="sub">@{tgUser.username}</span>}
+              {streak > 0 && <span className="streak-chip" title="Ударные дни подряд" aria-label={`Ударных дней подряд: ${streak}`}><Icon name="flame" size={16} />{streak}</span>}
+            </div>
+            {synced && <div className="sub">{synced}</div>}
+          </div>
+          <div className="profile-nex"><Mascot emotion="happy" /></div>
         </div>
         <LevelCard p={progress} />
         {awards.some((a) => a.unlocked_at) && (
           <button className="medals" onClick={onAwards} aria-label="Все награды">
+            <span className="profile-award-label"><Icon name="trophy" size={19} />Награды</span>
             {awards.filter((a) => a.featured && a.unlocked_at).sort((a, b) => b.unlocked_at!.localeCompare(a.unlocked_at!)).slice(0, 3).map((a) => (
               <span key={a.code} className="medal" title={a.title}><AchievementBadge code={a.code} fallback={a.icon} /></span>
             ))}
@@ -247,16 +252,16 @@ function Profile({ synced, progress, data, onEdit, top, share, help, privacy, th
         )}
       </section>
       <section className="card profile-overview">
-        <div className="card-head"><h2 className="profile-data-title"><img src={readMascotSkin().src} alt="" aria-hidden="true" />Мои данные</h2><button className="link" aria-label={data ? 'Изменить анкету' : 'Заполнить анкету'} onClick={onEdit}>{data ? 'Моя анкета' : 'Заполнить'}</button></div>
+        <div className="card-head"><h2>Мои <em>данные</em></h2><button className="link" aria-label={data ? 'Изменить анкету' : 'Заполнить анкету'} onClick={onEdit}>{data ? 'Моя анкета' : 'Заполнить'}</button></div>
       {data && <GoalPath data={data} weights={weights} />}
       <div className="grid2 profile-metrics">
         <section className="card"><span className="sub">Возраст</span><div className="stat">{shown.age}<small>лет</small></div></section>
         <section className="card"><span className="sub">Рост</span><div className="stat">{shown.height}<small>см</small></div></section>
         <section className="card"><span className="sub">Вес</span><div className="stat">{Number(shown.weight).toLocaleString("ru-RU", { maximumFractionDigits: 1 })}<small>кг</small></div></section>
-        <section className="card profile-goal"><span className="sub">Цель</span><div className="row-title">{shown.goal}</div></section>
+        <section className="card profile-goal"><span className="sub"><Icon name="target" size={17} /> Цель</span><div className="row-title">{shown.goal}</div></section>
       </div>
       {norm && <>
-        <div className="card-head"><h2>Дневная норма</h2><span className="sub">{data?.kcal_override ? 'по твоим данным' : 'по формуле'}</span></div>
+        <div className="card-head"><h2>Дневная <em>норма</em></h2><span className="sub">{data?.kcal_override ? 'по твоим данным' : 'по формуле'}</span></div>
         <div className="profile-norm">
           <div><b>{norm.calories.toLocaleString('ru-RU')}</b><small>ккал</small></div>
           <div><b>{norm.protein}</b><small>белки, г</small></div>
@@ -269,6 +274,7 @@ function Profile({ synced, progress, data, onEdit, top, share, help, privacy, th
       </>}
       </section>
       <button className="card profile-settings-entry" onClick={() => setSettings(true)}>
+        <Icon name="settings" size={23} />
         <span><b>Настройки</b><small className="sub">{share ? 'Тренер, отчёт врачу, напоминания, NEX, оформление и данные' : 'Напоминания, NEX, оформление, данные и конфиденциальность'}</small></span><Chevron dir="right" />
       </button>
     </>
@@ -276,7 +282,8 @@ function Profile({ synced, progress, data, onEdit, top, share, help, privacy, th
 }
 
 export default function App() {
-  return new URLSearchParams(window.location.search).get('preview') === 'achievement' ? <AchievementPreview /> : <NextlyApp />
+  const preview = new URLSearchParams(window.location.search).get('preview')
+  return preview === 'achievement' ? <AchievementPreview /> : preview === 'level' ? <LevelPreview /> : <NextlyApp />
 }
 
 function NextlyApp() {
@@ -329,6 +336,7 @@ function NextlyApp() {
   const [loading, setLoading] = useState(!boot) // no data yet (first open, nothing kept on the phone)
   const [quests, setQuests] = useState<QuestWeek | null>(boot?.quests ?? null)
   const [yesterday, setYesterday] = useState(boot?.yesterday)
+  const [habitsOpen, setHabitsOpen] = useState(false)
   const [habits, setHabits] = useState<Habit[]>(boot?.habits ?? [])
   const [consent, setConsent] = useState<ConsentState | null>(boot ? consentOf(boot) : null)
   // the bot's Sunday summary opens the app with ?open=story: offer the week card for Stories (it needs a tap)
@@ -699,6 +707,7 @@ function NextlyApp() {
   const unlocked = (code: string) => ach.items.some((a) => a.code === code && a.unlocked_at)
 
   const go = (t: Tab) => {
+    if (habitsOpen) setHabitsOpen(false)
     if (t === tab) return
     haptic('select')
     const d = Math.sign(TAB_ORDER.indexOf(t) - TAB_ORDER.indexOf(tab))
@@ -784,12 +793,15 @@ function NextlyApp() {
           <span>{offline === 'demo' ? 'Нет связи. Это пример — твои данные появятся, когда вернётся интернет.' : 'Нет связи. Показываем данные с прошлого входа, изменить их пока нельзя.'}</span>
           <button className="link" onClick={() => location.reload()}>Повторить</button>
         </div>}
-        {tab === 'home' && (
+        {tab === 'home' && habitsOpen && canEdit && (
+          <Habits habits={habits} onChange={habitsChanged} onQueued={() => setQueued(pending().length)} onBack={() => setHabitsOpen(false)} />
+        )}
+        {tab === 'home' && !(habitsOpen && canEdit) && (
           <Home loading={loading} name={name} level={xp.level} boostUntil={boostUntil} streak={week.streak} targets={me?.targets} day={foodDay} program={program} trainingDays={me?.training_days} yesterday={week.days.length > 1 ? week.days[week.days.length - 2] : null} logs={logs}
             water={water} aiEnabled={aiEnabled} canEdit={canEdit} tTip={me?.t_tip}
             onFood={(i) => { go('food'); setFoodIntent(i) }} onNutrition={() => go('food')} onWorkouts={() => go('workouts')} onWater={changeWater}
             quests={canEdit && quests && <Quests week={quests} />}
-            habits={canEdit && <Habits habits={habits} onChange={habitsChanged} onQueued={() => setQueued(pending().length)} />} habitsDone={[habits.filter((h) => h.done).length, habits.length]}
+            onHabits={canEdit ? () => { setHabitsOpen(true); window.scrollTo(0, 0) } : undefined} habitsDone={[habits.filter((h) => h.done).length, habits.length]}
             weight={canEdit && <QuickWeight measurements={measurements} onSave={saveMeasurement} goal={me?.target_weight_kg} />}
             repeat={canEdit && !usual ? repeatOffer() : null}
             usual={canEdit && usual ? { meal: MEALS[usual.meal_type], title: usual.title, kcal: usual.kcal, run: () => logUsual(usual).catch(() => flash('Не записалось. Попробуй ещё раз')) } : null}

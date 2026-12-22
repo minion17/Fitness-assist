@@ -11,8 +11,8 @@ const exerciseIndex = (): Plugin => ({
     if (id !== '\0exercise-index') return null
     const file = new URL('../content/exercises/translated_exercises.json', import.meta.url)
     this.addWatchFile(file.pathname)
-    const list = JSON.parse(readFileSync(file, 'utf8')) as { name: string; source_id: string; primary_muscles?: string[]; muscle_groups?: string[] }[]
-    return `export default ${JSON.stringify(Object.fromEntries(list.map((e) => [e.name, [e.source_id, e.primary_muscles ?? [], e.muscle_groups ?? []]])))}`
+    const list = JSON.parse(readFileSync(file, 'utf8')) as { name: string; source_id: string; primary_muscles?: string[]; muscle_groups?: string[]; is_bodyweight?: boolean }[]
+    return `export default ${JSON.stringify(Object.fromEntries(list.map((e) => [e.name, [e.source_id, e.primary_muscles ?? [], e.muscle_groups ?? [], Boolean(e.is_bodyweight)]])))}`
   },
 })
 

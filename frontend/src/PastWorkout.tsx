@@ -1,6 +1,7 @@
 // A workout written in afterwards (no phone in the gym): a day of the program, today or yesterday, when and how long, and
 // its sets prefilled from the plan. The server keeps it for progress and the coach; XP is half (backend past_workout).
 import { useState } from 'react'
+import { usesWeight, weightLabel } from './exerciseLoad'
 import { haptic } from './haptics'
 import { plural } from './plural'
 import { api, postJson } from './telegram'
@@ -16,7 +17,7 @@ const num = (s: string) => Number(s.replace(',', '.')) || 0
 export default function PastWorkout({ program, dayId, onDone, onClose }: { program: Program; dayId: number; onDone: (xp: number) => void; onClose: () => void }) {
   const [id, setId] = useState(dayId)
   const day = program.days.find((d) => d.id === id) ?? program.days[0]
-  const plan = (d: typeof day) => d.exercises.map((e) => Array.from({ length: e.sets }, (_, i): Row => ({ reps: firstNumber(e.reps), weight: e.planned_weights?.[i] == null ? '' : String(e.planned_weights[i]) })))
+  const plan = (d: typeof day) => d.exercises.map((e) => Array.from({ length: e.sets }, (_, i): Row => ({ reps: firstNumber(e.reps), weight: !usesWeight(e) || e.planned_weights?.[i] == null ? '' : String(e.planned_weights[i]) })))
   const [rows, setRows] = useState<Row[][]>(() => plan(day))
   const [yesterday, setYesterday] = useState(false)
   const [start, setStart] = useState(() => { const d = new Date(Date.now() - 90 * 60_000); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` })
@@ -30,7 +31,7 @@ export default function PastWorkout({ program, dayId, onDone, onClose }: { progr
   const timed = (ei: number) => day.exercises[ei].unit === 'seconds' || /сек/i.test(day.exercises[ei].reps)
   const band = (ei: number) => day.exercises[ei].source_id === "Band_Assisted_Pull-Up"
   const sets = rows.flatMap((r, ei) => r.filter((x) => num(x.reps) > 0).map((x, si) => ({
-    exercise_id: day.exercises[ei].exercise_id, set_number: si + 1, weight_kg: band(ei) ? 0 : num(x.weight),
+    exercise_id: day.exercises[ei].exercise_id, set_number: si + 1, weight_kg: !band(ei) && usesWeight(day.exercises[ei]) ? num(x.weight) : 0,
     ...(band(ei) && x.assistance?.trim() ? {assistance:x.assistance.trim()} : {}),
     ...(timed(ei) ? { duration_seconds: Math.round(num(x.reps)) } : { reps: Math.round(num(x.reps)) }),
   })))
@@ -76,11 +77,11 @@ export default function PastWorkout({ program, dayId, onDone, onClose }: { progr
         <div className="card past-exercise" key={ei}>
           <b>{e.name}</b>
           {rows[ei].map((x, si) => (
-            <div className="past-set" key={si}>
+            <div className={(usesWeight(e) || band(ei)) ? "past-set" : "past-set no-weight"} key={si}>
               <span className="sub">{si + 1}</span>
               <label><input inputMode="numeric" aria-label={`${e.name}, подход ${si + 1}: ${timed(ei) ? 'секунды' : 'повторы'}`} value={x.reps} onChange={(ev) => edit(ei, si, { reps: ev.target.value.replace(/\D/g, '').slice(0, 4) })} /> {timed(ei) ? 'сек' : 'повт.'}</label>
               {band(ei) ? <label><input aria-label={`${e.name}, подход ${si + 1}: помощь резинки`} value={x.assistance ?? ''} maxLength={80} placeholder="Цвет, опора" onChange={ev=>edit(ei,si,{assistance:ev.target.value})}/></label> :
-              <label><input inputMode="decimal" aria-label={`${e.name}, подход ${si + 1}: вес`} value={x.weight} placeholder="0" onChange={(ev) => edit(ei, si, { weight: ev.target.value.replace(/[^\d.,]/g, '').slice(0, 5) })} /> кг</label>}
+              usesWeight(e) && <label><span className="sr-only">{weightLabel(e)}</span><input inputMode="decimal" aria-label={`${e.name}, подход ${si + 1}: вес`} value={x.weight} placeholder="0" onChange={(ev) => edit(ei, si, { weight: ev.target.value.replace(/[^\d.,]/g, '').slice(0, 5) })} /> кг</label>}
               <button className="link" aria-label="Убрать подход" onClick={() => setRows(rows.map((r, i) => i === ei ? r.filter((_, j) => j !== si) : r))}>✕</button>
             </div>
           ))}

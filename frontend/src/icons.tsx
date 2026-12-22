@@ -1,5 +1,9 @@
 // Line icons in the tab bar's style (24 px grid, 1.8 stroke, round caps) for cards and rows instead of emoji.
 const PATHS = {
+  sunrise: 'M2 17h20M6 21h12M6 17a6 6 0 0 1 12 0M12 8V3m-3 3 3-3 3 3M3 9l2 2m14 0 2-2',
+  sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
+  moon: 'M20.8 14a9 9 0 0 1-10.9-11 9.1 9.1 0 1 0 10.9 11ZM18 3v5m-2.5-2.5h5',
+  apple: 'M12 8C3 3 1 13 7 20c2 2 3 0 5 0s3 2 5 0C23 13 21 3 12 8Zm0 0c0-3-1-4-3-5m4 2q0-3 5-3-1 4-5 3Z',
   list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
   exit: 'M10 4H4v16h6M10 12h11M17 8l4 4-4 4',
   plus: 'M12 5v14M5 12h14',

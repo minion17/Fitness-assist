@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import Home from './Home'
 import FirstSteps from './FirstSteps'
@@ -15,16 +15,7 @@ test('summarizes food and training with direct actions', () => {
   expect(screen.getByRole('region', { name: 'Прогресс дня' })).toBeTruthy()
   expect(screen.queryByRole('button', { name: /Добавить еду/ })).toBeNull()
   expect(screen.getByRole('img', { name: 'Некс' })).toBeTruthy()
-  fireEvent.click(screen.getByRole('button', { name: 'Некс: подмигнуть' }))
-  const mascot = screen.getByRole('button', { name: 'Некс: подмигнуть' })
-  const pulse = mascot.querySelector('.mascot-tap-glow')
-  const wink = mascot.querySelector('img')
-  expect(pulse).toBeTruthy()
-  expect(wink?.getAttribute('src')).toBe('/images/mascot/nex-encouraging.png')
-  fireEvent.click(mascot)
-  expect(mascot.querySelector('img')?.getAttribute('src')).toBe('/images/mascot/nex-encouraging.png')
-  expect(mascot.querySelector('.mascot-tap-glow')).not.toBe(pulse) // every tap replays the effect
-  fireEvent.click(mascot)
+  expect(screen.getByRole('button', { name: 'Некс: открыть ударный режим' })).toBeTruthy()
   const nutrition = screen.getByRole('button', { name: /Питание/ })
   expect(nutrition.textContent).toContain('800')
   expect(screen.getByRole('button', { name: 'Тренировки: подробнее' })).toBeTruthy()
@@ -40,16 +31,16 @@ test('summarizes food and training with direct actions', () => {
 test('shows the average of nutrition and water progress', () => {
   render(<Home name="Тест" level={1} streak={0} targets={{ calories: 2000, protein: 100, fat: 70, carbs: 200 }} day={{date:'2026-11-05', meals: [], totals:{kcal:1000, protein_g:0, fat_g:0, carbs_g:0}} as never} logs={[]} water={{ml:500,goal_ml:1000}} aiEnabled={false} canEdit onFood={() => {}} onNutrition={() => {}} onWorkouts={() => {}} onWater={() => {}} />)
   const ring = screen.getByRole('button', { name: /Прогресс дня: 50%/ })
-  fireEvent.click(ring) // Nex says what is left: food to 90% of 2000, half a litre of water
-  expect(screen.getByRole('status', { name: 'Реплика маскота' }).textContent).toContain('До 100%: ещё 800 ккал, ещё 0,5 л воды.')
   fireEvent.click(ring)
-  expect(screen.queryByText(/До 100%/)).toBeNull()
+  expect(screen.getByText('План дня')).toBeTruthy()
+  expect(screen.getByText(/Ещё 800 ккал/)).toBeTruthy()
+  expect(screen.getByText(/Ещё 0,5 л, это около 2 порц/)).toBeTruthy()
 })
 
 test('the day ring counts habits and a workout done today, and shows its parts on tap', () => {
   const now = new Date().toISOString()
   render(<Home name="Тест" level={1} streak={0} targets={{ calories: 2000, protein: 100, fat: 70, carbs: 200 }}
-    day={{ date: '', items: [], totals: { kcal: 2700, protein_g: 0, fat_g: 0, carbs_g: 0 } }} habitsDone={[4, 4]}
+    day={{ date: '', items: [], totals: { kcal: 2700, protein_g: 0, fat_g: 0, carbs_g: 0 } }} habitsDone={[4, 4]} onHabits={vi.fn()}
     logs={[{ id: 1, title: 'Т', program_day_id: null, started_at: now, completed_at: now, sets: 9 }]}
     water={{ ml: 2600, goal_ml: 2500 }} aiEnabled={false} canEdit onFood={() => {}} onNutrition={() => {}} onWorkouts={() => {}} onWater={() => {}} />)
   // food 135% of the norm → 75%; water, habits, workout 100% → (75 + 300) / 4 = 94%
@@ -122,8 +113,9 @@ test('the daily menu stays open after tapping the mascot in the evening', () => 
     day={{ date: '', items: [], totals: { kcal: 1500, protein_g: 60, fat_g: 0, carbs_g: 0 } }}
     logs={[]} water={{ ml: 2000, goal_ml: 2000 }} aiEnabled={false} canEdit onFood={() => {}} onNutrition={() => {}} onWorkouts={() => {}} onWater={() => {}} />)
   const summary = screen.getByRole('region', { name: 'Прогресс дня' })
-  expect(within(summary).getByText('60 / 100 г')).toBeTruthy()
-  fireEvent.click(screen.getByRole('button', { name: 'Некс: подмигнуть' }))
+  expect(within(summary).queryByText('60 / 100 г')).toBeNull()
+  expect(within(summary).getByText('Тренировки')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Некс: открыть ударный режим' }))
   expect(screen.getByRole('region', { name: 'Прогресс дня' })).toBe(summary)
 })
 
@@ -139,12 +131,12 @@ test('on a day off from the questionnaire the workout row says rest and when the
 })
 
 
-test('daily menu opens nutrition, protein and water controls and keeps quick water logging', () => {
+test('daily menu opens nutrition and water controls and keeps quick water logging', () => {
   const nutrition = vi.fn(), water = vi.fn()
   render(<Home name="Тест" level={1} streak={0} day={{ date: '', items: [], totals: { kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0 } }} logs={[]} water={{ ml: 0, goal_ml: 2000 }} aiEnabled={false} canEdit onFood={vi.fn()} onNutrition={nutrition} onWorkouts={vi.fn()} onWater={water} />)
   fireEvent.click(screen.getByRole('button', { name: 'Питание: подробнее' }))
-  fireEvent.click(screen.getByRole('button', { name: 'Белок: подробнее' }))
-  expect(nutrition).toHaveBeenCalledTimes(2)
+  expect(screen.queryByRole('button', { name: 'Белок: подробнее' })).toBeNull()
+  expect(nutrition).toHaveBeenCalledOnce()
   fireEvent.click(screen.getByRole('button', { name: 'Добавить воды, 250 мл' }))
   expect(water).toHaveBeenCalledWith(250)
   fireEvent.click(screen.getByRole('button', { name: 'Вода: подробнее' }))
@@ -152,38 +144,12 @@ test('daily menu opens nutrition, protein and water controls and keeps quick wat
 })
 
 
-test.each([
-  [0, 'Начнём с малого. Я рядом.'],
-  [10, 'Первый шаг уже сделан. Продолжим?'],
-  [19, 'Первый шаг уже сделан. Продолжим?'],
-  [20, 'Хороший старт! Двигаемся дальше.'],
-  [49, 'Хороший старт! Двигаемся дальше.'],
-  [50, 'Половина позади. Отличный темп!'],
-  [79, 'Половина позади. Отличный темп!'],
-  [80, 'Почти у цели. Ещё немного!'],
-  [89, 'Почти у цели. Ещё немного!'],
-  [90, 'Финиш рядом. Ты здорово идёшь!'],
-  [99, 'Финиш рядом. Ты здорово идёшь!'],
-  [100, 'Молодец! План дня выполнен.'],
-])('mascot line follows daily progress, including threshold %s', (progress, text) => {
-  // Keep both components at the same progress so this also verifies the daily score selection.
-  const props = { name: 'Тест', level: 1, streak: 0, day: { date: '', items: [], totals: { kcal: progress * 20, protein_g: 0, fat_g: 0, carbs_g: 0 } },
-    water: { ml: progress * 20, goal_ml: 2000 }, logs: [], aiEnabled: false, canEdit: true,
-    onFood: vi.fn(), onNutrition: vi.fn(), onWorkouts: vi.fn(), onWater: vi.fn() }
-  // Nutrition within 10% of its goal counts as complete; balance water for exact high thresholds.
-  if (progress >= 90 && progress < 100) {
-    props.day.totals.kcal = 2000
-    props.water.ml = (progress * 2 - 100) * 20
-  }
-  render(<Home {...props} />)
-  const speech = screen.getByRole('status', { name: 'Реплика маскота' })
-  expect(speech.textContent).toBe(text)
-  const bubble = speech.querySelector('p')
-  fireEvent.click(screen.getByRole('button', { name: 'Некс: подмигнуть' }))
-  expect(speech.querySelector('p')).not.toBe(bubble)
-  expect(speech.textContent).toBe(text)
+test.each([[1, '1 день'], [2, '2 дня'], [11, '11 дней'], [21, '21 день']] as const)('streak bubble uses the correct word for %s', (streak, text) => {
+  render(<Home name="Тест" level={1} streak={streak} day={{ date: '', items: [], totals: { kcal: 800, protein_g: 0, fat_g: 0, carbs_g: 0 } }}
+    logs={[]} water={{ ml: 500, goal_ml: 2000 }} aiEnabled={false} canEdit onFood={vi.fn()} onNutrition={vi.fn()} onWorkouts={vi.fn()} onWater={vi.fn()} />)
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(`Уже ${text} в ударном режиме`)
+  expect(screen.queryByText(/Хороший старт/)).toBeNull()
 })
-
 
 test('quick food plus opens product search and water button has no visible unit', () => {
   const food = vi.fn()
@@ -207,4 +173,30 @@ test('a rotating rest day overrides yesterday’s questionnaire weekdays on Home
     day={{date:'',items:[],totals:{kcal:0,protein_g:0,fat_g:0,carbs_g:0}}} program={program} trainingDays={[1,3]}
     logs={[]} water={{ml:0,goal_ml:2000}} aiEnabled={false} canEdit onFood={()=>{}} onNutrition={()=>{}} onWorkouts={()=>{}} onWater={()=>{}}/>)
   expect(screen.getByText('День отдыха')).toBeTruthy()
+})
+
+test('the permanent streak bubble and Nex open streak details without a tap animation', () => {
+  vi.useFakeTimers()
+  render(<Home name="Тест" level={1} streak={2} day={{ date: '', items: [], totals: { kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0 } }}
+    logs={[]} water={{ ml: 0, goal_ml: 2000 }} aiEnabled={false} canEdit onFood={vi.fn()} onNutrition={vi.fn()} onWorkouts={vi.fn()} onWater={vi.fn()} />)
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Уже 2 дня в ударном режиме')
+  act(() => vi.advanceTimersByTime(15000))
+  const bubble = screen.getByRole('button', { name: /Уже 2 дня/ })
+  expect(bubble.querySelector('.nex-speech-outline')).toBeTruthy()
+  const nex = screen.getByRole('button', { name: 'Некс: открыть ударный режим' })
+  fireEvent.click(nex)
+  expect(nex.querySelector('.mascot-tap-glow')).toBeNull()
+  expect(screen.getByText('Серия дней')).toBeTruthy()
+})
+
+test.each([0, 3])('Открывает страницу привычек при количестве %i', total => {
+  const onHabits = vi.fn()
+  render(<Home name="Тест" level={1} streak={0}
+    day={{ date: '', items: [], totals: { kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0 } }}
+    logs={[]} water={{ ml: 0, goal_ml: 2000 }} aiEnabled={false} canEdit
+    onFood={vi.fn()} onNutrition={vi.fn()} onWorkouts={vi.fn()} onWater={vi.fn()}
+    habitsDone={[0, total]} onHabits={onHabits} />)
+  const menu = within(screen.getByRole('region', { name: 'Прогресс дня' }))
+  fireEvent.click(menu.getByRole('button', { name: 'Привычки: подробнее' }))
+  expect(onHabits).toHaveBeenCalledOnce()
 })

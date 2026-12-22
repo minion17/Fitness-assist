@@ -5,9 +5,29 @@ import { haptic } from './haptics'
 import { api, postJson } from './telegram'
 
 type State = { sleep: number | null; quality: number | null; energy: number | null; insight: string | null }
-const SLEEP: [string, number][] = [['<6 ч', 1], ['6–7', 2], ['7–8', 3], ['8+', 4]]
-const QUALITY: [string, number][] = [['плохой', 1], ['так себе', 2], ['крепкий', 3]]
-const ENERGY: [string, number][] = [['мало сил', 1], ['норм', 2], ['💪 бодро', 3]]
+const QUESTIONS = [
+  { field: 'sleep', title: 'Как', accent: 'спалось?', choices: ['<6 ч', '6–7 ч', '7–8 ч', '8+ ч'] },
+  { field: 'quality', title: 'Каким был', accent: 'сон?', choices: ['Плохой', 'Так себе', 'Крепкий'] },
+  { field: 'energy', title: 'Сколько', accent: 'сил?', choices: ['Мало', 'Нормально', 'Много'] },
+] as const
+
+function MorningSky({ sunrise }: { sunrise: boolean }) {
+  return (
+    <svg className="checkin-sky" viewBox="0 0 148 80" fill="none" stroke="currentColor" strokeLinecap="round" aria-hidden="true">
+      <ellipse cx="82" cy="41" rx="63" ry="22" transform="rotate(-19 82 41)" opacity=".3" />
+      <circle cx="82" cy="40" r="35" opacity=".16" strokeDasharray="2 5" />
+      <g className="checkin-light" strokeWidth="2">
+        {sunrise ? <path d="M59 49a23 23 0 0 1 46 0ZM82 13v6M56 23l5 5m47-5-5 5M50 49h64M62 56h40m-31 7h22" />
+          : <path d="M87 16a24 24 0 1 0 18 32A21 21 0 0 1 87 16Z" />}
+      </g>
+      <g fill="currentColor" stroke="none">
+        <path className="checkin-star" d="M108 13l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z" />
+        <path d="M38 27l1.5 5 5 1.5-5 1.5-1.5 5-1.5-5-5-1.5 5-1.5Z" />
+        <circle cx="121" cy="51" r="2" /><circle cx="52" cy="62" r="1.5" /><circle cx="18" cy="49" r="1" />
+      </g>
+    </svg>
+  )
+}
 
 export default function Checkin() {
   const [hour] = useState(() => new Date().getHours())
@@ -24,17 +44,26 @@ export default function Checkin() {
     setS({ ...s, ...body })
     api<State>('/api/checkin', postJson(body)).then((r) => r && setS(r)).catch(() => {})
   }
+  const step = QUESTIONS.findIndex(q => !s[q.field])
+  const question = QUESTIONS[step]
   return (
     <section className="card checkin" aria-label="Утренний вопрос">
-      {!s.sleep ? <>
-        <h2>Как спалось?</h2>
-        <div className="checkin-row">{SLEEP.map(([t, v]) => <button key={v} className="chip" onClick={() => send({ sleep: v })}>{t}</button>)}</div>
-      </> : !s.quality ? <>
-        <h2>Каким был сон?</h2>
-        <div className="checkin-row">{QUALITY.map(([t, v]) => <button key={v} className="chip" onClick={() => send({ quality: v })}>{t}</button>)}</div>
-      </> : !s.energy ? <>
-        <h2>А как энергия?</h2>
-        <div className="checkin-row">{ENERGY.map(([t, v]) => <button key={v} className="chip" onClick={() => send({ energy: v })}>{t}</button>)}</div>
+      {question ? <>
+        <div className="checkin-head">
+          <div>
+            <div className="checkin-kicker">Утро <span>{step + 1} / {QUESTIONS.length}</span>
+              <span className="checkin-steps" aria-hidden="true">{QUESTIONS.map((q, i) =>
+                <i key={q.field} className={i <= step ? 'lit' : undefined} />)}</span>
+            </div>
+            <h2 aria-live="polite">{question.title} <em>{question.accent}</em></h2>
+          </div>
+          <MorningSky sunrise={question.field === 'energy'} />
+        </div>
+        <div className="checkin-row" key={question.field}>
+          {question.choices.map((label, i) => (
+            <button key={label} type="button" onClick={() => send({ [question.field]: i + 1 })}>{label}</button>
+          ))}
+        </div>
       </> : <>
         <div className="card-head"><h2>Наблюдение</h2><button className="link" aria-label="Скрыть" onClick={() => setClosed(true)}>✕</button></div>
         <p>{s.insight}</p>

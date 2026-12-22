@@ -24,7 +24,7 @@ test('an exercise is swapped for today when the rack is taken; its sets go to th
       : url === '/api/workout-logs' ? { id: 99 } : url.endsWith('/sets') ? { id: 1, record: null } : null)
   render(<Workouts programs={[program]} logs={[]} programId={1} onSelectProgram={() => {}} canEdit onChanged={() => {}} />)
   fireEvent.click(screen.getByRole('button', { name: 'Начать тренировку' }))
-  fireEvent.click(screen.getByLabelText(/Действия с упражнением/))
+  fireEvent.click(screen.getByRole('button', { name: 'Заменить упражнение Жим штанги лежа' }))
   fireEvent.click(screen.getByRole('button', { name: 'Заменить упражнение' }))
   fireEvent.click(await screen.findByRole('button', { name: /Жим гантелей лежа/ }))
   expect(screen.getByText('На сегодня вместо «Жим штанги лежа»')).toBeTruthy()
@@ -43,11 +43,20 @@ test('readiness warns when the next workout hits a tired muscle; the CSV import 
       : url === '/api/import/workouts' ? { workouts: 12, sets: 140, skipped_workouts: 0, matched: 9, new_exercises: ['Zottman Curl'] } : null)
   const onChanged = vi.fn()
   render(<Workouts programs={[program]} logs={[]} programId={1} onSelectProgram={() => {}} canEdit onChanged={onChanged} />)
+  const coach = screen.getByRole('button', { name: 'Меню тренера', expanded: false })
+  fireEvent.click(coach)
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(screen.getByText('План тренировок')).toBeTruthy()
+  expect(screen.getByText('Техника и прогресс')).toBeTruthy()
+  fireEvent.click(coach)
+  expect(screen.queryByRole('heading', { name: 'Техника и прогресс' })).toBeNull()
+  fireEvent.click(coach)
   fireEvent.click(screen.getByRole('button', { name: 'Готовность мышц' }))
   const card = await screen.findByRole('region', { name: 'Готовность мышц' })
   expect(card.textContent).toMatch(/30% · готова через 33 ч/)
   expect(card.textContent).toMatch(/В следующей тренировке грудь — ещё не восстановились/)
   fireEvent.click(screen.getByRole('button', { name: 'Закрыть' }))
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   fireEvent.click(screen.getByRole('button', { name: 'История тренировок' }))
   const input = screen.getByLabelText('CSV-файл с тренировками') as HTMLInputElement
   const file = new File(['Date;Exercise Name;Reps\n2026-10-01;Bench Press (Barbell);8\n'], 'strong.csv', { type: 'text/csv' })
@@ -85,7 +94,7 @@ test('a team: goal, the weekly table, an invite to answer', async () => {
   await waitFor(() => expect(apiMock).toHaveBeenCalledWith('/api/teams', expect.objectContaining({ body: JSON.stringify({ name: 'Зал', goal_kind: 'workouts', goal: 10, friend_ids: [] }) })))
 })
 
-test('per-set effort, warm-up, a short night and protein after the workout', async () => {
+test('effort is asked only after the workout, with warm-up, sleep and protein kept', async () => {
   vi.mocked(trainingToday).mockResolvedValue({ short_sleep: true, protein: 40, protein_target: 130 })
   apiMock.mockImplementation(async (url: string) =>
     url.startsWith('/api/exercises/last') ? { 7: { date: '2026-11-20', sets: [{ reps: 8, weight_kg: 80, duration_seconds: null }, { reps: 8, weight_kg: 80, duration_seconds: null }], effort: 'ok', history: [] } }
@@ -97,10 +106,19 @@ test('per-set effort, warm-up, a short night and protein after the workout', asy
   expect((screen.getByLabelText('Жим штанги лежа, подход 1, вес') as HTMLInputElement).value).toBe('80') // not 82,5
   expect(screen.getByText('Разминка перед рабочим весом: 40 кг × 8, 55 кг × 5, 67,5 кг × 2')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Сохранить подход 1' }))
-  fireEvent.click(await screen.findByRole('button', { name: 'Тяжело' }))
-  await waitFor(() => expect(apiMock).toHaveBeenCalledWith('/api/workout-logs/99/sets/5/effort', expect.objectContaining({ body: JSON.stringify({ effort: 'hard' }) })))
-  fireEvent.click(screen.getByRole('button', { name: /Завершить тренировку/ }))
+  await screen.findByRole('group', { name: 'Управление отдыхом' })
+  expect(screen.queryByRole('button', { name: 'Тяжело' })).toBeNull()
+  expect(screen.queryByText('Оцени подход')).toBeNull()
+  fireEvent.click(screen.getByRole('tab', { name: /1\. Жим штанги/ }))
+  expect(screen.queryByRole('group', { name: 'Оцени тренировку' })).toBeNull()
+  fireEvent.click(screen.getByLabelText('Меню тренировки'))
+  fireEvent.click(screen.getByRole('button', { name: 'Завершить тренировку' }))
   expect(await screen.findByText(/Белка сегодня 40 из 130 г — добери 90 г/)).toBeTruthy()
+  const rating = screen.getByRole('group', { name: 'Оцени тренировку' })
+  fireEvent.click(within(rating).getByRole('button', { name: 'Тяжело' }))
+  await waitFor(() => expect(apiMock).toHaveBeenCalledWith('/api/workout-logs/99/effort', expect.objectContaining({ body: JSON.stringify({ effort: 'hard' }) })))
+  expect(apiMock.mock.calls.some(([url]) => /\/sets\/.*\/effort/.test(url))).toBe(false)
+
 })
 
 
@@ -212,4 +230,58 @@ test('shifting the first day off updates dates without creating another program'
   const args=apiMock.mock.calls.find(([url])=>url.endsWith('/schedule'))!
   expect(args[1]?.method).toBe('PUT')
   expect(JSON.parse(args[1]!.body as string)).toEqual({kind:'2_2',anchor:'2026-12-26'})
+})
+
+
+test.each(['Подтягивания широким хватом', 'Подъём ног в висе', 'Отжимания от пола'])('bodyweight %s never exposes or sends a stale external load', async name => {
+  const plan: Program = { ...program, days: [{ ...program.days[0], exercises: [{ exercise_id: 42, name, sets: 1, reps: '10', rest_seconds: 0, notes: null, planned_weights: [40] }] }] }
+  apiMock.mockImplementation(async url => url.startsWith('/api/exercises/last') ? { 42: { date: '2026-11-20', sets: [{ reps: 10, weight_kg: 50, duration_seconds: null }] } }
+    : url === '/api/workout-logs' ? { id: 99 } : { id: 5 })
+  render(<Workouts programs={[plan]} logs={[]} programId={1} onSelectProgram={() => {}} canEdit onChanged={() => {}} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Начать тренировку' }))
+  await screen.findByText(/Прошлый результат/)
+  expect(screen.queryByLabelText(`${name}, подход 1, вес`)).toBeNull()
+  expect(screen.queryByText(/сегодня попробуй.*кг/)).toBeNull()
+  fireEvent.click(screen.getByText('Все подходы'))
+  fireEvent.change(screen.getByLabelText(`${name}, подход 1, повторы`), { target: { value: '6' } })
+  expect(screen.getByRole('button', { name: /Отметить подход/ }).textContent).not.toContain('кг')
+  fireEvent.click(screen.getByRole('button', { name: /Отметить подход/ }))
+  await waitFor(() => expect(apiMock.mock.calls.some(([u]) => u === '/api/workout-logs/99/sets')).toBe(true))
+  const sent = JSON.parse(apiMock.mock.calls.find(([u]) => u.endsWith('/sets'))![1]!.body as string)
+  expect(sent).toMatchObject({ reps: 6, weight_kg: 0 })
+})
+
+test('weighted pull-ups keep added kilograms and persist them', async () => {
+  const name = 'Подтягивания с весом'
+  const plan: Program = { ...program, days: [{ ...program.days[0], exercises: [{ exercise_id: 42, name, sets: 1, reps: '10', rest_seconds: 0, notes: null }] }] }
+  apiMock.mockImplementation(async url => url.startsWith('/api/exercises/last') ? {} : url === '/api/workout-logs' ? { id: 99 } : { id: 5 })
+  render(<Workouts programs={[plan]} logs={[]} programId={1} onSelectProgram={() => {}} canEdit onChanged={() => {}} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Начать тренировку' }))
+  fireEvent.click(screen.getByText('Все подходы'))
+  expect(screen.getByText('Доп. вес')).toBeTruthy()
+  fireEvent.change(screen.getByLabelText(`${name}, подход 1, вес`), { target: { value: '12,5' } })
+  fireEvent.click(screen.getByRole('button', { name: /Отметить подход/ }))
+  await waitFor(() => expect(apiMock.mock.calls.some(([u]) => u.endsWith('/sets'))).toBe(true))
+  expect(JSON.parse(apiMock.mock.calls.find(([u]) => u.endsWith('/sets'))![1]!.body as string).weight_kg).toBe(12.5)
+})
+
+
+test('last planned set completes the workout once and opens the results automatically', async () => {
+  const plan: Program = { ...program, days: [{ ...program.days[0], exercises: [
+    { exercise_id: 7, name: 'Жим штанги лежа', sets: 1, reps: '10', rest_seconds: 60, notes: null },
+    { exercise_id: 8, name: 'Подтягивания широким хватом', sets: 1, reps: '8', rest_seconds: 60, notes: null },
+  ] }] }
+  apiMock.mockImplementation(async url => url.startsWith('/api/exercises/last') ? {} : url === '/api/workout-logs' ? { id: 99 } : url.endsWith('/sets') ? { id: 5 } : url.endsWith('/complete') ? { xp_awarded: 0 } : null)
+  render(<Workouts programs={[plan]} logs={[]} programId={1} onSelectProgram={() => {}} canEdit onChanged={() => {}} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Начать тренировку' }))
+  fireEvent.click(screen.getByRole('button', { name: /Отметить подход 1/ }))
+  await screen.findByText('Упражнение 2 из 2')
+  expect(apiMock.mock.calls.some(([u]) => u.endsWith('/complete'))).toBe(false)
+  expect(screen.queryByText('Тренировка завершена')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: /Отметить подход 1/ }))
+  expect(await screen.findByText('Тренировка завершена')).toBeTruthy()
+  expect(screen.getByText('Выполнено 2 из 2 подходов')).toBeTruthy()
+  expect(screen.getByRole('group', { name: 'Оцени тренировку' })).toBeTruthy()
+  expect(apiMock.mock.calls.filter(([u]) => u.endsWith('/complete'))).toHaveLength(1)
+  expect(localStorage.getItem('setly-active-workout')).toBeNull()
 })

@@ -37,7 +37,7 @@ test('a running timed set continues across collapse with its original set and el
   const first = show()
   fireEvent.click(screen.getByRole('button', { name: 'Начать тренировку' }))
   fireEvent.click(screen.getByRole('button', { name: 'Сохранить подход 1' }))
-  await waitFor(() => expect(screen.getByRole('button', { name: /Завершить тренировку · 1/ })).toBeTruthy())
+  await waitFor(() => expect(screen.getByRole('group', { name: 'Управление отдыхом' })).toBeTruthy())
   fireEvent.click(screen.getByRole('button', { name: 'Засечь время' }))
   clock.mockReturnValue(start + 47000)
   fireEvent.click(screen.getByLabelText('Меню тренировки'))
@@ -49,7 +49,7 @@ test('a running timed set continues across collapse with its original set and el
   expect(screen.getByRole('button', { name: 'Завершить подход' })).toBeTruthy()
   expect(screen.getByRole('timer').textContent).toBe('01:00')
   fireEvent.click(screen.getByRole('button', { name: 'Завершить подход' }))
-  await waitFor(() => expect(screen.getByText('Подход 2 · 60 с')).toBeTruthy())
+  await waitFor(() => expect(screen.getByRole('group', { name: 'Управление отдыхом' })).toBeTruthy())
   expect(savedBodies()).toEqual([
     { exercise_id: 7, set_number: 1, duration_seconds: 30, weight_kg: 0 },
     { exercise_id: 7, set_number: 2, duration_seconds: 60, weight_kg: 0 },
@@ -82,24 +82,24 @@ test('a stopped timed set retains its measured seconds after a failed save and r
   expect(screen.getByRole('timer').textContent).toBe('00:47')
   failSave = false
   fireEvent.click(screen.getByRole('button', { name: 'Сохранить подход' }))
-  await waitFor(() => expect(screen.getByText('Подход 1 · 47 с')).toBeTruthy())
+  await waitFor(() => expect(screen.getByRole('group', { name: 'Управление отдыхом' })).toBeTruthy())
   expect(savedBodies()).toEqual([
     { exercise_id: 7, set_number: 1, duration_seconds: 47, weight_kg: 0 },
     { exercise_id: 7, set_number: 1, duration_seconds: 47, weight_kg: 0 },
   ])
 })
 
-test('a workout saved before work timers were persisted still restores its rest clock', () => {
+test.each([20000, -1000])('rest and pending rating restore even after rest expires (%i ms)', remaining => {
   const start = Date.now()
   vi.spyOn(Date, 'now').mockReturnValue(start)
   localStorage.setItem('setly-active-workout', JSON.stringify({
     programId: 1, dayId: 11, title: 'Кор', logId: 99, startedAt: start - 60000, cur: 0,
     sets: [[{ reps: '30', weight: '', saved: true, id: 101 }, { reps: '30', weight: '', saved: false }]],
     records: [], rest: null,
-    restClock: { end: start + 20000, result: 'Подход 1 · 30 с', ei: 0, si: 0 },
+    restClock: { end: start + remaining, result: 'Подход 1 · 30 с', ei: 0, si: 0 },
   }))
   show()
-  expect(screen.getByRole('timer').textContent).toBe('00:20')
-  expect(screen.getByText('Подход 1 · 30 с')).toBeTruthy()
+  expect(screen.getByRole('timer').textContent).toBe(remaining > 0 ? '00:20' : '00:00')
+  expect(screen.getByRole('group', { name: 'Управление отдыхом' })).toBeTruthy()
   expect(screen.getByRole('button', { name: 'Отменить' })).toBeTruthy()
 })

@@ -8,6 +8,7 @@ import { useBack } from './back'
 
 type Guide = { image?: string; startImage?: string; endImage?: string; endLabel?: string; muscles: string; steps: string }
 const GUIDE: Record<string, Guide> = {
+  "Отжимания от стены": { muscles:"Грудь, плечи, трицепс", steps:"Ладони на уровне груди на устойчивой стене. Сохраняя корпус прямым, медленно согни руки и вернись. Начни с комфортной дистанции." },
   'Жим штанги лежа': { image: 'barbell_bench', endImage: 'barbell_bench_position2.webp', endLabel: 'Нижнее положение', muscles: 'Грудь, трицепсы, плечи', steps: 'Ляг на устойчивую скамью, упри стопы в пол. Контролируемо опусти штангу к груди и выжми вверх.' },
   'Приседания со штангой': { image: 'barbell_squat', startImage: 'barbell_squat_position2.webp', muscles: 'Квадрицепсы, ягодицы, мышцы корпуса', steps: 'Расположи гриф на верхней части спины. Присядь в комфортную глубину и выпрямись, сохраняя устойчивость.' },
   'Становая тяга': { image: 'barbell_deadlift', endImage: 'barbell_deadlift_position2.webp', muscles: 'Ягодицы, задняя поверхность бедра, спина', steps: 'Подойди к грифу, отведи таз назад, возьмись за штангу и поднимись, сохраняя её близко к ногам.' },

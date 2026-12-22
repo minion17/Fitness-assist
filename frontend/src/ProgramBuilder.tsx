@@ -9,13 +9,13 @@ import { matchesExercise } from './workoutSelection'
 const formatRest = (seconds: number) => seconds >= 60 ? `${Math.floor(seconds / 60)} мин${seconds % 60 ? ` ${seconds % 60} с` : ''}` : `${seconds} с`
 
 export type ExerciseOption = { id: number; name: string; source_id?: string | null; equipment?: string[]; is_bodyweight?: boolean; aliases?: string[] }
-export type ProgramDraft = { schedule?: TrainingSchedule; training_intake?: TrainingIntake; adaptive?: boolean; cycle_weeks?: number; strength_target?: { exercise_id: number; weight_kg: number; reps: number } | null; name: string; days: { id?: number; name: string; exercises: { exercise_id: number; sets: number; reps: string; rest_seconds: number; unit?: 'reps' | 'seconds'; superset?: number | null; planned_weights?: (number | null)[] | null; load_step_kg?: number | null }[] }[] }
+export type ProgramDraft = { schedule?: TrainingSchedule; training_intake?: TrainingIntake; adaptive?: boolean; cycle_weeks?: number; strength_target?: { exercise_id: number; weight_kg: number; reps: number } | null; name: string; days: { id?: number; name: string; exercises: { exercise_id: number; sets: number; reps: string; rest_seconds: number; unit?: 'reps' | 'seconds'; notes?: string | null; superset?: number | null; planned_weights?: (number | null)[] | null; load_step_kg?: number | null }[] }[] }
 
 export default function ProgramBuilder({ exercises, initial, onSave, onCancel, onCreateExercise }: {
   exercises: ExerciseOption[]; initial?: Program; onSave: (draft: ProgramDraft) => Promise<void>; onCancel: () => void; onCreateExercise?: (name: string) => Promise<ExerciseOption>
 }) {
   const [draft, setDraft] = useState<ProgramDraft>(() => initial ? {
-    name: initial.name, days: initial.days.map(d => ({ id: d.id, name: d.day_name, exercises: d.exercises.map(e => ({ exercise_id: e.exercise_id, sets: e.sets, reps: e.reps, rest_seconds: e.rest_seconds, unit: e.unit, superset: e.superset, planned_weights: e.planned_weights })) }))
+    name: initial.name, days: initial.days.map(d => ({ id: d.id, name: d.day_name, exercises: d.exercises.map(e => ({ exercise_id: e.exercise_id, sets: e.sets, reps: e.reps, rest_seconds: e.rest_seconds, unit: e.unit, notes:e.notes, superset: e.superset, planned_weights: e.planned_weights })) }))
   } : { name: '', days: [] })
   const [stage, setStage] = useState<'name' | 'days' | 'day' | 'preview'>(initial ? 'days' : 'name')
   const [editingItem, setEditingItem] = useState<number | null>(null)

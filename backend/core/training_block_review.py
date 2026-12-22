@@ -40,7 +40,7 @@ def _trend(first,last):
 
 
 def review_item(item, events, now, decide):
-    draft={k:item.get(k) for k in ("exercise_id","sets","reps","rest_seconds","unit","superset","load_step_kg")}
+    draft={k:item.get(k) for k in ("exercise_id","sets","reps","rest_seconds","unit","superset","load_step_kg","notes")}
     draft["unit"]=draft["unit"] or "reps"
     draft["planned_weights"]=None  # stale original prescription is never carried blindly
     history=sorted((e for e in events if e["at"]<=now), key=lambda e:e["at"], reverse=True)

@@ -120,3 +120,28 @@ class IntentTests(unittest.TestCase):
                     self.assertFalse(any(v in i["name"].lower() for v in banned), i["name"])
                     if "Скамья" not in gear:
                         self.assertNotIn(i["source_id"], {"Dumbbell_Bench_Press","Dumbbell_Bench_Press_with_Neutral_Grip"})
+
+    def test_powerlifting_specific_microcycle_not_generic_bodybuilding(self):
+        allowed={"Barbell_Squat","Barbell_Bench_Press_-_Medium_Grip","Barbell_Deadlift",
+                 "Bent_Over_Barbell_Row","Plank","Crunches","Dead_Bug","Lying_Leg_Curls",
+                 "Seated_Leg_Curl","Stiff-Legged_Barbell_Deadlift","Standing_Dumbbell_Press",
+                 "Close-Grip_Barbell_Bench_Press"}
+        for count in (2,3,4):
+            x=build_preview(profile(level="advanced",days=count,minutes=60),self.rows,goal="maintain",priority="powerlifting",
+                equipment={"Штанга","Скамья","Стойки"},barbell_step_kg=2.5,
+                benchmarks={"bench":{"weight_kg":110,"reps":6},"squat":{"weight_kg":140,"reps":5},"deadlift":{"weight_kg":170,"reps":5}})
+            self.assertEqual(len(x["days"]),count)
+            freq={sid:0 for sid in ["Barbell_Squat","Barbell_Bench_Press_-_Medium_Grip","Barbell_Deadlift"]}
+            for d in x["days"]:
+                self.assertIn(d["exercises"][0]["source_id"],freq)
+                self.assertLessEqual(d["estimated_minutes"],60)
+                for e in d["exercises"]:
+                    self.assertIn(e["source_id"],allowed,e["name"])
+                    self.assertIn("role",e)
+                    if e["source_id"] in freq:
+                        freq[e["source_id"]]+=1
+                        self.assertGreaterEqual(e["rest_seconds"],180)
+            self.assertGreaterEqual(freq["Barbell_Squat"],2 if count>=3 else 1)
+            self.assertGreaterEqual(freq["Barbell_Bench_Press_-_Medium_Grip"],2)
+            self.assertGreaterEqual(freq["Barbell_Deadlift"],1)
+            self.assertTrue(any(e["emphasis"]=="light" for d in x["days"] for e in d["exercises"] if e["priority"]))

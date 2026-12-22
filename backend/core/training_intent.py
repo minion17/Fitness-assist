@@ -146,6 +146,10 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
     if set(ids) - anchor_by_source.keys():
         raise IntentError("Для выбранного приоритета нет подходящего упражнения в каталоге")
 
+    if priority == "powerlifting":
+        return _powerlifting_preview(profile, anchor_by_source, count, minutes, goal, label, reason,
+                                    cycle_weeks, benchmarks, barbell_step_kg)
+
     p = Obj(experience=profile.experience, injury=None, training_days=selected,
             sessions_per_week=count, session_minutes=minutes, goal=base_goal, focus=list(getattr(profile, "focus", None) or []))
     week = build(p, list(pool.values()), exact_equipment=have, foundation_ids=FOUNDATIONS)
@@ -234,3 +238,60 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
         reason += " Начинаем с облегчённого варианта и фиксируем первый рабочий подход."
     return {"strength_target":target,"goal":goal, "goal_label":label, "priority":priority,
             "explanation":reason, "cycle_weeks": cycle_weeks, "days":results}
+
+
+def _powerlifting_preview(profile, by_source, count, minutes, goal, label, reason, cycle_weeks, benchmarks, step):
+    """Specificity-first microcycle. Each slot has an explicit movement role; no generic muscle-slot filler."""
+    # 2/3/4 sessions are different schedules, not a random reordering of the bodybuilding split.
+    # On four sessions, squat/bench/deadlift have separate work days; lower-fatigue practice repeats squat and bench.
+    slot_map = {
+        2: [("Присед + жим", [(SQUAT,"work"),(BENCH,"work")], [("Plank","Корпус: устойчивость в приседе")]),
+            ("Становая + жим объём", [(DEADLIFT,"work"),(BENCH,"light")], [("Bent_Over_Barbell_Row","Верх спины: контроль положения штанги")])],
+        3: [("Присед + техника жима", [(SQUAT,"work"),(BENCH,"light")], [("Plank","Корпус: устойчивость в приседе")]),
+            ("Становая + жим", [(DEADLIFT,"work"),(BENCH,"work")], [("Bent_Over_Barbell_Row","Верх спины: контроль положения штанги")]),
+            ("Присед техника + жим объём", [(SQUAT,"light"),(BENCH,"volume")], [("Lying_Leg_Curls","Задняя поверхность бедра"),("Dead_Bug","Устойчивость корпуса")])],
+        4: [("Присед · силовой день", [(SQUAT,"work")], [("Lying_Leg_Curls","Задняя поверхность бедра"),("Stiff-Legged_Barbell_Deadlift","Задняя цепь, умеренно"),("Plank","Корпус: устойчивость в приседе")]),
+            ("Жим · силовой день", [(BENCH,"work")], [("Bent_Over_Barbell_Row","Верх спины: стабильность на скамье"),("Close-Grip_Barbell_Bench_Press","Трицепс: вспомогательный жим")]),
+            ("Становая + техника приседа", [(DEADLIFT,"work"),(SQUAT,"light")], [("Dead_Bug","Корпус: контроль положения таза")]),
+            ("Жим · объём", [(BENCH,"volume")], [("Bent_Over_Barbell_Row","Верх спины: стабильность на скамье"),("Close-Grip_Barbell_Bench_Press","Трицепс: вспомогательный жим")])]
+    }
+    level = getattr(profile,"experience",None) or "beginner"
+    def estimate(items):
+        return estimate_day_minutes(Obj(items=[Obj(**item) for item in items]))
+    result=[]
+    for name, main, extras in slot_map[count]:
+        items=[]
+        for sid, emphasis in main:
+            e=by_source[sid]
+            if emphasis=="work":
+                sets,reps,ratio,denom,role=(3 if level!="beginner" else 2),"4-6",0.90,5,"Основное движение: устойчивые рабочие подходы"
+            elif emphasis=="light":
+                sets,reps,ratio,denom,role=2,"5-6",0.70,6,"Техника: легче рабочего дня, сохраняй запас"
+            else:
+                sets,reps,ratio,denom,role=3 if level!="beginner" else 2,"6-8",0.75,8,"Объём: больше повторов при меньшей нагрузке"
+            b=benchmarks.get(BENCHMARK_KEYS[sid],{})
+            kg,n=b.get("weight_kg"),b.get("reps")
+            weights=None
+            if kg and n and n>=3 and step:
+                start=kg-ceil(kg*(1-ratio*min(1,n/denom))/step)*step
+                if start>0: weights=[round(start,2)]*sets
+            items.append(dict(exercise_id=e.id,source_id=sid,name=e.name,sets=sets,reps=reps,rest_seconds=180,
+                              priority=True,emphasis=emphasis,role=role,notes=role,
+                              load_step_kg=step,planned_weights=weights))
+        if estimate(items)>minutes:
+            raise IntentError("На основные движения троеборья с полноценным отдыхом не хватает выбранной длительности")
+        # Accessories are optional and role-bound; a short session always preserves the competition movements.
+        for sid,role in extras:
+            e=by_source.get(sid)
+            if e is None or (level=="beginner" and e.difficulty not in ("beginner",)):
+                continue
+            if sid=="Stiff-Legged_Barbell_Deadlift" and any(i["source_id"]=="Lying_Leg_Curls" for i in items):
+                continue
+            accessory=dict(exercise_id=e.id,source_id=sid,name=e.name,sets=2,reps="8-12",
+                           rest_seconds=90,priority=False,role=role,notes=role)
+            if sid=="Plank": accessory.update(reps="20-30 сек",unit="seconds")
+            if estimate(items+[accessory])<=minutes:
+                items.append(accessory)
+        result.append(dict(name=name,estimated_minutes=estimate(items),exercises=items))
+    return dict(strength_target=None,goal=goal,goal_label=label,priority="powerlifting",cycle_weeks=cycle_weeks,
+                explanation=reason+" Троеборье: соревновательные движения первыми; техника и объём отделены от силового дня. Подсобка выбрана по её роли и доступному времени, без обязательной работы до отказа.",days=result)

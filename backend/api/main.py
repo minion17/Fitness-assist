@@ -501,6 +501,7 @@ class PersonalExerciseIn(BaseModel):
     superset: int | None = Field(default=None, ge=1, le=50)
     planned_weights: list[float | None] | None = Field(default=None, max_length=50)
     load_step_kg: float | None = Field(default=None, ge=0.5, le=5, allow_inf_nan=False)
+    notes: str | None = Field(default=None, max_length=300)
 
 
 class PersonalDayIn(BaseModel):
@@ -608,7 +609,7 @@ async def save_personal_program(body: PersonalProgramIn, user: User, session: As
             program.days.append(day)
         day.day_name, day.day_order = day_data.name.strip(), index + 1
         for pos, item in enumerate(day_data.exercises, 1):
-            day.items.append(ProgramExercise(exercise_id=item.exercise_id, sets=item.sets, reps=item.reps.strip(), rest_seconds=item.rest_seconds, position=pos, unit=item.unit, superset=item.superset, planned_weights=item.planned_weights, load_step_kg=item.load_step_kg if program.goal == ADAPTIVE_PROGRAM else None))
+            day.items.append(ProgramExercise(exercise_id=item.exercise_id, sets=item.sets, reps=item.reps.strip(), rest_seconds=item.rest_seconds, position=pos, unit=item.unit, superset=item.superset, notes=item.notes, planned_weights=item.planned_weights, load_step_kg=item.load_step_kg if program.goal == ADAPTIVE_PROGRAM else None))
     for day in existing_days.values():
         if day.id not in requested_ids:
             program.days.remove(day)
@@ -728,7 +729,7 @@ async def program_block_review(program_id: int, tg: dict = Depends(telegram_user
         items = [{"exercise_id": i.exercise_id, "name": i.exercise.name, "source_id": i.exercise.source_id,
                   "equipment": i.exercise.equipment, "is_bodyweight": i.exercise.is_bodyweight,
                   "sets": i.sets, "reps": i.reps, "rest_seconds": i.rest_seconds, "unit": i.unit,
-                  "superset": i.superset, "load_step_kg": i.load_step_kg} for i in day.items]
+                  "superset": i.superset, "load_step_kg": i.load_step_kg, "notes": i.notes} for i in day.items]
         data["days"].append({"id": day.id, "name": day.day_name, "exercises": items})
         by_day[day.id] = [
             {"exercise_id": item["exercise_id"], "at": log.completed_at, "sets": [

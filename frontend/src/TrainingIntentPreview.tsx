@@ -25,7 +25,7 @@ type Preview = {
   strength_target?: ProgramDraft["strength_target"]
   explanation: string
   days: { name: string; estimated_minutes: number; exercises: {
-    exercise_id: number; name: string; sets: number; reps: string; rest_seconds: number; priority: boolean; planned_weights?: (number|null)[] | null; emphasis?: "work" | "light"; load_step_kg?: number | null
+    exercise_id: number; name: string; sets: number; reps: string; rest_seconds: number; priority: boolean; planned_weights?: (number|null)[] | null; emphasis?: "work" | "light" | "volume"; role?: string; notes?: string; unit?: "reps" | "seconds"; load_step_kg?: number | null
   }[] }[]
 }
 
@@ -105,7 +105,7 @@ export default function TrainingIntentPreview({ profileGoal, initialIntake, prof
         ...(result.strength_target ? { strength_target: result.strength_target } : {}),
         name: `Мой план · ${result.goal_label}`,
         days: result.days.map(d => ({ name: d.name, exercises: d.exercises.map(i => ({
-          exercise_id: i.exercise_id, sets: i.sets, reps: i.reps, rest_seconds: i.rest_seconds, load_step_kg: i.load_step_kg,
+          exercise_id: i.exercise_id, sets: i.sets, reps: i.reps, rest_seconds: i.rest_seconds, load_step_kg: i.load_step_kg, notes:i.notes, unit:i.unit,
           ...(i.planned_weights ? {planned_weights:i.planned_weights} : {}),
         })) })),
       })
@@ -166,7 +166,7 @@ export default function TrainingIntentPreview({ profileGoal, initialIntake, prof
       {result.days.map((d, index) => <details key={index}>
         <summary>{d.name} · ~{d.estimated_minutes} мин</summary>
         <ul>{d.exercises.map(i => <li key={i.exercise_id}>
-          {i.priority ? <strong>{i.name}</strong> : i.name} · {i.sets} × {i.reps} {i.planned_weights?.[0] != null && ` · старт ${i.planned_weights[0].toLocaleString("ru-RU")} кг`} · отдых {i.rest_seconds} с{i.emphasis === "light" && " · лёгкий день"}
+          {i.priority ? <strong>{i.name}</strong> : i.name} · {i.sets} × {i.reps} {i.planned_weights?.[0] != null && ` · старт ${i.planned_weights[0].toLocaleString("ru-RU")} кг`} · отдых {i.rest_seconds} с{i.emphasis === "light" && " · лёгкий день"}{i.role && <div className="sub">{i.role}</div>}
         </li>)}</ul>
       </details>)}
       <button type="button" className="btn" disabled={saving} onClick={save}>{saving ? 'Сохраняю…' : 'Сохранить новой программой'}</button>

@@ -38,6 +38,9 @@ def test_persona_preview_save_and_log(client, seeded, case):
     req("PUT","/api/settings",json={"program_id":save["id"]})
     selected=next(row for row in req("GET","/api/programs") if row["id"]==save["id"])
     assert selected["cycle"]["next_day_id"]==selected["days"][0]["id"]
+    if case["priority"]=="powerlifting":
+        assert all(e["notes"] for day in selected["days"] for e in day["exercises"])
+        assert selected["days"][0]["exercises"][0]["source_id"]=="Barbell_Squat"
     if case["priority"]=="pushups":
         assert p["days"][0]["exercises"][0]["source_id"]=="NEXTLY_Wall_Pushup"
     if case["priority"]=="streetlifting":

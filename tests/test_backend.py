@@ -352,10 +352,16 @@ def test_water_tracker(client):
 
     for _ in range(9):
         r = client.post("/api/water", headers=h, json={"delta_ml": 250}).json()
-    assert r == {"ml": 2250, "goal_ml": 2500, "xp_awarded": 0}
+    assert r == {"ml": 2250, "goal_ml": 2500, "xp_awarded": 0, "xp_revoked": 0}
     assert client.post("/api/water", headers=h, json={"delta_ml": 250}).json()["xp_awarded"] == 10
     assert client.post("/api/water", headers=h, json={"delta_ml": 250}).json()["xp_awarded"] == 0  # once a day
-    assert client.post("/api/water", headers=h, json={"delta_ml": -1000}).json()["ml"] == 1750
+    down = client.post("/api/water", headers=h, json={"delta_ml": -1000}).json()
+    assert down["ml"] == 1750 and down["xp_revoked"] == 10  # below the goal: the XP goes back, and the app is told
+    # up, down, up again: the "+10 XP" shows each time, the total never grows past one award
+    for _ in range(3):
+        assert client.post("/api/water", headers=h, json={"delta_ml": 1000}).json()["xp_awarded"] == 10
+        assert client.post("/api/water", headers=h, json={"delta_ml": -1000}).json()["xp_revoked"] == 10
+    assert client.get("/api/settings", headers=h).status_code == 200
     for _ in range(3):
         last = client.post("/api/water", headers=h, json={"delta_ml": -1000}).json()
     assert last["ml"] == 0  # never negative

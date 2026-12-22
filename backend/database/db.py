@@ -145,8 +145,8 @@ ADDED_COLUMNS = [
           WHERE {c} LIKE '%&%;%'""" for c in ("name", "brand", "search_text")),
     "ALTER TABLE workout_logs ADD COLUMN IF NOT EXISTS after BOOLEAN NOT NULL DEFAULT false",
     # the workout reminder moved 09:00 -> 17:30: once, while the column still has the old default (then the default changes)
-    "UPDATE reminder_settings SET workout_at = '17:30' WHERE workout_at = '09:00' AND (SELECT column_default FROM information_schema.columns "
-    "WHERE table_name = 'reminder_settings' AND column_name = 'workout_at') LIKE '%09:00%'",
+    ("UPDATE reminder_settings SET workout_at = '17:30' WHERE workout_at = '09:00' AND (SELECT column_default FROM information_schema.columns "
+     "WHERE table_name = 'reminder_settings' AND column_name = 'workout_at') LIKE '%09:00%'"),
     "ALTER TABLE reminder_settings ALTER COLUMN workout_at SET DEFAULT '17:30'",
 ]
 

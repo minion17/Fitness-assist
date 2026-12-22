@@ -295,7 +295,7 @@ test('change conditions from the current plan opens its own settings and cancell
     profile={{goal:'maintenance',equipment:['kettlebell'],experience:'advanced'} as any}/>)
   fireEvent.click(screen.getByRole('button',{name:'Меню тренера',expanded:false}))
   fireEvent.click(screen.getByRole('button',{name:'Изменить цель и условия'}))
-  expect((screen.getByLabelText('Цель по форме') as HTMLSelectElement).value).toBe('gain_muscle')
+  expect((screen.getByRole('radio',{name:'Набрать мышцы'}) as HTMLInputElement).checked).toBe(true)
   expect((screen.getByLabelText('Жим лёжа: текущий вес, кг') as HTMLInputElement).value).toBe('75')
   expect((screen.getByLabelText('Гиря') as HTMLInputElement).checked).toBe(false)
   fireEvent.click(screen.getByRole('button',{name:'Отмена'}))

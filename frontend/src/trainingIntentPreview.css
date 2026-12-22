@@ -1,13 +1,93 @@
-.training-intent { padding: 14px; }
-.training-intent summary { cursor: pointer; }
-.training-intent fieldset { display: grid; gap: 12px; min-width: 0; border: 0; padding: 0; margin: 0; }
-.training-intent fieldset > label { display: grid; gap: 4px; }
-.training-intent select { width: 100%; font: inherit; }
-.training-intent-gear { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px; }
-.training-intent-gear label { display: flex; gap: 6px; align-items: center; min-height: 36px; }
-.training-intent section details { margin-block: 8px; }
-.training-intent label > input[type="number"], .training-intent label > select {
-  display: block; width: 100%; min-height: 42px; font: inherit;
+/* The dedicated editor uses the same editorial treatment as NEXTLY's workout
+   result poster. Scoped to this page, not the shared onboarding fields. */
+.training-intent { display: grid; gap: 18px; min-width: 0; }
+.training-intent > summary { cursor: pointer; color: var(--accent-text); font-weight: 700; padding: 12px 0; }
+.intent-hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  margin: 0 -16px; padding: 22px 20px 24px; min-height: 214px;
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 10px;
+  color: #f2f3f5; background: #13151b url('/images/mascot/workout-poster-gym.jpg') 62% center / cover no-repeat;
 }
-.training-intent fieldset.field { margin-block: 10px; }
-.training-intent fieldset.field legend { font-weight: 600; }
+.intent-hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg,#0d1019ea 4%,#0d1019a3 64%,#0d101933),linear-gradient(0deg,#0d1019da,transparent 60%); }
+.intent-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; }
+.intent-hero-top > span, .intent-result-head > small { font-size: 10px; font-weight: 800; letter-spacing: .12em; color: #c8f169; }
+.intent-back { color: #f2f3f5; font-size: 13px; font-weight: 600; min-height: 44px; padding: 8px 2px 8px 12px; }
+.intent-hero h1 { max-width: 330px; margin: 8px 0 0; font: 850 clamp(28px,8vw,40px)/1.04 var(--font-display); letter-spacing: -.045em; text-wrap: balance; }
+.intent-hero > p { font-size: 13px; max-width: 270px; color: #d1d4dc; line-height: 1.45; }
+.intent-source { max-width: 100%; font-size: 11px; color: #b7bac8; overflow-wrap: anywhere; }
+.training-intent fieldset { border: 0; min-width: 0; padding: 0; margin: 0; }
+.intent-form { display: grid; gap: 24px; }
+.intent-section { display: grid; gap: 10px; min-width: 0; }
+.intent-section + .intent-section { padding-top: 20px; border-top: 1px solid var(--line); }
+.intent-section-head { display: flex; align-items: baseline; gap: 9px; min-width: 0; }
+.intent-section-head > span { color: var(--accent-text); font: italic 800 12px/1 var(--font-display); }
+.intent-section-head h2 { font: 800 20px/1.15 var(--font-display); letter-spacing: -.04em; }
+.intent-section-head > small { margin-left: auto; color: var(--muted); text-align: right; font-size: 11px; }
+.intent-goal-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.intent-goal {
+  position: relative; display: flex; align-items: flex-end; min-height: 134px; padding: 13px 12px;
+  border-radius: 14px; overflow: hidden; isolation: isolate; cursor: pointer; color: #f2f3f5;
+  background: #1c1f24;
+}
+.intent-goal-art { position: absolute; inset: 0; z-index: -1; }
+.intent-goal-art img { width: 100%; height: 100%; object-fit: cover; object-position: center; opacity: .66; }
+.intent-goal-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg,#0b0d12f5 0%,#0b0d129e 37%,transparent 100%); }
+.intent-goal-name { position: relative; display: block; font: 800 clamp(14px,3.7vw,17px)/1.16 var(--font-display); letter-spacing: -.018em; overflow-wrap: anywhere; }
+.intent-goal-mark { position: absolute; right: 10px; top: 10px; height: 23px; width: 23px; display: grid; place-items: center; border-radius: 50%; background: #10121888; color: transparent; font-size: 13px; font-weight: 800; }
+.intent-goal:has(input:checked) { box-shadow: inset 0 -3px 0 #c8f169; }
+.intent-goal:has(input:checked) .intent-goal-art img { opacity: .9; }
+.intent-goal:has(input:checked) .intent-goal-mark { color: #121316; background: #c8f169; }
+.intent-goal:has(input:checked) .intent-goal-name { color: #c8f169; }
+.intent-goal input, .intent-choice input { position: absolute; width: 1px; height: 1px; opacity: 0; margin: 0; pointer-events: none; }
+.intent-goal:has(input:focus-visible), .intent-choice:has(input:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.intent-hint, .intent-focus .sub { color: var(--muted); font-size: 12px; line-height: 1.45; }
+.intent-focus label, .intent-field { display: grid; gap: 6px; color: var(--muted); font-size: 12px; min-width: 0; }
+.intent-focus > label:first-of-type { font-size: 0; gap: 0; }
+.intent-focus select, .intent-focus input[type="number"], .intent-field select, .intent-field input[type="date"] {
+  display: block; width: 100%; min-width: 0; min-height: 46px; padding: 12px 14px; font: 600 15px/1.25 var(--font);
+  border: 0; border-radius: 12px; color: var(--text); background: var(--card-2);
+}
+.intent-focus select, .intent-field select { appearance: none; padding-right: 36px; background-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%239aa0a8' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
+.intent-focus fieldset.field { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; padding: 12px; background: var(--card); border-radius: 12px; }
+.intent-focus fieldset.field legend { font-size: 13px; font-weight: 750; color: var(--text); }
+.intent-focus fieldset.field label:has(select), .intent-focus fieldset.field label:only-of-type { grid-column: 1 / -1; }
+.intent-focus details { display: grid; padding: 10px 0; }
+.intent-focus details summary { min-height: 36px; font-size: 13px; color: var(--accent-text); font-weight: 700; cursor: pointer; }
+.intent-focus details label { margin-bottom: 8px; }
+.intent-equipment { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+.intent-choice { position: relative; display: flex; align-items: center; justify-content: space-between; min-width: 0; min-height: 44px; gap: 4px; padding: 10px 12px; border-radius: 11px; background: var(--card-2); color: var(--muted); font-size: 13px; font-weight: 650; cursor: pointer; }
+.intent-choice > span { min-width: 0; overflow-wrap: anywhere; }
+.intent-choice > i { color: transparent; font-style: normal; flex: none; }
+.intent-choice:has(input:checked), .intent-clear[aria-pressed="true"] { background: color-mix(in srgb,var(--accent) 16%,var(--card)); color: var(--accent-text); }
+.intent-choice:has(input:checked) > i { color: var(--accent-text); }
+.intent-clear { justify-self: start; color: var(--muted); background: var(--card-2); border-radius: 11px; min-height: 44px; padding: 10px 14px; font-size: 13px; font-weight: 750; }
+.intent-weekdays { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 4px; }
+.intent-weekdays .intent-choice { justify-content: center; padding: 9px 2px; }
+.intent-segments { display: grid; gap: 5px; }
+.intent-time { grid-template-columns: repeat(5,minmax(0,1fr)); }
+.intent-blocks { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.intent-segments .intent-choice { justify-content: center; text-align: center; font-size: 12px; padding: 8px 3px; }
+.intent-profile-time { grid-column: 1/-1; }
+.intent-blocks b { display: block; font: 850 23px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.intent-blocks .intent-choice { min-height: 65px; }
+.intent-cta { margin-top: 3px; min-height: 52px; }
+.intent-result { display: grid; gap: 12px; padding-top: 10px; scroll-margin-top: 12px; }
+.intent-result-head { color: #f2f3f5; border-radius: 16px; padding: 18px; background: linear-gradient(90deg,#0d1019e8,#0d101960),url('/images/mascot/workout-poster-gym.jpg') center / cover; }
+.intent-result-head h3 { margin: 8px 0; font: 800 25px/1.1 var(--font-display); letter-spacing: -.04em; }
+.intent-result-head p { color: #d1d4dc; font-size: 13px; }
+.intent-result > .sub { line-height: 1.5; }
+.training-intent-quality { display: grid; gap: 7px; padding: 14px; border-radius: 14px; background: var(--card); }
+.training-intent-quality ul, .intent-session ul { padding-inline-start: 16px; display: grid; gap: 8px; font-size: 13px; line-height: 1.45; }
+.training-intent-quality summary { font-size: 13px; color: var(--accent-text); cursor: pointer; }
+.intent-session { padding: 12px 14px; background: var(--card); border-radius: 12px; }
+.intent-session summary { cursor: pointer; font-weight: 750; font-size: 14px; min-height: 28px; }
+.intent-session[open] summary { margin-bottom: 12px; }
+.intent-form:disabled { opacity: .65; }
+.intent-form:disabled :is(.intent-choice,.intent-goal) { cursor: default; }
+@media(max-width:360px) {
+  .intent-hero { padding-inline: 16px; }
+  .intent-goal { min-height: 124px; padding: 12px 10px; }
+  .intent-choice { padding: 8px; font-size: 12px; }
+  .intent-section-head h2 { font-size: 19px; }
+  .intent-time .intent-choice { font-size: 11px; }
+}

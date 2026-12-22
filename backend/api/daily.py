@@ -58,14 +58,14 @@ async def add_water(body: WaterIn, tg: dict = Depends(telegram_user), session: A
     )
     await session.commit()
     goal = water_goal(await session.get(Profile, user.id))
+    xp = revoked = 0
     if ml >= goal:
         xp = await award_xp(session, user.id, "water_goal", f"water:{today}")
-    else:  # poured back below the goal: "+3 l, undo" doesn't pay
-        xp = 0
-        await revoke_xp(session, user.id, f"water:{today}", commit=False)
+    else:  # poured back below the goal: "+3 l, undo" doesn't pay, and the app says so (else a new "+10 XP" looks like a farm)
+        revoked = await revoke_xp(session, user.id, f"water:{today}", commit=False)
     await sync_evolution(session, user.id, "like_water")
     await session.commit()
-    return {"ml": ml, "goal_ml": goal, "xp_awarded": xp}
+    return {"ml": ml, "goal_ml": goal, "xp_awarded": xp, "xp_revoked": revoked}
 
 
 async def active_days(session: AsyncSession, user: User, since: date) -> dict[date, dict]:

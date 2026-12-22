@@ -558,7 +558,8 @@ async def add_ml(session, tg_user, ml: int) -> dict:
 
 def water_line(ml: int, res: dict) -> str:
     sign = f"+{ml}" if ml > 0 else f"−{-ml}"
-    done = " Норма на сегодня выполнена 🎉" if ml > 0 and res["ml"] >= res["goal_ml"] and res["ml"] - ml < res["goal_ml"] else ""
+    done = " Норма на сегодня выполнена 🎉" if ml > 0 and res["ml"] >= res["goal_ml"] and res["ml"] - ml < res["goal_ml"] else \
+        f" Ниже нормы, −{res['xp_revoked']} XP." if res.get("xp_revoked") else ""
     return f"💧 {sign} мл · {liters(res['ml'])} из {liters(res['goal_ml'])} л.{done}"
 
 

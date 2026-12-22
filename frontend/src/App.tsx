@@ -671,9 +671,9 @@ function NextlyApp() {
     haptic('light')
     const before = water
     setWater((w) => ({ ...w, ml: Math.max(0, Math.min(10000, w.ml + delta)) }))
-    let r: (Water & { xp_awarded: number }) | null
+    let r: (Water & { xp_awarded: number; xp_revoked?: number }) | null
     try {
-      r = await api<Water & { xp_awarded: number }>('/api/water', postJson({ delta_ml: delta }))
+      r = await api<Water & { xp_awarded: number; xp_revoked?: number }>('/api/water', postJson({ delta_ml: delta }))
     } catch (e) {
       if (!unreachable(e)) { setWater(before); flash('Вода не отметилась. Попробуй ещё раз'); return }
       enqueue({ path: '/api/water', kind: 'water', name: `${delta > 0 ? '+' : ''}${delta} мл воды`, body: { delta_ml: delta, day: localDay() } })
@@ -685,7 +685,8 @@ function NextlyApp() {
     setWater(r)
     if (undoable && !(water.ml < r.goal_ml && r.ml >= r.goal_ml)) flashUndo(`+${delta} мл воды`, () => changeWater(-delta, false))
     if (water.ml < r.goal_ml && r.ml >= r.goal_ml) celebrate(r.xp_awarded ? `Норма воды выполнена, +${r.xp_awarded} XP` : 'Норма воды выполнена 💧')
-    if (r.xp_awarded) {
+    if (r.xp_revoked) flash(`Вода ниже нормы · −${r.xp_revoked} XP`) // taken back: shown, so the next "+XP" isn't read as extra
+    if (r.xp_awarded || r.xp_revoked) {
       await refreshJournal()
     } else {
       api<{ streak: number; days: WeekDay[] }>('/api/week').then((wk) => wk && setWeek(wk)).catch(() => {})

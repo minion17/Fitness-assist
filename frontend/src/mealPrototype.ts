@@ -133,10 +133,10 @@ const macroKeys = ['protein_g', 'fat_g', 'carbs_g'] as const
 const nutrientKeys = ['kcal', ...macroKeys] as const
 const emptyTotals = (): Nutrients => ({ kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0 })
 const rub = (amount: number) => Math.round(amount * 100) / 100
-/** Each slot's share of the day; with a snack the three meals give it 12 %. */
-function fractions(withSnack: boolean) {
-  const k = withSnack ? .88 : 1
-  return slots.map(s => s === 'snack' ? (withSnack ? .12 : 0) : ({ breakfast: .30, lunch: .38, dinner: .32 })[s] * k)
+/** Each slot's share of the day; with a snack the three meals give it 12 %, more on a big target (a plate has its CAP). */
+function fractions(withSnack: boolean, calories: number) {
+  const snack = !withSnack ? 0 : calories >= 3000 ? .22 : calories >= 2600 ? .17 : .12
+  return slots.map(s => s === 'snack' ? snack : ({ breakfast: .30, lunch: .38, dinner: .32 })[s] * (1 - snack))
 }
 type Recipe = typeof RECIPES[number]
 type Weights = Map<string, number> // what to buy (raw, by the shop's product) -> grams
@@ -144,6 +144,17 @@ type Weights = Map<string, number> // what to buy (raw, by the shop's product) -
  * fewer cucumbers; a bigger one is not 600 g of tomatoes. */
 const FIXED = new Set(['tomato', 'cucumber', 'broccoli', 'rawBroccoli', 'carrot', 'rawCarrot', 'pumpkin', 'onion', 'pepper', 'cabbage',
   'dill', 'garlic', 'chili', 'lemon', 'tomatoPaste'])
+/** The most of a food one plate holds, grams: a big calorie target is met by grains, oil and a snack, not by six eggs
+ * or 450 g of tofu at breakfast. */
+const CAP: Record<string, number> = {
+  egg: 220, eggWhite: 200, tofu: 350, potato: 450, rawPotato: 450, oats: 120, buckwheat: 130, rice: 130, millet: 100, pasta: 150, bulgur: 120,
+  quinoa: 100, pearlBarley: 90, curd: 300, curd5: 300, grainCurd: 300, cheese: 60, mozzarella: 100, adygei: 120, feta: 80, brynza: 80,
+  bread: 150, wholeBread: 150, lavash: 150, tortilla: 150, crispbread: 60, milk: 350, kefir: 400, yogurt: 300, greek0: 300, almondMilk: 350,
+  soyMilk: 350, oatMilk: 350, edamame: 300, eggplant: 400, banana: 240, apple: 300, peanutPaste: 35, honey: 25, oil: 25, butter: 20, peanut: 40, walnut: 40, almond: 40,
+  cashew: 40, chickpeas: 250, beans: 250, lentils: 120, greenLentils: 120, mung: 120, chicken: 250, rawChicken: 300, turkey: 250, rawTurkey: 300,
+  beef: 250, pork: 250, porkLoin: 250, mince: 220, turkeyMince: 220, porkBeefMince: 220, chickenThigh: 250, fish: 280, cod: 280, salmon: 250,
+  squid: 250, shrimp: 250, liver: 250, beefLiver: 250, irbitYogurt: 350, skyr: 300, proteinDrink: 500, proteinYogurt: 250, proteinCurd: 250,
+}
 /** Bought once and used for months: the plan pays for what it uses, not for the whole jar. */
 const PANTRY = new Set(['soyProtein', 'oil', 'honey', 'sesame', 'flour'])
 function packCost(id: string, grams: number, whole: boolean, shop?: Shop) {
@@ -159,13 +170,13 @@ function sumKnown(items: (number | null)[]) {
   }
   return rub(sum)
 }
-function portion(r: Recipe, slot: number, calories: number, tags: string[], shop?: Shop): Meal {
+function portion(r: Recipe, slot: number, calories: number, tags: string[], shop?: Shop, plate = 1): Meal {
   const kcal = (fixed: boolean) => r.ingredients.reduce((sum, i) => sum + (FIXED.has(i.product) === fixed ? INGREDIENTS[i.product].kcal * i.grams / 100 : 0), 0)
   const scale = Math.min(2.8, Math.max(.35, (calories - kcal(true)) / Math.max(1, kcal(false))))
   const nutrition = emptyTotals()
   const ingredients = r.ingredients.map(({ product: productId, grams: initial }) => {
     const p = INGREDIENTS[productId]
-    const grams = Math.max(1, Math.round(FIXED.has(productId) ? initial : initial * scale))
+    const grams = Math.max(1, Math.round(FIXED.has(productId) ? initial : Math.min(initial * scale, Math.max(initial, (CAP[productId] ?? Infinity) * plate))))
     for (const key of nutrientKeys) nutrition[key] += p[key] * grams / 100
     return { product: p.name, productId, grams }
   })
@@ -212,7 +223,7 @@ function setup(input: PlanInput) {
   if (input.sharedMeals?.some(s => !slots.includes(s))) throw new Error('Проверь общие приёмы пищи.')
   if (input.cookingMode && !['daily', 'batch', 'varied'].includes(input.cookingMode)) throw new Error('Проверь частоту готовки.')
   if (input.batchDays !== undefined && input.batchDays !== 2 && input.batchDays !== 7) throw new Error('Проверь срок партии.')
-  const dietaryTags: Record<Dietary, string[]> = { omnivore: [], pescatarian: ['meat'], vegetarian: ['meat', 'fish'], vegan: ['meat', 'fish', 'dairy', 'egg'] }
+  const dietaryTags: Record<Dietary, string[]> = { omnivore: [], pescatarian: ['meat'], vegetarian: ['meat', 'fish', 'shellfish'], vegan: ['meat', 'fish', 'shellfish', 'dairy', 'egg', 'honey'] }
   if (input.dietary && !dietaryTags[input.dietary]) throw new Error('Проверь тип питания.')
   const absent: string[] = []
   const excluded = new Set([...readTags(input.allergies, true, absent), ...readTags(input.disliked, false, absent), ...dietaryTags[input.dietary ?? 'omnivore'],
@@ -222,7 +233,7 @@ function setup(input: PlanInput) {
   // dishes cooked for two meals may be any lunch or dinner one
   const shared = input.cookingMode === 'batch' || input.cookingMode === 'daily'
   const pick = (withSnack: boolean) => {
-    const fr = fractions(withSnack)
+    const fr = fractions(withSnack, input.calories)
     return slots.map((slot, index) => RECIPES.flatMap(r => {
       if (input.dislikedRecipeIds?.includes(r.id)) return []
       if (input.quick && r.minutes > QUICK) return []
@@ -230,7 +241,7 @@ function setup(input: PlanInput) {
       const anyMain = shared && isMain(slot) && r.meal !== 'breakfast'
       if (r.meal !== slot && !(isMain(slot) && r.meal === 'main') && !anyMain) return []
       const tags = [...new Set(r.ingredients.flatMap(i => [i.product, ...INGREDIENTS[i.product].tags]))]
-      return tags.some(tag => excluded.has(tag)) ? [] : [portion(r, index, input.calories * fr[index], tags, input.shop)]
+      return tags.some(tag => excluded.has(tag)) ? [] : [portion(r, index, input.calories * fr[index], tags, input.shop, Math.max(1, input.calories / 2600))] // a big eater's plate is bigger
     }))
   }
   let withSnack = (input.calories >= SNACK_FROM || Boolean(input.proteinSnacks)) && !chosen.includes('snack')
@@ -238,7 +249,7 @@ function setup(input: PlanInput) {
   if (withSnack && !choices[slots.indexOf('snack')].length) { withSnack = false; choices = pick(false) } // every snack excluded
   const selected: Slot[] = slots.filter(s => chosen.includes(s) || (s === 'snack' && withSnack))
   if (choices.some((group, i) => selected.includes(slots[i]) && !group.length)) throw new Error('Не хватает блюд с учётом ограничений. Для каждого дня нужны завтрак, обед и ужин.')
-  const fr = fractions(withSnack || chosen.includes('snack'))
+  const fr = fractions(withSnack || chosen.includes('snack'), input.calories)
   const notes = [...new Set(absent)].map(w => `«${w}» нет ни в одном нашем блюде, так что в рационе этого нет.`)
   return { choices, liked, selected, excluded, fr, notes }
 }
@@ -300,7 +311,13 @@ function compile(input: PlanInput, ctx: Ctx, days: Day[]): MealPlan {
   const share = selectedShare(ctx)
   const f = (d: Day) => factorOf(input, d.day - 1)
   if (days.some(d => Math.abs(d.totals.kcal - input.calories * share * f(d)) > input.calories * share * f(d) * .10)) warnings.push('В отдельные дни калорийность отличается от твоего ориентира более чем на 10%.')
-  if (input.macros && days.some(d => macroKeys.some(k => Math.abs(d.totals[k] - input.macros![k] * share * f(d)) > input.macros![k] * share * f(d) * .20))) warnings.push('В отдельные дни количество белков, жиров или углеводов отличается от ориентира более чем на 20%.')
+  // macros over the whole plan, not each day: a fatter Tuesday and a leaner Wednesday even out, a menu short of protein doesn't
+  const MACRO_NAME = { protein_g: 'Белка', fat_g: 'Жиров', carbs_g: 'Углеводов' }
+  if (input.macros) for (const k of macroKeys) {
+    const want = days.reduce((sum, d) => sum + input.macros![k] * share * f(d), 0)
+    const off = days.reduce((sum, d) => sum + d.totals[k], 0) / want - 1
+    if (Math.abs(off) > .15) warnings.push(`${MACRO_NAME[k]} в среднем на ${Math.round(Math.abs(off) * 100)}% ${off < 0 ? 'меньше' : 'больше'} ориентира.`)
+  }
   return { days, shopping, warnings, budgetRub, basketCostRub, portionCostRub, persons: input.persons ?? 1, sharedMeals: input.sharedMeals ?? [] }
 }
 const factorOf = (input: PlanInput, dayIndex: number) => input.dayFactors?.[dayIndex] ?? 1
@@ -309,7 +326,7 @@ function scaleMeal(meal: Meal, f: number, shop?: Shop): Meal {
   if (Math.abs(f - 1) < 1e-6) return meal
   const nutrition = emptyTotals()
   const ingredients = meal.ingredients.map(i => {
-    const grams = FIXED.has(i.productId) ? i.grams : Math.max(1, Math.round(i.grams * f))
+    const grams = FIXED.has(i.productId) ? i.grams : Math.max(1, Math.round(Math.min(i.grams * f, Math.max(i.grams, CAP[i.productId] ?? Infinity))))
     for (const key of nutrientKeys) nutrition[key] += INGREDIENTS[i.productId][key] * grams / 100
     return { ...i, grams }
   })
@@ -410,7 +427,7 @@ function* attempts(input: PlanInput, avoid: readonly string[], locked?: Readonly
           const previousDay = days.at(-1)?.meals.some(previous => previous.id === m.id)
           // saving money must not cost protein: its shortfall weighs as much more as the price does
           const short = Math.max(0, target.protein_g - m.nutrition.protein_g) / Math.max(5, target.protein_g)
-          const score = quality(input, m, target, liked, uses) - (input.likedRecipeIds?.includes(m.id) ? 1 : 0) + (previousDay ? .65 : 0) + jitter(m.id, salt) * VARIETY + priceWeight * (costScore + short * PROTEIN_K)
+          const score = quality(input, m, target, liked, uses) - (input.likedRecipeIds?.includes(m.id) ? 1 : 0) + (previousDay ? 2 : 0) + jitter(m.id, salt) * VARIETY + priceWeight * (costScore + short * PROTEIN_K)
           if (score < bestScore) { bestScore = score; bestMeal = m }
         }
         const repeat = Boolean(forced) && (!fixed || fixed === forced)

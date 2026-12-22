@@ -275,7 +275,8 @@ it('растительное меню добирает белок', () => {
   for (const dietary of ['vegetarian', 'vegan'] as const) for (const cookingMode of ['daily', 'varied'] as const) {
     const plan = createMealPlan({ days: 7, calories: 2000, allergies: '', disliked: '', liked: '', dietary, cookingMode, macros })
     const protein = plan.days.reduce((n, d) => n + d.totals.protein_g, 0) / 7
-    expect(protein).toBeGreaterThan(125 * .9)
+    // vegan: plants alone (squid and shrimp were counted as vegan before; they're seafood)
+    expect(protein).toBeGreaterThan(125 * (dietary === 'vegan' ? .85 : .9))
   }
   // «протеин» in «не ем» keeps the powder out
   const plain = createMealPlan({ days: 7, calories: 2000, allergies: '', disliked: 'протеин', liked: '', dietary: 'vegan' })
@@ -342,7 +343,7 @@ it('в дни тренировок порции больше, а за недел
   expect(moved.plan.days[0].totals.kcal).toBeGreaterThan(moved.plan.days[1].totals.kcal) // Wed: training
   // a replacement keeps the day's size
   const options = replacementOptions({ ...input, dayFactors: f }, trained, 0, 1)
-  expect(options[0].meal.nutrition.kcal).toBeGreaterThan(createMealPlan(input).days[0].meals[1].nutrition.kcal * .9)
+  expect(options[0].meal.nutrition.kcal).toBeGreaterThan(createMealPlan(input).days[0].meals[1].nutrition.kcal * .85) // a plate has its CAP
 })
 
 it.each([1, 2, 3, 4, 5, 6])('сохраняет недельную норму при %i тренировках, отдых не ниже 90%', count => {
@@ -357,8 +358,8 @@ it.each([1, 2, 3, 4, 5, 6])('сохраняет недельную норму п
 it('замена ингредиента: во всей готовке блюда, с учётом ограничений', () => {
   const input = { days: 3, calories: 2000, allergies: '', disliked: '', liked: '', cookingMode: 'daily' as const }
   const plan = createMealPlan(input)
-  const d = plan.days.findIndex(day => day.meals.some(m => m.meal === 'dinner' && m.ingredients.some(i => swapOptions(input, i.productId).length)))
-  const m = plan.days[d].meals.findIndex(x => x.meal === 'dinner')
+  const d = plan.days.findIndex(day => day.meals.some(m => m.ingredients.some(i => swapOptions(input, i.productId).length)))
+  const m = plan.days[d].meals.findIndex(x => x.ingredients.some(i => swapOptions(input, i.productId).length))
   const from = plan.days[d].meals[m].ingredients.find(i => swapOptions(input, i.productId).length)!.productId
   const to = swapOptions(input, from)[0].id
   const cells = cookedFor(plan, d, m)
@@ -419,4 +420,25 @@ it('рационы разнообразны: за неделю мало повт
     }
   }
   expect(seen.size).toBeGreaterThanOrEqual(50)
+})
+
+it('вегетарианцам и веганам — без морепродуктов, веганам — без мёда; порции реальные', () => {
+  for (const dietary of ['vegetarian', 'vegan'] as const) {
+    const plan = createMealPlan({ days: 7, calories: 2200, allergies: '', disliked: '', liked: '', dietary })
+    const tags = plan.days.flatMap(d => d.meals.flatMap(m => m.tags))
+    expect(tags).not.toContain('shellfish')
+    if (dietary === 'vegan') expect(tags).not.toContain('honey')
+  }
+  // a big target: bigger plates, not six eggs and half a kilo of tofu
+  const big = createMealPlan({ days: 7, calories: 2400, allergies: '', disliked: '', liked: '' })
+  const grams = (id: string) => Math.max(0, ...big.days.flatMap(d => d.meals.flatMap(m => m.ingredients.filter(i => i.productId === id).map(i => i.grams))))
+  expect(grams('egg')).toBeLessThanOrEqual(220)
+  expect(grams('tofu')).toBeLessThanOrEqual(350)
+  expect(grams('oats')).toBeLessThanOrEqual(120)
+})
+
+it('предупреждение о БЖУ — по среднему за рацион и называет, чего не хватает', () => {
+  const plan = createMealPlan({ days: 7, calories: 2000, allergies: '', disliked: '', liked: '', dietary: 'vegan', macros: { protein_g: 180, fat_g: 60, carbs_g: 200 } })
+  expect(plan.warnings.some(w => /^Белка в среднем на \d+% меньше ориентира\.$/.test(w))).toBe(true)
+  expect(plan.warnings.some(w => w.includes('В отдельные дни количество'))).toBe(false)
 })

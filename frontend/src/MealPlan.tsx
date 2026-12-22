@@ -43,7 +43,7 @@ function AnswerGroup({ title, entries }: { title: string; entries: string[][] })
   </dl></section>
 }
 const ALLERGIES: Record<string, string> = { dairy: 'молочное', eggs: 'яйца', gluten: 'глютен', nuts: 'орехи', fish: 'рыба' }
-const FORBIDDEN: Record<Diet, string[]> = { omnivore: [], pescatarian: ['meat'], vegetarian: ['meat', 'fish'], vegan: ['meat', 'fish', 'dairy', 'egg'] }
+const FORBIDDEN: Record<Diet, string[]> = { omnivore: [], pescatarian: ['meat'], vegetarian: ['meat', 'fish', 'shellfish'], vegan: ['meat', 'fish', 'shellfish', 'dairy', 'egg', 'honey'] }
 /** Only dishes the chosen diet allows are offered to like: no goulash for a vegan. */
 const fitsDiet = (r: typeof RECIPES[number], diet: Diet) => !r.ingredients.some(i => INGREDIENTS[i.product].tags.some((t: string) => FORBIDDEN[diet].includes(t)))
 // what the profile already knows is not asked again: it's on the review screen, where it can be changed

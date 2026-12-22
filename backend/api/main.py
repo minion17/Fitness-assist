@@ -20,7 +20,7 @@ from backend.core.config import settings
 from backend.core.search import alternatives, first_words, fuzzy_match, has_word, norm, starts_with_word, typo_pool, word_start
 from backend.core.gamification import MIN_WORKOUT_MINUTES, MIN_WORKOUT_SETS, level_progress
 from backend.core.nutrition import daily_targets
-from backend.core.plan import MARK, build as build_plan
+from backend.core.plan import MARK
 from backend.core.training_feedback import ADAPTIVE_PROGRAM, decide as training_feedback
 from backend.core.training_block_review import build_block_review
 from backend.core.training_block_schedule import next_block_schedule
@@ -28,7 +28,7 @@ from backend.core.training_schedule import cycle_progress, schedule_slots, upcom
 from backend.core.training_quality import calendar_limitations
 from backend.core.training_feedback import comparison_gap
 from backend.core.training_intent import ASSISTED, PULLUPS, WALL, PUSHUPS, DIPS, BENCHMARK_KEYS, IntentError, build_preview, adaptive_minutes
-from backend.core.programs import recommend, training_level
+from backend.core.programs import recommend, training_level, EQUIPMENT as QUESTIONNAIRE_EQUIPMENT
 from backend.api.ai import router as ai_router
 from backend.api.daily import router as daily_router
 from backend.api.monthly import router as monthly_router
@@ -480,9 +480,9 @@ async def list_programs(tg: dict | None = Depends(optional_telegram_user), sessi
             "days": [
                 {
                     "id": d.id, "day_name": d.day_name, "day_order": d.day_order,
-                    **({"estimated_minutes": adaptive_minutes([
+                    "estimated_minutes": adaptive_minutes([
                         dict(source_id=i.exercise.source_id,sets=i.sets,reps=i.reps,rest_seconds=i.rest_seconds,unit=i.unit,notes=i.notes)
-                        for i in d.items])} if p.goal==ADAPTIVE_PROGRAM else {}),
+                        for i in d.items]),
                     "exercises": [
                         {
                             "exercise_id": i.exercise_id, "name": i.exercise.name, "source_id": i.exercise.source_id, "is_bodyweight": i.exercise.is_bodyweight, "sets": i.sets,
@@ -776,21 +776,41 @@ async def program_block_review(program_id: int, tg: dict = Depends(telegram_user
     return result
 
 
-@app.post("/api/programs/generate")
+@app.post("/api/programs/generate", deprecated=True)
 async def generate_program(tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
-    """A program made from the questionnaire: goal, level, days, minutes, gear, injury, focus. One per user, rebuilt in place."""
+    """Compatibility for old clients; use the same audited role-based rules as preview.
+
+    The old questionnaire cannot confirm racks, dips bars, or plate increments.
+    Never infer them. New clients offer the explicit adaptive intake instead.
+    """
     user = await get_or_create_user(tg, session)
     profile = await session.get(Profile, user.id)
     if profile is None:
         raise HTTPException(422, "Сначала заполни анкету")
-    plan = build_plan(profile, (await session.scalars(select(Exercise).where(Exercise.owner_user_id.is_(None)))).all())
-    if not plan["days"]:
-        raise HTTPException(422, "С таким оборудованием не из чего собрать программу. Отметь его в анкете")
-    old = await session.scalar(select(Program).where(Program.owner_user_id == user.id, Program.goal == MARK).options(selectinload(Program.days).selectinload(ProgramDay.items)))
+    if date.today().year - profile.birth_year <= 18:
+        raise HTTPException(422, "Автоматический подбор пока доступен только для взрослых")
+    equipment = set().union(*(QUESTIONNAIRE_EQUIPMENT.get(c, set()) for c in profile.equipment or []))
+    goal = {"fat_loss":"lose_fat", "weight_loss":"lose_fat", "muscle_gain":"gain_muscle", "mass_gain":"gain_muscle"}.get(profile.goal,"maintain")
+    exercises = (await session.scalars(select(Exercise).where(Exercise.owner_user_id.is_(None)))).all()
+    try:
+        preview = build_preview(profile, exercises, goal=goal, priority="none", equipment=equipment)
+    except IntentError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    old = await session.scalar(select(Program).where(Program.owner_user_id == user.id, Program.goal == MARK)
+        .options(selectinload(Program.days).selectinload(ProgramDay.items)))
+    if old and await session.scalar(select(WorkoutLog.id).where(
+        WorkoutLog.program_day_id.in_([d.id for d in old.days]), WorkoutLog.completed_at.is_(None)
+    ).limit(1)) is not None:
+        raise HTTPException(409, "Сначала заверши открытую тренировку")
+    plan = {"name":"Моя программа под тебя", "days":preview["days"]}
+    if old:
+        for day, previous in zip(plan["days"], old.days):
+            day["id"] = previous.id
     out = await save_personal_program(PersonalProgramIn(**plan), user, session, tg, old)
     program = await session.get(Program, out["id"])
     program.goal, program.level = MARK, training_level(profile)[0] or "beginner"
-    program.description = f"{len(plan['days'])} трен. в неделю, по {profile.session_minutes or 45} мин. Под твою цель, уровень и оборудование"
+    limitations = " ".join(x["message"] for x in preview["quality"]["limitations"])
+    program.description = f"{len(plan['days'])} трен. в неделю. {preview['explanation']} {limitations}".strip()
     user.program_id = program.id
     await session.commit()
     return {**out, "goal": MARK, "level": program.level, "description": program.description}

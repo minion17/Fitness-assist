@@ -81,8 +81,6 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   const [openAdaptive, setOpenAdaptive] = useState(Boolean(openAdaptiveOnEntry))
   const [nextIntake,setNextIntake]=useState<TrainingIntake|undefined>()
   function newAdaptiveGoal(intake?:TrainingIntake){setNextIntake(intake);setOpenAdaptive(true);setPersonalList(true)}
-  const [making, setMaking] = useState(false)
-  const [makeError, setMakeError] = useState('')
   const [past, setPast] = useState<number | null>(null) // a program day being written in afterwards
   useEffect(() => {
     if (!historyLog) return
@@ -147,25 +145,8 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
     setEditing(null)
   }
 
-  async function generate() {
-    setMaking(true); setMakeError('')
-    try {
-      const result = await api<Program>('/api/programs/generate', { method: 'POST' })
-      if (result) {
-        onProgramsChange?.([...(programs ?? []).filter(p => p.id !== result.id), result])
-        onSelectProgram(result.id)
-        setPersonalList(false)
-      }
-    } catch (e) { setMakeError(e instanceof Error ? e.message : 'Не получилось собрать программу') } finally { setMaking(false) }
-  }
   const makeButton = canEdit && profile && <>
     <TrainingIntentPreview key={nextIntake ? JSON.stringify(nextIntake) : 'profile'} initiallyOpen={openAdaptive} profileGoal={profile.goal} initialIntake={nextIntake ?? profile.training_intake} profileEquipment={profile.equipment} onSave={async draft => { await saveProgram(draft, 'new'); setOpenAdaptive(false); setNextIntake(undefined); setPersonalList(false) }} />
-    <button className="card program-pick" disabled={making} onClick={generate}>
-      <span className="program-pick-icon" aria-hidden="true"><Icon name="target" size={26} /></span>
-      <span className="program-pick-text"><b>{making ? 'Собираю…' : 'Быстрый подбор'}</b><span className="sub">Разовый подбор по анкете, без адаптивного цикла</span></span>
-      <Chevron dir="right" />
-    </button>
-    {makeError && <p className="error" role="alert">{makeError}</p>}
   </>
 
   if (editing) return <ProgramBuilder exercises={exercises} initial={editing === 'new' ? undefined : editing} onSave={saveProgram} onCancel={() => setEditing(null)} onCreateExercise={async name => {
@@ -249,7 +230,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
               {items.map(p => <section className={p.id === programId ? 'card program-card is-selected' : 'card program-card'} key={p.id}>
                 <div className="card-head"><h2>{programLabel(p)}</h2>{p.id === programId && <span className="program-selected">✓ Выбрана</span>}</div>
                 {p.id === recommended?.program_id && <span className="chip chip-accent">★ Подходит тебе</span>}
-                <div className="program-card-actions"><button className="link" onClick={() => setPreviewProgramId(p.id)}>Посмотреть тренировки</button><button className="program-select" onClick={() => { onSelectProgram(p.id); setPersonalList(false) }}>{p.id === programId ? 'Открыть' : 'Выбрать'}</button></div>
+                <div className="program-card-actions"><button className="program-select" onClick={() => { if (p.id === programId) setPersonalList(false); else setPreviewProgramId(p.id) }}>{p.id === programId ? 'Открыть' : 'Посмотреть тренировки'}</button></div>
               </section>)}
             </div>
           </details>
@@ -269,7 +250,9 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   if (!program) {
     // First visit: open a suggested program to review its workouts before choosing it.
     const ready = (programs ?? []).filter((p) => !p.is_personal)
-    const picks = [...ready.filter((p) => p.id === recommended?.program_id), ...ready.filter((p) => p.id !== recommended?.program_id && p.level === 'beginner')].slice(0, 3)
+    const picks = profile
+      ? ready.filter(p => p.id === recommended?.program_id)
+      : ready.filter(p => p.name === 'Домашняя тренировка (без инвентаря)')
     return <><h1>Тренировки</h1>
       {makeButton}
       {picks.length > 0 && <section className="program-picks" aria-label="С чего начать">

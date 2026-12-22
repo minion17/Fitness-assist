@@ -25,7 +25,8 @@ test('bottom navigation opens all five sections', async () => {
   // API is unreachable in tests -> demo program list
   expect((await screen.findByRole('button', { name: 'Программы' })).textContent).toContain('Программа не выбрана')
   fireEvent.click(screen.getByRole('button', { name: 'Программы' }))
-  fireEvent.click(screen.getAllByRole('button', { name: 'Выбрать' })[0])
+  fireEvent.click(screen.getAllByRole('button', { name: 'Посмотреть тренировки' })[0])
+  fireEvent.click(screen.getByRole('button', { name: 'Выбрать программу' }))
   fireEvent.click(screen.getByRole('button', { name: 'Меню тренера' }))
   expect(screen.getByRole('button', { name: 'Программы' })).toBeTruthy()
   expect(screen.getByText('Следующая тренировка')).toBeTruthy()

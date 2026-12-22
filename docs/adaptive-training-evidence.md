@@ -92,3 +92,22 @@ actual workout outcomes before making efficacy claims.
 ## Independent program quality gate (2026-12-22)
 
 Generated plans validate catalog identity, confirmed equipment, role duplication, selected day count, sets/reps/rest, time with warm-up, and any prescribed weight against the reported prior set. A duplicate optional slot may be removed; a missing priority or impossible load blocks preview. Coverage gaps and adjacent calendar loading are explicitly disclosed. Set counts describe a rotation, not exact per-muscle weekly dose. Unknown weights stay empty, and a real external working weight must be entered before saving a set; a historical zero is not a progression baseline. Repeated hard sessions advise lower load/volume; three comparable stalled sessions prompt review if growth is the goal. Weekly/flexible, 2/2 and 7/7 use separate comparison-gap policies (10, 11, 18 days exclusive): these are calendar allowances, not scientifically derived recovery thresholds. Reached strength targets prefill the actual completed result for a new plan without guessing the next goal. All remain testable initial product heuristics; clinical or sports-performance outcome validation is still required.
+
+### Stock plans and old questionnaire entry (2026-12-22)
+The static catalogue is distinct from the adaptive cycle. Revised beginner gym,
+home, kettlebell, machine and assisted-pull-up plans use repeated manageable
+movement roles, reserve effort and an explicit equipment boundary. The PPL split
+uses a loadable vertical pull in place of a mandatory strict pull-up quota and a
+different accessory role instead of duplicating the row. These sets, reps and
+rest intervals are conservative product prescriptions, not proven optimal
+protocols. Repeating movements supports tracking, not a guarantee of improvement.
+
+All seven revised stock programmes retain names, programme IDs and day IDs.
+The seed matches the exact former built-in prescription, refuses modified/private
+programmes, and defers updates while a workout is open. Past journal exercise IDs
+and set records remain independent of the plan. The old direct generator now uses
+the same audited role-based builder; the current UI exposes just the adaptive
+entry rather than two competing generators. A legacy questionnaire is not evidence
+of rack, dips bars or distinct machines. No automatic prescription for reported
+injury or a minor. An exact static schedule and time limit are required to
+recommend a stock programme; otherwise the compatible adaptive entry is available.

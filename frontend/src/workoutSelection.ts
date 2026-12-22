@@ -4,9 +4,9 @@ import type { Muscle } from './muscles'
 
 export const EQUIPMENT: Record<string, string[]> = {
   bodyweight: ['Собственный вес', 'Коврик'], dumbbells: ['Гантели', 'Гантель'],
-  barbell: ['Штанга', 'EZ-гриф', 'Стойки'], bench: ['Скамья'], kettlebell: ['Гиря', 'Гири'],
-  pullup_bar: ['Турник', 'Брусья', 'Низкая перекладина'], machine: ['Тренажёр', 'Римский стул'],
-  cable_machine: ['Блок'], band: ['Эспандер', 'Резина'],
+  barbell: ['Штанга'], bench: ['Скамья'], kettlebell: ['Гиря', 'Гири'],
+  pullup_bar: ['Турник'], machine: ['Тренажёр'],
+  cable_machine: ['Блок'], band: ['Резина'], rack: ['Стойки'], dips: ['Брусья'], low_bar: ['Низкая перекладина'], ez_bar: ['EZ-гриф'], expander: ['Эспандер'], roman_chair: ['Римский стул'],
 }
 export const normalizeExercise = (s: string) => s.toLocaleLowerCase('ru-RU').replaceAll('ё', 'е').trim()
 const synonyms: Record<string, string[]> = {
@@ -22,6 +22,7 @@ export function matchesExercise(e: Pick<LibExercise, 'name' | 'aliases'>, query:
 export function availableExercise(e: LibExercise, equipment: string[]) {
   const have = new Set(['Собственный вес', 'Коврик', ...equipment.flatMap(code => EQUIPMENT[code] ?? [])])
   // Unknown gear is not evidence that an exercise needs no equipment.
+  if (/жим штанги л[её]жа|приседания со штангой/i.test(e.name) && !have.has('Стойки')) return false
   return e.equipment.every(item => have.has(item === 'Тренажёр' && /блок|кроссовер/i.test(e.name) ? 'Блок' : item)) && !(e.equipment.length === 0 && !e.is_bodyweight && /трэп|тренаж|штанг|гантел|гиря|гири/i.test(e.name))
 }
 function movement(e: LibExercise): string | null {
@@ -39,14 +40,21 @@ const preferred = ['Жим гантелей сидя', 'Махи гантеля�
 const preferredRank = (e: LibExercise) => { const i = preferred.indexOf(e.name); return i < 0 ? 100 : i }
 const ranks: Record<string, number> = { beginner: 0, intermediate: 1, advanced: 2, expert: 2 }
 export function workoutCandidates(all: LibExercise[], muscle: Muscle, profile: ProfileData | null, equipment = profile?.equipment ?? ['bodyweight']) {
-  return all.filter(e => (e.category === 'strength' || !e.category) && e.primary.includes(muscle)
+  return all.filter(e => {
+    const name = normalizeExercise(e.name)
+    if (profile?.experience === 'beginner' || !profile?.experience) {
+      if ((name === 'отжимания' || /отжимания от пола|обратные отжимания/.test(name)) && !['10_20','gt20'].includes(profile?.pushups ?? '')) return false
+      if (/подтягивания/.test(name) && !/с резин|с помощ|австралийск|лопатк/.test(name) && !['6_10','gt10'].includes(profile?.pullups ?? '')) return false
+    }
+    return (e.category === 'strength' || !e.category) && e.primary.includes(muscle)
     && (ranks[e.difficulty] ?? 2) <= (ranks[profile?.experience ?? 'beginner'] ?? 0)
-    && availableExercise(e, equipment))
+    && availableExercise(e, equipment)
+  })
     .sort((a, b) => preferredRank(a) - preferredRank(b) || Number(b.mechanic === 'compound') - Number(a.mechanic === 'compound') || a.name.length - b.name.length)
 }
 export function exercisePrescription(e: LibExercise, profile: ProfileData | null) {
   const seconds = e.unit === 'seconds' || e.category === 'stretching' || e.category === 'cardio' || /планка|удержание|прогулка|вис на/i.test(e.name)
-  return { sets: 3, reps: seconds ? '20-30' : profile?.goal === 'muscle_gain' || profile?.goal === 'mass_gain' ? '8-12' : '10-15',
+  return { sets: !profile?.experience || profile.experience === 'beginner' ? 2 : 3, reps: seconds ? '20-30' : profile?.goal === 'muscle_gain' || profile?.goal === 'mass_gain' ? '8-12' : '10-15',
     rest_seconds: seconds ? 60 : e.mechanic === 'compound' ? 120 : 90, unit: seconds ? 'seconds' as const : 'reps' as const }
 }
 export function pickWorkout(all: LibExercise[], muscles: Muscle[], profile: ProfileData | null, equipment?: string[]) {

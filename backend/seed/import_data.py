@@ -10,9 +10,9 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
-from backend.seed.program_updates import is_original_home
+from backend.seed.program_updates import matches_stock_revision
 from backend.database.db import SessionLocal, engine, init_db
-from backend.database.models import Exercise, Product, Program, ProgramDay, ProgramExercise
+from backend.database.models import Exercise, Product, Program, ProgramDay, ProgramExercise, WorkoutLog
 
 CONTENT = Path(__file__).resolve().parents[2] / "content"
 
@@ -115,39 +115,38 @@ async def import_exercises(s) -> int:
 async def import_programs(s) -> int:
     exercise_ids = dict((await s.execute(select(Exercise.name, Exercise.id).where(Exercise.owner_user_id.is_(None)))).all())
     added = 0
+    revisions = load("programs/stock_revision_20261222.json")
     for p in load("programs/programs.json"):
         existing = await s.scalar(
             select(Program).where(Program.name == p["name"], Program.owner_user_id.is_(None))
             .options(selectinload(Program.days).selectinload(ProgramDay.items))
         )
         if existing:
-            if is_original_home(existing, exercise_ids):
+            # An in-progress session must not change its prescription underneath the user.
+            if await s.scalar(select(WorkoutLog.id).where(
+                WorkoutLog.program_day_id.in_([d.id for d in existing.days]),
+                WorkoutLog.completed_at.is_(None),
+            ).limit(1)) is not None:
+                continue
+            if any(matches_stock_revision(existing, old, exercise_ids) for old in revisions if old["name"] == p["name"]):
+                # All known migrations keep the old days or append new days;
+                # never delete a day referenced by journal history.
+                if len(existing.days)>len(p["days"]):
+                    continue
                 existing.description = p.get("description")
-                for day, data in zip(existing.days, p["days"]):
-                    day.day_name = data["day_name"]
-                    day.items.clear()
-                    for position, item in enumerate(data["exercises"], 1):
-                        day.items.append(ProgramExercise(exercise_id=exercise_ids[item["name"]], sets=item["sets"], reps=item["reps"], rest_seconds=item["rest_seconds"], notes=item.get("notes"), unit=item.get("unit", "reps"), position=position))
-            # Update only the original built-in version; retain day IDs used by workout history.
-            legacy = [
-                ['Гоблет-приседания', 'Тяга гири с пола', 'Тяга гири одной рукой в наклоне', 'Отжимания руками от опоры', 'Мёртвый жук'],
-                ['Выпады с гирей', 'Ягодичный мост', 'Тяга гири одной рукой в наклоне', 'Жим гири сидя', 'Планка'],
-            ]
-            legacy_ids = [[exercise_ids.get(name) for name in day] for day in legacy]
-            existing_ids = [[item.exercise_id for item in day.items] for day in existing.days]
-            if p["name"] == "Гиря · всё тело" and existing_ids == legacy_ids:
-                existing.description = p.get("description")
+                existing.level = p["level"]
+                existing.goal = p["goal"]
                 existing.days_per_week = p["days_per_week"]
-                for index, day_data in enumerate(p["days"]):
+                for index, data in enumerate(p["days"]):
                     if index < len(existing.days):
                         day = existing.days[index]
-                        day.day_name = day_data["day_name"]
-                        day.day_order = day_data["day_order"]
+                        day.day_name = data["day_name"]
+                        day.day_order = data.get("day_order", index + 1)
                         day.items.clear()
                     else:
-                        day = ProgramDay(day_name=day_data["day_name"], day_order=day_data["day_order"])
+                        day = ProgramDay(day_name=data["day_name"], day_order=data.get("day_order", index + 1))
                         existing.days.append(day)
-                    for position, item in enumerate(day_data["exercises"], 1):
+                    for position, item in enumerate(data["exercises"], 1):
                         day.items.append(ProgramExercise(
                             exercise_id=exercise_ids[item["name"]], sets=item["sets"], reps=str(item["reps"]),
                             rest_seconds=item["rest_seconds"], notes=item.get("notes"), unit=item.get("unit", "reps"),

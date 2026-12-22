@@ -65,9 +65,6 @@ def adaptive_minutes(items):
     for item in items:
         if item.get("source_id") in BARBELL:
             extra+=6*60  # budget for progressive warmups, not an instruction to rush them
-        if "На каждую сторону" in (item.get("notes") or ""):
-            n=max(map(int,re.findall(r"\d+",item["reps"])),default=10)
-            extra+=3*n*item["sets"]
     return base+ceil(extra/60)
 
 

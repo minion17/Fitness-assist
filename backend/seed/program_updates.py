@@ -91,3 +91,27 @@ def is_original_home(program, exercise_ids):
             if (item.exercise_id, item.sets, str(item.reps), item.rest_seconds, item.notes, item.unit, item.superset) != (exercise_ids.get(e['name']), e['sets'], str(e['reps']), e['rest_seconds'], e.get('notes'), e.get('unit', 'reps'), e.get('superset')):
                 return False
     return True
+
+
+def matches_stock_revision(program, old, exercise_ids):
+    """Only update a byte-for-byte equivalent prescription, never user edits."""
+    if program.owner_user_id is not None or any(getattr(program, field, None) is not None
+            for field in ("cycle_weeks", "training_schedule", "strength_target")):
+        return False
+    for field in ("name", "goal", "level", "days_per_week", "description"):
+        if getattr(program, field) != old.get(field):
+            return False
+    if len(program.days) != len(old["days"]):
+        return False
+    for index, (day, ref) in enumerate(zip(program.days, old["days"]), 1):
+        if (day.day_name, day.day_order, len(day.items)) != (
+                ref["day_name"], ref.get("day_order", index), len(ref["exercises"])):
+            return False
+        for pos, (item, x) in enumerate(zip(day.items, ref["exercises"]), 1):
+            expected_id = exercise_ids.get(x["name"])
+            if expected_id is None or (item.exercise_id, item.sets, str(item.reps), item.rest_seconds,
+                    item.notes, item.unit, item.superset, item.position, item.planned_weights, item.load_step_kg) != (
+                    expected_id, x["sets"], str(x["reps"]), x["rest_seconds"],
+                    x.get("notes"), x.get("unit", "reps"), x.get("superset"), pos, None, None):
+                return False
+    return True

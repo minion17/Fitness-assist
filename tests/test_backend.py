@@ -290,13 +290,16 @@ def test_extended_questionnaire_and_program_recommendation(client, seeded):
 
     rec = client.post("/api/auth", headers=h).json()["recommended_program"]
     programs = {p["id"]: p["name"] for p in client.get("/api/programs").json()}
-    assert programs[rec["program_id"]] == "Домашняя тренировка (без инвентаря)"  # beginner, 2 days, no barbell
+    assert rec is None  # no automatic training prescription for reported injury
+    client.put("/api/profile", headers=h, json={**PROFILE, **EXTENDED, "injury":None})
+    rec = client.post("/api/auth", headers=h).json()["recommended_program"]
+    assert programs[rec["program_id"]] == "Домашняя тренировка (без инвентаря)"  # healthy beginner, 2 days
 
-    gym = {**EXTENDED, "experience": "intermediate", "sessions_per_week": 3,
+    gym = {**EXTENDED, "injury":None, "experience": "intermediate", "sessions_per_week": 3,
            "equipment": ["barbell", "bench", "pullup_bar", "dumbbells", "machine"]}
     client.put("/api/profile", headers=h, json={**PROFILE, **gym})
     rec = client.post("/api/auth", headers=h).json()["recommended_program"]
-    assert programs[rec["program_id"]] == "Тяни-Толкай-Ноги (PPL)" and "всё оборудование у тебя есть" in rec["reasons"]
+    assert rec is None  # no confirmed rack, no other compatible three-day stock plan
 
     # the self-test caps a stated level: "advanced" who can't do 10 push-ups gets a program for today's form
     weak = {**gym, "experience": "advanced", "squats": "lt15", "pushups": "lt10", "pullups": "none", "body_now": 6,

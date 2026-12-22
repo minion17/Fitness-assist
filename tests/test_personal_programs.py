@@ -86,8 +86,9 @@ def test_kettlebell_full_body_has_three_kettlebell_days(client, seeded):
     for day in full['days']:
         assert len(day['exercises']) >= 4
         assert all('Гиря' in exercises[item['exercise_id']]['equipment'] for item in day['exercises'])
-    names = [item['name'] for day in full['days'] for item in day['exercises']]
-    assert len(names) == len(set(names))
+    names = [[item['name'] for item in day['exercises']] for day in full['days']]
+    assert all(len(x) == len(set(x)) for x in names)
+    assert names[0] == names[1] == names[2]  # repeated movement roles permit measurable progression
 
 
 def test_seed_updates_legacy_kettlebell_program_without_changing_day_ids(client, seeded):
@@ -98,27 +99,33 @@ def test_seed_updates_legacy_kettlebell_program_without_changing_day_ids(client,
         from backend.database.models import Exercise, Program, ProgramDay, ProgramExercise
         from backend.seed.import_data import import_programs
 
-        legacy = [
-            ['Гоблет-приседания', 'Тяга гири с пола', 'Тяга гири одной рукой в наклоне', 'Отжимания руками от опоры', 'Мёртвый жук'],
-            ['Выпады с гирей', 'Ягодичный мост', 'Тяга гири одной рукой в наклоне', 'Жим гири сидя', 'Планка'],
-        ]
+        import json
+        from pathlib import Path
+        legacy=next(p for p in json.loads((Path(__file__).resolve().parents[1]/"content/programs/stock_revision_20261222.json").read_text())
+                    if p["name"]=="Гиря · всё тело" and p["days_per_week"]==2)
         async with SessionLocal() as session:
             program = await session.scalar(select(Program).where(
                 Program.name == 'Гиря · всё тело', Program.owner_user_id.is_(None)
             ).options(selectinload(Program.days).selectinload(ProgramDay.items)))
             exercise_ids = dict((await session.execute(select(Exercise.name, Exercise.id).where(Exercise.owner_user_id.is_(None)))).all())
             program.days[:] = program.days[:2]
-            for day, names in zip(program.days, legacy):
+            program.description = legacy["description"]
+            program.days_per_week = legacy["days_per_week"]
+            for day, data in zip(program.days, legacy["days"]):
+                day.day_name = data["day_name"]
+                day.day_order = data["day_order"]
                 day.items.clear()
-                day.items.extend(ProgramExercise(exercise_id=exercise_ids[name], sets=2, reps='8',
-                    rest_seconds=60, position=index + 1, unit='reps') for index, name in enumerate(names))
+                day.items.extend(ProgramExercise(exercise_id=exercise_ids[x["name"]],sets=x["sets"], reps=str(x["reps"]),
+                    rest_seconds=x["rest_seconds"],notes=x.get("notes"),position=index+1,unit=x.get("unit","reps"),
+                    superset=x.get("superset")) for index,x in enumerate(data["exercises"]))
             await session.flush()
             original_day_ids = [day.id for day in program.days]
             await import_programs(session)
             await session.flush()
             assert [day.id for day in program.days[:2]] == original_day_ids
             assert len(program.days) == 3
-            assert len({item.exercise_id for day in program.days for item in day.items}) == 12
+            assert len({item.exercise_id for day in program.days for item in day.items}) == 4
+            assert all(len(day.items) == 4 for day in program.days)
             await session.rollback()
     client.portal.call(exercise_migration)
 
@@ -138,18 +145,22 @@ def test_generated_program_fits_the_person(client, seeded):
     assert made.status_code == 200, made.text
     p = made.json()
     assert p['is_personal'] and len(p['days']) == 4 and [d['day_name'] for d in p['days']] == ['Верх тела A', 'Низ тела A', 'Верх тела B', 'Низ тела B']
-    assert all(len(d['exercises']) >= 5 for d in p['days'])  # 60 minutes
+    assert all(2 <= len(d['exercises']) <= 5 for d in p['days'])  # audited role plan, not quota
     owned = {e['id']: e for e in client.get('/api/exercises', headers=h).json()}
-    gear = {'Штанга', 'Стойки', 'EZ-гриф', 'Гантели', 'Гантель', 'Скамья', 'Турник', 'Брусья', 'Собственный вес', 'Коврик', 'Скакалка', 'Оборудование не указано'}
+    gear = {'Штанга', 'Гантели', 'Гантель', 'Скамья', 'Турник', 'Собственный вес', 'Коврик'}
     assert all(set(owned[e['exercise_id']]['equipment']) <= gear for d in p['days'] for e in d['exercises'])
     assert client.get('/api/settings', headers=h).json()['program_id'] == p['id']
     client.post('/api/consent', headers=h, json={'health': True})  # an injury is health data: only with its consent
     # a new questionnaire rebuilds the same program: knees hurt, home, 3 short sessions
     client.put('/api/profile', json=_profile(equipment=['bodyweight'], injury='knees', sessions_per_week=3, session_minutes=30, place='home'), headers=h)
     again = client.post('/api/programs/generate', headers=h)
+    assert again.status_code == 422, again.text  # no automatic injury prescription
+    assert client.put('/api/profile', json=_profile(equipment=['bodyweight'], sessions_per_week=3, session_minutes=30, place='home'), headers=h).status_code == 200
+    again = client.post('/api/programs/generate', headers=h)
     assert again.status_code == 200, again.text
     again = again.json()
     assert again['id'] == p['id'] and len(again['days']) == 3
+    assert [d['id'] for d in again['days']] == [d['id'] for d in p['days'][:3]]
     names = ' '.join(e['name'] for d in again['days'] for e in d['exercises']).lower()
-    assert 'присед' not in names and 'выпад' not in names
+    assert 'штанг' not in names and 'гантел' not in names
     assert sum(1 for x in client.get('/api/programs', headers=h).json() if x['is_personal']) == 1

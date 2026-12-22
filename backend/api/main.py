@@ -789,11 +789,13 @@ async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends
                  effort="hard" if log.effort == "hard" else x.effort)
             for x in log.sets if x.exercise_id == item.exercise_id
         ]) for log in logs]
+        starter=getattr(item,"planned_weights",None)
+        confirmed_starter=bool(starter and len(starter)==item.sets and all(isinstance(w,(int,float)) and 0<w<=500 for w in starter))
         if advice := training_feedback(item.reps, item.sets, events, now,
                 load_step_kg=getattr(item, "load_step_kg", None), band_assisted=band,
                 requires_external_load=not item.exercise.is_bodyweight and not band,max_gap_days=gap,
                 bodyweight_progression=item.exercise.source_id in {"Pushups", "Incline_Push-Up", "NEXTLY_Wall_Pushup", "Pullups", "Parallel_Bar_Dip"},
-                skill_stage={WALL:"wall",INCLINE:"incline"}.get(item.exercise.source_id),allow_increase=progression_allowed(program)):
+                skill_stage={WALL:"wall",INCLINE:"incline"}.get(item.exercise.source_id),allow_increase=progression_allowed(program),confirmed_starter=confirmed_starter):
             out.append({"exercise_id": item.exercise_id, **advice})
     return out
 

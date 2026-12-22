@@ -71,3 +71,11 @@ def test_maintenance_does_not_automatically_chase_more_reps_or_weight():
     assert result["code"]=="maintain" and result["next_target"]["weight_kg"]==50
     body=decide("8-10",2,[log(2,weight=0),log(4,weight=0)],NOW,bodyweight_progression=True,allow_increase=False)
     assert body["code"]=="maintain" and max(body["next_target"]["reps"])<=10
+
+
+def test_first_session_keeps_calculated_starter_but_not_stale_or_false_zero():
+    initial=decide("4-6",3,[],NOW,requires_external_load=True,confirmed_starter=True)
+    assert initial["code"]=="initial_confirmed" and initial["next_target"] is None
+    assert decide("4-6",3,[],NOW,requires_external_load=True)["code"]=="calibration"
+    wrong=log(1,reps=(6,6,6),numbers=(1,2,3),weight=0)
+    assert decide("4-6",3,[wrong],NOW,requires_external_load=True,confirmed_starter=True)["code"]=="calibration"

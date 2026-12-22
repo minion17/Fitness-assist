@@ -35,3 +35,9 @@ it('removes an obsolete adaptive suggestion after a gap but preserves manual inp
     [{exercise_id:18,message:'',code:'return',next_target:null}], new Set(['0:1']), true)
   expect(out[0].map(x => x.weight)).toEqual(['','45'])
 })
+
+it('the first confirmed starting prescription does not disappear when there is no journal yet',()=>{
+  const s={reps:'4',weight:'72.5',saved:false}
+  const rows=[{exercise_id:1,message:'Стартовый вес подтверждён',code:'initial_confirmed',next_target:null}]
+  expect(fillTrainingTargets([[s,s,s]],[{exercise_id:1,planned_weights:[72.5,72.5,72.5]}],rows,new Set(),true)[0].map(x=>x.weight)).toEqual(['72.5','72.5','72.5'])
+})

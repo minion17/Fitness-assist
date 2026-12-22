@@ -168,3 +168,10 @@ erases required priority movements. One-to-two-set short sessions are a
 conservative capacity/time trade-off, not an assertion of optimal growth.
 Training and nutrition goals are separate controls; selecting a new exercise
 goal does not secretly change the user's calorie norm.
+
+Final live-browser quality check caught an additional integration bug: the initial
+feedback on a day without logs was clearing the already-calculated starting
+weight. The server now distinguishes a prescribed positive starter from an
+unknown or invalid logged weight. Initial calculated weight remains in the
+player; stale, incomplete or zero-weight external-load records still prompt
+recalibration rather than blindly carrying over a number.

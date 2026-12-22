@@ -30,6 +30,11 @@ def test_preview_save_is_regenerated_server_side_and_auditable(client,seeded):
     assert saved["training_context"]["request"]["equipment"]==request["equipment"]
     assert saved["training_context"]["request"]["priority"]=="bench"
     assert saved["description"]
+    first=saved["days"][0]
+    feedback=req("GET",f"/api/programs/{saved['id']}/days/{first['id']}/feedback")
+    anchor=first["exercises"][0]
+    assert anchor["planned_weights"] and all(w>0 for w in anchor["planned_weights"])
+    assert next(f for f in feedback if f["exercise_id"]==anchor["exercise_id"])["code"]=="initial_confirmed"
     assert saved["training_context"]["quality"]["status"] in {"ready_to_review","calibration","limited"}
     other=new_user_headers()
     assert saved["id"] not in [p["id"] for p in client.get("/api/programs",headers=other).json()]

@@ -3,6 +3,7 @@ import re
 
 ADAPTIVE_PROGRAM = "nextly_adaptive_v1"
 ADVICE = {
+    "initial_confirmed":"Стартовый вес уже задан в программе. Проверь его по фактическому усилию; сохраняй технику и запас повторов.",
     "maintain":"Цель — поддерживать форму. Если нагрузка посильная, сохраняй её; обязательная прибавка не нужна.",
     "baseline": "Сопоставимых записей пока нет. Подбери посильный стартовый вариант, запиши повторы, вес и ощущения.",
     "return": "Этот день программы давно не повторялся. Начни с посильного варианта, не прибавляй по старой записи.",
@@ -28,7 +29,7 @@ def comparison_gap(schedule):
 
 
 def decide(reps, count, history, now, *, load_step_kg=None, bodyweight_progression=False, band_assisted=False,
-           requires_external_load=False,max_gap_days=7,skill_stage=None,allow_increase=True):
+           requires_external_load=False,max_gap_days=7,skill_stage=None,allow_increase=True,confirmed_starter=False):
     target = re.fullmatch(r"\s*(\d{1,2})(?:\s*[-–—]\s*(\d{1,2}))?\s*", reps)
     if not target or not 1 <= count <= 50:
         return None
@@ -75,7 +76,7 @@ def decide(reps, count, history, now, *, load_step_kg=None, bodyweight_progressi
             return {"code": code, "message": band_messages.get(code) or ADVICE[code], "next_target": None}
         message = ADVICE[code]
         next_target = None
-        if code not in ("baseline", "return", "insufficient", "calibration"):
+        if code not in ("baseline", "initial_confirmed", "return", "insufficient", "calibration"):
             ordered = sorted(history[0]["sets"], key=lambda s: s["number"])
             kg_set = {s["weight"] for s in ordered}
             kg = next(iter(kg_set)) if len(kg_set) == 1 else None
@@ -113,7 +114,7 @@ def decide(reps, count, history, now, *, load_step_kg=None, bodyweight_progressi
 
     history = sorted((e for e in history if e["at"] <= now), key=lambda e: e["at"], reverse=True)
     if not history:
-        return result("calibration" if requires_external_load else "baseline")
+        return result("initial_confirmed" if confirmed_starter and requires_external_load else "calibration" if requires_external_load else "baseline")
     local_date = lambda event: event["at"].astimezone(now.tzinfo).date()
     # Multiple logs on the same day aren't multiple comparable exposures.
     history = list({local_date(e):e for e in reversed(history)}.values())[::-1]

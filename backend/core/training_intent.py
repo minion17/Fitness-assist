@@ -1,9 +1,9 @@
 """Build a finite strength block from confirmed inventory and the existing catalog."""
-from math import ceil
 import re
+from math import ceil
 from types import SimpleNamespace as Obj
 
-from backend.core.plan import build
+from backend.core.adaptive_roles import basic_days, start_barbell_weight, level_for
 from backend.core.programs import ALWAYS_AVAILABLE, estimate_day_minutes
 
 GOALS = {
@@ -75,7 +75,7 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
         raise IntentError("Для первого плана укажи хотя бы 15 минут на занятие")
 
     benchmarks = benchmarks or {}
-    label, base_goal, reason = GOALS[goal]
+    label, _, reason = GOALS[goal]
     ids, required = PRIORITIES[priority]
     if target_reps is not None or target_weight_kg is not None:
         if priority not in {"bench", "squat", "deadlift", "pullups", "pushups", "dips"} or target_reps is None or not 1 <= target_reps <= 30:
@@ -118,8 +118,6 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
             continue
         if WALL in ids and sid != WALL and ("отжиман" in name or sid == PUSHUPS):
             continue
-        if sid == WALL and WALL not in ids:
-            continue
         if "штанга" in {x.lower() for x in needs}:
             if "присед" in name and "Стойки" not in have:
                 continue
@@ -127,7 +125,7 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
                 continue
         if BENCH in ids and sid != BENCH and "жим штанги лежа" in name:
             continue
-        if e.owner_user_id is not None or e.category != "strength" or needs - have:
+        if e.owner_user_id is not None or (e.category != "strength" and not (e.category=="powerlifting" and sid=="Dumbbell_Floor_Press")) or needs - have:
             continue
         if not needs and not getattr(e, "is_bodyweight", False):
             continue
@@ -150,25 +148,15 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
         return _powerlifting_preview(profile, anchor_by_source, count, minutes, goal, label, reason,
                                     cycle_weeks, benchmarks, barbell_step_kg)
 
-    p = Obj(experience=profile.experience, injury=None, training_days=selected,
-            sessions_per_week=count, session_minutes=minutes, goal=base_goal, focus=list(getattr(profile, "focus", None) or []))
-    week = build(p, list(pool.values()), exact_equipment=have, foundation_ids=FOUNDATIONS)
-    if len(week["days"]) != count:
-        raise IntentError("Для всех выбранных дней не хватает упражнений с этим инвентарём. Уточни оборудование или число дней.")
-
     anchors = [[] for _ in range(count)]
     if len(ids) == 1:
         anchors[0].append(ids[0])
         anchors[2 if count >= 3 else 1].append(ids[0])
-    elif priority == "powerlifting":
-        for i, sid in enumerate(ids):
-            anchors[i % count].append(sid)
-        # A second bench exposure is a distinct, lower-volume slot where the split permits it.
-        if count >= 3:
-            anchors[-1].append(BENCH)
     elif priority == "streetlifting":
         anchors[0].extend(ids)
         anchors[-1].extend(ids)
+    week = {"days":basic_days(profile, goal, priority, count, anchor_by_source, anchors)}
+    level = level_for(profile)
     exposures = {}
     all_anchor_ids = {anchor_by_source[sid].id for sid in ids}
     results = []
@@ -180,36 +168,43 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
             exposures[sid] = exposures.get(sid, 0) + 1
             barbell = sid in {BENCH, SQUAT, DEADLIFT}
             if sid in {ASSISTED, INCLINE, WALL}:
-                sets, reps = (2, "5-8") if not light else (1, "5-8")
+                sets, reps = 2, "5-8"
             elif barbell:
-                sets, reps = (2, "8-10") if light else (3, "5-8")
+                sets, reps = (2, "6-8") if light else ((2 if level=="beginner" else 3), "4-6")
             else:
                 sets, reps = (2, "5-8") if light else (3, "5-8")
             baseline = benchmarks.get(BENCHMARK_KEYS.get(sid, "")) or {}
             recent_reps = baseline.get("reps")
             recent_kg = baseline.get("weight_kg")
             planned_weights = None
-            if barbell and recent_kg and recent_reps and recent_reps >= 3:
-                # Conservative starting suggestion, not an estimated max. Never exceed a reported working set.
-                ratio = (0.75 if light else 0.90) * min(1, recent_reps / (8 if light else 5))
-                step = barbell_step_kg
-                start = recent_kg - ceil(recent_kg * (1 - ratio) / step) * step if step else None
-                if start is not None and start > 0:
-                    planned_weights = [round(start, 2)] * sets
+            if barbell:
+                start = start_barbell_weight(baseline, barbell_step_kg, "volume" if light else "work", level)
+                if start is not None:
+                    planned_weights = [start] * sets
             if sid in {PULLUPS, DIPS} and recent_reps and recent_kg and baseline.get("mode") == "weighted":
-                # Reuse only the known load on the work day, with spare reps. No guessed plates.
-                if not light and recent_reps >= 7:
+                # Reuse a reported available load, with fewer reps on a technique exposure.
+                # No guessed plate increment or additional weight if no baseline exists.
+                if recent_reps >= 7:
                     planned_weights = [recent_kg] * sets
-                    reps = f"3-{min(recent_reps - 2, 8)}"
+                    reps = "3-5" if light else f"3-{min(recent_reps - 2, 8)}"
                 elif light:
                     reps = "3-5"
             elif sid in {PUSHUPS, PULLUPS, DIPS} and recent_reps:
                 high = max(1, min(15, recent_reps - 2))
                 low = max(1, high - (2 if light else 1))
                 reps = f"{low}-{high}" if low != high else str(high)
+            note = "Приоритетное движение: старт с 2–3 повторами в запасе; вес уточни по фактическому усилию."
+            if sid == ASSISTED:
+                note = "Подбери резинку, с которой 5 чистых повторов оставляют 2–3 в запасе. Запиши резинку и опору; снижай помощь только после двух сопоставимых лёгких занятий."
+            elif sid == WALL:
+                note = "Старт от стены. При двух лёгких тренировках переходи к устойчивой высокой опоре, затем постепенно к полу."
+                if priority in {"dips","streetlifting"}:
+                    note = "Подготовка жимовых мышц, не замена брусьям. Если пол пока недоступен, начни от стены; затем нужен посильный вариант брусьев с помощью."
+            elif planned_weights and sid in {PULLUPS,DIPS}:
+                note = "Указан ранее выполненный дополнительный вес, если он доступен сейчас. Оставь 2–3 повтора в запасе; если тяжело, начни без него."
             items.append(dict(exercise_id=e.id, source_id=sid, name=e.name, sets=sets,
                               reps=reps, rest_seconds=120 if light else 180, priority=True,
-                              emphasis="light" if light else "work",
+                              emphasis="light" if light else "work", notes=note,
                               load_step_kg=barbell_step_kg if barbell else None, planned_weights=planned_weights))
         for item in day["exercises"]:
             e = pool[item["exercise_id"]]
@@ -218,26 +213,44 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
             items.append({**item, "source_id":e.source_id, "name":e.name, "priority":False})
 
         def estimate():
-            return estimate_day_minutes(Obj(items=[Obj(**item) for item in items]))
-        while len(items) > max(2, len(anchors[index])) and estimate() > minutes:
+            return adaptive_minutes(items)
+        # Conservative initial volume and time cap; do not scale volume just because
+        # a long slot was selected. Preserve the priority movement and basic roles.
+        limit=10 if level=="beginner" else 16
+        while len(items) > max(2, len(anchors[index])) and (estimate() > minutes or sum(i["sets"] for i in items)>limit):
             items.pop()
         if len(items) < 2 or estimate() > minutes:
             raise IntentError("План не помещается в это время с выбранным приоритетом")
         results.append({"name": ("Силовая "+chr(65+index)) if priority in {"powerlifting","streetlifting"} else day["name"], "estimated_minutes":estimate(), "exercises":items})
-    target = (dict(exercise_id=anchor_by_source[ids[0]].id, reps=target_reps,
-                   weight_kg=target_weight_kg or 0) if target_reps is not None and anchor_for_target in ids else None)
-    if priority == "first_pullup":
-        strict = next((e for e in exercises if getattr(e, "source_id", None) == PULLUPS and e.owner_user_id is None
+    target = None
+    target_sid = PULLUPS if priority=="first_pullup" else anchor_for_target
+    if target_reps is not None or priority=="first_pullup":
+        strict = next((e for e in exercises if getattr(e, "source_id", None)==target_sid and e.owner_user_id is None
                        and not (set(e.equipment or []) - have)), None)
         if strict is None:
-            raise IntentError("Не найдена карточка самостоятельных подтягиваний")
-        target = dict(exercise_id=strict.id, reps=1, weight_kg=0)
+            raise IntentError("Не найдена карточка целевого движения")
+        target = dict(exercise_id=strict.id, reps=1 if priority=="first_pullup" else target_reps, weight_kg=target_weight_kg or 0)
     if not equipment & {"Турник","Брусья","Гантели","Гантель","Гиря","Гири","Штанга","Резина","Эспандер","Блок","Тренажёр"}:
         reason += " Без инвентаря возможности нагрузить спину ограничены: для полноценной тяги пригодится резинка или турник."
     if INCLINE in ids or WALL in ids or ASSISTED in ids:
         reason += " Начинаем с облегчённого варианта и фиксируем первый рабочий подход."
     return {"strength_target":target,"goal":goal, "goal_label":label, "priority":priority,
             "explanation":reason, "cycle_weeks": cycle_weeks, "days":results}
+
+
+def adaptive_minutes(items):
+    # General warmup is included by the shared estimator. Reserve additional
+    # time for progressive warmup sets of every primary barbell movement and
+    # account for both sides on explicitly unilateral work.
+    base = estimate_day_minutes(Obj(items=[Obj(**item) for item in items]))
+    extra = 0
+    for item in items:
+        if item.get("source_id") in {BENCH,SQUAT,DEADLIFT}:
+            extra += 6 * 60
+        if "На каждую сторону" in (item.get("notes") or ""):
+            n=max(map(int,re.findall(r"\d+",item["reps"])),default=10)
+            extra += 3*n*item["sets"]
+    return base+ceil(extra/60)
 
 
 def _powerlifting_preview(profile, by_source, count, minutes, goal, label, reason, cycle_weeks, benchmarks, step):
@@ -257,24 +270,22 @@ def _powerlifting_preview(profile, by_source, count, minutes, goal, label, reaso
     }
     level = getattr(profile,"experience",None) or "beginner"
     def estimate(items):
-        return estimate_day_minutes(Obj(items=[Obj(**item) for item in items]))
+        return adaptive_minutes(items)
     result=[]
     for name, main, extras in slot_map[count]:
         items=[]
         for sid, emphasis in main:
             e=by_source[sid]
             if emphasis=="work":
-                sets,reps,ratio,denom,role=(3 if level!="beginner" else 2),"4-6",0.90,5,"Основное движение: устойчивые рабочие подходы"
+                sets,reps,role=(3 if level!="beginner" else 2),"4-6","Основное движение: устойчивые рабочие подходы"
             elif emphasis=="light":
-                sets,reps,ratio,denom,role=2,"5-6",0.70,6,"Техника: легче рабочего дня, сохраняй запас"
+                sets,reps,role=2,"5-6","Техника: легче рабочего дня, сохраняй запас"
             else:
-                sets,reps,ratio,denom,role=3 if level!="beginner" else 2,"6-8",0.75,8,"Объём: больше повторов при меньшей нагрузке"
+                sets,reps,role=3 if level!="beginner" else 2,"6-8","Объём: больше повторов при меньшей нагрузке"
             b=benchmarks.get(BENCHMARK_KEYS[sid],{})
-            kg,n=b.get("weight_kg"),b.get("reps")
-            weights=None
-            if kg and n and n>=3 and step:
-                start=kg-ceil(kg*(1-ratio*min(1,n/denom))/step)*step
-                if start>0: weights=[round(start,2)]*sets
+            start=start_barbell_weight(b,step,emphasis,level)
+            weights=[start]*sets if start is not None else None
+            role += ". Вес — стартовая оценка; держи 2–3 повтора в запасе, снизь при необходимости."
             items.append(dict(exercise_id=e.id,source_id=sid,name=e.name,sets=sets,reps=reps,rest_seconds=180,
                               priority=True,emphasis=emphasis,role=role,notes=role,
                               load_step_kg=step,planned_weights=weights))
@@ -290,6 +301,7 @@ def _powerlifting_preview(profile, by_source, count, minutes, goal, label, reaso
             accessory=dict(exercise_id=e.id,source_id=sid,name=e.name,sets=2,reps="8-12",
                            rest_seconds=90,priority=False,role=role,notes=role)
             if sid=="Plank": accessory.update(reps="20-30 сек",unit="seconds")
+            if sid=="Dead_Bug": accessory["notes"] += ". На каждую сторону."
             if estimate(items+[accessory])<=minutes:
                 items.append(accessory)
         result.append(dict(name=name,estimated_minutes=estimate(items),exercises=items))

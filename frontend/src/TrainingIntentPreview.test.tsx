@@ -68,3 +68,19 @@ it('shift schedule overrides profile frequency and persists the chosen anchor', 
   fireEvent.click(screen.getByRole('button',{name:'Сохранить новой программой'}))
   await waitFor(()=>expect(save).toHaveBeenCalledWith(expect.objectContaining({schedule:{kind:'2_2',anchor:'2026-12-21'}})))
 })
+
+it('explains why a movement was selected and distinguishes seconds from repetitions', async () => {
+  vi.mocked(api).mockResolvedValue({goal_label:'Поддерживать форму',explanation:'Стартовый план',cycle_weeks:4,
+    days:[{name:'День A',estimated_minutes:20,exercises:[
+      {exercise_id:9,name:'Планка',sets:2,reps:'20-30',unit:'seconds',rest_seconds:60,role:'Корпус',notes:'Остановись при потере техники.'},
+    ]}]})
+  const save=vi.fn().mockResolvedValue(undefined)
+  render(<TrainingIntentPreview profileGoal="maintenance" onSave={save}/>)
+  fireEvent.click(screen.getByRole('button',{name:'Показать план'}))
+  expect(await screen.findByText(/2 × 20-30 сек/)).toBeTruthy()
+  expect(screen.getByText('Остановись при потере техники.')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button',{name:'Сохранить новой программой'}))
+  await waitFor(()=>expect(save).toHaveBeenCalledWith(expect.objectContaining({days:[{name:'День A',exercises:[
+    expect.objectContaining({unit:'seconds',notes:'Остановись при потере техники.'})
+  ]}]})))
+})

@@ -25,7 +25,7 @@ from backend.core.training_feedback import ADAPTIVE_PROGRAM, decide as training_
 from backend.core.training_block_review import build_block_review
 from backend.core.training_block_schedule import next_block_schedule
 from backend.core.training_schedule import cycle_progress, schedule_slots, upcoming_dates
-from backend.core.training_intent import ASSISTED, PULLUPS, IntentError, build_preview
+from backend.core.training_intent import ASSISTED, PULLUPS, WALL, PUSHUPS, DIPS, IntentError, build_preview, adaptive_minutes
 from backend.core.programs import recommend, training_level
 from backend.api.ai import router as ai_router
 from backend.api.daily import router as daily_router
@@ -477,6 +477,9 @@ async def list_programs(tg: dict | None = Depends(optional_telegram_user), sessi
             "days": [
                 {
                     "id": d.id, "day_name": d.day_name, "day_order": d.day_order,
+                    **({"estimated_minutes": adaptive_minutes([
+                        dict(source_id=i.exercise.source_id,sets=i.sets,reps=i.reps,rest_seconds=i.rest_seconds,unit=i.unit,notes=i.notes)
+                        for i in d.items])} if p.goal==ADAPTIVE_PROGRAM else {}),
                     "exercises": [
                         {
                             "exercise_id": i.exercise_id, "name": i.exercise.name, "source_id": i.exercise.source_id, "is_bodyweight": i.exercise.is_bodyweight, "sets": i.sets,
@@ -564,13 +567,14 @@ async def save_personal_program(body: PersonalProgramIn, user: User, session: As
         if not body.adaptive:
             raise HTTPException(422, "Движение силовой цели должно входить в план")
         if target.exercise_id not in ids:
-            # The first unassisted rep is a milestone for a band-assisted plan,
-            # not a prescribed working exercise. Allow only that exact catalog pair.
+            # A strict target can be measured separately from a preparatory exercise.
+            # Only known catalog pairs are permitted; arbitrary unrelated targets are rejected.
             strict = await session.get(Exercise, target.exercise_id)
-            band = await session.scalar(select(Exercise.id).where(
-                Exercise.id.in_(ids), Exercise.source_id == ASSISTED, Exercise.owner_user_id.is_(None)))
-            if not (strict and strict.source_id == PULLUPS and strict.owner_user_id is None
-                    and band and target.reps == 1 and target.weight_kg == 0):
+            pair = {PULLUPS:ASSISTED, PUSHUPS:WALL, DIPS:WALL}
+            source = pair.get(strict.source_id) if strict and strict.owner_user_id is None else None
+            prep = await session.scalar(select(Exercise.id).where(
+                Exercise.id.in_(ids), Exercise.source_id==source, Exercise.owner_user_id.is_(None))) if source else None
+            if not (prep and target.weight_kg==0):
                 raise HTTPException(422, "Движение силовой цели должно входить в план")
     existing = set((await session.scalars(select(Exercise.id).where(Exercise.id.in_(ids), (Exercise.owner_user_id.is_(None)) | (Exercise.owner_user_id == user.id)))).all())
     if ids != existing or not body.name.strip() or any(not d.name.strip() or any(not e.reps.strip() for e in d.exercises) for d in body.days):

@@ -46,7 +46,7 @@ def test_streetlifting_has_independent_anchors_and_a_light_exposure():
 
 
 def test_barbell_step_and_lighter_dose_only_where_relevant():
-    plan = build_preview(profile(days=2), catalog(), goal="gain_muscle", priority="bench",
+    plan = build_preview(profile(level="intermediate",days=2), catalog(), goal="gain_muscle", priority="bench",
                          equipment={"Штанга", "Скамья", "Стойки"}, barbell_step_kg=2.5)
     first, second = [next(x for x in d["exercises"] if x["priority"]) for d in plan["days"]]
     assert first["load_step_kg"] == second["load_step_kg"] == 2.5

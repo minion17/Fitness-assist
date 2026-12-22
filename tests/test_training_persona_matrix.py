@@ -31,13 +31,23 @@ def test_persona_preview_save_and_log(client, seeded, case):
     for day in p["days"]:
         assert 0<day["estimated_minutes"]<=case["minutes"]
         for e in day["exercises"]:
+            assert e.get("notes"), (case["label"],e["name"])
+            if e["source_id"]=="Plank":
+                assert e.get("unit")=="seconds"
             assert set(catalog[e["exercise_id"]]["equipment"])<=set(case["equipment"])|{"Коврик","Собственный вес"}
+    if case["experience"]=="beginner":
+        assert all(sum(e["sets"] for e in day["exercises"])<=10 for day in p["days"])
+    if case["priority"]=="none" and case["goal"]=="lose_fat":
+        assert all("NEXTLY_Wall_Pushup" in {e["source_id"] for e in day["exercises"]} for day in p["days"])
+    if case["priority"]=="first_pullup":
+        assert sum(e["sets"] for day in p["days"] for e in day["exercises"] if e["source_id"]=="Band_Assisted_Pull-Up")>=4
     save=req("POST","/api/programs",json={"name":case["label"],"adaptive":True,"cycle_weeks":4,
         "strength_target":p["strength_target"],"training_intake":intent,"schedule":p["schedule"],
         "days":[{"name":d["name"],"exercises":d["exercises"]} for d in p["days"]]})
     req("PUT","/api/settings",json={"program_id":save["id"]})
     selected=next(row for row in req("GET","/api/programs") if row["id"]==save["id"])
     assert selected["cycle"]["next_day_id"]==selected["days"][0]["id"]
+    assert [d["estimated_minutes"] for d in selected["days"]]==[d["estimated_minutes"] for d in p["days"]]
     if case["priority"]=="powerlifting":
         assert all(e["notes"] for day in selected["days"] for e in day["exercises"])
         assert selected["days"][0]["exercises"][0]["source_id"]=="Barbell_Squat"

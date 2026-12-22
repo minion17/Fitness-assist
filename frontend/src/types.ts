@@ -18,7 +18,7 @@ export type FoodDay = { date: string; items: FoodItem[]; totals: Macros }
 export type PlannedExercise = {
   exercise_id: number; name: string; source_id?: string | null; is_bodyweight?: boolean; sets: number; reps: string; rest_seconds: number; notes: string | null; unit?: 'reps' | 'seconds'; superset?: number | null; planned_weights?: (number | null)[] | null
 }
-export type ProgramDay = { id: number; day_name: string; day_order: number; exercises: PlannedExercise[] }
+export type ProgramDay = { id: number; day_name: string; day_order: number; estimated_minutes?: number; exercises: PlannedExercise[] }
 export type TrainingSchedule = {kind:'weekly'; weekdays:number[]} | {kind:'flexible';sessions:number}
   | {kind:'2_2';anchor:string} | {kind:'7_7';anchor:string;sessions:number}
 export const scheduleLabel = (kind: TrainingSchedule['kind']) => ({weekly:'По дням недели',flexible:'Свободный график','2_2':'2/2','7_7':'Вахта 7/7'}[kind])

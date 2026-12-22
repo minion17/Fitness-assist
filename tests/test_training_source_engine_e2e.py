@@ -58,17 +58,22 @@ def test_preview_save_log_prescribe_and_finish_without_rewriting_history(client,
         client.portal.call(move)
         return log
 
-    old = exercise_day(a, 4, 8, 50, 3)
+    a_item,b_item=(d["exercises"][0] for d in template["days"])
+    a_low,a_high=map(int,a_item["reps"].split("-"))
+    b_low,b_high=map(int,b_item["reps"].split("-"))
+    a_count,b_count=a_item["sets"],b_item["sets"]
+    # Reach the measured goal on a real eight-rep set, not just a planned target.
+    old = exercise_day(a, 4, max(a_high,8), 50, a_count)
     assert cycle()["next_day_id"] == b
     assert saved()["strength_target"]["reached"] # observed early; remaining block stays intact
-    exercise_day(b, 3, 10, 42.5, 2)
+    exercise_day(b, 3, b_high, 42.5, b_count)
     assert cycle()["completed_rounds"] == 1
-    exercise_day(a, 2, 8, 50, 3)
-    exercise_day(b, 1, 7, 42.5, 2, "hard")
+    exercise_day(a, 2, a_high, 50, a_count)
+    exercise_day(b, 1, max(1,b_low-1), 42.5, b_count, "hard")
     def target(day):
         return next(f for f in read("GET", f"/api/programs/{pid}/days/{day}/feedback") if f["exercise_id"] == bench)
-    assert target(a)["next_target"] == {"weight_kg": 52.5, "reps": [5, 5, 5]}
-    assert target(b)["next_target"] == {"weight_kg": 40, "reps": [8, 8]}
+    assert target(a)["next_target"] == {"weight_kg": 52.5, "reps": [a_low]*a_count}
+    assert target(b)["next_target"] == {"weight_kg": 40, "reps": [b_low]*b_count}
     assert client.get(f"/api/programs/{pid}/days/{a}/feedback",headers=other).status_code == 404
 
     # Replay two prior rounds to finish the cycle; intervals between actual training slots remain distinct.
@@ -241,3 +246,26 @@ def test_rotating_schedule_controls_bot_not_old_weekdays(client, seeded):
                 message,_=await today_text(session,user,profile)
                 assert "Сегодня день тренировки" not in message
     client.portal.call(check)
+
+
+def test_regressed_pushup_and_dip_targets_can_be_saved_and_measured(client, seeded):
+    for priority,gear,strict in [("pushups",[],"Pushups"),("dips",["Брусья"],"Parallel_Bar_Dip")]:
+        h=new_user_headers()
+        def req(method,path,**kw):
+            r=client.request(method,path,headers=h,**kw)
+            assert r.status_code==200,r.text
+            return r.json()
+        req("PUT","/api/profile",json=_profile(sessions_per_week=2))
+        intent={"priority":priority,"benchmarks":{priority:{"reps":0,"mode":"bodyweight"}},"target_reps":5}
+        preview=req("POST","/api/programs/generate/preview",json={**intent,"goal":"maintain","equipment":gear})
+        target=preview["strength_target"]
+        exercise=next(e for e in req("GET","/api/exercises") if e["id"]==target["exercise_id"])
+        assert exercise["source_id"]==strict
+        p=req("POST","/api/programs",json={"name":"QA","adaptive":True,"cycle_weeks":4,"training_intake":intent,
+             "strength_target":target,"days":[{"name":d["name"],"exercises":d["exercises"]} for d in preview["days"]]})
+        assert p["strength_target"]["reached"] is False
+        log=req("POST","/api/workout-logs",json={"program_day_id":p["days"][0]["id"]})["id"]
+        req("POST",f"/api/workout-logs/{log}/sets",json={"exercise_id":target["exercise_id"],"reps":5,"set_number":1,"weight_kg":0})
+        req("POST",f"/api/workout-logs/{log}/complete")
+        after=next(p2 for p2 in req("GET","/api/programs") if p2["id"]==p["id"])
+        assert after["strength_target"]["reached"]

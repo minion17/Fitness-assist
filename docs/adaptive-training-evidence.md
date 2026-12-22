@@ -1,0 +1,90 @@
+# NEXTLY adaptive training policy: evidence and acceptance (2026-12-22)
+
+This is a product rule set, not a scientifically validated program. Observational
+surveys, trial data, coaching choices and software tests answer different questions.
+The policy targets generally healthy adults; it does not prescribe rehabilitation.
+No promised kg, body-weight change or date of goal attainment.
+
+## Source → product rule → limitation → test
+- [ACSM 2026](https://pubmed.ncbi.nlm.nih.gov/41843416/) reviewed 137 systematic
+  reviews, >30,000 participants; higher loads favored strength; higher weekly
+  volume favored hypertrophy, without a requirement for failure. **Policy:**
+  repeat a small core of movement patterns, start with 2–3 RIR, two work sets
+  for beginners; 10 total sets per beginner session is our conservative starter
+  cap, NOT an empirically established optimal dose. More advanced initial
+  sessions can use three work sets. Test unknown push-up capacity, use loaded
+  variant if available and keep one movement per role; do not turn an absence
+  of equipment into unrelated exercises.
+- [Ramos-Campo 2024](https://pubmed.ncbi.nlm.nih.gov/38595233/), 14 studies/392
+  participants: full body vs split with volume equated no clear differences.
+  **Policy:** 2–3 full-body sessions, 4 upper/lower by default; strength focus
+  takes priority over split. Calendar-aware rotating schedules require interpreting
+  volume over actual calendar time, not assuming each full rotation is one week.
+- [Schoenfeld 2019](https://pubmed.ncbi.nlm.nih.gov/30153194/), 34 trained men,
+  8 weeks: higher volume increased some hypertrophy measures; no between-group
+  strength advantage. Do not prescribe advanced volume to beginners. Future
+  volume changes need attendance, recovery, actual RIR and training history.
+- [Lopez 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9285060/) meta-analysis:
+  resistance exercise combined with caloric restriction improved fat mass in
+  overweight/obese groups. [Longland 2016](https://pubmed.ncbi.nlm.nih.gov/26817506/)
+  proof of principle for recomposition, not a universal diet/activity prescription.
+  **Policy:** no random circuits, no mandatory 45-second rests, no fat-loss
+  forecast solely from exercise selection. Nutrition is distinct from lifting plan.
+- [Bickel 2011](https://pubmed.ncbi.nlm.nih.gov/21131862/) lower maintenance dose
+  retained some adaptations, especially in young adults. **Policy:** 2 work
+  sets by default; avoid automatic weight increases and arbitrary unloaded
+  substitutions. Study does not establish a universal 2-set prescription.
+- [Sex/relative hypertrophy 2025](https://pubmed.ncbi.nlm.nih.gov/40028215/),
+  [machines/free weights 2023](https://pubmed.ncbi.nlm.nih.gov/37582807/),
+  [squat/hip thrust 2023](https://pubmed.ncbi.nlm.nih.gov/37877099/):
+  relative hypertrophy comparable by sex, equipment modalities viable, hip
+  extension has distinct coverage. **Policy:** choose from actual gear and
+  goals, not sex stereotypes; one knee and one hip role, push and pull;
+  distinguish direct hamstring work from hip extension. Exact catalog metadata
+  can still be wrong: role table uses verified source IDs.
+- [Kettlebell 2012](https://pubmed.ncbi.nlm.nih.gov/22580981/) small swing trial,
+  not proof of our full-body program. **Policy:** retain squat, hip, press, row
+  roles with available single kettlebell; no assumption of pairs, no automatic
+  ballistic exercise for novices. [Push-up 2017](https://pubmed.ncbi.nlm.nih.gov/29541130/)
+  shows load-adjusted push-ups can increase strength/size, not a test of wall to
+  floor timing. Wall-level start and progression are coaching heuristics.
+- [Pull-up 2003](https://pubmed.ncbi.nlm.nih.gov/12659476/) supports relative
+  strength relevance; [advanced climbers 2024](https://pubmed.ncbi.nlm.nih.gov/38247962/)
+  shows specificity of targeted practice, not direct streetlifting evidence.
+  **Policy:** practice the target, assistance setup logged, not guessing extra
+  weight. Avoid multiple variants of pushups in a streetlifting session.
+- [Powerlifting minimum dose 2021](https://pubmed.ncbi.nlm.nih.gov/34527944/)
+  and [practice survey 2026](https://pubmed.ncbi.nlm.nih.gov/41166696/): support
+  specific movement practice and heavier work; survey describes real practice,
+  not optimal frequency. [Helms 2018](https://pubmed.ncbi.nlm.nih.gov/29628895/)
+  both RPE- and percentage-based groups improved. [Zourdos 2016](https://pubmed.ncbi.nlm.nih.gov/26332783/)
+  shows ordering can matter in trained powerlifters. **Policy:** separate heavy,
+  lighter technique, volume exposures; explicit roles for accessories. Starting
+  estimate uses Epley (1 + reps/30), only 1–10 recorded reps, cap below previously
+  reported load where a confirmed step permits, round down to confirmed step. 70%/60%/65% novice and
+  80%/62%/70% trained are conservative provisional engineering defaults, not
+  scientifically validated RPE prescriptions; check actual effort each session.
+  A non-maximal reported set yields an uncertain estimate. The goal weight
+  never determines starting weight. No final 1RM prediction.
+- Progression https://pubmed.ncbi.nlm.nih.gov/36199287/: reps or weight can
+  be progressed; exact two-session rules, plate increments and exercise progressions
+  are engineering decisions to be evaluated; no automatic increase after poor
+  completion and no inferred plates.
+
+## Regressions
+Tests compare actual exercises, set caps, roles, units, equipment and saved
+workout history, not just HTTP success. The ten persona tests are synthetic;
+they cannot establish training effectiveness. Review trainer feedback and
+actual workout outcomes before making efficacy claims.
+
+## Remaining work before release
+- Verify previous load, effort and available adjustable resistance for every
+  supported exercise, not only barbell anchors; support a continuous calibrated
+  bodyweight difficulty ladder (wall/high support/low support/floor).
+- Initial time estimates now include six additional minutes per primary barbell movement and bilateral work where explicitly noted; the saved UI reuses the same server estimate. Validate these durations against real workouts. Assess actual
+  calendar weekly volume including rotation schedules, and direct vs indirect
+  sets. Validate tolerable volume and recovery, especially advanced trainees.
+- Specific accessory selection based on individual sticking point requires
+  relevant input and human validation, not guesses from exercise names.
+- Audit static stock programs and the separate legacy quick-pick route. This
+  policy is currently the adaptive-program preview entrypoint only.

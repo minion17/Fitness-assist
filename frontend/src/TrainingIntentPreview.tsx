@@ -166,7 +166,7 @@ export default function TrainingIntentPreview({ profileGoal, initialIntake, prof
       {result.days.map((d, index) => <details key={index}>
         <summary>{d.name} · ~{d.estimated_minutes} мин</summary>
         <ul>{d.exercises.map(i => <li key={i.exercise_id}>
-          {i.priority ? <strong>{i.name}</strong> : i.name} · {i.sets} × {i.reps} {i.planned_weights?.[0] != null && ` · старт ${i.planned_weights[0].toLocaleString("ru-RU")} кг`} · отдых {i.rest_seconds} с{i.emphasis === "light" && " · лёгкий день"}{i.role && <div className="sub">{i.role}</div>}
+          {i.priority ? <strong>{i.name}</strong> : i.name} · {i.sets} × {i.reps}{i.unit === "seconds" && !i.reps.includes("сек") && " сек"} {i.planned_weights?.[0] != null && ` · старт ${i.planned_weights[0].toLocaleString("ru-RU")} кг`} · отдых {i.rest_seconds} с{i.emphasis === "light" && " · лёгкий день"}{(i.notes || i.role) && <div className="sub">{i.notes || i.role}</div>}
         </li>)}</ul>
       </details>)}
       <button type="button" className="btn" disabled={saving} onClick={save}>{saving ? 'Сохраняю…' : 'Сохранить новой программой'}</button>

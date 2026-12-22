@@ -10,3 +10,7 @@ test('a workout length from sets and rests', () => {
   // An explicit zero rest is not a missing value: 60 + 9 * 40 = 420s, rounded to 5 min.
   expect(workoutMinutes({id:1,day_name:'C',day_order:1,exercises:[ex(9,'8-10',0)]})).toBe(5)
 })
+
+test('uses the saved server estimate for adaptive days instead of recalculating it without warmups', () => {
+  expect(workoutMinutes({id:1,day_name:'A',day_order:1,estimated_minutes:32,exercises:[ex(3,'4-6',180)]})).toBe(32)
+})

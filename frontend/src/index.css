@@ -3412,3 +3412,8 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 .session-exercise .set-row.no-weight, .session-set-labels.no-weight { grid-template-columns: 42px minmax(0, 1fr) 44px; }
 .past-set.no-weight { grid-template-columns: 18px minmax(0, 1fr) 32px; }
 @media (max-width: 350px) { .session-exercise .set-row.no-weight, .session-set-labels.no-weight { grid-template-columns: 30px minmax(0, 1fr) 40px; } }
+
+/* the add-food sheet keeps one height while results come and go (a content-sized bottom sheet jumps on every letter),
+   and opens without the springy overshoot */
+.sheet.food-add-sheet { height: 90dvh; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+.food-add-sheet > * { flex-shrink: 0; }

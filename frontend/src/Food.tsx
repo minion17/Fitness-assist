@@ -1,5 +1,5 @@
 import NexAssistant from './NexAssistant'
-import { Fragment, lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Fragment, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Offline } from './NexNote'
 import './food-date.css'
 import Fasting from './Fasting'
@@ -686,6 +686,12 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
     return <span className={rest < 0 ? 'left-after over' : 'left-after'}>{rest >= 0 ? `останется ${rest.toLocaleString('ru-RU')}` : `сверх нормы на ${(-rest).toLocaleString('ru-RU')}`}</span>
   }
 
+  // autoFocus scrolls to the field while the sheet is still sliding up, which jerks the screen
+  const focusSearch = useCallback((el: HTMLInputElement | null) => {
+    search.current = el
+    el?.focus({ preventScroll: true })
+  }, [])
+
   /** Added: stay in the sheet, back to an empty search for the next product. */
   function done(p: Product, grams: number, undo?: (() => Promise<void>) | void) {
     haptic('light')
@@ -960,7 +966,7 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
           )}
           <div className="food-add-search-row">
             <div className="input-wrap">
-              <input autoFocus ref={search} placeholder="Поиск: гречка 150, курица 200" value={q} aria-label="Поиск продукта"
+              <input ref={focusSearch} placeholder="Поиск: гречка 150, курица 200" value={q} aria-label="Поиск продукта"
                 onChange={(e) => { setQ(e.target.value); setError(''); setFromScan(false); if (e.target.value.trim().length < 2) { setFound(null); setMany(null) } }} />
               {Speech && <button type="button" className={listening ? 'mic on' : 'mic'} aria-label="Сказать голосом" aria-pressed={listening} onClick={listen}><Icon name="mic" /></button>}
             </div>

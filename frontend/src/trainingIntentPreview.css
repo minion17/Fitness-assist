@@ -20,7 +20,7 @@
 .intent-section { display: grid; gap: 13px; min-width: 0; }
 .intent-section + .intent-section { padding-top: 20px; border-top: 1px solid var(--line); }
 .intent-section-head { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
-.intent-section-head > span:first-child { color: var(--accent-text); font: italic 850 30px/1 var(--font-display); letter-spacing: -.075em; font-variant-numeric: tabular-nums; }
+.intent-section-head > span:first-child { color: var(--accent-text); font: italic 850 26px/1 var(--font-display); letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
 .intent-section-head h2 { font: 800 23px/1.1 var(--font-display); letter-spacing: -.04em; }
 .intent-section-head > small { margin-left: auto; color: var(--muted); text-align: right; font-size: 11px; }
 .intent-goal-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
@@ -70,9 +70,9 @@
 .intent-gear-group h3 .icon { color:var(--accent-text); }
 .intent-gear-options { display:flex;flex-wrap:wrap;gap:5px 9px; }
 .intent-gear-option { padding:7px 4px 7px 0; gap:7px; font-size:14px; font-weight:650; color:var(--text); }
-.intent-gear-option > i { display:grid;place-items:center; flex:none; width:21px;height:21px;border-radius:50%; background:var(--ring-track);color:var(--muted);font-style:normal; }
+.intent-gear-option > i { display:grid;place-items:center; flex:none; box-sizing:border-box;width:20px;height:20px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--muted) 55%,transparent);background:transparent;color:var(--muted);font-style:normal; }
 .intent-gear-option:has(input:checked) { color:var(--accent-text); }
-.intent-gear-option:has(input:checked) > i { background:var(--accent);color:#111510; }
+.intent-gear-option:has(input:checked) > i { background:var(--accent);border-color:var(--accent);color:#111510; }
 .intent-rhythm { display:grid;gap:8px; }
 .intent-field-caption { color:var(--muted);font-size:12px;font-weight:650; }
 .intent-rhythm-options { display:flex;align-items:center;flex-wrap:wrap;gap:2px 14px;border-bottom:1px solid var(--line); }
@@ -84,14 +84,14 @@
 .intent-week { display:grid;gap:8px; padding:9px 0 12px; }
 .intent-week-head, .intent-meter-head { display:flex;align-items:baseline;justify-content:space-between;gap:8px; }
 .intent-week-head > span, .intent-meter-head > span { font-size:13px;color:var(--muted);font-weight:650; }
-.intent-week-head strong { font:italic 850 32px/1 var(--font-display);color:var(--accent-text);letter-spacing:-.045em; }
+.intent-week-head strong { font:italic 800 28px/1 var(--font-display);color:var(--accent-text);letter-spacing:-.045em; }
 .intent-week-head strong small, .intent-meter-head strong small { font:650 12px/1.2 var(--font);letter-spacing:0;color:var(--muted);margin-inline-start:4px; }
 .intent-weekdays { display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px; }
 .intent-day { display:flex; flex-direction:column; justify-content:center;gap:5px;min-height:60px;padding:2px 0;font-size:12px;font-weight:700; }
 .intent-day i { width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:var(--ring-track);color:transparent; }
 .intent-day:has(input:checked) i { background:var(--accent);color:#111510; }
 .intent-meter { padding:10px 0 14px; gap:9px;border-top:1px solid var(--line); }
-.intent-meter-head strong { font:italic 850 clamp(40px,10vw,52px)/.98 var(--font-display);color:var(--accent-text);letter-spacing:-.06em;white-space:nowrap;font-variant-numeric:tabular-nums; }
+.intent-meter-head strong { font:italic 800 clamp(28px,7.5vw,36px)/1 var(--font-display);color:var(--accent-text);letter-spacing:-.06em;white-space:nowrap;font-variant-numeric:tabular-nums; }
 .intent-scale { display:grid;position:relative;grid-template-columns:repeat(5,minmax(0,1fr));gap:0; isolation:isolate; }
 .intent-scale-three { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .intent-scale::before { content:'';position:absolute;z-index:-1;left:10%;right:10%;height:3px;top:12px;background:var(--ring-track);border-radius:4px; }
@@ -126,5 +126,5 @@
   .intent-rhythm-option.is-shift span { font-size: 21px; }
   .intent-gear-option { font-size: 13px; gap:5px; }
   .intent-day i { width:27px; height:27px; }
-  .intent-meter-head strong { font-size:39px; }
+  .intent-meter-head strong { font-size:30px; }
 }

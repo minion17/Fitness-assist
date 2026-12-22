@@ -151,7 +151,7 @@ export default function TrainingIntentPreview({ profileGoal, initialIntake, prof
     <form onSubmit={submit}>
       <fieldset disabled={loading || saving} className="intent-form">
         <section className="intent-section intent-goals">
-          <div className="intent-section-head"><span aria-hidden="true">01</span><h2>Цель</h2></div>
+          <div className="intent-section-head"><span aria-hidden="true">1</span><h2>Цель</h2></div>
           <div className="intent-goal-grid" role="radiogroup" aria-label="Цель по форме">
             {GOALS.map(([id, label, photo]) => <label className="intent-goal" key={id}>
               <input type="radio" name={uid+'-goal'} value={id} checked={goal===id} onChange={()=>{setGoal(id);clear()}} />
@@ -162,11 +162,11 @@ export default function TrainingIntentPreview({ profileGoal, initialIntake, prof
           </div>
         </section>
         <section className="intent-section intent-focus">
-          <div className="intent-section-head"><span aria-hidden="true">02</span><h2>Силовой акцент</h2><small>необязательно</small></div>
+          <div className="intent-section-head"><span aria-hidden="true">2</span><h2>Силовой акцент</h2><small>необязательно</small></div>
           <TrainingFocusFields value={intake} onChange={next => { setIntake(next); clear() }} />
         </section>
         <section className="intent-section">
-          <div className="intent-section-head"><span aria-hidden="true">03</span><h2>Инвентарь</h2><span className="intent-gear-count" aria-live="polite"><b>{gear.length}</b><small>выбрано</small></span></div>
+          <div className="intent-section-head"><span aria-hidden="true">3</span><h2>Инвентарь</h2><span className="intent-gear-count" aria-live="polite"><b>{gear.length}</b><small>выбрано</small></span></div>
           <div className="intent-gear-head"><p className="intent-hint">Что есть под рукой?</p><button type="button" className="intent-clear" aria-pressed={!gear.length} onClick={()=>{setGear([]);clear()}}>{!gear.length&&<Icon name="tick" size={15}/>}Без инвентаря</button></div>
           <div className="intent-equipment">
             {GEAR_GROUPS.map(group=><div key={group.name} className="intent-gear-group" role="group" aria-label={group.name}>
@@ -176,7 +176,7 @@ export default function TrainingIntentPreview({ profileGoal, initialIntake, prof
                   const checked=e.target.checked
                   setGear(prev=>checked?[...prev,label]:prev.filter(item=>item!==label))
                   clear()
-                }}/><span>{label}</span><i aria-hidden="true"><Icon name={gear.includes(label)?'tick':'plus'} size={13}/></i>
+                }}/><span>{label}</span><i aria-hidden="true">{gear.includes(label)&&<Icon name="tick" size={13}/>}</i>
               </label>)}</div>
             </div>)}
           </div>
@@ -188,7 +188,7 @@ export default function TrainingIntentPreview({ profileGoal, initialIntake, prof
           </label>}
         </section>
         <section className="intent-section">
-          <div className="intent-section-head"><span aria-hidden="true">04</span><h2>Твой ритм</h2></div>
+          <div className="intent-section-head"><span aria-hidden="true">4</span><h2>Твой ритм</h2></div>
           <div className="intent-rhythm">
             <p className="intent-field-caption">График тренировок</p>
             <div className="intent-rhythm-options" role="radiogroup" aria-label="График тренировок">

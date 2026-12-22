@@ -54,6 +54,7 @@ from backend.api.feedback import router as feedback_router
 from backend.api.quick_food import product_out, router as quick_food_router
 from backend.api.quests import router as quests_router
 from backend.api.social import router as social_router
+from backend.api.speech import router as speech_router
 from backend.api.stats import for_day, router as stats_router, trained_today
 from backend.api.deps import get_or_create_user, optional_telegram_user, telegram_user
 from backend.core import body_facts, clock
@@ -1424,6 +1425,7 @@ async def yesterday_meals(tg: dict, session: AsyncSession) -> dict:
 
 
 app.include_router(ai_router)
+app.include_router(speech_router)
 app.include_router(faq_router)
 app.include_router(intake_router)
 app.include_router(feedback_router)

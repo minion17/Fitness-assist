@@ -1,4 +1,4 @@
-import { fireEvent,render,screen,cleanup } from '@testing-library/react'
+import { fireEvent,render,screen,cleanup,within } from '@testing-library/react'
 import { afterEach,expect,test,vi } from 'vitest'
 import WorkoutOverview from './WorkoutOverview'
 import type { ProgramDay } from './types'
@@ -8,7 +8,11 @@ test('explanation opens beside the workout title with actual rest and muscles',(
  render(<WorkoutOverview day={day} primary={['chest']} />)
  expect(screen.queryByRole('heading',{name:'Тренировки'})).toBeNull()
  fireEvent.click(screen.getByRole('button',{name:`О тренировке: ${day.day_name}`}))
- expect(screen.getByRole('dialog')).toBeTruthy()
+ const info = within(screen.getByRole('dialog'))
+ expect(info.getByRole('img', {name: /Мышцы: Грудь/})).toBeTruthy()
+ expect(info.queryByRole('heading', {name: day.day_name})).toBeNull()
+ expect(info.queryByText(/мин/)).toBeNull()
+ expect(info.getByText('Упражнения').nextElementSibling?.textContent).toBe('1')
  expect(screen.getByText('90 с')).toBeTruthy()
  expect(screen.getByText(/Плавное движение/)).toBeTruthy()
  expect(screen.getByText(/Объём оценён/)).toBeTruthy()

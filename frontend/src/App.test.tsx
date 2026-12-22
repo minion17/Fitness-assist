@@ -17,7 +17,7 @@ test('bottom navigation opens all five sections', async () => {
   const nav = (label: string) => fireEvent.click(screen.getByRole('button', { name: label }))
 
   nav('Питание')
-  expect(screen.getByText('КБЖУ за сегодня')).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'КБЖУ за сегодня' })).toBeTruthy()
   expect(screen.getByText('Куриная грудка')).toBeTruthy() // demo diary outside Telegram
   expect(screen.getByText(/Демо-режим: чтобы вести дневник/)).toBeTruthy()
 

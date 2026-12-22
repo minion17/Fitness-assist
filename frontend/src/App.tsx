@@ -21,7 +21,7 @@ import Confetti from './Confetti'
 import FirstSteps from './FirstSteps'
 import Quests, { type QuestWeek } from './Quests'
 import Habits, { type Habit } from './Habits'
-import { animate, tabSwitch } from './motion'
+import { animate, morph, tabSwitch } from './motion'
 import Consent, { PrivacyCard, type ConsentState } from './Consent'
 import FeedbackCard from './Feedback'
 import EnergyCard from './Energy'
@@ -210,7 +210,7 @@ function Profile({ synced, progress, data, onEdit, top, share, help, privacy, th
   if (mascotSettings) return <MascotSettings onClose={() => setMascotSettings(false)} />
   if (settings) return (
     <>
-      <div className="card-head"><h1>Настройки</h1><button className="link" onClick={() => setSettings(false)}>← Профиль</button></div>
+      <div className="card-head"><h1>Настройки</h1><button className="link" onClick={() => morph(() => setSettings(false))}>← Профиль</button></div>
       <button className="card profile-mascot-entry" aria-label="Настроить NEX" onClick={() => setMascotSettings(true)}>
         <img src={readMascotSkin().src} alt="" /><span><b>NEX</b><small>Образ, эмоции и аватарка</small></span><Chevron dir="right" />
       </button>
@@ -230,12 +230,13 @@ function Profile({ synced, progress, data, onEdit, top, share, help, privacy, th
         <div className="profile-person">
           <Avatar />
           <div className="profile-name">
-            <h1>{name}{pin && <span className="medal" title={pin.title}><AchievementBadge code={pin.code} fallback={pin.icon} /></span>}</h1>
-            {title && <div className="profile-title">{title.title}</div>}
-            <div className="profile-meta">
-              {tgUser?.username && <span className="sub">@{tgUser.username}</span>}
+            <h1>
+              <span className="profile-display-name">{name}</span>
               {streak > 0 && <span className="streak-chip" title="Ударные дни подряд" aria-label={`Ударных дней подряд: ${streak}`}><Icon name="flame" size={16} />{streak}</span>}
-            </div>
+              {pin && <span className="medal" title={pin.title}><AchievementBadge code={pin.code} fallback={pin.icon} /></span>}
+            </h1>
+            {title && <div className="profile-title">{title.title}</div>}
+            {tgUser?.username && <div className="sub profile-meta">@{tgUser.username}</div>}
             {synced && <div className="sub">{synced}</div>}
           </div>
           <div className="profile-nex"><Mascot emotion="happy" /></div>
@@ -258,7 +259,7 @@ function Profile({ synced, progress, data, onEdit, top, share, help, privacy, th
         <section className="card"><span className="sub">Возраст</span><div className="stat">{shown.age}<small>лет</small></div></section>
         <section className="card"><span className="sub">Рост</span><div className="stat">{shown.height}<small>см</small></div></section>
         <section className="card"><span className="sub">Вес</span><div className="stat">{Number(shown.weight).toLocaleString("ru-RU", { maximumFractionDigits: 1 })}<small>кг</small></div></section>
-        <section className="card profile-goal"><span className="sub"><Icon name="target" size={17} /> Цель</span><div className="row-title">{shown.goal}</div></section>
+        <section className="card profile-goal"><span className="sub"><Icon name="target" size={21} /> Цель</span><div className="row-title">{shown.goal}</div></section>
       </div>
       {norm && <>
         <div className="card-head"><h2>Дневная <em>норма</em></h2><span className="sub">{data?.kcal_override ? 'по твоим данным' : 'по формуле'}</span></div>
@@ -273,7 +274,7 @@ function Profile({ synced, progress, data, onEdit, top, share, help, privacy, th
           углеводы {data.targets.carbs} г — это норма в «Питании» на сегодня.</p>}
       </>}
       </section>
-      <button className="card profile-settings-entry" onClick={() => setSettings(true)}>
+      <button className="card profile-settings-entry" onClick={() => morph(() => setSettings(true))}>
         <Icon name="settings" size={23} />
         <span><b>Настройки</b><small className="sub">{share ? 'Тренер, отчёт врачу, напоминания, NEX, оформление и данные' : 'Напоминания, NEX, оформление, данные и конфиденциальность'}</small></span><Chevron dir="right" />
       </button>

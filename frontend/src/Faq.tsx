@@ -16,7 +16,7 @@ const norm = (s: string) => s.toLowerCase().replace(/ё/g, 'е').trim()
 const topicTitle = (s: string) => s.replace(/^[^\p{L}\p{N}]+/u, '')
 const countQuestions = (n: number) => `${n} ${plural(n, 'вопрос', 'вопроса', 'вопросов')}`
 
-function FaqSheet({ data, onClose }: { data: FaqData; onClose: () => void }) {
+function FaqContent({ data }: { data: FaqData }) {
   const [topic, setTopic] = useState('')
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState<number | null>(null)
@@ -26,7 +26,7 @@ function FaqSheet({ data, onClose }: { data: FaqData; onClose: () => void }) {
   const items = data.items.filter(i => (!selected || i.topic === topic) && (!q || norm(i.q + ' ' + i.a).includes(q)))
   const choose = (id: string) => { setTopic(id); setQuery(''); setOpen(null) }
   return (
-    <Sheet title="Частые вопросы?" className="faq-sheet" onClose={onClose}>
+    <>
       <div className="faq-search">
         <Icon name="search" size={19} />
         <input type="search" aria-label="Поиск по вопросам" placeholder={selected ? 'Поиск в теме' : 'Поиск по всем темам'} value={query}
@@ -58,7 +58,9 @@ function FaqSheet({ data, onClose }: { data: FaqData; onClose: () => void }) {
                 <button className="faq-q" aria-expanded={open === i.id} onClick={() => setOpen(open === i.id ? null : i.id)}>
                   <span>{i.q}</span><Chevron />
                 </button>
-                {open === i.id && <p className="faq-a">{i.a}</p>}
+                <div className="faq-answer" aria-hidden={open !== i.id}>
+                  <div><p className="faq-a">{i.a}</p></div>
+                </div>
               </li>
             ))}
           </ul>
@@ -69,7 +71,7 @@ function FaqSheet({ data, onClose }: { data: FaqData; onClose: () => void }) {
         </>}
         <p className="sub faq-disclaimer">Общая информация, а не медицинская консультация.</p>
       </div>
-    </Sheet>
+    </>
   )
 }
 
@@ -91,13 +93,14 @@ export default function Faq() {
         </span>
         <Chevron dir="right" />
       </button>
-      {open && (data ? <FaqSheet data={data} onClose={() => setOpen(false)} /> :
-        <Sheet title="Частые вопросы?" onClose={() => setOpen(false)}>
+      {open && <Sheet smooth title="Частые вопросы?" className="faq-sheet" onClose={() => setOpen(false)}>
+        {data ? <FaqContent data={data} /> : <>
           {data === undefined ? <p role="status">Загружаем вопросы…</p> : <>
             <Offline text="Не удалось загрузить вопросы. Проверь подключение к интернету." />
             <button className="btn btn-ghost" onClick={() => { setData(undefined); setAttempt(n => n + 1) }}>Повторить</button>
           </>}
-        </Sheet>)}
+        </>}
+      </Sheet>}
     </>
   )
 }

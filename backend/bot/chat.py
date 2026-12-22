@@ -26,7 +26,7 @@ from backend.api.deps import get_or_create_user
 from backend.api.quests import plural
 from backend.api.stats import today_targets
 from backend.bot import cards, daycard, effects, faq, nex, stickers, tidy
-from backend.core import alerts, clock
+from backend.core import alerts, clock, speech
 from backend.core.config import Settings
 from backend.core.search import norm, stem
 from backend.database.db import SessionLocal
@@ -62,7 +62,7 @@ def labels(button: str) -> set[str]:
 
 
 HELP = (
-    f"Пиши, что ешь, например {EXAMPLE}, или пришли фото тарелки. Посчитаю и запишу.\n\n"
+    f"🍽 Еду записывай прямо здесь: напиши, например {EXAMPLE}, скажи голосом 🎙 или пришли фото тарелки 📸. Посчитаю и запишу.\n\n"
     "Вода: «500 мл». Вес: «вес 76,4». Поправить: «убери хлеб» или «риса было 200».\n\n"
     "Если что-то непонятно про еду или тренировки, просто спроси меня, например «чем заменить гречку?».\n\n"
     "Можно позвать тренера к дневнику, отправить список покупок в семейный чат и соревноваться с друзьями. "
@@ -189,6 +189,8 @@ def split_food(text: str) -> list[tuple[str, float | None, str | None, float | N
         name = re.sub(r"\s+", " ", name)
         if len(name) >= 2:
             out.append((name, amount, unit, count))
+        elif amount is not None and out and out[-1][1] is None and out[-1][3] is None:
+            out[-1] = (out[-1][0], amount, unit, None)  # «Овсянка, 60 грамм»: speech recognition puts a comma before the amount
     return out
 
 
@@ -302,7 +304,7 @@ async def card_text(session, user: User, profile: Profile | None, meal: str, ids
     return logged_text(meal, rows, await day_kcal(session, user), await today_targets(session, user, profile), note), [l.id for l in logs]
 
 
-async def log_food(message: Message, text: str = "", image: dict | None = None) -> None:
+async def log_food(message: Message, text: str = "", image: dict | None = None, heard: bool = False) -> None:
     async with SessionLocal() as session:
         user, profile = await me(session, message.from_user)
         if profile is None:
@@ -330,6 +332,8 @@ async def log_food(message: Message, text: str = "", image: dict | None = None) 
                 draft = None  # AI unavailable or out of quota: the catalog's picks are still a good answer
             if draft is not None:
                 items, note = draft_items(draft), draft["note"]
+        if heard:  # a voice message: what it was heard as, so a mishearing is seen at once and not taken for a wrong product
+            note = f"Услышал: «{text}»" + (f". {note}" if note else "")
             if not items:
                 await message.answer((html.escape(note) + "\n\n" if note else "") +
                                      f"Не понял, что записать. Напиши, например, {EXAMPLE}.", parse_mode="HTML")
@@ -436,7 +440,7 @@ async def undo_food(call: CallbackQuery) -> None:
 async def ask_meal(call: CallbackQuery) -> None:
     meal = CODE.get(call.data[4:], "dinner")
     _asked[call.message.chat.id] = (meal, time.time() + 30 * 60)
-    await call.message.answer(f"Напиши, что было на {MEALS[meal]}, — например «рыба 150 г, рис 100 г». Или пришли фото.")
+    await call.message.answer(f"Напиши, что было на {MEALS[meal]}, — например «рыба 150 г, рис 100 г». Или скажи голосом, или пришли фото.")
     await call.answer()
 
 
@@ -476,7 +480,21 @@ async def food_photo(message: Message, bot: Bot) -> None:
 
 @router.message(F.voice | F.video_note)
 async def voice(message: Message) -> None:
-    await message.answer(f"Голосовые пока не понимаю. Напиши текстом, например {EXAMPLE}, или пришли фото.")
+    """A voice message is read like the same words typed: «гречка 150 и курица 200»."""
+    if not Settings().speech_model or (message.voice or message.video_note).duration > speech.MAX_SECONDS:
+        await message.answer(f"Скажи коротко, до {speech.MAX_SECONDS} секунд, или напиши текстом, например {EXAMPLE}.")
+        return
+    try:
+        audio = await message.bot.download(message.voice or message.video_note)
+        text = await asyncio.to_thread(speech.transcribe, audio.read())
+    except Exception:
+        log.exception("voice")
+        text = ""
+    if not text:
+        await message.answer(f"Не расслышал. Скажи ещё раз или напиши текстом, например {EXAMPLE}.")
+        return
+    log.info("voice heard: %r", text)
+    await log_food(message, re.sub(r"\s+и\s+", ", ", text)[:300], heard=True)
 
 
 # ---- Water and weight ----
@@ -1356,7 +1374,7 @@ async def water_button_msg(message: Message) -> None:
 @router.message(F.text.in_(labels(BTN_FOOD)))
 async def food_button(message: Message) -> None:
     await tidy.later(message.chat.id, message.message_id, tidy.SOON)
-    sent = await message.answer(f"Напиши, что ешь, — например {EXAMPLE}. Или пришли фото тарелки.",
+    sent = await message.answer(f"Напиши, что ешь, — например {EXAMPLE}.\n\nИли скажи голосом 🎙, или пришли фото тарелки 📸.",
                                 reply_markup=kb([app_button("Открыть дневник", "open=food")]))
     await tidy.later(message.chat.id, sent.message_id)
 

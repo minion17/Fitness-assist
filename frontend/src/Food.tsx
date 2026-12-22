@@ -1,5 +1,5 @@
 import NexAssistant from './NexAssistant'
-import { Fragment, lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Fragment, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Offline } from './NexNote'
 import './food-date.css'
 import Fasting from './Fasting'
@@ -14,7 +14,7 @@ import MenuImport from './MenuImport'
 import Scanner from './Scanner'
 import Calendar from './Calendar'
 import { eaten, fits, localSearch, remember } from './catalog'
-import { api, ApiError, postJson, putJson, publicGet } from './telegram'
+import { api, ApiError, postJson, putJson, publicGet, tg } from './telegram'
 import { MEALS, mealNow, type FoodDay, type FoodItem, type MealType, type Product } from './types'
 import { emojiSrc, foodIcon } from './foodIcon'
 import { FeedbackForm } from './Feedback'
@@ -398,7 +398,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
           if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(e.clientY - s0.y)) go(dx > 0 ? -1 : 1) // swipe right = the day before
         }}>
         <div className="card-head nutrition-summary-head">
-          <div className="nutrition-summary-title"><h2>{isToday ? 'КБЖУ за сегодня' : `КБЖУ · ${dayLabel(date)}`}</h2><span className="nutrition-total"><strong>{Math.round(t.kcal).toLocaleString('ru-RU')}</strong> / {goals.calories.toLocaleString('ru-RU')} ккал</span></div>
+          <div className="nutrition-summary-title"><h2><em>КБЖУ</em> {isToday ? 'за сегодня' : `· ${dayLabel(date)}`}</h2><span className="nutrition-total"><strong>{Math.round(t.kcal).toLocaleString('ru-RU')}</strong> / {goals.calories.toLocaleString('ru-RU')} ккал</span></div>
         </div>
         <div className="ring-wrap">
           <Ring value={t.kcal} goal={goals.calories} />
@@ -587,11 +587,9 @@ function portionsFor(p: Product): { unit: Unit; qty: number }[] {
   return (d.unit.label === 'г' || d.unit.label === 'мл' ? [100, 150, 200, 300] : [0.5, 1, 2, 3]).map((qty) => ({ unit: d.unit, qty }))
 }
 
-type Rec = { lang: string; interimResults: boolean; start: () => void; stop: () => void; onend: () => void; onerror: () => void
-  onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void }
-// the system's own speech recognition, where the WebView has it (Chrome on Android does, Telegram's iOS view does not)
-const Recognition = (globalThis as unknown as { SpeechRecognition?: new () => Rec; webkitSpeechRecognition?: new () => Rec })
-const Speech = Recognition.SpeechRecognition ?? Recognition.webkitSpeechRecognition
+// voice: the phone records, our server turns it into text (Telegram's WebView has no speech recognition of its own)
+const canRecord = typeof MediaRecorder !== 'undefined' && !!navigator.mediaDevices?.getUserMedia
+const VOICE_LIMIT_MS = 15000
 
 const searchCache = new Map<string, Product[]>()
 /** Signed request also returns the user's own products; outside Telegram fall back to the public catalog. */
@@ -672,7 +670,10 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
   const [portions, setPortions] = useState<number | null>(null) // product id: its portion choices are open
   const [many, setMany] = useState<{ q: string; items: { part: string; p: Product | null; qty: number; unit: Unit }[] } | null>(null)
   const [queries, setQueries] = useState(pastQueries)
-  const [listening, setListening] = useState(false)
+  const [voice, setVoice] = useState<'off' | 'rec' | 'busy'>('off')
+  const recorder = useRef<MediaRecorder | null>(null)
+  // the sheet closed mid-recording: let the microphone go, send nothing
+  useEffect(() => () => { const r = recorder.current; if (r) { r.onstop = null; r.stop(); r.stream.getTracks().forEach((t) => t.stop()) } }, [])
   const [justAdded, setJustAdded] = useState<number | null>(null) // product id: a brief ✓ on its "+"
   const search = useRef<HTMLInputElement>(null)
   const addedKcal = added.reduce((n, a) => n + a.kcal, 0)
@@ -685,6 +686,12 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
     const rest = Math.round(kcalLeft - kcal)
     return <span className={rest < 0 ? 'left-after over' : 'left-after'}>{rest >= 0 ? `останется ${rest.toLocaleString('ru-RU')}` : `сверх нормы на ${(-rest).toLocaleString('ru-RU')}`}</span>
   }
+
+  // autoFocus scrolls to the field while the sheet is still sliding up, which jerks the screen
+  const focusSearch = useCallback((el: HTMLInputElement | null) => {
+    search.current = el
+    el?.focus({ preventScroll: true })
+  }, [])
 
   /** Added: stay in the sheet, back to an empty search for the next product. */
   function done(p: Product, grams: number, undo?: (() => Promise<void>) | void) {
@@ -848,15 +855,33 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
     try { await last.undo?.() } catch { setError('Не получилось отменить. Удали запись в дневнике') }
   }
 
-  function listen() {
-    if (!Speech) return
-    const r = new Speech()
-    r.lang = 'ru-RU'; r.interimResults = true
-    // «гречка 150 и курица 200» said aloud: the «и» splits it into products, like a comma typed
-    r.onresult = (e) => setQ(Array.from(e.results).map((x) => x[0].transcript).join(' ').replace(/\s+и\s+/g, ', '))
-    r.onend = r.onerror = () => setListening(false)
-    setListening(true); setError('')
-    try { r.start() } catch { setListening(false) }
+  /** First tap records, the second (or 15 s) stops; the text lands in the search as if typed. */
+  async function listen() {
+    if (recorder.current) { recorder.current.stop(); return }
+    setError('')
+    let stream: MediaStream
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }) } catch {
+      setError('Нет доступа к микрофону. Разреши его Telegram в настройках телефона'); return
+    }
+    const rec = new MediaRecorder(stream)
+    const chunks: Blob[] = []
+    rec.ondataavailable = (e) => chunks.push(e.data)
+    const limit = setTimeout(() => { if (rec.state === 'recording') rec.stop() }, VOICE_LIMIT_MS)
+    rec.onstop = async () => {
+      clearTimeout(limit); stream.getTracks().forEach((t) => t.stop()); recorder.current = null
+      setVoice('busy')
+      try {
+        const form = new FormData()
+        form.append('file', new Blob(chunks, { type: rec.mimeType }), 'voice')
+        const r = await api<{ text: string }>('/api/speech', { method: 'POST', body: form })
+        // «гречка 150 и курица 200» said aloud: the «и» splits it into products, like a comma typed
+        const text = (r?.text ?? '').replace(/,\s*(?=\d+(?:[.,]\d+)?\s*(?:г|гр|грамм\S*|кг|мл|л)(?![а-яё]))/gi, ' ') // «Овсянка, 60 грамм»
+          .replace(/\s+и\s+/g, ', ').replace(/[.!?…]+$/, '')
+        if (text) { setQ(text); setFromScan(false) } else setError('Не расслышал. Скажи ещё раз, например «гречка 150 и курица 200»')
+      } catch (e) { setError(e instanceof ApiError ? e.message : 'Нет связи. Попробуй ещё раз') } finally { setVoice('off') }
+    }
+    recorder.current = rec
+    rec.start(); setVoice('rec'); haptic('light')
   }
 
   // the phone's own catalog answers at once; the server's results replace it when they arrive
@@ -960,9 +985,9 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
           )}
           <div className="food-add-search-row">
             <div className="input-wrap">
-              <input autoFocus ref={search} placeholder="Поиск: гречка 150, курица 200" value={q} aria-label="Поиск продукта"
+              <input ref={focusSearch} placeholder={voice === 'rec' ? 'Говори: гречка 150 и курица 200…' : voice === 'busy' ? 'Распознаю…' : 'Поиск: гречка 150, курица 200'} value={q} aria-label="Поиск продукта"
                 onChange={(e) => { setQ(e.target.value); setError(''); setFromScan(false); if (e.target.value.trim().length < 2) { setFound(null); setMany(null) } }} />
-              {Speech && <button type="button" className={listening ? 'mic on' : 'mic'} aria-label="Сказать голосом" aria-pressed={listening} onClick={listen}><Icon name="mic" /></button>}
+              {canRecord && tg?.initData && <button type="button" className={`mic${voice === 'off' ? '' : ` on ${voice}`}`} aria-label={voice === 'rec' ? 'Остановить запись' : 'Сказать голосом'} aria-pressed={voice === 'rec'} disabled={voice === 'busy'} onClick={listen}><Icon name="mic" /></button>}
             </div>
             <div className="food-add-tools">
               <button ref={toolsTrigger} type="button" className="icon-btn food-add-more" aria-label="Ещё способы добавления" aria-expanded={toolsOpen} aria-controls="food-add-actions" onClick={() => setToolsOpen(v => !v)}><Icon name="more" size={24} /></button>

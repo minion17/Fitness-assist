@@ -60,11 +60,12 @@ class HabitIn(BaseModel):
 @router.post("/habits")
 async def add_habit(body: HabitIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     user = await get_or_create_user(tg, session)
-    active = select(func.count()).where(Habit.user_id == user.id, Habit.archived.is_(False))
-    if await session.scalar(active) >= MAX_HABITS:
+    # Same behavior on C and Unicode DB collations; serialise creation per user.
+    await session.scalar(select(User.id).where(User.id==user.id).with_for_update())
+    titles=(await session.scalars(select(Habit.title).where(Habit.user_id==user.id,Habit.archived.is_(False)))).all()
+    if len(titles) >= MAX_HABITS:
         raise HTTPException(409, f"Не больше {MAX_HABITS} привычек — убери одну, чтобы добавить новую")
-    if await session.scalar(select(Habit.id).where(Habit.user_id == user.id, Habit.archived.is_(False),
-                                                   func.lower(Habit.title) == body.title.lower()).limit(1)):
+    if any(title.casefold()==body.title.casefold() for title in titles):
         raise HTTPException(409, "Такая привычка уже есть")
     session.add(Habit(user_id=user.id, title=body.title, emoji=body.emoji.strip() or "✅"))
     await session.commit()

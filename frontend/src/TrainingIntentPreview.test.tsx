@@ -11,8 +11,9 @@ vi.mock('./telegram', () => ({
 afterEach(cleanup)
 
 it('sends only checked equipment, previews the priority, and saves only when asked', async () => {
+  const request={goal:'maintain',priority:'bench',equipment:['Штанга'],cycle_weeks:8,barbell_step_kg:2.5,benchmarks:{},target_reps:8,target_weight_kg:75}
   vi.mocked(api).mockResolvedValue({
-    goal_label: 'Поддерживать форму', explanation: 'Без обязательной прибавки', cycle_weeks: 8,
+    goal_label: 'Поддерживать форму', explanation: 'Без обязательной прибавки', cycle_weeks: 8,training_request:request,
     strength_target: { exercise_id: 7, reps: 8, weight_kg: 75 },
     days: [{ name: 'Всё тело', estimated_minutes: 25, exercises: [
       { exercise_id: 7, name: 'Жим штанги лежа', sets: 2, reps: '6-8', rest_seconds: 120, priority: true, load_step_kg: 2.5 },
@@ -35,7 +36,7 @@ it('sends only checked equipment, previews the priority, and saves only when ask
   expect(save).not.toHaveBeenCalled()
   fireEvent.click(screen.getByRole('button', { name: 'Сохранить новой программой' }))
   await waitFor(() => expect(save).toHaveBeenCalledWith({
-    adaptive: true, training_intake:{ priority:"bench", benchmarks:{}, target_reps:8, target_weight_kg:75 }, cycle_weeks: 8, strength_target: { exercise_id: 7, reps: 8, weight_kg: 75 }, name: 'Мой план · Поддерживать форму', days: [{ name:'Всё тело', exercises:[
+    adaptive: true, training_request:request, training_intake:{ priority:"bench", benchmarks:{}, target_reps:8, target_weight_kg:75 }, cycle_weeks: 8, strength_target: { exercise_id: 7, reps: 8, weight_kg: 75 }, name: 'Мой план · Поддерживать форму', days: [{ name:'Всё тело', exercises:[
       { exercise_id:7, sets:2, reps:'6-8', rest_seconds:120, load_step_kg: 2.5 },
     ] }],
   }))
@@ -55,7 +56,7 @@ it('shows saved strength benchmarks and changes questions immediately with the f
 
 it('shift schedule overrides profile frequency and persists the chosen anchor', async () => {
   vi.mocked(api).mockResolvedValue({goal_label:'Поддерживать форму',explanation:'По графику',cycle_weeks:4,
-    schedule:{kind:'2_2',anchor:'2026-12-21'},schedule_dates:['2026-12-21','2026-12-25'],
+    schedule:{kind:'2_2',anchor:'2026-12-21'},training_request:{priority:'none',benchmarks:{},goal:'maintain',equipment:[],cycle_weeks:4,schedule:{kind:'2_2',anchor:'2026-12-21'}},schedule_dates:['2026-12-21','2026-12-25'],
     days:[{name:'День A',estimated_minutes:25,exercises:[{exercise_id:7,name:'Присед',sets:2,reps:'8',rest_seconds:120}]}]})
   const save=vi.fn().mockResolvedValue(undefined)
   render(<TrainingIntentPreview profileGoal="maintenance" onSave={save}/>)
@@ -70,7 +71,7 @@ it('shift schedule overrides profile frequency and persists the chosen anchor', 
 })
 
 it('explains why a movement was selected and distinguishes seconds from repetitions', async () => {
-  vi.mocked(api).mockResolvedValue({goal_label:'Поддерживать форму',explanation:'Стартовый план',cycle_weeks:4,
+  vi.mocked(api).mockResolvedValue({goal_label:'Поддерживать форму',explanation:'Стартовый план',cycle_weeks:4,training_request:{priority:'none',benchmarks:{},goal:'maintain',equipment:[],cycle_weeks:4},
     days:[{name:'День A',estimated_minutes:20,exercises:[
       {exercise_id:9,name:'Планка',sets:2,reps:'20-30',unit:'seconds',rest_seconds:60,role:'Корпус',notes:'Остановись при потере техники.'},
     ]}]})
@@ -109,4 +110,30 @@ it('different push-up geometry is explicit and switching variants clears stale r
   const payload=JSON.parse(vi.mocked(api).mock.calls.at(-1)![1]!.body as string)
   expect(payload.benchmarks.pushups).toEqual({reps:8,mode:'incline'})
   expect(payload.equipment).toEqual(['Платформа'])
+})
+
+it('sends the server-verified request with the saved preview, not only the displayed sets',async()=>{
+  const request={goal:'maintain',priority:'none',equipment:[],cycle_weeks:4,benchmarks:{},
+    schedule:{kind:'flexible',sessions:2,anchor:'2026-12-22'}}
+  vi.mocked(api).mockResolvedValue({goal_label:'Поддерживать форму',explanation:'Проверенный план',cycle_weeks:4,
+    schedule:request.schedule,training_request:request,
+    days:[{name:'A',estimated_minutes:20,exercises:[{exercise_id:1,name:'Присед',sets:2,reps:'8-12',rest_seconds:90}]}]})
+  const save=vi.fn().mockResolvedValue(undefined)
+  render(<TrainingIntentPreview profileGoal="maintenance" onSave={save}/>)
+  fireEvent.click(screen.getByRole('button',{name:'Показать план'}))
+  await screen.findByText(/Проверенный план/)
+  fireEvent.click(screen.getByRole('button',{name:'Сохранить новой программой'}))
+  await waitFor(()=>expect(save).toHaveBeenCalledWith(expect.objectContaining({training_request:request})))
+})
+
+it('current client never saves an unchecked plan from an older server',async()=>{
+  vi.mocked(api).mockResolvedValue({goal_label:'Поддерживать форму',explanation:'Старый сервер',cycle_weeks:4,
+    days:[{name:'A',estimated_minutes:20,exercises:[{exercise_id:1,name:'Присед',sets:2,reps:'8-12',rest_seconds:90}]}]})
+  const save=vi.fn()
+  render(<TrainingIntentPreview profileGoal="maintenance" onSave={save}/>)
+  fireEvent.click(screen.getByRole('button',{name:'Показать план'}))
+  await screen.findByText(/Старый сервер/)
+  fireEvent.click(screen.getByRole('button',{name:'Сохранить новой программой'}))
+  expect(screen.getByRole('alert').textContent).toContain('Сервер не подтвердил')
+  expect(save).not.toHaveBeenCalled()
 })

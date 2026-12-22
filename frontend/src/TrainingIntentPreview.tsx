@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { api, postJson } from './telegram'
-import type { ProgramDraft } from './ProgramBuilder'
+import type { ProgramDraft, VerifiedTrainingRequest } from './ProgramBuilder'
 import {formatTrainingDate, type TrainingSchedule} from './types'
 import TrainingFocusFields, { EMPTY_FOCUS, checkTrainingFocus, trainingPayload, type TrainingIntake } from './TrainingFocusFields'
 
@@ -21,6 +21,7 @@ const GEAR: [string, string[]][] = [
 
 type Preview = {
   goal_label: string
+  training_request?: VerifiedTrainingRequest
   schedule?: TrainingSchedule
   schedule_dates?: string[]
   cycle_weeks: number
@@ -98,10 +99,12 @@ export default function TrainingIntentPreview({ profileGoal, initialIntake, prof
 
   async function save() {
     if (!result || saving) return
+    if (!result.training_request) { setError("Сервер не подтвердил расчёт. Обнови версию приложения и сформируй план заново."); return }
     setSaving(true); setError('')
     try {
       await onSave({
         adaptive: true,
+        ...(result.training_request ? {training_request:result.training_request} : {}),
         training_intake: trainingPayload(intake),
         cycle_weeks: result.cycle_weeks,
         ...(result.schedule ? {schedule:result.schedule} : {}),

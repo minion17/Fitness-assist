@@ -27,7 +27,7 @@ from backend.core.training_block_review import build_block_review
 from backend.core.training_block_schedule import next_block_schedule
 from backend.core.training_schedule import cycle_progress, schedule_slots, upcoming_dates
 from backend.core.training_quality import calendar_quality
-from backend.core.training_feedback import comparison_gap
+from backend.core.training_feedback import comparison_gap, progression_allowed
 from backend.core.training_intent import ASSISTED, PULLUPS, WALL, INCLINE, PUSHUPS, DIPS, BENCHMARK_KEYS, IntentError, build_preview, adaptive_minutes
 from backend.core.programs import recommend, training_level, EQUIPMENT as QUESTIONNAIRE_EQUIPMENT
 from backend.api.ai import router as ai_router
@@ -360,16 +360,23 @@ async def search_products(
     if len(rows) < 3:  # maybe a typo: compare with products that have a similar word (same first letter, similar length)
         words = norm(q).split()
         seen = {p.id for p in rows}
-        if database.trgm:  # the index finds words that look alike; Python then checks every word and the first letter
+        indexed=database.trgm and (database.trgm_cyrillic or not re.search(r"[а-яё]",words[0],re.I))
+        if indexed:  # the index finds words that look alike; Python then checks every word and the first letter
             await session.execute(text("SET LOCAL pg_trgm.word_similarity_threshold = 0.3"))
             similar_ = literal(words[0]).op("<%")(Product.search_text)
             pool = await session.execute(select(Product.id, Product.search_text).where(
                 owner, similar_, Product.id.not_in(seen or [0]))
                 .order_by(func.word_similarity(words[0], Product.search_text).desc()).limit(300))
+            scored = sorted((-fuzzy_match(words, text), len(text), pid) for pid, text in pool)
         else:
+            scored=[]
+        if not any(score for score,_,_ in scored):
+            # C collation's pg_trgm may return 0 even for identical Cyrillic words.
+            # Fall back to bounded word candidates, checked by Python Unicode logic.
             pool = await session.execute(select(Product.id, Product.search_text).where(
-                owner, typo_pool(Product.search_text, words[0]), Product.id.not_in(seen or [0])).limit(3000))
-        scored = sorted((-fuzzy_match(words, text), len(text), pid) for pid, text in pool)
+                owner, typo_pool(Product.search_text, words[0]), Product.id.not_in(seen or [0]))
+                .order_by(func.length(Product.search_text),Product.id).limit(3000))
+            scored = sorted((-fuzzy_match(words, text), len(text), pid) for pid, text in pool)
         ids = [pid for score, _, pid in scored if score][: 20 - len(rows)]
         if ids:
             found = {p.id: p for p in await session.scalars(select(Product).where(Product.id.in_(ids)))}
@@ -478,6 +485,7 @@ async def list_programs(tg: dict | None = Depends(optional_telegram_user), sessi
             "days_per_week": p.days_per_week, "description": p.description, "cycle": progress.get(p.id),
             **({"schedule": schedules[p.id]} if p.id in schedules else {}),
             "strength_target": ({**targets[p.id], "reached": p.id in reached} if p.id in targets else None),
+            **({"training_context": p.training_context} if p.owner_user_id is not None and p.training_context else {}),
             "days": [
                 {
                     "id": d.id, "day_name": d.day_name, "day_order": d.day_order,
@@ -548,9 +556,19 @@ class TrainingScheduleIn(BaseModel):
         return self.model_dump(mode="json", exclude_none=True)
 
 
+class TrainingPreviewIn(TrainingIntakeIn):
+    schedule: TrainingScheduleIn | None = None
+    goal: Literal["lose_fat", "gain_muscle", "maintain", "recompose"]
+    equipment: list[str] = Field(max_length=20)
+    cycle_weeks: Literal[4, 8, 12] = 8
+    barbell_step_kg: float | None = Field(default=None, ge=0.5, le=5, allow_inf_nan=False)
+
+
 class PersonalProgramIn(BaseModel):
     schedule: TrainingScheduleIn | None = None
     training_intake: TrainingIntakeIn | None = None
+    training_request: TrainingPreviewIn | None = None
+    source_program_id: int | None = Field(default=None,gt=0)
     adaptive: bool = False
     cycle_weeks: Literal[4, 8, 12] | None = None
     strength_target: StrengthTargetIn | None = None
@@ -558,7 +576,59 @@ class PersonalProgramIn(BaseModel):
     days: list[PersonalDayIn] = Field(min_length=1, max_length=14)
 
 
+def check_training_draft(submitted: PersonalProgramIn, expected: PersonalProgramIn):
+    if (submitted.days!=expected.days or submitted.cycle_weeks!=expected.cycle_weeks or
+        submitted.schedule!=expected.schedule or submitted.strength_target!=expected.strength_target):
+        raise HTTPException(409,"План изменился: заново сформируй и проверь программу перед сохранением")
+
+
+async def verify_training_draft(body,user,session,tg):
+    if body.training_request:
+        profile = await session.get(Profile,user.id)
+        exercises = (await session.scalars(select(Exercise).where(Exercise.owner_user_id.is_(None)))).all()
+        plan=compute_training_preview(profile,exercises,body.training_request,tg.get("tz") or user.device_tz)
+        expected=PersonalProgramIn(name=body.name,adaptive=True,cycle_weeks=plan["cycle_weeks"],
+                                  schedule=plan.get("schedule"),strength_target=plan.get("strength_target"),days=plan["days"])
+        check_training_draft(body,expected)
+        intake=TrainingIntakeIn.model_validate(body.training_request.model_dump())
+        if body.training_intake is not None and body.training_intake!=intake:
+            raise HTTPException(409,"Данные цели изменились: сформируй план заново")
+        body.training_intake=intake
+        return {"origin":"verified_preview","rule_version":"2026-12-22","request":plan["training_request"],
+                "experience":getattr(profile,"experience",None) or "beginner","session_minutes":profile.session_minutes or 45,
+                "quality":{k:v for k,v in plan["quality"].items() if k!="calendar_volume"}},plan["explanation"]
+    if body.source_program_id:
+        review=await program_block_review(body.source_program_id,tg,session)
+        if not review.get("draft"):
+            raise HTTPException(409,"Этот блок уже не требует продолжения: выбери новую цель")
+        expected=PersonalProgramIn(**review["draft"])
+        check_training_draft(body,expected)
+        source=await session.get(Program,body.source_program_id)
+        context=source.training_context or {}
+        return {"origin":"verified_review","rule_version":"2026-12-22","source_program_id":source.id,
+                "parent_origin":context.get("origin","legacy_unverified"),"experience":source.level,
+                **({"request":context["request"]} if "request" in context else {})},source.description
+    # Older app/test clients remain compatible; never claim an unaudited draft was checked.
+    return {"origin":"legacy_unverified"},None
+
+
 async def save_personal_program(body: PersonalProgramIn, user: User, session: AsyncSession, tg: dict, program: Program | None = None):
+    context=None
+    description=None
+    if body.training_request and body.source_program_id:
+        raise HTTPException(422,"Укажи либо новый план, либо исходный блок")
+    if (body.training_request or body.source_program_id) and (not body.adaptive or not body.cycle_weeks or program is not None):
+        raise HTTPException(422,"Подтверждённый план сохраняется отдельной программой")
+    if body.adaptive and program is None:
+        if body.source_program_id:
+            # Serialise retries of the same review; do not make duplicate cycles.
+            await session.scalar(select(User.id).where(User.id==user.id).with_for_update())
+            existing=await session.scalar(select(Program.id).where(Program.owner_user_id==user.id,
+                Program.training_context["source_program_id"].as_integer()==body.source_program_id).limit(1))
+            if existing is not None:
+                rows=await list_programs(tg=tg,session=session)
+                return next(p for p in rows if p["id"]==existing)
+        context,description=await verify_training_draft(body,user,session,tg)
     if any(e.planned_weights is not None and (len(e.planned_weights) != e.sets or any(w is not None and not 0 <= w <= 500 for w in e.planned_weights)) for d in body.days for e in d.exercises):
         raise HTTPException(422, "Проверь веса подходов")
     if body.adaptive and body.cycle_weeks and not 2 <= len(body.days) <= 4:
@@ -598,12 +668,19 @@ async def save_personal_program(body: PersonalProgramIn, user: User, session: As
             clock.use_tz(user.device_tz)
             program.training_schedule={**program.training_schedule,"anchor":clock.today().isoformat()}
         program.strength_target = body.strength_target.model_dump() if body.strength_target else None
+        program.training_context=context
+        if context and context.get("experience"):
+            program.level=context["experience"]
+        if description:
+            program.description=description
     elif program.goal == ADAPTIVE_PROGRAM:
         # Edited days no longer share the same prescription as older log entries.
         program.goal = "Своя программа"
         program.cycle_weeks = None
         program.training_schedule = None
         program.strength_target = None
+        program.training_context = None
+        program.description = None
     program.name = body.name.strip()
     program.days_per_week = len(body.days)
     existing_days = {day.id: day for day in program.days}
@@ -634,26 +711,17 @@ async def create_personal_program(body: PersonalProgramIn, tg: dict = Depends(te
     return await save_personal_program(body, await get_or_create_user(tg, session), session, tg)
 
 
-class TrainingPreviewIn(TrainingIntakeIn):
-    schedule: TrainingScheduleIn | None = None
-    goal: Literal["lose_fat", "gain_muscle", "maintain", "recompose"]
-    equipment: list[str] = Field(max_length=20)
-    cycle_weeks: Literal[4, 8, 12] = 8
-    barbell_step_kg: float | None = Field(default=None, ge=0.5, le=5, allow_inf_nan=False)
 
 
-@app.post("/api/programs/generate/preview")
-async def preview_training_intent(body: TrainingPreviewIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
-    user_id = await session.scalar(select(User.id).where(User.telegram_id == int(tg["id"])))
-    profile = await session.get(Profile, user_id) if user_id is not None else None
+def compute_training_preview(profile, exercises, body: TrainingPreviewIn, tz=None):
+    """Single authoritative engine for read-only preview and confirmed save."""
     if profile is None:
         raise HTTPException(422, "Сначала заполни анкету")
     birth_year = getattr(profile, "birth_year", None)
     if birth_year is not None and date.today().year - birth_year <= 18:
         raise HTTPException(422, "Тестовый подбор пока доступен только для взрослых")
-    exercises = (await session.scalars(select(Exercise).where(Exercise.owner_user_id.is_(None)))).all()
     try:
-        clock.use_tz(tg.get("tz"))
+        clock.use_tz(tz)
         config = body.schedule.config() if body.schedule else None
         if config is None:
             days=list(profile.training_days or [])
@@ -671,9 +739,21 @@ async def preview_training_intent(body: TrainingPreviewIn, tg: dict = Depends(te
             plan["schedule"] = config
             plan["schedule_dates"] = [d.isoformat() for d in upcoming_dates(config, clock.today(), len(plan["days"]))]
             calendar_quality(plan, config, clock.today())
+        profile_goal={"fat_loss":"lose_fat","weight_loss":"lose_fat","muscle_gain":"gain_muscle","mass_gain":"gain_muscle","maintenance":"maintain"}.get(getattr(profile,"goal",None))
+        if profile_goal and profile_goal!=body.goal:
+            plan["explanation"] += " Цель тренировки не меняет питание автоматически: если хочешь изменить норму калорий, уточни цель в профиле."
+        plan["training_request"]={**body.model_dump(mode="json",exclude_none=True),**({"schedule":config} if config else {})}
         return plan
     except IntentError as exc:
         raise HTTPException(422, str(exc)) from exc
+
+
+@app.post("/api/programs/generate/preview")
+async def preview_training_intent(body: TrainingPreviewIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+    user_id = await session.scalar(select(User.id).where(User.telegram_id == int(tg["id"])))
+    profile = await session.get(Profile, user_id) if user_id is not None else None
+    exercises = (await session.scalars(select(Exercise).where(Exercise.owner_user_id.is_(None)))).all()
+    return compute_training_preview(profile,exercises,body,tg.get("tz"))
 
 
 @app.get("/api/programs/{program_id}/days/{day_id}/feedback")
@@ -713,7 +793,7 @@ async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends
                 load_step_kg=getattr(item, "load_step_kg", None), band_assisted=band,
                 requires_external_load=not item.exercise.is_bodyweight and not band,max_gap_days=gap,
                 bodyweight_progression=item.exercise.source_id in {"Pushups", "Incline_Push-Up", "NEXTLY_Wall_Pushup", "Pullups", "Parallel_Bar_Dip"},
-                skill_stage={WALL:"wall",INCLINE:"incline"}.get(item.exercise.source_id)):
+                skill_stage={WALL:"wall",INCLINE:"incline"}.get(item.exercise.source_id),allow_increase=progression_allowed(program)):
             out.append({"exercise_id": item.exercise_id, **advice})
     return out
 
@@ -746,7 +826,7 @@ async def program_block_review(program_id: int, tg: dict = Depends(telegram_user
     if not completed and not reached:
         raise HTTPException(409, "Блок ещё не завершён")
     data = {"name": program.name, "cycle_weeks": program.cycle_weeks, "schedule": program.training_schedule,
-            "strength_target": target, "days": []}
+            "strength_target": target, "days": [],"allow_increase":progression_allowed(program)}
     by_day = {}
     for day in program.days:
         items = [{"exercise_id": i.exercise_id, "name": i.exercise.name, "source_id": i.exercise.source_id,
@@ -783,6 +863,7 @@ async def program_block_review(program_id: int, tg: dict = Depends(telegram_user
         config = next_block_schedule(program.training_schedule, profile.training_days if profile else None,
             len(program.days), now.date(), last_completed)
         result["draft"]["schedule"] = config
+        result["draft"]["source_program_id"]=program.id
         result["next_date"] = upcoming_dates(config, now.date(), 1)[0].isoformat()
         result["draft"] = PersonalProgramIn(**result["draft"]).model_dump(mode="json", exclude_none=True)
     return result

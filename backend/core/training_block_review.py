@@ -41,7 +41,7 @@ def _trend(first,last):
     return "not_comparable"  # a different trade-off, not a strength test
 
 
-def review_item(item, events, now, decide, *, max_gap_days=7):
+def review_item(item, events, now, decide, *, max_gap_days=7, allow_increase=True):
     draft={k:item.get(k) for k in ("exercise_id","sets","reps","rest_seconds","unit","superset","load_step_kg","notes")}
     draft["unit"]=draft["unit"] or "reps"
     draft["planned_weights"]=None  # stale original prescription is never carried blindly
@@ -83,7 +83,7 @@ def review_item(item, events, now, decide, *, max_gap_days=7):
         return done("recovery","Два недавних тяжёлых занятия. Предлагаем меньше подходов и посильный вес без автоматической прибавки.")
     recommendation=decide(item["reps"],item["sets"],distinct[:3],now,max_gap_days=max_gap_days,
         load_step_kg=item.get("load_step_kg"),band_assisted=band,
-        bodyweight_progression=item.get("source_id") in BODYWEIGHT_PROGRESS,skill_stage=skill_stage)
+        bodyweight_progression=item.get("source_id") in BODYWEIGHT_PROGRESS,skill_stage=skill_stage,allow_increase=allow_increase)
     if not recommendation:
         return done("not_comparable","Для этого формата повторений нет автоматического расчёта нагрузки.")
     target=recommendation.get("next_target")
@@ -100,7 +100,7 @@ def review_item(item, events, now, decide, *, max_gap_days=7):
         draft["planned_weights"]=[kg]*draft["sets"]
         # In a new block an equal bodyweight rep recommendation beyond the original range is explicit.
         reps=target.get("reps") or []
-        if recommendation["code"]=="bodyweight" and kg==0 and len(reps)==draft["sets"] and len(set(reps))==1:
+        if recommendation["code"] in {"bodyweight","maintain"} and kg==0 and len(reps)==draft["sets"] and len(set(reps))==1:
             draft["reps"]=str(reps[0])
     return done(recommendation["code"],recommendation["message"])
 
@@ -113,7 +113,7 @@ def build_block_review(program, by_day, now, decide, *, completed, reached):
         exercises=[]
         for item in day["exercises"]:
             history=[e for e in by_day.get(day["id"],[]) if e["exercise_id"]==item["exercise_id"]]
-            summary=review_item({**item,"ambiguous":sum(i["exercise_id"]==item["exercise_id"] for i in day["exercises"])!=1},history,now,decide,max_gap_days=comparison_gap(program.get("schedule")))
+            summary=review_item({**item,"ambiguous":sum(i["exercise_id"]==item["exercise_id"] for i in day["exercises"])!=1},history,now,decide,max_gap_days=comparison_gap(program.get("schedule")),allow_increase=program.get("allow_increase",True))
             exercises.append(summary.pop("draft"))
             summaries.append(summary)
         days.append({"name":day["name"],"exercises":summaries})

@@ -96,7 +96,7 @@ def is_original_home(program, exercise_ids):
 def matches_stock_revision(program, old, exercise_ids):
     """Only update a byte-for-byte equivalent prescription, never user edits."""
     if program.owner_user_id is not None or any(getattr(program, field, None) is not None
-            for field in ("cycle_weeks", "training_schedule", "strength_target")):
+            for field in ("cycle_weeks", "training_schedule", "strength_target", "training_context")):
         return False
     for field in ("name", "goal", "level", "days_per_week", "description"):
         if getattr(program, field) != old.get(field):

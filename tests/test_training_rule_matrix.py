@@ -52,3 +52,36 @@ def test_strength_goals_48_profiles_and_explicit_negative_cases():
         try:build_preview(profile("advanced",3,60),rows,goal="maintain",priority=priority,equipment=set())
         except IntentError as exc:assert str(exc)
         else:raise AssertionError(f"unsupported priority accepted: {priority}")
+
+
+def test_bodyweight_specialties_cover_known_and_zero_capacity():
+    rows=catalog(); tested=0
+    cases=[
+      ("first_pullup",{"Турник","Резина"},{"pullups":{"reps":0,"mode":"bodyweight"}},"Band_Assisted_Pull-Up"),
+      ("pullups",{"Турник"},{"pullups":{"reps":7,"mode":"bodyweight"}},"Pullups"),
+      ("pushups",set(),{"pushups":{"reps":0,"mode":"bodyweight"}},"NEXTLY_Wall_Pushup"),
+      ("pushups",set(),{"pushups":{"reps":15,"mode":"wall"}},"NEXTLY_Wall_Pushup"),
+      ("pushups",{"Платформа"},{"pushups":{"reps":10,"mode":"incline"}},"Incline_Push-Up"),
+      ("pushups",set(),{"pushups":{"reps":15,"mode":"bodyweight"}},"Pushups"),
+      ("dips",{"Брусья"},{"dips":{"reps":0,"mode":"bodyweight"}},"NEXTLY_Wall_Pushup"),
+      ("dips",{"Брусья"},{"dips":{"reps":8,"mode":"bodyweight"}},"Parallel_Bar_Dip"),
+      ("streetlifting",{"Турник","Брусья","Резина"},{"pullups":{"reps":0,"mode":"bodyweight"},"dips":{"reps":0,"mode":"bodyweight"}},"Band_Assisted_Pull-Up"),
+      ("streetlifting",{"Турник","Брусья"},{"pullups":{"reps":8,"mode":"weighted","weight_kg":10},"dips":{"reps":10,"mode":"weighted","weight_kg":15}},"Pullups")
+    ]
+    for (priority,gear,benchmarks,anchor),level,n in product(cases,("beginner","advanced"),(2,3,4)):
+        p=build_preview(profile(level,n,60),rows,goal="maintain",priority=priority,equipment=gear,benchmarks=benchmarks)
+        check(p,rows,gear,60,n)
+        assert sum(e["source_id"]==anchor and e["priority"] for d in p["days"] for e in d["exercises"])>=2
+        if priority in {"dips","streetlifting"} and benchmarks["dips"]["reps"]==0:
+            assert any(issue["code"]=="dips_prep_only" for issue in p["quality"]["limitations"])
+        tested+=1
+    assert tested==60
+
+
+def test_short_general_sessions_reduce_dose_before_blocking():
+    rows=catalog(); ok=0
+    for level,gear,n,minutes in product(("beginner","intermediate","advanced"),GEARS,(2,3,4),(20,30)):
+        p=build_preview(profile(level,n,minutes),rows,goal="gain_muscle",priority="none",equipment=gear)
+        check(p,rows,gear,minutes,n)
+        ok+=1
+    assert ok==180

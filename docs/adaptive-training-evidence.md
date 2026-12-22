@@ -143,3 +143,28 @@ difficulty, but do not assign a harder variant or guarantee floor repetitions.
 The user confirms the actual next variant and working reps in the existing
 intake. Support geometry and band labels are not compared as general strength
 PRs. Keep exact logs; no new database column is needed for the setup label.
+
+### Saving and integration
+The current client saves a server-returned generation request together with the
+displayed preview. The server recomputes the prescription from the current
+profile, confirmed equipment, benchmarks, target, and schedule. If the submitted
+sets, weights, days or strength target differ, it refuses the changed preview
+and asks to regenerate. The generated programme records its rule version,
+request, starting experience and quality findings. An old client without the
+request is kept compatible but marked legacy/unverified, not scientifically
+checked. A reviewed block is regenerated from its own journal and linked to its
+source; repeated saves are idempotent. These checks prevent client-side
+alterations and accidental cross-programme context changes, not inaccurate
+self-reported data. The Telegram reminder uses the adaptive schedule and the same
+time estimate as the app; it no longer claims all weights are already known.
+
+A deliberate maintaining-form plan without a separate strength goal now keeps
+successful comparable loads/reps rather than automatically seeking increases.
+A user who maintains body mass but explicitly seeks a stronger lift retains
+strength progression. This decision uses the saved program request, not whatever
+goal happens to be in the current profile. Short sessions reduce optional work
+before refusing the request; the engine never invents shorter rests or silently
+erases required priority movements. One-to-two-set short sessions are a
+conservative capacity/time trade-off, not an assertion of optimal growth.
+Training and nutrition goals are separate controls; selecting a new exercise
+goal does not secretly change the user's calorie norm.

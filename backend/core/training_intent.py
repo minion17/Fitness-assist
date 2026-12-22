@@ -194,6 +194,7 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
     exposures = {}
     all_anchor_ids = {anchor_by_source[sid].id for sid in ids}
     results = []
+    reduced_dose=False
     for index, day in enumerate(week["days"]):
         items = []
         for sid in anchors[index]:
@@ -204,7 +205,7 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
             if sid in {ASSISTED, INCLINE, WALL}:
                 sets, reps = 2, "5-8"
             elif barbell:
-                sets, reps = (2, "4-6" if sid==DEADLIFT else "6-8") if light else ((2 if level=="beginner" else 3), "4-6")
+                sets, reps = (2, "4-6" if sid==DEADLIFT else "6-8") if light else ((2 if level=="beginner" or minutes<=25 else 3), "4-6")
             else:
                 sets, reps = (2, "5-8") if light else (3, "5-8")
             baseline = benchmarks.get("pushups" if sid in {INCLINE,WALL} and priority=="pushups" else BENCHMARK_KEYS.get(sid, "")) or {}
@@ -270,6 +271,13 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
         limit=10 if level=="beginner" else 16
         while len(items) > max(2, len(anchors[index])) and (estimate() > minutes or sum(i["sets"] for i in items)>limit):
             items.pop()
+        # A minimal, honest session beats refusing workable equipment/time.
+        # Reduce the *optional* dose before blocking; never erase a target.
+        while len(items)>=2 and estimate()>minutes:
+            optional=next((i for i in reversed(items) if not i["priority"] and i["sets"]>1),None)
+            if optional is None:break
+            optional["sets"]-=1
+            reduced_dose=True
         if len(items) < 2 or estimate() > minutes:
             raise IntentError("План не помещается в это время с выбранным приоритетом")
         results.append({"name": ("Силовая "+chr(65+index)) if priority in {"powerlifting","streetlifting"} else day["name"], "estimated_minutes":estimate(), "exercises":items})
@@ -281,6 +289,8 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
         if strict is None:
             raise IntentError("Не найдена карточка целевого движения")
         target = dict(exercise_id=strict.id, reps=1 if priority=="first_pullup" else target_reps, weight_kg=target_weight_kg or 0)
+    if reduced_dose or minutes<=30 and priority=="none":
+        reason += " Короткий режим: стартовый объём ограничен временем, одна-две рабочие серии на дополнительные движения вместо спешки и сокращения отдыха."
     if priority in {"bench","squat","deadlift"}:
         reason += " Отдельные силовой и объёмный/технический дни. Подсобка не заменяет целевой подъём; нагрузка других групп ограничена, чтобы сохранять восстановление."
     if not equipment & {"Турник","Брусья","Гантели","Гантель","Гиря","Гири","Штанга","Резина","Эспандер","Блок","Тренажёр"}:

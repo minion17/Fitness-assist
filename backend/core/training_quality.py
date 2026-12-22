@@ -202,6 +202,8 @@ def audit_plan(plan,catalog,*,have,level,minutes,count,required_anchors=(),bench
         ]:
             if not any(roles[r] for r in keys):
                 limitation("missing_"+role,message)
+    if plan.get("priority") in {"dips","streetlifting"} and "NEXTLY_Wall_Pushup" in required_anchors:
+        limitation("dips_prep_only","На брусьях пока нет подтверждённых чистых повторов. Отжимания от стены — только подготовка; это не прямые брусья и не гарантия результата. Для следующего этапа нужен посильный вариант под контролем техники.")
     if plan.get("priority") in {"bench","squat","deadlift","powerlifting"} and not (roles["row"] or roles["vertical_pull"]):
         limitation("missing_back_support","В доступном инвентаре нет подходящей вспомогательной тяги для спины без лишней нагрузки. Не заменяем её случайным упражнением.")
     status="blocked" if errors else "limited" if limitations else "calibration" if calibration else "ready_to_review"

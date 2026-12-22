@@ -141,6 +141,7 @@ def basic_days(profile, goal, priority, count, source_map, anchors):
         return (e.difficulty=="beginner" or level!="beginner" and e.difficulty=="intermediate"
                 or level=="beginner" and sid in CALIBRATABLE)
     general=priority=="none"
+    short_general=general and (getattr(profile,"session_minutes",None) or 45)<=30
     days=[]
     for n in range(count):
         anchor_ids=set(anchors[n])
@@ -160,8 +161,8 @@ def basic_days(profile, goal, priority, count, source_map, anchors):
         else:
             name="Всё тело" if general else "Силовая"
             roles=["knee","press","row","hip","vertical_pull","vertical_press","core"]
-            if general and (getattr(profile,"session_minutes",None) or 45)<=25 and n%2:
-                roles=["hip","press","row","knee","vertical_pull","vertical_press","core"]
+            if short_general and n%2:
+                roles=["hip","row","press","knee","vertical_pull","vertical_press","core"]
         if "vertical_pull" in occupied:
             # A floor push remains useful; a second similar vertical pull is not needed.
             roles=[r for r in roles if r!="vertical_pull"]
@@ -193,10 +194,12 @@ def basic_days(profile, goal, priority, count, source_map, anchors):
                 e=source_map.get(sid)
                 if e is None or sid in used or sid in anchor_ids or not permitted(sid,e):
                     continue
+                if short_general and sid in {"Barbell_Squat","Barbell_Bench_Press_-_Medium_Grip","Barbell_Deadlift"} and used&{"Barbell_Squat","Barbell_Bench_Press_-_Medium_Grip","Barbell_Deadlift"}:
+                    continue  # two progressive barbell warmups crowd out a 20–30 minute general session
                 # A row missing because of no equipment is a real limitation,
                 # not an invitation to select a random isolation movement.
                 reps="8-12"; unit="reps"
-                sets=2 if level=="beginner" or goal=="maintain" or priority in SPECIALTIES else 3
+                sets=2 if level=="beginner" or goal=="maintain" or priority in SPECIALTIES or short_general else 3
                 if role=="core" or role in {"biceps","triceps","calves","hamstrings","glutes"}:
                     sets=2
                 rest=120 if role in {"knee","hip","press","row","vertical_press","vertical_pull"} and level!="beginner" else 90

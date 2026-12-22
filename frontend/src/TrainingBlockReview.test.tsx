@@ -4,7 +4,7 @@ import TrainingBlockReview from './TrainingBlockReview'
 import { api } from './telegram'
 vi.mock('./telegram', () => ({ api:vi.fn() }))
 afterEach(cleanup)
-const draft={name:'Следующий блок',adaptive:true,cycle_weeks:4,days:[{name:'A',exercises:[{exercise_id:5,sets:2,reps:'6-8',rest_seconds:60,planned_weights:[62.5,62.5]}]}]}
+const draft={name:'Следующий блок',source_program_id:2,adaptive:true,cycle_weeks:4,days:[{name:'A',exercises:[{exercise_id:5,sets:2,reps:'6-8',rest_seconds:60,planned_weights:[62.5,62.5]}]}]}
 const preview={completed:true,goal_reached:false,days:[{name:'A',exercises:[{exercise_id:5,name:'Жим',first:{weight_kg:50,total_reps:16,assistance:null},last:{weight_kg:60,total_reps:16,assistance:null},trend:'more_weight',code:'ready',message:'Два занятия с запасом'}]}],draft}
 it('loads the factual review, shows planned load, and creates only on explicit save',async()=>{
   vi.mocked(api).mockResolvedValue(preview)

@@ -3,6 +3,7 @@ import re
 
 ADAPTIVE_PROGRAM = "nextly_adaptive_v1"
 ADVICE = {
+    "maintain":"Цель — поддерживать форму. Если нагрузка посильная, сохраняй её; обязательная прибавка не нужна.",
     "baseline": "Сопоставимых записей пока нет. Подбери посильный стартовый вариант, запиши повторы, вес и ощущения.",
     "return": "Этот день программы давно не повторялся. Начни с посильного варианта, не прибавляй по старой записи.",
     "insufficient": "Не все подходы записаны однозначно. Не повышай нагрузку по этой записи.",
@@ -27,7 +28,7 @@ def comparison_gap(schedule):
 
 
 def decide(reps, count, history, now, *, load_step_kg=None, bodyweight_progression=False, band_assisted=False,
-           requires_external_load=False,max_gap_days=7,skill_stage=None):
+           requires_external_load=False,max_gap_days=7,skill_stage=None,allow_increase=True):
     target = re.fullmatch(r"\s*(\d{1,2})(?:\s*[-–—]\s*(\d{1,2}))?\s*", reps)
     if not target or not 1 <= count <= 50:
         return None
@@ -140,7 +141,9 @@ def decide(reps, count, history, now, *, load_step_kg=None, bodyweight_progressi
         return result("recovery")
     if hard(last):
         return result("hard")
-    if len(history)>=3 and prev and valid(history[2]) and close(prev,history[2]):
+    if not allow_increase and all(x["reps"]>=low for x in sets):
+        return result("maintain")
+    if allow_increase and len(history)>=3 and prev and valid(history[2]) and close(prev,history[2]):
         recent=history[:3]
         efforts=[s.get("effort") for e in recent for s in e["sets"]]
         weights={s.get("weight") for e in recent for s in e["sets"]}
@@ -163,3 +166,9 @@ def decide(reps, count, history, now, *, load_step_kg=None, bodyweight_progressi
             if kg>0:
                 return result("ready")
     return result("hold")
+
+
+def progression_allowed(program):
+    """Maintaining body/form is distinct from an explicit strength goal."""
+    request=(getattr(program,"training_context",None) or {}).get("request") or {}
+    return not (request.get("goal")=="maintain" and request.get("priority")=="none")

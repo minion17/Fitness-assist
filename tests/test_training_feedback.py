@@ -63,3 +63,11 @@ def test_band_uses_matching_setup_not_weight(previous, current, effort, age, exp
     if expected == "less_assistance":
         assert result["next_target"] is None
         assert "меньшей" in result["message"]
+
+
+def test_maintenance_does_not_automatically_chase_more_reps_or_weight():
+    rows=[log(2,weight=50),log(4,weight=50)]
+    result=decide("8-10",2,rows,NOW,load_step_kg=2.5,allow_increase=False)
+    assert result["code"]=="maintain" and result["next_target"]["weight_kg"]==50
+    body=decide("8-10",2,[log(2,weight=0),log(4,weight=0)],NOW,bodyweight_progression=True,allow_increase=False)
+    assert body["code"]=="maintain" and max(body["next_target"]["reps"])<=10

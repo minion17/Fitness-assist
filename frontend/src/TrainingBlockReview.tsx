@@ -26,6 +26,7 @@ export default function TrainingBlockReview({programId,onSave,onNewGoal}:{progra
   }
   async function save(){
     if(!result?.draft || saving)return
+    if(result.draft.source_program_id!==programId){setError("Сервер не подтвердил следующий блок. Обнови приложение и открой итоги заново.");return}
     setSaving(true);setError('')
     try{await onSave(result.draft);setResult(null)}
     catch(e){setError(e instanceof Error?e.message:'Не удалось сохранить следующий блок')}

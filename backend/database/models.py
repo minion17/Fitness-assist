@@ -206,6 +206,7 @@ class Program(Base):
     cycle_weeks: Mapped[int | None] = mapped_column(Integer)
     training_schedule: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
     strength_target: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
+    training_context: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))  # immutable generation provenance for personal adaptive plans
     description: Mapped[str | None] = mapped_column(Text)
     days: Mapped[list["ProgramDay"]] = relationship(cascade="all, delete-orphan", order_by="ProgramDay.day_order")
 

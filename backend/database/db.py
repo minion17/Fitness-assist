@@ -19,6 +19,7 @@ async def get_session():
         yield session
 
 
+trgm_cyrillic = False  # verify Cyrillic word splitting rather than assume database locale
 trgm = False  # pg_trgm is there: search lets the index pick candidates and find typos (backend.api.main.search_products)
 
 
@@ -36,8 +37,10 @@ async def init_db() -> None:
         async with engine.begin() as conn:
             await conn.execute(text("CREATE EXTENSION IF NOT EXISTS pg_trgm"))
             await conn.execute(text("CREATE INDEX IF NOT EXISTS ix_products_search_trgm ON products USING gin (search_text gin_trgm_ops)"))
-        global trgm
+            cyrillic = bool(await conn.scalar(text("SELECT word_similarity('творог','творог') > 0.5")))
+        global trgm, trgm_cyrillic
         trgm = True
+        trgm_cyrillic = cyrillic
     except Exception as e:  # noqa: BLE001
         logging.getLogger(__name__).warning("Search index skipped (pg_trgm unavailable): %s", e)
 
@@ -57,6 +60,7 @@ ADDED_COLUMNS = [
     "ALTER TABLE programs ADD COLUMN IF NOT EXISTS cycle_weeks INTEGER",
     "ALTER TABLE programs ADD COLUMN IF NOT EXISTS training_schedule JSON",
     "ALTER TABLE programs ADD COLUMN IF NOT EXISTS strength_target JSON",
+    "ALTER TABLE programs ADD COLUMN IF NOT EXISTS training_context JSON",
     "ALTER TABLE workout_sets ADD COLUMN IF NOT EXISTS assistance VARCHAR(80)",
     "ALTER TABLE workout_sets ADD COLUMN IF NOT EXISTS effort VARCHAR(5)",
     "ALTER TABLE teams ADD COLUMN IF NOT EXISTS results_for DATE",

@@ -72,7 +72,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   onProgramsChange?: (programs: Program[]) => void
 }) {
   const [coachOpen, setCoachOpen] = useState(false)
-  const [extraView, setExtraView] = useState<'readiness' | 'days' | 'history' | null>(null)
+  const [extraView, setExtraView] = useState<'readiness' | 'days' | 'history' | 'program-info' | null>(null)
   const [historyLog, setHistoryLog] = useState<WorkoutLog | null>(null)
   const [historySets, setHistorySets] = useState<{ id: number; name: string; set_number: number; reps: number | null; duration_seconds: number | null; weight_kg: number; assistance?: string | null }[] | null>(null)
   const [historyError, setHistoryError] = useState(false)
@@ -313,6 +313,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
         <div className="nex-choices workout-choices">
           <h3>План тренировок</h3>
           <button onClick={() => setPersonalList(true)}><Icon name="dumbbell" />Программы</button>
+          {(program.description||program.training_context) && <button onClick={()=>setExtraView('program-info')}><Icon name="book" />О программе</button>}
           {canEdit && !finishedCycle && program.days.length > 1 && <button onClick={() => setExtraView('days')}><Icon name="repeat" />Другие дни программы</button>}
           <button onClick={() => setLibrary('build')}><Icon name="target" />Собрать тренировку</button>
           <h3>Техника и прогресс</h3>
@@ -328,7 +329,16 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
             <ExercisePlan exercise={guideExercise} />
             <ExerciseNote text={guideExercise.notes} />
           </Sheet>)}
-      {extraView && <Sheet smooth title={extraView === 'readiness' ? 'Готовность мышц' : extraView === 'days' ? 'Другие дни программы' : 'История тренировок'} onClose={() => setExtraView(null)}>
+      {extraView && <Sheet smooth title={extraView === 'readiness' ? 'Готовность мышц' : extraView === 'days' ? 'Другие дни программы' : extraView === 'program-info' ? 'Почему такая программа' : 'История тренировок'} onClose={() => setExtraView(null)}>
+      {extraView === 'program-info' && <section className="card">
+        <h2>{program.name}</h2>
+        {program.description && <p>{program.description}</p>}
+        {program.training_context?.origin==='verified_preview' && <p className="sub">План повторно проверен при сохранении. Это стартовая схема, а не обещание определённого результата.</p>}
+        {program.training_context?.origin==='verified_review' && <p className="sub">Следующий блок сформирован по фактически записанным подходам предыдущего.</p>}
+        {program.training_context?.origin==='legacy_unverified' && <p className="sub">План сохранён прежней версией приложения. Пересобери его для новой проверки.</p>}
+        {program.training_context?.request && <p className="sub">Оборудование при построении: {program.training_context.request.equipment.length ? program.training_context.request.equipment.join(', ') : 'без инвентаря'}.</p>}
+        {!!program.training_context?.quality?.limitations.length && <><h3>Ограничения при построении</h3><ul>{program.training_context.quality.limitations.map((x,i)=><li key={x.code+i}>{x.message}</li>)}</ul></>}
+      </section>}
       {extraView === 'readiness' && canEdit && <MuscleReadiness upcoming={[...new Set(next.exercises.flatMap((e) => MUSCLES_BY_NAME.get(e.name.toLocaleLowerCase('ru-RU')) ?? []))]} />}
 
       {extraView === 'days' && canEdit && !finishedCycle && program.days.length > 1 && (

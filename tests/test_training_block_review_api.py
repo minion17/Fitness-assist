@@ -44,9 +44,17 @@ def test_completed_block_review_is_read_only_and_next_save_keeps_history(client,
     old_count=len(client.get('/api/programs',headers=owner).json())
     assert client.get(path,headers=owner).status_code==200
     assert len(client.get('/api/programs',headers=owner).json())==old_count
+    import copy
+    tampered=copy.deepcopy(draft)
+    tampered["days"][0]["exercises"][0]["planned_weights"]=[250]*tampered["days"][0]["exercises"][0]["sets"]
+    denied=client.post('/api/programs',headers=owner,json=tampered)
+    assert denied.status_code==409,denied.text
     new=client.post('/api/programs',headers=owner,json=draft)
     assert new.status_code==200,new.text
     assert new.json()["id"]!=pid
     assert new.json()["cycle"]["completed_rounds"]==0
+    assert new.json()["training_context"]["source_program_id"]==pid
+    again=client.post('/api/programs',headers=owner,json=draft)
+    assert again.status_code==200 and again.json()["id"]==new.json()["id"]
     old=next(p for p in client.get('/api/programs',headers=owner).json() if p["id"]==pid)
     assert old["cycle"]["next_day_id"] is None and old["days"][0]["id"]==ids[0]

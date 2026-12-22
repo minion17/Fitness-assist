@@ -38,3 +38,11 @@ test('unknown beginner capacity and incomplete equipment do not become a recomme
   expect(availableExercise(ex(5,[],{name:'Жим штанги лежа',equipment:['Штанга','Скамья']}),['barbell','bench'])).toBe(false)
   expect(exercisePrescription(wall,profile).sets).toBe(2)
 })
+
+test('declared advanced experience still is not proof of strict calisthenics capacity',()=>{
+  const skilled={...profile,experience:'advanced'} as ProfileData
+  const row=ex(1,['chest'],{name:'Отжимания от пола',equipment:['Собственный вес']})
+  const wall=ex(2,['chest'],{name:'Отжимания от стены',equipment:['Собственный вес']})
+  expect(workoutCandidates([row,wall],'chest',skilled).map(x=>x.id)).toEqual([2])
+  expect(exercisePrescription(row,{...skilled,pushups:'10_20'}).reps).toBe('4-8')
+})

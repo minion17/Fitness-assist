@@ -42,10 +42,9 @@ const ranks: Record<string, number> = { beginner: 0, intermediate: 1, advanced: 
 export function workoutCandidates(all: LibExercise[], muscle: Muscle, profile: ProfileData | null, equipment = profile?.equipment ?? ['bodyweight']) {
   return all.filter(e => {
     const name = normalizeExercise(e.name)
-    if (profile?.experience === 'beginner' || !profile?.experience) {
-      if ((name === 'отжимания' || /отжимания от пола|обратные отжимания/.test(name)) && !['10_20','gt20'].includes(profile?.pushups ?? '')) return false
-      if (/подтягивания/.test(name) && !/с резин|с помощ|австралийск|лопатк/.test(name) && !['6_10','gt10'].includes(profile?.pullups ?? '')) return false
-    }
+    if ((name === 'отжимания' || /отжимания от пола|обратные отжимания/.test(name)) && !['10_20','gt20'].includes(profile?.pushups ?? '')) return false
+    if (/подтягивания/.test(name) && !/с резин|с помощ|австралийск|лопатк/.test(name) && !['6_10','gt10'].includes(profile?.pullups ?? '')) return false
+    if (/отжимания.*брусьях/.test(name)) return false // old intake has no dip benchmark; manual selection remains available
     return (e.category === 'strength' || !e.category) && e.primary.includes(muscle)
     && (ranks[e.difficulty] ?? 2) <= (ranks[profile?.experience ?? 'beginner'] ?? 0)
     && availableExercise(e, equipment)
@@ -54,7 +53,12 @@ export function workoutCandidates(all: LibExercise[], muscle: Muscle, profile: P
 }
 export function exercisePrescription(e: LibExercise, profile: ProfileData | null) {
   const seconds = e.unit === 'seconds' || e.category === 'stretching' || e.category === 'cardio' || /планка|удержание|прогулка|вис на/i.test(e.name)
-  return { sets: !profile?.experience || profile.experience === 'beginner' ? 2 : 3, reps: seconds ? '20-30' : profile?.goal === 'muscle_gain' || profile?.goal === 'mass_gain' ? '8-12' : '10-15',
+  const name=normalizeExercise(e.name)
+  let reps='8-12'
+  if (name==='отжимания' || /отжимания от пола/.test(name)) reps=profile?.pushups==='gt20'?'8-12':profile?.pushups==='10_20'?'4-8':'3-5'
+  if (/подтягивания/.test(name) && !/с резин|с помощ|австралийск|лопатк/.test(name)) reps=profile?.pullups==='gt10'?'5-8':profile?.pullups==='6_10'?'3-4':'1-3'
+  if (/отжимания.*брусьях/.test(name)) reps='1-3'
+  return { sets: !profile?.experience || profile.experience === 'beginner' ? 2 : 3, reps: seconds ? '20-30' : reps,
     rest_seconds: seconds ? 60 : e.mechanic === 'compound' ? 120 : 90, unit: seconds ? 'seconds' as const : 'reps' as const }
 }
 export function pickWorkout(all: LibExercise[], muscles: Muscle[], profile: ProfileData | null, equipment?: string[]) {

@@ -42,3 +42,15 @@ test('without a confirmed recommendation, only equipment-free demo starter is su
   fireEvent.click(screen.getByRole('button', { name: 'Выбрать программу' }))
   expect(select).toHaveBeenCalledExactlyOnceWith(3)
 })
+
+test('saved adaptive program carries its rationale and limitations in the existing trainer menu',()=>{
+  const p:Program={...makeProgram(4,'Мой план','beginner'),goal:'nextly_adaptive_v1',description:'Силовые упражнения с запасом.',
+    training_context:{origin:'verified_preview',request:{goal:'maintain',priority:'none',equipment:[]},
+      quality:{status:'limited',sets_per_rotation:{press:4},limitations:[{code:'missing_pull',message:'Нет доступной тяги спины.'}]}}}
+  render(<Workouts programs={[p]} logs={[]} programId={p.id} onSelectProgram={vi.fn()} canEdit={false} onChanged={()=>{}} />)
+  fireEvent.click(screen.getByRole('button',{name:'Меню тренера'}))
+  fireEvent.click(screen.getByRole('button',{name:'О программе'}))
+  const dialog=screen.getByRole('dialog',{name:'Почему такая программа'})
+  expect(within(dialog).getByText('Силовые упражнения с запасом.')).toBeTruthy()
+  expect(within(dialog).getByText('Нет доступной тяги спины.')).toBeTruthy()
+})

@@ -195,3 +195,21 @@ test('a retrospectively logged band set records assistance, not load', async () 
   const body=JSON.parse(apiMock.mock.calls.find(([url])=>url==='/api/workout-logs/past')![1]!.body as string)
   expect(body.sets[0]).toMatchObject({weight_kg:0,assistance:'синяя, колено'})
 })
+
+test('shifting the first day off updates dates without creating another program', async () => {
+  const plan:Program = {...program,goal:'nextly_adaptive_v1',is_personal:true,
+    cycle:{weeks:4,completed_rounds:1,next_day_id:11},
+    days:[program.days[0],{...program.days[0],id:12,day_order:2,day_name:'B'}],
+    schedule:{kind:'2_2',anchor:'2026-12-21',next_date:'2026-12-25'}}
+  const saved={...plan,schedule:{kind:'2_2',anchor:'2026-12-26',next_date:'2026-12-26'}}
+  apiMock.mockImplementation(async url=>url.endsWith('/schedule')?saved:[])
+  const change=vi.fn()
+  render(<Workouts programs={[plan]} logs={[]} programId={1} onSelectProgram={()=>{}} canEdit onChanged={()=>{}} onProgramsChange={change}/>)
+  fireEvent.click(screen.getByText('Изменить график'))
+  fireEvent.change(screen.getByLabelText('Первый выходной (новый график)'),{target:{value:'2026-12-26'}})
+  fireEvent.click(screen.getByRole('button',{name:'Сохранить график'}))
+  await waitFor(()=>expect(change).toHaveBeenCalledWith([saved]))
+  const args=apiMock.mock.calls.find(([url])=>url.endsWith('/schedule'))!
+  expect(args[1]?.method).toBe('PUT')
+  expect(JSON.parse(args[1]!.body as string)).toEqual({kind:'2_2',anchor:'2026-12-26'})
+})

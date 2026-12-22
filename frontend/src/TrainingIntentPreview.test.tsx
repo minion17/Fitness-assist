@@ -52,3 +52,19 @@ it('shows saved strength benchmarks and changes questions immediately with the f
   expect(screen.queryByLabelText('Жим лёжа: текущий вес, кг')).toBeNull()
   expect(screen.getByLabelText('Отжимания: текущие повторы')).toBeTruthy()
 })
+
+it('shift schedule overrides profile frequency and persists the chosen anchor', async () => {
+  vi.mocked(api).mockResolvedValue({goal_label:'Поддерживать форму',explanation:'По графику',cycle_weeks:4,
+    schedule:{kind:'2_2',anchor:'2026-12-21'},schedule_dates:['2026-12-21','2026-12-25'],
+    days:[{name:'День A',estimated_minutes:25,exercises:[{exercise_id:7,name:'Присед',sets:2,reps:'8',rest_seconds:120}]}]})
+  const save=vi.fn().mockResolvedValue(undefined)
+  render(<TrainingIntentPreview profileGoal="maintenance" onSave={save}/>)
+  fireEvent.change(screen.getByLabelText('График тренировок'),{target:{value:'2_2'}})
+  fireEvent.change(screen.getByLabelText('Первый выходной'),{target:{value:'2026-12-21'}})
+  fireEvent.click(screen.getByRole('button',{name:'Показать план'}))
+  await screen.findByText('День A · ~25 мин')
+  expect(JSON.parse(vi.mocked(api).mock.calls.at(-1)![1]!.body as string).schedule).toEqual({kind:'2_2',anchor:'2026-12-21'})
+  expect(screen.getByText(/21.12/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button',{name:'Сохранить новой программой'}))
+  await waitFor(()=>expect(save).toHaveBeenCalledWith(expect.objectContaining({schedule:{kind:'2_2',anchor:'2026-12-21'}})))
+})

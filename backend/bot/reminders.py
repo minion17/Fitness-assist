@@ -404,11 +404,12 @@ async def candidates(session, user: User, cfg: ReminderSettings, now: datetime) 
                         Render(cards.streak, n, week, **look), None))
     if getattr(cfg, "workout", True) and due(cfg.workout_at or "09:00", now):
         p = await session.get(Profile, user.id)
-        if p and p.training_days and now.weekday() in p.training_days:
+        from backend.core.training_schedule import training_due
+        if await training_due(session, user, p, now):
             trained = await session.scalar(select(WorkoutLog.id).where(
                 WorkoutLog.user_id == user.id, WorkoutLog.started_at >= local_start(today)).limit(1))
             if not trained:
-                out.append((f"{today}:workout", "🏋️ Некс зовёт на тренировку: сегодня твой день, веса подставлены с прошлого раза.",
+                out.append((f"{today}:workout", "🏋️ Некс зовёт на тренировку: сегодня твой день по плану.",
                             NO_CARD, None))
     if getattr(cfg, "checkin", False) and due(cfg.checkin_at or "09:00", now) and \
             not await session.get(DailyCheckin, (user.id, today)):

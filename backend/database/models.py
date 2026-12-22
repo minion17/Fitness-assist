@@ -204,6 +204,7 @@ class Program(Base):
     level: Mapped[str] = mapped_column(String(20))
     days_per_week: Mapped[int] = mapped_column(Integer)
     cycle_weeks: Mapped[int | None] = mapped_column(Integer)
+    training_schedule: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
     strength_target: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
     description: Mapped[str | None] = mapped_column(Text)
     days: Mapped[list["ProgramDay"]] = relationship(cascade="all, delete-orphan", order_by="ProgramDay.day_order")

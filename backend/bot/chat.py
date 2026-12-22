@@ -648,8 +648,10 @@ async def today_text(session, user: User, profile: Profile) -> tuple[str, bool]:
                                                                WorkoutLog.started_at >= local_start(today)).limit(1))
     if trained:
         lines.append("Тренировка сделана ✓")
-    elif profile.training_days and today.weekday() in profile.training_days:
-        lines.append("Сегодня день тренировки — /workout")
+    else:
+        from backend.core.training_schedule import training_due
+        if await training_due(session,user,profile,clock.now()):
+            lines.append("Сегодня день тренировки — /workout")
     return "\n".join(lines), bool(trained)
 
 
@@ -692,6 +694,10 @@ async def next_workout(session, user: User, profile: Profile) -> ProgramDay | No
         selectinload(Program.days).selectinload(ProgramDay.items).selectinload(ProgramExercise.exercise)))
     if not program or not program.days:
         return None
+    if program.cycle_weeks and program.owner_user_id == user.id:
+        from backend.core.training_schedule import stored_cycle
+        progress, _ = await stored_cycle(session, user, program, clock.now())
+        return next((d for d in program.days if d.id == progress["next_day_id"]), None)
     ids = [d.id for d in program.days]
     last = await session.scalar(select(WorkoutLog.program_day_id).where(
         WorkoutLog.user_id == user.id, WorkoutLog.completed_at.is_not(None), WorkoutLog.program_day_id.in_(ids))
@@ -728,7 +734,8 @@ async def day_greeting(session, user: User, profile: Profile, hello_name: str) -
     trained = await session.scalar(select(WorkoutLog.id).where(WorkoutLog.user_id == user.id, WorkoutLog.completed_at.is_not(None),
                                                                WorkoutLog.started_at >= local_start(today)).limit(1))
     day = None
-    if not trained and profile.training_days and today.weekday() in profile.training_days:
+    from backend.core.training_schedule import training_due
+    if not trained and await training_due(session,user,profile,clock.now()):
         day = await next_workout(session, user, profile)
 
     lines = [f"{word}, {hello_name}! {emoji}", ""]
@@ -771,10 +778,13 @@ async def workout_cmd(message: Message) -> None:
         trained = await session.scalar(select(WorkoutLog.id).where(WorkoutLog.user_id == user.id, WorkoutLog.completed_at.is_not(None),
                                                                    WorkoutLog.started_at >= local_start(today)).limit(1))
         if day is None:
-            await message.answer("Программа не выбрана. Выбери её в приложении.",
+            selected = await session.get(Program, user.program_id) if user.program_id else None
+            msg = "Цикл завершён. История сохранена — выбери новую цель." if selected and selected.cycle_weeks and selected.owner_user_id == user.id else "Программа не выбрана. Выбери её в приложении."
+            await message.answer(msg,
                                  reply_markup=kb([app_button("Выбрать программу", "open=workout")]))
             return
-        rest = profile.training_days and today.weekday() not in profile.training_days
+        from backend.core.training_schedule import training_due
+        rest = not await training_due(session,user,profile,clock.now())
         head = ("💪 Сегодня тренировка уже сделана ✓ Следующая:" if trained else
                 "😌 Сегодня по плану отдых. Следующая тренировка:" if rest else "💪 Тренировка на сегодня:")
         sets = sum(i.sets for i in day.items)

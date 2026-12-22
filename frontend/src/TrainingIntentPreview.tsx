@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { api, postJson } from './telegram'
 import type { ProgramDraft } from './ProgramBuilder'
+import {formatTrainingDate, type TrainingSchedule} from './types'
 import TrainingFocusFields, { EMPTY_FOCUS, checkTrainingFocus, trainingPayload, type TrainingIntake } from './TrainingFocusFields'
 
 const GOALS = [
@@ -18,6 +19,8 @@ const GEAR: [string, string[]][] = [
 
 type Preview = {
   goal_label: string
+  schedule?: TrainingSchedule
+  schedule_dates?: string[]
   cycle_weeks: number
   strength_target?: ProgramDraft["strength_target"]
   explanation: string
@@ -46,6 +49,16 @@ export default function TrainingIntentPreview({ profileGoal, initialIntake, prof
   const [intake, setIntake] = useState(initialIntake ?? EMPTY_FOCUS)
   const {priority} = intake
   const [weeks, setWeeks] = useState(8)
+  const [mode, setMode] = useState<TrainingSchedule['kind'] | 'profile'>('profile')
+  const [anchor, setAnchor] = useState(()=>new Date().toLocaleDateString('sv-SE'))
+  const [sessions,setSessions] = useState(3)
+  const [weekdays,setWeekdays] = useState([0,2,4])
+  const rotating = mode === '2_2' || mode === '7_7'
+  const free = mode === 'flexible'
+  const schedule: TrainingSchedule | undefined = mode === 'weekly' ? {kind:mode,weekdays}
+    : mode === '2_2' ? {kind:mode,anchor}
+    : mode === '7_7' ? {kind:mode,anchor,sessions}
+    : free ? {kind:'flexible',sessions} : undefined
   const [step, setStep] = useState('')
   const barbell = gearConfirmed(priority)
   const [gear, setGear] = useState<string[]>(() => (profileEquipment ?? []).flatMap(k=>EQUIPMENT_LABELS[k] ? [EQUIPMENT_LABELS[k]] : []))
@@ -61,12 +74,16 @@ export default function TrainingIntentPreview({ profileGoal, initialIntake, prof
     clear()
     const problem = checkTrainingFocus(intake)
     if (problem) { setError(problem); return }
+    if ((rotating && !anchor) || (mode === 'weekly' && (weekdays.length < 2 || weekdays.length > 4))) {
+      setError('Укажи первый выходной или от 2 до 4 дней недели'); return
+    }
     setLoading(true)
     try {
       const equipment = GEAR.flatMap(([label, names]) => gear.includes(label) ? names : [])
       const preview = await api<Preview>('/api/programs/generate/preview', postJson({ goal, priority, equipment, cycle_weeks: weeks,
         barbell_step_kg: barbell && gear.includes("Штанга") && step ? Number(step) : null,
         target_reps:intake.target_reps, target_weight_kg:intake.target_weight_kg ?? (intake.target_reps ? null : undefined),
+        ...(schedule ? {schedule} : {}),
         ...(Object.keys(trainingPayload(intake).benchmarks).length ? {benchmarks:trainingPayload(intake).benchmarks} : {}),
  }))
       if (!preview) throw new Error('Войди, чтобы посмотреть план')
@@ -84,6 +101,7 @@ export default function TrainingIntentPreview({ profileGoal, initialIntake, prof
         adaptive: true,
         training_intake: trainingPayload(intake),
         cycle_weeks: result.cycle_weeks,
+        ...(result.schedule ? {schedule:result.schedule} : {}),
         ...(result.strength_target ? { strength_target: result.strength_target } : {}),
         name: `Мой план · ${result.goal_label}`,
         days: result.days.map(d => ({ name: d.name, exercises: d.exercises.map(i => ({
@@ -99,15 +117,29 @@ export default function TrainingIntentPreview({ profileGoal, initialIntake, prof
 
   return <details className="card training-intent" open={initiallyOpen || undefined}>
     <summary>Собрать адаптивную программу</summary>
-    <p className="sub">Срок занятия, число дней и опыт берём из анкеты. Сначала посмотри план, затем можешь сохранить его отдельно</p>
+    <p className="sub">Длительность занятия и опыт берём из анкеты. Выбери график, посмотри план и сохрани его отдельно</p>
     <form onSubmit={submit}>
       <fieldset disabled={loading || saving}>
         <label>Цель по форме<select value={goal} onChange={e => { setGoal(e.target.value); clear() }}>
           {GOALS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
         </select></label>
         <TrainingFocusFields value={intake} onChange={next => { setIntake(next); clear() }} />
+        <label>График тренировок<select value={mode} onChange={e=>{setMode(e.target.value as typeof mode);clear()}}>
+          <option value="profile">Обычная неделя по анкете</option>
+          <option value="weekly">Свои дни недели</option>
+          <option value="flexible">Свободный график</option>
+          <option value="2_2">2/2 · два рабочих, два выходных</option>
+          <option value="7_7">Вахта 7/7 · тренировки на межвахте</option>
+        </select></label>
+        {rotating && <label>Первый выходной<input type="date" value={anchor} onChange={e=>{setAnchor(e.target.value);clear()}} required/></label>}
+        {mode==='2_2' && <p className="sub">Чередуем A и B: одна тренировка на первом выходном каждого цикла 2/2.</p>}
+        {(mode==='7_7'||free) && <label>{free?'Тренировок в круге':'Тренировок за неделю отдыха'}<select value={sessions} onChange={e=>{setSessions(Number(e.target.value));clear()}}>
+          {[2,3,4].map(n=><option key={n} value={n}>{n}</option>)}</select></label>}
+        {mode==='weekly' && <><p className="sub">Выбери 2–4 дня, по возможности оставляя дни восстановления.</p>
+          <div className="training-intent-gear">{['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map((day,i)=><label key={day}>
+            <input type="checkbox" checked={weekdays.includes(i)} onChange={e=>{setWeekdays(prev=>e.target.checked?[...prev,i].sort((a,b)=>a-b):prev.filter(x=>x!==i));clear()}}/>{day}</label>)}</div></>}
         <label>Длительность блока<select value={weeks} onChange={e => { setWeeks(Number(e.target.value)); clear() }}>
-          {[4, 8, 12].map(n => <option key={n} value={n}>{n} {n === 4 ? "недели" : "недель"} по плану</option>)}
+          {[4, 8, 12].map(n => <option key={n} value={n}>{n} {rotating || free ? "кругов" : n === 4 ? "недели" : "недель"} по плану</option>)}
         </select></label>
         {barbell && gear.includes('Штанга') && <label>Минимальный шаг общего веса штанги
           <select value={step} onChange={e => { setStep(e.target.value); clear() }}>
@@ -129,7 +161,8 @@ export default function TrainingIntentPreview({ profileGoal, initialIntake, prof
     {error && <p role="alert" className="error">{error}</p>}
     {result && <section aria-live="polite">
       <h3>{result.goal_label}</h3>
-      <p className="sub">{result.cycle_weeks} {result.cycle_weeks === 4 ? "недели" : "недель"} по плану. {result.explanation}</p>
+      <p className="sub">{result.cycle_weeks} {result.schedule && result.schedule.kind !== "weekly" ? "кругов" : result.cycle_weeks === 4 ? "недели" : "недель"} по плану. {result.explanation}</p>
+      {result.schedule_dates?.length ? <p className="sub">Ближайшие занятия: {result.schedule_dates.map(formatTrainingDate).join(' · ')}. Пропуск не закрывает тренировку.</p> : null}
       {result.days.map((d, index) => <details key={index}>
         <summary>{d.name} · ~{d.estimated_minutes} мин</summary>
         <ul>{d.exercises.map(i => <li key={i.exercise_id}>

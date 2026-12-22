@@ -170,3 +170,74 @@ def test_first_pullup_is_earned_only_after_unassisted_set(client, seeded):
         assert not reached()
         req("POST",f"/api/workout-logs/{log}/complete")
         assert reached()==(aid is None)
+
+
+def test_shift_schedule_preview_save_and_missed_slots(client, seeded):
+    from datetime import date as Date
+    h=new_user_headers()
+    def req(method,path,**kwargs):
+        r=client.request(method,path,headers=h,**kwargs)
+        assert r.status_code==200,r.text
+        return r.json()
+    req("PUT","/api/profile",json=_profile(sessions_per_week=4))
+    anchor=clock.today().isoformat()
+    schedule={"kind":"2_2","anchor":anchor}
+    preview=req("POST","/api/programs/generate/preview",json={"goal":"maintain","priority":"none","equipment":[],"cycle_weeks":4,"schedule":schedule})
+    assert len(preview["days"])==2
+    assert preview["schedule_dates"][0]==anchor
+    p=req("POST","/api/programs",json={"adaptive":True,"name":"График 2/2 QA","cycle_weeks":4,"schedule":preview["schedule"],
+        "days":[{"name":d["name"],"exercises":d["exercises"]} for d in preview["days"]]})
+    assert p["schedule"]["kind"]=="2_2"
+    assert p["schedule"]["next_date"]==anchor
+    day=p["days"][0]
+    log=req("POST","/api/workout-logs",json={"program_day_id":day["id"]})["id"]
+    req("POST",f"/api/workout-logs/{log}/sets",json={"exercise_id":day["exercises"][0]["exercise_id"],"reps":8,"set_number":1})
+    req("POST",f"/api/workout-logs/{log}/complete")
+    after=next(row for row in req("GET","/api/programs") if row["id"]==p["id"])
+    assert after["cycle"]["next_day_id"]==p["days"][1]["id"]
+    assert after["schedule"]["next_date"]==(Date.fromisoformat(anchor)+timedelta(days=4)).isoformat()
+    moved_anchor=(Date.fromisoformat(anchor)+timedelta(days=3)).isoformat()
+    moved=req("PUT",f"/api/programs/{p['id']}/schedule",json={"kind":"2_2","anchor":moved_anchor})
+    assert moved["schedule"]["next_date"]==moved_anchor
+    assert moved["cycle"]==after["cycle"] and moved["days"]==after["days"]
+    assert req("GET",f"/api/workout-logs/{log}")["sets"][0]["reps"]==8
+    refused=client.put(f"/api/programs/{p['id']}/schedule",headers=h,json={"kind":"7_7","anchor":anchor,"sessions":3})
+    assert refused.status_code==422
+    other=client.put(f"/api/programs/{p['id']}/schedule",headers=new_user_headers(),json={"kind":"2_2","anchor":anchor})
+    assert other.status_code==404
+
+    invalid=client.post("/api/programs/generate/preview",headers=h,json={"goal":"maintain","priority":"none","equipment":[],"schedule":{"kind":"7_7","sessions":3}})
+    assert invalid.status_code==422
+
+
+def test_rotating_schedule_controls_bot_not_old_weekdays(client, seeded):
+    from datetime import datetime, timezone
+    from sqlalchemy import select
+    from backend.database.models import User, Profile
+    from backend.core.training_schedule import training_due
+    from backend.bot.chat import next_workout, today_text
+    from unittest.mock import patch
+    h=new_user_headers()
+    def req(method,path,**kwargs):
+        r=client.request(method,path,headers=h,**kwargs)
+        assert r.status_code==200,r.text
+        return r.json()
+    # 21 Dec 2026 Monday first rest day; Tuesday is work/rest schedule's second free day,
+    # not a scheduled training date, despite the previous questionnaire saying Tuesday.
+    req("PUT","/api/profile",json=_profile(training_days=[1,3],sessions_per_week=2))
+    preview=req("POST","/api/programs/generate/preview",json={"goal":"maintain","priority":"none","equipment":[],"cycle_weeks":4,
+        "schedule":{"kind":"2_2","anchor":"2026-12-21"}})
+    p=req("POST","/api/programs",json={"adaptive":True,"name":"QA bot shift","cycle_weeks":4,"schedule":preview["schedule"],
+        "days":[{"name":d["name"],"exercises":d["exercises"]} for d in preview["days"]]})
+    req("PUT","/api/settings",json={"program_id":p["id"]})
+    async def check():
+        async with SessionLocal() as session:
+            user=await session.scalar(select(User).where(User.program_id==p["id"]))
+            profile=await session.get(Profile,user.id)
+            assert not await training_due(session,user,profile,datetime(2026,12,22,9,tzinfo=timezone.utc))
+            assert await training_due(session,user,profile,datetime(2026,12,25,9,tzinfo=timezone.utc))
+            assert (await next_workout(session,user,profile)).id == p["days"][0]["id"]
+            with patch("backend.core.clock.now", return_value=datetime(2026,12,22,9,tzinfo=timezone.utc)):
+                message,_=await today_text(session,user,profile)
+                assert "Сегодня день тренировки" not in message
+    client.portal.call(check)

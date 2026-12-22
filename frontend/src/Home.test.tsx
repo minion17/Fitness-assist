@@ -196,3 +196,15 @@ test('quick food plus opens product search and water button has no visible unit'
   view.rerender(<Home {...props} canEdit={false} />)
   expect(screen.queryByRole('button', { name: 'Добавить продукты' })).toBeNull()
 })
+
+test('a rotating rest day overrides yesterday’s questionnaire weekdays on Home', () => {
+  vi.setSystemTime(new Date(2026,11,22,10,0))
+  const program = {id:1,name:'QA',level:'beginner',goal:'nextly_adaptive_v1',days_per_week:2,description:null,
+    days:[{id:5,day_name:'День A',day_order:1,exercises:[]}],
+    cycle:{weeks:4,completed_rounds:0,next_day_id:5},
+    schedule:{kind:'2_2' as const,anchor:'2026-12-21',next_date:'2026-12-25'}}
+  render(<Home name="Тест" level={1} streak={0} targets={{calories:2000,protein:100,fat:70,carbs:200}}
+    day={{date:'',items:[],totals:{kcal:0,protein_g:0,fat_g:0,carbs_g:0}}} program={program} trainingDays={[1,3]}
+    logs={[]} water={{ml:0,goal_ml:2000}} aiEnabled={false} canEdit onFood={()=>{}} onNutrition={()=>{}} onWorkouts={()=>{}} onWater={()=>{}}/>)
+  expect(screen.getByText('День отдыха')).toBeTruthy()
+})

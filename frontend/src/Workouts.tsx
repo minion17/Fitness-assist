@@ -4,6 +4,7 @@ import SpeechOutline from './SpeechOutline'
 import TrainingGuidance from './TrainingGuidance'
 import type { TrainingIntake } from './TrainingFocusFields'
 import TrainingIntentPreview from './TrainingIntentPreview'
+import ScheduleEditor from './ScheduleEditor'
 import { Mascot } from './Mascot'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { repsLabel } from './reps'
@@ -12,7 +13,7 @@ import { resultFromHistory, type WorkoutResult } from './workoutShare'
 import type { ProfileData, Recommendation } from './profile'
 import Library from './Library'
 import { api, postJson, publicGet, tg } from './telegram'
-import { lastLabel, nextDay, type Effort, type Last, type Program, type ProgramDay, type PlannedExercise, type WorkoutLog } from './types'
+import { lastLabel, nextDay, scheduleLabel, formatTrainingDate, type Effort, type Last, type Program, type ProgramDay, type PlannedExercise, type WorkoutLog } from './types'
 import Empty from './Empty'
 import exerciseIndex from 'virtual:exercise-index'
 import exerciseCatalog from '../../content/exercises/exercises.json'
@@ -216,7 +217,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
       {!programs.some(p => p.is_personal) && <div className="programs-empty"><p>У тебя пока нет своих программ</p><span className="sub">Создай программу под свои тренировки</span></div>}
       {programs.filter(p => p.is_personal).map(p => <section className={p.id === programId ? 'card program-card is-selected' : 'card program-card'} key={p.id}>
         <div className="card-head"><h2>{programLabel(p)}</h2>{p.id === programId && <span className="program-selected">✓ Выбрана</span>}</div>
-        <span className="sub">Тренировок: {p.days.length}</span>
+        <span className="sub">Тренировок: {p.days.length}{p.schedule ? ` · ${scheduleLabel(p.schedule.kind)}` : ""}</span>
         <div className="program-card-actions"><button className="program-select" onClick={() => { onSelectProgram(p.id); setPersonalList(false) }}>{p.id === programId ? 'Открыть' : 'Выбрать'}</button>{(canEdit || p.id < 0) && (p.goal === 'nextly_adaptive_v1'
           ? <button className="link" onClick={() => {setOpenAdaptive(true); window.scrollTo(0,0)}}>Изменить цель</button>
           : <button className="link" onClick={() => openBuilder(p)}>Изменить</button>)}</div>
@@ -288,6 +289,8 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
         {canEdit && <button className="btn" onClick={() => setPersonalList(true)}>К программам</button>}
       </section> : <section className="card workout-feature workout-feature-efficient">
         {program.cycle && <p className="sub">Круг {program.cycle.completed_rounds + 1} из {program.cycle.weeks}</p>}
+        {program.schedule?.next_date && <p className="sub">{scheduleLabel(program.schedule.kind)} · Следующее занятие {formatTrainingDate(program.schedule.next_date)}. Можно тренироваться в другой день, план не потеряется.</p>}
+        {canEdit && program.is_personal && program.cycle && <ScheduleEditor key={program.id} program={program} onSaved={updated=>onProgramsChange?.((programs??[]).map(p=>p.id===updated.id?updated:p))}/>}
         {program.strength_target?.reached && <div className="card">
           <p>Силовая цель отмечена в журнале. Можно продолжить этот цикл или выбрать следующую цель.</p>
           {canEdit && <button className="link" onClick={() => setPersonalList(true)}>Выбрать новую цель</button>}

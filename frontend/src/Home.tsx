@@ -210,17 +210,19 @@ export default function Home(props: {
   const shownProgress = Math.round(useCountUp(props.loading ? 0 : progress))
   const shownKcal = useCountUp(day.totals.kcal)
   const shownWater = useCountUp(water.ml)
-  const next = props.program && nextDay(props.program, props.logs)
+  const next = props.program && props.program.cycle?.next_day_id !== null ? nextDay(props.program, props.logs) : undefined
+  const schedule = props.program?.schedule
+  const scheduledToday = schedule ? schedule.next_date === new Date().toLocaleDateString("sv-SE") : (props.trainingDays ?? []).includes((new Date().getDay()+6)%7)
   const [hour] = useState(() => new Date().getHours())
   const weekStart = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime() })()
   const line = insight({
     hour, streak: props.streak, kcalToday: day.totals.kcal, goal: props.targets?.calories,
     workoutsThisWeek: props.logs.filter((l) => l.completed_at && Date.parse(l.started_at) >= weekStart).length,
-    yesterday: props.yesterday, trainingDay: (props.trainingDays ?? []).includes((new Date().getDay() + 6) % 7),
+    yesterday: props.yesterday, trainingDay: props.program?.cycle?.next_day_id === null ? false : scheduledToday,
   })
   const [weekday] = useState(() => (new Date().getDay() + 6) % 7) // 0 = Mon, as in the questionnaire
   const days = props.trainingDays ?? []
-  const restDay = !!next && days.length > 0 && !days.includes(weekday) && !trained
+  const restDay = !!next && (schedule ? !scheduledToday : days.length > 0 && !days.includes(weekday)) && !trained
   const mascotEmotion = dayMascotEmotion({ progress, hour, trained, restDay, loading: props.loading || !props.canEdit })
   const left = [
     foodRatio < 0.9 ? `ещё ${fmt(Math.ceil(goal * 0.9 - day.totals.kcal))} ккал` : foodRatio > 1.1 ? `перебор ${fmt(Math.round(day.totals.kcal - goal * 1.1))} ккал` : '',

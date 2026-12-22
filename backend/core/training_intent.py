@@ -55,7 +55,7 @@ class IntentError(ValueError):
 
 
 def build_preview(profile, exercises, *, goal: str, priority: str, equipment: set[str], cycle_weeks: int = 8, barbell_step_kg: float | None = None,
-                  target_reps: int | None = None, target_weight_kg: float | None = None, benchmarks: dict | None = None) -> dict:
+                  target_reps: int | None = None, target_weight_kg: float | None = None, benchmarks: dict | None = None, session_count: int | None = None) -> dict:
     if goal not in GOALS or priority not in PRIORITIES or equipment - EQUIPMENT:
         raise IntentError("Проверь цель и оборудование")
     if cycle_weeks not in (4, 8, 12) or (barbell_step_kg is not None and (
@@ -64,8 +64,8 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
         raise IntentError("Проверь длительность цикла и доступный шаг штанги")
     if getattr(profile, "injury", None) not in (None, "", "none"):
         raise IntentError("При указанной травме эта версия не подбирает план автоматически")
-    selected = list(profile.training_days or [])
-    count = len(selected) or profile.sessions_per_week or 3
+    selected = [] if session_count is not None else list(profile.training_days or [])
+    count = session_count if session_count is not None else len(selected) or profile.sessions_per_week or 3
     if not 2 <= count <= 4 or len(set(selected)) != len(selected):
         raise IntentError("Для первого плана выбери от 2 до 4 разных тренировочных дней")
     minutes = profile.session_minutes or 45

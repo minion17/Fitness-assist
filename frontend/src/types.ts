@@ -19,9 +19,14 @@ export type PlannedExercise = {
   exercise_id: number; name: string; source_id?: string | null; sets: number; reps: string; rest_seconds: number; notes: string | null; unit?: 'reps' | 'seconds'; superset?: number | null; planned_weights?: (number | null)[] | null
 }
 export type ProgramDay = { id: number; day_name: string; day_order: number; exercises: PlannedExercise[] }
+export type TrainingSchedule = {kind:'weekly'; weekdays:number[]} | {kind:'flexible';sessions:number}
+  | {kind:'2_2';anchor:string} | {kind:'7_7';anchor:string;sessions:number}
+export const scheduleLabel = (kind: TrainingSchedule['kind']) => ({weekly:'По дням недели',flexible:'Свободный график','2_2':'2/2','7_7':'Вахта 7/7'}[kind])
+export const formatTrainingDate = (iso: string) => iso.slice(8,10)+'.'+iso.slice(5,7)
 export type Program = {
   id: number; name: string; goal: string; level: string; days_per_week: number; description: string | null; is_personal?: boolean
   days: ProgramDay[]
+  schedule?: (TrainingSchedule & {next_date:string | null}) | null
   cycle?: { weeks: number; completed_rounds: number; next_day_id: number | null } | null
   strength_target?: { exercise_id: number; weight_kg: number; reps: number; reached: boolean } | null
 }

@@ -1,15 +1,16 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { api, postJson } from './telegram'
 import { Icon } from './icons'
+import { Mascot } from './Mascot'
 import type { ProgramDraft, VerifiedTrainingRequest } from './ProgramBuilder'
 import {formatTrainingDate, type TrainingSchedule} from './types'
 import TrainingFocusFields, { EMPTY_FOCUS, checkTrainingFocus, trainingPayload, type TrainingIntake } from './TrainingFocusFields'
 
 const GOALS = [
-  ['lose_fat', 'Снизить долю жира', 'bodyweight_lunge.jpg'],
-  ['gain_muscle', 'Набрать мышцы', 'dumbbell_row.webp'],
-  ['maintain', 'Поддерживать форму', 'pushup_floor.webp'],
-  ['recompose', 'Снизить долю жира и набрать мышцы', 'barbell_squat.webp'],
+  ['lose_fat', 'Снизить долю жира', 'fat-loss.jpg'],
+  ['gain_muscle', 'Набрать мышцы', 'muscle-gain.jpg'],
+  ['maintain', 'Поддерживать форму', 'maintain.jpg'],
+  ['recompose', 'Снизить долю жира и набрать мышцы', 'recomposition.jpg'],
 ] as const
 const ROLE_LABELS:Record<string,string> = {knee:"Колено / ноги",hip:"Разгибание бедра",press:"Горизонтальный жим",row:"Горизонтальная тяга",vertical_pull:"Вертикальная тяга",vertical_press:"Жим вверх",hamstrings:"Сгибание колена",core:"Корпус",biceps:"Бицепс",triceps:"Трицепс",calves:"Голень",glutes:"Ягодицы"}
 const GEAR: [string, string[]][] = [
@@ -144,9 +145,11 @@ export default function TrainingIntentPreview({ profileGoal, initialIntake, prof
   const content = <>
     <header className="intent-hero">
       <div className="intent-hero-top"><span>NEXTLY / ТРЕНИРОВКИ</span>{onCancel && <button type="button" className="intent-back" disabled={saving} onClick={onCancel} aria-label="Отмена">← Назад</button>}</div>
-      <h1>{replacing ? "Изменить цель и условия" : "Персональная программа"}</h1>
-      <p>{replacing ? "Новый план. Твоя история сохранится." : "План под твою цель, инвентарь и ритм жизни."}</p>
-      {sourceName && <small className="intent-source">Сейчас · {sourceName}</small>}
+      <div className="intent-hero-copy"><h1>Мои цели</h1>
+        <p>{replacing ? "Новый план. Твоя история сохранится." : "План под твою цель, инвентарь и ритм жизни."}</p>
+        {sourceName && <small className="intent-source">Сейчас · {sourceName}</small>}
+      </div>
+      <div className="intent-hero-next"><Mascot decorative emotion="encouraging"/></div>
     </header>
     <form onSubmit={submit}>
       <fieldset disabled={loading || saving} className="intent-form">
@@ -155,7 +158,7 @@ export default function TrainingIntentPreview({ profileGoal, initialIntake, prof
           <div className="intent-goal-grid" role="radiogroup" aria-label="Цель по форме">
             {GOALS.map(([id, label, photo]) => <label className="intent-goal" key={id}>
               <input type="radio" name={uid+'-goal'} value={id} checked={goal===id} onChange={()=>{setGoal(id);clear()}} />
-              <span className="intent-goal-art" aria-hidden="true"><img src={'/images/workout-guide/'+photo} alt="" /></span>
+              <span className="intent-goal-art" aria-hidden="true"><img src={'/images/training-goals/'+photo} alt="" /></span>
               <span className="intent-goal-mark" aria-hidden="true"><Icon name="tick" size={17}/></span>
               <span className="intent-goal-name">{label}</span>
             </label>)}

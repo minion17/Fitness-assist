@@ -216,7 +216,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
         <div className="card-head"><h2>{programLabel(p)}</h2>{p.id === programId && <span className="program-selected">✓ Выбрана</span>}</div>
         <span className="sub">Тренировок: {p.days.length}{p.schedule ? ` · ${scheduleLabel(p.schedule.kind)}` : ""}</span>
         <div className="program-card-actions"><button className="program-select" onClick={() => { onSelectProgram(p.id); setPersonalList(false) }}>{p.id === programId ? 'Открыть' : 'Выбрать'}</button>{(canEdit || p.id < 0) && (p.goal === 'nextly_adaptive_v1'
-          ? <button className="link" onClick={() => {openPlan(p)}}>Изменить цель и условия</button>
+          ? <button className="link" onClick={() => {openPlan(p)}}>Мои цели</button>
           : <button className="link" onClick={() => openBuilder(p)}>Изменить</button>)}</div>
       </section>)}
       {programs.some(p => !p.is_personal) && <div className="programs-section-title"><h2>Готовые программы</h2></div>}
@@ -323,7 +323,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
         <div className="nex-choices workout-choices">
           <h3>План тренировок</h3>
           <button onClick={() => setPersonalList(true)}><Icon name="dumbbell" />Программы</button>
-          {canEdit && profile && <button onClick={()=>openPlan(program)}><Icon name="target" />Изменить цель и условия</button>}
+          {canEdit && profile && <button onClick={()=>openPlan(program)}><Icon name="target" />Мои цели</button>}
           {(program.description||program.training_context) && <button onClick={()=>setExtraView('program-info')}><Icon name="book" />О программе</button>}
           {canEdit && !finishedCycle && program.days.length > 1 && <button onClick={() => setExtraView('days')}><Icon name="repeat" />Другие дни программы</button>}
           <button onClick={() => setLibrary('build')}><Icon name="target" />Собрать тренировку</button>

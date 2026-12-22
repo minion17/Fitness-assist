@@ -294,7 +294,7 @@ test('change conditions from the current plan opens its own settings and cancell
   render(<Workouts programs={[selected]} logs={[]} programId={1} onSelectProgram={select} canEdit onChanged={()=>{}}
     profile={{goal:'maintenance',equipment:['kettlebell'],experience:'advanced'} as any}/>)
   fireEvent.click(screen.getByRole('button',{name:'Меню тренера',expanded:false}))
-  fireEvent.click(screen.getByRole('button',{name:'Изменить цель и условия'}))
+  fireEvent.click(screen.getByRole('button',{name:'Мои цели'}))
   expect((screen.getByRole('radio',{name:'Набрать мышцы'}) as HTMLInputElement).checked).toBe(true)
   expect((screen.getByLabelText('Жим лёжа: текущий вес, кг') as HTMLInputElement).value).toBe('75')
   expect((screen.getByLabelText('Гиря') as HTMLInputElement).checked).toBe(false)

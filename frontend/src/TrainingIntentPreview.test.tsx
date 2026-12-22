@@ -168,7 +168,8 @@ it('uses accessible goal posters and compact duration controls while keeping the
   vi.mocked(api).mockResolvedValue({goal_label:'Набрать мышцы',explanation:'План',cycle_weeks:4,
     days:[{name:'A',estimated_minutes:20,exercises:[]}]})
   render(<TrainingIntentPreview profileGoal="maintenance" initiallyOpen replacing onCancel={vi.fn()} onSave={vi.fn()}/>)
-  expect(screen.getByRole('heading',{name:'Изменить цель и условия'})).toBeTruthy()
+  expect(screen.getByRole('heading',{name:'Мои цели'})).toBeTruthy()
+  expect(document.querySelector('.intent-hero .day-mascot')).toBeTruthy()
   expect(screen.getByRole('radio',{name:'Поддерживать форму'})).toHaveProperty('checked',true)
   fireEvent.click(screen.getByRole('radio',{name:'Набрать мышцы'}))
   fireEvent.click(screen.getByRole('radio',{name:'20 мин'}))

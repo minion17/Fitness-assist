@@ -388,7 +388,7 @@ async def list_exercises(brief: bool = False, tg: dict | None = Depends(optional
     return [
         {
             "id": e.id, "name": e.name, "muscle_groups": e.muscle_groups, "equipment": e.equipment,
-            "difficulty": e.difficulty, "description": None if brief else e.description, "is_bodyweight": e.is_bodyweight,
+            "difficulty": e.difficulty, "description": None if brief else e.description, "is_bodyweight": e.is_bodyweight, "source_id": e.source_id,
             "primary": e.primary_muscles or [], "secondary": e.secondary_muscles or [], "images": e.images or [],
             "category": e.category, "mechanic": e.mechanic, "mine": e.owner_user_id is not None,
         }
@@ -689,7 +689,7 @@ async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends
         ]) for log in logs]
         if advice := training_feedback(item.reps, item.sets, events, now,
                 load_step_kg=getattr(item, "load_step_kg", None), band_assisted=band,
-                bodyweight_progression=item.exercise.source_id in {"Pushups", "Incline_Push-Up", "Pullups", "Parallel_Bar_Dip"}):
+                bodyweight_progression=item.exercise.source_id in {"Pushups", "Incline_Push-Up", "NEXTLY_Wall_Pushup", "Pullups", "Parallel_Bar_Dip"}):
             out.append({"exercise_id": item.exercise_id, **advice})
     return out
 

@@ -75,7 +75,7 @@ def build(profile, exercises, *, exact_equipment: set[str] | None = None, founda
     seen: dict[str, int] = {}
     for n, kind in enumerate(kinds):
         occ = seen[kind] = seen.get(kind, -1) + 1  # which of the week's days of this kind
-        shift = occ % 2 * 2 if kind == "full" else 0  # full-body days start from different muscles
+        shift = occ % 2 * 2 if kind == "full" and foundation_ids is None else 0  # full-body days start from different muscles
         template = TEMPLATE[kind][shift:] + TEMPLATE[kind][:shift]
         extras = [s for f in (profile.focus or [])[:2] for s in FOCUS.get(f, []) if s in template][:2]
         slots = template[: count - len(extras)] + extras + template[count - len(extras):]  # the rest only fills what the gear couldn't

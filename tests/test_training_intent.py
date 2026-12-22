@@ -103,3 +103,20 @@ class IntentTests(unittest.TestCase):
     def test_known_injury_blocks_self_service_preview(self):
         with self.assertRaises(IntentError):
             self.build(profile(injury="shoulders"), ["Штанга","Скамья","Стойки"], "bench")
+
+    def test_zero_pushup_without_equipment_has_wall_regression(self):
+        x = build_preview(profile(days=2,minutes=20), self.rows, goal="lose_fat", priority="pushups",
+            equipment=set(), benchmarks={"pushups":{"reps":0,"mode":"bodyweight"}})
+        self.assertEqual(x["days"][0]["exercises"][0]["source_id"], "NEXTLY_Wall_Pushup")
+        self.assertTrue(all(i["source_id"] != "Pushups" for day in x["days"] for i in day["exercises"]))
+
+    def test_exact_gear_rejects_catalog_mislabels(self):
+        for gear, banned in [({"Гиря","Гири"},("гантел","двух гирь","двумя гирями","турецкий")),
+                             ({"Гантели","Гантель"},("скамь","штанг","тренаж","блок")),
+                             ({"Штанга","Стойки","Скамья"},("ez-гриф","т-гриф","руль"))]:
+            x = self.build(profile(level="intermediate",days=3), gear)
+            for d in x["days"]:
+                for i in d["exercises"]:
+                    self.assertFalse(any(v in i["name"].lower() for v in banned), i["name"])
+                    if "Скамья" not in gear:
+                        self.assertNotIn(i["source_id"], {"Dumbbell_Bench_Press","Dumbbell_Bench_Press_with_Neutral_Grip"})

@@ -1,5 +1,6 @@
 """Build a finite strength block from confirmed inventory and the existing catalog."""
 from math import ceil
+import re
 from types import SimpleNamespace as Obj
 
 from backend.core.plan import build
@@ -20,6 +21,7 @@ PULLUPS = "Pullups"
 DIPS = "Parallel_Bar_Dip"
 PUSHUPS = "Pushups"
 INCLINE = "Incline_Push-Up"
+WALL = "NEXTLY_Wall_Pushup"
 BENCHMARK_KEYS = {BENCH:"bench", SQUAT:"squat", DEADLIFT:"deadlift", PULLUPS:"pullups",
                   ASSISTED:"pullups", DIPS:"dips", PUSHUPS:"pushups"}
 PRIORITIES = {
@@ -45,7 +47,7 @@ FOUNDATIONS = {
     SQUAT, BENCH, DEADLIFT, PULLUPS, DIPS, "Goblet_Squat", "Bodyweight_Squat", "Pushups",
     "Bent_Over_Barbell_Row", "One-Arm_Dumbbell_Row", "Inverted_Row", "Seated_Cable_Rows",
     "Wide-Grip_Lat_Pulldown", "Romanian_Deadlift", "Dumbbell_Bench_Press", "Leg_Press",
-    "Glute_Bridge", "Leverage_Chest_Press", "Dumbbell_Shoulder_Press", "Dumbbell_Lunges",
+    "Glute_Bridge", "Leverage_Chest_Press", "Dumbbell_Shoulder_Press", "Dumbbell_Lunges", "Plank", "Crunches", "Dead_Bug", "One-Arm_Kettlebell_Row", "Stiff-Legged_Dumbbell_Deadlift", "Lying_Leg_Curls", "Seated_Leg_Curl", "Bent_Over_Two-Dumbbell_Row", "Bent_Over_Two-Dumbbell_Row_With_Palms_In", "Standing_Dumbbell_Press", "Standing_Alternating_Dumbbell_Press", "Barbell_Shoulder_Press", "Single_Leg_Glute_Bridge", "Dumbbell_Floor_Press", "One-Arm_Kettlebell_Floor_Press", "Band_Pull_Apart", "Band_Good_Morning", "Squats_-_With_Bands", "Hip_Lift_with_Band",
 }
 NOT_DEFAULT = {"Jefferson_Squats", "Dumbbell_Clean", "One_Leg_Barbell_Squat", "Plyo_Kettlebell_Pushups"}
 
@@ -90,7 +92,7 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
         required = required | {"Резина"}
     for sid in (PUSHUPS, DIPS):
         if sid in ids and benchmarks.get(BENCHMARK_KEYS[sid], {}).get("reps") == 0:
-            ids[ids.index(sid)] = INCLINE
+            ids[ids.index(sid)] = WALL
     have = equipment | ALWAYS_AVAILABLE
     missing = required - have
     if missing:
@@ -102,6 +104,21 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
         sid = getattr(e, "source_id", None)
         name = e.name.lower().replace("ё", "е")
         if sid in NOT_DEFAULT:
+            continue
+        # Guard against known ambiguous/mistranslated equipment tags in the general catalog.
+        name_requires = ((r"гантел", {"Гантели", "Гантель"}), (r"гир[яьиюе]", {"Гиря", "Гири"}),
+                         (r"скамь|скамье|скамьи", {"Скамья"}), (r"штанг", {"Штанга"}),
+                         (r"ez-гриф|изогнут.*гриф", {"EZ-гриф"}), (r"блок|кроссовер", {"Блок"}),
+                         (r"тренаж", {"Тренажёр"}), (r"брусь", {"Брусья"}))
+        if any(re.search(pattern,name) and not (options & have) for pattern, options in name_requires):
+            continue
+        if sid in {"Dumbbell_Bench_Press", "Dumbbell_Bench_Press_with_Neutral_Grip"} and "Скамья" not in have:
+            continue
+        if re.search(r"т-гриф|тренажере смита|в смите|двух гирь|двумя гирями|турецкий|рывок|толчок|швунг|взятие.*на грудь|за голову|руль|стойке на руках|трэп-гриф|v-рукоят|изогнут.*штанг|антигравитац|рывковым хватом|с полотенцем|на степ|подбородку|подъ[её]м плеч со штангой",name):
+            continue
+        if WALL in ids and sid != WALL and ("отжиман" in name or sid == PUSHUPS):
+            continue
+        if sid == WALL and WALL not in ids:
             continue
         if "штанга" in {x.lower() for x in needs}:
             if "присед" in name and "Стойки" not in have:
@@ -124,7 +141,7 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
         pool[e.id] = e
         if sid and sid not in anchor_by_source:
             anchor_by_source[sid] = e
-    if INCLINE in ids and INCLINE not in anchor_by_source:
+    if WALL in ids and WALL not in anchor_by_source:
         raise IntentError("В каталоге нет облегчённых отжиманий для старта с нуля")
     if set(ids) - anchor_by_source.keys():
         raise IntentError("Для выбранного приоритета нет подходящего упражнения в каталоге")
@@ -158,7 +175,7 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
             light = exposures.get(sid, 0) > 0
             exposures[sid] = exposures.get(sid, 0) + 1
             barbell = sid in {BENCH, SQUAT, DEADLIFT}
-            if sid in {ASSISTED, INCLINE}:
+            if sid in {ASSISTED, INCLINE, WALL}:
                 sets, reps = (2, "5-8") if not light else (1, "5-8")
             elif barbell:
                 sets, reps = (2, "8-10") if light else (3, "5-8")
@@ -202,7 +219,7 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
             items.pop()
         if len(items) < 2 or estimate() > minutes:
             raise IntentError("План не помещается в это время с выбранным приоритетом")
-        results.append({"name":day["name"], "estimated_minutes":estimate(), "exercises":items})
+        results.append({"name": ("Силовая "+chr(65+index)) if priority in {"powerlifting","streetlifting"} else day["name"], "estimated_minutes":estimate(), "exercises":items})
     target = (dict(exercise_id=anchor_by_source[ids[0]].id, reps=target_reps,
                    weight_kg=target_weight_kg or 0) if target_reps is not None and anchor_for_target in ids else None)
     if priority == "first_pullup":
@@ -211,7 +228,9 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
         if strict is None:
             raise IntentError("Не найдена карточка самостоятельных подтягиваний")
         target = dict(exercise_id=strict.id, reps=1, weight_kg=0)
-    if INCLINE in ids or ASSISTED in ids:
+    if not equipment & {"Турник","Брусья","Гантели","Гантель","Гиря","Гири","Штанга","Резина","Эспандер","Блок","Тренажёр"}:
+        reason += " Без инвентаря возможности нагрузить спину ограничены: для полноценной тяги пригодится резинка или турник."
+    if INCLINE in ids or WALL in ids or ASSISTED in ids:
         reason += " Начинаем с облегчённого варианта и фиксируем первый рабочий подход."
     return {"strength_target":target,"goal":goal, "goal_label":label, "priority":priority,
             "explanation":reason, "cycle_weeks": cycle_weeks, "days":results}

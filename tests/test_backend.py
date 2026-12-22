@@ -1383,7 +1383,7 @@ def test_errors_reach_the_owner_once(client, seeded, monkeypatch):
 
     async def sent():
         async with SessionLocal() as s:
-            rows = list(await s.scalars(select(Outbox).where(Outbox.telegram_id == admin)))
+            rows = list(await s.scalars(select(Outbox).where(Outbox.telegram_id == admin).order_by(Outbox.id)))
             await s.execute(delete(Outbox).where(Outbox.telegram_id == admin))
             await s.commit()
             return rows

@@ -62,7 +62,7 @@ def labels(button: str) -> set[str]:
 
 
 HELP = (
-    f"Пиши, что ешь, например {EXAMPLE}, или пришли фото тарелки. Посчитаю и запишу.\n\n"
+    f"🍽 Еду записывай прямо здесь: напиши, например {EXAMPLE}, скажи голосом 🎙 или пришли фото тарелки 📸. Посчитаю и запишу.\n\n"
     "Вода: «500 мл». Вес: «вес 76,4». Поправить: «убери хлеб» или «риса было 200».\n\n"
     "Если что-то непонятно про еду или тренировки, просто спроси меня, например «чем заменить гречку?».\n\n"
     "Можно позвать тренера к дневнику, отправить список покупок в семейный чат и соревноваться с друзьями. "
@@ -436,7 +436,7 @@ async def undo_food(call: CallbackQuery) -> None:
 async def ask_meal(call: CallbackQuery) -> None:
     meal = CODE.get(call.data[4:], "dinner")
     _asked[call.message.chat.id] = (meal, time.time() + 30 * 60)
-    await call.message.answer(f"Напиши, что было на {MEALS[meal]}, — например «рыба 150 г, рис 100 г». Или пришли фото.")
+    await call.message.answer(f"Напиши, что было на {MEALS[meal]}, — например «рыба 150 г, рис 100 г». Или скажи голосом, или пришли фото.")
     await call.answer()
 
 
@@ -1359,7 +1359,7 @@ async def water_button_msg(message: Message) -> None:
 @router.message(F.text.in_(labels(BTN_FOOD)))
 async def food_button(message: Message) -> None:
     await tidy.later(message.chat.id, message.message_id, tidy.SOON)
-    sent = await message.answer(f"Напиши, что ешь, — например {EXAMPLE}. Или пришли фото тарелки.",
+    sent = await message.answer(f"Напиши, что ешь, — например {EXAMPLE}.\n\nИли скажи голосом 🎙, или пришли фото тарелки 📸.",
                                 reply_markup=kb([app_button("Открыть дневник", "open=food")]))
     await tidy.later(message.chat.id, sent.message_id)
 

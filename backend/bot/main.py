@@ -121,7 +121,7 @@ async def welcome(message: Message, command: CommandObject | None, as_new: bool 
         log.warning("welcome card failed, sending text", exc_info=True)
         await message.answer(caption, reply_markup=keyboard, parse_mode="HTML")
     if await first_time(user.id, f"onb:kb:{settings.bot_token.split(':')[0]}"):  # the quick-action keyboard, once per bot (a new bot after the move is a new chat); newcomers get it too
-        await message.answer((f"Быстрые действия теперь на кнопках внизу 👇 А еду можно просто написать сюда, например {chat.EXAMPLE}." if day else
+        await message.answer((f"Быстрые действия теперь на кнопках внизу 👇 А еду можно просто написать или сказать голосом сюда, например {chat.EXAMPLE}." if day else
                               "Быстрые действия — на кнопках внизу 👇 Для начала заполни анкету, и я всё посчитаю под тебя."),
                              reply_markup=chat.KEYBOARD)
     if group:

@@ -171,8 +171,8 @@ async def send_plan(bot, session, m) -> None:
              f"Вода: {chat.liters(water_goal(profile))} л"]
     if program or days:
         lines.append("Тренировки: " + " — ".join(x for x in (days, program and f"«{program.name}»") if x))
-    lines.append(f"\nЕду можно писать мне прямо сюда, например {chat.EXAMPLE}, — посчитаю и запишу. "
-                 "Или пришли фото тарелки. Быстрые действия — на кнопках внизу 👇")
+    lines.append(f"\n🍽 Еду записывай прямо здесь, в чате:\n✍️ напиши, например {chat.EXAMPLE}\n🎙 скажи голосом\n📸 пришли фото тарелки\n"
+                 "Посчитаю и запишу в дневник.\n\nБыстрые действия — на кнопках внизу 👇")
     await bot.send_message(m.telegram_id, "\n".join(lines), parse_mode="HTML", reply_markup=chat.KEYBOARD)
     await session.execute(insert(ReminderSent).values(user_id=user.id, key="onb:kb").on_conflict_do_nothing())  # they have the keyboard: no "кнопки внизу" on the next /start
     await session.commit()

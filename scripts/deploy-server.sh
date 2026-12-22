@@ -80,6 +80,7 @@ systemctl daemon-reload
 systemctl enable --now -q nextly-api nextly-bot
 systemctl reload caddy || systemctl restart caddy
 systemctl restart nextly-api nextly-bot
-sleep 8
-curl -fsS "http://127.0.0.1:8000/health" && echo && echo "Nextly работает: https://$HOST  (логи: journalctl -u nextly-api -u nextly-bot -f)"
+for _ in $(seq 30); do curl -fs -o /dev/null "http://127.0.0.1:8000/health" && break; sleep 2; done  # the API takes a while to start
+curl -fsS "http://127.0.0.1:8000/health" && echo && echo "Nextly работает: https://$HOST  (логи: journalctl -u nextly-api -u nextly-bot -f)" \
+  || journalctl -u nextly-api -n 20 --no-pager
 printf '\033[0m\n'; stty sane 2>/dev/null || true  # a clean prompt after the run

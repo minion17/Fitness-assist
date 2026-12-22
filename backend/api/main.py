@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import re
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -25,9 +26,9 @@ from backend.core.training_feedback import ADAPTIVE_PROGRAM, decide as training_
 from backend.core.training_block_review import build_block_review
 from backend.core.training_block_schedule import next_block_schedule
 from backend.core.training_schedule import cycle_progress, schedule_slots, upcoming_dates
-from backend.core.training_quality import calendar_limitations
+from backend.core.training_quality import calendar_quality
 from backend.core.training_feedback import comparison_gap
-from backend.core.training_intent import ASSISTED, PULLUPS, WALL, PUSHUPS, DIPS, BENCHMARK_KEYS, IntentError, build_preview, adaptive_minutes
+from backend.core.training_intent import ASSISTED, PULLUPS, WALL, INCLINE, PUSHUPS, DIPS, BENCHMARK_KEYS, IntentError, build_preview, adaptive_minutes
 from backend.core.programs import recommend, training_level, EQUIPMENT as QUESTIONNAIRE_EQUIPMENT
 from backend.api.ai import router as ai_router
 from backend.api.daily import router as daily_router
@@ -216,7 +217,7 @@ TrainingMovement = Literal["bench", "squat", "deadlift", "pullups", "pushups", "
 class TrainingBenchmarkIn(BaseModel):
     reps: int = Field(ge=0, le=100)
     weight_kg: float | None = Field(default=None, gt=0, le=500, allow_inf_nan=False)
-    mode: Literal["bodyweight", "weighted", "band"] | None = None
+    mode: Literal["bodyweight", "weighted", "band", "wall", "incline"] | None = None
 
 
 class TrainingIntakeIn(BaseModel):
@@ -241,7 +242,7 @@ class TrainingIntakeIn(BaseModel):
                 if not value.reps or value.weight_kg is None or value.mode is not None:
                     raise ValueError("Укажи вес и повторы рабочего подхода")
             elif (value.mode == "weighted") != (value.weight_kg is not None) or (
-                    value.mode == "band" and movement != "pullups"):
+                    value.mode == "band" and movement != "pullups") or (value.mode in {"wall","incline"} and movement!="pushups"):
                 raise ValueError("Проверь вид помощи или дополнительный вес")
         return self
 
@@ -534,7 +535,7 @@ class TrainingScheduleIn(BaseModel):
         if self.kind == "weekly":
             valid = self.anchor is None and self.sessions is None and self.weekdays and 2 <= len(set(self.weekdays)) == len(self.weekdays) <= 4
         elif self.kind == "flexible":
-            valid = self.anchor is None and self.weekdays is None and self.sessions is not None
+            valid = self.weekdays is None and self.sessions is not None
         elif self.kind == "2_2":
             valid = self.anchor is not None and self.sessions is None and self.weekdays is None
         else:
@@ -573,10 +574,10 @@ async def save_personal_program(body: PersonalProgramIn, user: User, session: As
             # A strict target can be measured separately from a preparatory exercise.
             # Only known catalog pairs are permitted; arbitrary unrelated targets are rejected.
             strict = await session.get(Exercise, target.exercise_id)
-            pair = {PULLUPS:ASSISTED, PUSHUPS:WALL, DIPS:WALL}
-            source = pair.get(strict.source_id) if strict and strict.owner_user_id is None else None
+            pair = {PULLUPS:[ASSISTED], PUSHUPS:[WALL,INCLINE], DIPS:[WALL]}
+            sources = pair.get(strict.source_id) if strict and strict.owner_user_id is None else None
             prep = await session.scalar(select(Exercise.id).where(
-                Exercise.id.in_(ids), Exercise.source_id==source, Exercise.owner_user_id.is_(None))) if source else None
+                Exercise.id.in_(ids), Exercise.source_id.in_(sources), Exercise.owner_user_id.is_(None)).limit(1)) if sources else None
             if not (prep and target.weight_kg==0):
                 raise HTTPException(422, "Движение силовой цели должно входить в план")
     existing = set((await session.scalars(select(Exercise.id).where(Exercise.id.in_(ids), (Exercise.owner_user_id.is_(None)) | (Exercise.owner_user_id == user.id)))).all())
@@ -593,6 +594,9 @@ async def save_personal_program(body: PersonalProgramIn, user: User, session: As
         program.goal = ADAPTIVE_PROGRAM
         program.cycle_weeks = body.cycle_weeks
         program.training_schedule = body.schedule.config() if body.schedule else None
+        if program.training_schedule and program.training_schedule["kind"]=="flexible" and not program.training_schedule.get("anchor"):
+            clock.use_tz(user.device_tz)
+            program.training_schedule={**program.training_schedule,"anchor":clock.today().isoformat()}
         program.strength_target = body.strength_target.model_dump() if body.strength_target else None
     elif program.goal == ADAPTIVE_PROGRAM:
         # Edited days no longer share the same prescription as older log entries.
@@ -649,17 +653,24 @@ async def preview_training_intent(body: TrainingPreviewIn, tg: dict = Depends(te
         raise HTTPException(422, "Тестовый подбор пока доступен только для взрослых")
     exercises = (await session.scalars(select(Exercise).where(Exercise.owner_user_id.is_(None)))).all()
     try:
+        clock.use_tz(tg.get("tz"))
         config = body.schedule.config() if body.schedule else None
+        if config is None:
+            days=list(profile.training_days or [])
+            count=len(days) or profile.sessions_per_week or 3
+            if 2<=count<=4:
+                config={"kind":"weekly","weekdays":days} if days else {"kind":"flexible","sessions":count}
+        if config and config["kind"]=="flexible" and not config.get("anchor"):
+            config["anchor"]=clock.today().isoformat()
         plan = build_preview(profile, exercises, goal=body.goal, priority=body.priority, equipment=set(body.equipment),
                              cycle_weeks=body.cycle_weeks, barbell_step_kg=body.barbell_step_kg,
                              target_reps=body.target_reps, target_weight_kg=body.target_weight_kg,
                              benchmarks=body.model_dump()["benchmarks"],
                              session_count=schedule_slots(config) if config else None)
         if config:
-            clock.use_tz(tg.get("tz"))
             plan["schedule"] = config
             plan["schedule_dates"] = [d.isoformat() for d in upcoming_dates(config, clock.today(), len(plan["days"]))]
-            calendar_limitations(plan,plan["schedule_dates"])
+            calendar_quality(plan, config, clock.today())
         return plan
     except IntentError as exc:
         raise HTTPException(422, str(exc)) from exc
@@ -701,7 +712,8 @@ async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends
         if advice := training_feedback(item.reps, item.sets, events, now,
                 load_step_kg=getattr(item, "load_step_kg", None), band_assisted=band,
                 requires_external_load=not item.exercise.is_bodyweight and not band,max_gap_days=gap,
-                bodyweight_progression=item.exercise.source_id in {"Pushups", "Incline_Push-Up", "NEXTLY_Wall_Pushup", "Pullups", "Parallel_Bar_Dip"}):
+                bodyweight_progression=item.exercise.source_id in {"Pushups", "Incline_Push-Up", "NEXTLY_Wall_Pushup", "Pullups", "Parallel_Bar_Dip"},
+                skill_stage={WALL:"wall",INCLINE:"incline"}.get(item.exercise.source_id)):
             out.append({"exercise_id": item.exercise_id, **advice})
     return out
 
@@ -824,6 +836,9 @@ async def reschedule_program(program_id: int, body: TrainingScheduleIn, tg: dict
     if not program or not program.cycle_weeks:
         raise HTTPException(404, "Адаптивная программа не найдена")
     config = body.config()
+    if config["kind"]=="flexible" and not config.get("anchor"):
+        clock.use_tz(user.device_tz)
+        config["anchor"]=clock.today().isoformat()
     if schedule_slots(config) != len(program.days):
         raise HTTPException(422, "Чтобы изменить число тренировок, собери новый план")
     if (program.training_schedule or {}).get("not_before"):
@@ -1080,8 +1095,13 @@ class WorkoutSetIn(BaseModel):
 
 
 def validate_assistance(body: WorkoutSetIn, exercise: Exercise):
-    if body.assistance is not None and (exercise.source_id != ASSISTED or body.weight_kg != 0 or body.duration_seconds is not None):
-        raise HTTPException(422, "Помощь резинки записывается отдельно от веса и времени")
+    if body.assistance is not None and exercise.source_id in {WALL,INCLINE}:
+        m=re.fullmatch(r"(\d{1,3})\s*(?:см)?",body.assistance,flags=re.I)
+        if not m or not 1<=int(m[1])<=300:
+            raise HTTPException(422,"Укажи расстояние или высоту опоры в сантиметрах, от 1 до 300")
+        body.assistance=f"{int(m[1])} см"
+    if body.assistance is not None and (exercise.source_id not in {ASSISTED,WALL,INCLINE} or body.weight_kg != 0 or body.duration_seconds is not None):
+        raise HTTPException(422, "Помощь или положение опоры записывается отдельно от веса и времени")
 
 
 async def own_workout(log_id: int, user: User, session: AsyncSession) -> WorkoutLog:
@@ -1118,7 +1138,7 @@ async def log_set(
     if (body.reps is None) == (body.duration_seconds is None):
         raise HTTPException(422, "Укажи повторы или время")
     validate_assistance(body, exercise)
-    record = None if exercise.source_id == ASSISTED else await personal_record(session, user, body)  # do not compare band setups as weight/rep PR
+    record = None if exercise.source_id in {ASSISTED,WALL,INCLINE} else await personal_record(session, user, body)  # no PR between differing positions
     ws = WorkoutSet(workout_log_id=w.id, **body.model_dump())
     session.add(ws)
     await session.commit()
@@ -1146,6 +1166,9 @@ async def delete_set(log_id: int, set_id: int, tg: dict = Depends(telegram_user)
 
 async def todays_record(session: AsyncSession, user: User, exercise_id: int) -> bool:
     """Does a set logged today still beat everything before today (the same measures as personal_record)?"""
+    exercise=await session.get(Exercise,exercise_id)
+    if exercise and exercise.source_id in {ASSISTED,WALL,INCLINE}:
+        return False
     today = clock.local_start(clock.today())
     rows = list(await session.execute(
         select(WorkoutSet.reps, WorkoutSet.duration_seconds, WorkoutSet.weight_kg, WorkoutLog.started_at >= today)

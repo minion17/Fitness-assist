@@ -5,12 +5,12 @@ Limitations are disclosed instead of inventing equipment, ability or coverage.
 Set totals are explicit movement-role totals per rotation, not per-muscle volume.
 """
 from collections import Counter
-from datetime import date
+from datetime import date, timedelta
 from math import ceil, isfinite
 import re
 from types import SimpleNamespace as Obj
 
-from backend.core.adaptive_roles import ROLE_OPTIONS, ANCHOR_ROLES
+from backend.core.adaptive_roles import ROLE_OPTIONS, ANCHOR_ROLES, AXIAL_ACCESSORIES
 from backend.core.programs import estimate_day_minutes
 
 BARBELL = {"Barbell_Bench_Press_-_Medium_Grip","Barbell_Squat","Barbell_Deadlift"}
@@ -72,7 +72,7 @@ def calibration_mode(item, exercise):
     sid=item.get("source_id")
     if sid=="Band_Assisted_Pull-Up":
         return "assistance"
-    if sid=="NEXTLY_Wall_Pushup":
+    if sid in {"NEXTLY_Wall_Pushup","Incline_Push-Up"}:
         return "bodyweight_skill"
     if getattr(exercise,"is_bodyweight",False):
         return None
@@ -88,7 +88,7 @@ def calibration_mode(item, exercise):
 CALIBRATION_NOTES={
     "external_load":"Калибровка: не вычисляем вес из цели. Начни с лёгкого доступного веса; подбери рабочий подход с 2–3 повторами в запасе, запиши вес и усилие.",
     "assistance":"Калибровка: запиши резинку и положение опоры; сравнивай только одинаковые условия.",
-    "bodyweight_skill":"Калибровка: меняй сложность положения, не гонись за отказом.",
+    "bodyweight_skill":"Калибровка: записывай расстояние до стены или высоту опоры; сравнивай одинаковые условия.",
     "band_setup":"Калибровка: выбери посильную резинку, фиксируй её и положение."
 }
 
@@ -110,7 +110,7 @@ def annotate_calibration(plan,catalog):
     return len(count)
 
 
-def audit_plan(plan,catalog,*,have,level,minutes,count,required_anchors=(),benchmarks=None):
+def audit_plan(plan,catalog,*,have,level,minutes,count,required_anchors=(),benchmarks=None,capabilities=None):
     """Report hard blockers and user-readable limitations, without changing input."""
     errors=[];limitations=[];roles=Counter();calibration=set();anchors=Counter()
     benchmarks=benchmarks or {}
@@ -124,6 +124,8 @@ def audit_plan(plan,catalog,*,have,level,minutes,count,required_anchors=(),bench
     for index,day in enumerate(days,1):
         ids=set(); families={}; day_anchors=set();exercise_rows=day.get("exercises",[])
         valid=True;total=0
+        if any(e.get("source_id")=="Barbell_Deadlift" and e.get("priority") for e in exercise_rows) and any(e.get("source_id") in AXIAL_ACCESSORIES for e in exercise_rows):
+            err("fatigue_conflict","В день приоритетной становой не добавляем ещё одну тяжело нагружающую поясницу тягу.",index)
         if not exercise_rows:
             err("empty_day","В тренировке нет упражнений.",index)
         for item in exercise_rows:
@@ -154,6 +156,10 @@ def audit_plan(plan,catalog,*,have,level,minutes,count,required_anchors=(),bench
                 (unit=="seconds" and int(m[2] or m[1])>120) or
                 not isinstance(rest,int) or not 45<=rest<=600):
                 err("prescription","Некорректны подходы, повторы, время или отдых.",index);valid=False;continue
+            if capabilities is not None and sid in {"Pushups","Pullups","Parallel_Bar_Dip"}:
+                confirmed=capabilities.get(sid)
+                if confirmed is None or confirmed<3 or int(m[2] or m[1])>max(1,confirmed-2):
+                    err("unconfirmed_capacity",f"Нет подтверждения посильных повторений для «{e.name}».",index)
             total+=sets
             if role: roles[role]+=sets
             if item.get("priority"):
@@ -196,6 +202,8 @@ def audit_plan(plan,catalog,*,have,level,minutes,count,required_anchors=(),bench
         ]:
             if not any(roles[r] for r in keys):
                 limitation("missing_"+role,message)
+    if plan.get("priority") in {"bench","squat","deadlift","powerlifting"} and not (roles["row"] or roles["vertical_pull"]):
+        limitation("missing_back_support","В доступном инвентаре нет подходящей вспомогательной тяги для спины без лишней нагрузки. Не заменяем её случайным упражнением.")
     status="blocked" if errors else "limited" if limitations else "calibration" if calibration else "ready_to_review"
     return {"status":status,"errors":errors,"limitations":limitations,
             "sets_per_rotation":dict(roles),"calibration_exercises":len(calibration)}
@@ -206,12 +214,39 @@ def calendar_limitations(plan,dates):
     We don't infer weekly volume from rotating calendar slots or force a schedule.
     """
     quality=plan.get("quality")
-    if not quality or len(dates)!=len(plan.get("days",[])):
+    if not quality or not plan.get("days") or not dates:
         return
     region=lambda d: {"lower" if ROLE_BY_SOURCE.get(e["source_id"]) in {"knee","hip","hamstrings","calves"} else "upper"
                      for e in d["exercises"] if ROLE_BY_SOURCE.get(e["source_id"]) not in {"core",None}}
-    for a,b,da,db in zip(plan["days"],plan["days"][1:],dates,dates[1:]):
+    rotation=[plan["days"][i%len(plan["days"])] for i in range(len(dates))]
+    for a,b,da,db in zip(rotation,rotation[1:],dates,dates[1:]):
         if (date.fromisoformat(db)-date.fromisoformat(da)).days==1 and region(a)&region(b):
             quality["limitations"].append({"code":"adjacent_sessions","message":"В графике соседние дни нагружают одну область. По возможности оставь день восстановления или проверь усилие перед вторым занятием."})
             quality["status"]="limited"
             break
+
+
+def calendar_quality(plan,config,today):
+    """Projected movement-role sets in two distinct seven-day windows.
+
+    A day is counted only where the selected schedule actually places it.
+    Seven-on/seven-off is not averaged into a fictional weekly muscle dose.
+    """
+    from backend.core.training_schedule import upcoming_dates
+    dates=upcoming_dates(config,today,len(plan["days"])*4)
+    calendar_limitations(plan,[d.isoformat() for d in dates])
+    start=dates[0]
+    volume=[]
+    for week in range(2):
+        first=start+timedelta(days=7*week)
+        last=first+timedelta(days=6)
+        roles=Counter();sessions=0
+        for index,day in enumerate(dates):
+            if first<=day<=last:
+                sessions+=1
+                for e in plan["days"][index%len(plan["days"])]["exercises"]:
+                    role=ROLE_BY_SOURCE.get(e["source_id"])
+                    if role:
+                        roles[role]+=e["sets"]
+        volume.append({"from":first.isoformat(),"to":last.isoformat(),"sessions":sessions,"sets_by_role":dict(roles)})
+    plan["quality"]["calendar_volume"]=volume

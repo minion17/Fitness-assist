@@ -119,3 +119,18 @@ test('adaptive unknown external load requires explicit weight before saving a se
   fireEvent.click(screen.getByRole('button',{name:/Отметить подход 1/}))
   await waitFor(()=>expect(savedBodies()).toEqual([{exercise_id:7,set_number:1,reps:4,weight_kg:30}]))
 })
+
+test('calibrated wall press logs actual distance and never saves an unknown setup',async()=>{
+  apiMock.mockImplementation(async url=>url.endsWith('/feedback')?[]:url.startsWith('/api/exercises/last')?{}:url==='/api/workout-logs'?{id:99,title:'Старт'}:url.endsWith('/sets')?{id:101,record:null,xp_awarded:0}:{ok:true})
+  const adaptive:Program={...program,goal:'nextly_adaptive_v1',cycle:{weeks:4,completed_rounds:0,next_day_id:11},
+    days:[{id:11,day_name:'Старт',day_order:0,exercises:[{exercise_id:7,name:'Отжимания от стены',source_id:'NEXTLY_Wall_Pushup',
+      is_bodyweight:true,sets:2,reps:'5-8',rest_seconds:90,notes:'Калибровка: запиши расстояние.'}]}]}
+  render(<Workouts programs={[adaptive]} logs={[]} programId={1} onSelectProgram={()=>{}} canEdit onChanged={()=>{}}/>)
+  fireEvent.click(screen.getByRole('button',{name:'Начать тренировку'}))
+  fireEvent.click(screen.getByRole('button',{name:/Отметить подход 1/}))
+  expect(screen.getByText(/Укажи расстояние до стены/)).toBeTruthy()
+  expect(savedBodies()).toEqual([])
+  fireEvent.change(screen.getByLabelText('Опора следующего подхода, см'),{target:{value:'50'}})
+  fireEvent.click(screen.getByRole('button',{name:/Отметить подход 1/}))
+  await waitFor(()=>expect(savedBodies()).toEqual([{exercise_id:7,set_number:1,reps:5,weight_kg:0,assistance:'50'}]))
+})

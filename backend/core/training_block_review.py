@@ -3,6 +3,7 @@ from math import isfinite
 from backend.core.training_feedback import comparison_gap
 
 BAND = "Band_Assisted_Pull-Up"
+SKILL_STAGES={"NEXTLY_Wall_Pushup":"wall","Incline_Push-Up":"incline"}
 BODYWEIGHT_PROGRESS = {"NEXTLY_Wall_Pushup","Pushups", "Incline_Push-Up", "Pullups", "Parallel_Bar_Dip"}
 
 
@@ -18,7 +19,7 @@ def _snapshot(item, event):
     if not isinstance(kg, (int,float)) or not isfinite(kg) or not 0 <= kg <= 500:
         return None
     labels = {" ".join((s.get("assistance") or "").casefold().split()) for s in sets}
-    if item.get("source_id") == BAND:
+    if item.get("source_id") == BAND or item.get("source_id") in SKILL_STAGES:
         if kg != 0 or len(labels) != 1 or not next(iter(labels)):
             return None
     elif labels != {""} or (kg == 0 and not (item.get("is_bodyweight") or item.get("source_id") in BODYWEIGHT_PROGRESS)):
@@ -54,6 +55,7 @@ def review_item(item, events, now, decide, *, max_gap_days=7):
         if day not in seen:
             distinct.append(e);seen.add(day)
     band=item.get("source_id")==BAND
+    skill_stage=SKILL_STAGES.get(item.get("source_id"))
     eligible=(draft["unit"]=="reps" and not draft["superset"] and
               not item.get("ambiguous") and (band or not (set(item.get("equipment") or []) & {"Резина","Эспандер"}))
               and (band or "assist" not in (item.get("source_id") or "").lower()))
@@ -75,12 +77,13 @@ def review_item(item, events, now, decide, *, max_gap_days=7):
     # Recovery signal: repeated completed hard sessions for this exact exercise.
     def hard(e):
         return any(s["effort"]=="hard" for s in e["sets"])
-    if prev and _snapshot(item,prev) and hard(distinct[0]) and hard(prev):
+    previous=_snapshot(item,prev) if prev else None
+    if previous and (not (band or skill_stage) or previous["assistance"]==last["assistance"]) and hard(distinct[0]) and hard(prev):
         draft["sets"]=max(1,draft["sets"]-1)
         return done("recovery","Два недавних тяжёлых занятия. Предлагаем меньше подходов и посильный вес без автоматической прибавки.")
     recommendation=decide(item["reps"],item["sets"],distinct[:3],now,max_gap_days=max_gap_days,
         load_step_kg=item.get("load_step_kg"),band_assisted=band,
-        bodyweight_progression=item.get("source_id") in BODYWEIGHT_PROGRESS)
+        bodyweight_progression=item.get("source_id") in BODYWEIGHT_PROGRESS,skill_stage=skill_stage)
     if not recommendation:
         return done("not_comparable","Для этого формата повторений нет автоматического расчёта нагрузки.")
     target=recommendation.get("next_target")

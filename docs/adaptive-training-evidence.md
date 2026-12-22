@@ -111,3 +111,35 @@ entry rather than two competing generators. A legacy questionnaire is not eviden
 of rack, dips bars or distinct machines. No automatic prescription for reported
 injury or a minor. An exact static schedule and time limit are required to
 recommend a stock programme; otherwise the compatible adaptive entry is available.
+
+### Single-lift specializations, support geometry and calendar
+The new single-lift microcycles retain the actual target as the first movement on
+two distinct exposures. For bench and squat, the second exposure uses more reps
+at a lower provisional load; for deadlift, a lighter technical exposure avoids
+an extra hinge or unsupported bent-over row on the same day. Four-day cycles
+alternate priority-region and complementary-region sessions. Two-day cycles
+preserve whole-body support as time and equipment allow; three days separate
+the main exposures with complementary work. The extra accessory effort target
+is deliberately conservative (3–4 RIR), particularly for limited time/unknown
+recovery. These are programming choices derived from specificity, workload
+management and progressive loading, not evidence of an optimal individual split.
+If the confirmed equipment cannot supply compatible support, the plan discloses
+the gap. A secondary focus only adds optional roles after the priority roles.
+
+Calendar suggestions for flexible 2/3/4-session schedules now use an anchored
+seven-day pattern rather than repeating every two days indefinitely. The app
+shows two upcoming seven-day windows of movement-role sets and planned sessions,
+not an inferred weekly muscle-volume number. For 7/7, an inactive week is shown
+as such rather than averaging it into an imaginary weekly split. Missed slots
+do not close the next workout. A calendar remains a suggestion, not a measure
+of physiological readiness.
+
+Bodyweight experience is not evidence of capacity. Strict pull-ups, dips and
+floor push-ups are checked against a reported capacity; wall and incline push-up
+benchmarks are different variants and cannot be converted into floor reps.
+Record distance from wall or support height in centimetres for comparable sets.
+Two recent easy sessions at the same geometry suggest a small increase in
+difficulty, but do not assign a harder variant or guarantee floor repetitions.
+The user confirms the actual next variant and working reps in the existing
+intake. Support geometry and band labels are not compared as general strength
+PRs. Keep exact logs; no new database column is needed for the setup label.

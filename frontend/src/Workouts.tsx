@@ -378,6 +378,8 @@ const clockLabel = (seconds: number) =>
 const timedExercise = (exercise: PlannedExercise) => exercise.unit === 'seconds' || /сек/i.test(exercise.reps)
 
 const bandAssisted = (e: PlannedExercise) => e.source_id === 'Band_Assisted_Pull-Up'
+const supportSkill = (e: PlannedExercise) => e.source_id==='NEXTLY_Wall_Pushup'?'wall':e.source_id==='Incline_Push-Up'?'incline':null
+const supportLabel = (e: PlannedExercise) => supportSkill(e)==='wall'?'Стопы от стены, см':'Высота опоры, см'
 type SetState = { reps: string; weight: string; assistance?: string; saved: boolean; id?: number }
 
 type Rest = { until: number; total: number; next: string }
@@ -541,6 +543,9 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
     const reps = measuredSeconds ?? Number(s.reps)
     const timed = timedExercise(day.exercises[ei])
     const assisted = bandAssisted(day.exercises[ei])
+    const skill = program.goal==='nextly_adaptive_v1' && supportSkill(day.exercises[ei])
+    const setup = assisted || skill
+    if (skill && (!/^\d{1,3}$/.test(s.assistance?.trim() ?? '') || Number(s.assistance)<1 || Number(s.assistance)>300)) return setError('Укажи расстояние до стены или высоту опоры в сантиметрах')
     if (program.goal === 'nextly_adaptive_v1' && assisted && !s.assistance?.trim()) return setError('Укажи резинку и положение опоры для сравнения нагрузки')
     if (program.goal === 'nextly_adaptive_v1' && !assisted && exerciseLoad(day.exercises[ei]) === 'external' && !s.weight.trim()) return setError('Укажи фактический рабочий вес в кг, прежде чем сохранять подход')
     const weight = !assisted && usesWeight(day.exercises[ei]) && s.weight ? Number(s.weight.replace(',', '.')) : 0
@@ -552,7 +557,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
       const id = await ensureLog()
       const local = localId()
       const sent = await sendOrQueue<{ id: number; record: { kind: string } | null }>({ path: `/api/workout-logs/${id}/sets`, local, kind: 'workout',
-        name: day.exercises[ei].name, body: { exercise_id: day.exercises[ei].exercise_id, set_number: si + 1, ...(timed ? { duration_seconds: reps } : { reps }), weight_kg: weight, ...(assisted && s.assistance?.trim() ? {assistance: s.assistance.trim()} : {}) } }, send)
+        name: day.exercises[ei].name, body: { exercise_id: day.exercises[ei].exercise_id, set_number: si + 1, ...(timed ? { duration_seconds: reps } : { reps }), weight_kg: weight, ...(setup && s.assistance?.trim() ? {assistance: s.assistance.trim()} : {}) } }, send)
       const r = sent.queued ? null : sent.value
       setOffline(sent.queued)
       update(ei, si, { saved: true, reps: String(reps), id: sent.queued ? local : r?.id })
@@ -560,7 +565,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
       const time = Date.now()
       setNow(time)
       setTimer({ phase: 'rest', end: time + rest * 1000, result: `Подход ${si + 1} · ${reps} ${timed ? 'с' : 'повт.'}`, ei, si })
-      if (assisted && s.assistance?.trim()) setSets(prev => prev.map((row, i) => i !== ei ? row : row.map((x, j) => j > si && !x.saved && x.assistance === undefined ? { ...x, assistance: s.assistance } : x)))
+      if (setup && s.assistance?.trim()) setSets(prev => prev.map((row, i) => i !== ei ? row : row.map((x, j) => j > si && !x.saved && x.assistance === undefined ? { ...x, assistance: s.assistance } : x)))
       if (weight) setSets(prev => prev.map((row, i) => i !== ei ? row : row.map((x, j) => j > si && !x.saved && x.weight === '' ? { ...x, weight: s.weight } : x)))
       if (r?.record) { onRecord?.(`Личный рекорд: ${day.exercises[ei].name}`); setRecords((x) => x.includes(day.exercises[ei].name) ? x : [...x, day.exercises[ei].name]) }
       const nextName = day.exercises[ei + 1]?.name ?? day.exercises[ei].name
@@ -690,17 +695,18 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
         const nextSet = sets[ei].findIndex(s => !s.saved)
         const timed = timedExercise(e)
         const weighted = usesWeight(e) && !bandAssisted(e)
-        const loadField = weighted || bandAssisted(e)
+        const skill = program.goal==='nextly_adaptive_v1' && supportSkill(e)
+        const loadField = weighted || bandAssisted(e) || Boolean(skill)
         const setTable = (
           <>
-          <div className={loadField ? "session-set-labels" : "session-set-labels no-weight"} aria-hidden="true"><span>Подход</span><span>{timed ? 'Время' : 'Повторы'}</span>{loadField && <span>{bandAssisted(e) ? "Помощь" : weightLabel(e)}</span>}<span>Готово</span></div>
+          <div className={loadField ? "session-set-labels" : "session-set-labels no-weight"} aria-hidden="true"><span>Подход</span><span>{timed ? 'Время' : 'Повторы'}</span>{loadField && <span>{bandAssisted(e) ? "Помощь" : skill ? "Опора, см" : weightLabel(e)}</span>}<span>Готово</span></div>
           {sets[ei].map((s, si) => (
             <div className={`set-row${si === nextSet ? ' current' : ''}${loadField ? '' : ' no-weight'}`} key={si}>
               <span className="sub">{si + 1}</span>
               <div className="input-wrap"><input inputMode="numeric" aria-label={`${e.name}, подход ${si + 1}, ${timed ? 'секунды' : 'повторы'}`} value={s.reps}
                 disabled={s.saved} onChange={(ev) => update(ei, si, { reps: ev.target.value })} /><i>{timed ? 'сек' : 'повт.'}</i></div>
               {bandAssisted(e) ? <div className="input-wrap band-setup"><input aria-label={`${e.name}, подход ${si + 1}, помощь резинки`} value={s.assistance ?? ''}
-                disabled={s.saved} maxLength={80} placeholder="Цвет, опора" onChange={ev => update(ei, si, {assistance:ev.target.value})} /></div> :
+                disabled={s.saved} maxLength={80} placeholder="Цвет, опора" onChange={ev => update(ei, si, {assistance:ev.target.value})} /></div> : skill ? <div className="input-wrap band-setup"><input aria-label={`${e.name}, подход ${si + 1}, ${supportLabel(e)}`} inputMode="numeric" maxLength={3} value={s.assistance??''} disabled={s.saved} onChange={ev=>update(ei,si,{assistance:ev.target.value})}/><i>см</i></div> :
               weighted && <div className="input-wrap"><input inputMode="decimal" aria-label={`${e.name}, подход ${si + 1}, вес`} value={s.weight}
                 disabled={s.saved} placeholder="0" onChange={(ev) => update(ei, si, { weight: ev.target.value })} /><i>кг</i></div>}
               <button className="check" aria-label={`Сохранить подход ${si + 1}`} aria-pressed={s.saved}
@@ -747,6 +753,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
             {swapped[ei]?.source_id === 'Pullups' && bandAssisted(planned.exercises[ei]) && !sets[ei].some(s=>s.saved) &&
               <button className="link" onClick={()=>swap(ei,null)} disabled={busy}>Вернуться к резинке</button>}
             {bandAssisted(e) && <small className="sub">Укажи свою резинку и опору: стопа или колено. Сравниваем только одинаковые условия.</small>}
+            {skill && <small className="sub">Запиши {supportSkill(e)==='wall'?'расстояние стоп от стены':'высоту устойчивой опоры'}; только одинаковые условия можно сравнивать.</small>}
             {bandAssisted(e) && program.strength_target && !program.strength_target.reached
               && program.strength_target.reps === 1 && program.strength_target.weight_kg === 0
               && !program.days.some(d=>d.exercises.some(x=>x.exercise_id === program.strength_target?.exercise_id))
@@ -771,7 +778,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
             <details className="session-manual"><summary><Icon name="settings" size={17} /><span>{weighted ? 'Вес и подходы' : 'Все подходы'}</span><Chevron dir="right" /></summary>{setTable}</details>
           </> : list ? setTable : <>
             {sets[ei].some(s => s.saved) && <div className="session-splits">{sets[ei].map((s, i) => s.saved &&
-              <span key={i}>✓ {i + 1} · {s.reps}{s.assistance ? ` · ${s.assistance}` : weighted && s.weight && s.weight !== '0' ? ` × ${s.weight}` : ''}</span>)}</div>}
+              <span key={i}>✓ {i + 1} · {s.reps}{s.assistance ? ` · ${s.assistance}${skill ? " см" : ""}` : weighted && s.weight && s.weight !== '0' ? ` × ${s.weight}` : ''}</span>)}</div>}
             <details className="session-manual" open={bandAssisted(e) || undefined}><summary><Icon name="settings" size={17} /><span>Все подходы</span><Chevron dir="right" /></summary>{setTable}</details>
           </>}
           {!timed && !list && (() => {
@@ -780,6 +787,10 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
             const s = sets[ei][si], timed = timedOf(ei)
             return (
               <div className="session-dock">
+                {skill && <label className="sub input-wrap">{supportLabel(e)}
+                    <input aria-label="Опора следующего подхода, см" inputMode="numeric" maxLength={3} placeholder="см" value={s.assistance??''}
+                      onChange={event=>update(ei,si,{assistance:event.target.value})} /><i>см</i>
+                  </label>}
                 {program.goal === 'nextly_adaptive_v1' && !bandAssisted(e) && exerciseLoad(e)==='external' &&
                   <label className="sub input-wrap">Рабочий вес
                     <input aria-label="Вес следующего подхода, кг" inputMode="decimal" placeholder="кг" value={s.weight}

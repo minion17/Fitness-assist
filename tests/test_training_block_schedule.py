@@ -19,7 +19,7 @@ def test_legacy_program_preserves_profile_days_if_matching():
 
 def test_legacy_profile_mismatch_is_flexible_not_fake_weekdays():
     result=next_block_schedule(None,[0,2,4],2,date(2026,12,22),date(2026,12,21))
-    assert result=={"kind":"flexible","sessions":2,"not_before":"2026-12-23"}
+    assert result=={"kind":"flexible","sessions":2,"anchor":"2026-12-21","not_before":"2026-12-23"}
 
 def test_old_history_does_not_delay_schedule():
     result=next_block_schedule({"kind":"2_2","anchor":"2026-12-21"},None,2,date(2026,12,22),date(2026,12,1))

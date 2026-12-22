@@ -95,3 +95,18 @@ it('shows missing movement coverage and calibration instead of claiming a balanc
   expect(screen.getByText(/Калибровка нагрузки: 2/)).toBeTruthy()
   expect(screen.getByText(/Калибровка: подбери рабочий вес/)).toBeTruthy()
 })
+
+it('different push-up geometry is explicit and switching variants clears stale reps',async()=>{
+  vi.mocked(api).mockResolvedValue({goal_label:'Поддерживать форму',explanation:'Посильный старт',cycle_weeks:4,
+    days:[{name:'A',estimated_minutes:20,exercises:[{exercise_id:9,name:'Отжимания от опоры',sets:2,reps:'4-6',rest_seconds:90}]}]})
+  render(<TrainingIntentPreview profileGoal="maintenance" onSave={vi.fn()} initialIntake={{priority:'pushups',benchmarks:{pushups:{reps:12,mode:'wall'}}}}/>)
+  fireEvent.change(screen.getByLabelText('Отжимания: вариант'),{target:{value:'incline'}})
+  expect((screen.getByLabelText('Отжимания: текущие повторы') as HTMLInputElement).value).toBe('')
+  fireEvent.change(screen.getByLabelText('Отжимания: текущие повторы'),{target:{value:'8'}})
+  fireEvent.click(screen.getByLabelText('Устойчивая опора'))
+  fireEvent.click(screen.getByRole('button',{name:'Показать план'}))
+  await screen.findByText(/Отжимания от опоры/)
+  const payload=JSON.parse(vi.mocked(api).mock.calls.at(-1)![1]!.body as string)
+  expect(payload.benchmarks.pushups).toEqual({reps:8,mode:'incline'})
+  expect(payload.equipment).toEqual(['Платформа'])
+})

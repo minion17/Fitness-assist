@@ -24,4 +24,4 @@ def test_weekly_and_flexible():
     assert upcoming_dates({"kind":"weekly","weekdays":[0,2,4]},date(2026,12,22),3)==[
         date(2026,12,23),date(2026,12,25),date(2026,12,28)]
     assert upcoming_dates({"kind":"flexible","sessions":2},date(2026,12,22),2,last_completed=date(2026,12,22))==[
-        date(2026,12,24),date(2026,12,26)]
+        date(2026,12,25),date(2026,12,29)]

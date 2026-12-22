@@ -13,17 +13,21 @@ def schedule_slots(config):
 def upcoming_dates(config, today, count, *, last_completed=None):
     kind = config["kind"]
     # Calendar suggestions, not a guarantee of recovery. Weekly days are explicitly chosen.
-    gap = 1 if kind == "weekly" else 2
+    gap = 1 if kind == "weekly" or kind=="flexible" and config["sessions"]==4 else 2
     start = max(today, last_completed + timedelta(days=gap)) if last_completed else today
     if config.get("not_before"):
         start = max(start, date.fromisoformat(config["not_before"]))
-    anchor = date.fromisoformat(config["anchor"]) if kind in ("2_2", "7_7") else None
+    anchor = date.fromisoformat(config["anchor"]) if config.get("anchor") and kind in ("2_2","7_7","flexible") else None
+    if kind=="flexible" and anchor is None:
+        # Compatibility for old, unanchored saved plans. New plans persist the start.
+        anchor=last_completed or today
     if anchor:
         start = max(start, anchor)
     found = []
     while len(found) < count:
         if kind == "flexible":
-            allowed = True
+            offsets={2:(0,3),3:(0,2,4),4:(0,2,4,6)}[config["sessions"]]
+            allowed=(start-anchor).days%7 in offsets
         elif kind == "weekly":
             allowed = start.weekday() in config["weekdays"]
         elif kind == "2_2":

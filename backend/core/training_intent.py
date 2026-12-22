@@ -2,7 +2,7 @@
 import re
 from types import SimpleNamespace as Obj
 
-from backend.core.adaptive_roles import basic_days, start_barbell_weight, level_for
+from backend.core.adaptive_roles import basic_days, start_barbell_weight, level_for, bodyweight_capacity, SUPPORTED_ROWS
 from backend.core.programs import ALWAYS_AVAILABLE
 from backend.core.training_quality import adaptive_minutes, audit_plan, annotate_calibration, repair_optional_duplicates
 
@@ -39,7 +39,7 @@ PRIORITIES = {
 EQUIPMENT = {
     "Коврик", "Собственный вес", "Гантели", "Гантель", "Гиря", "Гири", "Скамья",
     "Штанга", "Стойки", "EZ-гриф", "Турник", "Брусья", "Резина", "Эспандер",
-    "Блок", "Тренажёр", "Римский стул",
+    "Блок", "Тренажёр", "Римский стул", "Платформа",
 }
 
 # Product defaults, not a list of exercises copied from a third-party plan.
@@ -101,7 +101,17 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
             required = required | {"Резина"}
     for sid in (PUSHUPS,DIPS):
         if sid in ids:
-            n=(benchmarks.get(BENCHMARK_KEYS[sid]) or {}).get("reps")
+            b=benchmarks.get(BENCHMARK_KEYS[sid]) or {}
+            n=b.get("reps")
+            if sid==PUSHUPS and b.get("mode") in {"wall","incline"}:
+                if b["mode"]=="incline" and n is not None and n>=3:
+                    if "Платформа" not in equipment:
+                        raise IntentError("Для отжиманий от опоры подтверди, что есть устойчивая опора.")
+                    ids[ids.index(sid)]=INCLINE
+                    required=required|{"Платформа"}
+                else:
+                    ids[ids.index(sid)]=WALL
+                continue
             if n is None and sid==PUSHUPS:
                 n={"lt10":0,"10_20":10,"gt20":20}.get(getattr(profile,"pushups",None))
             if n is None or n<3:
@@ -161,7 +171,7 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
         catalog={e.id:e for e in exercises}
         repairs=repair_optional_duplicates(plan,ids)
         report=audit_plan(plan,catalog,have=have,level=level_for(profile),minutes=minutes,count=count,
-                          required_anchors=ids,benchmarks=benchmarks)
+                          required_anchors=ids,benchmarks=benchmarks,capabilities=bodyweight_capacity(profile,benchmarks))
         if report["errors"]:
             raise IntentError("План не прошёл проверку: "+report["errors"][0]["message"])
         annotate_calibration(plan,catalog)
@@ -194,19 +204,23 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
             if sid in {ASSISTED, INCLINE, WALL}:
                 sets, reps = 2, "5-8"
             elif barbell:
-                sets, reps = (2, "6-8") if light else ((2 if level=="beginner" else 3), "4-6")
+                sets, reps = (2, "4-6" if sid==DEADLIFT else "6-8") if light else ((2 if level=="beginner" else 3), "4-6")
             else:
                 sets, reps = (2, "5-8") if light else (3, "5-8")
-            baseline = benchmarks.get(BENCHMARK_KEYS.get(sid, "")) or {}
+            baseline = benchmarks.get("pushups" if sid in {INCLINE,WALL} and priority=="pushups" else BENCHMARK_KEYS.get(sid, "")) or {}
             recent_reps = baseline.get("reps")
             if recent_reps is None and sid==PULLUPS:
                 recent_reps={"6_10":6,"gt10":10}.get(getattr(profile,"pullups",None))
             if recent_reps is None and sid==PUSHUPS:
                 recent_reps={"10_20":10,"gt20":20}.get(getattr(profile,"pushups",None))
             recent_kg = baseline.get("weight_kg")
+            if (sid==WALL and baseline.get("mode")=="wall" or sid==INCLINE and baseline.get("mode")=="incline") and recent_reps is not None:
+                high=max(1,min(10,recent_reps-2))
+                low=max(1,high-2)
+                reps=f"{low}-{high}" if high!=low else str(high)
             planned_weights = None
             if barbell:
-                start = start_barbell_weight(baseline, barbell_step_kg, "volume" if light else "work", level)
+                start = start_barbell_weight(baseline, barbell_step_kg, ("light" if sid==DEADLIFT else "volume") if light else "work", level)
                 if start is not None:
                     planned_weights = [start] * sets
             if sid in {PULLUPS, DIPS} and recent_reps and recent_kg and baseline.get("mode") == "weighted":
@@ -224,18 +238,24 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
                 high = max(1, min(15, recent_reps - 2))
                 low = max(1, high - (2 if light else 1))
                 reps = f"{low}-{high}" if low != high else str(high)
+            emphasis=("light" if sid==DEADLIFT or not barbell else "volume") if light else "work"
             note = "Приоритетное движение: старт с 2–3 повторами в запасе; вес уточни по фактическому усилию."
+            if barbell and light:
+                note=("Технический день: более лёгкая становая, не наращивай вес ради выполнения плана. Оставляй 3–4 повтора в запасе."
+                      if sid==DEADLIFT else "Объёмный день: меньше вес, больше повторов. Оставляй 3–4 повтора в запасе; не повторяй тяжёлый день.")
             if sid == ASSISTED:
                 note = "Подбери резинку, с которой 5 чистых повторов оставляют 2–3 в запасе. Запиши резинку и опору; снижай помощь только после двух сопоставимых лёгких занятий."
             elif sid == WALL:
-                note = "Старт от стены. При двух лёгких тренировках переходи к устойчивой высокой опоре, затем постепенно к полу."
+                note = "Старт от стены: подбери расстояние стоп, запиши его. Когда два раза легко при одинаковом расстоянии, проверь более трудный вариант."
                 if priority in {"dips","streetlifting"}:
                     note = "Подготовка жимовых мышц, не замена брусьям. Если пол пока недоступен, начни от стены; затем нужен посильный вариант брусьев с помощью."
+            elif sid == INCLINE:
+                note = "Отжимания от устойчивой высокой опоры. Запиши высоту в см. После двух сопоставимых лёгких занятий проверь немного более низкую опору; пол — только после чистых повторов."
             elif planned_weights and sid in {PULLUPS,DIPS}:
                 note = "Указан ранее выполненный дополнительный вес, если он доступен сейчас. Оставь 2–3 повтора в запасе; если тяжело, начни без него."
             items.append(dict(exercise_id=e.id, source_id=sid, name=e.name, sets=sets,
                               reps=reps, rest_seconds=120 if light else 180, priority=True,
-                              emphasis="light" if light else "work", notes=note,
+                              emphasis=emphasis, notes=note,
                               load_step_kg=barbell_step_kg if barbell else None, planned_weights=planned_weights))
         for item in day["exercises"]:
             e = pool[item["exercise_id"]]
@@ -261,6 +281,8 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
         if strict is None:
             raise IntentError("Не найдена карточка целевого движения")
         target = dict(exercise_id=strict.id, reps=1 if priority=="first_pullup" else target_reps, weight_kg=target_weight_kg or 0)
+    if priority in {"bench","squat","deadlift"}:
+        reason += " Отдельные силовой и объёмный/технический дни. Подсобка не заменяет целевой подъём; нагрузка других групп ограничена, чтобы сохранять восстановление."
     if not equipment & {"Турник","Брусья","Гантели","Гантель","Гиря","Гири","Штанга","Резина","Эспандер","Блок","Тренажёр"}:
         reason += " Без инвентаря возможности нагрузить спину ограничены: для полноценной тяги пригодится резинка или турник."
     if INCLINE in ids or WALL in ids or ASSISTED in ids:
@@ -274,10 +296,10 @@ def _powerlifting_preview(profile, by_source, count, minutes, goal, label, reaso
     # 2/3/4 sessions are different schedules, not a random reordering of the bodybuilding split.
     # On four sessions, squat/bench/deadlift have separate work days; lower-fatigue practice repeats squat and bench.
     slot_map = {
-        2: [("Присед + жим", [(SQUAT,"work"),(BENCH,"work")], [("Plank","Корпус: устойчивость в приседе")]),
-            ("Становая + жим объём", [(DEADLIFT,"work"),(BENCH,"light")], [("Bent_Over_Barbell_Row","Верх спины: контроль положения штанги")])],
-        3: [("Присед + техника жима", [(SQUAT,"work"),(BENCH,"light")], [("Plank","Корпус: устойчивость в приседе")]),
-            ("Становая + жим", [(DEADLIFT,"work"),(BENCH,"work")], [("Bent_Over_Barbell_Row","Верх спины: контроль положения штанги")]),
+        2: [("Присед + жим", [(SQUAT,"work"),(BENCH,"work")], [("Bent_Over_Barbell_Row","Верх спины: умеренно в день без становой"),("Plank","Корпус: устойчивость в приседе")]),
+            ("Становая + жим объём", [(DEADLIFT,"work"),(BENCH,"light")], [("supported_row","Спина: тяга сидя или с опорой"),("Dead_Bug","Корпус: контроль положения таза")])],
+        3: [("Присед + техника жима", [(SQUAT,"work"),(BENCH,"light")], [("Bent_Over_Barbell_Row","Верх спины: умеренно в день без становой"),("Plank","Корпус: устойчивость в приседе")]),
+            ("Становая + жим", [(DEADLIFT,"work"),(BENCH,"work")], [("supported_row","Спина: тяга сидя или с опорой"),("Dead_Bug","Корпус: контроль положения таза")]),
             ("Присед техника + жим объём", [(SQUAT,"light"),(BENCH,"volume")], [("Lying_Leg_Curls","Задняя поверхность бедра"),("Dead_Bug","Устойчивость корпуса")])],
         4: [("Присед · силовой день", [(SQUAT,"work")], [("Lying_Leg_Curls","Задняя поверхность бедра"),("Stiff-Legged_Barbell_Deadlift","Задняя цепь, умеренно"),("Plank","Корпус: устойчивость в приседе")]),
             ("Жим · силовой день", [(BENCH,"work")], [("Bent_Over_Barbell_Row","Верх спины: стабильность на скамье"),("Close-Grip_Barbell_Bench_Press","Трицепс: вспомогательный жим")]),
@@ -309,6 +331,8 @@ def _powerlifting_preview(profile, by_source, count, minutes, goal, label, reaso
             raise IntentError("На основные движения троеборья с полноценным отдыхом не хватает выбранной длительности")
         # Accessories are optional and role-bound; a short session always preserves the competition movements.
         for sid,role in extras:
+            if sid=="supported_row":
+                sid=next((x for x in SUPPORTED_ROWS if x in by_source),None)
             e=by_source.get(sid)
             if e is None or (level=="beginner" and e.difficulty not in ("beginner",)):
                 continue

@@ -10,7 +10,7 @@ export const PRIORITIES = [
 const NAMES = { bench:'Жим лёжа', squat:'Присед', deadlift:'Становая тяга',
   pullups:'Подтягивания', pushups:'Отжимания', dips:'Брусья' } as const
 type Movement = keyof typeof NAMES
-type Mode = 'bodyweight' | 'weighted' | 'band'
+type Mode = 'bodyweight' | 'weighted' | 'band' | 'wall' | 'incline'
 type Benchmark = { reps?: number; weight_kg?: number; mode?: Mode }
 export type TrainingIntake = {
   priority: (typeof PRIORITIES)[number][0]
@@ -72,11 +72,12 @@ export default function TrainingFocusFields({value, onChange}: {value:TrainingIn
       const b = value.benchmarks[m]
       const mode = b?.mode ?? 'bodyweight'
       return <fieldset key={m} className="field"><legend>{NAMES[m]}</legend>
-        {(m === 'pullups' || m === 'dips') && <label>{NAMES[m]}: вариант
-          <select value={mode} onChange={e=>update(m,{mode:e.target.value as Mode, weight_kg:undefined})}>
-            <option value="bodyweight">С собственным весом</option>
+        {(m === 'pullups' || m === 'dips' || m === 'pushups') && <label>{NAMES[m]}: вариант
+          <select value={mode} onChange={e=>update(m,{mode:e.target.value as Mode, weight_kg:undefined,reps:undefined})}>
+            <option value="bodyweight">{m==='pushups'?'От пола':'С собственным весом'}</option>
+            {m==='pushups' && <><option value="wall">От стены</option><option value="incline">От устойчивой высокой опоры</option></>}
             {m === 'pullups' && <option value="band">С резиновой петлёй</option>}
-            <option value="weighted">С дополнительным весом</option>
+            {m!=='pushups' && <option value="weighted">С дополнительным весом</option>}
           </select>
         </label>}
         {(barbell(m) || mode === 'weighted') && <label>{NAMES[m]}: текущий вес, кг
@@ -88,7 +89,7 @@ export default function TrainingFocusFields({value, onChange}: {value:TrainingIn
     {hasTarget && <details><summary>Задать измеримую цель</summary>
       {kgTarget && <label>Целевой вес штанги, кг<input type="number" min="1" max="500" step="any" value={value.target_weight_kg ?? ''} onChange={e=>onChange({...value,target_weight_kg:numeric(e.target.value)})} /></label>}
       <label>Сколько повторов в подходе<input type="number" min="1" max="30" value={value.target_reps ?? ''} onChange={e=>onChange({...value,target_reps:numeric(e.target.value)})} /></label>
-      <p className="sub">Цель не используется как стартовая нагрузка. Для отжиманий, подтягиваний и брусьев цель считается с собственным весом.</p>
+      <p className="sub">Цель не используется как стартовая нагрузка. Цель по отжиманиям — строгие от пола; подтягивания и брусья — с собственным весом.</p>
     </details>}
   </>
 }

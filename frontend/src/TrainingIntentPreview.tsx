@@ -16,6 +16,7 @@ const GEAR: [string, string[]][] = [
   ['Гантели', ['Гантели', 'Гантель']], ['Гиря', ['Гиря', 'Гири']],
   ['Турник', ['Турник']], ['Брусья', ['Брусья']], ['Резиновая петля', ['Резина']],
   ['Эспандер', ['Эспандер']], ['Блочный тренажёр', ['Блок']], ['Другие тренажёры', ['Тренажёр']],
+  ['Устойчивая опора', ['Платформа']],
 ]
 
 type Preview = {
@@ -25,7 +26,7 @@ type Preview = {
   cycle_weeks: number
   strength_target?: ProgramDraft["strength_target"]
   explanation: string
-  quality?: { status: "limited" | "calibration" | "ready_to_review"; calibration_exercises: number; repairs?:number; sets_per_rotation: Record<string,number>; limitations: {code:string;message:string}[] }
+  quality?: { status: "limited" | "calibration" | "ready_to_review"; calibration_exercises: number; repairs?:number; sets_per_rotation: Record<string,number>; limitations: {code:string;message:string}[]; calendar_volume?: {from:string;to:string;sessions:number;sets_by_role:Record<string,number>}[] }
   days: { name: string; estimated_minutes: number; exercises: {
     exercise_id: number; name: string; sets: number; reps: string; rest_seconds: number; priority: boolean; planned_weights?: (number|null)[] | null; emphasis?: "work" | "light" | "volume"; role?: string; notes?: string; unit?: "reps" | "seconds"; load_step_kg?: number | null
   }[] }[]
@@ -119,7 +120,7 @@ export default function TrainingIntentPreview({ profileGoal, initialIntake, prof
 
   return <details className="card training-intent" open={initiallyOpen || undefined}>
     <summary>Собрать адаптивную программу</summary>
-    <p className="sub">Длительность занятия и опыт берём из анкеты. Выбери график, посмотри план и сохрани его отдельно</p>
+    <p className="sub">Длительность занятия и опыт берём из анкеты. Выбери график, посмотри план и сохрани его отдельно.</p>
     <form onSubmit={submit}>
       <fieldset disabled={loading || saving}>
         <label>Цель по форме<select value={goal} onChange={e => { setGoal(e.target.value); clear() }}>
@@ -171,14 +172,15 @@ export default function TrainingIntentPreview({ profileGoal, initialIntake, prof
         {result.quality.calibration_exercises > 0 && <p className="sub">Калибровка нагрузки: {result.quality.calibration_exercises} упражнений. На первом занятии подбери комфортный вес или помощь, запиши выполненные повторы и усилие.</p>}
         <details><summary>Объём по двигательным задачам</summary><p className="sub">Рабочие подходы за один круг программы, не за календарную неделю.</p><ul>
           {Object.entries(result.quality.sets_per_rotation).map(([role,sets])=><li key={role}>{ROLE_LABELS[role] ?? role}: {sets}</li>)}
-        </ul></details>
+        </ul>{result.quality.calendar_volume?.map(w=><div key={w.from}><b>{formatTrainingDate(w.from)} – {formatTrainingDate(w.to)} · занятий: {w.sessions}</b>
+          {w.sessions ? <ul>{Object.entries(w.sets_by_role).map(([role,sets])=><li key={role}>{ROLE_LABELS[role] ?? role}: {sets}</li>)}</ul> : <p className="sub">По выбранному графику занятий нет.</p>}</div>)}</details>
       </div>}
       <p className="sub">{result.cycle_weeks} {result.schedule && result.schedule.kind !== "weekly" ? "кругов" : result.cycle_weeks === 4 ? "недели" : "недель"} по плану. {result.explanation}</p>
       {result.schedule_dates?.length ? <p className="sub">Ближайшие занятия: {result.schedule_dates.map(formatTrainingDate).join(' · ')}. Пропуск не закрывает тренировку.</p> : null}
       {result.days.map((d, index) => <details key={index}>
         <summary>{d.name} · ~{d.estimated_minutes} мин</summary>
         <ul>{d.exercises.map(i => <li key={i.exercise_id}>
-          {i.priority ? <strong>{i.name}</strong> : i.name} · {i.sets} × {i.reps}{i.unit === "seconds" && !i.reps.includes("сек") && " сек"} {i.planned_weights?.[0] != null && ` · старт ${i.planned_weights[0].toLocaleString("ru-RU")} кг`} · отдых {i.rest_seconds} с{i.emphasis === "light" && " · лёгкий день"}{(i.notes || i.role) && <div className="sub">{i.notes || i.role}</div>}
+          {i.priority ? <strong>{i.name}</strong> : i.name} · {i.sets} × {i.reps}{i.unit === "seconds" && !i.reps.includes("сек") && " сек"} {i.planned_weights?.[0] != null && ` · старт ${i.planned_weights[0].toLocaleString("ru-RU")} кг`} · отдых {i.rest_seconds} с{i.emphasis === "light" && " · лёгкий день"}{i.emphasis === "volume" && " · объёмный день"}{(i.notes || i.role) && <div className="sub">{i.notes || i.role}</div>}
         </li>)}</ul>
       </details>)}
       <button type="button" className="btn" disabled={saving} onClick={save}>{saving ? 'Сохраняю…' : 'Сохранить новой программой'}</button>

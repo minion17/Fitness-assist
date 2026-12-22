@@ -30,13 +30,21 @@ export default function PastWorkout({ program, dayId, onDone, onClose }: { progr
   const edit = (ei: number, si: number, patch: Partial<Row>) => setRows(rows.map((r, i) => i !== ei ? r : r.map((x, j) => j === si ? { ...x, ...patch } : x)))
   const timed = (ei: number) => day.exercises[ei].unit === 'seconds' || /сек/i.test(day.exercises[ei].reps)
   const band = (ei: number) => day.exercises[ei].source_id === "Band_Assisted_Pull-Up"
+  const skill = (ei:number) => ['NEXTLY_Wall_Pushup','Incline_Push-Up'].includes(day.exercises[ei].source_id ?? '')
+  const setup = (ei:number) => band(ei)||skill(ei)
   const sets = rows.flatMap((r, ei) => r.filter((x) => num(x.reps) > 0).map((x, si) => ({
     exercise_id: day.exercises[ei].exercise_id, set_number: si + 1, weight_kg: !band(ei) && usesWeight(day.exercises[ei]) ? num(x.weight) : 0,
-    ...(band(ei) && x.assistance?.trim() ? {assistance:x.assistance.trim()} : {}),
+    ...(setup(ei) && x.assistance?.trim() ? {assistance:x.assistance.trim()} : {}),
     ...(timed(ei) ? { duration_seconds: Math.round(num(x.reps)) } : { reps: Math.round(num(x.reps)) }),
   })))
 
   async function save() {
+    if (program.goal==='nextly_adaptive_v1' && rows.some((r,ei)=>usesWeight(day.exercises[ei]) && !setup(ei) && r.some(x=>num(x.reps)>0 && !x.weight.trim()))) {
+      setError('Укажи фактический рабочий вес или убери подход без записи');return
+    }
+    if(rows.some((r,ei)=>skill(ei)&&r.some(x=>x.assistance?.trim() && (!/^\d{1,3}$/.test(x.assistance.trim())||Number(x.assistance)<1||Number(x.assistance)>300)))) {
+      setError('Высота или расстояние опоры: от 1 до 300 см');return
+    }
     setBusy(true); setError('')
     try {
       const date = new Date(); if (yesterday) date.setDate(date.getDate() - 1)
@@ -77,10 +85,10 @@ export default function PastWorkout({ program, dayId, onDone, onClose }: { progr
         <div className="card past-exercise" key={ei}>
           <b>{e.name}</b>
           {rows[ei].map((x, si) => (
-            <div className={(usesWeight(e) || band(ei)) ? "past-set" : "past-set no-weight"} key={si}>
+            <div className={(usesWeight(e) || setup(ei)) ? "past-set" : "past-set no-weight"} key={si}>
               <span className="sub">{si + 1}</span>
               <label><input inputMode="numeric" aria-label={`${e.name}, подход ${si + 1}: ${timed(ei) ? 'секунды' : 'повторы'}`} value={x.reps} onChange={(ev) => edit(ei, si, { reps: ev.target.value.replace(/\D/g, '').slice(0, 4) })} /> {timed(ei) ? 'сек' : 'повт.'}</label>
-              {band(ei) ? <label><input aria-label={`${e.name}, подход ${si + 1}: помощь резинки`} value={x.assistance ?? ''} maxLength={80} placeholder="Цвет, опора" onChange={ev=>edit(ei,si,{assistance:ev.target.value})}/></label> :
+              {band(ei) ? <label><input aria-label={`${e.name}, подход ${si + 1}: помощь резинки`} value={x.assistance ?? ''} maxLength={80} placeholder="Цвет, опора" onChange={ev=>edit(ei,si,{assistance:ev.target.value})}/></label> : skill(ei) ? <label><input aria-label={`${e.name}, подход ${si + 1}: опора, см`} inputMode="numeric" maxLength={3} placeholder={e.source_id==='NEXTLY_Wall_Pushup'?'От стены':'Высота'} value={x.assistance??''} onChange={ev=>edit(ei,si,{assistance:ev.target.value})}/> см</label> :
               usesWeight(e) && <label><span className="sr-only">{weightLabel(e)}</span><input inputMode="decimal" aria-label={`${e.name}, подход ${si + 1}: вес`} value={x.weight} placeholder="0" onChange={(ev) => edit(ei, si, { weight: ev.target.value.replace(/[^\d.,]/g, '').slice(0, 5) })} /> кг</label>}
               <button className="link" aria-label="Убрать подход" onClick={() => setRows(rows.map((r, i) => i === ei ? r.filter((_, j) => j !== si) : r))}>✕</button>
             </div>

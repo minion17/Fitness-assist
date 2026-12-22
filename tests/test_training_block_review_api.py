@@ -37,7 +37,8 @@ def test_completed_block_review_is_read_only_and_next_save_keeps_history(client,
     assert r["days"][0]["exercises"][0]["trend"]=="more_weight"
     draft=r["draft"]
     assert draft["strength_target"]==data["strength_target"]
-    assert {k:v for k,v in draft["schedule"].items() if k!="not_before"}==data["schedule"]
+    assert {k:v for k,v in draft["schedule"].items() if k not in {"not_before","anchor"}}==data["schedule"]
+    assert draft["schedule"]["anchor"]==program["schedule"]["anchor"]
     assert draft["schedule"]["not_before"] == result.json()["next_date"]
     assert draft["days"][1]["exercises"][0]["planned_weights"]==[62.5,62.5]
     old_count=len(client.get('/api/programs',headers=owner).json())

@@ -27,7 +27,7 @@ def comparison_gap(schedule):
 
 
 def decide(reps, count, history, now, *, load_step_kg=None, bodyweight_progression=False, band_assisted=False,
-           requires_external_load=False,max_gap_days=7):
+           requires_external_load=False,max_gap_days=7,skill_stage=None):
     target = re.fullmatch(r"\s*(\d{1,2})(?:\s*[-–—]\s*(\d{1,2}))?\s*", reps)
     if not target or not 1 <= count <= 50:
         return None
@@ -44,7 +44,22 @@ def decide(reps, count, history, now, *, load_step_kg=None, bodyweight_progressi
     def ready(event):
         return valid(event) and all(s["reps"] >= high and s["effort"] == "easy" for s in event["sets"])
 
+    setup_required=band_assisted or skill_stage in {"wall","incline"}
     def result(code):
+        if skill_stage in {"wall","incline"}:
+            geometry="расстояние стоп от стены" if skill_stage=="wall" else "высоту опоры"
+            skill_messages={
+                "support_unknown":f"Запиши {geometry} в сантиметрах: без этого сложность не сравнивается.",
+                "skill_progression":("Два сопоставимых занятия с запасом. Попробуй более сложное положение или устойчивую высокую опору; зафиксируй новый вариант и рабочие повторы." if skill_stage=="wall" else
+                    "Два сопоставимых занятия с запасом. Попробуй устойчивую опору немного ниже; верни прежнюю высоту, если чистые повторы не получаются."),
+                "hold":f"Сохраняй ту же геометрию: запиши {geometry}. Пока нет двух лёгких занятий при одинаковых условиях.",
+                "hard":"Упрости положение и оставь больше повторов в запасе.",
+                "below_range":"Не добрал повторы. Выбери более лёгкое положение и зафиксируй его.",
+                "recovery":"Два тяжёлых занятия в одинаковой позиции. Упрости вариант или уменьши число подходов.",
+                "review_stall":"Проверь отдых и технику; сравнивай повторы при той же геометрии.",
+                "more_reps":"Постепенно добирай повторы при той же геометрии, сохраняя запас.",
+            }
+            return {"code":code,"message":skill_messages.get(code) or ADVICE[code],"next_target":None}
         if band_assisted:
             band_messages = {
                 "assistance_unknown": "Запиши конкретную резинку и положение опоры (стопа или колено). Без этого нагрузки несопоставимы.",
@@ -114,14 +129,14 @@ def decide(reps, count, history, now, *, load_step_kg=None, bodyweight_progressi
             return None
         labels = {" ".join(s["assistance"].casefold().split()) for s in event["sets"]}
         return next(iter(labels)) if len(labels) == 1 else None
-    if band_assisted and setup(last) is None:
-        return result("assistance_unknown")
+    if setup_required and setup(last) is None:
+        return result("assistance_unknown" if band_assisted else "support_unknown")
     def close(a,b):
         return 0 < (local_date(a)-local_date(b)).days < max_gap_days
     def hard(event):
         return any(s.get("effort")=="hard" for s in event["sets"])
     prev=history[1] if len(history)>1 and close(last,history[1]) and valid(history[1]) else None
-    if prev and hard(last) and hard(prev) and (not band_assisted or setup(last)==setup(prev)):
+    if prev and hard(last) and hard(prev) and (not setup_required or setup(last)==setup(prev)):
         return result("recovery")
     if hard(last):
         return result("hard")
@@ -130,7 +145,7 @@ def decide(reps, count, history, now, *, load_step_kg=None, bodyweight_progressi
         efforts=[s.get("effort") for e in recent for s in e["sets"]]
         weights={s.get("weight") for e in recent for s in e["sets"]}
         totals=[sum(s["reps"] for s in e["sets"]) for e in recent]
-        if (len(weights)==1 and (not band_assisted or setup(last)==setup(prev)==setup(history[2])) and
+        if (len(weights)==1 and (not setup_required or setup(last)==setup(prev)==setup(history[2])) and
                 all(x=="ok" for x in efforts) and totals[0]<=totals[1]<=totals[2]):
             return result("review_stall")
     if any(s["reps"] < low for s in sets):
@@ -138,8 +153,8 @@ def decide(reps, count, history, now, *, load_step_kg=None, bodyweight_progressi
     if any(s["reps"] < high for s in sets):
         return result("more_reps")
     if ready(last) and prev and ready(prev):
-        if band_assisted:
-            return result("less_assistance" if setup(last)==setup(prev) else "hold")
+        if setup_required:
+            return result(("less_assistance" if band_assisted else "skill_progression") if setup(last)==setup(prev) else "hold")
         weights={s["weight"] for e in [last,prev] for s in e["sets"]}
         if len(weights)==1:
             kg=next(iter(weights))

@@ -6,7 +6,7 @@ export default function ScheduleEditor({program,onSaved}:{program:Program;onSave
   const original=program.schedule
   const count=program.days.length
   const [mode,setMode]=useState<TrainingSchedule['kind']>(original?.kind??'flexible')
-  const [anchor,setAnchor]=useState(original && 'anchor' in original?original.anchor:new Date().toLocaleDateString('sv-SE'))
+  const [anchor,setAnchor]=useState((original && 'anchor' in original?original.anchor:undefined)??new Date().toLocaleDateString('sv-SE'))
   const [weekdays,setWeekdays]=useState(original?.kind==='weekly'?original.weekdays:[0,2,4,6].slice(0,count))
   const [busy,setBusy]=useState(false)
   const [notice,setNotice]=useState('')

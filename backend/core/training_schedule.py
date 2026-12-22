@@ -15,6 +15,8 @@ def upcoming_dates(config, today, count, *, last_completed=None):
     # Calendar suggestions, not a guarantee of recovery. Weekly days are explicitly chosen.
     gap = 1 if kind == "weekly" else 2
     start = max(today, last_completed + timedelta(days=gap)) if last_completed else today
+    if config.get("not_before"):
+        start = max(start, date.fromisoformat(config["not_before"]))
     anchor = date.fromisoformat(config["anchor"]) if kind in ("2_2", "7_7") else None
     if anchor:
         start = max(start, anchor)

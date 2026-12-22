@@ -22,6 +22,8 @@ from backend.core.gamification import MIN_WORKOUT_MINUTES, MIN_WORKOUT_SETS, lev
 from backend.core.nutrition import daily_targets
 from backend.core.plan import MARK, build as build_plan
 from backend.core.training_feedback import ADAPTIVE_PROGRAM, decide as training_feedback
+from backend.core.training_block_review import build_block_review
+from backend.core.training_block_schedule import next_block_schedule
 from backend.core.training_schedule import cycle_progress, schedule_slots, upcoming_dates
 from backend.core.training_intent import ASSISTED, PULLUPS, IntentError, build_preview
 from backend.core.programs import recommend, training_level
@@ -457,7 +459,7 @@ async def list_programs(tg: dict | None = Depends(optional_telegram_user), sessi
             .join(WorkoutSet, WorkoutSet.workout_log_id == WorkoutLog.id)
             .where(ProgramDay.program_id.in_(targets), WorkoutLog.user_id == user.id,
                    WorkoutLog.completed_at <= clock.now(), WorkoutSet.duration_seconds.is_(None),
-                   WorkoutSet.reps.is_not(None), WorkoutSet.exercise_id.in_({t["exercise_id"] for t in targets.values()}))
+                   WorkoutSet.reps.is_not(None), WorkoutSet.assistance.is_(None), WorkoutSet.exercise_id.in_({t["exercise_id"] for t in targets.values()}))
             .group_by(ProgramDay.program_id, WorkoutSet.exercise_id, WorkoutSet.reps)
         )).all()
         for pid, eid, reps, max_kg, min_kg in done:
@@ -516,6 +518,7 @@ class StrengthTargetIn(BaseModel):
 class TrainingScheduleIn(BaseModel):
     kind: Literal["weekly", "flexible", "2_2", "7_7"]
     anchor: date | None = None
+    not_before: date | None = None
     weekdays: list[Annotated[int, Field(ge=0, le=6)]] | None = Field(default=None, max_length=4)
     sessions: int | None = Field(default=None, ge=2, le=4)
 
@@ -529,7 +532,7 @@ class TrainingScheduleIn(BaseModel):
             valid = self.anchor is not None and self.sessions is None and self.weekdays is None
         else:
             valid = self.anchor is not None and self.sessions is not None and self.weekdays is None
-        if not valid or (self.anchor is not None and not date(2000,1,1) <= self.anchor <= date(2100,1,1)):
+        if not valid or any(d is not None and not date(2000,1,1) <= d <= date(2100,1,1) for d in (self.anchor, self.not_before)):
             raise ValueError("Проверь режим, первый выходной и число тренировок")
         return self
 
@@ -691,6 +694,61 @@ async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends
     return out
 
 
+@app.get("/api/programs/{program_id}/block-review")
+async def program_block_review(program_id: int, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+    user = await session.scalar(select(User).where(User.telegram_id == int(tg["id"])))
+    if user is None:
+        raise HTTPException(404, "Программа не найдена")
+    program = await session.scalar(select(Program).where(
+        Program.id == program_id, Program.owner_user_id == user.id, Program.goal == ADAPTIVE_PROGRAM
+    ).options(selectinload(Program.days).selectinload(ProgramDay.items).selectinload(ProgramExercise.exercise)))
+    if program is None or not program.cycle_weeks:
+        raise HTTPException(404, "Адаптивная программа не найдена")
+    clock.use_tz(user.device_tz)
+    now = clock.now()
+    logs = (await session.scalars(select(WorkoutLog).where(
+        WorkoutLog.user_id == user.id, WorkoutLog.program_day_id.in_([d.id for d in program.days]),
+        WorkoutLog.completed_at <= now
+    ).order_by(WorkoutLog.completed_at, WorkoutLog.id).options(selectinload(WorkoutLog.sets)))).all()
+    progress, last_completed = cycle_progress([d.id for d in program.days], program.cycle_weeks,
+        [(log.program_day_id, log.completed_at) for log in logs if log.sets], now.tzinfo)
+    completed = progress["next_day_id"] is None
+    target = program.strength_target
+    reached = bool(target and any(
+        s.exercise_id == target["exercise_id"] and s.duration_seconds is None and not s.assistance
+        and s.reps is not None and s.reps >= target["reps"]
+        and (s.weight_kg == 0 if target["weight_kg"] == 0 else s.weight_kg >= target["weight_kg"])
+        for log in logs for s in log.sets))
+    if not completed and not reached:
+        raise HTTPException(409, "Блок ещё не завершён")
+    data = {"name": program.name, "cycle_weeks": program.cycle_weeks, "schedule": program.training_schedule,
+            "strength_target": target, "days": []}
+    by_day = {}
+    for day in program.days:
+        items = [{"exercise_id": i.exercise_id, "name": i.exercise.name, "source_id": i.exercise.source_id,
+                  "equipment": i.exercise.equipment, "is_bodyweight": i.exercise.is_bodyweight,
+                  "sets": i.sets, "reps": i.reps, "rest_seconds": i.rest_seconds, "unit": i.unit,
+                  "superset": i.superset, "load_step_kg": i.load_step_kg} for i in day.items]
+        data["days"].append({"id": day.id, "name": day.day_name, "exercises": items})
+        by_day[day.id] = [
+            {"exercise_id": item["exercise_id"], "at": log.completed_at, "sets": [
+                {"number": x.set_number, "reps": x.reps, "duration": x.duration_seconds, "weight": x.weight_kg,
+                 "assistance": x.assistance, "effort": "hard" if log.effort == "hard" else x.effort}
+                for x in log.sets if x.exercise_id == item["exercise_id"]]}
+            for log in logs if log.program_day_id == day.id for item in items
+        ]
+    result = build_block_review(data, by_day, now, training_feedback, completed=completed, reached=reached)
+    if result["draft"] is not None:
+        # Validate the exact draft shape accepted by the existing create endpoint.
+        profile = await session.get(Profile, user.id)
+        config = next_block_schedule(program.training_schedule, profile.training_days if profile else None,
+            len(program.days), now.date(), last_completed)
+        result["draft"]["schedule"] = config
+        result["next_date"] = upcoming_dates(config, now.date(), 1)[0].isoformat()
+        result["draft"] = PersonalProgramIn(**result["draft"]).model_dump(mode="json", exclude_none=True)
+    return result
+
+
 @app.post("/api/programs/generate")
 async def generate_program(tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     """A program made from the questionnaire: goal, level, days, minutes, gear, injury, focus. One per user, rebuilt in place."""
@@ -721,6 +779,8 @@ async def reschedule_program(program_id: int, body: TrainingScheduleIn, tg: dict
     config = body.config()
     if schedule_slots(config) != len(program.days):
         raise HTTPException(422, "Чтобы изменить число тренировок, собери новый план")
+    if (program.training_schedule or {}).get("not_before"):
+        config["not_before"] = max(config.get("not_before", ""), program.training_schedule["not_before"])
     program.training_schedule = config
     await session.commit()
     rows = await list_programs(tg=tg, session=session)

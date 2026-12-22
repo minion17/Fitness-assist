@@ -4,6 +4,7 @@ import SpeechOutline from './SpeechOutline'
 import TrainingGuidance from './TrainingGuidance'
 import type { TrainingIntake } from './TrainingFocusFields'
 import TrainingIntentPreview from './TrainingIntentPreview'
+import TrainingBlockReview from './TrainingBlockReview'
 import ScheduleEditor from './ScheduleEditor'
 import { Mascot } from './Mascot'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -285,15 +286,18 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
     <>
       {finishedCycle ? <section className="card">
         <h2>Цикл завершён</h2>
-        <p className="sub">Все круги плана закрыты. История сохранена. Выбери следующую цель и собери новый план.</p>
-        {canEdit && <button className="btn" onClick={() => setPersonalList(true)}>К программам</button>}
+        <p className="sub">Все круги плана закрыты. История сохранена.</p>
+        {canEdit && program.goal === 'nextly_adaptive_v1' && <TrainingBlockReview key={program.id} programId={program.id}
+          onSave={draft=>saveProgram(draft,'new')} onNewGoal={()=>{setOpenAdaptive(true);setPersonalList(true)}}/>}
+        {canEdit && program.goal !== 'nextly_adaptive_v1' && <button className="btn" onClick={() => setPersonalList(true)}>К программам</button>}
       </section> : <section className="card workout-feature workout-feature-efficient">
         {program.cycle && <p className="sub">Круг {program.cycle.completed_rounds + 1} из {program.cycle.weeks}</p>}
         {program.schedule?.next_date && <p className="sub">{scheduleLabel(program.schedule.kind)} · Следующее занятие {formatTrainingDate(program.schedule.next_date)}. Можно тренироваться в другой день, план не потеряется.</p>}
         {canEdit && program.is_personal && program.cycle && <ScheduleEditor key={program.id} program={program} onSaved={updated=>onProgramsChange?.((programs??[]).map(p=>p.id===updated.id?updated:p))}/>}
         {program.strength_target?.reached && <div className="card">
           <p>Силовая цель отмечена в журнале. Можно продолжить этот цикл или выбрать следующую цель.</p>
-          {canEdit && <button className="link" onClick={() => setPersonalList(true)}>Выбрать новую цель</button>}
+          {canEdit && program.goal === 'nextly_adaptive_v1' && <TrainingBlockReview key={program.id} programId={program.id}
+            onSave={draft=>saveProgram(draft,'new')} onNewGoal={()=>{setOpenAdaptive(true);setPersonalList(true)}}/>}
         </div>}
         <WorkoutPreview day={next} onRecord={canEdit ? () => setPast(next.id) : undefined} />
         <div className="list">

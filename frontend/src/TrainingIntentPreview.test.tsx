@@ -59,8 +59,7 @@ it('shift schedule overrides profile frequency and persists the chosen anchor', 
     schedule:{kind:'2_2',anchor:'2026-12-21'},training_request:{priority:'none',benchmarks:{},goal:'maintain',equipment:[],cycle_weeks:4,schedule:{kind:'2_2',anchor:'2026-12-21'}},schedule_dates:['2026-12-21','2026-12-25'],
     days:[{name:'День A',estimated_minutes:25,exercises:[{exercise_id:7,name:'Присед',sets:2,reps:'8',rest_seconds:120}]}]})
   const save=vi.fn().mockResolvedValue(undefined)
-  render(<TrainingIntentPreview profileGoal="maintenance" onSave={save}/>)
-  fireEvent.click(screen.getByRole('radio',{name:'2/2 · два рабочих, два выходных',hidden:true}))
+  render(<TrainingIntentPreview profileGoal="maintenance" onSave={save} initialRequest={{goal:'maintain',priority:'none',equipment:[],cycle_weeks:4,benchmarks:{},schedule:{kind:'2_2',anchor:'2026-12-20'}}}/>)
   fireEvent.change(screen.getByLabelText('Первый выходной'),{target:{value:'2026-12-21'}})
   fireEvent.click(screen.getByRole('button',{name:'Показать план'}))
   await screen.findByText('День A · ~25 мин')
@@ -152,7 +151,7 @@ it('prefills the exact saved plan and only changes checked gear, goal and availa
   expect((screen.getByLabelText('Стойки') as HTMLInputElement).checked).toBe(true)
   expect((screen.getByLabelText('Гантели') as HTMLInputElement).checked).toBe(false)
   expect((screen.getByRole('radio',{name:'Вахта 7/7 · тренировки на межвахте',hidden:true}) as HTMLInputElement).checked).toBe(true)
-  expect((screen.getByRole('radio',{name:'12 кругов по плану',hidden:true}) as HTMLInputElement).checked).toBe(true)
+  expect(screen.queryByRole('radiogroup',{name:'Длительность блока',hidden:true})).toBeNull()
   fireEvent.click(screen.getByRole('radio',{name:'Поддерживать форму',hidden:true}))
   fireEvent.change(screen.getByLabelText('Силовой приоритет'),{target:{value:'none'}})
   fireEvent.click(screen.getByRole('button',{name:'Без инвентаря'}))
@@ -164,7 +163,7 @@ it('prefills the exact saved plan and only changes checked gear, goal and availa
   expect(save).not.toHaveBeenCalled()
 })
 
-it('uses accessible goal posters and compact duration controls while keeping the verified preview payload', async () => {
+it('uses accessible goal posters and compact time controls while keeping the verified preview payload', async () => {
   vi.mocked(api).mockResolvedValue({goal_label:'Набрать мышцы',explanation:'План',cycle_weeks:4,
     days:[{name:'A',estimated_minutes:20,exercises:[]}]})
   render(<TrainingIntentPreview profileGoal="maintenance" initiallyOpen replacing onCancel={vi.fn()} onSave={vi.fn()}/>)
@@ -173,11 +172,11 @@ it('uses accessible goal posters and compact duration controls while keeping the
   expect(screen.getByRole('radio',{name:'Поддерживать форму'})).toHaveProperty('checked',true)
   fireEvent.click(screen.getByRole('radio',{name:'Набрать мышцы'}))
   fireEvent.click(screen.getByRole('radio',{name:'20 мин'}))
-  fireEvent.click(screen.getByRole('radio',{name:'4 недели по плану'}))
+  expect(screen.queryByRole('radiogroup',{name:'Длительность блока'})).toBeNull()
   fireEvent.click(screen.getByRole('checkbox',{name:'Гантели'}))
   fireEvent.click(screen.getByRole('button',{name:'Показать план'}))
   await screen.findByText('Набрать мышцы',{selector:'h3'})
-  expect(JSON.parse(vi.mocked(api).mock.calls.at(-1)![1]!.body as string)).toMatchObject({goal:'gain_muscle',session_minutes:20,cycle_weeks:4,equipment:['Гантели','Гантель']})
+  expect(JSON.parse(vi.mocked(api).mock.calls.at(-1)![1]!.body as string)).toMatchObject({goal:'gain_muscle',session_minutes:20,cycle_weeks:8,equipment:['Гантели','Гантель']})
 })
 
 it('changes the schedule directly through the rhythm controls and keeps the selected days in the request', async()=>{
@@ -197,13 +196,24 @@ it.each(['male','female'] as const)('shows four goal photographs matching the %s
   expect(photos).toEqual(['fat-loss','muscle-gain','maintain','recomposition'].map(goal=>'/images/training-goals/'+goal+'-'+profileSex+'.jpg'))
 })
 
-it('orders gear in aligned rows and numbers the editorial sections', () => {
+it('restores the original flexible gear ordering and keeps neon section numbering', () => {
   render(<TrainingIntentPreview profileGoal="maintenance" initiallyOpen onSave={vi.fn()}/>)
   expect(Array.from(document.querySelectorAll('.intent-section-head > span:first-child'),el=>el.textContent)).toEqual(['1.','2.','3.','4.'])
   const options = Array.from(document.querySelectorAll('.intent-gear-options'),group=>Array.from(group.querySelectorAll('input'),input=>input.getAttribute('aria-label')))
   expect(options).toEqual([
-    ['Штанга','Стойки','EZ-гриф','Гиря','Скамья','Гантели'],
-    ['Турник','Брусья','Резиновая петля','Устойчивая опора','Эспандер'],
+    ['Штанга','Стойки','Скамья','EZ-гриф','Гантели','Гиря'],
+    ['Турник','Брусья','Резиновая петля','Эспандер','Устойчивая опора'],
     ['Блочный тренажёр','Другие тренажёры'],
   ])
+})
+
+it('offers ordinary calendar choices without shift patterns and chooses a weekly training frequency', () => {
+  vi.mocked(api).mockResolvedValue({goal_label:'Поддерживать форму',explanation:'План',cycle_weeks:8,days:[]})
+  render(<TrainingIntentPreview profileGoal="maintenance" initiallyOpen onSave={vi.fn()}/>)
+  expect(screen.queryAllByRole('radio',{name:/2\/2|7\/7/})).toHaveLength(0)
+  fireEvent.click(screen.getByRole('radio',{name:'Свободный график'}))
+  expect(screen.getByRole('radiogroup',{name:'Тренировок в неделю'})).toBeTruthy()
+  fireEvent.click(screen.getByRole('radio',{name:'2'}))
+  fireEvent.click(screen.getByRole('button',{name:'Показать план'}))
+  expect(JSON.parse(vi.mocked(api).mock.calls.at(-1)![1]!.body as string)).toMatchObject({schedule:{kind:'flexible',sessions:2},cycle_weeks:8})
 })

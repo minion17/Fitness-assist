@@ -23,14 +23,14 @@ const GEAR: [string, string[]][] = [
 ]
 
 const GEAR_GROUPS = [
-  {name:'Веса и оборудование',icon:'dumbbell',items:[GEAR[0],GEAR[1],GEAR[3],GEAR[5],GEAR[2],GEAR[4]]},
-  {name:'Свой вес и аксессуары',icon:'home',items:[GEAR[6],GEAR[7],GEAR[8],GEAR[12],GEAR[9]]},
+  {name:'Веса и оборудование',icon:'dumbbell',items:GEAR.slice(0,6)},
+  {name:'Свой вес и аксессуары',icon:'home',items:[...GEAR.slice(6,10),GEAR[12]]},
   {name:'Тренажёры',icon:'settings',items:GEAR.slice(10,12)},
 ] as const
 const RHYTHMS = [
   {id:'profile',label:'По анкете',name:'Обычная неделя по анкете',description:'Используем твой привычный график из анкеты'},
-  {id:'weekly',label:'По дням',name:'Свои дни недели',description:'Укажи дни, в которые удобно тренироваться'},
-  {id:'flexible',label:'Свободный',name:'Свободный график',description:'Занимайся в удобные дни, следуя порядку тренировок'},
+  {id:'weekly',label:'По дням недели',name:'Свои дни недели',description:'Укажи дни, в которые удобно тренироваться'},
+  {id:'flexible',label:'Свободный',name:'Свободный график',description:'Выбери, сколько раз в неделю хочешь заниматься. Дни можно менять'},
   {id:'2_2',label:'2/2',name:'2/2 · два рабочих, два выходных',description:'Одна тренировка на первом выходном каждого цикла'},
   {id:'7_7',label:'7/7',name:'Вахта 7/7 · тренировки на межвахте',description:'Тренировки в неделю отдыха'},
 ] as const
@@ -68,7 +68,7 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
   const [goal, setGoal] = useState(initialRequest?.goal ?? defaultGoal(profileGoal))
   const [intake, setIntake] = useState(initialIntake ?? (initialRequest ? {priority:initialRequest.priority,benchmarks:initialRequest.benchmarks??{},target_reps:initialRequest.target_reps,target_weight_kg:initialRequest.target_weight_kg}:EMPTY_FOCUS))
   const {priority} = intake
-  const [weeks, setWeeks] = useState<number>(initialRequest?.cycle_weeks ?? 8)
+  const weeks = initialRequest?.cycle_weeks ?? 8
   const [mode, setMode] = useState<TrainingSchedule['kind'] | 'profile'>(initialRequest?.schedule?.kind ?? 'profile')
   const [anchor, setAnchor] = useState(()=>initialRequest?.schedule && 'anchor' in initialRequest.schedule && initialRequest.schedule.anchor || new Date().toLocaleDateString('sv-SE'))
   const [sessions,setSessions] = useState(initialRequest?.schedule && 'sessions' in initialRequest.schedule ? initialRequest.schedule.sessions : 3)
@@ -196,7 +196,7 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
           <div className="intent-rhythm">
             <p className="intent-field-caption">График тренировок</p>
             <div className="intent-rhythm-options" role="radiogroup" aria-label="График тренировок">
-              {RHYTHMS.map(item=><label key={item.id} className={'intent-choice intent-rhythm-option'+(item.id==='2_2'||item.id==='7_7'?' is-shift':'')}>
+              {RHYTHMS.filter(item=>item.id!=='2_2'&&item.id!=='7_7'||item.id===initialRequest?.schedule?.kind).map(item=><label key={item.id} className={'intent-choice intent-rhythm-option'+(item.id==='2_2'||item.id==='7_7'?' is-shift':'')}>
                 <input type="radio" name={uid+'-rhythm'} aria-label={item.name} value={item.id} checked={mode===item.id} onChange={()=>{setMode(item.id);clear()}}/>
                 <span>{item.label}</span>
               </label>)}
@@ -204,8 +204,8 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
             <p className="intent-hint intent-rhythm-note">{RHYTHMS.find(item=>item.id===mode)?.description}.</p>
           </div>
           {rotating && <label className="intent-field">Первый выходной<input type="date" value={anchor} onChange={e=>{setAnchor(e.target.value);clear()}} required/></label>}
-          {(mode==='7_7'||free) && <div className="intent-field intent-meter"><div className="intent-meter-head"><span>{free?'Тренировок в круге':'Тренировок за неделю отдыха'}</span><strong>{sessions}</strong></div>
-            <div className="intent-scale intent-scale-three" role="radiogroup" aria-label={free?'Тренировок в круге':'Тренировок за неделю отдыха'}>
+          {(mode==='7_7'||free) && <div className="intent-field intent-meter"><div className="intent-meter-head"><span>{free?'Тренировок в неделю':'Тренировок за неделю отдыха'}</span><strong>{sessions}</strong></div>
+            <div className="intent-scale intent-scale-three" role="radiogroup" aria-label={free?'Тренировок в неделю':'Тренировок за неделю отдыха'}>
               {[2,3,4].map(n=><label key={n} className="intent-choice intent-tick"><input type="radio" aria-label={String(n)} name={uid+'-sessions'} checked={sessions===n} onChange={()=>{setSessions(n);clear()}}/><span>{n}</span></label>)}
             </div>
           </div>}
@@ -221,31 +221,25 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
               <label className="intent-choice intent-profile-time"><input type="radio" name={uid+'-minutes'} value="" aria-label={'По анкете · '+(profileMinutes??45)+' мин'} checked={minutes===''} onChange={()=>{setMinutes('');clear()}}/><span><Icon name={minutes===''?'tick':'repeat'} size={15}/> По анкете · {profileMinutes??45} мин</span></label>
             </div>
           </div>
-          <div className="intent-field intent-meter">
-            <div className="intent-meter-head"><span>Длительность блока</span><strong>{weeks}<small> {rotating||free?(weeks===4?"круга":"кругов"):weeks===4?"недели":"недель"}</small></strong></div>
-            <div className="intent-scale intent-scale-three intent-blocks" role="radiogroup" aria-label="Длительность блока">
-              {[4,8,12].map(n=><label className="intent-choice intent-tick" key={n}><input type="radio" name={uid+'-weeks'} value={n} checked={weeks===n} aria-label={n+' '+(rotating||free?(n===4?'круга':'кругов'):n===4?'недели':'недель')+' по плану'} onChange={()=>{setWeeks(n);clear()}}/><span>{n}</span></label>)}
-            </div>
-          </div>
         </section>
         <button className="btn intent-cta" type="submit">{loading ? 'Собираю…' : 'Показать план'}</button>
       </fieldset>
     </form>
     {error && <p role="alert" className="error">{error}</p>}
     {result && <section className="intent-result" aria-live="polite" ref={resultRef}>
-      <div className="intent-result-head"><small>ТВОЙ ПЛАН</small><h3>{result.goal_label}</h3><p>{result.days.length} {result.days.length===1?"тренировка":result.days.length<5?"тренировки":"тренировок"} в круге</p></div>
+      <div className="intent-result-head"><small>ТВОЙ ПЛАН</small><h3>{result.goal_label}</h3><p>{result.days.length} {result.days.length===1?"тренировка":result.days.length<5?"тренировки":"тренировок"} в программе</p></div>
       {result.quality && <div className="training-intent-quality">
         <p className="sub">Проверены состав, доступный инвентарь и время занятия.{!!result.quality.repairs && ` Убрано дублирующих позиций: ${result.quality.repairs}.`}</p>
         {result.quality.limitations.length > 0 && <><b>Ограничения плана</b><ul>
           {result.quality.limitations.map((issue,index)=><li key={issue.code+index}>{issue.message}</li>)}
         </ul></>}
         {result.quality.calibration_exercises > 0 && <p className="sub">Калибровка нагрузки: {result.quality.calibration_exercises} упражнений. На первом занятии подбери комфортный вес или помощь, запиши выполненные повторы и усилие.</p>}
-        <details><summary>Объём по двигательным задачам</summary><p className="sub">Рабочие подходы за один круг программы, не за календарную неделю.</p><ul>
+        <details><summary>Объём по двигательным задачам</summary><p className="sub">Рабочие подходы за все тренировки программы, не обязательно за календарную неделю.</p><ul>
           {Object.entries(result.quality.sets_per_rotation).map(([role,sets])=><li key={role}>{ROLE_LABELS[role] ?? role}: {sets}</li>)}
         </ul>{result.quality.calendar_volume?.map(w=><div key={w.from}><b>{formatTrainingDate(w.from)} – {formatTrainingDate(w.to)} · занятий: {w.sessions}</b>
           {w.sessions ? <ul>{Object.entries(w.sets_by_role).map(([role,sets])=><li key={role}>{ROLE_LABELS[role] ?? role}: {sets}</li>)}</ul> : <p className="sub">По выбранному графику занятий нет.</p>}</div>)}</details>
       </div>}
-      <p className="sub">{result.cycle_weeks} {result.schedule && result.schedule.kind !== "weekly" ? (result.cycle_weeks===4?"круга":"кругов") : result.cycle_weeks === 4 ? "недели" : "недель"} по плану. {result.explanation}</p>
+      <p className="sub">{result.explanation} Всего занятий по плану: {result.cycle_weeks * result.days.length}. После них можно пересмотреть цель и нагрузку.</p>
       {result.schedule_dates?.length ? <p className="sub">Ближайшие занятия: {result.schedule_dates.map(formatTrainingDate).join(' · ')}. Пропуск не закрывает тренировку.</p> : null}
       {result.days.map((d, index) => <details className="intent-session" key={index}>
         <summary>{d.name} · ~{d.estimated_minutes} мин</summary>

@@ -30,8 +30,8 @@ export default function ScheduleEditor({program,onSaved}:{program:Program;onSave
     <p className="sub">Меняется только календарь, не упражнения и история. В круге {count} тренировки.</p>
     <label>Новый график<select value={mode} onChange={e=>{setMode(e.target.value as typeof mode);setNotice('')}}>
       <option value="flexible">Свободный</option><option value="weekly">По дням недели</option>
-      {count===2 && <option value="2_2">2/2</option>}
-      <option value="7_7">Вахта 7/7</option>
+      {original?.kind==='2_2' && <option value="2_2">Текущий график 2/2</option>}
+      {original?.kind==='7_7' && <option value="7_7">Текущий график 7/7</option>}
     </select></label>
     {(mode==='2_2'||mode==='7_7')&&<label>Первый выходной (новый график)<input type="date" value={anchor} onChange={e=>setAnchor(e.target.value)}/></label>}
     {mode==='weekly'&&<div className="training-intent-gear">{['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map((d,i)=><label key={d}><input type="checkbox" checked={weekdays.includes(i)} onChange={e=>setWeekdays(prev=>e.target.checked?[...prev,i].sort((a,b)=>a-b):prev.filter(x=>x!==i))}/>{d}</label>)}</div>}

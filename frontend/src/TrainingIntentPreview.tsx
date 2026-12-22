@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { api, postJson } from './telegram'
+import { Icon } from './icons'
 import type { ProgramDraft, VerifiedTrainingRequest } from './ProgramBuilder'
 import {formatTrainingDate, type TrainingSchedule} from './types'
 import TrainingFocusFields, { EMPTY_FOCUS, checkTrainingFocus, trainingPayload, type TrainingIntake } from './TrainingFocusFields'
@@ -19,6 +20,18 @@ const GEAR: [string, string[]][] = [
   ['Устойчивая опора', ['Платформа']],
 ]
 
+const GEAR_GROUPS = [
+  {name:'Веса и оборудование',icon:'dumbbell',items:GEAR.slice(0,6)},
+  {name:'Свой вес и аксессуары',icon:'home',items:[...GEAR.slice(6,10),GEAR[12]]},
+  {name:'Тренажёры',icon:'settings',items:GEAR.slice(10,12)},
+] as const
+const RHYTHMS = [
+  {id:'profile',label:'По анкете',name:'Обычная неделя по анкете',description:'Используем твой привычный график из анкеты'},
+  {id:'weekly',label:'По дням',name:'Свои дни недели',description:'Укажи дни, в которые удобно тренироваться'},
+  {id:'flexible',label:'Свободный',name:'Свободный график',description:'Занимайся в удобные дни, следуя порядку тренировок'},
+  {id:'2_2',label:'2/2',name:'2/2 · два рабочих, два выходных',description:'Одна тренировка на первом выходном каждого цикла'},
+  {id:'7_7',label:'7/7',name:'Вахта 7/7 · тренировки на межвахте',description:'Тренировки в неделю отдыха'},
+] as const
 type Preview = {
   goal_label: string
   training_request?: VerifiedTrainingRequest
@@ -143,7 +156,7 @@ export default function TrainingIntentPreview({ profileGoal, initialIntake, prof
             {GOALS.map(([id, label, photo]) => <label className="intent-goal" key={id}>
               <input type="radio" name={uid+'-goal'} value={id} checked={goal===id} onChange={()=>{setGoal(id);clear()}} />
               <span className="intent-goal-art" aria-hidden="true"><img src={'/images/workout-guide/'+photo} alt="" /></span>
-              <span className="intent-goal-mark" aria-hidden="true">✓</span>
+              <span className="intent-goal-mark" aria-hidden="true"><Icon name="tick" size={17}/></span>
               <span className="intent-goal-name">{label}</span>
             </label>)}
           </div>
@@ -153,16 +166,20 @@ export default function TrainingIntentPreview({ profileGoal, initialIntake, prof
           <TrainingFocusFields value={intake} onChange={next => { setIntake(next); clear() }} />
         </section>
         <section className="intent-section">
-          <div className="intent-section-head"><span aria-hidden="true">03</span><h2>Инвентарь</h2><small>{gear.length ? 'Выбрано: '+gear.length : 'Свой вес'}</small></div>
-          <p className="intent-hint">Отметь только то, что есть в твоём зале или дома.</p>
-          <button type="button" className="intent-clear" aria-pressed={!gear.length} onClick={()=>{setGear([]);clear()}}>Без инвентаря</button>
-          <div className="training-intent-gear intent-equipment">{GEAR.map(([label]) => <label key={label} className="intent-choice">
-            <input type="checkbox" aria-label={label} checked={gear.includes(label)} onChange={e => {
-              const checked = e.target.checked
-              setGear(prev => checked ? [...prev, label] : prev.filter(item => item !== label))
-              clear()
-            }} /><span>{label}</span><i aria-hidden="true">✓</i>
-          </label>)}</div>
+          <div className="intent-section-head"><span aria-hidden="true">03</span><h2>Инвентарь</h2><span className="intent-gear-count" aria-live="polite"><b>{gear.length}</b><small>выбрано</small></span></div>
+          <div className="intent-gear-head"><p className="intent-hint">Что есть под рукой?</p><button type="button" className="intent-clear" aria-pressed={!gear.length} onClick={()=>{setGear([]);clear()}}>{!gear.length&&<Icon name="tick" size={15}/>}Без инвентаря</button></div>
+          <div className="intent-equipment">
+            {GEAR_GROUPS.map(group=><div key={group.name} className="intent-gear-group" role="group" aria-label={group.name}>
+              <h3><Icon name={group.icon} size={19}/>{group.name}</h3>
+              <div className="intent-gear-options">{group.items.map(([label])=><label key={label} className="intent-choice intent-gear-option">
+                <input type="checkbox" aria-label={label} checked={gear.includes(label)} onChange={e=>{
+                  const checked=e.target.checked
+                  setGear(prev=>checked?[...prev,label]:prev.filter(item=>item!==label))
+                  clear()
+                }}/><span>{label}</span><i aria-hidden="true"><Icon name={gear.includes(label)?'tick':'plus'} size={13}/></i>
+              </label>)}</div>
+            </div>)}
+          </div>
           {barbell && gear.includes('Штанга') && <label className="intent-field">Минимальный шаг общего веса штанги
             <select value={step} onChange={e => { setStep(e.target.value); clear() }}>
               <option value="">Не знаю / без автоматического подбора веса</option>
@@ -172,30 +189,38 @@ export default function TrainingIntentPreview({ profileGoal, initialIntake, prof
         </section>
         <section className="intent-section">
           <div className="intent-section-head"><span aria-hidden="true">04</span><h2>Твой ритм</h2></div>
-          <label className="intent-field">График тренировок<select value={mode} onChange={e=>{setMode(e.target.value as typeof mode);clear()}}>
-            <option value="profile">Обычная неделя по анкете</option>
-            <option value="weekly">Свои дни недели</option>
-            <option value="flexible">Свободный график</option>
-            <option value="2_2">2/2 · два рабочих, два выходных</option>
-            <option value="7_7">Вахта 7/7 · тренировки на межвахте</option>
-          </select></label>
+          <div className="intent-rhythm">
+            <p className="intent-field-caption">График тренировок</p>
+            <div className="intent-rhythm-options" role="radiogroup" aria-label="График тренировок">
+              {RHYTHMS.map(item=><label key={item.id} className={'intent-choice intent-rhythm-option'+(item.id==='2_2'||item.id==='7_7'?' is-shift':'')}>
+                <input type="radio" name={uid+'-rhythm'} aria-label={item.name} value={item.id} checked={mode===item.id} onChange={()=>{setMode(item.id);clear()}}/>
+                <span>{item.label}</span>
+              </label>)}
+            </div>
+            <p className="intent-hint intent-rhythm-note">{RHYTHMS.find(item=>item.id===mode)?.description}.</p>
+          </div>
           {rotating && <label className="intent-field">Первый выходной<input type="date" value={anchor} onChange={e=>{setAnchor(e.target.value);clear()}} required/></label>}
-          {mode==='2_2' && <p className="intent-hint">Одна тренировка A или B на первом выходном каждого цикла 2/2.</p>}
-          {(mode==='7_7'||free) && <label className="intent-field">{free?'Тренировок в круге':'Тренировок за неделю отдыха'}<select value={sessions} onChange={e=>{setSessions(Number(e.target.value));clear()}}>
-            {[2,3,4].map(n=><option key={n} value={n}>{n}</option>)}</select></label>}
-          {mode==='weekly' && <><p className="intent-hint">Выбери 2–4 дня, оставляя время на восстановление.</p>
-            <div className="intent-weekdays" role="group" aria-label="Дни недели">{['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map((day,i)=><label className="intent-choice" key={day}>
-              <input type="checkbox" checked={weekdays.includes(i)} onChange={e=>{setWeekdays(prev=>e.target.checked?[...prev,i].sort((a,b)=>a-b):prev.filter(x=>x!==i));clear()}}/><span>{day}</span></label>)}</div></>}
-          <div className="intent-field">
-            <span>Время на тренировку</span>
-            <div className="intent-segments intent-time" role="radiogroup" aria-label="Время на тренировку">
-              <label className="intent-choice intent-profile-time"><input type="radio" name={uid+'-minutes'} value="" checked={minutes===''} onChange={()=>{setMinutes('');clear()}}/><span>По анкете · {profileMinutes??45} мин</span></label>
-              {[20,30,45,60,90].map(n=><label className="intent-choice" key={n}><input type="radio" name={uid+'-minutes'} value={n} checked={minutes===String(n)} onChange={()=>{setMinutes(String(n));clear()}}/><span>{n} мин</span></label>)}
+          {(mode==='7_7'||free) && <div className="intent-field intent-meter"><div className="intent-meter-head"><span>{free?'Тренировок в круге':'Тренировок за неделю отдыха'}</span><strong>{sessions}</strong></div>
+            <div className="intent-scale intent-scale-three" role="radiogroup" aria-label={free?'Тренировок в круге':'Тренировок за неделю отдыха'}>
+              {[2,3,4].map(n=><label key={n} className="intent-choice intent-tick"><input type="radio" aria-label={String(n)} name={uid+'-sessions'} checked={sessions===n} onChange={()=>{setSessions(n);clear()}}/><span>{n}</span></label>)}
+            </div>
+          </div>}
+          {mode==='weekly' && <div className="intent-week"><div className="intent-week-head"><span>Дни тренировок</span><strong>{weekdays.length}<small> в неделю</small></strong></div>
+            <div className="intent-weekdays" role="group" aria-label="Дни недели">{['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map((day,i)=><label className="intent-choice intent-day" key={day}>
+              <input type="checkbox" aria-label={day} checked={weekdays.includes(i)} onChange={e=>{setWeekdays(prev=>e.target.checked?[...prev,i].sort((a,b)=>a-b):prev.filter(x=>x!==i));clear()}}/><span>{day}</span><i aria-hidden="true"><Icon name="tick" size={15}/></i></label>)}</div>
+            <p className="intent-hint">2–4 дня, с временем на восстановление.</p>
+          </div>}
+          <div className="intent-field intent-meter">
+            <div className="intent-meter-head"><span>Время на тренировку</span><strong>{minutes||profileMinutes||45}<small> мин</small></strong></div>
+            <div className="intent-scale intent-time" role="radiogroup" aria-label="Время на тренировку">
+              {[20,30,45,60,90].map(n=><label className="intent-choice intent-tick" key={n}><input type="radio" name={uid+'-minutes'} value={n} aria-label={n+' мин'} checked={minutes===String(n)} onChange={()=>{setMinutes(String(n));clear()}}/><span>{n}</span></label>)}
+              <label className="intent-choice intent-profile-time"><input type="radio" name={uid+'-minutes'} value="" aria-label={'По анкете · '+(profileMinutes??45)+' мин'} checked={minutes===''} onChange={()=>{setMinutes('');clear()}}/><span><Icon name={minutes===''?'tick':'repeat'} size={15}/> По анкете · {profileMinutes??45} мин</span></label>
             </div>
           </div>
-          <div className="intent-field"><span>Длительность блока</span>
-            <div className="intent-segments intent-blocks" role="radiogroup" aria-label="Длительность блока">
-              {[4,8,12].map(n=><label className="intent-choice" key={n}><input type="radio" name={uid+'-weeks'} value={n} checked={weeks===n} aria-label={n+' '+(rotating||free?'кругов':n===4?'недели':'недель')+' по плану'} onChange={()=>{setWeeks(n);clear()}}/><span><b>{n}</b> {rotating||free?"кругов":n===4?"недели":"недель"}</span></label>)}
+          <div className="intent-field intent-meter">
+            <div className="intent-meter-head"><span>Длительность блока</span><strong>{weeks}<small> {rotating||free?(weeks===4?"круга":"кругов"):weeks===4?"недели":"недель"}</small></strong></div>
+            <div className="intent-scale intent-scale-three intent-blocks" role="radiogroup" aria-label="Длительность блока">
+              {[4,8,12].map(n=><label className="intent-choice intent-tick" key={n}><input type="radio" name={uid+'-weeks'} value={n} checked={weeks===n} aria-label={n+' '+(rotating||free?(n===4?'круга':'кругов'):n===4?'недели':'недель')+' по плану'} onChange={()=>{setWeeks(n);clear()}}/><span>{n}</span></label>)}
             </div>
           </div>
         </section>
@@ -216,7 +241,7 @@ export default function TrainingIntentPreview({ profileGoal, initialIntake, prof
         </ul>{result.quality.calendar_volume?.map(w=><div key={w.from}><b>{formatTrainingDate(w.from)} – {formatTrainingDate(w.to)} · занятий: {w.sessions}</b>
           {w.sessions ? <ul>{Object.entries(w.sets_by_role).map(([role,sets])=><li key={role}>{ROLE_LABELS[role] ?? role}: {sets}</li>)}</ul> : <p className="sub">По выбранному графику занятий нет.</p>}</div>)}</details>
       </div>}
-      <p className="sub">{result.cycle_weeks} {result.schedule && result.schedule.kind !== "weekly" ? "кругов" : result.cycle_weeks === 4 ? "недели" : "недель"} по плану. {result.explanation}</p>
+      <p className="sub">{result.cycle_weeks} {result.schedule && result.schedule.kind !== "weekly" ? (result.cycle_weeks===4?"круга":"кругов") : result.cycle_weeks === 4 ? "недели" : "недель"} по плану. {result.explanation}</p>
       {result.schedule_dates?.length ? <p className="sub">Ближайшие занятия: {result.schedule_dates.map(formatTrainingDate).join(' · ')}. Пропуск не закрывает тренировку.</p> : null}
       {result.days.map((d, index) => <details className="intent-session" key={index}>
         <summary>{d.name} · ~{d.estimated_minutes} мин</summary>

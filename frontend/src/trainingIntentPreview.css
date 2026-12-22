@@ -4,7 +4,7 @@
 .training-intent > summary { cursor: pointer; color: var(--accent-text); font-weight: 700; padding: 12px 0; }
 .intent-hero {
   position: relative; isolation: isolate; overflow: hidden;
-  margin: 0 -16px; padding: 22px 20px 24px; min-height: 214px;
+  margin: 0; padding: 18px 20px 23px; min-height: 208px; border-radius: 28px;
   display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 10px;
   color: #f2f3f5; background: #13151b url('/images/mascot/workout-poster-gym.jpg') 62% center / cover no-repeat;
 }
@@ -16,24 +16,24 @@
 .intent-hero > p { font-size: 13px; max-width: 270px; color: #d1d4dc; line-height: 1.45; }
 .intent-source { max-width: 100%; font-size: 11px; color: #b7bac8; overflow-wrap: anywhere; }
 .training-intent fieldset { border: 0; min-width: 0; padding: 0; margin: 0; }
-.intent-form { display: grid; gap: 24px; }
-.intent-section { display: grid; gap: 10px; min-width: 0; }
+.intent-form { display: grid; gap: 26px; }
+.intent-section { display: grid; gap: 13px; min-width: 0; }
 .intent-section + .intent-section { padding-top: 20px; border-top: 1px solid var(--line); }
-.intent-section-head { display: flex; align-items: baseline; gap: 9px; min-width: 0; }
-.intent-section-head > span { color: var(--accent-text); font: italic 800 12px/1 var(--font-display); }
-.intent-section-head h2 { font: 800 20px/1.15 var(--font-display); letter-spacing: -.04em; }
+.intent-section-head { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.intent-section-head > span:first-child { color: var(--accent-text); font: italic 850 30px/1 var(--font-display); letter-spacing: -.075em; font-variant-numeric: tabular-nums; }
+.intent-section-head h2 { font: 800 23px/1.1 var(--font-display); letter-spacing: -.04em; }
 .intent-section-head > small { margin-left: auto; color: var(--muted); text-align: right; font-size: 11px; }
-.intent-goal-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.intent-goal-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
 .intent-goal {
-  position: relative; display: flex; align-items: flex-end; min-height: 134px; padding: 13px 12px;
-  border-radius: 14px; overflow: hidden; isolation: isolate; cursor: pointer; color: #f2f3f5;
+  position: relative; display: flex; align-items: flex-end; min-height: 116px; aspect-ratio: 1.53; padding: 13px 13px;
+  border-radius: 24px; overflow: hidden; isolation: isolate; cursor: pointer; color: #f2f3f5;
   background: #1c1f24;
 }
 .intent-goal-art { position: absolute; inset: 0; z-index: -1; }
 .intent-goal-art img { width: 100%; height: 100%; object-fit: cover; object-position: center; opacity: .66; }
 .intent-goal-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg,#0b0d12f5 0%,#0b0d129e 37%,transparent 100%); }
-.intent-goal-name { position: relative; display: block; font: 800 clamp(14px,3.7vw,17px)/1.16 var(--font-display); letter-spacing: -.018em; overflow-wrap: anywhere; }
-.intent-goal-mark { position: absolute; right: 10px; top: 10px; height: 23px; width: 23px; display: grid; place-items: center; border-radius: 50%; background: #10121888; color: transparent; font-size: 13px; font-weight: 800; }
+.intent-goal-name { position: relative; display: block; font: 800 clamp(14px,3.6vw,18px)/1.12 var(--font-display); letter-spacing: -.018em; overflow-wrap: anywhere; }
+.intent-goal-mark { position: absolute; right: 10px; top: 10px; height: 26px; width: 26px; display: grid; place-items: center; border-radius: 50%; background: #10121888; color: transparent; font-size: 13px; font-weight: 800; }
 .intent-goal:has(input:checked) { box-shadow: inset 0 -3px 0 #c8f169; }
 .intent-goal:has(input:checked) .intent-goal-art img { opacity: .9; }
 .intent-goal:has(input:checked) .intent-goal-mark { color: #121316; background: #c8f169; }
@@ -54,23 +54,56 @@
 .intent-focus details { display: grid; padding: 10px 0; }
 .intent-focus details summary { min-height: 36px; font-size: 13px; color: var(--accent-text); font-weight: 700; cursor: pointer; }
 .intent-focus details label { margin-bottom: 8px; }
-.intent-equipment { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
-.intent-choice { position: relative; display: flex; align-items: center; justify-content: space-between; min-width: 0; min-height: 44px; gap: 4px; padding: 10px 12px; border-radius: 11px; background: var(--card-2); color: var(--muted); font-size: 13px; font-weight: 650; cursor: pointer; }
-.intent-choice > span { min-width: 0; overflow-wrap: anywhere; }
-.intent-choice > i { color: transparent; font-style: normal; flex: none; }
-.intent-choice:has(input:checked), .intent-clear[aria-pressed="true"] { background: color-mix(in srgb,var(--accent) 16%,var(--card)); color: var(--accent-text); }
-.intent-choice:has(input:checked) > i { color: var(--accent-text); }
-.intent-clear { justify-self: start; color: var(--muted); background: var(--card-2); border-radius: 11px; min-height: 44px; padding: 10px 14px; font-size: 13px; font-weight: 750; }
-.intent-weekdays { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 4px; }
-.intent-weekdays .intent-choice { justify-content: center; padding: 9px 2px; }
-.intent-segments { display: grid; gap: 5px; }
-.intent-time { grid-template-columns: repeat(5,minmax(0,1fr)); }
-.intent-blocks { grid-template-columns: repeat(3,minmax(0,1fr)); }
-.intent-segments .intent-choice { justify-content: center; text-align: center; font-size: 12px; padding: 8px 3px; }
-.intent-profile-time { grid-column: 1/-1; }
-.intent-blocks b { display: block; font: 850 23px/1 var(--font-display); font-variant-numeric: tabular-nums; }
-.intent-blocks .intent-choice { min-height: 65px; }
-.intent-cta { margin-top: 3px; min-height: 52px; }
+/* Unboxed selections: inline chips for gear, editorial tabs for rhythm,
+   round day indicators and one continuous numeric scale. */
+.intent-choice { position: relative; display: inline-flex; align-items: center; min-width: 0; min-height: 44px; cursor: pointer; color: var(--muted); }
+.intent-choice > span { min-width: 0; }
+.intent-choice:has(input:checked) { color: var(--accent-text); }
+.intent-gear-count { margin-left:auto; display:flex; align-items:baseline; gap:4px; }
+.intent-gear-count b { font: italic 850 26px/1 var(--font-display); color:var(--accent-text); letter-spacing:-.05em; }
+.intent-gear-count small { font-size:11px;color:var(--muted); }
+.intent-gear-head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.intent-clear { display:flex; align-items:center; gap:4px; color:var(--muted); min-height:44px; padding:4px 0 4px 8px; font-size:13px; font-weight:650; }
+.intent-clear[aria-pressed="true"] { color:var(--accent-text); }
+.intent-equipment { display:grid; gap:15px; }
+.intent-gear-group h3 { display:flex;align-items:center;gap:7px;font-size:12px;line-height:1.2;color:var(--muted);font-weight:650; margin-bottom:5px; }
+.intent-gear-group h3 .icon { color:var(--accent-text); }
+.intent-gear-options { display:flex;flex-wrap:wrap;gap:5px 9px; }
+.intent-gear-option { padding:7px 4px 7px 0; gap:7px; font-size:14px; font-weight:650; color:var(--text); }
+.intent-gear-option > i { display:grid;place-items:center; flex:none; width:21px;height:21px;border-radius:50%; background:var(--ring-track);color:var(--muted);font-style:normal; }
+.intent-gear-option:has(input:checked) { color:var(--accent-text); }
+.intent-gear-option:has(input:checked) > i { background:var(--accent);color:#111510; }
+.intent-rhythm { display:grid;gap:8px; }
+.intent-field-caption { color:var(--muted);font-size:12px;font-weight:650; }
+.intent-rhythm-options { display:flex;align-items:center;flex-wrap:wrap;gap:2px 14px;border-bottom:1px solid var(--line); }
+.intent-rhythm-option { justify-content:center; gap:3px; padding:8px 0 12px; min-height:47px; font-size:13px; font-weight:700; }
+.intent-rhythm-option.is-shift span { font:italic 850 24px/1 var(--font-display);letter-spacing:-.045em; }
+.intent-rhythm-option::after { content:'';position:absolute;bottom:0;left:0;right:0;height:3px;border-radius:3px;background:transparent; }
+.intent-rhythm-option:has(input:checked)::after { background:var(--accent-text); }
+.intent-rhythm-note { min-height:18px; }
+.intent-week { display:grid;gap:8px; padding:9px 0 12px; }
+.intent-week-head, .intent-meter-head { display:flex;align-items:baseline;justify-content:space-between;gap:8px; }
+.intent-week-head > span, .intent-meter-head > span { font-size:13px;color:var(--muted);font-weight:650; }
+.intent-week-head strong { font:italic 850 32px/1 var(--font-display);color:var(--accent-text);letter-spacing:-.045em; }
+.intent-week-head strong small, .intent-meter-head strong small { font:650 12px/1.2 var(--font);letter-spacing:0;color:var(--muted);margin-inline-start:4px; }
+.intent-weekdays { display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px; }
+.intent-day { display:flex; flex-direction:column; justify-content:center;gap:5px;min-height:60px;padding:2px 0;font-size:12px;font-weight:700; }
+.intent-day i { width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:var(--ring-track);color:transparent; }
+.intent-day:has(input:checked) i { background:var(--accent);color:#111510; }
+.intent-meter { padding:10px 0 14px; gap:9px;border-top:1px solid var(--line); }
+.intent-meter-head strong { font:italic 850 clamp(40px,10vw,52px)/.98 var(--font-display);color:var(--accent-text);letter-spacing:-.06em;white-space:nowrap;font-variant-numeric:tabular-nums; }
+.intent-scale { display:grid;position:relative;grid-template-columns:repeat(5,minmax(0,1fr));gap:0; isolation:isolate; }
+.intent-scale-three { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.intent-scale::before { content:'';position:absolute;z-index:-1;left:10%;right:10%;height:3px;top:12px;background:var(--ring-track);border-radius:4px; }
+.intent-scale-three::before { left:16.66%;right:16.66%; }
+.intent-tick { flex-direction:column;justify-content:flex-start;align-items:center;gap:6px;min-height:55px;padding:0 3px;font-size:14px;font-weight:700; }
+.intent-tick::before { content:'';box-sizing:border-box;width:27px;height:27px;display:block;background:var(--bg);border:2px solid color-mix(in srgb,var(--muted) 38%,var(--bg));border-radius:50%; }
+.intent-tick:has(input:checked)::before { border:6px solid var(--accent-text);background:var(--bg);transform:scale(1.15); }
+.intent-tick:has(input:checked) > span { color:var(--accent-text);font-weight:800; }
+.intent-profile-time { grid-column:1/-1;justify-content:flex-end;min-height:38px;font-size:12px;font-weight:650; }
+.intent-profile-time>span { display:flex;align-items:center;gap:5px; }
+.intent-profile-time:has(input:checked) { color:var(--accent-text); }
+.intent-cta { margin-top: 3px; min-height: 54px; border-radius: 28px !important; }
 .intent-result { display: grid; gap: 12px; padding-top: 10px; scroll-margin-top: 12px; }
 .intent-result-head { color: #f2f3f5; border-radius: 16px; padding: 18px; background: linear-gradient(90deg,#0d1019e8,#0d101960),url('/images/mascot/workout-poster-gym.jpg') center / cover; }
 .intent-result-head h3 { margin: 8px 0; font: 800 25px/1.1 var(--font-display); letter-spacing: -.04em; }
@@ -86,8 +119,12 @@
 .intent-form:disabled :is(.intent-choice,.intent-goal) { cursor: default; }
 @media(max-width:360px) {
   .intent-hero { padding-inline: 16px; }
-  .intent-goal { min-height: 124px; padding: 12px 10px; }
-  .intent-choice { padding: 8px; font-size: 12px; }
-  .intent-section-head h2 { font-size: 19px; }
-  .intent-time .intent-choice { font-size: 11px; }
+  .intent-goal { min-height: 116px; padding: 12px 10px; border-radius: 21px; }
+  .intent-section-head h2 { font-size: 21px; }
+  .intent-rhythm-options { gap: 0 10px; }
+  .intent-rhythm-option { font-size: 12px; }
+  .intent-rhythm-option.is-shift span { font-size: 21px; }
+  .intent-gear-option { font-size: 13px; gap:5px; }
+  .intent-day i { width:27px; height:27px; }
+  .intent-meter-head strong { font-size:39px; }
 }

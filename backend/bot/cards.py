@@ -124,6 +124,12 @@ class Card:
         self.img.resize((self.w, self.h), Image.LANCZOS).save(out, "PNG", optimize=True)
         return out.getvalue()
 
+    def jpg(self) -> bytes:
+        """For a card with a photo in it: as a PNG it would be ~0.5 MB."""
+        out = io.BytesIO()
+        self.img.resize((self.w, self.h), Image.LANCZOS).save(out, "JPEG", quality=88)
+        return out.getvalue()
+
 
 @lru_cache(maxsize=32)
 def _nex(emotion: str, h: int) -> Image.Image:
@@ -573,3 +579,139 @@ def tour_square(i: int, theme: str | None = None, accent: str | None = None) -> 
 
 def _tour_art(i: int, theme, accent) -> bytes:
     return tour(i, theme, accent, dots=False, text=False)
+
+
+POSTER = Path(__file__).parent / "assets" / "poster-workout.jpg"  # right part of the designers' poster: Nex in the gym, «Напоминание»
+ORANGE, PANEL, LINE = "#f7723a", "#191b25", "#2d303c"
+
+
+def _icon(c: Card, kind: str, cx: int, cy: int, s: int, color: str = "#f2f3f5") -> None:
+    """Line icons of the poster, drawn: dumbbell, stopwatch, flame, bars. `s` is the icon's size in px."""
+    d, w, k = c.d, max(2, round(s / 11)) * K, K
+    if kind == "dumbbell":
+        layer = Image.new("RGBA", (s * 2 * k, s * 2 * k), (0, 0, 0, 0))
+        L, m = ImageDraw.Draw(layer), s * k
+        L.rounded_rectangle([m - s * .42 * k, m - s * .06 * k, m + s * .42 * k, m + s * .06 * k], radius=s * .05 * k, fill=color)
+        for side in (-1, 1):
+            for off, hh, ww in ((.22, .3, .1), (.36, .22, .09)):
+                x = m + side * off * s * k
+                L.rounded_rectangle([x - ww * s * k / 2, m - hh * s * k, x + ww * s * k / 2, m + hh * s * k], radius=s * .03 * k, fill=color)
+        layer = layer.rotate(45, resample=Image.BICUBIC)
+        c.img.paste(layer, (cx * k - s * k, cy * k - s * k), layer)
+    elif kind == "stopwatch":
+        r = s * .4
+        d.ellipse([(cx - r) * k, (cy - r + s * .08) * k, (cx + r) * k, (cy + r + s * .08) * k], outline=color, width=w)
+        d.line([cx * k, (cy - r + s * .08) * k, cx * k, (cy - r - s * .04) * k], fill=color, width=w)
+        d.line([(cx - s * .12) * k, (cy - r - s * .06) * k, (cx + s * .12) * k, (cy - r - s * .06) * k], fill=color, width=w)
+        d.line([(cx + r * .8) * k, (cy - r * .55) * k, (cx + r * 1.0) * k, (cy - r * .75) * k], fill=color, width=w)
+        d.line([cx * k, (cy + s * .08) * k, cx * k, (cy - s * .14) * k], fill=color, width=w)
+    elif kind == "flame":
+        def path(*curves):  # cubic Béziers in the icon's own units (-.5….5), end of one = start of the next
+            pts = []
+            for p0, p1, p2, p3 in curves:
+                for i in range(17):
+                    t = i / 16
+                    x = (1 - t) ** 3 * p0[0] + 3 * (1 - t) ** 2 * t * p1[0] + 3 * (1 - t) * t * t * p2[0] + t ** 3 * p3[0]
+                    y = (1 - t) ** 3 * p0[1] + 3 * (1 - t) ** 2 * t * p1[1] + 3 * (1 - t) * t * t * p2[1] + t ** 3 * p3[1]
+                    pts.append(((cx + x * s) * k, (cy + y * s) * k))
+            d.line(pts, fill=color, width=w, joint="curve")
+        path(((0, .48), (.3, .48), (.4, .26), (.33, .04)), ((.33, .04), (.27, -.13), (.1, -.24), (.06, -.48)),
+             ((.06, -.48), (-.08, -.3), (-.32, -.18), (-.35, .06)), ((-.35, .06), (-.38, .3), (-.24, .48), (0, .48)))
+        path(((0, .48), (.13, .48), (.17, .34), (.11, .22)), ((.11, .22), (.07, .14), (.02, .1), (0, .02)),
+             ((0, .02), (-.06, .12), (-.15, .22), (-.14, .32)), ((-.14, .32), (-.13, .42), (-.07, .48), (0, .48)))
+    elif kind == "bars":
+        for i, h in enumerate((.3, .55, .8)):
+            x = cx + (i - 1) * s * .3
+            d.rounded_rectangle([(x - s * .06) * k, (cy + s * .4 - h * s) * k, (x + s * .06) * k, (cy + s * .4) * k], radius=s * .06 * k, fill=color)
+
+
+def _italic(c: Card, xy, s: str, size: int, color: str) -> None:
+    """Manrope has no italic: the poster's slanted accent word, sheared."""
+    f = font("Manrope", size, 800)
+    w, h = round(c.d.textlength(s, font=f)) + size * K, size * 2 * K
+    layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ImageDraw.Draw(layer).text((size * K * .3, 0), s, font=f, fill=color)
+    sh = .2
+    layer = layer.transform(layer.size, Image.AFFINE, (1, sh, -sh * h * .55, 0, 1, 0), resample=Image.BICUBIC)
+    c.img.paste(layer, (round(xy[0] * K - size * K * .3), round(xy[1] * K)), layer)
+
+
+@lru_cache(maxsize=1)
+def _poster() -> Image.Image:
+    im = Image.open(POSTER).convert("RGBA")
+    im = im.resize((round(im.width * H * K / im.height), H * K), Image.LANCZOS)
+    # the card's own panels and tiles end exactly where the poster's do (its x 938): theirs are covered, the rest blends in
+    edge0, edge1 = 0, round(24 / 705 * im.width)
+    ramp = Image.new("L", im.size, 255)
+    ramp.paste(0, (0, 0, edge0, im.height))
+    for x in range(edge0, edge1):
+        ramp.paste(round(255 * (x - edge0) / (edge1 - edge0)), (x, 0, x + 1, im.height))
+    im.putalpha(ramp)
+    return im
+
+
+def workout(done: int, planned: int, minutes: int, kcal: int, plan: str) -> bytes:
+    """Workout reminder, as in the designers' poster: the week's workouts as segments (today's outlined),
+    today's time, burn and the day of the plan. Always dark, poster orange: it is the poster, not the user's theme."""
+    c = Card("dark", ORANGE, glow=None)
+    bg = Image.linear_gradient("L").resize((W * K, H * K))
+    c.img = Image.composite(Image.new("RGB", c.img.size, "#13131d"), Image.new("RGB", c.img.size, "#0e101b"), bg)
+    poster = _poster()
+    c.img.paste(poster, (W * K - poster.width, 0), poster)
+    c.d = ImageDraw.Draw(c.img)
+    c.d.ellipse([55 * K, 47 * K, 77 * K, 69 * K], fill=ORANGE)
+    c.text((91, 40), "Nextly", 27, "#f2f3f5", 700)
+    c.rect((55, 161, 155, 263), 18, LINE)
+    c.rect((57, 163, 153, 261), 17, "#171923")
+    _icon(c, "dumbbell", 105, 212, 56)
+    c.text((183, 160), "Привет!", 62, "#ffffff", 800, anchor="ls")
+    c.text((183, 221), "Не забывай про", 50, "#f2f3f5", 700, anchor="ls")
+    _italic(c, (183, 228), "тренировку", 54, ORANGE)
+    # the week: one segment per planned workout
+    c.rect((44, 330, 710, 537), 24, LINE)
+    c.rect((45, 331, 709, 536), 23, PANEL)
+    c.text((70, 387), "Тренировки на неделе", 30, "#f2f3f5", 600, anchor="ls")
+    c.text((684, 389), f"{min(done, planned)}/{planned}", 52, "#ffffff", 800, anchor="rs")
+    c.text((684, 414), "сделано", 19, "#a3a9b7", 500, anchor="rs")
+    n, x0, x1, gap = max(1, planned), 64, 690, 11
+    seg = (x1 - x0 - gap * (n - 1)) / n
+    glow = Image.new("RGBA", c.img.size, (0, 0, 0, 0))
+    g = ImageDraw.Draw(glow)
+    for i in range(n):
+        a, b = x0 + i * (seg + gap), x0 + i * (seg + gap) + seg
+        if i < done:
+            g.rounded_rectangle([a * K, 435 * K, b * K, 463 * K], radius=14 * K, fill=ORANGE + "b0")
+    blur = glow.filter(ImageFilter.GaussianBlur(9 * K))
+    c.img.paste(blur, (0, 0), blur)
+    for i in range(n):
+        a, b = x0 + i * (seg + gap), x0 + i * (seg + gap) + seg
+        if i < done:
+            c.rect((a, 435, b, 463), 14, ORANGE)
+        else:
+            c.rect((a, 435, b, 463), 14, ORANGE if i == done else "#5a5e6c")  # today's: outlined in orange
+            c.rect((a + 2, 437, b - 2, 461), 12, "#1d1f29")
+        mid = (a + b) / 2
+        c.d.line([mid * K, 478 * K, mid * K, 488 * K], fill="#8a8f9c", width=2 * K)
+        c.text((mid, 516), str(i + 1), 20, "#d8dbe2", 700, anchor="ms")
+    # three tiles, each as wide as its words need
+    tiles = [("stopwatch", f"~{minutes} мин", "время"), ("flame", f"≈ {num(kcal)} ккал", "расход"), ("bars", plan, "по плану")]
+    size = 26
+    while True:
+        need = [64 + max(c.width(v, size, 800), c.width(l, 18, 500)) + 24 for _, v, l in tiles]
+        if sum(need) + 30 <= 666 or size <= 22:
+            break
+        size -= 1
+    need[2] = min(need[2], 636 - need[0] - need[1])  # a long day name: cut with «…», the tiles stay inside the card
+    spare = max(0, (666 - 30 - sum(need)) / 3)
+    x = 44
+    for (icon, value, label), w0 in zip(tiles, need, strict=True):
+        w = w0 + spare
+        c.rect((x, 568, x + w, 660), 17, LINE)
+        c.rect((x + 1, 569, x + w - 1, 659), 16, "#171923")
+        _icon(c, icon, round(x + 38), 614, 40)
+        while c.width(value, size, 800) > w - 88 and len(value) > 2:
+            value = value[:-2].rstrip() + "…"
+        c.text((x + 74, 611), value, size, "#ffffff", 800, anchor="ls")
+        c.text((x + 74, 638), label, 18, "#a3a9b7", 500, anchor="ls")
+        x += w + 15
+    return c.jpg()

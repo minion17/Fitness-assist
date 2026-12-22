@@ -594,6 +594,12 @@ def test_reminder_settings_and_collect(client, seeded):
     noon = [(t, card) for chat, t, card, _ in client.portal.call(run, (12, 1)) if chat == tg2]
     assert [t for t, _ in noon] == ["💧 Некс на связи: выпито 0,25 л из 2,5 л. Выпей стакан сейчас."]
     assert noon[0][1]().startswith(b"\x89PNG")  # the card renders
+    # a training day: the workout poster with the week's count, and a button into the workout
+    tg3 = random.randint(3 * 10**9, 4 * 10**9)
+    client.put("/api/profile", headers={"Authorization": f"tma {make_init_data({**USER, 'id': tg3})}"},
+               json={**PROFILE, "training_days": list(range(7))})
+    gym = [(t, card, b) for chat, t, card, b in client.portal.call(run, (9, 5)) if chat == tg3 and "тренировку" in t]
+    assert len(gym) == 1 and gym[0][1]().startswith(b"\xff\xd8") and gym[0][2] == [("💪 Начать тренировку", "app:open=workout")]
 
 
 def test_reminders_daily_cap_leaves_what_the_user_set_up(client, seeded):
@@ -748,6 +754,8 @@ def test_cards_render_in_every_theme():
             cards.story_duel("Егор", "Саша", 3, 1, "workouts", 3, False, "setly_bot", theme),
         ):
             assert png[:8] == b"\x89PNG\r\n\x1a\n" and len(png) < 400_000
+    for jpg in (cards.workout(3, 4, 37, 320, "Сплит А"), cards.workout(9, 7, 120, 1250, "Очень длинное название дня программы")):
+        assert jpg[:3] == b"\xff\xd8\xff" and len(jpg) < 300_000  # the poster has a photo in it: JPEG
 
 
 def test_bot_greeting_handles_empty_and_invisible_names():
@@ -2378,6 +2386,11 @@ def test_bot_splits_food_text():
         ("гречка", 150, "g", None), ("яйца", None, None, 2), ("кофе", None, None, None), ("молоком", 200, "ml", None)]
     assert split_food("сок 0,5 л; хлеб 1 кг") == [("сок", 500, "ml", None), ("хлеб", 1000, "g", None)]
     assert split_food("Овсянка, 60 грамм.") == [("Овсянка", 60, "g", None)]  # how speech recognition writes it
+    from backend.bot.chat import WEIGHT, spoken, water_amount
+
+    assert [water_amount(spoken(t)) for t in ("Вода, 250 мл.", "Вода. 250 мл.", "Пол-литра воды.", "Вода, 0,5 литра.")] == [250, 250, 500, 500]
+    assert WEIGHT.match(spoken("Вес, 76,4 кг.")) and spoken("Гречка 150 г и курица 200 г.") == "Гречка 150 г, курица 200 г"
+    assert spoken("Кофе, 2 яйца.") == "Кофе, 2 яйца"  # a list stays a list
     assert split_food("гречка 150, 2 яйца") == [("гречка", 150, "g", None), ("яйца", None, None, 2)]
     assert unpack(pack([1, 35, 36, 123456789])) == [1, 35, 36, 123456789]
     assert [guess_meal(h) for h in (8, 13, 17, 20, 2)] == ["breakfast", "lunch", "snack", "dinner", "snack"]

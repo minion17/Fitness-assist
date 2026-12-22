@@ -494,7 +494,14 @@ async def voice(message: Message) -> None:
         await message.answer(f"Не расслышал. Скажи ещё раз или напиши текстом, например {EXAMPLE}.")
         return
     log.info("voice heard: %r", text)
-    await log_food(message, re.sub(r"\s+и\s+", ", ", text)[:300], heard=True)
+    await handle_text(message, spoken(text), heard=True)
+
+
+def spoken(text: str) -> str:
+    """Speech recognition's punctuation off what we parse: «Вода, 250 мл.» -> «Вода 250 мл», «гречка и курица» -> «гречка, курица»."""
+    text = re.sub(r"(?<=[^\d\s])[.,]\s+(?=\d+(?:[.,]\d+)?\s*(?:г|гр|грамм\w*|кг|килограмм\w*|мл|миллилитр\w*|л|литр\w*)(?![а-яё]))",
+                  " ", text, flags=re.I)
+    return re.sub(r"\s+и\s+", ", ", text).strip().rstrip(".!…")[:300]
 
 
 # ---- Water and weight ----
@@ -509,6 +516,7 @@ def water_amount(text: str) -> int | None:
     "+300", "500 мл", "вода 0,5 л", "выпил 2 стакана воды", "бутылка воды", "-250"."""
     t = norm(text).strip().rstrip(".!")
     t = re.sub(r"^(?:я\s+)?(?:вы|по)пил[аи]?\s+", "", t)
+    t = re.sub(r"\bпол[\s-]?литр\w*", "0,5 л", t)  # «пол-литра воды», as people say it
     water_word = r"\bвод(?:а|ы|у|е|ой|ичк[аиу]|ички)\b"  # not "водка"
     about_water = re.search(water_word, t) is not None
     rest = re.sub(water_word, "", t).strip()
@@ -1371,7 +1379,11 @@ async def food_button(message: Message) -> None:
 
 @router.message(F.text)
 async def any_text(message: Message) -> None:
-    text = message.text.strip()
+    await handle_text(message, message.text.strip())
+
+
+async def handle_text(message: Message, text: str, heard: bool = False) -> None:
+    """A typed message or a voice one (`heard`): water, weight, a fix, a question or food — the same rules for both."""
     if text.startswith("/"):
         await message.answer(HELP, parse_mode="HTML", reply_markup=KEYBOARD)
         return
@@ -1392,7 +1404,7 @@ async def any_text(message: Message) -> None:
     elif len(text) > 300:
         await message.answer("Слишком длинно. Напиши короче, например " + EXAMPLE + ".")
     else:
-        await log_food(message, text)
+        await log_food(message, text, heard=heard)
 
 
 async def me_for_test(tg_id: int) -> None:

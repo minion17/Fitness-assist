@@ -2383,6 +2383,11 @@ def test_bot_splits_food_text():
         ("гречка", 150, "g", None), ("яйца", None, None, 2), ("кофе", None, None, None), ("молоком", 200, "ml", None)]
     assert split_food("сок 0,5 л; хлеб 1 кг") == [("сок", 500, "ml", None), ("хлеб", 1000, "g", None)]
     assert split_food("Овсянка, 60 грамм.") == [("Овсянка", 60, "g", None)]  # how speech recognition writes it
+    from backend.bot.chat import WEIGHT, spoken, water_amount
+
+    assert [water_amount(spoken(t)) for t in ("Вода, 250 мл.", "Вода. 250 мл.", "Пол-литра воды.", "Вода, 0,5 литра.")] == [250, 250, 500, 500]
+    assert WEIGHT.match(spoken("Вес, 76,4 кг.")) and spoken("Гречка 150 г и курица 200 г.") == "Гречка 150 г, курица 200 г"
+    assert spoken("Кофе, 2 яйца.") == "Кофе, 2 яйца"  # a list stays a list
     assert split_food("гречка 150, 2 яйца") == [("гречка", 150, "g", None), ("яйца", None, None, 2)]
     assert unpack(pack([1, 35, 36, 123456789])) == [1, 35, 36, 123456789]
     assert [guess_meal(h) for h in (8, 13, 17, 20, 2)] == ["breakfast", "lunch", "snack", "dinner", "snack"]

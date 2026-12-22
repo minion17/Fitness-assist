@@ -178,7 +178,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
     const request=seed?.training_context?.request
     const initialRequest:VerifiedTrainingRequest|undefined=request ? {...request,benchmarks:request.benchmarks??{},cycle_weeks:(seed?.cycle?.weeks??request.cycle_weeks??8) as 4|8|12,schedule:seed?.schedule??request.schedule,session_minutes:seed?.training_context?.session_minutes??request.session_minutes}:undefined
     return <div className="personal-programs intent-layout">
-      <TrainingIntentPreview initiallyOpen initialRequest={initialRequest} profileGoal={profile.goal} initialIntake={nextIntake??(initialRequest?undefined:profile.training_intake)} profileEquipment={profile.equipment} profileMinutes={profile.session_minutes} replacing={!!adaptiveSource} sourceName={adaptiveSource?programLabel(adaptiveSource):undefined} onCancel={closePlan} onSave={async draft=>{await saveProgram(draft,'new');closePlan();setPersonalList(false)}}/>
+      <TrainingIntentPreview initiallyOpen initialRequest={initialRequest} profileGoal={profile.goal} profileSex={profile.sex} initialIntake={nextIntake??(initialRequest?undefined:profile.training_intake)} profileEquipment={profile.equipment} profileMinutes={profile.session_minutes} replacing={!!adaptiveSource} sourceName={adaptiveSource?programLabel(adaptiveSource):undefined} onCancel={closePlan} onSave={async draft=>{await saveProgram(draft,'new');closePlan();setPersonalList(false)}}/>
     </div>
   }
 

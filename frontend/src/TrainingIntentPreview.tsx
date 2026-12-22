@@ -2,15 +2,16 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { api, postJson } from './telegram'
 import { Icon } from './icons'
 import { Mascot } from './Mascot'
+import type { ProfileData } from './profile'
 import type { ProgramDraft, VerifiedTrainingRequest } from './ProgramBuilder'
 import {formatTrainingDate, type TrainingSchedule} from './types'
 import TrainingFocusFields, { EMPTY_FOCUS, checkTrainingFocus, trainingPayload, type TrainingIntake } from './TrainingFocusFields'
 
 const GOALS = [
-  ['lose_fat', 'Снизить долю жира', 'fat-loss.jpg'],
-  ['gain_muscle', 'Набрать мышцы', 'muscle-gain.jpg'],
-  ['maintain', 'Поддерживать форму', 'maintain.jpg'],
-  ['recompose', 'Снизить долю жира и набрать мышцы', 'recomposition.jpg'],
+  ['lose_fat', 'Снизить долю жира', 'fat-loss', 'female'],
+  ['gain_muscle', 'Набрать мышцы', 'muscle-gain', 'male'],
+  ['maintain', 'Поддерживать форму', 'maintain', 'female'],
+  ['recompose', 'Снизить долю жира и набрать мышцы', 'recomposition', 'female'],
 ] as const
 const ROLE_LABELS:Record<string,string> = {knee:"Колено / ноги",hip:"Разгибание бедра",press:"Горизонтальный жим",row:"Горизонтальная тяга",vertical_pull:"Вертикальная тяга",vertical_press:"Жим вверх",hamstrings:"Сгибание колена",core:"Корпус",biceps:"Бицепс",triceps:"Трицепс",calves:"Голень",glutes:"Ягодицы"}
 const GEAR: [string, string[]][] = [
@@ -22,8 +23,8 @@ const GEAR: [string, string[]][] = [
 ]
 
 const GEAR_GROUPS = [
-  {name:'Веса и оборудование',icon:'dumbbell',items:GEAR.slice(0,6)},
-  {name:'Свой вес и аксессуары',icon:'home',items:[...GEAR.slice(6,10),GEAR[12]]},
+  {name:'Веса и оборудование',icon:'dumbbell',items:[GEAR[0],GEAR[1],GEAR[3],GEAR[5],GEAR[2],GEAR[4]]},
+  {name:'Свой вес и аксессуары',icon:'home',items:[GEAR[6],GEAR[7],GEAR[8],GEAR[12],GEAR[9]]},
   {name:'Тренажёры',icon:'settings',items:GEAR.slice(10,12)},
 ] as const
 const RHYTHMS = [
@@ -59,8 +60,8 @@ const EQUIPMENT_LABELS: Record<string,string> = {
   kettlebell:'Гиря', dumbbells:'Гантели', barbell:'Штанга', bench:'Скамья',
   cable_machine:'Блочный тренажёр', machine:'Другие тренажёры',
 }
-export default function TrainingIntentPreview({ profileGoal, initialIntake, profileEquipment, initiallyOpen, initialRequest, profileMinutes, replacing, sourceName, onCancel, onSave }: {
-  profileGoal: string; initiallyOpen?: boolean; initialIntake?: TrainingIntake | null; profileEquipment?: string[] | null; initialRequest?:VerifiedTrainingRequest; profileMinutes?:number|null; replacing?:boolean; sourceName?:string
+export default function TrainingIntentPreview({ profileGoal, profileSex, initialIntake, profileEquipment, initiallyOpen, initialRequest, profileMinutes, replacing, sourceName, onCancel, onSave }: {
+  profileGoal: string; profileSex?: ProfileData['sex']; initiallyOpen?: boolean; initialIntake?: TrainingIntake | null; profileEquipment?: string[] | null; initialRequest?:VerifiedTrainingRequest; profileMinutes?:number|null; replacing?:boolean; sourceName?:string
   onCancel?:()=>void; onSave: (draft: ProgramDraft) => Promise<void>
 }) {
   const uid = useId()
@@ -154,22 +155,22 @@ export default function TrainingIntentPreview({ profileGoal, initialIntake, prof
     <form onSubmit={submit}>
       <fieldset disabled={loading || saving} className="intent-form">
         <section className="intent-section intent-goals">
-          <div className="intent-section-head"><span aria-hidden="true">1</span><h2>Цель</h2></div>
+          <div className="intent-section-head"><span aria-hidden="true">1.</span><h2>Цель</h2></div>
           <div className="intent-goal-grid" role="radiogroup" aria-label="Цель по форме">
-            {GOALS.map(([id, label, photo]) => <label className="intent-goal" key={id}>
+            {GOALS.map(([id, label, photo, fallbackSex]) => <label className="intent-goal" key={id}>
               <input type="radio" name={uid+'-goal'} value={id} checked={goal===id} onChange={()=>{setGoal(id);clear()}} />
-              <span className="intent-goal-art" aria-hidden="true"><img src={'/images/training-goals/'+photo} alt="" /></span>
+              <span className="intent-goal-art" aria-hidden="true"><img src={'/images/training-goals/'+photo+'-'+(profileSex==='male'||profileSex==='female'?profileSex:fallbackSex)+'.jpg'} alt="" /></span>
               <span className="intent-goal-mark" aria-hidden="true"><Icon name="tick" size={17}/></span>
               <span className="intent-goal-name">{label}</span>
             </label>)}
           </div>
         </section>
         <section className="intent-section intent-focus">
-          <div className="intent-section-head"><span aria-hidden="true">2</span><h2>Силовой акцент</h2><small>необязательно</small></div>
+          <div className="intent-section-head"><span aria-hidden="true">2.</span><h2>Силовой акцент</h2><small>необязательно</small></div>
           <TrainingFocusFields value={intake} onChange={next => { setIntake(next); clear() }} />
         </section>
         <section className="intent-section">
-          <div className="intent-section-head"><span aria-hidden="true">3</span><h2>Инвентарь</h2><span className="intent-gear-count" aria-live="polite"><b>{gear.length}</b><small>выбрано</small></span></div>
+          <div className="intent-section-head"><span aria-hidden="true">3.</span><h2>Инвентарь</h2><span className="intent-gear-count" aria-live="polite"><b>{gear.length}</b><small>выбрано</small></span></div>
           <div className="intent-gear-head"><p className="intent-hint">Что есть под рукой?</p><button type="button" className="intent-clear" aria-pressed={!gear.length} onClick={()=>{setGear([]);clear()}}>{!gear.length&&<Icon name="tick" size={15}/>}Без инвентаря</button></div>
           <div className="intent-equipment">
             {GEAR_GROUPS.map(group=><div key={group.name} className="intent-gear-group" role="group" aria-label={group.name}>
@@ -191,7 +192,7 @@ export default function TrainingIntentPreview({ profileGoal, initialIntake, prof
           </label>}
         </section>
         <section className="intent-section">
-          <div className="intent-section-head"><span aria-hidden="true">4</span><h2>Твой ритм</h2></div>
+          <div className="intent-section-head"><span aria-hidden="true">4.</span><h2>Твой ритм</h2></div>
           <div className="intent-rhythm">
             <p className="intent-field-caption">График тренировок</p>
             <div className="intent-rhythm-options" role="radiogroup" aria-label="График тренировок">

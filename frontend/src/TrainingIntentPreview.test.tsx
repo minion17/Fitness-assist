@@ -190,3 +190,20 @@ it('changes the schedule directly through the rhythm controls and keeps the sele
   fireEvent.click(screen.getByRole('button',{name:'Показать план'}))
   expect(JSON.parse(vi.mocked(api).mock.calls.at(-1)![1]!.body as string).schedule).toEqual({kind:'weekly',weekdays:[0,4]})
 })
+
+it.each(['male','female'] as const)('shows four goal photographs matching the %s profile', (profileSex) => {
+  render(<TrainingIntentPreview profileGoal="maintenance" profileSex={profileSex} initiallyOpen onSave={vi.fn()}/>)
+  const photos = Array.from(document.querySelectorAll('.intent-goal-art img'), img=>img.getAttribute('src'))
+  expect(photos).toEqual(['fat-loss','muscle-gain','maintain','recomposition'].map(goal=>'/images/training-goals/'+goal+'-'+profileSex+'.jpg'))
+})
+
+it('orders gear in aligned rows and numbers the editorial sections', () => {
+  render(<TrainingIntentPreview profileGoal="maintenance" initiallyOpen onSave={vi.fn()}/>)
+  expect(Array.from(document.querySelectorAll('.intent-section-head > span:first-child'),el=>el.textContent)).toEqual(['1.','2.','3.','4.'])
+  const options = Array.from(document.querySelectorAll('.intent-gear-options'),group=>Array.from(group.querySelectorAll('input'),input=>input.getAttribute('aria-label')))
+  expect(options).toEqual([
+    ['Штанга','Стойки','EZ-гриф','Гиря','Скамья','Гантели'],
+    ['Турник','Брусья','Резиновая петля','Устойчивая опора','Эспандер'],
+    ['Блочный тренажёр','Другие тренажёры'],
+  ])
+})

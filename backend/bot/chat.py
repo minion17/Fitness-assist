@@ -189,6 +189,8 @@ def split_food(text: str) -> list[tuple[str, float | None, str | None, float | N
         name = re.sub(r"\s+", " ", name)
         if len(name) >= 2:
             out.append((name, amount, unit, count))
+        elif amount is not None and out and out[-1][1] is None and out[-1][3] is None:
+            out[-1] = (out[-1][0], amount, unit, None)  # «Овсянка, 60 грамм»: speech recognition puts a comma before the amount
     return out
 
 
@@ -302,7 +304,7 @@ async def card_text(session, user: User, profile: Profile | None, meal: str, ids
     return logged_text(meal, rows, await day_kcal(session, user), await today_targets(session, user, profile), note), [l.id for l in logs]
 
 
-async def log_food(message: Message, text: str = "", image: dict | None = None) -> None:
+async def log_food(message: Message, text: str = "", image: dict | None = None, heard: bool = False) -> None:
     async with SessionLocal() as session:
         user, profile = await me(session, message.from_user)
         if profile is None:
@@ -330,6 +332,8 @@ async def log_food(message: Message, text: str = "", image: dict | None = None) 
                 draft = None  # AI unavailable or out of quota: the catalog's picks are still a good answer
             if draft is not None:
                 items, note = draft_items(draft), draft["note"]
+        if heard:  # a voice message: what it was heard as, so a mishearing is seen at once and not taken for a wrong product
+            note = f"Услышал: «{text}»" + (f". {note}" if note else "")
             if not items:
                 await message.answer((html.escape(note) + "\n\n" if note else "") +
                                      f"Не понял, что записать. Напиши, например, {EXAMPLE}.", parse_mode="HTML")
@@ -489,7 +493,8 @@ async def voice(message: Message) -> None:
     if not text:
         await message.answer(f"Не расслышал. Скажи ещё раз или напиши текстом, например {EXAMPLE}.")
         return
-    await log_food(message, re.sub(r"\s+и\s+", ", ", text)[:300])
+    log.info("voice heard: %r", text)
+    await log_food(message, re.sub(r"\s+и\s+", ", ", text)[:300], heard=True)
 
 
 # ---- Water and weight ----

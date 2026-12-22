@@ -875,7 +875,8 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
         form.append('file', new Blob(chunks, { type: rec.mimeType }), 'voice')
         const r = await api<{ text: string }>('/api/speech', { method: 'POST', body: form })
         // «гречка 150 и курица 200» said aloud: the «и» splits it into products, like a comma typed
-        const text = (r?.text ?? '').replace(/\s+и\s+/g, ', ').replace(/[.!?…]+$/, '')
+        const text = (r?.text ?? '').replace(/,\s*(?=\d+(?:[.,]\d+)?\s*(?:г|гр|грамм\S*|кг|мл|л)(?![а-яё]))/gi, ' ') // «Овсянка, 60 грамм»
+          .replace(/\s+и\s+/g, ', ').replace(/[.!?…]+$/, '')
         if (text) { setQ(text); setFromScan(false) } else setError('Не расслышал. Скажи ещё раз, например «гречка 150 и курица 200»')
       } catch (e) { setError(e instanceof ApiError ? e.message : 'Нет связи. Попробуй ещё раз') } finally { setVoice('off') }
     }

@@ -1,7 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import Home from './Home'
-import Habits from './Habits'
 import FirstSteps from './FirstSteps'
 
 // The main daily menu stays visible at any time of day.
@@ -41,7 +40,7 @@ test('shows the average of nutrition and water progress', () => {
 test('the day ring counts habits and a workout done today, and shows its parts on tap', () => {
   const now = new Date().toISOString()
   render(<Home name="Тест" level={1} streak={0} targets={{ calories: 2000, protein: 100, fat: 70, carbs: 200 }}
-    day={{ date: '', items: [], totals: { kcal: 2700, protein_g: 0, fat_g: 0, carbs_g: 0 } }} habitsDone={[4, 4]} habits={() => <div>Список привычек</div>}
+    day={{ date: '', items: [], totals: { kcal: 2700, protein_g: 0, fat_g: 0, carbs_g: 0 } }} habitsDone={[4, 4]} onHabits={vi.fn()}
     logs={[{ id: 1, title: 'Т', program_day_id: null, started_at: now, completed_at: now, sets: 9 }]}
     water={{ ml: 2600, goal_ml: 2500 }} aiEnabled={false} canEdit onFood={() => {}} onNutrition={() => {}} onWorkouts={() => {}} onWater={() => {}} />)
   // food 135% of the norm → 75%; water, habits, workout 100% → (75 + 300) / 4 = 94%
@@ -114,7 +113,8 @@ test('the daily menu stays open after tapping the mascot in the evening', () => 
     day={{ date: '', items: [], totals: { kcal: 1500, protein_g: 60, fat_g: 0, carbs_g: 0 } }}
     logs={[]} water={{ ml: 2000, goal_ml: 2000 }} aiEnabled={false} canEdit onFood={() => {}} onNutrition={() => {}} onWorkouts={() => {}} onWater={() => {}} />)
   const summary = screen.getByRole('region', { name: 'Прогресс дня' })
-  expect(within(summary).getByText('60 / 100 г')).toBeTruthy()
+  expect(within(summary).queryByText('60 / 100 г')).toBeNull()
+  expect(within(summary).getByText('Тренировки')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Некс: открыть ударный режим' }))
   expect(screen.getByRole('region', { name: 'Прогресс дня' })).toBe(summary)
 })
@@ -131,12 +131,12 @@ test('on a day off from the questionnaire the workout row says rest and when the
 })
 
 
-test('daily menu opens nutrition, protein and water controls and keeps quick water logging', () => {
+test('daily menu opens nutrition and water controls and keeps quick water logging', () => {
   const nutrition = vi.fn(), water = vi.fn()
   render(<Home name="Тест" level={1} streak={0} day={{ date: '', items: [], totals: { kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0 } }} logs={[]} water={{ ml: 0, goal_ml: 2000 }} aiEnabled={false} canEdit onFood={vi.fn()} onNutrition={nutrition} onWorkouts={vi.fn()} onWater={water} />)
   fireEvent.click(screen.getByRole('button', { name: 'Питание: подробнее' }))
-  fireEvent.click(screen.getByRole('button', { name: 'Белок: подробнее' }))
-  expect(nutrition).toHaveBeenCalledTimes(2)
+  expect(screen.queryByRole('button', { name: 'Белок: подробнее' })).toBeNull()
+  expect(nutrition).toHaveBeenCalledOnce()
   fireEvent.click(screen.getByRole('button', { name: 'Добавить воды, 250 мл' }))
   expect(water).toHaveBeenCalledWith(250)
   fireEvent.click(screen.getByRole('button', { name: 'Вода: подробнее' }))
@@ -177,19 +177,14 @@ test('the permanent streak bubble and Nex open streak details without a tap anim
   expect(screen.getByText('Серия дней')).toBeTruthy()
 })
 
-test.each([true, false])('Привычки раскрываются за одно нажатие и сворачиваются повторным (есть привычки: %s)', hasHabits => {
-  const habits = hasHabits ? [{ id: 1, title: 'Растяжка', emoji: '🧘', done: false, streak: 0 }] : []
+test.each([0, 3])('Открывает страницу привычек при количестве %i', total => {
+  const onHabits = vi.fn()
   render(<Home name="Тест" level={1} streak={0}
     day={{ date: '', items: [], totals: { kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0 } }}
     logs={[]} water={{ ml: 0, goal_ml: 2000 }} aiEnabled={false} canEdit
     onFood={vi.fn()} onNutrition={vi.fn()} onWorkouts={vi.fn()} onWater={vi.fn()}
-    habitsDone={[0, habits.length]} habits={inline => <Habits inline={inline} habits={habits} onChange={vi.fn()} />} />)
+    habitsDone={[0, total]} onHabits={onHabits} />)
   const menu = within(screen.getByRole('region', { name: 'Прогресс дня' }))
-  const toggle = menu.getByRole('button', { name: 'Привычки: подробнее' })
-  fireEvent.click(toggle)
-  const item = hasHabits ? menu.getByRole('button', { name: 'Растяжка' }) : menu.getByLabelText('Своя привычка')
-  expect(item).toBeTruthy()
-  expect(screen.queryByRole('dialog')).toBeNull()
-  fireEvent.click(toggle)
-  expect(item.isConnected).toBe(false)
+  fireEvent.click(menu.getByRole('button', { name: 'Привычки: подробнее' }))
+  expect(onHabits).toHaveBeenCalledOnce()
 })

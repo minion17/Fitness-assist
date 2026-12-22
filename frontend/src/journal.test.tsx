@@ -507,9 +507,8 @@ test('habits: one tap ticks today, a server error puts it back', async () => {
   const sleep: Habit = { id: 1, title: 'Сон 8 часов', emoji: '😴', done: false, streak: 3 }
   const onChange = vi.fn()
   apiMock.mockResolvedValueOnce([{ ...sleep, done: true, streak: 4 }])
-  render(<Habits habits={[sleep]} onChange={onChange} />)
-  expect(screen.queryByRole('button', { name: /Сон 8 часов/ })).toBeNull()
-  fireEvent.click(screen.getByRole('button', { name: /Привычки/ }))
+  render(<Habits onBack={vi.fn()} habits={[sleep]} onChange={onChange} />)
+  expect(screen.getByRole('heading', { name: 'Мои привычки' })).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: /Сон 8 часов/ }))
   expect(onChange).toHaveBeenNthCalledWith(1, [{ ...sleep, done: true }]) // instantly, before the server answers
   expect(apiMock).toHaveBeenCalledWith('/api/habits/1/check', expect.objectContaining({ body: JSON.stringify({ done: true, day: new Date().toLocaleDateString('sv') }) }))
@@ -526,8 +525,7 @@ test('habits: one tap ticks today, a server error puts it back', async () => {
   const onQueued = vi.fn()
   localStorage.removeItem('setly-offline-queue')
   apiMock.mockRejectedValueOnce(new TypeError('Failed to fetch'))
-  const offline = render(<Habits habits={[{ ...sleep, title: 'Растяжка', id: 5 }]} onChange={onChange} onQueued={onQueued} />)
-  fireEvent.click(offline.container.querySelector('.habits-head')!)
+  render(<Habits onBack={vi.fn()} habits={[{ ...sleep, title: 'Растяжка', id: 5 }]} onChange={onChange} onQueued={onQueued} />)
   fireEvent.click(screen.getByRole('button', { name: /Растяжка/ }))
   await waitFor(() => expect(onQueued).toHaveBeenCalled())
   expect(onChange).toHaveBeenCalledTimes(1) // only the instant tick, not taken back
@@ -537,8 +535,7 @@ test('habits: one tap ticks today, a server error puts it back', async () => {
 test('habits: empty list offers to set them up with presets', async () => {
   apiMock.mockResolvedValueOnce([{ id: 2, title: 'Витамины', emoji: '💊', done: false, streak: 0 }])
   const onChange = vi.fn()
-  render(<Habits habits={[]} onChange={onChange} />)
-  fireEvent.click(screen.getByRole('button', { name: /Привычки/ }))
+  render(<Habits onBack={vi.fn()} habits={[]} onChange={onChange} />)
   fireEvent.click(screen.getByRole('button', { name: /Витамины/ }))
   await waitFor(() => expect(onChange).toHaveBeenCalled())
   expect(apiMock).toHaveBeenCalledWith('/api/habits', expect.objectContaining({ body: JSON.stringify({ emoji: '💊', title: 'Витамины' }) }))
@@ -876,13 +873,13 @@ test('home: secondary actions stay behind the tools button, the day menu is alwa
   const empty: FoodDay = { date: '', items: [], totals: { kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0 } }
   render(<Home name="Егор" level={1} streak={0} day={empty} logs={[]} water={{ ml: 0, goal_ml: 2000 }} aiEnabled={false} canEdit
     onFood={vi.fn()} onNutrition={vi.fn()} onWorkouts={vi.fn()} onWater={vi.fn()}
-    habits={() => <div>Блок привычек</div>} quests={<div>Блок заданий</div>} weight={<div>Блок веса</div>} />)
-  expect(screen.queryByText('Блок привычек')).toBeNull()
+    onHabits={vi.fn()} quests={<div>Блок заданий</div>} weight={<div>Блок веса</div>} />)
+  expect(screen.queryByText('Мои привычки')).toBeNull()
   expect(screen.queryByText('Блок заданий')).toBeNull()
   expect(screen.queryByText('Блок веса')).toBeNull()
   expect(screen.getByRole('region', { name: 'Прогресс дня' })).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Дополнительные действия' }))
-  expect(screen.getByText('Блок привычек')).toBeTruthy()
+  expect(screen.getByText('Мои привычки')).toBeTruthy()
   expect(screen.getByText('Блок заданий')).toBeTruthy()
   expect(screen.getByText('Блок веса')).toBeTruthy()
 })

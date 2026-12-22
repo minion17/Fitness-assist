@@ -53,6 +53,7 @@ type RecentProduct = Product & { last_amount_g: number; meals?: Partial<Record<M
 type TodayPlan = { finished: boolean; day?: number; upcoming?: string; next_start?: string | null; meals: (Meal & { completed: boolean; away?: boolean; vote?: 'like' | 'dislike' | null })[] }
 const planDay = (day: string) => new Date(`${day}T12:00`).toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })
 
+const MEAL_ICON = { breakfast: 'sunrise', lunch: 'sun', dinner: 'moon', snack: 'apple' } as const
 const MEAL_TIME: Record<MealType, string> = { breakfast: '07:00', lunch: '13:00', dinner: '19:00', snack: '16:00' }
 const nowSlot = () => new Date().toTimeString().slice(0, 5)
 
@@ -397,7 +398,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
           if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(e.clientY - s0.y)) go(dx > 0 ? -1 : 1) // swipe right = the day before
         }}>
         <div className="card-head nutrition-summary-head">
-          <div className="nutrition-summary-title"><h2>{isToday ? 'КБЖУ за сегодня' : `КБЖУ · ${dayLabel(date)}`}</h2><span className="sub">{Math.round(t.kcal).toLocaleString('ru-RU')} / {goals.calories.toLocaleString('ru-RU')} ккал</span></div>
+          <div className="nutrition-summary-title"><h2>{isToday ? 'КБЖУ за сегодня' : `КБЖУ · ${dayLabel(date)}`}</h2><span className="nutrition-total"><strong>{Math.round(t.kcal).toLocaleString('ru-RU')}</strong> / {goals.calories.toLocaleString('ru-RU')} ккал</span></div>
         </div>
         <div className="ring-wrap">
           <Ring value={t.kcal} goal={goals.calories} />
@@ -457,7 +458,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
             <div className="meal-head">
               <button className="meal-toggle" aria-expanded={items.length ? !shut : undefined} disabled={!items.length}
                 onClick={() => setCollapsed((c) => (c.includes(key) ? c.filter((k) => k !== key) : [...c, key]))}>
-                <h2>{title}</h2>
+                <h2><Icon name={MEAL_ICON[meal]} size={20} />{title}</h2>
                 {items.length > 0 && <span className="meal-kcal">{Math.round(kcal)} ккал</span>}
                 {items.length > 0 && <span className="meal-chevron" aria-hidden="true"><Chevron /></span>}
                 {!items.length && main && editable && targets && <span className="meal-hint">≈ {Math.round(goals.calories * MEAL_SHARE[meal] / 50) * 50} ккал</span>}
@@ -486,7 +487,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
           </section>
         )
       })}
-      {plannedSnack && !firstSnack && <section className="meal-group meal-empty"><div className="meal-head"><h2>Перекус</h2>{editable && <button className="link meal-add" aria-label="Добавить продукт: Перекус" onClick={() => setAdding({ meal: 'snack', slot: nowSlot() })}><span aria-hidden="true">+</span></button>}</div>{plannedBlock(plannedSnack, 'Перекус')}</section>}
+      {plannedSnack && !firstSnack && <section className="meal-group meal-empty"><div className="meal-head"><h2><Icon name="apple" size={20} />Перекус</h2>{editable && <button className="link meal-add" aria-label="Добавить продукт: Перекус" onClick={() => setAdding({ meal: 'snack', slot: nowSlot() })}><span aria-hidden="true">+</span></button>}</div>{plannedBlock(plannedSnack, 'Перекус')}</section>}
       {editable && <button className="link meal-snack" onClick={() => setAdding({ meal: 'snack', slot: isToday ? nowSlot() : null })}>+ Перекус</button>}
       </section>
       {canEdit && isToday && <div className="nutrition-extras">

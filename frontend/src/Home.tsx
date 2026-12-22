@@ -7,7 +7,7 @@ import { dayMascotEmotion } from './mascotSkins'
 import Fasting from './Fasting'
 import Faq from './Faq'
 import { DayPlan, type PlanPart } from './DayPlan'
-import { useRef, useState, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { Targets } from './profile'
 import { Sheet, Chevron } from './ui'
 import { useCountUp } from './motion'
@@ -114,6 +114,31 @@ function UsualCard({ meal, title, kcal, run }: { meal: string; title: string; kc
   )
 }
 
+function DayPanel({ open, children }: { open: boolean; children: ReactNode }) {
+  const panel = useRef<HTMLDivElement>(null)
+  const [mounted, setMounted] = useState(open)
+  if (open && !mounted) setMounted(true)
+
+  // Keep the controls in place while closing, then reset their local editing state.
+  useLayoutEffect(() => {
+    if (open || !mounted) return
+    const transitions = panel.current?.getAnimations?.()
+    if (!transitions?.length) {
+      setMounted(false)
+      return
+    }
+    let cancelled = false
+    Promise.allSettled(transitions.map(t => t.finished)).then(() => {
+      if (!cancelled) setMounted(false)
+    })
+    return () => { cancelled = true }
+  }, [open, mounted])
+
+  return <div ref={panel} className="day-panel" inert={!open} aria-hidden={!open}>
+    <div>{mounted && children}</div>
+  </div>
+}
+
 function DayMenuRow({ label, icon, value, ratio, onClick, children, water = false, over = false, expanded }: {
   label: string; icon: IconName; value: ReactNode; ratio?: number; onClick: () => void; children?: ReactNode; water?: boolean; over?: boolean; expanded?: boolean
 }) {
@@ -151,7 +176,7 @@ export default function Home(props: {
   tTip?: string | null
   intro?: React.ReactNode
   quests?: React.ReactNode
-  habits?: (inline: boolean) => ReactNode
+  onHabits?: () => void
   habitsDone?: [number, number] // done, total: they count in the day's ring
   weight?: React.ReactNode // quick weigh-in, below the day's main cards
   repeat?: { title: string; kcal: number; run: () => void } | null
@@ -162,7 +187,6 @@ export default function Home(props: {
   const [waterOpen, setWaterOpen] = useState(false) // the glass with +/- and portions, under the day card
   const [arranging, setArranging] = useState(false)
   const [planOpen, setPlanOpen] = useState(false)
-  const [habitsOpen, setHabitsOpen] = useState(false)
   const [portion, setPortion] = useState(savedPortion)
   const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const longPressed = useRef(false)
@@ -200,7 +224,7 @@ export default function Home(props: {
         : foodRatio > 1.1 ? `Перебор на ${fmt(Math.round(day.totals.kcal - goal * 1.1))} ккал. Завтра вернёмся в свой ритм.` : 'Калории в норме.' },
     { label: 'Вода', pct: Math.round(waterProgress * 100), text: `${liters(water.ml)} из ${liters(water.goal_ml)} л`,
       hint: waterProgress < 1 ? `Ещё ${liters(Math.ceil((water.goal_ml - water.ml) / 50) * 50)} л, это около ${Math.ceil((water.goal_ml - water.ml) / portion)} порц. по ${portion} мл.` : 'Норма воды выполнена.' },
-    ...(hTotal ? [{ label: 'Привычки', pct: Math.round((hDone / hTotal) * 100), text: `${hDone} из ${hTotal}`, hint: hDone < hTotal ? 'Отметь выполненные в блоке привычек на главной.' : 'Все привычки на сегодня отмечены.' }] : []),
+    ...(hTotal ? [{ label: 'Привычки', pct: Math.round((hDone / hTotal) * 100), text: `${hDone} из ${hTotal}`, hint: hDone < hTotal ? 'Отметь выполненные в разделе «Мои привычки».' : 'Все привычки на сегодня отмечены.' }] : []),
     { label: 'Тренировка', pct: trained ? 100 : null, text: trained ? 'выполнена' : restDay ? 'день отдыха' : next ? next.day_name : 'не выбрана',
       hint: trained ? 'Засчитана в процент дня.' : restDay ? 'Сегодня отдых, процент он не снижает.' : 'Появится в расчёте, когда закончишь тренировку.' },
   ]
@@ -252,11 +276,9 @@ export default function Home(props: {
             onPointerUp={() => { if (pressTimer.current) clearTimeout(pressTimer.current) }} onPointerLeave={() => { if (pressTimer.current) clearTimeout(pressTimer.current) }} onPointerCancel={() => { if (pressTimer.current) clearTimeout(pressTimer.current) }}
             onContextMenu={e => e.preventDefault()} onClick={() => { if (!longPressed.current) props.onWater(portion) }}>+{portion}</button>}
         </DayMenuRow>
-        {waterOpen && <WaterCard water={water} canEdit={props.canEdit} onWater={props.onWater} onPortion={choosePortion} />}
+        <DayPanel open={waterOpen}><WaterCard water={water} canEdit={props.canEdit} onWater={props.onWater} onPortion={choosePortion} /></DayPanel>
         <DayMenuRow label="Тренировки" icon="dumbbell" value={props.loading ? '…' : trained ? 'Выполнено' : restDay ? 'День отдыха' : next ? next.day_name : 'Выбрать программу'} onClick={props.onWorkouts} />
-        {props.habits && <DayMenuRow label="Привычки" icon="check" expanded={habitsOpen} value={hTotal ? `${hDone} / ${hTotal}` : 'Добавить'} ratio={hTotal ? hDone / hTotal : undefined} onClick={() => setHabitsOpen(v => !v)} />}
-        {habitsOpen && props.habits?.(true)}
-        <DayMenuRow label="Белок" icon="leaf" value={props.loading ? '…' : `${fmt(day.totals.protein_g)}${targets?.protein ? ` / ${fmt(targets.protein)}` : ''} г`} ratio={targets?.protein ? day.totals.protein_g / targets.protein : undefined} onClick={props.onNutrition} />
+        {props.onHabits && <DayMenuRow label="Привычки" icon="check" value={hTotal ? `${hDone} / ${hTotal}` : 'Добавить'} ratio={hTotal ? hDone / hTotal : undefined} onClick={props.onHabits} />}
       </section>
 
       {props.canEdit && !props.loading && <Checkin />}
@@ -264,7 +286,12 @@ export default function Home(props: {
       {props.canEdit && !props.loading && <Fasting home refresh={day.totals.kcal} />}
       {props.canEdit && !props.loading && <Faq />}
       {arranging && <Sheet title="Дополнительные действия" onClose={() => setArranging(false)}>
-        <div className="home-extra-actions">{props.habits?.(false)}{props.quests}{props.weight}
+        <div className="home-extra-actions">
+          {props.onHabits && <button className="home-row" onClick={props.onHabits}>
+            <span className="home-row-icon"><Icon name="check" /></span>
+            <span className="step-text"><b>Мои привычки</b></span><Chevron dir="right" />
+          </button>}
+          {props.quests}{props.weight}
           {props.usual && <UsualCard {...props.usual} />}
           {props.repeat && <button className="btn btn-ghost" onClick={props.repeat.run}>↻ {props.repeat.title.toLowerCase()} · {fmt(props.repeat.kcal)} ккал</button>}
         </div>

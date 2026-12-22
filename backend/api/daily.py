@@ -222,7 +222,7 @@ REMINDER_FIELDS = ("meals", "water", "streak", "weekly", "workout", "checkin", "
                    "weekly_at", "workout_at", "checkin_at")
 REMINDER_DEFAULTS = {"meals": True, "water": True, "streak": True, "weekly": True, "workout": True, "checkin": True, "tidy": True,
                      "breakfast_at": "10:00", "lunch_at": "14:00", "dinner_at": "20:00", "streak_at": "21:00", "weekly_at": "19:00",
-                     "workout_at": "09:00", "checkin_at": "09:00"}
+                     "workout_at": "17:30", "checkin_at": "09:00"}
 
 
 class RemindersIn(BaseModel):
@@ -232,7 +232,7 @@ class RemindersIn(BaseModel):
     weekly: bool = True  # optional: older clients don't send it
     weekly_at: str = Field(default="19:00", pattern=HHMM)
     workout: bool = True  # optional: older clients don't send it
-    workout_at: str = Field(default="09:00", pattern=HHMM)
+    workout_at: str = Field(default="17:30", pattern=HHMM)
     checkin: bool = True  # optional: older clients don't send it
     tidy: bool = True  # optional: older clients don't send it
     checkin_at: str = Field(default="09:00", pattern=HHMM)
@@ -260,7 +260,7 @@ def next_reminder(cfg: dict, now: datetime) -> dict | None:
     if cfg["streak"]:
         times.append((cfg["streak_at"], "серия дней"))
     if cfg.get("workout", True) and now.weekday() in (cfg.get("training_days") or []):  # today is a training day
-        times.append((cfg.get("workout_at") or "09:00", "тренировка"))
+        times.append((cfg.get("workout_at") or "17:30", "тренировка"))
     if cfg.get("checkin"):
         times.append((cfg.get("checkin_at") or "09:00", "как спалось"))
     if not times:

@@ -557,7 +557,7 @@ def test_reminder_settings_and_collect(client, seeded):
     from backend.database.db import SessionLocal
 
     now = datetime.now().astimezone()
-    assert due("14:00", now.replace(hour=14, minute=20)) and not due("14:00", now.replace(hour=15, minute=0))
+    assert due("14:00", now.replace(hour=14, minute=20)) and not due("14:00", now.replace(hour=15, minute=0))  # held back by GAP: up to 3 h, the late pass
     assert not due("14:00", now.replace(hour=13, minute=59))
 
     import random
@@ -601,7 +601,7 @@ def test_reminder_settings_and_collect(client, seeded):
     tg3 = random.randint(3 * 10**9, 4 * 10**9)
     client.put("/api/profile", headers={"Authorization": f"tma {make_init_data({**USER, 'id': tg3})}"},
                json={**PROFILE, "training_days": list(range(7))})
-    gym = [(t, card, b) for chat, t, card, b in client.portal.call(run, (9, 5)) if chat == tg3 and "тренировку" in t]
+    gym = [(t, card, b) for chat, t, card, b in client.portal.call(run, (17, 35)) if chat == tg3 and "тренировку" in t]
     assert len(gym) == 1 and gym[0][1]().startswith(b"\xff\xd8") and gym[0][2] == [("💪 Начать тренировку", "app:open=workout")]
 
 
@@ -2264,11 +2264,11 @@ def test_training_days_and_target_date(client):
     assert saved["training_days"] == [0, 2, 4]  # sorted, no repeats
     assert client.put("/api/profile", headers=h, json={**body, "target_date": date.today().isoformat()}).status_code == 422
     assert client.put("/api/profile", headers=h, json={**body, "training_days": [7]}).status_code == 422
-    # the morning reminder counts only on a training day (19.11.2026 is a Thursday = 3)
-    thu = datetime(2026, 11, 19, 8, 0)
+    # the workout reminder counts only on a training day (19.11.2026 is a Thursday = 3); it is after work, 17:30
+    thu = datetime(2026, 11, 19, 17, 0)
     assert next_reminder({**REMINDER_DEFAULTS, "checkin": False, "training_days": [3]}, thu)["what"] == "тренировка"
-    assert next_reminder({**REMINDER_DEFAULTS, "checkin": False, "training_days": [0]}, thu)["what"] == "завтрак"
-    assert client.get("/api/reminders", headers=h).json()["workout_at"] == "09:00"
+    assert next_reminder({**REMINDER_DEFAULTS, "checkin": False, "training_days": [0]}, thu)["what"] == "вода"
+    assert client.get("/api/reminders", headers=h).json()["workout_at"] == "17:30"
 
 
 def test_export_and_feedback(client, seeded):
@@ -3257,6 +3257,9 @@ def test_group_feature_is_discoverable(client, monkeypatch):
                 s.add(XpEvent(user_id=u.id, event_type="test", event_key=f"g{tg_id}:{k}:{days_active}", xp=5, created_at=now - timedelta(days=k)))
             await s.commit()
 
+    cfg = client.get("/api/reminders", headers=h).json()  # the evening's other reminders off: they'd take the tip's turn (GAP)
+    client.put("/api/reminders", headers=h, json={**cfg, "meals": False, "water": False, "streak": False})
+
     async def run():
         async with SessionLocal() as s:
             return [(t, b) for chat_id, t, _, b in await collect(s, now.replace(hour=19, minute=31)) if chat_id == tg_id]
@@ -4057,3 +4060,30 @@ def test_week_finding_notices_heavy_evenings(client):
 
     assert client.portal.call(run, 2) is None  # two evenings are not a habit
     assert "из 7 больше трети калорий пришлось на время после 21:00" in client.portal.call(run, 4)
+
+
+def test_reminders_are_spread_through_the_day(client, seeded):
+    """Due together (the sleep question and a workout set at 09:00), they go one by one, GAP apart."""
+    import random
+    from datetime import datetime
+
+    from backend.bot.reminders import collect
+    from backend.database.db import SessionLocal
+    from conftest import USER, make_init_data
+
+    tg = random.randint(3 * 10**9, 4 * 10**9)
+    h = {"Authorization": f"tma {make_init_data({**USER, 'id': tg})}"}
+    client.put("/api/profile", headers=h, json={**PROFILE, "training_days": list(range(7))})
+    cfg = client.get("/api/reminders", headers=h).json()
+    client.put("/api/reminders", headers=h, json={**cfg, "workout_at": "09:00", "checkin": True, "checkin_at": "09:00", "water": False, "meals": False})
+    day = datetime.now().astimezone().replace(second=0, microsecond=0)
+
+    async def at(hh, mm):
+        async with SessionLocal() as s:
+            return [t for c, t, _, _ in await collect(s, day.replace(hour=hh, minute=mm)) if c == tg]
+    first = client.portal.call(at, 9, 0)
+    assert len(first) == 1  # not both at 09:00
+    assert client.portal.call(at, 9, 40) == [] and client.portal.call(at, 10, 29) == []  # 90 min apart
+    second = client.portal.call(at, 10, 31)
+    assert len(second) == 1 and second != first
+    assert client.portal.call(at, 11, 0) == []

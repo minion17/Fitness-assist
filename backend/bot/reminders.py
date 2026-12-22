@@ -4,6 +4,7 @@
 Reminder times are in each user's own timezone (the phone's).
 """
 import asyncio
+import contextvars
 import re
 import logging
 from datetime import date, datetime, timedelta
@@ -39,6 +40,10 @@ SOFT_CAP = 3  # "nudges" per day (meals, water, protein, streak, workout, tips);
 WATER_CAP = 2  # water yields to the rest: it only goes while fewer than this many nudges were sent
 EXEMPT = ("weekly", "norm", "close", "fast_", "plan", "habits", "checkin", "onb")  # key suffixes: the week's summary, a plan, a habit's own time, the sleep question
 WINDOW = timedelta(minutes=45)  # a reminder missed by a restart is still sent within this window, not hours later
+LATE_WINDOW = timedelta(hours=3)  # ...and one held back by GAP within this one, then it's dropped
+GAP = timedelta(minutes=90)  # between two reminders to one person: due together, they go out one by one through the day
+ON_TIME = ("habits", "fast_", "weekly", "norm", "plan")  # keep their time: a habit's hour, the eating window, the week, a changed norm, the meal plan
+_late = contextvars.ContextVar("late", default=False)  # due() with LATE_WINDOW: the pass for what GAP held back
 
 
 def liters(ml: float) -> str:
@@ -53,7 +58,7 @@ def soft(key: str) -> bool:
 def due(at: str, now: datetime) -> bool:
     h, m = map(int, at.split(":"))
     start = now.replace(hour=h, minute=m, second=0, microsecond=0)
-    return start <= now < start + WINDOW
+    return start <= now < start + (LATE_WINDOW if _late.get() else WINDOW)
 
 
 async def eaten_today(session, user: User, start: datetime, until: datetime | None = None) -> tuple[set[str], dict[str, float]]:
@@ -415,7 +420,7 @@ async def candidates(session, user: User, cfg: ReminderSettings, now: datetime) 
             out.append((f"{today}:streak", f"🔥 {n} {cards.plural_days(n)} подряд — Некс в тебя верит. Не обрывай серию: хватит одной записи еды, воды или тренировки."
                         f" До конца дня {24 - now.hour} ч.",
                         Render(cards.streak, n, week, **look), None))
-    if getattr(cfg, "workout", True) and due(cfg.workout_at or "09:00", now):
+    if getattr(cfg, "workout", True) and due(cfg.workout_at or "17:30", now):
         p = await session.get(Profile, user.id)
         if p and p.training_days and now.weekday() in p.training_days:
             trained = await session.scalar(select(WorkoutLog.id).where(
@@ -453,19 +458,36 @@ async def collect(session, now: datetime) -> list[tuple[int, str, Render, Button
     for user, cfg in rows.all():
         clock.use_tz(user.device_tz)
         cfg = cfg or ReminderSettings(meals=True, water=True, streak=True, weekly=True, workout=True, checkin=True, breakfast_at="10:00",
-                                      lunch_at="14:00", dinner_at="20:00", streak_at="21:00", weekly_at="19:00", workout_at="09:00")
+                                      lunch_at="14:00", dinner_at="20:00", streak_at="21:00", weekly_at="19:00", workout_at="17:30")
         day = clock.local(now).date()
-        nudged = sum(soft(k) for k in await session.scalars(
-            select(ReminderSent.key).where(ReminderSent.user_id == user.id, ReminderSent.key.like(f"{day}:%"))))
-        for key, text, card, buttons in await candidates(session, user, cfg, clock.local(now)):
-            if soft(key) and nudged >= (WATER_CAP if key.partition(":")[2].startswith("water") else SOFT_CAP):
-                continue  # not recorded as sent: it goes out later only if its window is still open, and by then the day is just as full
-            fresh = await session.scalar(
-                insert(ReminderSent).values(user_id=user.id, key=key).on_conflict_do_nothing().returning(ReminderSent.key)
-            )
-            if fresh:
-                nudged += soft(key)
-                messages.append((user.telegram_id, text, card, buttons))
+        sent = (await session.execute(select(ReminderSent.key, ReminderSent.sent_at).where(
+            ReminderSent.user_id == user.id, ReminderSent.key.like(f"{day}:%")))).all()
+        nudged = sum(soft(k) for k, _ in sent)
+        last = max((at for _, at in sent if at <= now), default=None)
+        local = clock.local(now)
+        fresh = await candidates(session, user, cfg, local)
+        # due now first; if none went and the gap allows, the oldest of those GAP held back earlier today
+        for late in (False, True):
+            if late:
+                if last and now - last < GAP:
+                    break
+                token = _late.set(True)
+                try:
+                    fresh = await candidates(session, user, cfg, local)
+                finally:
+                    _late.reset(token)
+            for key, text, card, buttons in fresh:
+                on_time = key.partition(":")[2].startswith(ON_TIME)
+                if soft(key) and nudged >= (WATER_CAP if key.partition(":")[2].startswith("water") else SOFT_CAP):
+                    continue  # not recorded as sent: it goes out later only if its window is still open, and by then the day is just as full
+                if last and now - last < GAP and not on_time:
+                    continue  # too soon after the last one: held back, the late pass sends it when the gap is over (checked again then)
+                fresh_key = await session.scalar(
+                    insert(ReminderSent).values(user_id=user.id, key=key, sent_at=now).on_conflict_do_nothing().returning(ReminderSent.key))
+                if fresh_key:
+                    nudged += soft(key)
+                    last = now
+                    messages.append((user.telegram_id, text, card, buttons))
     clock.use_tz(None)
     for user, key, text in await nudges(session, now):
         fresh = await session.scalar(

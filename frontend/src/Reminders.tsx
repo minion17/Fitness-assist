@@ -81,7 +81,7 @@ export default function Reminders() {
           </div>
           <Switch on={s.workout ?? true} label="Напоминать о тренировках" onChange={(v) => save({ workout: v })} />
         </div>
-        {(s.workout ?? true) && <div className="time-row"><Time label="В дни тренировок в" value={s.workout_at ?? '09:00'} onChange={(v) => save({ workout_at: v })} /></div>}
+        {(s.workout ?? true) && <div className="time-row"><Time label="В дни тренировок в" value={s.workout_at ?? '17:30'} onChange={(v) => save({ workout_at: v })} /></div>}
         <div className="row">
           <div className="row-main">
             <div className="row-title">Вода</div>

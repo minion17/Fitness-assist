@@ -1,8 +1,9 @@
 """Explain a completed block using logged sets; never mutate the source program."""
 from math import isfinite
+from backend.core.training_feedback import comparison_gap
 
 BAND = "Band_Assisted_Pull-Up"
-BODYWEIGHT_PROGRESS = {"Pushups", "Incline_Push-Up", "Pullups", "Parallel_Bar_Dip"}
+BODYWEIGHT_PROGRESS = {"NEXTLY_Wall_Pushup","Pushups", "Incline_Push-Up", "Pullups", "Parallel_Bar_Dip"}
 
 
 def _snapshot(item, event):
@@ -39,7 +40,7 @@ def _trend(first,last):
     return "not_comparable"  # a different trade-off, not a strength test
 
 
-def review_item(item, events, now, decide):
+def review_item(item, events, now, decide, *, max_gap_days=7):
     draft={k:item.get(k) for k in ("exercise_id","sets","reps","rest_seconds","unit","superset","load_step_kg","notes")}
     draft["unit"]=draft["unit"] or "reps"
     draft["planned_weights"]=None  # stale original prescription is never carried blindly
@@ -68,16 +69,16 @@ def review_item(item, events, now, decide):
         return done("baseline","Записей нет. Подбери посильную стартовую нагрузку.")
     if not last:
         return done("insufficient","Последняя запись неполная или неоднозначная. Вес не переносим.")
-    if (now.date()-date_of(distinct[0])).days>=7:
+    if (now.date()-date_of(distinct[0])).days>=max_gap_days:
         return done("return","Последняя запись давняя. Используй её как ориентир, начни с посильной нагрузки без автоматической прибавки.")
-    prev=distinct[1] if len(distinct)>1 and (now.date()-date_of(distinct[1])).days<7 else None
+    prev=distinct[1] if len(distinct)>1 and (date_of(distinct[0])-date_of(distinct[1])).days<max_gap_days else None
     # Recovery signal: repeated completed hard sessions for this exact exercise.
     def hard(e):
         return any(s["effort"]=="hard" for s in e["sets"])
     if prev and _snapshot(item,prev) and hard(distinct[0]) and hard(prev):
         draft["sets"]=max(1,draft["sets"]-1)
         return done("recovery","Два недавних тяжёлых занятия. Предлагаем меньше подходов и посильный вес без автоматической прибавки.")
-    recommendation=decide(item["reps"],item["sets"],distinct[:2],now,
+    recommendation=decide(item["reps"],item["sets"],distinct[:3],now,max_gap_days=max_gap_days,
         load_step_kg=item.get("load_step_kg"),band_assisted=band,
         bodyweight_progression=item.get("source_id") in BODYWEIGHT_PROGRESS)
     if not recommendation:
@@ -109,7 +110,7 @@ def build_block_review(program, by_day, now, decide, *, completed, reached):
         exercises=[]
         for item in day["exercises"]:
             history=[e for e in by_day.get(day["id"],[]) if e["exercise_id"]==item["exercise_id"]]
-            summary=review_item({**item,"ambiguous":sum(i["exercise_id"]==item["exercise_id"] for i in day["exercises"])!=1},history,now,decide)
+            summary=review_item({**item,"ambiguous":sum(i["exercise_id"]==item["exercise_id"] for i in day["exercises"])!=1},history,now,decide,max_gap_days=comparison_gap(program.get("schedule")))
             exercises.append(summary.pop("draft"))
             summaries.append(summary)
         days.append({"name":day["name"],"exercises":summaries})

@@ -21,7 +21,7 @@ export default function TrainingFeedback({ programId, day, revision }: {
   const names = new Map(day.exercises.map(e => [e.exercise_id, e.name]))
   return <details className="training-intent"><summary>Подсказки по прошлым тренировкам</summary>
     {result.rows.length ? <ul>{result.rows.map(row =>
-      <li key={row.exercise_id}><strong>{names.get(row.exercise_id)}</strong>: {row.message}{row.next_target && !["ready", "hard", "below_range"].includes(row.code) && <> Цель на подходы: {row.next_target.reps.join(" / ")} повт.{row.next_target.weight_kg > 0 && ` при ${row.next_target.weight_kg} кг`}</>}</li>
+      <li key={row.exercise_id}><strong>{names.get(row.exercise_id)}</strong>: {row.message}{row.next_target && !["ready", "hard", "below_range", "recovery"].includes(row.code) && <> Цель на подходы: {row.next_target.reps.join(" / ")} повт.{row.next_target.weight_kg > 0 && ` при ${row.next_target.weight_kg} кг`}</>}</li>
     )}</ul> : <p className="sub">Для этого дня пока нет сравнимых назначений.</p>}
   </details>
 }

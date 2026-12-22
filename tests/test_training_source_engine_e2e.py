@@ -66,6 +66,9 @@ def test_preview_save_log_prescribe_and_finish_without_rewriting_history(client,
     old = exercise_day(a, 4, max(a_high,8), 50, a_count)
     assert cycle()["next_day_id"] == b
     assert saved()["strength_target"]["reached"] # observed early; remaining block stays intact
+    review=read("GET",f"/api/programs/{pid}/block-review")
+    assert review["goal_reached"] and review["draft"] is None
+    assert review["next_intake"]=={"priority":"bench","benchmarks":{"bench":{"reps":max(a_high,8),"weight_kg":50}}}
     exercise_day(b, 3, b_high, 42.5, b_count)
     assert cycle()["completed_rounds"] == 1
     exercise_day(a, 2, a_high, 50, a_count)

@@ -8,7 +8,7 @@ import TrainingBlockReview from './TrainingBlockReview'
 import ScheduleEditor from './ScheduleEditor'
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { repsLabel } from './reps'
-import { usesWeight, weightLabel } from './exerciseLoad'
+import { exerciseLoad, usesWeight, weightLabel } from './exerciseLoad'
 import WorkoutSummary from './WorkoutSummary'
 import { resultFromHistory, type WorkoutResult } from './workoutShare'
 import type { ProfileData, Recommendation } from './profile'
@@ -77,6 +77,8 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   const [historyResult, setHistoryResult] = useState<WorkoutResult | null>(null)
   const [personalList, setPersonalList] = useState(Boolean(openAdaptiveOnEntry))
   const [openAdaptive, setOpenAdaptive] = useState(Boolean(openAdaptiveOnEntry))
+  const [nextIntake,setNextIntake]=useState<TrainingIntake|undefined>()
+  function newAdaptiveGoal(intake?:TrainingIntake){setNextIntake(intake);setOpenAdaptive(true);setPersonalList(true)}
   const [making, setMaking] = useState(false)
   const [makeError, setMakeError] = useState('')
   const [past, setPast] = useState<number | null>(null) // a program day being written in afterwards
@@ -155,7 +157,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
     } catch (e) { setMakeError(e instanceof Error ? e.message : 'Не получилось собрать программу') } finally { setMaking(false) }
   }
   const makeButton = canEdit && profile && <>
-    <TrainingIntentPreview initiallyOpen={openAdaptive} profileGoal={profile.goal} initialIntake={profile.training_intake} profileEquipment={profile.equipment} onSave={async draft => { await saveProgram(draft, 'new'); setOpenAdaptive(false); setPersonalList(false) }} />
+    <TrainingIntentPreview key={nextIntake ? JSON.stringify(nextIntake) : 'profile'} initiallyOpen={openAdaptive} profileGoal={profile.goal} initialIntake={nextIntake ?? profile.training_intake} profileEquipment={profile.equipment} onSave={async draft => { await saveProgram(draft, 'new'); setOpenAdaptive(false); setNextIntake(undefined); setPersonalList(false) }} />
     <button className="card program-pick" disabled={making} onClick={generate}>
       <span className="program-pick-icon" aria-hidden="true"><Icon name="target" size={26} /></span>
       <span className="program-pick-text"><b>{making ? 'Собираю…' : 'Быстрый подбор'}</b><span className="sub">Разовый подбор по анкете, без адаптивного цикла</span></span>
@@ -212,7 +214,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   }
 
   if (personalList) return <div className="personal-programs">
-    <div className="card-head programs-page-head"><h1>Программы</h1><button className="link" onClick={() => { setOpenAdaptive(false); setPersonalList(false) }}>Назад</button></div>
+    <div className="card-head programs-page-head"><h1>Программы</h1><button className="link" onClick={() => { setOpenAdaptive(false); setNextIntake(undefined); setPersonalList(false) }}>Назад</button></div>
     <div className="personal-programs-list">
       {makeButton}
       <div className="programs-section-title"><h2>Мои программы</h2><span className="sub">{programs.filter(p => p.is_personal).length}</span></div>
@@ -289,7 +291,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
         <h2>Цикл завершён</h2>
         <p className="sub">Все круги плана закрыты. История сохранена.</p>
         {canEdit && program.goal === 'nextly_adaptive_v1' && <TrainingBlockReview key={program.id} programId={program.id}
-          onSave={draft=>saveProgram(draft,'new')} onNewGoal={()=>{setOpenAdaptive(true);setPersonalList(true)}}/>}
+          onSave={draft=>saveProgram(draft,'new')} onNewGoal={newAdaptiveGoal}/>}
         {canEdit && program.goal !== 'nextly_adaptive_v1' && <button className="btn" onClick={() => setPersonalList(true)}>К программам</button>}
       </section> : <section className="card workout-feature workout-feature-efficient">
         {program.cycle && <p className="sub">Круг {program.cycle.completed_rounds + 1} из {program.cycle.weeks}</p>}
@@ -298,7 +300,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
         {program.strength_target?.reached && <div className="card">
           <p>Силовая цель отмечена в журнале. Можно продолжить этот цикл или выбрать следующую цель.</p>
           {canEdit && program.goal === 'nextly_adaptive_v1' && <TrainingBlockReview key={program.id} programId={program.id}
-            onSave={draft=>saveProgram(draft,'new')} onNewGoal={()=>{setOpenAdaptive(true);setPersonalList(true)}}/>}
+            onSave={draft=>saveProgram(draft,'new')} onNewGoal={newAdaptiveGoal}/>}
         </div>}
         <WorkoutPreview day={next} onRecord={canEdit ? () => setPast(next.id) : undefined} />
         <div className="list">
@@ -543,6 +545,8 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
     const reps = measuredSeconds ?? Number(s.reps)
     const timed = timedExercise(day.exercises[ei])
     const assisted = bandAssisted(day.exercises[ei])
+    if (program.goal === 'nextly_adaptive_v1' && assisted && !s.assistance?.trim()) return setError('Укажи резинку и положение опоры для сравнения нагрузки')
+    if (program.goal === 'nextly_adaptive_v1' && !assisted && exerciseLoad(day.exercises[ei]) === 'external' && !s.weight.trim()) return setError('Укажи фактический рабочий вес в кг, прежде чем сохранять подход')
     const weight = !assisted && usesWeight(day.exercises[ei]) && s.weight ? Number(s.weight.replace(',', '.')) : 0
     if (!Number.isInteger(reps) || reps <= 0 || reps > (timed ? 86400 : 500)) return setError(timed ? 'Время: укажи секунды' : 'Повторы: целое число от 1 до 500')
     if (!Number.isFinite(weight) || weight < 0 || weight > 500) return setError('Вес: от 0 до 500 кг')
@@ -740,6 +744,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
               <b>{e.sets} {plural(e.sets, 'подход', 'подхода', 'подходов')}: {repsLabel(e.reps)} {timed ? /сек/i.test(e.reps) ? '' : 'секунд' : 'повторений'}</b>
               {e.rest_seconds > 0 && <span>Отдых {e.rest_seconds} с</span>}
             </div>
+            {program.goal === 'nextly_adaptive_v1' && e.notes && <p className="sub session-calibration-note">{e.notes}</p>}
             {e.superset && !timed && <small className="sub">{program.name.startsWith('Гиря ·') ? 'Круг' : 'Суперсет'} {e.superset}</small>}
 
             {swapped[ei] && <small className="sub">На сегодня вместо «{planned.exercises[ei].name}»</small>}
@@ -779,6 +784,12 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
             const s = sets[ei][si], timed = timedOf(ei)
             return (
               <div className="session-dock">
+                {program.goal === 'nextly_adaptive_v1' && !bandAssisted(e) && exerciseLoad(e)==='external' &&
+                  <label className="sub input-wrap">Рабочий вес
+                    <input aria-label="Вес следующего подхода, кг" inputMode="decimal" placeholder="кг" value={s.weight}
+                      onChange={event=>update(ei,si,{weight:event.target.value})} />
+                    <i>кг</i>
+                  </label>}
                 <button className="btn set-go" disabled={busy} onClick={() => saveSet(ei, si)} aria-label={`Отметить подход ${si + 1}: ${s.reps || '—'} ${timed ? 'с' : 'повт.'}${weighted && !timed && s.weight && s.weight !== '0' ? ` × ${s.weight} кг` : ''}`}>
                   <span>{s.reps || '—'} {timed ? 'секунд' : plural(Number(s.reps), 'повторение', 'повторения', 'повторений')}</span>{weighted && s.weight && Number(s.weight.replace(',', '.')) > 0 && <small className="set-go-weight">{s.weight.replace('.', ',')} кг</small>}<span className="set-go-tick" aria-hidden="true">✓</span>
                 </button>

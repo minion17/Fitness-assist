@@ -91,7 +91,8 @@ class IntentTests(unittest.TestCase):
 
     def test_dips_and_existing_pullup(self):
         for pr, eq, sid in [("dips","Брусья","Parallel_Bar_Dip"),("pullups","Турник","Pullups")]:
-            x=self.build(profile(), [eq],pr)
+            x=build_preview(profile(),self.rows,goal="gain_muscle",priority=pr,equipment={eq},
+                benchmarks={pr:{"reps":8,"mode":"bodyweight"}})
             self.assertTrue(any(i["source_id"]==sid and i["priority"] for d in x["days"] for i in d["exercises"]))
 
     def test_time_and_unsupported_schedule(self):

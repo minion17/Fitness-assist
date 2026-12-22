@@ -25,7 +25,9 @@ from backend.core.training_feedback import ADAPTIVE_PROGRAM, decide as training_
 from backend.core.training_block_review import build_block_review
 from backend.core.training_block_schedule import next_block_schedule
 from backend.core.training_schedule import cycle_progress, schedule_slots, upcoming_dates
-from backend.core.training_intent import ASSISTED, PULLUPS, WALL, PUSHUPS, DIPS, IntentError, build_preview, adaptive_minutes
+from backend.core.training_quality import calendar_limitations
+from backend.core.training_feedback import comparison_gap
+from backend.core.training_intent import ASSISTED, PULLUPS, WALL, PUSHUPS, DIPS, BENCHMARK_KEYS, IntentError, build_preview, adaptive_minutes
 from backend.core.programs import recommend, training_level
 from backend.api.ai import router as ai_router
 from backend.api.daily import router as daily_router
@@ -656,6 +658,7 @@ async def preview_training_intent(body: TrainingPreviewIn, tg: dict = Depends(te
             clock.use_tz(tg.get("tz"))
             plan["schedule"] = config
             plan["schedule_dates"] = [d.isoformat() for d in upcoming_dates(config, clock.today(), len(plan["days"]))]
+            calendar_limitations(plan,plan["schedule_dates"])
         return plan
     except IntentError as exc:
         raise HTTPException(422, str(exc)) from exc
@@ -676,9 +679,11 @@ async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends
     logs = (await session.scalars(select(WorkoutLog).where(WorkoutLog.user_id == user_id, WorkoutLog.program_day_id == day_id,
                                                           WorkoutLog.completed_at.is_not(None))
                                   .order_by(WorkoutLog.completed_at.desc(), WorkoutLog.id.desc())
-                                  .limit(2).options(selectinload(WorkoutLog.sets)))).all()
+                                  .limit(6).options(selectinload(WorkoutLog.sets)))).all()
     clock.use_tz(tg.get("tz"))
     now = clock.now()
+    program = await session.get(Program,program_id)
+    gap=comparison_gap(program.training_schedule if program else None)
     out = []
     for item in day.items:
         band = item.exercise.source_id == ASSISTED
@@ -694,6 +699,7 @@ async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends
         ]) for log in logs]
         if advice := training_feedback(item.reps, item.sets, events, now,
                 load_step_kg=getattr(item, "load_step_kg", None), band_assisted=band,
+                requires_external_load=not item.exercise.is_bodyweight and not band,max_gap_days=gap,
                 bodyweight_progression=item.exercise.source_id in {"Pushups", "Incline_Push-Up", "NEXTLY_Wall_Pushup", "Pullups", "Parallel_Bar_Dip"}):
             out.append({"exercise_id": item.exercise_id, **advice})
     return out
@@ -743,6 +749,21 @@ async def program_block_review(program_id: int, tg: dict = Depends(telegram_user
             for log in logs if log.program_day_id == day.id for item in items
         ]
     result = build_block_review(data, by_day, now, training_feedback, completed=completed, reached=reached)
+    if reached and target:
+        # Seed the next goal from a real completed set, never from the old goal
+        # itself and never from an assisted or uncompleted attempt.
+        exercise=await session.get(Exercise,target["exercise_id"])
+        movement=BENCHMARK_KEYS.get(exercise.source_id) if exercise else None
+        actual=next((x for log in reversed(logs) for x in log.sets if x.exercise_id==target["exercise_id"]
+            and x.duration_seconds is None and not x.assistance and x.reps is not None and x.reps>=target["reps"]
+            and (x.weight_kg==0 if target["weight_kg"]==0 else x.weight_kg>=target["weight_kg"])),None)
+        if movement and actual and 1<=actual.reps<=100:
+            observed={"reps":actual.reps}
+            if movement in {"bench","squat","deadlift"}:
+                observed["weight_kg"]=actual.weight_kg
+            else:
+                observed["mode"]="bodyweight"
+            result["next_intake"]={"priority":movement,"benchmarks":{movement:observed}}
     if result["draft"] is not None:
         # Validate the exact draft shape accepted by the existing create endpoint.
         profile = await session.get(Profile, user.id)

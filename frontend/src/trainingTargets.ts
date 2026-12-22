@@ -12,7 +12,7 @@ export function fillTrainingTargets<T extends EditableSet>(
     const exercise = exercises[i]
     const row = byExercise.get(exercise.exercise_id)
     const target = row?.next_target
-    const reset = useAdaptiveStarter && !target && ['return','hard','below_range','insufficient'].includes(row?.code ?? '')
+    const reset = useAdaptiveStarter && !target && ['return','hard','below_range','insufficient','calibration','recovery'].includes(row?.code ?? '')
     if (!reset && (!target || target.reps.length !== sets.length)) return sets
     return sets.map((s,j) => {
       const starter = exercise.planned_weights?.[j]

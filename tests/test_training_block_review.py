@@ -79,3 +79,10 @@ def test_no_weights_are_invented_for_uniform_bodyweight_logs():
         return {"code":"bodyweight","message":"9 повторов","next_target":{"weight_kg":0,"reps":[9]*count}}
     out=review_item(x,[event(4,0),event(1,0)],NOW,decide_body)
     assert out["draft"]["reps"]=="9" and out["draft"]["planned_weights"]==[0]*3
+
+def test_default_weekly_calendar_block_keeps_comparable_seven_day_intervals():
+    p=dict(id=1,name="План",cycle_weeks=4,schedule=None,
+           strength_target=None,days=[dict(id=1,name="A",exercises=[item()])])
+    r=build_block_review(p,{1:[dict(exercise_id=40,**event(d,k)) for d,k in [(14,60),(7,60)]]},
+                         NOW,decide_stub,completed=True,reached=False)
+    assert r["draft"]["days"][0]["exercises"][0]["planned_weights"]==[62.5]*3

@@ -88,3 +88,7 @@ actual workout outcomes before making efficacy claims.
   relevant input and human validation, not guesses from exercise names.
 - Audit static stock programs and the separate legacy quick-pick route. This
   policy is currently the adaptive-program preview entrypoint only.
+
+## Independent program quality gate (2026-12-22)
+
+Generated plans validate catalog identity, confirmed equipment, role duplication, selected day count, sets/reps/rest, time with warm-up, and any prescribed weight against the reported prior set. A duplicate optional slot may be removed; a missing priority or impossible load blocks preview. Coverage gaps and adjacent calendar loading are explicitly disclosed. Set counts describe a rotation, not exact per-muscle weekly dose. Unknown weights stay empty, and a real external working weight must be entered before saving a set; a historical zero is not a progression baseline. Repeated hard sessions advise lower load/volume; three comparable stalled sessions prompt review if growth is the goal. Weekly/flexible, 2/2 and 7/7 use separate comparison-gap policies (10, 11, 18 days exclusive): these are calendar allowances, not scientifically derived recovery thresholds. Reached strength targets prefill the actual completed result for a new plan without guessing the next goal. All remain testable initial product heuristics; clinical or sports-performance outcome validation is still required.

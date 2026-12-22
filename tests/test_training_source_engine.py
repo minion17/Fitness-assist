@@ -37,7 +37,7 @@ def test_rep_progression_stays_within_range_and_never_adds_extra_weight_to_bodyw
 
 def test_streetlifting_has_independent_anchors_and_a_light_exposure():
     plan = build_preview(profile(days=3), catalog(), goal="maintain", priority="streetlifting",
-                         equipment={"Турник", "Брусья"}, cycle_weeks=8)
+                         equipment={"Турник", "Брусья"}, cycle_weeks=8,benchmarks={"pullups":{"reps":8},"dips":{"reps":10}})
     assert plan["cycle_weeks"] == 8
     for sid in ("Pullups", "Parallel_Bar_Dip"):
         items = [i for d in plan["days"] for i in d["exercises"] if i["source_id"] == sid]

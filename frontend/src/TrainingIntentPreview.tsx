@@ -10,6 +10,7 @@ const GOALS = [
   ['maintain', 'Поддерживать форму'],
   ['recompose', 'Снизить долю жира и набрать мышцы'],
 ] as const
+const ROLE_LABELS:Record<string,string> = {knee:"Колено / ноги",hip:"Разгибание бедра",press:"Горизонтальный жим",row:"Горизонтальная тяга",vertical_pull:"Вертикальная тяга",vertical_press:"Жим вверх",hamstrings:"Сгибание колена",core:"Корпус",biceps:"Бицепс",triceps:"Трицепс",calves:"Голень",glutes:"Ягодицы"}
 const GEAR: [string, string[]][] = [
   ['Штанга', ['Штанга']], ['Стойки', ['Стойки']], ['Скамья', ['Скамья']], ['EZ-гриф', ['EZ-гриф']],
   ['Гантели', ['Гантели', 'Гантель']], ['Гиря', ['Гиря', 'Гири']],
@@ -24,6 +25,7 @@ type Preview = {
   cycle_weeks: number
   strength_target?: ProgramDraft["strength_target"]
   explanation: string
+  quality?: { status: "limited" | "calibration" | "ready_to_review"; calibration_exercises: number; repairs?:number; sets_per_rotation: Record<string,number>; limitations: {code:string;message:string}[] }
   days: { name: string; estimated_minutes: number; exercises: {
     exercise_id: number; name: string; sets: number; reps: string; rest_seconds: number; priority: boolean; planned_weights?: (number|null)[] | null; emphasis?: "work" | "light" | "volume"; role?: string; notes?: string; unit?: "reps" | "seconds"; load_step_kg?: number | null
   }[] }[]
@@ -161,6 +163,16 @@ export default function TrainingIntentPreview({ profileGoal, initialIntake, prof
     {error && <p role="alert" className="error">{error}</p>}
     {result && <section aria-live="polite">
       <h3>{result.goal_label}</h3>
+      {result.quality && <div className="training-intent-quality">
+        <p className="sub">Проверены состав, доступный инвентарь и время занятия.{!!result.quality.repairs && ` Убрано дублирующих позиций: ${result.quality.repairs}.`}</p>
+        {result.quality.limitations.length > 0 && <><b>Ограничения плана</b><ul>
+          {result.quality.limitations.map((issue,index)=><li key={issue.code+index}>{issue.message}</li>)}
+        </ul></>}
+        {result.quality.calibration_exercises > 0 && <p className="sub">Калибровка нагрузки: {result.quality.calibration_exercises} упражнений. На первом занятии подбери комфортный вес или помощь, запиши выполненные повторы и усилие.</p>}
+        <details><summary>Объём по двигательным задачам</summary><p className="sub">Рабочие подходы за один круг программы, не за календарную неделю.</p><ul>
+          {Object.entries(result.quality.sets_per_rotation).map(([role,sets])=><li key={role}>{ROLE_LABELS[role] ?? role}: {sets}</li>)}
+        </ul></details>
+      </div>}
       <p className="sub">{result.cycle_weeks} {result.schedule && result.schedule.kind !== "weekly" ? "кругов" : result.cycle_weeks === 4 ? "недели" : "недель"} по плану. {result.explanation}</p>
       {result.schedule_dates?.length ? <p className="sub">Ближайшие занятия: {result.schedule_dates.map(formatTrainingDate).join(' · ')}. Пропуск не закрывает тренировку.</p> : null}
       {result.days.map((d, index) => <details key={index}>

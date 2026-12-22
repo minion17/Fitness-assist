@@ -20,13 +20,14 @@ it('loads the factual review, shows planned load, and creates only on explicit s
   await waitFor(()=>expect(save).toHaveBeenCalledWith(draft))
 })
 it('does not create the old goal when reached early',async()=>{
-  vi.mocked(api).mockResolvedValue({...preview,completed:false,goal_reached:true,draft:null})
+  const achieved={priority:"bench",benchmarks:{bench:{reps:8,weight_kg:75}}}
+  vi.mocked(api).mockResolvedValue({...preview,completed:false,goal_reached:true,draft:null,next_intake:achieved})
   const next=vi.fn(), save=vi.fn()
   render(<TrainingBlockReview programId={2} onSave={save} onNewGoal={next}/>)
   fireEvent.click(screen.getByRole('button',{name:'Посмотреть итоги блока'}))
   await screen.findByText(/Цель достигнута/)
   expect(screen.queryByRole('button',{name:'Начать следующий блок'})).toBeNull()
   fireEvent.click(screen.getByRole('button',{name:'Выбрать новую цель'}))
-  expect(next).toHaveBeenCalled()
+  expect(next).toHaveBeenCalledWith(achieved)
   expect(save).not.toHaveBeenCalled()
 })

@@ -84,3 +84,14 @@ it('explains why a movement was selected and distinguishes seconds from repetiti
     expect.objectContaining({unit:'seconds',notes:'Остановись при потере техники.'})
   ]}]})))
 })
+
+it('shows missing movement coverage and calibration instead of claiming a balanced plan',async()=>{
+  vi.mocked(api).mockResolvedValue({goal_label:'Снизить долю жира',explanation:'Стартовый план',cycle_weeks:4,
+    quality:{status:'limited',calibration_exercises:2,sets_per_rotation:{knee:4,press:4,hip:4},limitations:[{code:'missing_pull',message:'Не хватает полноценной тяги для спины.'}]},
+    days:[{name:'День A',estimated_minutes:20,exercises:[{exercise_id:1,name:'Присед',sets:2,reps:'8-12',rest_seconds:90,notes:'Калибровка: подбери рабочий вес.',calibration:'external_load'}]}]})
+  render(<TrainingIntentPreview profileGoal="fat_loss" onSave={vi.fn()}/>)
+  fireEvent.click(screen.getByRole('button',{name:'Показать план'}))
+  expect(await screen.findByText('Не хватает полноценной тяги для спины.')).toBeTruthy()
+  expect(screen.getByText(/Калибровка нагрузки: 2/)).toBeTruthy()
+  expect(screen.getByText(/Калибровка: подбери рабочий вес/)).toBeTruthy()
+})

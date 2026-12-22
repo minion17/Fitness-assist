@@ -1,10 +1,10 @@
 """Build a finite strength block from confirmed inventory and the existing catalog."""
 import re
-from math import ceil
 from types import SimpleNamespace as Obj
 
 from backend.core.adaptive_roles import basic_days, start_barbell_weight, level_for
-from backend.core.programs import ALWAYS_AVAILABLE, estimate_day_minutes
+from backend.core.programs import ALWAYS_AVAILABLE
+from backend.core.training_quality import adaptive_minutes, audit_plan, annotate_calibration, repair_optional_duplicates
 
 GOALS = {
     "lose_fat": ("Снизить долю жира", "maintenance", "Силовая работа без обязательных коротких пауз."),
@@ -74,6 +74,7 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
     if minutes < 15:
         raise IntentError("Для первого плана укажи хотя бы 15 минут на занятие")
 
+    exercises = list(exercises)
     benchmarks = benchmarks or {}
     label, _, reason = GOALS[goal]
     ids, required = PRIORITIES[priority]
@@ -86,13 +87,25 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
             raise IntentError("В этой цели считаются повторы с собственным весом")
     ids = list(ids)
     anchor_for_target = ids[0] if len(ids) == 1 else None
-    if PULLUPS in ids and (benchmarks.get("pullups", {}).get("reps") == 0 or
-                           benchmarks.get("pullups", {}).get("mode") == "band"):
-        ids[ids.index(PULLUPS)] = ASSISTED
-        required = required | {"Резина"}
-    for sid in (PUSHUPS, DIPS):
-        if sid in ids and benchmarks.get(BENCHMARK_KEYS[sid], {}).get("reps") == 0:
-            ids[ids.index(sid)] = WALL
+    if priority=="streetlifting" and not all((benchmarks.get(k) or {}).get("reps") is not None for k in ("pullups","dips")):
+        raise IntentError("Для стритлифтинга укажи текущие чистые подтягивания и брусья (можно 0). Если не знаешь, начни с посильного варианта, без максимального теста.")
+    if PULLUPS in ids:
+        pull=benchmarks.get("pullups") or {}
+        n=pull.get("reps")
+        if n is None:
+            n={"none":0,"1_5":1,"6_10":6,"gt10":10}.get(getattr(profile,"pullups",None))
+        if n is None or n<3 or pull.get("mode")=="band":
+            if "Резина" not in equipment:
+                raise IntentError("Укажи текущие подтягивания; если меньше 3 или результат неизвестен, для посильного старта нужна Резина.")
+            ids[ids.index(PULLUPS)] = ASSISTED
+            required = required | {"Резина"}
+    for sid in (PUSHUPS,DIPS):
+        if sid in ids:
+            n=(benchmarks.get(BENCHMARK_KEYS[sid]) or {}).get("reps")
+            if n is None and sid==PUSHUPS:
+                n={"lt10":0,"10_20":10,"gt20":20}.get(getattr(profile,"pushups",None))
+            if n is None or n<3:
+                ids[ids.index(sid)] = WALL
     have = equipment | ALWAYS_AVAILABLE
     missing = required - have
     if missing:
@@ -144,9 +157,20 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
     if set(ids) - anchor_by_source.keys():
         raise IntentError("Для выбранного приоритета нет подходящего упражнения в каталоге")
 
+    def checked(plan):
+        catalog={e.id:e for e in exercises}
+        repairs=repair_optional_duplicates(plan,ids)
+        report=audit_plan(plan,catalog,have=have,level=level_for(profile),minutes=minutes,count=count,
+                          required_anchors=ids,benchmarks=benchmarks)
+        if report["errors"]:
+            raise IntentError("План не прошёл проверку: "+report["errors"][0]["message"])
+        annotate_calibration(plan,catalog)
+        plan["quality"]={**{k:v for k,v in report.items() if k!="errors"},"repairs":repairs}
+        return plan
+
     if priority == "powerlifting":
-        return _powerlifting_preview(profile, anchor_by_source, count, minutes, goal, label, reason,
-                                    cycle_weeks, benchmarks, barbell_step_kg)
+        return checked(_powerlifting_preview(profile, anchor_by_source, count, minutes, goal, label, reason,
+                                    cycle_weeks, benchmarks, barbell_step_kg))
 
     anchors = [[] for _ in range(count)]
     if len(ids) == 1:
@@ -175,6 +199,10 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
                 sets, reps = (2, "5-8") if light else (3, "5-8")
             baseline = benchmarks.get(BENCHMARK_KEYS.get(sid, "")) or {}
             recent_reps = baseline.get("reps")
+            if recent_reps is None and sid==PULLUPS:
+                recent_reps={"6_10":6,"gt10":10}.get(getattr(profile,"pullups",None))
+            if recent_reps is None and sid==PUSHUPS:
+                recent_reps={"10_20":10,"gt20":20}.get(getattr(profile,"pushups",None))
             recent_kg = baseline.get("weight_kg")
             planned_weights = None
             if barbell:
@@ -187,8 +215,11 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
                 if recent_reps >= 7:
                     planned_weights = [recent_kg] * sets
                     reps = "3-5" if light else f"3-{min(recent_reps - 2, 8)}"
-                elif light:
-                    reps = "3-5"
+                elif recent_reps>=5:
+                    planned_weights=[recent_kg]*sets
+                    reps="2-3"
+                else:
+                    reps="2-4"  # bodyweight familiarization; never infer a max from a short weighted set
             elif sid in {PUSHUPS, PULLUPS, DIPS} and recent_reps:
                 high = max(1, min(15, recent_reps - 2))
                 low = max(1, high - (2 if light else 1))
@@ -234,23 +265,8 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
         reason += " Без инвентаря возможности нагрузить спину ограничены: для полноценной тяги пригодится резинка или турник."
     if INCLINE in ids or WALL in ids or ASSISTED in ids:
         reason += " Начинаем с облегчённого варианта и фиксируем первый рабочий подход."
-    return {"strength_target":target,"goal":goal, "goal_label":label, "priority":priority,
-            "explanation":reason, "cycle_weeks": cycle_weeks, "days":results}
-
-
-def adaptive_minutes(items):
-    # General warmup is included by the shared estimator. Reserve additional
-    # time for progressive warmup sets of every primary barbell movement and
-    # account for both sides on explicitly unilateral work.
-    base = estimate_day_minutes(Obj(items=[Obj(**item) for item in items]))
-    extra = 0
-    for item in items:
-        if item.get("source_id") in {BENCH,SQUAT,DEADLIFT}:
-            extra += 6 * 60
-        if "На каждую сторону" in (item.get("notes") or ""):
-            n=max(map(int,re.findall(r"\d+",item["reps"])),default=10)
-            extra += 3*n*item["sets"]
-    return base+ceil(extra/60)
+    return checked({"strength_target":target,"goal":goal, "goal_label":label, "priority":priority,
+            "explanation":reason, "cycle_weeks": cycle_weeks, "days":results})
 
 
 def _powerlifting_preview(profile, by_source, count, minutes, goal, label, reason, cycle_weeks, benchmarks, step):

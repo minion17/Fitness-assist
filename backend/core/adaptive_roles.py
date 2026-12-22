@@ -11,7 +11,7 @@ ROLE_OPTIONS = {
     "knee": ("Leg_Press", "Barbell_Squat", "Dumbbell_Squat", "Goblet_Squat", "Squats_-_With_Bands", "Bodyweight_Squat"),
     "hip": ("Stiff-Legged_Dumbbell_Deadlift", "Stiff-Legged_Barbell_Deadlift", "NEXTLY_Kettlebell_Deadlift", "Kettlebell_One-Legged_Deadlift", "Cable_Deadlifts", "Leverage_Deadlift", "Band_Good_Morning", "Butt_Lift_Bridge", "Single_Leg_Glute_Bridge", "Glute_Kickback"),
     "press": ("Leverage_Chest_Press", "Cable_Chest_Press", "Barbell_Bench_Press_-_Medium_Grip", "Dumbbell_Floor_Press", "One-Arm_Kettlebell_Floor_Press", "Pushups", "NEXTLY_Wall_Pushup"),
-    "row": ("Seated_Cable_Rows", "Leverage_Iso_Row", "Bent_Over_Two-Dumbbell_Row", "One-Arm_Kettlebell_Row", "Bent_Over_Barbell_Row", "Close-Grip_Front_Lat_Pulldown"),
+    "row": ("Seated_Cable_Rows", "Leverage_Iso_Row", "Bent_Over_Two-Dumbbell_Row", "One-Arm_Kettlebell_Row", "Bent_Over_Barbell_Row"),
     "vertical_pull": ("Close-Grip_Front_Lat_Pulldown", "Wide-Grip_Lat_Pulldown", "Band_Assisted_Pull-Up", "Pullups"),
     "vertical_press": ("Leverage_Shoulder_Press", "Cable_Shoulder_Press", "Standing_Dumbbell_Press", "Barbell_Shoulder_Press", "Shoulder_Press_-_With_Bands"),
     "hamstrings": ("Seated_Leg_Curl", "Lying_Leg_Curls", "Standing_Leg_Curl"),
@@ -99,6 +99,8 @@ def basic_days(profile, goal, priority, count, source_map, anchors):
         else:
             name="Всё тело" if general else "Силовая"
             roles=["knee","press","row","hip","vertical_pull","vertical_press","core"]
+            if general and (getattr(profile,"session_minutes",None) or 45)<=25 and n%2:
+                roles=["hip","press","row","knee","vertical_pull","vertical_press","core"]
         if "vertical_pull" in occupied:
             # A floor push remains useful; a second similar vertical pull is not needed.
             roles=[r for r in roles if r!="vertical_pull"]

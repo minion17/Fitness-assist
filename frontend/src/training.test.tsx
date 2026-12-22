@@ -285,3 +285,20 @@ test('last planned set completes the workout once and opens the results automati
   expect(apiMock.mock.calls.filter(([u]) => u.endsWith('/complete'))).toHaveLength(1)
   expect(localStorage.getItem('setly-active-workout')).toBeNull()
 })
+
+test('change conditions from the current plan opens its own settings and cancellation keeps selection', async()=>{
+  const selected={...program,goal:'nextly_adaptive_v1',is_personal:true,training_context:{origin:'verified_preview',request:{
+    goal:'gain_muscle',priority:'bench',benchmarks:{bench:{reps:8,weight_kg:75}},equipment:['Штанга','Стойки','Скамья'],cycle_weeks:8,barbell_step_kg:2.5
+  }}} as Program
+  const select=vi.fn()
+  render(<Workouts programs={[selected]} logs={[]} programId={1} onSelectProgram={select} canEdit onChanged={()=>{}}
+    profile={{goal:'maintenance',equipment:['kettlebell'],experience:'advanced'} as any}/>)
+  fireEvent.click(screen.getByRole('button',{name:'Меню тренера',expanded:false}))
+  fireEvent.click(screen.getByRole('button',{name:'Изменить цель и условия'}))
+  expect((screen.getByLabelText('Цель по форме') as HTMLSelectElement).value).toBe('gain_muscle')
+  expect((screen.getByLabelText('Жим лёжа: текущий вес, кг') as HTMLInputElement).value).toBe('75')
+  expect((screen.getByLabelText('Гиря') as HTMLInputElement).checked).toBe(false)
+  fireEvent.click(screen.getByRole('button',{name:'Отмена'}))
+  expect(screen.getByRole('button',{name:'Начать тренировку'})).toBeTruthy()
+  expect(select).not.toHaveBeenCalled()
+})

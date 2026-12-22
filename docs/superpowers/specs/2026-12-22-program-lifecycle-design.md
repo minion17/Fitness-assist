@@ -1,0 +1,3 @@
+# Personal program lifecycle
+Approved scope: questionnaire result (all goals), programs, change conditions from current plan, next block/new goal.
+Use the existing verified engine and preserve old plan IDs/logs. Do not edit the old prescription or reset history. Prefer a single focused form with saved program-specific settings over duplicating onboarding or using profile defaults for an unrelated program. User checks previous benchmarks, may change goal, gear, schedule and time, previews, and explicitly saves and activates a new program. Profile nutrition is not changed by training goals. Current schedule overrides old request schedule. Keep existing block review and carry forward measured benchmarks when goal reached. No production deployment.

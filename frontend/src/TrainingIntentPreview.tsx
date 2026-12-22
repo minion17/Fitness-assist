@@ -45,27 +45,28 @@ const EQUIPMENT_LABELS: Record<string,string> = {
   kettlebell:'Гиря', dumbbells:'Гантели', barbell:'Штанга', bench:'Скамья',
   cable_machine:'Блочный тренажёр', machine:'Другие тренажёры',
 }
-export default function TrainingIntentPreview({ profileGoal, initialIntake, profileEquipment, initiallyOpen, onSave }: {
-  profileGoal: string; initiallyOpen?: boolean; initialIntake?: TrainingIntake | null; profileEquipment?: string[] | null
-  onSave: (draft: ProgramDraft) => Promise<void>
+export default function TrainingIntentPreview({ profileGoal, initialIntake, profileEquipment, initiallyOpen, initialRequest, profileMinutes, replacing, onCancel, onSave }: {
+  profileGoal: string; initiallyOpen?: boolean; initialIntake?: TrainingIntake | null; profileEquipment?: string[] | null; initialRequest?:VerifiedTrainingRequest; profileMinutes?:number|null; replacing?:boolean
+  onCancel?:()=>void; onSave: (draft: ProgramDraft) => Promise<void>
 }) {
-  const [goal, setGoal] = useState(defaultGoal(profileGoal))
-  const [intake, setIntake] = useState(initialIntake ?? EMPTY_FOCUS)
+  const [goal, setGoal] = useState(initialRequest?.goal ?? defaultGoal(profileGoal))
+  const [intake, setIntake] = useState(initialIntake ?? (initialRequest ? {priority:initialRequest.priority,benchmarks:initialRequest.benchmarks??{},target_reps:initialRequest.target_reps,target_weight_kg:initialRequest.target_weight_kg}:EMPTY_FOCUS))
   const {priority} = intake
-  const [weeks, setWeeks] = useState(8)
-  const [mode, setMode] = useState<TrainingSchedule['kind'] | 'profile'>('profile')
-  const [anchor, setAnchor] = useState(()=>new Date().toLocaleDateString('sv-SE'))
-  const [sessions,setSessions] = useState(3)
-  const [weekdays,setWeekdays] = useState([0,2,4])
+  const [weeks, setWeeks] = useState<number>(initialRequest?.cycle_weeks ?? 8)
+  const [mode, setMode] = useState<TrainingSchedule['kind'] | 'profile'>(initialRequest?.schedule?.kind ?? 'profile')
+  const [anchor, setAnchor] = useState(()=>initialRequest?.schedule && 'anchor' in initialRequest.schedule && initialRequest.schedule.anchor || new Date().toLocaleDateString('sv-SE'))
+  const [sessions,setSessions] = useState(initialRequest?.schedule && 'sessions' in initialRequest.schedule ? initialRequest.schedule.sessions : 3)
+  const [weekdays,setWeekdays] = useState(initialRequest?.schedule?.kind==='weekly' ? initialRequest.schedule.weekdays : [0,2,4])
   const rotating = mode === '2_2' || mode === '7_7'
   const free = mode === 'flexible'
   const schedule: TrainingSchedule | undefined = mode === 'weekly' ? {kind:mode,weekdays}
     : mode === '2_2' ? {kind:mode,anchor}
     : mode === '7_7' ? {kind:mode,anchor,sessions}
     : free ? {kind:'flexible',sessions} : undefined
-  const [step, setStep] = useState('')
+  const [step, setStep] = useState(initialRequest?.barbell_step_kg != null ? String(initialRequest.barbell_step_kg) : '')
+  const [minutes,setMinutes]=useState(initialRequest?.session_minutes ? String(initialRequest.session_minutes) : '')
   const barbell = gearConfirmed(priority)
-  const [gear, setGear] = useState<string[]>(() => (profileEquipment ?? []).flatMap(k=>EQUIPMENT_LABELS[k] ? [EQUIPMENT_LABELS[k]] : []))
+  const [gear, setGear] = useState<string[]>(() => initialRequest ? GEAR.filter(([,names])=>names.some(name=>initialRequest.equipment.includes(name))).map(([label])=>label) : (profileEquipment ?? []).flatMap(k=>EQUIPMENT_LABELS[k] ? [EQUIPMENT_LABELS[k]] : []))
   const [result, setResult] = useState<Preview | null>(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -88,6 +89,7 @@ export default function TrainingIntentPreview({ profileGoal, initialIntake, prof
         barbell_step_kg: barbell && gear.includes("Штанга") && step ? Number(step) : null,
         target_reps:intake.target_reps, target_weight_kg:intake.target_weight_kg ?? (intake.target_reps ? null : undefined),
         ...(schedule ? {schedule} : {}),
+        ...(minutes ? {session_minutes:Number(minutes)} : {}),
         ...(Object.keys(trainingPayload(intake).benchmarks).length ? {benchmarks:trainingPayload(intake).benchmarks} : {}),
  }))
       if (!preview) throw new Error('Войди, чтобы посмотреть план')
@@ -122,8 +124,9 @@ export default function TrainingIntentPreview({ profileGoal, initialIntake, prof
   }
 
   return <details className="card training-intent" open={initiallyOpen || undefined}>
-    <summary>Собрать адаптивную программу</summary>
-    <p className="sub">Длительность занятия и опыт берём из анкеты. Выбери график, посмотри план и сохрани его отдельно.</p>
+    <summary>{onCancel?"Параметры программы":"Собрать адаптивную программу"}</summary>
+    {onCancel&&<button className="link" type="button" disabled={saving} onClick={onCancel}>Отмена</button>}
+    <p className="sub">{replacing ? "Предыдущая программа и история останутся. Проверь актуальные результаты и оборудование, затем посмотри новый план." : "Опыт берём из анкеты. Уточни условия и посмотри план перед сохранением."}</p>
     <form onSubmit={submit}>
       <fieldset disabled={loading || saving}>
         <label>Цель по форме<select value={goal} onChange={e => { setGoal(e.target.value); clear() }}>
@@ -144,6 +147,7 @@ export default function TrainingIntentPreview({ profileGoal, initialIntake, prof
         {mode==='weekly' && <><p className="sub">Выбери 2–4 дня, по возможности оставляя дни восстановления.</p>
           <div className="training-intent-gear">{['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map((day,i)=><label key={day}>
             <input type="checkbox" checked={weekdays.includes(i)} onChange={e=>{setWeekdays(prev=>e.target.checked?[...prev,i].sort((a,b)=>a-b):prev.filter(x=>x!==i));clear()}}/>{day}</label>)}</div></>}
+        <label>Время на тренировку<select value={minutes} onChange={e=>{setMinutes(e.target.value);clear()}}><option value="">По анкете · {profileMinutes??45} мин</option>{[20,30,45,60,90].map(n=><option key={n} value={n}>{n} мин</option>)}</select></label>
         <label>Длительность блока<select value={weeks} onChange={e => { setWeeks(Number(e.target.value)); clear() }}>
           {[4, 8, 12].map(n => <option key={n} value={n}>{n} {rotating || free ? "кругов" : n === 4 ? "недели" : "недель"} по плану</option>)}
         </select></label>
@@ -153,7 +157,8 @@ export default function TrainingIntentPreview({ profileGoal, initialIntake, prof
             {[0.5, 1, 2, 2.5, 5].map(n => <option key={n} value={n}>{n} кг</option>)}
           </select>
         </label>}
-        <p>Отметь то, что действительно есть. Пустой список — только собственный вес</p>
+        <p>Отметь то, что действительно есть. Пустой список — только собственный вес. Турник, брусья и стойки подтверждаются отдельно.</p>
+        <button type="button" className="link" onClick={()=>{setGear([]);clear()}}>Без инвентаря</button>
         <div className="training-intent-gear">{GEAR.map(([label]) => <label key={label}>
           <input type="checkbox" checked={gear.includes(label)} onChange={e => {
             const checked = e.target.checked
@@ -186,7 +191,7 @@ export default function TrainingIntentPreview({ profileGoal, initialIntake, prof
           {i.priority ? <strong>{i.name}</strong> : i.name} · {i.sets} × {i.reps}{i.unit === "seconds" && !i.reps.includes("сек") && " сек"} {i.planned_weights?.[0] != null && ` · старт ${i.planned_weights[0].toLocaleString("ru-RU")} кг`} · отдых {i.rest_seconds} с{i.emphasis === "light" && " · лёгкий день"}{i.emphasis === "volume" && " · объёмный день"}{(i.notes || i.role) && <div className="sub">{i.notes || i.role}</div>}
         </li>)}</ul>
       </details>)}
-      <button type="button" className="btn" disabled={saving} onClick={save}>{saving ? 'Сохраняю…' : 'Сохранить новой программой'}</button>
+      <button type="button" className="btn" disabled={saving} onClick={save}>{saving ? 'Сохраняю…' : replacing ? 'Сохранить и выбрать новый план' : 'Сохранить новой программой'}</button>
     </section>}
   </details>
 }

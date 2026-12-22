@@ -122,3 +122,42 @@ def test_maintenance_context_survives_profile_change_and_controls_feedback(clien
     result=next(x for x in feedback if x["exercise_id"]==item["exercise_id"])
     assert result["code"]=="maintain"
     assert result["next_target"]["reps"]==[high]*item["sets"]
+
+def test_switch_from_gym_to_home_preserves_history_and_activates_only_confirmed_plan(client,seeded):
+    h=new_user_headers()
+    def req(method,path,**kw):
+        r=client.request(method,path,headers=h,**kw)
+        assert r.status_code==200,r.text
+        return r.json()
+    req("PUT","/api/profile",json=_profile(goal="muscle_gain",experience="advanced",sessions_per_week=3,session_minutes=60))
+    def preview(body):
+        return req("POST","/api/programs/generate/preview",json=body)
+    def draft(p,name):
+        return dict(name=name,adaptive=True,activate=True,cycle_weeks=p["cycle_weeks"],schedule=p["schedule"],
+                    training_request=p["training_request"],strength_target=p.get("strength_target"),days=p["days"])
+    gym=preview(dict(goal="gain_muscle",priority="bench",benchmarks={"bench":{"reps":8,"weight_kg":75}},
+        equipment=["Штанга","Скамья","Стойки"],barbell_step_kg=2.5,cycle_weeks=4))
+    old=req("POST","/api/programs",json=draft(gym,"Gym"))
+    assert req("GET","/api/settings")["program_id"]==old["id"]
+    day=old["days"][0]
+    log=req("POST","/api/workout-logs",json={"program_day_id":day["id"]})["id"]
+    e=day["exercises"][0]
+    req("POST",f"/api/workout-logs/{log}/sets",json={"exercise_id":e["exercise_id"],"set_number":1,"reps":6,"weight_kg":70})
+    req("POST",f"/api/workout-logs/{log}/complete")
+    home=preview(dict(goal="maintain",priority="none",equipment=[],cycle_weeks=4,session_minutes=20,
+                      schedule={"kind":"flexible","sessions":2}))
+    assert home["training_request"]["session_minutes"]==20
+    assert len(home["days"])==2 and all(d["estimated_minutes"]<=20 for d in home["days"])
+    assert req("GET","/api/settings")["program_id"]==old["id"]
+    new=req("POST","/api/programs",json=draft(home,"Home"))
+    assert new["id"]!=old["id"]
+    assert new["training_context"]["session_minutes"]==20
+    assert req("GET","/api/settings")["program_id"]==new["id"]
+    programs=req("GET","/api/programs")
+    former=next(p for p in programs if p["id"]==old["id"])
+    assert former["days"]==old["days"] and former["training_context"]==old["training_context"]
+    assert req("GET",f"/api/workout-logs/{log}")["sets"][0]["weight_kg"]==70
+    assert req("GET","/api/profile")["goal"]=="muscle_gain"
+    assert req("GET","/api/profile")["session_minutes"]==60
+    req("PUT","/api/settings",json={"program_id":old["id"]})
+    assert req("GET","/api/settings")["program_id"]==old["id"]

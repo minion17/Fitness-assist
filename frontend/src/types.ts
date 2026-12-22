@@ -29,7 +29,7 @@ export type Program = {
   schedule?: (TrainingSchedule & {next_date:string | null}) | null
   cycle?: { weeks: number; completed_rounds: number; next_day_id: number | null } | null
   strength_target?: { exercise_id: number; weight_kg: number; reps: number; reached: boolean } | null
-  training_context?: { origin:string; request?:{goal:string;priority:string;equipment:string[]}; quality?:{status:string;limitations:{code:string;message:string}[];sets_per_rotation:Record<string,number>}; source_program_id?:number }
+  training_context?: { origin:string; request?:Partial<import("./ProgramBuilder").VerifiedTrainingRequest> & Pick<import("./ProgramBuilder").VerifiedTrainingRequest,"goal"|"priority"|"equipment">; session_minutes?:number; quality?:{status:string;limitations:{code:string;message:string}[];sets_per_rotation:Record<string,number>}; source_program_id?:number }
 }
 
 export type WorkoutLog = {

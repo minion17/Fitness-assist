@@ -137,3 +137,29 @@ it('current client never saves an unchecked plan from an older server',async()=>
   expect(screen.getByRole('alert').textContent).toContain('Сервер не подтвердил')
   expect(save).not.toHaveBeenCalled()
 })
+
+it('prefills the exact saved plan and only changes checked gear, goal and available time after preview', async () => {
+  const source={goal:'gain_muscle',priority:'bench',benchmarks:{bench:{reps:8,weight_kg:75}},target_reps:1,target_weight_kg:100,
+    equipment:['Штанга','Стойки','Скамья','Блок'],cycle_weeks:12,barbell_step_kg:2.5,schedule:{kind:'7_7',anchor:'2026-12-21',sessions:2},session_minutes:45} as const
+  const save=vi.fn().mockResolvedValue(undefined)
+  vi.mocked(api).mockResolvedValue({goal_label:'Поддерживать форму',explanation:'Новые условия',cycle_weeks:12,
+    training_request:{...source,goal:'maintain',priority:'none',benchmarks:{},equipment:['Гиря','Гири'],session_minutes:20},
+    days:[{name:'A',estimated_minutes:19,exercises:[{exercise_id:9,name:'Присед с гирей',sets:2,reps:'8',rest_seconds:90}]}]})
+  render(<TrainingIntentPreview profileGoal="fat_loss" profileEquipment={['dumbbells']} onSave={save}
+    initialRequest={source as any} initiallyOpen />)
+  expect((screen.getByLabelText('Цель по форме') as HTMLSelectElement).value).toBe('gain_muscle')
+  expect((screen.getByLabelText('Силовой приоритет') as HTMLSelectElement).value).toBe('bench')
+  expect((screen.getByLabelText('Стойки') as HTMLInputElement).checked).toBe(true)
+  expect((screen.getByLabelText('Гантели') as HTMLInputElement).checked).toBe(false)
+  expect((screen.getByLabelText('График тренировок') as HTMLSelectElement).value).toBe('7_7')
+  expect((screen.getByLabelText('Длительность блока') as HTMLSelectElement).value).toBe('12')
+  fireEvent.change(screen.getByLabelText('Цель по форме'),{target:{value:'maintain'}})
+  fireEvent.change(screen.getByLabelText('Силовой приоритет'),{target:{value:'none'}})
+  fireEvent.click(screen.getByRole('button',{name:'Без инвентаря'}))
+  fireEvent.click(screen.getByLabelText('Гиря'))
+  fireEvent.change(screen.getByLabelText('Время на тренировку'),{target:{value:'20'}})
+  fireEvent.click(screen.getByRole('button',{name:'Показать план'}))
+  await screen.findByText('Присед с гирей',{exact:false})
+  expect(JSON.parse(vi.mocked(api).mock.calls.at(-1)![1]!.body as string)).toMatchObject({goal:'maintain',priority:'none',equipment:['Гиря','Гири'],session_minutes:20,cycle_weeks:12})
+  expect(save).not.toHaveBeenCalled()
+})

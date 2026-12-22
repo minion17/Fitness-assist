@@ -21,7 +21,7 @@ import { MUSCLES_BY_NAME } from './exerciseMuscles'
 import { ExercisePlan, ExerciseNote } from './ExercisePoster'
 import exerciseCatalog from '../../content/exercises/exercises.json'
 import KettlebellExercise, { getExerciseGuideImage, hasExerciseGuide } from './KettlebellExercise'
-import ProgramBuilder, { type ExerciseOption, type ProgramDraft } from './ProgramBuilder'
+import ProgramBuilder, { type ExerciseOption, type ProgramDraft, type VerifiedTrainingRequest } from './ProgramBuilder'
 import { advice, deloadWeight, nextWeight, warmup } from './progression'
 import { trainingToday, type TrainingToday } from './trainingToday'
 import MuscleReadiness from './MuscleReadiness'
@@ -66,7 +66,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   programs: Program[] | null
   logs: WorkoutLog[]
   programId: number | null
-  onSelectProgram: (id: number | null) => void
+  onSelectProgram: (id: number | null, sync?:boolean) => void
   canEdit: boolean
   onChanged: (xp: number) => void
   onProgramsChange?: (programs: Program[]) => void
@@ -80,7 +80,10 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   const [personalList, setPersonalList] = useState(Boolean(openAdaptiveOnEntry))
   const [openAdaptive, setOpenAdaptive] = useState(Boolean(openAdaptiveOnEntry))
   const [nextIntake,setNextIntake]=useState<TrainingIntake|undefined>()
-  function newAdaptiveGoal(intake?:TrainingIntake){setNextIntake(intake);setOpenAdaptive(true);setPersonalList(true)}
+  const [adaptiveSource,setAdaptiveSource]=useState<Program|null>(null)
+  function openPlan(source:Program|null, intake?:TrainingIntake){setAdaptiveSource(source);setNextIntake(intake);setOpenAdaptive(true);setExtraView(null);setCoachOpen(false)}
+  function closePlan(){setOpenAdaptive(false);setNextIntake(undefined);setAdaptiveSource(null)}
+  function newAdaptiveGoal(intake?:TrainingIntake){openPlan(program??null,intake)}
   const [past, setPast] = useState<number | null>(null) // a program day being written in afterwards
   useEffect(() => {
     if (!historyLog) return
@@ -137,17 +140,15 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
       return
     }
     const path = target === 'new' ? '/api/programs' : `/api/programs/${(target as Program).id}`
-    const result = await api<Program>(path, { ...postJson(draft), method: target === 'new' ? 'POST' : 'PUT' })
+    const result = await api<Program>(path, { ...postJson(target==='new' && draft.adaptive && (draft.training_request || draft.source_program_id) ? {...draft,activate:true} : draft), method: target === 'new' ? 'POST' : 'PUT' })
     if (!result) throw new Error('Не удалось сохранить программу')
     if (target === 'new' && draft.adaptive && draft.training_intake) onTrainingIntake?.(draft.training_intake)
     onProgramsChange?.([...(programs ?? []).filter(p => p.id !== result.id), result])
-    onSelectProgram(result.id)
+    onSelectProgram(result.id, !(target==='new' && draft.adaptive && (draft.training_request || draft.source_program_id)))
     setEditing(null)
   }
 
-  const makeButton = canEdit && profile && <>
-    <TrainingIntentPreview key={nextIntake ? JSON.stringify(nextIntake) : 'profile'} initiallyOpen={openAdaptive} profileGoal={profile.goal} initialIntake={nextIntake ?? profile.training_intake} profileEquipment={profile.equipment} onSave={async draft => { await saveProgram(draft, 'new'); setOpenAdaptive(false); setNextIntake(undefined); setPersonalList(false) }} />
-  </>
+  const makeButton = canEdit && profile && <button className="btn" onClick={()=>openPlan(null)}>Создать персональную программу</button>
 
   if (editing) return <ProgramBuilder exercises={exercises} initial={editing === 'new' ? undefined : editing} onSave={saveProgram} onCancel={() => setEditing(null)} onCreateExercise={async name => {
     if (!canEdit) {
@@ -170,6 +171,16 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
 
   if (session && program) {
     return <Session program={program} day={session} onExit={() => morph(() => { saveActive(null); setSession(null) })} onChanged={onChanged} onRecord={onRecord} onMinimize={onMinimize} />
+  }
+
+  if (openAdaptive && canEdit && profile) {
+    const seed=adaptiveSource??(openAdaptiveOnEntry&&!adaptiveSource?null:program)
+    const request=seed?.training_context?.request
+    const initialRequest:VerifiedTrainingRequest|undefined=request ? {...request,benchmarks:request.benchmarks??{},cycle_weeks:(seed?.cycle?.weeks??request.cycle_weeks??8) as 4|8|12,schedule:seed?.schedule??request.schedule,session_minutes:seed?.training_context?.session_minutes??request.session_minutes}:undefined
+    return <div className="personal-programs"><div className="card-head"><h1>{adaptiveSource? "Изменить цель и условия":"Персональная программа"}</h1></div>
+      {adaptiveSource&&<p className="sub">На основе программы «{programLabel(adaptiveSource)}». Текущая программа и её история сохранятся до и после смены.</p>}
+      <TrainingIntentPreview initiallyOpen initialRequest={initialRequest} profileGoal={profile.goal} initialIntake={nextIntake??(initialRequest?undefined:profile.training_intake)} profileEquipment={profile.equipment} profileMinutes={profile.session_minutes} replacing={!!adaptiveSource} onCancel={closePlan} onSave={async draft=>{await saveProgram(draft,'new');closePlan();setPersonalList(false)}}/>
+    </div>
   }
 
   if (past !== null && program) return <PastWorkout program={program} dayId={past} onDone={onChanged} onClose={() => setPast(null)} />
@@ -206,7 +217,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
         <div className="card-head"><h2>{programLabel(p)}</h2>{p.id === programId && <span className="program-selected">✓ Выбрана</span>}</div>
         <span className="sub">Тренировок: {p.days.length}{p.schedule ? ` · ${scheduleLabel(p.schedule.kind)}` : ""}</span>
         <div className="program-card-actions"><button className="program-select" onClick={() => { onSelectProgram(p.id); setPersonalList(false) }}>{p.id === programId ? 'Открыть' : 'Выбрать'}</button>{(canEdit || p.id < 0) && (p.goal === 'nextly_adaptive_v1'
-          ? <button className="link" onClick={() => {setOpenAdaptive(true); window.scrollTo(0,0)}}>Изменить цель</button>
+          ? <button className="link" onClick={() => {openPlan(p)}}>Изменить цель и условия</button>
           : <button className="link" onClick={() => openBuilder(p)}>Изменить</button>)}</div>
       </section>)}
       {programs.some(p => !p.is_personal) && <div className="programs-section-title"><h2>Готовые программы</h2></div>}
@@ -313,6 +324,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
         <div className="nex-choices workout-choices">
           <h3>План тренировок</h3>
           <button onClick={() => setPersonalList(true)}><Icon name="dumbbell" />Программы</button>
+          {canEdit && profile && <button onClick={()=>openPlan(program)}><Icon name="target" />Изменить цель и условия</button>}
           {(program.description||program.training_context) && <button onClick={()=>setExtraView('program-info')}><Icon name="book" />О программе</button>}
           {canEdit && !finishedCycle && program.days.length > 1 && <button onClick={() => setExtraView('days')}><Icon name="repeat" />Другие дни программы</button>}
           <button onClick={() => setLibrary('build')}><Icon name="target" />Собрать тренировку</button>

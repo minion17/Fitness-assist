@@ -557,6 +557,7 @@ class TrainingScheduleIn(BaseModel):
 
 
 class TrainingPreviewIn(TrainingIntakeIn):
+    session_minutes: Literal[20,30,45,60,90] | None = None
     schedule: TrainingScheduleIn | None = None
     goal: Literal["lose_fat", "gain_muscle", "maintain", "recompose"]
     equipment: list[str] = Field(max_length=20)
@@ -565,6 +566,7 @@ class TrainingPreviewIn(TrainingIntakeIn):
 
 
 class PersonalProgramIn(BaseModel):
+    activate: bool = False
     schedule: TrainingScheduleIn | None = None
     training_intake: TrainingIntakeIn | None = None
     training_request: TrainingPreviewIn | None = None
@@ -595,7 +597,7 @@ async def verify_training_draft(body,user,session,tg):
             raise HTTPException(409,"Данные цели изменились: сформируй план заново")
         body.training_intake=intake
         return {"origin":"verified_preview","rule_version":"2026-12-22","request":plan["training_request"],
-                "experience":getattr(profile,"experience",None) or "beginner","session_minutes":profile.session_minutes or 45,
+                "experience":getattr(profile,"experience",None) or "beginner","session_minutes":body.training_request.session_minutes or profile.session_minutes or 45,
                 "quality":{k:v for k,v in plan["quality"].items() if k!="calendar_volume"}},plan["explanation"]
     if body.source_program_id:
         review=await program_block_review(body.source_program_id,tg,session)
@@ -607,6 +609,7 @@ async def verify_training_draft(body,user,session,tg):
         context=source.training_context or {}
         return {"origin":"verified_review","rule_version":"2026-12-22","source_program_id":source.id,
                 "parent_origin":context.get("origin","legacy_unverified"),"experience":source.level,
+                **({"session_minutes":context["session_minutes"]} if context.get("session_minutes") else {}),
                 **({"request":context["request"]} if "request" in context else {})},source.description
     # Older app/test clients remain compatible; never claim an unaudited draft was checked.
     return {"origin":"legacy_unverified"},None
@@ -615,6 +618,8 @@ async def verify_training_draft(body,user,session,tg):
 async def save_personal_program(body: PersonalProgramIn, user: User, session: AsyncSession, tg: dict, program: Program | None = None):
     context=None
     description=None
+    if body.activate and (program is not None or not body.adaptive or not (body.training_request or body.source_program_id)):
+        raise HTTPException(422,"Активировать можно только новый подтверждённый план")
     if body.training_request and body.source_program_id:
         raise HTTPException(422,"Укажи либо новый план, либо исходный блок")
     if (body.training_request or body.source_program_id) and (not body.adaptive or not body.cycle_weeks or program is not None):
@@ -626,6 +631,9 @@ async def save_personal_program(body: PersonalProgramIn, user: User, session: As
             existing=await session.scalar(select(Program.id).where(Program.owner_user_id==user.id,
                 Program.training_context["source_program_id"].as_integer()==body.source_program_id).limit(1))
             if existing is not None:
+                if body.activate:
+                    user.program_id=existing
+                    await session.commit()
                 rows=await list_programs(tg=tg,session=session)
                 return next(p for p in rows if p["id"]==existing)
         context,description=await verify_training_draft(body,user,session,tg)
@@ -701,6 +709,9 @@ async def save_personal_program(body: PersonalProgramIn, user: User, session: As
     for day in existing_days.values():
         if day.id not in requested_ids:
             program.days.remove(day)
+    if body.activate:
+        await session.flush()
+        user.program_id=program.id
     await session.commit()
     rows = await list_programs(tg=tg, session=session)
     return next(p for p in rows if p["id"] == program.id)
@@ -734,7 +745,7 @@ def compute_training_preview(profile, exercises, body: TrainingPreviewIn, tz=Non
                              cycle_weeks=body.cycle_weeks, barbell_step_kg=body.barbell_step_kg,
                              target_reps=body.target_reps, target_weight_kg=body.target_weight_kg,
                              benchmarks=body.model_dump()["benchmarks"],
-                             session_count=schedule_slots(config) if config else None)
+                             session_count=schedule_slots(config) if config else None,session_minutes=body.session_minutes)
         if config:
             plan["schedule"] = config
             plan["schedule_dates"] = [d.isoformat() for d in upcoming_dates(config, clock.today(), len(plan["days"]))]
@@ -742,7 +753,8 @@ def compute_training_preview(profile, exercises, body: TrainingPreviewIn, tz=Non
         profile_goal={"fat_loss":"lose_fat","weight_loss":"lose_fat","muscle_gain":"gain_muscle","mass_gain":"gain_muscle","maintenance":"maintain"}.get(getattr(profile,"goal",None))
         if profile_goal and profile_goal!=body.goal:
             plan["explanation"] += " Цель тренировки не меняет питание автоматически: если хочешь изменить норму калорий, уточни цель в профиле."
-        plan["training_request"]={**body.model_dump(mode="json",exclude_none=True),**({"schedule":config} if config else {})}
+        plan["training_request"]={**body.model_dump(mode="json",exclude_none=True),**({"schedule":config} if config else {}),
+            "session_minutes":body.session_minutes or profile.session_minutes or 45}
         return plan
     except IntentError as exc:
         raise HTTPException(422, str(exc)) from exc

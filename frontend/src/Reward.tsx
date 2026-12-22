@@ -1,6 +1,6 @@
 import AchievementBadge from './AchievementBadge'
 // Full-screen level-up celebration (Duolingo-style), shown when the level grows during the session.
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { haptic } from './haptics'
 
 const CONFETTI = Array.from({ length: 18 }, (_, i) => i)
@@ -8,14 +8,27 @@ const CONFETTI = Array.from({ length: 18 }, (_, i) => i)
 export default function Reward({ level, levelXp, needed, streak, onClose }: {
   level: number; levelXp: number; needed: number; streak: number; onClose: () => void
 }) {
+  const glassId = useId()
   useEffect(() => { haptic('success') }, [])
   return (
-    <div className="reward" role="dialog" aria-modal="true" aria-label={`Новый уровень ${level}`}>
+    <div className="reward level-reward" role="dialog" aria-modal="true" aria-label={`Новый уровень ${level}`}>
       <div className="confetti" aria-hidden="true">
         {CONFETTI.map((i) => <i key={i} style={{ left: `${(i * 53) % 100}%`, animationDelay: `${(i % 6) * 0.15}s` }} />)}
       </div>
       <div className="reward-body">
-        <div className="badge" aria-hidden="true"><span>{level}</span></div>
+        <div className="level-emblem" aria-hidden="true">
+          <span className="level-halo" />
+          <svg className="level-hex" viewBox="0 0 140 156">
+            <defs><linearGradient id={glassId} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="var(--accent)" stopOpacity=".19" />
+              <stop offset=".5" stopColor="var(--accent)" stopOpacity=".04" />
+              <stop offset="1" stopColor="var(--accent)" stopOpacity=".11" />
+            </linearGradient></defs>
+            <polygon className="level-hex-edge" points="70,2 138,40 138,116 70,154 2,116 2,40" fill={`url(#${glassId})`} />
+            <polygon className="level-hex-highlight" points="70,7 133,43 133,113 70,149 7,113 7,43" fill="none" />
+            <text className="level-number" x="70" y="82" textAnchor="middle" dominantBaseline="middle">{level}</text>
+          </svg>
+        </div>
         <p className="sub">Новый уровень!</p>
         <h1 className="reward-title">Уровень {level}</h1>
         <div className="reward-progress">
@@ -84,4 +97,11 @@ export function AchievementPreview() {
     <a className="achievement-preview-exit" href="/">Закрыть просмотр ×</a>
     <span className="achievement-preview-label">Предпросмотр награды · прогресс не меняется</span>
   </>
+}
+
+/** Reuses the real level dialog without granting XP. */
+export function LevelPreview() {
+  const [open, setOpen] = useState(true)
+  return open ? <Reward level={2} levelXp={45} needed={150} streak={1} onClose={() => setOpen(false)} />
+    : <button className="btn" onClick={() => setOpen(true)}>Повторить повышение уровня</button>
 }

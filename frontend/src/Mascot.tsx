@@ -4,8 +4,9 @@ import { MASCOT_SKINS, MASCOT_EMOTIONS, AVATAR_CHOICES, readAvatarPick, saveAvat
 import { NEX_ARMS } from './mascotRig'
 import './mascot-motion.css'
 
-export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, onTap }: {
-  progress?: number; skin?: typeof MASCOT_SKINS[number]; emotion?: MascotEmotion; onTap?: () => void
+export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, decorative, action }: {
+  progress?: number; skin?: typeof MASCOT_SKINS[number]; emotion?: MascotEmotion; decorative?: boolean
+  action?: { label: string; onClick: () => void }
 }) {
   const [pulse, setPulse] = useState(0)
   const [loaded, setLoaded] = useState('')
@@ -13,7 +14,7 @@ export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, onTap }
   const [bodyLoaded, setBodyLoaded] = useState('')
   const [active, setActive] = useState(false)
   const [motion, setMotion] = useState({ kind: 'idle', serial: 0 })
-  const node = useRef<HTMLButtonElement>(null)
+  const node = useRef<HTMLSpanElement>(null)
   const play = useRef<(kind: 'blink' | 'wink') => void>(() => {})
   const faceId = useId()
   const src = mascotImage(skin, emotion)
@@ -59,7 +60,7 @@ export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, onTap }
       reduced?.removeEventListener?.('change', restart)
     }
   }, [ready, src, skin.faceBase])
-  const tap = () => { setPulse(v => v + 1); play.current('wink'); onTap?.() }
+  const tap = () => { setPulse(v => v + 1); play.current('wink') }
   // Animate the approved artwork's eye pixels, without redrawing the character's face.
   const eyeSource = emotion === 'sad' || emotion === 'rest' || emotion === 'celebrate'
     ? mascotImage(skin, emotion) : skin.src
@@ -71,10 +72,11 @@ export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, onTap }
       <g clipPath={`url(#${faceId}-arm-${side})`}><image href={skin.src} width="1254" height="1254" /></g>
     </g>
   </g>
-  return <button ref={node} data-eye-motion={motionKind} data-motion-active={ready && active} data-emotion={emotion ?? 'calm'} className={`day-mascot ${progress >= 80 ? 'is-celebrating' : progress >= 40 ? 'is-active' : 'is-starting'}`}
-    aria-label="Некс: подмигнуть" onClick={tap}>
+  const Tag = decorative ? 'span' : 'button'
+  const controls = decorative ? { 'aria-hidden': true } : { 'aria-label': action?.label ?? 'Некс: подмигнуть', onClick: action?.onClick ?? tap }
+  return <Tag {...controls} data-eye-motion={motionKind} data-motion-active={ready && active} data-emotion={emotion ?? 'calm'} className={`day-mascot ${progress >= 80 ? 'is-celebrating' : progress >= 40 ? 'is-active' : 'is-starting'}`}>
     {pulse > 0 && <span key={pulse} className="mascot-tap-glow" aria-hidden="true" />}
-    <span className="mascot-art"><span className="mascot-figure">
+    <span ref={node} className="mascot-art"><span className="mascot-figure">
       <img src={src} onLoad={() => setLoaded(src)} alt="Некс" width={1254} height={1254} fetchPriority="high" style={{ opacity: ready ? 0 : 1 }} />
       <svg className="mascot-led mascot-rig" viewBox="0 0 1254 1254" aria-hidden="true" style={{ visibility: ready ? 'visible' : 'hidden' }}>
         <defs>
@@ -100,7 +102,7 @@ export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, onTap }
         </g>
       </svg>
     </span></span>
-  </button>
+  </Tag>
 }
 
 export default function MascotSettings({ onClose }: { onClose: () => void }) {

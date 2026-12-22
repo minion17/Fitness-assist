@@ -114,7 +114,9 @@ test.each([true, false])('рекомендации учитывают выбра
   } else {
     expect(await screen.findByRole('heading', { name: /^Подсказка NEX/ })).toBeTruthy()
     expect(screen.queryByRole('button', { name: /Идея для еды/ })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Посмотреть идеи' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Идеи блюд' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Идеи блюд', expanded: true })).toBeTruthy()
     expect(screen.getByRole('button', { name: /Идея для еды/ })).toBeTruthy()
   }
 })

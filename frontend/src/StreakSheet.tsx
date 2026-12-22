@@ -1,6 +1,7 @@
 // What stands behind the streak number: today's status, calendar, record, the next goal, freezes, one honest tip.
 import { useEffect, useState } from 'react'
 import { api } from './telegram'
+import { Icon } from './icons'
 import { NexSpot } from './NexNote'
 import { plural } from './plural'
 import { Sheet, Skeletons } from './ui'
@@ -34,6 +35,7 @@ export function StreakSheet({ onClose }: { onClose: () => void }) {
 function Body({ d }: { d: StreakInfo }) {
   const shown = d.days.filter((c) => c.state !== 'none').map((c) => c.state === 'frozen' ? { ...c, state: 'on' as const } : c) // a covered day counts like any other // days before the first one aren't drawn, and no empty row ahead of it
   const cells = [...Array<null>(monday(shown[0]?.date ?? d.days[0].date)).fill(null), ...shown]
+  const today = d.days[d.days.length - 1].date
   const goal = d.next_milestone
   const status = d.today_done
     ? 'Сегодня уже засчитан.'
@@ -44,32 +46,44 @@ function Body({ d }: { d: StreakInfo }) {
     <div className="streak-hero">
       <NexSpot emotion={d.streak >= 7 ? 'celebrate' : d.streak > 0 ? 'happy' : 'encouraging'} size={84} />
       <div>
-        <div className="streak-big"><span>{d.streak}</span> {plural(d.streak, 'день', 'дня', 'дней')} подряд</div>
+        <div className="streak-big"><span><Icon name="flame" size={30} />{d.streak}</span> {plural(d.streak, 'день', 'дня', 'дней')} подряд</div>
         <p className="sub">{status}</p>
       </div>
     </div>
 
     <div className="streak-tiles">
       <div><b>{days(d.best)}</b><small>рекорд</small></div>
-      <div><b>{d.started ? shortDate(d.started) : '—'}</b><small>серия идёт с</small></div>
+      <div><b>{d.started ? shortDate(d.started) : '—'}</b><small>начало серии</small></div>
       <div><b>{d.active_30} из 30</b><small>активных дней</small></div>
     </div>
 
-    <h3>Последние 5 недель</h3>
-    <div className="streak-cal" role="img" aria-label={`Активных дней за последние 30: ${d.active_30}`}>
-      {WEEKDAYS.map((w) => <span key={w} className="streak-wd">{w}</span>)}
-      {cells.map((c, i) => c ? <span key={c.date} className={`streak-day ${c.state}`} title={`${shortDate(c.date)}: ${c.state === 'on' ? 'был' : c.state === 'today' ? 'сегодня' : 'пропуск'}`}>{Number(c.date.slice(8))}</span> : <span key={`b${i}`} />)}
-    </div>
-    <p className="streak-legend"><i className="on" /> был <i className="off" /> пропуск</p>
+    <section className="streak-calendar">
+      <h3>Календарь активности</h3>
+      <div className="streak-cal" role="img" aria-label={`Активных дней за последние 30: ${d.active_30}`}>
+        {WEEKDAYS.map((w) => <span key={w} className="streak-wd">{w}</span>)}
+        {cells.map((c, i) => c ? (
+          <span key={c.date} className={`streak-day ${c.state}`} aria-current={c.date === today ? 'date' : undefined}
+            title={`${shortDate(c.date)}: ${c.state === 'on' ? 'день засчитан' : c.state === 'today' ? 'сегодня' : 'пропуск'}`}>
+            {Number(c.date.slice(8))}
+          </span>
+        ) : <span key={`b${i}`} />)}
+      </div>
+      <div className="streak-legend">
+        <span><i className="on" />Засчитано</span><span><i />Пропуск</span><span><i className="current" />Сегодня</span>
+      </div>
+    </section>
 
-    <h3>Что дальше</h3>
-    <div className="streak-next">
-      <p>До следующей недели серии {days(d.to_next_week)}: <b>+{d.week_xp} XP</b>.</p>
+    <section className="streak-next">
+      <h3>Следующая цель</h3>
+      <div className="streak-week">
+        <p>До следующей недели серии {days(d.to_next_week)}</p>
+        <b>+{d.week_xp} XP</b>
+      </div>
       {goal && <>
         <div className="streak-bar" aria-hidden="true"><i style={{ width: `${Math.min(100, d.streak / goal * 100)}%` }} /></div>
-        <p className="sub">Веха {days(goal)}: ещё {days(goal - d.streak)}.</p>
+        <p className="sub">До серии в {days(goal)} ещё {days(goal - d.streak)}</p>
       </>}
-    </div>
+    </section>
 
     {d.weak_weekday !== null && <p className="streak-tip">Чаще всего серия пустует в {WEAK[d.weak_weekday]}. Поставь на этот вечер напоминание: Профиль, Напоминания.</p>}
   </>

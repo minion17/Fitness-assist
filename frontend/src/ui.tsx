@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useCountUp } from './motion'
+import { animate, useCountUp } from './motion'
 import { useBack } from './back'
 
 
@@ -35,14 +35,22 @@ export function Ring({ value: target, goal }: { value: number; goal: number }) {
 const CLOSE_PX = 110, CLOSE_SPEED = 0.6 // px/ms: a quick flick closes even when short
 
 /** Bottom sheet. Pull it down by the handle or the title to close (like system sheets); also "Закрыть", the backdrop, Back, Esc. */
-export function Sheet({ title, onClose, children, className = '' }: { title: string; onClose: () => void; children: React.ReactNode; className?: string }) {
-  useBack(onClose)
+export function Sheet({ title, heading, smooth = false, onClose, children, className = '' }: { title: string; heading?: React.ReactNode; smooth?: boolean; onClose: () => void; children: React.ReactNode; className?: string }) {
   const [dy, setDy] = useState(0)
   const [leaving, setLeaving] = useState(false)
   const drag = useRef<{ y: number; t: number; moved: boolean } | null>(null)
-  const close = () => { setLeaving(true); setTimeout(onClose, 180) }
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => { if (timer.current !== null) clearTimeout(timer.current) }, [])
+  const close = () => {
+    if (timer.current !== null) return
+    if (smooth && !animate()) { onClose(); return }
+    setLeaving(true)
+    timer.current = setTimeout(onClose, smooth ? 280 : 180)
+  }
+  const dismiss = smooth ? close : onClose
+  useBack(dismiss)
   return (
-    <div className={leaving ? 'sheet-backdrop leaving' : 'sheet-backdrop'} onClick={close}
+    <div className={`sheet-backdrop${smooth ? ' smooth-sheet' : ''}${leaving ? ' leaving' : ''}`} onClick={close}
       style={dy ? { background: `rgba(0, 0, 0, ${0.55 * Math.max(0, 1 - dy / 400)})` } : undefined}>
       <div className={`${dy ? 'sheet dragging' : 'sheet'}${className ? ` ${className}` : ''}`} role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()}
         style={dy ? { transform: `translateY(${dy}px)` } : undefined}>
@@ -66,8 +74,8 @@ export function Sheet({ title, onClose, children, className = '' }: { title: str
           onPointerCancel={() => { drag.current = null; setDy(0) }}>
           <span className="sheet-handle" aria-hidden="true" />
           <div className="card-head">
-            <h2>{title}</h2>
-            <button className="link" onClick={onClose}>Закрыть</button>
+            <h2>{heading ?? title}</h2>
+            <button className="link" onClick={dismiss}>Закрыть</button>
           </div>
         </div>
         {children}

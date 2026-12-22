@@ -4,6 +4,8 @@ import { api, postJson } from './telegram'
 import { enqueue, unreachable } from './offline'
 import { Chevron } from './ui'
 import { Icon } from './icons'
+import { Mascot } from './Mascot'
+import { useBack } from './back'
 import { haptic } from './haptics'
 
 export type Habit = { id: number; title: string; emoji: string; done: boolean; streak: number; remind_at?: string | null }
@@ -14,9 +16,10 @@ const PRESETS = [
 ]
 const MAX = 8
 
-export default function Habits({ habits, onChange, onQueued }: { habits: Habit[]; onChange: (list: Habit[]) => void; onQueued?: () => void }) {
+export default function Habits({ habits, onChange, onQueued, onBack }: { onBack: () => void; habits: Habit[]; onChange: (list: Habit[]) => void; onQueued?: () => void }) {
   const [editing, setEditing] = useState(false)
-  const [expanded, setExpanded] = useState(false)
+  useBack(() => editing && habits.length ? setEditing(false) : onBack())
+  const showEditor = editing || !habits.length
   const [title, setTitle] = useState('')
   const [error, setError] = useState('')
   const [removed, setRemoved] = useState<Habit | null>(null) // just removed: «Вернуть» for a few seconds
@@ -53,40 +56,48 @@ export default function Habits({ habits, onChange, onQueued }: { habits: Habit[]
   const has = (t: string) => habits.some((h) => h.title.toLowerCase() === t.toLowerCase())
   const done = habits.filter((h) => h.done).length
 
-  if (!habits.length && !editing) {
-    return (
-      <button className="home-row" onClick={() => { setEditing(true); setExpanded(true) }}>
-        <span className="home-row-icon" aria-hidden="true"><Icon name="check" /></span>
-        <span className="step-text"><b>Привычки</b></span>
-        <span className="step-go" aria-hidden="true"><Chevron dir="right" /></span>
-      </button>
-    )
-  }
+  const complete = habits.length > 0 && done === habits.length
+  const message = showEditor ? 'Выбери то, что хочется делать каждый день. Начни с одной привычки. У тебя получится!'
+    : complete ? 'Все привычки на сегодня выполнены. Отличная работа!'
+    : done ? 'Уже есть первый успех! Продолжай в своём темпе.'
+    : 'Начни с самого простого. Сделай один маленький шаг и поставь галочку. Я рядом!'
 
   return (
     <div className="habits">
-      <button className="home-row habits-head" type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-        <span className="home-row-icon" aria-hidden="true"><Icon name="check" /></span>
-        <span className="step-text"><b>Привычки{habits.length ? ` · ${done} из ${habits.length}` : ''}</b></span>
-        <span className={`step-go${expanded ? ' open' : ''}`} aria-hidden="true"><Chevron dir="right" /></span>
-      </button>
-
-      {expanded && <button className="link habits-edit-toggle" onClick={() => { setEditing(!editing); setError('') }}>{editing ? 'Готово' : 'Изменить'}</button>}
-
-      {expanded && !editing && (
-        <div className="habit-chips habit-today" role="group" aria-label="Привычки на сегодня">
+      <button className="link habits-back" onClick={onBack}><Chevron dir="left" /> На главную</button>
+      <section className="card habits-poster">
+        <div className="habits-hero">
+          <div>
+            <h1>Мои <em>привычки</em></h1>
+            <p aria-live="polite">{message}</p>
+          </div>
+          <Mascot emotion={complete ? 'celebrate' : done ? 'happy' : 'encouraging'} />
+        </div>
+        {habits.length > 0 && <div className="habits-progress">
+          <span>Сегодня</span><b>{done} из {habits.length}</b>
+          <div aria-hidden="true">{habits.map((h, i) => <i key={h.id} className={i < done ? 'lit' : undefined} />)}</div>
+        </div>}
+      </section>
+      <div className="card-head">
+        <h2>{showEditor ? 'Выбери привычки' : 'На сегодня'}</h2>
+        {habits.length > 0 && <button className="link habits-edit-toggle" onClick={() => { setEditing(!editing); setError('') }}>{editing ? 'Готово' : 'Изменить'}</button>}
+      </div>
+      {!showEditor && (
+        <div className="habit-today" role="group" aria-label="Привычки на сегодня">
           {habits.map((h) => (
-            <button key={h.id} className="habit-chip" aria-pressed={h.done} onClick={() => tick(h)}>
-              <span aria-hidden="true">{h.done ? '✓' : h.emoji}</span> {h.title}
-              {h.streak > 1 && <small> · {h.streak}</small>}
+            <button key={h.id} type="button" className="habit-task" aria-pressed={h.done} onClick={() => tick(h)}>
+              <span className="habit-symbol" aria-hidden="true">{h.emoji}</span>
+              <span className="habit-title">{h.title}</span>
+              {h.streak > 1 && <small aria-label={`Серия дней: ${h.streak}`}><Icon name="flame" size={16} />{h.streak}</small>}
+              <span className="habit-tick" aria-hidden="true"><Icon name="tick" size={18} /></span>
             </button>
           ))}
         </div>
       )}
 
-      {expanded && editing && (
-        <div className="habit-edit">
-          {habits.length > 0 && <p className="sub">Во сколько напомнить, если привычка не отмечена. Отметить можно прямо в чате.</p>}
+      {showEditor && (
+        <div className="card habit-edit">
+          {habits.length > 0 && <p className="sub">Выбери время напоминания для каждой привычки. Если уже поставишь галочку, сообщение не придёт.</p>}
           {removed && <p className="sub habit-removed" role="status">Убрали «{removed.title}» · <button className="link" onClick={async () => { if (await send(`/api/habits/${removed.id}/restore`, { method: 'POST' })) setRemoved(null) }}>Вернуть</button></p>}
           {habits.map((h) => (
             <div key={h.id} className="habit-line">

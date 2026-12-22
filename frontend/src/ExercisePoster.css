@@ -1,0 +1,85 @@
+.exercise-poster.plan-recipe, .exercise-poster.sheet {
+  --poster-edge: color-mix(in srgb, var(--accent) 24%, var(--line));
+  --poster-glass: linear-gradient(115deg, color-mix(in srgb, var(--accent) 10%, transparent), transparent 85%);
+  background: radial-gradient(ellipse 100% 390px at 0 30%, color-mix(in srgb, var(--accent) 11%, transparent), transparent), var(--surface-glass);
+  border: 1px solid var(--poster-edge);
+}
+.exercise-poster .exercise-guide-body {
+  padding: 16px clamp(14px, 4vw, 20px) calc(20px + env(safe-area-inset-bottom));
+  display: grid; grid-template-columns: minmax(0,1fr); gap: 16px;
+}
+.exercise-poster .exercise-guide-body h2, .exercise-poster .sheet-grab h2 {
+  margin: 0; font: 800 clamp(22px, 6vw, 28px)/1.1 var(--font-display);
+  letter-spacing: -.04em; overflow-wrap: anywhere; text-wrap: balance;
+}
+.exercise-poster .sheet-grab .link { flex: none; }
+.exercise-poster .exercise-positions { padding-inline: clamp(14px, 4vw, 20px); }
+.exercise-poster .exercise-positions button {
+  background: var(--panel-gradient); border-color: var(--line);
+  font-weight: 650; line-height: 1.3; text-wrap: balance; transition: border-color .2s, color .2s;
+}
+.exercise-poster .exercise-positions button[aria-pressed=true], .exercise-poster .btn {
+  background: var(--poster-glass); border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  color: var(--accent-text); text-shadow: 0 0 10px var(--glow);
+}
+.exercise-poster .exercise-image-button span {
+  font: 650 12px var(--font-display); border: 1px solid #ffffff32; background: #101118be;
+}
+.exercise-poster .exercise-plan-stats {
+  margin: 0; padding: 0; border: 0; gap: 7px; grid-template-columns: repeat(3, minmax(0,1fr));
+}
+.exercise-plan-stats > div {
+  display: flex; flex-direction: column-reverse; justify-content: center; align-items: center;
+  gap: 4px; padding: 11px 3px; border: 1px solid var(--line); border-radius: 14px;
+  background: var(--panel-gradient); box-shadow: inset 0 1px var(--card-edge); text-align: center;
+}
+.exercise-plan-stats > div:nth-child(2) {
+  color: var(--accent-text); background: var(--poster-glass); border-color: var(--poster-edge);
+}
+.exercise-plan-stats > div:nth-child(2) dd { text-shadow: 0 0 11px var(--glow); }
+.exercise-poster .exercise-plan-stats dd {
+  margin: 0; font: italic 800 clamp(18px, 5.2vw, 23px)/1.1 var(--font-display);
+  letter-spacing: -.035em; overflow-wrap: anywhere; max-width: 100%;
+}
+.exercise-poster .exercise-plan-stats dt { font-size: 12px; }
+.exercise-poster h3 {
+  margin: 0; font: 780 17px/1.2 var(--font-display); letter-spacing: -.025em;
+}
+.exercise-muscles, .exercise-note {
+  padding: 12px; border-radius: 16px; background: var(--poster-glass); border: 1px solid var(--poster-edge);
+}
+.exercise-muscles { display: flex; gap: 14px; align-items: center; }
+.exercise-muscles .muscle-map-wrap.compact { flex: 0 0 clamp(94px, 26vw, 122px); margin: 0; }
+.exercise-muscles .muscle-sides { font-size: 10px; }
+.exercise-muscles .muscle-zone.on { filter: drop-shadow(0 0 5px var(--glow)); }
+.exercise-muscles .muscle-key { display: none; }
+.exercise-muscles-copy { min-width: 0; overflow-wrap: anywhere; }
+.exercise-muscles-copy .lib-tags { margin-top: 8px; }
+.exercise-muscles-copy .chip { font-size: 12px; padding: 6px 9px; white-space: normal; text-align: left; }
+.exercise-muscles-copy span.chip { cursor: default; }
+.exercise-muscles-copy .chip-accent { background: var(--poster-glass); color: var(--accent-text); border: 1px solid var(--poster-edge); }
+.exercise-poster .exercise-muscles-copy p, .exercise-poster .exercise-note p {
+  color: var(--text); margin: 6px 0 0; line-height: 1.45; font-size: 14px;
+}
+.exercise-poster .exercise-muscles-copy h3, .exercise-poster .exercise-note h3 {
+  font: 750 11px/1.3 var(--font-display); color: var(--accent-text); text-transform: uppercase; letter-spacing: .07em;
+}
+.exercise-technique h3 { position: relative; padding-left: 12px; }
+.exercise-technique h3::before {
+  content: ''; position: absolute; top: 2px; left: 0; width: 3px; height: 16px;
+  background: var(--accent); border-radius: 3px; box-shadow: 0 0 8px var(--accent);
+}
+.exercise-technique ol { margin: 10px 0 0; padding-left: 23px; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.exercise-technique li { padding-left: 4px; }
+.exercise-technique li + li { margin-top: 7px; }
+.exercise-technique li::marker { color: var(--accent-text); font: italic 800 15px var(--font-display); }
+@media (max-width: 360px) {
+  .exercise-muscles { gap: 9px; padding: 9px; }
+  .exercise-poster .exercise-positions button { padding: 6px 4px; font-size: 11px; }
+}
+
+.exercise-poster .plan-recipe-close + .exercise-guide-body h2 { padding-right: 42px; }
+.exercise-poster .exercise-image-button:not(.is-zoomed):has(+ .exercise-positions) .exercise-guide-image {
+  height: min(44dvh, 70vw, 340px);
+}
+.exercise-poster .plan-recipe-scroll { overflow-anchor: none; }

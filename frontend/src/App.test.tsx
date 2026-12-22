@@ -7,7 +7,7 @@ afterEach(cleanup)
 test('bottom navigation opens all five sections', async () => {
   window.scrollTo = () => {}
   render(<App />)
-  expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/^(Доброе утро|Добрый день|Добрый вечер|Доброй ночи), Гость$/)
+  expect(await screen.findByRole('heading', { level: 1, name: 'Начни ударную серию' })).toBeTruthy()
 
   const navigation = screen.getByRole('navigation', { name: 'Основная навигация' })
   const tabs = within(navigation).getAllByRole('button')
@@ -17,7 +17,7 @@ test('bottom navigation opens all five sections', async () => {
   const nav = (label: string) => fireEvent.click(screen.getByRole('button', { name: label }))
 
   nav('Питание')
-  expect(screen.getByText('КБЖУ за сегодня')).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'КБЖУ за сегодня' })).toBeTruthy()
   expect(screen.getByText('Куриная грудка')).toBeTruthy() // demo diary outside Telegram
   expect(screen.getByText(/Демо-режим: чтобы вести дневник/)).toBeTruthy()
 
@@ -26,6 +26,7 @@ test('bottom navigation opens all five sections', async () => {
   expect((await screen.findByRole('button', { name: 'Программы' })).textContent).toContain('Программа не выбрана')
   fireEvent.click(screen.getByRole('button', { name: 'Программы' }))
   fireEvent.click(screen.getAllByRole('button', { name: 'Выбрать' })[0])
+  fireEvent.click(screen.getByRole('button', { name: 'Меню тренера' }))
   expect(screen.getByRole('button', { name: 'Программы' })).toBeTruthy()
   expect(screen.getByText('Следующая тренировка')).toBeTruthy()
   expect(screen.getByRole('button', { name: 'История тренировок' })).toBeTruthy()

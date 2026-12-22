@@ -1,5 +1,5 @@
 // Home: «План дня» — what the ring's percent is made of. One row per part with its own bar and one concrete next step;
-// opened from the mascot's «До 100%» line, so the home screen itself stays quiet.
+// opened from the progress ring, so the home screen itself stays quiet.
 import { Bar, Sheet } from './ui'
 
 export type PlanPart = { label: string; pct: number | null; text: string; hint: string; over?: boolean } // pct null: not in today's ring

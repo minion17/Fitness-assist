@@ -558,6 +558,17 @@ const RECIPE_LIST = [
  recipe('cod-rice-pepper','Треска с рисом и болгарским перцем','main',[['cod',180],['rice',70],['pepper',120],['oil',8],['lemon',15]],'1. Отвари рис. 2. Выложи треску и нарезанный полосками перец на противень, сбрызни маслом, посоли. 3. Запекай 20 минут при 190 °C. 4. Подай с рисом, полей лимонным соком.'),
  recipe('beef-buckwheat','Говядина, тушённая с гречкой и морковью','main',[['beef',150],['buckwheat',70],['onion',50],['rawCarrot',60],['oil',8]],'1. Нарежь говядину кубиками и обжарь на масле до корочки. 2. Добавь лук и морковь, жарь 5 минут. 3. Залей водой, чтобы покрыла мясо, туши под крышкой 50 минут. 4. Всыпь промытую гречку, долей 150 мл воды и туши ещё 20 минут, посоли.'),
 ]
-export const RECIPES = RECIPE_LIST.map(r => ({ ...r, minutes: MINUTES[r.id] ?? 30 }))
+/** Kitchen appliances a dish can't do without; each inner list: any one of them will do. */
+export type Appliance = 'oven' | 'blender' | 'microwave'
+export const APPLIANCES: [Appliance, string][] = [['oven', 'Духовка'], ['blender', 'Блендер'], ['microwave', 'Микроволновка']]
+/** Where the text alone would mislead: an «или» in it, or the appliance only an option. */
+const NEEDS: Record<string, Appliance[][]> = {
+ 'eggs-avocado-potato': [['oven', 'microwave']], 'baked-apple-walnut': [['oven', 'microwave']], 'skyr-oats-apple': [['microwave', 'oven']],
+ 'mug-curd-cake': [['microwave']], 'kefir-banana': [], 'protein-cocoa-cream': [], 'cheese-sandwich': [], 'steamed-chicken-cutlets': [],
+}
+/** From the steps: a temperature in °C is the oven, a blender is named. */
+export const needsOf = (r: { id: string; instructions: string }): Appliance[][] => NEEDS[r.id]
+ ?? [...(/°C/.test(r.instructions) ? [['oven' as const]] : []), ...(/блендер|пробей/i.test(r.instructions) ? [['blender' as const]] : [])]
+export const RECIPES = RECIPE_LIST.map(r => ({ ...r, minutes: MINUTES[r.id] ?? 30, needs: needsOf(r) }))
 /** Dishes with a photo in public/images/recipes; the rest (snacks, the tofu dishes for now) get a drawn icon. */
 export { RECIPE_PHOTOS } from './DishPhoto'

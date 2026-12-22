@@ -64,7 +64,7 @@ describe('анкета подбора рациона', () => {
 
 it('не спрашивает то, что есть в профиле, а цель меняется на проверке', () => {
   render(<MealPlan onClose={vi.fn()} profile={{ sex: 'male', birth_year: 1995, height_cm: 185, weight_kg: 93, activity: 'very_high', goal: 'maintenance' }} />)
-  expect(screen.getByText('Осталось 7 вопросов')).toBeTruthy() // no goal, no sex
+  expect(screen.getByText('Осталось 8 вопросов')).toBeTruthy() // no goal, no sex
   toReview()
   fireEvent.click(screen.getByRole('button', { name: 'Набрать вес' }))
   expect(screen.getByText(/ориентир.*4[0-9]{3} ккал/i)).toBeTruthy()

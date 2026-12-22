@@ -1,4 +1,4 @@
-import { INGREDIENTS, packOf, RECIPES, SHOP_NAME, toBuy, type Shop } from './mealCatalog'
+import { INGREDIENTS, packOf, RECIPES, SHOP_NAME, toBuy, type Appliance, type Shop } from './mealCatalog'
 
 type Nutrients = { kcal: number; protein_g: number; fat_g: number; carbs_g: number }
 type Macros = Omit<Nutrients, 'kcal'>
@@ -24,6 +24,7 @@ export type PlanInput = {
   proteinSnacks?: boolean // a snack every day, protein bars, yogurts and puddings first
   shop?: Shop // whose prices cost the plan; magnit by default
   dayFactors?: number[] // per plan day: how much bigger its portions are (training days), see trainingFactors
+  kitchen?: readonly Appliance[] // what there is to cook with; unset: everything
 }
 export const QUICK = 30
 const slots = ['breakfast', 'lunch', 'snack', 'dinner'] as const // the order of a day
@@ -237,6 +238,7 @@ function setup(input: PlanInput) {
     return slots.map((slot, index) => RECIPES.flatMap(r => {
       if (input.dislikedRecipeIds?.includes(r.id)) return []
       if (input.quick && r.minutes > QUICK) return []
+      if (input.kitchen && !r.needs.every(any => any.some(a => input.kitchen!.includes(a)))) return []
       if (slot === 'snack' ? r.meal !== 'snack' : r.meal === 'snack') return []
       const anyMain = shared && isMain(slot) && r.meal !== 'breakfast'
       if (r.meal !== slot && !(isMain(slot) && r.meal === 'main') && !anyMain) return []

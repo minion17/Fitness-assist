@@ -442,3 +442,13 @@ it('предупреждение о БЖУ — по среднему за рац
   expect(plan.warnings.some(w => /^Белка в среднем на \d+% меньше ориентира\.$/.test(w))).toBe(true)
   expect(plan.warnings.some(w => w.includes('В отдельные дни количество'))).toBe(false)
 })
+
+it('без духовки и блендера — только блюда, которые можно сделать на плите', () => {
+  const plan = createMealPlan({ days: 7, calories: 2000, allergies: '', disliked: '', liked: '', kitchen: [] })
+  const ids = plan.days.flatMap(d => d.meals.map(m => m.id))
+  const byId = new Map(RECIPES.map(r => [r.id, r]))
+  expect(ids.every(id => byId.get(id)!.needs.length === 0)).toBe(true)
+  expect(RECIPES.find(r => r.id === 'curd-casserole')!.needs).toEqual([['oven']])
+  expect(RECIPES.find(r => r.id === 'baked-apple-walnut')!.needs).toEqual([['oven', 'microwave']])
+  expect(RECIPES.find(r => r.id === 'lentil-soup')!.needs).toEqual([['blender']])
+})

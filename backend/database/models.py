@@ -105,6 +105,7 @@ class MealPreferences(Base):
     sex: Mapped[str | None] = mapped_column(String(8))
     quick: Mapped[bool] = mapped_column(Boolean, server_default="false")  # dishes up to 30 minutes
     protein_snacks: Mapped[bool] = mapped_column(Boolean, server_default="false")  # a protein snack every day
+    kitchen: Mapped[list[str]] = mapped_column(ARRAY(String), server_default="{oven,blender,microwave}")  # what's there to cook with
 
 
 class SavedMealPlan(Base):

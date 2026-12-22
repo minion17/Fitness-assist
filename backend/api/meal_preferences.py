@@ -9,7 +9,7 @@ from backend.database.models import MealPreferences
 
 router = APIRouter(prefix="/api/meal-preferences")
 Meal = Literal["breakfast", "lunch", "dinner"]
-NEW_FIELDS = {"persons", "selected_meals", "shared_meals", "dietary_type", "liked_recipe_ids", "disliked_recipe_ids", "sex", "cooking_mode", "batch_days", "quick", "children", "shop", "protein_snacks"}
+NEW_FIELDS = {"persons", "selected_meals", "shared_meals", "dietary_type", "liked_recipe_ids", "disliked_recipe_ids", "sex", "cooking_mode", "batch_days", "quick", "children", "shop", "protein_snacks", "kitchen"}
 
 
 class PreferencesIn(BaseModel):
@@ -33,6 +33,7 @@ class PreferencesIn(BaseModel):
     quick: bool = False
     protein_snacks: bool = False  # a snack every day, protein bars, yogurts and puddings first
     shop: Literal["magnit", "auchan", "vkusvill"] = "magnit"  # whose prices cost the plan
+    kitchen: list[Literal["oven", "blender", "microwave"]] = Field(default_factory=lambda: ["oven", "blender", "microwave"], max_length=3)
 
     @model_validator(mode="after")
     def validate_meals(self):

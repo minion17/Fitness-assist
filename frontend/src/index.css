@@ -2260,6 +2260,10 @@ body:has(.award-overlay) .nav-inner { backdrop-filter: none; -webkit-backdrop-fi
 .input-wrap .mic { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border: 0; border-radius: 10px;
   background: none; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
 .input-wrap .mic.on { color: var(--accent); background: var(--card); }
+.input-wrap .mic.rec { animation: mic-pulse 1.2s ease-in-out infinite; }
+.input-wrap .mic.busy { opacity: .5; }
+@keyframes mic-pulse { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 25%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .input-wrap .mic.rec { animation: none; } }
 .many { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .added-bar .link { flex: none; padding: 8px 4px; }
 

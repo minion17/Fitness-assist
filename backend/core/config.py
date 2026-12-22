@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     anthropic_api_key: str = ""
     ai_model: str = "claude-haiku-5-5"
     ai_daily_limit: int = 30  # AI requests per user per day (cost guard)
+    speech_model: str = "small"  # Whisper model for voice input, run on this server (core/speech.py); empty turns voice off
 
     @field_validator("dev_auth", mode="before")
     @classmethod

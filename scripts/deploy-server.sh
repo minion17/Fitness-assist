@@ -51,6 +51,9 @@ if [ -f /root/restore.dump ] && [ ! -f "$APP/.restored" ]; then
     || { echo "Копия базы не загрузилась — пришли мне вывод выше."; exit 1; }
 fi
 chown -R nextly: "$APP"
+# the voice-input model (~0.5 GB, once): fetched now, not while someone waits on their first voice message
+sudo -H -u nextly timeout 900 "$APP/.venv/bin/python" -c "from faster_whisper import download_model; download_model('small')" >/dev/null 2>&1 \
+  || echo "Модель голосового ввода не скачалась сейчас — скачается при первом голосовом."
 
 for svc in api bot; do
   case $svc in api) cmd="$APP/.venv/bin/python -m uvicorn backend.api.main:app --host 127.0.0.1 --port 8000 --proxy-headers";; bot) cmd="$APP/.venv/bin/python -m backend.bot.main";; esac

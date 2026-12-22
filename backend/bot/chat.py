@@ -26,7 +26,7 @@ from backend.api.deps import get_or_create_user
 from backend.api.quests import plural
 from backend.api.stats import today_targets
 from backend.bot import cards, daycard, effects, faq, nex, stickers, tidy
-from backend.core import alerts, clock
+from backend.core import alerts, clock, speech
 from backend.core.config import Settings
 from backend.core.search import norm, stem
 from backend.database.db import SessionLocal
@@ -476,7 +476,20 @@ async def food_photo(message: Message, bot: Bot) -> None:
 
 @router.message(F.voice | F.video_note)
 async def voice(message: Message) -> None:
-    await message.answer(f"Голосовые пока не понимаю. Напиши текстом, например {EXAMPLE}, или пришли фото.")
+    """A voice message is read like the same words typed: «гречка 150 и курица 200»."""
+    if not Settings().speech_model or (message.voice or message.video_note).duration > speech.MAX_SECONDS:
+        await message.answer(f"Скажи коротко, до {speech.MAX_SECONDS} секунд, или напиши текстом, например {EXAMPLE}.")
+        return
+    try:
+        audio = await message.bot.download(message.voice or message.video_note)
+        text = await asyncio.to_thread(speech.transcribe, audio.read())
+    except Exception:
+        log.exception("voice")
+        text = ""
+    if not text:
+        await message.answer(f"Не расслышал. Скажи ещё раз или напиши текстом, например {EXAMPLE}.")
+        return
+    await log_food(message, re.sub(r"\s+и\s+", ", ", text)[:300])
 
 
 # ---- Water and weight ----

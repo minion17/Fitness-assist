@@ -14,3 +14,6 @@ pillow==12.*
 fpdf2==2.*
 # time zone names (Asia/Yekaterinburg…): Windows has no system database, without it every user gets the server's zone
 tzdata
+# voice input: speech to text on the server itself, no paid API (core/speech.py)
+faster-whisper==1.2.*
+av<17  # faster-whisper 1.2 passes an argument av 17+ no longer takes

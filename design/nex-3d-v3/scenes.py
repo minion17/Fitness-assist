@@ -79,6 +79,17 @@ def text(ch, size, color):
     o = bpy.data.objects.new(ch, c); nex.sc.collection.objects.link(o); c.materials.append(mat('z', hexc(color), .35, emit=.25)); return o
 
 
+def pillow():
+    v, f = ball((0, 0, 0), (1, 1, 1), n=60)
+    v = [tuple(math.copysign(abs(c) ** p, c) * k for c, p, k in zip(q, (.55, .55, 1), (1.45, .75, .30))) for q in v]
+    put(obj('Pillow', v, f, mat('pillow', hexc(VIOLET), .75, coat=0)), (-.10, .10, .14), (0, .03, 0))
+
+
+def sparkle(color, size=.13):
+    p = [(size * r * math.sin(math.pi * k / 4), 0, size * r * 1.15 * math.cos(math.pi * k / 4)) for k in range(8) for r in [1 if k % 2 == 0 else .30]]
+    return obj('sparkle', p + [(0, -size * .3, 0), (0, size * .3, 0)], [(k, (k + 1) % 8, 8) for k in range(8)] + [((k + 1) % 8, k, 9) for k in range(8)], mat('sp' + color, hexc(color), .3, emit=.5))
+
+
 # --- poses: one picture each ------------------------------------------------------------------------------------------
 def pose_water(N):
     N.pose(yaw=-14, lean=-3, crest=4, armR=(98, 58, 1.35), armL=(52, -5, 1.05), footL=(.03, 6)); N.look('happy')
@@ -92,9 +103,7 @@ def pose_trophy(N):
 
 def pose_sleep(N):
     N.pose(roll=-68, x=.95, z=.92, yaw=0, crest=10, armL=(60, 45, 1.1), armR=(35, 40, 1.1), footL=(0, -8), footR=(.03, 8)); N.look('sleep')
-    v, f = ball((0, 0, 0), (1, 1, 1), n=60)
-    v = [tuple(math.copysign(abs(c) ** p, c) * k for c, p, k in zip(q, (.55, .55, 1), (1.45, .75, .30))) for q in v]
-    put(obj('Pillow', v, f, mat('pillow', hexc(VIOLET), .75, coat=0)), (-.10, .10, .14), (0, .03, 0))
+    pillow()
     for k, (x, z, s) in enumerate(((-.42, 2.62, .26), (-.08, 2.88, .36), (.38, 3.22, .48))):
         put(text('z', s * 1.25, VIOLET), (x, -.9, z), (math.pi / 2, .2, 0))
     N.frame_camera(-.08, 1.62, 4.0)
@@ -144,6 +153,65 @@ def anim_gym(N):
                armL=(52 + 88 * lift['L'], 14, 1.12 + .16 * lift['L']), armR=(52 + 88 * lift['R'], 14, 1.12 + .16 * lift['R']))
         N.look('strain' if work > .35 else 'open', frame=fr)
         for s in 'LR': put(D[s], N.hand(s, 1.38) + Vector((0, -.17, 0)), (0, (-.14 if s == 'R' else .14) * lift[s], 0), 1.05, fr)
+    return 78, step
+
+
+def anim_calm(N):
+    N.frame_camera(0, 1.52, 3.75); S = [sparkle((LIME, SKY)[i % 2], .13) for i in range(6)]
+    ring = cyl('shadow', .62, .03, mat('halo', hexc(VIOLET), .6, emit=.35, alpha=.55), bevel=.01)
+    def step(t, fr):
+        up = wave(t, 1, -.25)                                   # -1 at the start, +1 in the middle: one slow breath
+        N.pose(fr, z=.24 + .11 * up, squash=-.018 * up, lean=1.6 * wave(t), yaw=5 * wave(t), crest=4 * wave(t, 1, -.12),
+               armL=(74 + 7 * up, 22, 1.12), armR=(74 + 7 * up, 22, 1.12), footL=(.09, -16), footR=(.09, 16))
+        N.look('sleep', frame=fr)
+        put(ring, (0, 0, -.02), scale=(1 - .10 * up, .55, 1), frame=fr)
+        for i, q in enumerate(S):
+            a = 2 * math.pi * (2 * t + i) / 6                   # each one arrives where the next of its colour started
+            put(q, (1.42 * math.cos(a * 1.0), 1.1 * math.sin(a), 1.25 + .42 * math.sin(2 * a + 1)), (0, .5 * wave(t), 0), 1, fr)
+    return 84, step
+
+
+def anim_sad(N):
+    N.frame_camera(0, 1.32, 3.55); B = N.rig.pose.bones['body']
+    v, f = ball((0, 0, 0), (1, 1, 1), n=30); v = [(x * .080 * (1 - .75 * max(0, z)), y * .055, z * .105 + .045 * max(0, z)) for x, y, z in v]
+    drops = [(obj('tear', v, f, mat('tear', hexc(SKY), .08, emit=.35, coat=1)), s, ph) for s, ph in ((-1, 0), (1, .5))]
+    def step(t, fr):
+        sob = max(0, math.sin(2 * math.pi * 3 * t)) ** 2 * (1 if t < .67 else 0)
+        N.pose(fr, squash=.055 - .035 * sob, nod=9 - 2.5 * sob, lean=2.5 * wave(t), yaw=-7 + 4 * wave(t), crest=-13 + 5 * sob,
+               armL=(20 + 6 * sob, 22, 1.03), armR=(20 + 6 * sob, 22, 1.03), footL=(0, 5), footR=(0, -5))
+        N.look('sad', blink=1 if .80 < t < .85 else 0, frame=fr)
+        M = B.matrix @ B.bone.matrix_local.inverted()
+        for o, s, ph in drops:
+            u = (t + ph) % 1; q = min(1, u / .8) ** 1.7; x = s * (.36 + .05 * q); z = 1.25 - .78 * q
+            put(o, M @ Vector((x, N._vy(x, z) - .035, z)), (0, 0, 0), max(.001, min(1, u / .22, (.92 - u) / .12)), fr)
+    return 84, step
+
+
+def anim_sleep(N):
+    N.frame_camera(-.08, 1.62, 4.0); pillow(); Z = [text('z', .52, VIOLET) for _ in range(3)]
+    def step(t, fr):
+        br = wave(t, 1, -.25)
+        N.pose(fr, roll=-68 + .8 * br, x=.95, z=.92 + .012 * br, squash=-.022 * br, crest=10 + 5 * wave(t, 1, -.35),
+               armL=(60 + 4 * br, 45, 1.1), armR=(35 + 5 * br, 40, 1.1), footL=(0, -8), footR=(.03, 8 + 5 * wave(t, 1, .1)))
+        N.look('sleep', frame=fr)
+        for k, o in enumerate(Z):
+            u = (t + k / 3) % 1; size = (.42 + .75 * u) * min(1, u / .12, (1 - u) / .15)
+            put(o, (-.50 + .95 * u + .07 * wave(u, 1.5), -.9, 2.50 + .82 * u), (math.pi / 2, .2 + .15 * wave(u, 1), 0), max(.001, size), fr)
+    return 84, step
+
+
+def anim_winner(N):
+    N.frame_camera(.14, 1.62, 3.95); cup = trophy()
+    S = [(sparkle(c, z), x, h, ph) for c, z, x, h, ph in ((LIME, .15, -1.25, 2.35, .0), (SKY, .12, -1.45, 1.55, .35), ('FFD34D', .17, 1.62, 2.75, .15), ('FFD34D', .11, .62, 3.10, .55), (VIOLET, .14, 1.72, 1.35, .75))]
+    def step(t, fr):
+        p = t * 2 % 1; air = 0 if p < .25 or p > .75 else math.sin(math.pi * (p - .25) / .5)
+        dip = ease(p, (0, 0), (.14, 1), (.27, -.5), (.60, 0), (.74, -.2), (.85, .8), (1, 0))
+        N.pose(fr, z=.26 * air, squash=.09 * dip, yaw=9 + 6 * wave(t), lean=-5 + 2.5 * wave(t), crest=-8 - 8 * dip,
+               armR=(140 + 8 * air - 5 * dip, 12, 1.35), armL=(58 + 58 * air, 5, 1.12), footL=(.03 * air, 16 * air), footR=(0, -10 * air))
+        N.look('star', frame=fr)
+        put(cup, N.hand('R', 1.25) + Vector((.05, -.06, .02)), (0, .16 - .10 * wave(t, 2), 0), 1.15, fr)
+        for o, x, h, ph in S:
+            u = (2 * t + ph) % 1; put(o, (x, -.3, h), (0, .7 * u, 0), max(.001, math.sin(math.pi * u) ** 1.5), fr)
     return 78, step
 
 

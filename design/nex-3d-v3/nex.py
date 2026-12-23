@@ -175,6 +175,7 @@ class Nex:
         arc = lambda up, w=W, h=.135: [(w * math.cos(math.pi * k / 40), (h if up else -h) * math.sin(math.pi * k / 40)) for k in range(41)]
         self._eye('happy', stroke=arc(True), dz=-.05)
         self._eye('sleep', stroke=arc(False, .15, .07), dz=0)
+        self._eye('sad', stroke=[(-.15, -.075), (-.05, -.015), (.05, .035), (.13, .06)], dz=-.02, mirror=True)
         self._eye('strain', stroke=[(-.13, .12), (.10, 0), (-.13, -.12)], mirror=True)
         star = []
         for k in range(160):

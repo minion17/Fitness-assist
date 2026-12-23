@@ -4,7 +4,7 @@
 
 - `nex.py` — модель, скелет, глаза (`happy`, `open`, `sleep`, `strain`, `star`), свет, камера. Поза — одна строка: `N.pose(yaw=10, armR=(140, 10, 1.3))`.
 - `scenes.py` — предметы (гантели, кубок, стакан), позы `pose_*` и стикеры `anim_*`. Новая поза или стикер — новая функция.
-- `out/*.webm` — стикеры для Telegram (512×512, VP9 с прозрачностью, до 256 КБ), `out/*.png` — позы 1024×1024.
+- Готовые стикеры лежат в `backend/bot/assets/stickers` (512×512, VP9 с прозрачностью, до 256 КБ): `hello`→`happy`, `party`→`celebrate`, `gym`→`encouraging`, `calm`→`calm`, `sad`→`sad`, `sleep`→`rest`, `winner`→`workout-done`. Бот сам меняет их в наборе при запуске. Позы 1024×1024 — в `out/*.png`.
 
 ```sh
 pip install bpy==5.3.1        # или сам Blender; нужен ffmpeg с libvpx-vp9

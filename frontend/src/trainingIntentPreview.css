@@ -152,7 +152,9 @@
 .intent-goal-action { color:#c8f169;text-shadow:0 0 16px #c8f16942; }
 .intent-goal-subject { color:#f5f6f5;font-style:italic;font-weight:800;text-shadow:0 0 12px #ffffff2c; padding-right:.08em; }
 .intent-hero-goal > h2.is-long { font-size:clamp(19px,5.7vw,30px);line-height:1.08; }
-.intent-goal-hero .intent-hero-next { width:35%; right:0; }
+/* Keep the full NEXT silhouette within the saved-goal poster at every width. */
+.intent-goal-hero .intent-hero-next { width:35%; right:3%; bottom:12px; }
+.intent-goal-hero .intent-hero-next .mascot-art { width:min(100%,168px); max-width:168px; top:43%; }
 .intent-overview { display:grid; gap:12px; }
 .intent-result-head {
   position:relative; isolation:isolate; overflow:hidden; display:flex; align-items:flex-end;

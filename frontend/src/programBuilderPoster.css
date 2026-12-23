@@ -67,10 +67,20 @@
 .builder-poster .builder-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;border:0;padding:0}
 .builder-poster .builder-actions .link{display:flex;align-items:center;justify-content:center;gap:5px;text-align:center;min-height:56px;border:0;border-radius:17px;background:var(--card);color:var(--accent-text);padding:12px 10px;font:750 14px/1.25 var(--font)}
 .builder-poster .builder-actions .link span{font-size:21px;line-height:1;flex:none}
-.builder-poster .kettlebell-blocks{margin:0;border:0;border-radius:18px;background:var(--card);padding:14px 16px}
-.builder-poster .kettlebell-blocks summary{color:var(--accent-text);font:750 15px/1.3 var(--font);min-height:28px}
-.builder-poster .kettlebell-blocks p{font-size:13px;line-height:1.4;margin:8px 0}
-.builder-poster .kettlebell-blocks .link{min-height:44px}
 .builder-footer-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:10px}
 .builder-poster .error{padding:12px 14px;background:color-mix(in srgb,#e36c66 9%,var(--card));border-radius:14px;font-size:14px}
 @media(max-width:360px){.builder-main-poster,.builder-section-poster{padding:15px}.builder-main-poster{min-height:154px}.builder-poster .builder-exercise{padding:13px}.builder-poster .builder-actions .link{font-size:13px;padding:10px 7px}.builder-poster .builder-params{gap:12px 9px}.builder-workout-item{grid-template-columns:52px minmax(0,1fr) 16px;gap:10px}.builder-workout-thumb{width:52px;height:52px}.builder-footer-actions .btn{font-size:13px;padding-inline:8px}}
+
+/* One visible position for a superset, with separate exercise loads inside. */
+.builder-poster .builder-day{border-radius:0;background:none;box-shadow:none;backdrop-filter:none}
+.builder-superset-block,.builder-superset-editor{background:var(--card);border-radius:19px;padding:13px 15px;min-width:0;display:grid;gap:0}
+.builder-superset-heading{display:flex;align-items:baseline;gap:10px;min-width:0;padding:5px 0 10px}
+.builder-superset-heading>b{font:italic 850 26px/1 var(--font-display);color:var(--accent-text);flex:none}
+.builder-superset-heading>strong{font:800 18px/1.2 var(--font-display);color:var(--text)}
+.builder-superset-heading>small{margin-left:auto;font:600 12px/1.25 var(--font);color:var(--muted);text-align:right}
+.builder-superset-block .builder-workout-item:last-child{border-bottom:0}
+.builder-poster .builder-superset-editor .builder-exercise{padding:13px 0 16px;background:none;border:0;border-radius:0}
+.builder-poster .builder-superset-editor .builder-exercise+.builder-exercise{border-top:1px solid var(--line)}
+.builder-poster .builder-superset-editor .builder-member-label{color:var(--accent-text);font:750 14px/1.3 var(--font)}
+.builder-add-superset-member{min-height:48px;font-weight:750;color:var(--accent-text);border-top:1px solid var(--line);padding:10px 4px}
+@media(max-width:360px){.builder-superset-block,.builder-superset-editor{padding:11px 12px}.builder-superset-heading{gap:7px}.builder-superset-heading>small{font-size:11px}}

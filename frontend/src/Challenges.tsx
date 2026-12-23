@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api, postJson } from './telegram'
 import { Bar } from './ui'
 import { haptic } from './haptics'
+import './socialPoster.css'
 
 type Member = { name: string; me: boolean; joined: boolean; done: number; today: boolean }
 type Ch = { id: number; title: string; emoji: string; days: number; day: number; end_day: string; finished: boolean; mine: boolean; invited: boolean; members: Member[] }
@@ -20,18 +21,18 @@ export default function Challenges({ friends }: { friends: { id: number; name: s
 
   async function act(run: () => Promise<unknown>) {
     setError('')
-    try { await run(); await load() } catch (e) { setError(e instanceof Error && e.message ? e.message : 'Не получилось') }
+    try { await run(); await load(); return true } catch (e) { setError(e instanceof Error && e.message ? e.message : 'Не получилось'); return false }
   }
   function tick(c: Ch, done: boolean) {
     haptic('light')
     setList((l) => l?.map((x) => (x.id === c.id ? { ...x, members: x.members.map((m) => (m.me ? { ...m, today: done, done: m.done + (done ? 1 : -1) } : m)) } : x)) ?? l)
-    act(() => api(`/api/challenges/${c.id}/check`, postJson({ done })))
+    act(() => api(`/api/challenges/${c.id}/check`, postJson({ done }))).then(ok => { if (!ok) setList(l => l?.map(x => x.id === c.id ? c : x) ?? l) })
   }
 
   if (list === null) return null
   return (
-    <section className="card challenges">
-      <div className="card-head"><h2>Челленджи</h2>
+    <section className="social-section challenges">
+      <div className="card-head"><h2>Челленджи <em>с друзьями</em></h2>
         {friends.length > 0 && !form && <button className="link" onClick={() => setForm({ ...TEMPLATES[0], days: 7, ids: [] })}>+ Новый</button>}</div>
       {!list.length && !form && <p className="sub">{friends.length ? 'Вместе с друзьями: «Без сладкого», «Зарядка» — отмечаешься каждый день, видишь прогресс друг друга. За 80% дней — +50 XP.' : 'Позови друга и запускайте челленджи вместе.'}</p>}
       {form && (
@@ -51,7 +52,7 @@ export default function Challenges({ friends }: { friends: { id: number; name: s
             ))}
           </div>
           <button className="btn" disabled={!form.ids.length || form.title.trim().length < 2}
-            onClick={() => act(() => api('/api/challenges', postJson({ title: form.title, emoji: form.emoji, days: form.days, friend_ids: form.ids }))).then(() => setForm(null))}>
+            onClick={() => act(() => api('/api/challenges', postJson({ title: form.title, emoji: form.emoji, days: form.days, friend_ids: form.ids }))).then(ok => { if (ok) setForm(null) })}>
             Позвать {form.ids.length ? `(${form.ids.length})` : ''}
           </button>
           <button className="link" onClick={() => setForm(null)}>Отмена</button>

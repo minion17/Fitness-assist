@@ -2,7 +2,9 @@
 import { Offline } from './NexNote'
 import { Skeletons } from './ui'
 import { useCallback, useEffect, useState } from 'react'
-import Empty from './Empty'
+import { Mascot } from './Mascot'
+import { Icon } from './icons'
+import './socialPoster.css'
 import Challenges from './Challenges'
 import Teams from './Teams'
 import { canStory, shareStory } from './story'
@@ -58,13 +60,15 @@ export default function Friends() {
 
   return (
     <>
-      <section className="card friends-hero">
-        {!friends.length && <Empty title="" />}
-        <h2>{friends.length ? 'Друзья' : 'Вместе проще не бросить'}</h2>
-        <p className="sub">{friends.length
-          ? 'Рейтинг недели, дуэли и общий азарт.'
-          : 'Отправь другу ссылку. Когда он её откроет, ты появишься друг у друга в списке: будет общий рейтинг недели и дуэли.'}
-          {' '}+50 XP за каждого нового друга, который пользуется Nextly хотя бы 3 дня.</p>
+      <section className="social-stack friends-area" aria-label="Друзья">
+      <header className="social-hero friends-hero">
+        <div className="social-hero-copy"><span className="social-kicker">NEXTLY / ВМЕСТЕ</span>
+          <h2>Твои <em>друзья</em></h2><span className="social-time"><Icon name="profile" size={16}/> Друзей: {friends.length}</span>
+        </div>
+        <div className="social-hero-nex"><Mascot decorative emotion="happy"/></div>
+      </header>
+      <section className="social-panel">
+        <div className="social-invite-copy"><Icon name="share" size={24}/><div><h3>Пригласи друга</h3><p>+50 XP, если он пользуется Nextly хотя бы 3 дня.</p></div></div>
         <div className="friends-actions">
           <button className="btn" disabled={!link} onClick={invite}>Пригласить друга</button>
           {canStory() && <button className="btn btn-ghost" onClick={() => act(() => shareStory({ kind: 'week' }))}>Неделя в историю</button>}
@@ -73,8 +77,8 @@ export default function Friends() {
         {!link && <p className="sub">Ссылка появится, когда бот будет запущен.</p>}
       </section>
       {groupLink && (
-        <section className="card friends-group">
-          <h2>Рейтинг в вашем чате</h2>
+        <section className="social-panel friends-group">
+          <h2>Рейтинг <em>в чате</em></h2>
           <p className="sub">Добавь Nextly в чат друзей, семьи или коллег: бот ведёт общий рейтинг недели, по понедельникам объявляет
             чемпиона, в четверг подначивает отстающих, а после тренировок пишет в чат.</p>
           <button className="btn btn-ghost" onClick={() => { if (tg?.openTelegramLink) tg.openTelegramLink(groupLink); else window.open(groupLink, '_blank') }}>Добавить в чат</button>
@@ -84,7 +88,7 @@ export default function Friends() {
       {error && <p className="error" role="alert">{error}</p>}
 
       {open.length > 0 && (
-        <section className="card">
+        <section className="social-section">
           <h2>Дуэли</h2>
           {open.map((d) => (
             <div key={d.id} className="duel">
@@ -104,15 +108,13 @@ export default function Friends() {
         </section>
       )}
 
-      <Challenges friends={friends.map((f) => ({ id: f.id, name: f.name }))} />
-      <Teams friends={friends.map((f) => ({ id: f.id, name: f.name }))} />
       {friends.length > 0 && (
-        <section className="card">
+        <section className="social-section">
           <div className="card-head"><h2>Рейтинг недели</h2><span className="sub">XP с понедельника</span></div>
           <ol className="board">
             {board.map((r, i) => (
               <li key={r.id} className={r.me ? 'me' : ''}>
-                <span className="board-place">{i + 1}</span>
+                <span className="board-place">{i + 1}.</span>
                 <div className="board-who">
                   <b>{r.me ? 'Ты' : r.name}</b>
                   <span className="sub">Уровень {r.level}, серия {r.streak}{r.trained_today ? ', сегодня тренировка' : ''}</span>
@@ -132,9 +134,9 @@ export default function Friends() {
       )}
 
       {challenge && (
-        <section className="card duel-form" aria-label="Новая дуэль">
+        <section className="social-panel duel-form" aria-label="Новая дуэль">
           <h2>Дуэль с {challenge.friend.name}</h2>
-          <p className="sub">Без ставок: победитель получает +40 XP и бустер ×1,5 XP на 24 часа (до +50 XP). Награда — если вы друзья больше недели, оба по-настоящему пользуетесь Nextly (дневник или тренировки 5 дней из последних 14) и оба участвовали; с одним другом — раз в 2 недели, всего — до 2 наград в месяц.</p>
+          <details className="social-rules"><summary>Условия награды</summary><p>Без ставок: победитель получает +40 XP и бустер ×1,5 XP на 24 часа (до +50 XP). Награда — если вы друзья больше недели, оба по-настоящему пользуетесь Nextly (дневник или тренировки 5 дней из последних 14) и оба участвовали; с одним другом — раз в 2 недели, всего — до 2 наград в месяц.</p></details>
           <div className="seg seg-row" role="group" aria-label="Что считаем">
             {(['xp', 'workouts'] as const).map((m) => <button key={m} aria-pressed={challenge.metric === m} onClick={() => setChallenge({ ...challenge, metric: m })}>{m === 'xp' ? 'XP' : 'Тренировки'}</button>)}
           </div>
@@ -151,8 +153,10 @@ export default function Friends() {
         </section>
       )}
 
+      <Challenges friends={friends.map((f) => ({ id: f.id, name: f.name }))} />
+      <Teams friends={friends.map((f) => ({ id: f.id, name: f.name }))} />
       {recent.length > 0 && (
-        <section className="card">
+        <section className="social-section">
           <h2>Прошедшие дуэли</h2>
           {recent.map((d) => (
             <div key={d.id} className="duel">
@@ -163,6 +167,7 @@ export default function Friends() {
           ))}
         </section>
       )}
+      </section>
     </>
   )
 }

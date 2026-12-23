@@ -96,7 +96,13 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
           <button role="tab" aria-selected={view === 'league' || view === 'friends'} onClick={() => setView('league')}>Лига и друзья</button>
         </div>
       )}
-      {view === 'friends' || view === 'league' ? <><League /><Friends /></> : view === 'month' ? <Month /> : <>
+      {view === 'friends' || view === 'league' ? <>
+        <div className="social-navigation" role="group" aria-label="Лига и друзья">
+          <button type="button" aria-pressed={view === 'league'} onClick={() => setView('league')}><Icon name="trophy" size={18}/> Лига</button>
+          <button type="button" aria-pressed={view === 'friends'} onClick={() => setView('friends')}><Icon name="profile" size={18}/> Друзья</button>
+        </div>
+        {view === 'league' ? <League /> : <Friends />}
+      </> : view === 'month' ? <Month /> : <>
       {!canEdit && <p className="sub">Демо-режим: графики появятся, когда откроешь приложение из Telegram и начнёшь вести дневник.</p>}
       <div className="progress-filters">
       <div className="progress-picker" role="group" aria-label="Что смотреть">

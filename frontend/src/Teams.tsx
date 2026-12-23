@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, postJson } from './telegram'
 import { Bar } from './ui'
+import './socialPoster.css'
 
 type Member = { id: number; name: string; me: boolean; joined: boolean; workouts: number; tonnage: number }
 type Team = { id: number; name: string; goal_kind: 'workouts' | 'tonnage'; goal: number; total: number; mine: boolean; invited: boolean; members: Member[] }
@@ -27,7 +28,7 @@ export default function Teams({ friends }: { friends: { id: number; name: string
 
   if (list === null) return null
   return (
-    <section className="card challenges">
+    <section className="social-section challenges">
       <div className="card-head"><h2>Команды</h2>
         {friends.length > 0 && !form && <button className="link" onClick={() => setForm({ name: '', goal_kind: 'workouts', goal: '10', ids: [] })}>+ Новая</button>}</div>
       {!list.length && !form && <p className="sub">{friends.length ? 'Общая цель на неделю с друзьями: тренировки или килограммы, и видно, кто сколько добавил.' : 'Позови друга и соберите команду.'}</p>}

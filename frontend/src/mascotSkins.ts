@@ -1,8 +1,9 @@
-export const nexArt = (name: string) => `/images/mascot/v3/${name}.webp`
+// Rendered from the 3D model: design/nex-3d-v3. Every skin has every mood, as a loop (.webp) and as a picture (-still.webp).
+const art = (dir: string, pose: string) => `/images/nex/${dir}/${pose}-still.webp`
 export const MASCOT_SKINS = [
-  { id: 'original', name: 'Классический', src: nexArt('original-happy'), emotions: true },
-  { id: 'lime', name: 'Салатовый', src: nexArt('lime-happy'), emotions: false },
-  { id: 'black', name: 'Чёрный', src: nexArt('black-happy'), emotions: false },
+  { id: 'original', name: 'Классический', dir: 'white', src: art('white', 'idle') },
+  { id: 'lime', name: 'Салатовый', dir: 'lime', src: art('lime', 'idle') },
+  { id: 'black', name: 'Чёрный', dir: 'black', src: art('black', 'idle') },
 ]
 const SKIN_KEY = 'setly-mascot-skin'
 export function readMascotSkin() {
@@ -25,16 +26,17 @@ export const MASCOT_EMOTIONS = [
   { id: 'rest', name: 'Отдых' },
 ] as const
 export type MascotEmotion = typeof MASCOT_EMOTIONS[number]['id']
-export function mascotImage(skin: typeof MASCOT_SKINS[number], emotion?: MascotEmotion) {
-  return skin.emotions && emotion ? nexArt('original-' + emotion) : skin.src
-}
+type Skin = typeof MASCOT_SKINS[number]
+export const mascotLoop = (skin: Skin, emotion?: MascotEmotion) => `/images/nex/${skin.dir}/${emotion ?? 'idle'}.webp`
+/** The still picture; 'water' (Nex with a glass) exists only as a still. */
+export const mascotImage = (skin: Skin, pose?: MascotEmotion | 'water') => art(skin.dir, pose ?? 'idle')
 export function dayMascotEmotion({ progress, hour, trained = false, restDay = false, loading = false }: {
   progress: number; hour: number; trained?: boolean; restDay?: boolean; loading?: boolean
 }): MascotEmotion {
   if (loading) return 'calm'
   if (progress >= 100) return 'celebrate'
   if (trained) return 'workout-done'
-  if (restDay && hour >= 22) return 'rest'
+  if (hour >= 23 || hour < 5 || (restDay && hour >= 22)) return 'rest'
   if (hour >= 21 && progress < 50) return 'sad'
   return progress < 25 ? 'calm' : progress < 50 ? 'encouraging' : 'happy'
 }
@@ -42,8 +44,8 @@ export function dayMascotEmotion({ progress, hour, trained = false, restDay = fa
 // The profile picture: the Telegram photo (default) or Nex in a skin and mood. Kept on this phone, like the mascot's skin.
 const AVATAR_PICK_KEY = 'setly-avatar-pick'
 export const AVATAR_CHOICES: { id: string; name: string; src: string }[] = [
-  ...MASCOT_EMOTIONS.map(e => ({ id: `original:${e.id}`, name: e.name, src: nexArt('original-' + e.id) })),
-  ...MASCOT_SKINS.filter(k => !k.emotions).map(k => ({ id: k.id, name: k.name, src: k.src })),
+  ...MASCOT_EMOTIONS.map(e => ({ id: `original:${e.id}`, name: e.name, src: art('white', e.id) })),
+  ...MASCOT_SKINS.slice(1).map(k => ({ id: k.id, name: k.name, src: k.src })),
 ]
 export function readAvatarPick(): string | null {
   try { return localStorage.getItem(AVATAR_PICK_KEY) } catch { return null }

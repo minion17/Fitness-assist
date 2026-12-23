@@ -1,9 +1,10 @@
 import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Mascot } from './Mascot'
+import type { MascotEmotion } from './mascotSkins'
 import { Chevron } from './ui'
 
-export default function NexAssistant({ role, title, detail, open, onToggle, children }: {
-  role: string; title: string; detail: string; open: boolean; onToggle: () => void; children: ReactNode
+export default function NexAssistant({ role, title, detail, open, onToggle, emotion, children }: {
+  emotion?: MascotEmotion; role: string; title: string; detail: string; open: boolean; onToggle: () => void; children: ReactNode
 }) {
   const panelId = useId()
   const panel = useRef<HTMLDivElement>(null)
@@ -63,7 +64,7 @@ export default function NexAssistant({ role, title, detail, open, onToggle, chil
   return (
     <div className="nex-options">
       <button type="button" className="nex-assistant" onClick={onToggle} aria-expanded={open} aria-controls={panelId} aria-label={title}>
-        <Mascot decorative />
+        <Mascot decorative emotion={emotion} />
         <span className="nex-assistant-copy">
           <small>NEX · {role}</small>
           <strong>{title}</strong>

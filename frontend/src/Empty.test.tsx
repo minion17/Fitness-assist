@@ -8,5 +8,5 @@ test('an empty list shows Nex with its text, a failed load shows a sad Nex and t
   expect(container.querySelectorAll('img.nex-spot')).toHaveLength(2)
   expect(screen.getByText('Пока пусто')).toBeTruthy()
   expect(screen.getByRole('alert').textContent).toBe('Нет связи. Вернётся')
-  expect((container.querySelectorAll('img.nex-spot')[1] as HTMLImageElement).src).toContain('v3/original-sad.webp')
+  expect((container.querySelectorAll('img.nex-spot')[1] as HTMLImageElement).src).toContain('/white/sad-still.webp')
 })

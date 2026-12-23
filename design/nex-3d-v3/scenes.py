@@ -1,4 +1,5 @@
-"""Nex's poses (PNG) and stickers (WEBM).  python3 scenes.py <out folder> <scene ...> [--frames 0,12,40] [--size 512]"""
+"""Nex's poses (PNG) and stickers (WEBM).  python3 scenes.py <out folder> <scene ...> [--frames 0,12,40] [--size 512] [--skin lime] [--step 2]
+--frames and --step leave the pictures in <out folder>/<scene> instead of making a sticker."""
 import math, random, subprocess, sys, tempfile
 from pathlib import Path
 import bpy
@@ -43,8 +44,8 @@ def put(o, loc, rot=(0, 0, 0), scale=1, frame=None):
         for p in ('location', 'rotation_euler', 'scale'): o.keyframe_insert(p, frame=frame)
 
 
-def dumbbell(name):
-    dark, col = mat('grip', (.05, .05, .07), .35, .6), mat('plate ' + name, hexc(LIME), .35)
+def dumbbell(name, color=LIME):
+    dark, col = mat('grip', (.05, .05, .07), .35, .6), mat('plate ' + name, hexc(color), .35)
     parts = [cyl(name + '.bar', .045, .62, dark, 'X')]
     for s in (-1, 1):
         for x, r, w in ((.20, .19, .10), (.295, .145, .08)):
@@ -145,7 +146,7 @@ def anim_party(N):
 
 
 def anim_gym(N, *, props=True):
-    N.frame_camera(0, 1.42, 3.85); D = {s: dumbbell('Dumbbell.' + s) for s in 'LR'} if props else {}
+    N.frame_camera(0, 1.42, 3.85); D = {s: dumbbell('Dumbbell.' + s, VIOLET if N.skin == 'lime' else LIME) for s in 'LR'} if props else {}
     def step(t, fr):
         lift = {'L': ease(t, (0, 0), (.20, 1), (.28, 1), (.48, 0), (1, 0)), 'R': ease(t, (0, 0), (.50, 0), (.70, 1), (.78, 1), (.98, 0), (1, 0))}
         both = lift['R'] - lift['L']; work = max(lift.values())
@@ -154,6 +155,17 @@ def anim_gym(N, *, props=True):
         N.look('strain' if work > .35 else 'open', frame=fr)
         for s in D: put(D[s], N.hand(s, 1.38) + Vector((0, -.17, 0)), (0, (-.14 if s == 'R' else .14) * lift[s], 0), 1.05, fr)
     return 78, step
+
+
+def anim_idle(N):
+    """What Nex does when nothing happens: breathes, looks around, blinks."""
+    N.frame_camera(0, 1.36, 3.62)
+    def step(t, fr):
+        look = ease(t, (0, 0), (.30, 0), (.38, -1), (.52, -1), (.60, 1), (.74, 1), (.82, 0), (1, 0)); br = wave(t, 2, -.25)
+        N.pose(fr, squash=-.014 * br, yaw=17 * look, lean=2.2 * look, crest=-5 * look + 2.5 * wave(t, 2, -.1),
+               armL=(30 + 3 * br + 6 * max(0, -look), 8, 1), armR=(30 + 3 * br + 6 * max(0, look), 8, 1))
+        N.look('open' if .33 < t < .80 else 'happy', blink=1 if any(a < t < a + .022 for a in (.12, .33, .545, .78)) else 0, frame=fr)
+    return 144, step
 
 
 def anim_calm(N):
@@ -233,15 +245,15 @@ if __name__ == '__main__':
         i = next(i for i, a in enumerate(args) if a.startswith('--')); opt[args[i][2:]] = args[i + 1]; del args[i:i + 2]
     out = Path(args[0]); out.mkdir(parents=True, exist_ok=True)
     for name in args[1:]:
-        N = Nex(); made = globals()[name](N); size = int(opt.get('size', 512 if made else 1024))
+        N = Nex(opt.get('skin', 'white')); made = globals()[name](N); size = int(opt.get('size', 512 if made else 1024))
         if not made:
             N.render(out / f'{name}.png', size, 64 if size > 600 else 24); continue
         n, step = made; nex.sc.frame_start, nex.sc.frame_end = 0, n - 1
         for fr in range(n): step(fr / n, fr)
         bpy.ops.wm.save_as_mainfile(filepath=str((out / f'{name}.blend').resolve()), compress=True)
-        only = [int(x) for x in opt['frames'].split(',')] if 'frames' in opt else None
+        only = [int(x) for x in opt['frames'].split(',')] if 'frames' in opt else range(0, n, int(opt['step'])) if 'step' in opt else None
         folder = out / name if only else Path(tempfile.mkdtemp(prefix=name)); folder.mkdir(exist_ok=True)
         for fr in only or range(n):
-            nex.sc.frame_set(fr); N.render(folder / f'{fr:04d}.png', size, 20)
+            nex.sc.frame_set(fr); N.render(folder / f'{fr:04d}.png', size, 64 if size > 600 else 20)
             print(name, fr, flush=True)
         if not only: encode(folder, out / f'{name}.webm')

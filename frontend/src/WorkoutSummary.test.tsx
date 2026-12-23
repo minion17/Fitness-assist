@@ -21,7 +21,7 @@ test('shows real completion and repeats instead of zero kilograms; details remai
   expect(screen.getByText('Выполнено 2 из 3 подходов')).toBeTruthy()
   expect(screen.getByText('24')).toBeTruthy()
   expect(screen.queryByText('кг объёма')).toBeNull()
-  expect(screen.getByRole('button', { name: 'Некс: подмигнуть' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Некс: помахать' })).toBeTruthy()
   const details = screen.getByText('Что получилось').closest('details')!
   expect(details.open).toBe(false)
   fireEvent.click(screen.getByText('Что получилось'))

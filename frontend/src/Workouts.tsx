@@ -322,7 +322,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
           : <p className="sub">Демо-режим: чтобы записывать тренировки, открой приложение из Telegram.</p>}
       </section>}
 
-      <NexAssistant role="Твой тренер" title="Меню тренера" detail="Программы, упражнения и история"
+      <NexAssistant emotion="encouraging" role="Твой тренер" title="Меню тренера" detail="Программы, упражнения и история"
         open={coachOpen} onToggle={() => setCoachOpen(v => !v)}>
         <div className="nex-choices workout-choices">
           <h3>План тренировок</h3>

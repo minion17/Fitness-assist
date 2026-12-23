@@ -12,7 +12,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 FONTS = Path(__file__).parent / "assets" / "fonts"
-NEX = Path(__file__).parent / "assets" / "nex"  # the mascot's emotions, cut from frontend/public/images/mascot
+NEX = Path(__file__).parent / "assets" / "nex"  # the mascot's emotions, cut from the renders of design/nex-3d-v3
 W, H = 1200, 750
 K = 2  # supersampling
 
@@ -107,6 +107,7 @@ class Card:
     def nex(self, emotion: str, x: int, y: int, h: int) -> None:
         """Nex, the mascot, `h` px tall with the top-left corner at (x, y). Emotions: files in assets/nex."""
         im = _nex(emotion, h * K)
+        x = min(x, self.w - 28 - im.width // K)  # dumbbells and confetti make him wide: keep him inside the card
         self.img.paste(im, (x * K, y * K), im)
 
     def brand(self, right: str = "") -> None:
@@ -233,7 +234,7 @@ def water(ml: int, goal: int, at: str, theme=None, accent=None) -> bytes:
     left = max(0, goal - ml)
     c.text((64, 600), f"Осталось {liters(left)} л — примерно {math.ceil(left / 250)} стак." if left else "Норма на сегодня выполнена!",
            34, "text", 700)
-    c.nex("celebrate" if not left else "calm", 900, 200, 330)
+    c.nex("celebrate" if not left else "water", 860, 200, 330)
     return c.png()
 
 

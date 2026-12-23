@@ -1,6 +1,0 @@
-.day-mascot .mascot-figure { animation: nex-arrival .35s ease-out both; }
-.mascot-figure > .nex-motion { position: absolute; inset: 0; pointer-events: none; }
-@keyframes nex-arrival { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) {
-  .day-mascot .mascot-figure { animation: none; }
-}

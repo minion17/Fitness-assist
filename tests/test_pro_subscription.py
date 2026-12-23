@@ -37,3 +37,35 @@ def test_training_protects_adaptive_preview_and_save_but_keeps_manual_programs_f
     grant_pro(client, headers)
     assert client.post('/api/programs/generate/preview', headers=headers, json=body).status_code == 200
     assert client.post('/api/programs', headers=headers, json=adaptive).status_code == 200
+
+
+def test_configured_team_member_has_pro_without_payment(client, seeded, monkeypatch):
+    from backend.core.config import settings
+    from conftest import PROFILE, USER, make_init_data
+    admin = 876543210
+    monkeypatch.setattr(settings, 'admin_ids', f'{admin}, invalid, 876543211')
+    headers = {'Authorization': f'tma {make_init_data({**USER, "id": admin})}'}
+    other = new_user_headers()
+    assert client.get('/api/subscription', headers=headers).json()['active'] is True
+    assert client.get('/api/subscription', headers=other).json()['active'] is False
+    assert client.put('/api/profile', headers=headers, json=PROFILE).status_code == 200
+    assert client.post('/api/programs/generate/preview', headers=headers,
+        json={'goal':'maintain','priority':'none','equipment':['Гиря','Гири'],'cycle_weeks':4}).status_code == 200
+    client.post('/api/consent', headers=headers, json={'health': False})
+    body = {'input': {'allergies': ''}, 'plan': {'days': [], 'shopping': [], 'warnings': []}}
+    assert client.put('/api/meal-plan', headers=headers, json=body).status_code == 200
+    monkeypatch.setattr(settings, 'admin_ids', '')
+    assert client.get('/api/subscription', headers=headers).json()['active'] is False
+
+
+def test_local_dev_pro_is_never_available_when_dev_auth_off(monkeypatch):
+    from backend.api.subscription import has_pro
+    from backend.core.config import settings
+    from backend.database.models import User
+    monkeypatch.setattr(settings, 'admin_ids', '')
+    monkeypatch.setattr(settings, 'dev_auth', True)
+    assert has_pro(User(telegram_id=-989))
+    assert not has_pro(User(telegram_id=123))
+    assert not has_pro(User(telegram_id=-1001))
+    monkeypatch.setattr(settings, 'dev_auth', False)
+    assert not has_pro(User(telegram_id=-989))

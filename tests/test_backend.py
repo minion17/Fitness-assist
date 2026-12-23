@@ -2103,7 +2103,10 @@ def test_diary_past_days(client, seeded):
     # move to another meal of the same day; the amount stays
     moved = client.patch(f"/api/food-logs/{y['items'][0]['id']}", headers=h, json={"meal_type": "lunch"}).json()
     assert moved["meal_type"] == "lunch" and moved["amount_g"] == 100
-    assert client.get(f"/api/food-logs?day={day(1)}", headers=h).json()["items"][0]["meal_type"] == "lunch"
+    entries = client.get(f"/api/food-logs?day={day(1)}", headers=h).json()["items"]
+    assert len(entries) == 2
+    assert next(i for i in entries if i["id"] == moved["id"])["meal_type"] == "lunch"
+    assert next(i for i in entries if i["id"] != moved["id"])["meal_type"] == "dinner"
     # copy yesterday's dinner into a day before it, and a set / batch into a past day
     r = client.post("/api/food-logs/copy", headers=h, json={"from_day": day(1), "meal_type": "dinner", "to_day": day(2)}).json()
     assert r["copied"] == 1
@@ -2485,7 +2488,9 @@ def test_bot_plan_message_after_first_questionnaire(client):
             return len(rows)
 
     assert client.portal.call(run) == 1
-    assert "Твой план готов" in sent[0][1] and "ккал" in sent[0][1] and sent[0][2].keyboard
+    assert "Твои ориентиры готовы" in sent[0][1] and "ккал" in sent[0][1] and sent[0][2].keyboard
+    assert "готовую программу" in sent[0][1] and "Твой план готов" not in sent[0][1]
+    assert client.post("/api/auth", headers=h).json()["settings"]["program_id"] is None
 
 
 def test_bot_onboarding_chain(client, seeded):

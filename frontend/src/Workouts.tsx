@@ -58,8 +58,9 @@ function ExerciseThumbnail({ name, index }: { name: string; index: number }) {
   </span>
 }
 
-export default function Workouts({ programs, logs, programId, onSelectProgram, canEdit, onChanged, recommended = null, onProgramsChange, onRecord, profile = null, onMinimize, openAdaptiveOnEntry, onAdaptiveEntryClose, onTrainingIntake }: {
+export default function Workouts({ programs, logs, programId, onSelectProgram, canEdit, onChanged, recommended = null, onProgramsChange, onRecord, profile = null, onMinimize, openAdaptiveOnEntry, openProgramsOnEntry, onAdaptiveEntryClose, onTrainingIntake }: {
   openAdaptiveOnEntry?: 'profile' | 'onboarding' | null
+  openProgramsOnEntry?: boolean
   onAdaptiveEntryClose?: (returnToProfile:boolean) => void
   onTrainingIntake?: (intake: TrainingIntake) => void
   onMinimize?: () => void // leave a workout open and go to Home
@@ -80,7 +81,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   const [historySets, setHistorySets] = useState<{ id: number; name: string; set_number: number; reps: number | null; duration_seconds: number | null; weight_kg: number; assistance?: string | null }[] | null>(null)
   const [historyError, setHistoryError] = useState(false)
   const [historyResult, setHistoryResult] = useState<WorkoutResult | null>(null)
-  const [personalList, setPersonalList] = useState(openAdaptiveOnEntry==='onboarding')
+  const [personalList, setPersonalList] = useState(openAdaptiveOnEntry==='onboarding'||Boolean(openProgramsOnEntry))
   const [openAdaptive, setOpenAdaptive] = useState(Boolean(openAdaptiveOnEntry))
   const [nextIntake,setNextIntake]=useState<TrainingIntake|undefined>()
   const [adaptiveSource,setAdaptiveSource]=useState<Program|null>(null)
@@ -209,10 +210,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
     </div>
   }
 
-  if (personalList) return <div className="personal-programs">
-    <div className="card-head programs-page-head"><h1>Программы</h1><button className="link" onClick={() => { setOpenAdaptive(false); setNextIntake(undefined); setPersonalList(false) }}>Назад</button></div>
-    <div className="personal-programs-list">
-      {makeButton}
+  const myPrograms=<>{/* Existing user programs stay available without auto-selection. */}
       <div className="programs-section-title"><h2>Мои программы</h2><span className="sub">{programs.filter(p => p.is_personal).length}</span></div>
       {!programs.some(p => p.is_personal) && <div className="programs-empty"><p>У тебя пока нет своих программ</p><span className="sub">Создай программу под свои тренировки</span></div>}
       {programs.filter(p => p.is_personal).map(p => <section className={p.id === programId ? 'card program-card is-selected' : 'card program-card'} key={p.id}>
@@ -222,6 +220,12 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
           ? <button className="link" onClick={() => {openPlan(p)}}>Мои цели</button>
           : <button className="link" onClick={() => openBuilder(p)}>Изменить</button>)}</div>
       </section>)}
+  </>
+
+  if (personalList) return <div className="personal-programs">
+    <div className="card-head programs-page-head"><h1>Программы</h1><button className="link" onClick={() => { setOpenAdaptive(false); setNextIntake(undefined); setPersonalList(false) }}>Назад</button></div>
+    <div className="personal-programs-list">
+      {!openProgramsOnEntry&&myPrograms}
       {programs.some(p => !p.is_personal) && <div className="programs-section-title"><h2>Готовые программы</h2></div>}
       {(() => {
         const ready = programs.filter(p => !p.is_personal)
@@ -236,7 +240,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
           const items = ready.filter(p => group.key === 'module' ? p.name.startsWith('Модуль ·') || p.days_per_week === 1 : !p.name.startsWith('Модуль ·') && p.days_per_week !== 1 && (group.key === 'other' ? !['beginner', 'intermediate', 'advanced'].includes(p.level) : p.level === group.key))
             .sort((a, b) => Number(b.id === recommended?.program_id) - Number(a.id === recommended?.program_id))
           if (!items.length) return null // an empty level is just a dead row to tap
-          return <details className="program-level-group" key={group.key}>
+          return <details className="program-level-group" key={group.key} open={openProgramsOnEntry&&(items.some(p=>p.id===recommended?.program_id)||(!recommended&&group.key==='beginner'))||undefined}>
             <summary><strong>{group.title}</strong><span className="program-level-meta">{items.length}<Chevron /></span></summary>
             <div className="program-level-content">
               {items.length === 0 && <p className="sub">Программ пока нет</p>}
@@ -249,8 +253,10 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
           </details>
         })
       })()}
+      {openProgramsOnEntry&&myPrograms}
     </div>
-    <button className="btn" onClick={() => openBuilder('new')}>Создать программу</button>
+    {makeButton}
+    <button className="btn btn-ghost" onClick={() => openBuilder('new')}>Создать программу</button>
     {!canEdit && <p className="sub">В деморежиме программа доступна до обновления страницы.</p>}
     {builderError && <p className="error" role="alert">{builderError}</p>}
   </div>
@@ -267,7 +273,6 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
       ? ready.filter(p => p.id === recommended?.program_id)
       : ready.filter(p => p.name === 'Домашняя тренировка (без инвентаря)')
     return <><h1>Тренировки</h1>
-      {makeButton}
       {picks.length > 0 && <section className="program-picks" aria-label="С чего начать">
         <h2>С чего <em>начать</em></h2>
         {picks.map((p) => <button className="card program-pick" key={p.id} onClick={() => { setPersonalList(true); setPreviewProgramId(p.id) }}>
@@ -276,7 +281,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
           <Chevron dir="right" />
         </button>)}
       </section>}
-      {programsButton}{libraryEntries}
+      {programsButton}{makeButton}{libraryEntries}
       {!picks.length && <p className="sub">Выбери программу, чтобы начать тренировки.</p>}
     </>
   }

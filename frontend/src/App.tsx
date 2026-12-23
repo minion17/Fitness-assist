@@ -328,6 +328,7 @@ function NextlyApp() {
   const [boostUntil, setBoostUntil] = useState<string | null>(boot?.auth.settings.boost_until ?? null) // x2 XP after a duel win
   const [me, setMe] = useState<ProfileData | null>(boot?.auth.profile ?? null)
   const [editing, setEditing] = useState(false)
+  const [openProgramsFromProfile,setOpenProgramsFromProfile]=useState(false)
   const [openAdaptiveFromProfile, setOpenAdaptiveFromProfile] = useState<'profile'|'onboarding'|null>(null)
   const [profileResult, setProfileResult] = useState<{ profile: ProfileData; recommendation: Recommendation | null } | null>(null)
   const [canEdit, setCanEdit] = useState(Boolean(boot))
@@ -783,25 +784,29 @@ function NextlyApp() {
   }
 
   useEffect(() => {
-    if (tab !== 'workouts' && !profileResult) setOpenAdaptiveFromProfile(null)
+    if (tab !== 'workouts' && !profileResult) {setOpenAdaptiveFromProfile(null);setOpenProgramsFromProfile(false)}
   }, [tab, profileResult])
 
   if (profileResult) {
-    const targets = profileResult.profile.targets
-    const wantsAdaptive = canEdit
-    const suggestion = programs?.find((p) => p.id === profileResult.recommendation?.program_id)
+    const targets = profileResult.profile.targets_base ?? profileResult.profile.targets
+    const suggestion = programs?.find(p => p.id === profileResult.recommendation?.program_id)
+    const p=profileResult.profile
+    const minors=YEAR-p.birth_year<=18
+    const restricted=minors||Boolean(p.injury)
     const finish = (destination: Tab) => { setProfileResult(null); go(destination) }
-    return <div className="app"><main className="screen profile-results">
-      <div><p className="hello">Анкета заполнена</p><h1>Твои первые ориентиры</h1><p className="sub">Ответы помогут настроить питание и тренировки под тебя.</p></div>
-      <section className="card profile-results-card"><h2>Питание на день</h2>
-        {targets ? <><div className="profile-results-calories">{targets.calories} <span>ккал</span></div><div className="sub">Белки {targets.protein} г · Жиры {targets.fat} г · Углеводы {targets.carbs} г</div><p className="sub">Это расчётные ориентиры, не готовый рацион. Их можно уточнять по мере наблюдения за результатами.</p></> : <p className="sub">Ориентиры недоступны в деморежиме. Открой приложение с подключённым аккаунтом.</p>}
+    const ready = () => {setOpenAdaptiveFromProfile(null);setOpenProgramsFromProfile(true);finish('workouts')}
+    return <div className="app"><main className="screen profile-results basic-results">
+      <header><span className="basic-results-kicker">NEXTLY / МОЯ АНКЕТА</span><h1>Твои первые <em>ориентиры</em></h1><p className="sub">Анкета сохранена. Ты сам выбираешь, с чего начать.</p></header>
+      <section className="card profile-results-card"><h2>Дневная норма</h2>
+        {targets && !minors ? <><div className="profile-results-calories">{targets.calories.toLocaleString('ru-RU')} <span>ккал</span></div><div className="basic-results-macro"><div><strong>{targets.protein}</strong><span>Белки, г</span></div><div><strong>{targets.fat}</strong><span>Жиры, г</span></div><div><strong>{targets.carbs}</strong><span>Углеводы, г</span></div></div><p className="sub">Расчётная норма, не готовый рацион. Её можно уточнить по результатам.</p></> : <p className="sub">{minors?'Для твоего возраста нужна индивидуальная оценка питания специалистом.':'Норма пока недоступна.'}</p>}
       </section>
-      <section className="card"><h2>Тренировки</h2>
-        {wantsAdaptive ? <p className="sub">Ответы сохранены. Уточни инвентарь, цель и график, затем посмотри персональную программу.</p> : suggestion ? <><div className="profile-results-program">{suggestion.name}</div>{profileResult.recommendation?.reasons.length ? <p className="sub">{profileResult.recommendation.reasons.join(' · ')}</p> : <p className="sub">Посмотри программу и реши, подходит ли она тебе.</p>}<p className="sub">Подбор учитывает уровень, оборудование и частоту занятий; ограничения и травмы автоматически не проверяются.</p></> : <p className="sub">Рекомендация пока недоступна. Можно посмотреть готовые программы и создать свою.</p>}
+      <section className="basic-results-training"><h2>Тренировки</h2>
+        {!restricted&&<p className="sub basic-results-direction">{p.goal==='muscle_gain'||p.goal==='mass_gain'?'Направление: силовые тренировки на всё тело или сплит.':p.goal==='weight_loss'||p.goal==='fat_loss'?'Направление: силовые тренировки и повседневная активность.':'Направление: регулярные тренировки для сохранения формы.'}</p>}
+        {suggestion&&!restricted?<><div className="profile-results-program">{suggestion.name}</div><p className="sub">{profileResult.recommendation?.reasons.join(' · ')}</p><p className="sub">Это готовая программа, не индивидуальный план. Посмотри упражнения и выбери её, если подходит.</p></>:<p className="sub">{restricted?'Персональная нагрузка требует оценки специалистом. Готовые программы можно изучить, не начиная занятие.':p.experience?'Выбери готовую программу по уровню и доступному инвентарю. Точный план можно составить позже.':'Начать можно с готовых программ для новичков. Уточнять силовые показатели сейчас не нужно.'}</p>}
       </section>
-      <button className="btn" onClick={() => { setOpenAdaptiveFromProfile(wantsAdaptive?'onboarding':null); finish('workouts') }}>
-        {wantsAdaptive ? 'Собрать персональную программу' : 'Посмотреть тренировки'}</button>
+      <button className="btn" onClick={ready}>Посмотреть готовые программы</button>
       <button className="btn btn-ghost" onClick={() => finish('food')}>Перейти к питанию</button>
+      {canEdit&&!restricted&&<section className="basic-results-personal"><h2>Хочешь точнее?</h2><p className="sub">Персональный план учитывает инвентарь, силовую цель, расписание и прогресс. Можно настроить позже в разделе «Моя цель».</p><button className="link" onClick={()=>{setOpenProgramsFromProfile(false);setOpenAdaptiveFromProfile('onboarding');finish('workouts')}}>Настроить персональный план →</button></section>}
       <button className="link profile-results-close" onClick={() => finish('profile')}>Вернуться в профиль</button>
     </main></div>
   }
@@ -861,6 +866,7 @@ function NextlyApp() {
           <Workouts programs={programs} logs={logs} programId={programId} onSelectProgram={selectProgram} recommended={recommended}
             canEdit={canEdit} profile={me} onChanged={workoutChanged} onProgramsChange={setPrograms} onRecord={(t) => { celebrate(t); refreshJournal().catch(() => {}) }}
             openAdaptiveOnEntry={openAdaptiveFromProfile}
+            openProgramsOnEntry={openProgramsFromProfile}
             onAdaptiveEntryClose={returnToProfile=>{setOpenAdaptiveFromProfile(null);if(returnToProfile)go('profile')}}
             onTrainingIntake={training_intake => { setMe(p => p ? {...p, training_intake} : p) }}
             onMinimize={() => go('home')} />

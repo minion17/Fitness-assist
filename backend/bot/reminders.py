@@ -339,7 +339,7 @@ async def nudges(session, now: datetime) -> list[tuple[User, str, str]]:
         clock.use_tz(user.device_tz)
         local, age = clock.local(now), now - user.created_at
         if timedelta(hours=3) <= age < timedelta(hours=20) and 9 <= local.hour < 21:
-            out.append((user, "onb:n1", "Осталась пара вопросов, и план готов: норма КБЖУ, вода, тренировки. Две минуты."))
+            out.append((user, "onb:n1", "Осталась пара вопросов: рассчитаем норму КБЖУ и покажем ориентиры тренировок. Две минуты."))
         elif age >= timedelta(hours=20) and 12 <= local.hour < 20:
             out.append((user, "onb:n2", "Последнее напоминание, обещаю: анкета займёт 2 минуты, а дальше я сам буду считать "
                                         "калории по фото и тексту. Неинтересно? Просто не отвечай, больше не напишу."))

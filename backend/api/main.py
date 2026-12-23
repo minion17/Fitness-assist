@@ -324,7 +324,7 @@ async def save_profile(
     for k, v in data.items():
         setattr(profile, k, v)
     session.add(profile)
-    if existing is None:  # the questionnaire is done for the first time: the bot sends "your plan is ready"
+    if existing is None:  # send general guidance once; no training activation
         session.add(Outbox(telegram_id=user.telegram_id, kind="plan", text="", user_id=user.id))
     await session.commit()
     return profile_out(profile, await trained_today(session, user.id))
@@ -1054,7 +1054,7 @@ async def get_food_logs(
         select(FoodLog)
         .options(selectinload(FoodLog.product))
         .where(FoodLog.user_id == user.id, FoodLog.logged_at >= start, FoodLog.logged_at < start + timedelta(days=1))
-        .order_by(FoodLog.logged_at)
+        .order_by(FoodLog.logged_at, FoodLog.id)
     )
     items = [food_log_out(log) for log in rows]
     totals = {k: round(sum(i[k] for i in items), 1) for k in ("kcal", "protein_g", "fat_g", "carbs_g")}

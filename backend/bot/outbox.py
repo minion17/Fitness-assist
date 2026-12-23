@@ -1,5 +1,6 @@
 """Sends what the API queued in `outbox` (friend joined, duel news, share cards) and closes finished duels."""
 import asyncio
+from html import escape
 import logging
 
 from sqlalchemy import func, select
@@ -150,7 +151,7 @@ async def send_export(bot, session, m) -> None:
 
 
 async def send_plan(bot, session, m) -> None:
-    """Right after the first questionnaire: the plan in numbers, and the chat's quick-action keyboard."""
+    """General guidance after the first questionnaire, never an activated training plan."""
     from backend.api.daily import water_goal
     from backend.api.main import recommended_program
     from backend.api.stats import targets
@@ -165,12 +166,19 @@ async def send_plan(bot, session, m) -> None:
     program_id = user.program_id or ((await recommended_program(session, profile)) or {}).get("program_id")
     program = program_id and await session.get(Program, program_id)
     days = ", ".join(chat.DAYS[d] for d in sorted(profile.training_days or []))
-    lines = ["🎯 <b>Твой план готов</b>\n",
-             f"Калории: <b>{chat.n(goal['calories'])} ккал</b> в день",
-             f"Белки {chat.n(goal['protein'])} г · Жиры {chat.n(goal['fat'])} г · Углеводы {chat.n(goal['carbs'])} г",
-             f"Вода: {chat.liters(water_goal(profile))} л"]
-    if program or days:
-        lines.append("Тренировки: " + " — ".join(x for x in (days, program and f"«{program.name}»") if x))
+    lines = ["🎯 <b>Твои ориентиры готовы</b>\n"]
+    if clock.today().year - profile.birth_year <= 18:
+        lines.append("Для твоего возраста норму питания нужно уточнить со специалистом.")
+    else:
+        lines += [f"Калории: <b>{chat.n(goal['calories'])} ккал</b> в день",
+                  f"Белки {chat.n(goal['protein'])} г · Жиры {chat.n(goal['fat'])} г · Углеводы {chat.n(goal['carbs'])} г",
+                  f"Вода: {chat.liters(water_goal(profile))} л"]
+    if program and user.program_id:
+        lines.append(f"Выбранная программа: «{escape(program.name)}»" + (f" · {days}" if days else ""))
+    elif program:
+        lines.append(f"Можно посмотреть готовую программу «{escape(program.name)}» в разделе «Тренировки». Выбор за тобой.")
+    else:
+        lines.append("В разделе «Тренировки» выбери готовую программу. Индивидуальный план можно настроить отдельно.")
     lines.append(f"\n🍽 Еду записывай прямо здесь, в чате:\n✍️ напиши, например {chat.EXAMPLE}\n🎙 скажи голосом\n📸 пришли фото тарелки\n"
                  "Посчитаю и запишу в дневник.\n\nБыстрые действия — на кнопках внизу 👇")
     await bot.send_message(m.telegram_id, "\n".join(lines), parse_mode="HTML", reply_markup=chat.KEYBOARD)

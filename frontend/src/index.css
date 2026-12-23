@@ -3189,14 +3189,15 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 .faq-topics .icon { color: var(--accent-text); filter: drop-shadow(0 0 6px var(--glow)); }
 .faq-topics small { text-align: right; color: var(--muted); font: 500 12px var(--font); }
 .faq-topics b { grid-column: span 2; font: 700 15px/1.25 var(--font-display); overflow-wrap: anywhere; }
-.faq-topics button:active, .faq-list li:has([aria-expanded="true"]) { border-color: var(--accent-text); }
+.faq-topics button:active, .faq-list li.open { border-color: var(--accent-text); }
 .faq-list { display: grid; gap: 8px; list-style: none; margin: 12px 0; padding: 0; }
 .faq-q { width: 100%; justify-content: space-between; padding: 14px; background: none; border: 0; color: inherit; font: 650 15px/1.4 var(--font); text-align: left; }
 .faq-q[aria-expanded="true"], .faq-q .chev { color: var(--accent-text); }
 .faq-q[aria-expanded="true"] .chev { transform: rotate(180deg); }
-.faq-answer { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .3s ease, opacity .22s ease; }
-.faq-answer[aria-hidden="false"] { grid-template-rows: 1fr; opacity: 1; }
-.faq-answer > div { min-height: 0; overflow: hidden; }
+/* no height animation: on iPhone it re-laid the whole list every frame; only opacity and transform move */
+.faq-a { animation: faq-in .2s ease-out; }
+@keyframes faq-in { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .faq-a { animation: none; } }
 .faq-a { margin: 0 14px; padding: 12px 0 16px; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
 .faq-disclaimer { margin: 16px 0 0; font-size: 12px; }
 @media (max-width: 360px) {

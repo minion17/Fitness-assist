@@ -54,13 +54,11 @@ function FaqContent({ data }: { data: FaqData }) {
           <h3>{selected ? topicTitle(selected.title) : q ? 'Результаты поиска' : 'Все вопросы'}</h3>
           <ul className="faq-list">
             {items.map(i => (
-              <li key={i.id}>
+              <li key={i.id} className={open === i.id ? 'open' : undefined}>
                 <button className="faq-q" aria-expanded={open === i.id} onClick={() => setOpen(open === i.id ? null : i.id)}>
                   <span>{i.q}</span><Chevron />
                 </button>
-                <div className="faq-answer" aria-hidden={open !== i.id}>
-                  <div><p className="faq-a">{i.a}</p></div>
-                </div>
+                {open === i.id && <p className="faq-a">{i.a}</p>}
               </li>
             ))}
           </ul>

@@ -48,7 +48,6 @@ test('saved adaptive program carries its rationale and limitations in the existi
     training_context:{origin:'verified_preview',request:{goal:'maintain',priority:'none',equipment:[]},
       quality:{status:'limited',sets_per_rotation:{press:4},limitations:[{code:'missing_pull',message:'Нет доступной тяги спины.'}]}}}
   render(<Workouts programs={[p]} logs={[]} programId={p.id} onSelectProgram={vi.fn()} canEdit={false} onChanged={()=>{}} />)
-  fireEvent.click(screen.getByRole('button',{name:'Меню тренера'}))
   fireEvent.click(screen.getByRole('button',{name:'О программе'}))
   const dialog=screen.getByRole('dialog',{name:'О программе'})
   expect(within(dialog).getByText('Силовые упражнения с запасом.')).toBeTruthy()
@@ -83,7 +82,7 @@ test('catalog search finds programs by name and shows only matching groups witho
  const personal={...makeProgram(3,'Мой сплит','intermediate'),is_personal:true}
  render(<Workouts programs={[a,b,personal]} logs={[]} programId={3} onSelectProgram={select} canEdit={false} onChanged={()=>{}} />)
  fireEvent.click(screen.getByRole('button',{name:'Меню тренера'}))
- fireEvent.click(screen.getByRole('button',{name:'Программы'}))
+ fireEvent.click(screen.getByRole('button',{name:'Другие программы'}))
  const search=screen.getByRole('searchbox',{name:'Поиск программ'})
  fireEvent.change(search,{target:{value:'гиря'}})
  expect(screen.getByText('Для новичков').closest('details')!.open).toBe(true)
@@ -105,4 +104,24 @@ test('poster lists real training frequency and does not claim a fixed duration f
  expect(screen.getByRole('heading',{name:p.name})).toBeTruthy()
  expect(screen.queryByText(/6 недель/)).toBeNull()
  expect(screen.getByText('2 тренировки в неделю')).toBeTruthy()
+})
+
+test('coach workspace orders goals before plan days, builder and catalogue; back restores the workout',()=>{
+ const p={...makeProgram(4,'Мой план','beginner'),days:[{id:41,day_name:'А',day_order:1,exercises:[]},{id:42,day_name:'Б',day_order:2,exercises:[]}]}
+ const select=vi.fn()
+ render(<Workouts programs={[p]} logs={[]} programId={4} onSelectProgram={select} canEdit onChanged={()=>{}} profile={{sex:'male',goal:'maintenance',birth_year:1995,height_cm:180,weight_kg:80,activity:'moderate'}}/>)
+ fireEvent.click(screen.getByRole('button',{name:'Меню тренера'}))
+ const menu=screen.getByRole('region',{name:'Твой тренер'})
+ const labels=within(menu).getAllByRole('button').map(b=>b.getAttribute('aria-label')??b.textContent)
+ expect(labels.indexOf('Мои цели')).toBeLessThan(labels.indexOf('Дни программы'))
+ expect(labels.indexOf('Дни программы')).toBeLessThan(labels.indexOf('Собрать тренировку'))
+ expect(labels.indexOf('Собрать тренировку')).toBeLessThan(labels.indexOf('Другие программы'))
+ expect(screen.queryByRole('button',{name:'Начать тренировку'})).toBeNull()
+ fireEvent.click(within(menu).getByRole('button',{name:'Другие программы'}))
+ expect(screen.getByRole('heading',{name:'Программы'})).toBeTruthy()
+ fireEvent.click(screen.getByRole('button',{name:'Назад'}))
+ expect(screen.getByRole('region',{name:'Твой тренер'})).toBeTruthy()
+ fireEvent.click(screen.getByRole('button',{name:'Назад'}))
+ expect(screen.getByRole('button',{name:'Начать тренировку'})).toBeTruthy()
+ expect(select).not.toHaveBeenCalled()
 })

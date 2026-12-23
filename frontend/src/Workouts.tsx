@@ -2,7 +2,8 @@ import './WorkoutSession.css'
 import './programPassport.css'
 import TrainingFeedback, { type Feedback } from './TrainingFeedback'
 import { fillTrainingTargets } from './trainingTargets'
-import NexAssistant from './NexAssistant'
+import CoachMenu, { CoachEntry } from './CoachMenu'
+import { trainingGoalTitle } from './trainingGoals'
 import TrainingGuidance from './TrainingGuidance'
 import type { TrainingIntake } from './TrainingFocusFields'
 import TrainingIntentPreview from './TrainingIntentPreview'
@@ -87,8 +88,8 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   const [openAdaptive, setOpenAdaptive] = useState(Boolean(openAdaptiveOnEntry))
   const [nextIntake,setNextIntake]=useState<TrainingIntake|undefined>()
   const [adaptiveSource,setAdaptiveSource]=useState<Program|null>(null)
-  function openPlan(source:Program|null, intake?:TrainingIntake){setAdaptiveSource(source);setNextIntake(intake);setOpenAdaptive(true);setExtraView(null);setCoachOpen(false)}
-  function closePlan(saved=false){setOpenAdaptive(false);setNextIntake(undefined);setAdaptiveSource(null);if(openAdaptiveOnEntry)onAdaptiveEntryClose?.(!saved && openAdaptiveOnEntry==='profile')}
+  function openPlan(source:Program|null, intake?:TrainingIntake){setAdaptiveSource(source);setNextIntake(intake);setOpenAdaptive(true);setExtraView(null)}
+  function closePlan(saved=false){if(saved)setCoachOpen(false);setOpenAdaptive(false);setNextIntake(undefined);setAdaptiveSource(null);if(openAdaptiveOnEntry)onAdaptiveEntryClose?.(!saved && openAdaptiveOnEntry==='profile')}
   function newAdaptiveGoal(intake?:TrainingIntake){openPlan(program??null,intake)}
   const [past, setPast] = useState<number | null>(null) // a program day being written in afterwards
   useEffect(() => {
@@ -144,6 +145,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
       onProgramsChange?.([...(programs ?? []).filter(program => program.id !== id), result])
       onSelectProgram(id)
       setEditing(null)
+      setCoachOpen(false)
       return
     }
     const path = target === 'new' ? '/api/programs' : `/api/programs/${(target as Program).id}`
@@ -153,6 +155,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
     onProgramsChange?.([...(programs ?? []).filter(p => p.id !== result.id), result])
     onSelectProgram(result.id, !(target==='new' && draft.adaptive && (draft.training_request || draft.source_program_id)))
     setEditing(null)
+    setCoachOpen(false)
   }
 
   const makeButton = canEdit && profile && <button className="btn" onClick={()=>openPlan(null)}>Создать персональную программу</button>
@@ -171,7 +174,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   }} />
 
   if (library) return <Library canEdit={canEdit} profile={profile} mode={library} onClose={() => setLibrary(null)}
-    onSaveWorkout={async (draft, names) => { names?.forEach((n, id) => draftNames.set(id, n)); await saveProgram(draft, 'new'); setLibrary(null) }} />
+    onSaveWorkout={async (draft, names) => { names?.forEach((n, id) => draftNames.set(id, n)); await saveProgram(draft, 'new'); setLibrary(null); setCoachOpen(false) }} />
 
   if (historyResult) return <WorkoutSummary result={historyResult} records={[]} onExit={() => { setHistoryResult(null); setHistoryLog(null) }} />
   if (programs === null) return <><h1>Тренировки</h1><p className="sub">Загружаем программы…</p></>
@@ -218,7 +221,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
         })}</div>
       </details>)}
       {guideExercise && <KettlebellExercise exercise={guideExercise} onClose={() => setGuideExercise(null)} />}
-      <button className="btn" onClick={() => { onSelectProgram(preview.id); setPreviewProgramId(null); setPersonalList(false) }}>{preview.id === programId ? 'Открыть программу' : 'Выбрать программу'}</button>
+      <button className="btn" onClick={() => { onSelectProgram(preview.id); setPreviewProgramId(null); setPersonalList(false); setCoachOpen(false) }}>{preview.id === programId ? 'Открыть программу' : 'Выбрать программу'}</button>
     </div>
   }
 
@@ -231,7 +234,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
       <div className="programs-section-title"><h2>Мои <em>программы</em></h2><span className="catalog-section-count">{personal.length}</span></div>
       {!personal.length && !query&&<div className="catalog-empty-personal"><span>Здесь будут твои планы</span><p>Создай программу под свои тренировки.</p></div>}
       {personal.map(p=><ProgramCatalogCard key={p.id} p={p} title={programLabel(p)} sex={sex} selected={p.id===programId} recommended={false}
-        onOpen={()=>{onSelectProgram(p.id);setPersonalList(false)}}
+        onOpen={()=>{onSelectProgram(p.id);setPersonalList(false);setCoachOpen(false)}}
         onEdit={canEdit||p.id<0?()=>p.goal==='nextly_adaptive_v1'?openPlan(p):void openBuilder(p):undefined}/>)}
   </section>
 
@@ -258,7 +261,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
           if (!items.length) return null
           return <ProgramGroupPoster key={group.key} group={group.key} title={group.title} count={items.length} sex={sex} open={Boolean(query)||openProgramsOnEntry&&(items.some(p=>p.id===recommended?.program_id)||(!recommended&&group.key==='beginner'))||undefined}>
               {items.map(p=><ProgramCatalogCard key={p.id} p={p} title={programLabel(p)} sex={sex} selected={p.id===programId} recommended={p.id===recommended?.program_id}
-                onOpen={()=>{if(p.id===programId)setPersonalList(false);else setPreviewProgramId(p.id)}}/>)}
+                onOpen={()=>{if(p.id===programId){setPersonalList(false);setCoachOpen(false)}else setPreviewProgramId(p.id)}}/>)}
           </ProgramGroupPoster>
         })
       })()}
@@ -299,6 +302,16 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   const finishedCycle = program.cycle?.next_day_id === null
   return (
     <>
+      {coachOpen ? <CoachMenu
+        onBack={()=>{setCoachOpen(false);window.scrollTo(0,0)}}
+        goals={canEdit&&profile?{label:'Мои цели',detail:trainingGoalTitle(profile.goal,program.training_context?.request?.goal),icon:'target',onClick:()=>openPlan(program)}:undefined}
+        days={canEdit&&!finishedCycle&&program.days.length>1?{label:'Дни программы',detail:'Выбрать другую тренировку текущего плана',icon:'repeat',onClick:()=>setExtraView('days')}:undefined}
+        builder={{label:'Собрать тренировку',detail:'Подобрать упражнения на нужные мышцы',icon:'dumbbell',onClick:()=>setLibrary('build')}}
+        catalog={{label:'Другие программы',detail:'Готовые и свои планы тренировок',icon:'list',onClick:()=>setPersonalList(true)}}
+        exercises={{label:'Упражнения',detail:'Техника, мышцы и инструкции',icon:'book',onClick:()=>setLibrary('browse')}}
+        readiness={canEdit?{label:'Готовность мышц',detail:'Восстановление перед нагрузкой',icon:'heart',onClick:()=>setExtraView('readiness')}:undefined}
+        history={{label:'История тренировок',detail:'Прошлые занятия и рабочие веса',icon:'clock',onClick:()=>setExtraView('history')}}
+      /> : <>
       <section className="workout-program-navigation" aria-label="Текущая программа">
         <button type="button" className="workout-program-link" aria-label="О программе" onClick={()=>setExtraView('program-info')}><span><small>О ПРОГРАММЕ</small><strong>{programLabel(program).replace(/^Мой план · /,'')}</strong></span><Chevron dir="right"/></button>
         {canEdit&&program.is_personal&&program.cycle&&!finishedCycle&&<button type="button" className="workout-schedule-link" aria-label="Изменить график" onClick={()=>setExtraView('schedule')}><Icon name="clock" size={22}/><span>График{program.schedule?.next_date&&<small>{formatTrainingDate(program.schedule.next_date)}</small>}</span></button>}
@@ -336,20 +349,8 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
           : <p className="sub">Демо-режим: чтобы записывать тренировки, открой приложение из Telegram.</p>}
       </section>}
 
-      <NexAssistant role="Твой тренер" title="Меню тренера" detail="Программы, упражнения и история"
-        open={coachOpen} onToggle={() => setCoachOpen(v => !v)}>
-        <div className="nex-choices workout-choices">
-          <h3>План тренировок</h3>
-          <button onClick={() => setPersonalList(true)}><Icon name="dumbbell" />Программы</button>
-          {canEdit && profile && <button onClick={()=>openPlan(program)}><Icon name="target" />Мои цели</button>}
-          {canEdit && !finishedCycle && program.days.length > 1 && <button onClick={() => setExtraView('days')}><Icon name="repeat" />Другие дни программы</button>}
-          <button onClick={() => setLibrary('build')}><Icon name="target" />Собрать тренировку</button>
-          <h3>Техника и прогресс</h3>
-          <button onClick={() => setLibrary('browse')}><Icon name="book" />Упражнения</button>
-          {canEdit && <button onClick={() => setExtraView('readiness')}><Icon name="heart" />Готовность мышц</button>}
-          <button onClick={() => setExtraView('history')}><Icon name="clock" />История тренировок</button>
-        </div>
-      </NexAssistant>
+      <CoachEntry onOpen={()=>setCoachOpen(true)}/>
+      </>}
       {builderError && <p className="error" role="alert">{builderError}</p>}
       {guideExercise && (hasExerciseGuide(guideExercise.name)
         ? <KettlebellExercise exercise={guideExercise} onClose={() => setGuideExercise(null)} />
@@ -357,17 +358,17 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
             <ExercisePlan exercise={guideExercise} />
             <ExerciseNote text={guideExercise.notes} />
           </Sheet>)}
-      {extraView && <Sheet smooth title={extraView === 'readiness' ? 'Готовность мышц' : extraView === 'days' ? 'Другие дни программы' : extraView === 'program-info' ? 'О программе' : extraView === 'schedule' ? 'График тренировок' : 'История тренировок'} onClose={() => setExtraView(null)}>
+      {extraView && <Sheet smooth title={extraView === 'readiness' ? 'Готовность мышц' : extraView === 'days' ? 'Дни программы' : extraView === 'program-info' ? 'О программе' : extraView === 'schedule' ? 'График тренировок' : 'История тренировок'} onClose={() => setExtraView(null)}>
       {extraView === 'program-info' && <ProgramPassport program={program} title={programLabel(program)} onSchedule={canEdit&&program.is_personal&&program.cycle&&!finishedCycle?()=>setExtraView('schedule'):undefined}/>}
       {extraView === 'schedule' && <ScheduleEditor key={program.id} program={program} onSaved={updated=>onProgramsChange?.((programs??[]).map(p=>p.id===updated.id?updated:p))}/>}
       {extraView === 'readiness' && canEdit && <MuscleReadiness upcoming={[...new Set(next.exercises.flatMap((e) => MUSCLES_BY_NAME.get(e.name.toLocaleLowerCase('ru-RU')) ?? []))]} />}
 
       {extraView === 'days' && canEdit && !finishedCycle && program.days.length > 1 && (
         <section className="card">
-          <h2>Другие дни программы</h2>
+          <h2>Другие тренировки</h2><p className="sub">Следующая по плану: {next.day_name}. Здесь можно выбрать другой день.</p>
           <div className="list">
             {program.days.filter((d) => d.id !== next.id).map((d) => (
-              <button className="row row-btn" key={d.id} onClick={() => morph(() => setSession(d))}>
+              <button className="row row-btn" key={d.id} onClick={() => morph(() => {setExtraView(null);setCoachOpen(false);setSession(d)})}>
                 <div className="row-main"><div className="row-title">{d.day_name}</div><div className="row-sub">{d.exercises.length} {plural(d.exercises.length, 'упражнение', 'упражнения', 'упражнений')}</div></div>
                 <div className="row-end row-go">Начать</div>
               </button>

@@ -9,7 +9,7 @@
   position: relative;
   display: grid; grid-template-columns: minmax(0, 1fr) clamp(106px, 32vw, 150px);
   gap: 12px; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--line);
-  background: radial-gradient(ellipse 35% 70% at 85% 50%, color-mix(in srgb, var(--accent) 12%, transparent), transparent);
+  background: radial-gradient(ellipse 20% 49% at 79% 50%, color-mix(in srgb, var(--accent) 12%, transparent), transparent);
 }
 .workout-overview-heading { min-width: 0; align-self: end; }
 .workout-overview-title { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
@@ -18,7 +18,12 @@
   margin: 0; font: 800 clamp(21px, 5.9vw, 28px)/1.1 var(--font-display); letter-spacing: -.04em; overflow-wrap: anywhere;
 }
 .workout-overview-heading em, .program-picks em { color: var(--accent-text); text-shadow: 0 0 14px var(--glow); }
-.workout-info { display: grid; place-items: center; flex: 0 0 32px; height: 32px; border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--line)); background: color-mix(in srgb, var(--accent) 7%, transparent); color: var(--accent-text); border-radius: 50%; font: italic 600 17px/1 Georgia,serif; cursor: pointer; }
+.workout-info {
+  display: inline-grid; place-items: center; vertical-align: .12em;
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 1px solid color-mix(in srgb,var(--accent) 55%,transparent);
+  color: var(--accent-text); font: italic 600 13px/1 Georgia,serif;
+}
 .workout-numbers { display: flex; flex-wrap: wrap; gap: 6px clamp(12px, 4vw, 22px); }
 .workout-numbers span { display: grid; gap: 2px; }
 .workout-numbers b { font: italic 800 clamp(20px, 5.5vw, 24px)/1.1 var(--font-display); color: var(--text); }

@@ -56,7 +56,6 @@ export function CoachAccess() {
 
   return (
     <section className="card coach-card" aria-label="Тренер">
-      <h2>Тренер</h2>
       <p className="sub">Тренер или диетолог увидит дневник, тренировки и вес, а по понедельникам получит сводку недели.</p>
       {coaches?.map((c) => (
         <div className="row" key={c.id}>

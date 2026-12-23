@@ -1741,6 +1741,7 @@ details[open] > :not(summary) { animation: fade .22s ease-out; }
 .food-search:active { transform: scale(.99); }
 .meal-hint { margin-left: 8px; font-size: 13px; color: var(--muted); font-weight: 500; }
 /* a workout left open: a bar above the tab bar */
+body:has(.sheet-backdrop, dialog[open]) .active-workout { display: none; }
 .active-workout { position: fixed; left: 12px; right: 12px; margin-inline: auto; transform: none; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 30;
   width: auto; max-width: 528px; display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; border-radius: 18px;
   background: color-mix(in srgb, var(--accent) 16%, var(--card)); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
@@ -2748,7 +2749,13 @@ body::before {
 .profile-person h1 { font: 850 clamp(25px, 7vw, 34px)/1.08 var(--font-display); letter-spacing: -.04em; }
 .profile-meta { margin-top: 4px; }
 .profile-person .profile-name h1 { flex-wrap: nowrap; gap: 6px; }
-.profile-display-name { min-width: 0; overflow-wrap: anywhere; }
+.profile-display-name { min-width: 0; flex: 1; container-type: inline-size; }
+.profile-display-name > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: clamp(14px, 18cqi, 1em); letter-spacing: -.04em; }
+@media (max-width: 430px) {
+  .profile-identity .profile-person { gap: 7px; }
+  .profile-person .avatar { width: 40px; height: 40px; }
+  .profile-person .profile-nex { flex-basis: 17vw; }
+}
 .profile-name .streak-chip {
   flex: none; letter-spacing: normal; margin: 0; color: var(--accent-text); font-style: italic; background: color-mix(in srgb, var(--accent) 9%, transparent);
   border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent); text-shadow: 0 0 9px var(--glow);
@@ -3028,15 +3035,15 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 .workout-upcoming-muscles[open] > summary > .icon { transform: rotate(90deg); }
 @media (max-width: 380px) { .workout-upcoming-head { gap: 8px; } .workout-upcoming-head .day-mascot { width: 70px; flex-basis: 70px; height: 88px; } .workout-upcoming-head .mascot-art { width: 110px; height: 110px; } .workout-upcoming-facts { font-size: 11px; gap: 6px; } }
 
-/* Progress follows one vertical wash, with matching stops between adjacent sections. */
+/* A shared tint keeps adjacent progress panels balanced. */
 .screen[data-screen='progress'] > .card:is(.week-card, .progress-overview, .progress-chart) {
-  background: var(--progress-wash), var(--card);
+  background: linear-gradient(145deg, color-mix(in srgb,var(--accent) 5%,transparent), transparent 85%), var(--card);
   border-color: color-mix(in srgb, var(--accent-text) 7%, var(--card-border));
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 3%, transparent);
 }
-.card.week-card { --progress-wash: linear-gradient(180deg, color-mix(in srgb, var(--accent) 15%, transparent), color-mix(in srgb, var(--accent) 10%, transparent)); }
-.card.progress-overview { --progress-wash: linear-gradient(180deg, color-mix(in srgb, var(--accent) 10%, transparent), color-mix(in srgb, var(--accent) 6%, transparent)); }
-.card.progress-chart { --progress-wash: linear-gradient(180deg, color-mix(in srgb, var(--accent) 6%, transparent), color-mix(in srgb, var(--accent) 2%, transparent)); }
+
+
+
 .card.progress-overview .progress-summary > .card, .card.progress-overview .progress-summary > .card:first-child { background: color-mix(in srgb, var(--card-2) 65%, transparent); border-color: color-mix(in srgb, var(--accent-text) 5%, transparent); }
 
 /* Active workout: prescription stays beside its image; one quiet action marks the set. */
@@ -3162,12 +3169,30 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
   border-color: color-mix(in srgb, var(--accent) 24%, var(--line));
 }
 .faq-poster small { font-size: 10px; font-weight: 750; text-transform: uppercase; letter-spacing: .12em; color: var(--accent-text); }
-.faq-poster b, .faq-sheet .sheet-grab h2 { display: block; margin: 4px 0; font: 800 clamp(18px, 4.8vw, 22px)/1.1 var(--font-display); letter-spacing: -.04em; }
+.faq-poster b { display: block; margin: 4px 0; font: 800 clamp(18px, 4.8vw, 22px)/1.1 var(--font-display); letter-spacing: -.04em; }
 .faq-poster .chev, .faq-nav .chev { color: var(--accent-text); }
-.sheet.faq-sheet {
-  height: 88dvh; gap: 8px; overflow: hidden; padding-bottom: 0;
-  background: radial-gradient(ellipse 90% 260px at 0 0, color-mix(in srgb, var(--accent) 12%, transparent), transparent), var(--surface-glass);
+.faq-page { display: grid; gap: 12px; }
+.faq-page .faq-back { justify-self: start; display: flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 10px 0 0; }
+.faq-page .faq-hero {
+  position: relative; isolation: isolate; overflow: hidden; display: grid;
+  grid-template-columns: 1fr 40%; align-items: center; gap: 0; padding: 6px 0 6px 6%;
+  text-align: left; border-color: color-mix(in srgb, var(--accent) 32%, var(--line));
+  background: radial-gradient(ellipse at 80% 60%, color-mix(in srgb, var(--accent) 19%, transparent), transparent 55%), var(--panel-gradient), var(--card);
 }
+.faq-hero::before, .faq-hero::after {
+  content: ""; position: absolute; z-index: -1; right: -14%; top: 20%; width: 65%; height: 58%;
+  border: 1px solid color-mix(in srgb, var(--accent) 27%, transparent); border-radius: 50%; transform: rotate(-32deg);
+}
+.faq-hero::after { transform: rotate(-38deg) scale(1.12); opacity: .55; }
+.faq-hero small { text-transform: uppercase; letter-spacing: .12em; font-size: 10px; font-weight: 750; color: var(--accent-text); }
+.faq-hero h1 { margin: 7px 0 0; font: 850 clamp(26px, 8.5vw, 42px)/1 var(--font-display); letter-spacing: -.045em; }
+.faq-hero h1 em { display: block; }
+.faq-nex { width: 100%; max-width: 165px; justify-self: center; color: var(--accent); filter: drop-shadow(0 5px 9px #0003); }
+.faq-hero em, .faq-q em { color: var(--accent-text); text-shadow: 0 0 14px var(--glow); font-weight: 850; }
+.faq-q span { flex: 1; }
+.faq-a p { margin: 0; }
+.faq-a p + p { margin-top: 8px; padding-left: 14px; position: relative; }
+.faq-a p + p::before { content: ""; position: absolute; left: 0; top: .62em; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 7px var(--glow); }
 .faq-search, .faq-nav, .faq-nav .link, .faq-q { display: flex; align-items: center; gap: 8px; }
 .faq-search { padding: 0 12px; border-radius: 15px; color: var(--accent-text); background: var(--card-2); border: 1px solid var(--line); }
 .faq-search:focus-within { border-color: var(--accent-text); }
@@ -3176,8 +3201,7 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 .faq-search button { display: grid; place-items: center; width: 40px; height: 44px; margin-right: -10px; background: none; border: 0; color: inherit; }
 .faq-nav { justify-content: space-between; min-height: 40px; }
 .faq-nav .link { gap: 4px; min-height: 40px; font-size: 14px; }
-.faq-sheet h3 { margin: 0; font: 750 18px/1.2 var(--font-display); letter-spacing: -.025em; }
-.faq-sheet .faq-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 2px calc(16px + env(safe-area-inset-bottom)); margin: 0 -2px; }
+.faq-page h3 { margin: 0; font: 750 18px/1.2 var(--font-display); letter-spacing: -.025em; }
 .faq-topics { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
 .faq-topics button, .faq-list li {
   border-radius: 16px; color: var(--text); border: 1px solid color-mix(in srgb, var(--accent) 15%, var(--line));
@@ -3192,11 +3216,13 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 .faq-list { display: grid; gap: 8px; list-style: none; margin: 12px 0; padding: 0; }
 .faq-q { width: 100%; justify-content: space-between; padding: 14px; background: none; border: 0; color: inherit; font: 650 15px/1.4 var(--font); text-align: left; }
 .faq-q[aria-expanded="true"], .faq-q .chev { color: var(--accent-text); }
+.faq-q .chev { transition: transform .19s ease-out; }
 .faq-q[aria-expanded="true"] .chev { transform: rotate(180deg); }
-.faq-answer { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .3s ease, opacity .22s ease; }
+.faq-answer { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .19s ease-out, opacity .15s ease-out; }
 .faq-answer[aria-hidden="false"] { grid-template-rows: 1fr; opacity: 1; }
 .faq-answer > div { min-height: 0; overflow: hidden; }
 .faq-a { margin: 0 14px; padding: 12px 0 16px; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .faq-answer, .faq-q .chev { transition: none; } }
 .faq-disclaimer { margin: 16px 0 0; font-size: 12px; }
 @media (max-width: 360px) {
   .faq-topics button { padding: 9px; }
@@ -3421,3 +3447,21 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
    and opens without the springy overshoot */
 .sheet.food-add-sheet { height: 90dvh; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
 .food-add-sheet > * { flex-shrink: 0; }
+
+/* Paired arcs behind the main panels, clipped independently of content and glows. */
+:is(.nutrition-summary,.workout-feature,.program-picks,.settings-share,.session-exercise,.intake-section:first-of-type),
+.screen[data-screen='progress'] > :is(.card.league,.week-card,.progress-weight,.progress-overview:first-of-type,.card:has(> .badges)) {
+  position: relative; isolation: isolate;
+}
+:is(.nutrition-summary,.workout-feature,.program-picks,.settings-share,.session-exercise,.intake-section:first-of-type)::after,
+.screen[data-screen='progress'] > :is(.card.league,.week-card,.progress-weight,.progress-overview:first-of-type,.card:has(> .badges))::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  pointer-events: none; z-index: -1;
+  --arc-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 180' fill='none' stroke='white'%3E%3Cellipse cx='245' cy='72' rx='205' ry='66' transform='rotate(-25 245 72)'/%3E%3Cellipse cx='250' cy='76' rx='220' ry='73' transform='rotate(-26 250 76)' opacity='.7'/%3E%3C/svg%3E") var(--arc-place, right -45px top -35px) / min(90%,400px) auto no-repeat;
+  background-color: var(--accent);
+  mask: var(--arc-mask); -webkit-mask: var(--arc-mask); opacity: .16;
+}
+.nutrition-summary { --arc-place: left -110px bottom -28px; }
+.week-card, .progress-weight { --arc-place: right -60px top -65px; }
+.workout-feature { --arc-place: right -65px top 0; }
+.screen[data-screen='progress'] .week-kcal { font-size: clamp(9px,2.8vw,11px); }

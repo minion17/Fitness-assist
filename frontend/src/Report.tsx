@@ -14,7 +14,6 @@ export default function ReportCard() {
   }
   return (
     <section className="card report-card">
-      <h2>Отчёт для врача или тренера</h2>
       <p className="sub">Вес, обхваты, питание по дням, тренировки и сон в одном PDF. Придёт в чат с ботом.</p>
       <div className="seg seg-row">
         {[7, 30, 90].map((d) => <button key={d} aria-pressed={days === d} onClick={() => { setDays(d); setState('idle') }}>{d === 7 ? 'Неделя' : d === 30 ? 'Месяц' : '3 месяца'}</button>)}

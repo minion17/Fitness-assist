@@ -5,9 +5,10 @@ import type { ProgramDay } from './types'
 afterEach(cleanup)
 const day:ProgramDay={id:1,day_order:3,day_name:'День 3: Все тело (Закрепление)',exercises:[{exercise_id:1,name:'Отжимания от пола',sets:3,reps:'12–15',rest_seconds:90,notes:'Плавное движение'}]}
 test('explanation opens beside the workout title with actual rest and muscles',()=>{
- render(<WorkoutOverview day={day} primary={['chest']} />)
+ const {container} = render(<WorkoutOverview day={day} primary={['chest']} />)
  expect(screen.queryByRole('heading',{name:'Тренировки'})).toBeNull()
  fireEvent.click(screen.getByRole('button',{name:`О тренировке: ${day.day_name}`}))
+ expect(container.contains(screen.getByRole('dialog'))).toBe(false)
  const info = within(screen.getByRole('dialog'))
  expect(info.getByRole('img', {name: /Мышцы: Грудь/})).toBeTruthy()
  expect(info.queryByRole('heading', {name: day.day_name})).toBeNull()

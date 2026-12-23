@@ -20,12 +20,14 @@ import { primeFasting, type FastingStatus } from './Fasting'
 import Confetti from './Confetti'
 import FirstSteps from './FirstSteps'
 import Quests, { type QuestWeek } from './Quests'
+import Faq from './Faq'
 import Habits, { type Habit } from './Habits'
 import { animate, morph, tabSwitch } from './motion'
 import Consent, { PrivacyCard, type ConsentState } from './Consent'
 import FeedbackCard from './Feedback'
 import EnergyCard from './Energy'
-import IntakeCard from './Intake'
+import IntakeSheet from './Intake'
+import './Settings.css'
 import ReportCard from './Report'
 import { CoachAccess, CoachClients } from './Coach'
 import { canStory, shareStory } from './story'
@@ -191,6 +193,30 @@ function GoalPath({ data, weights }: { data: ProfileData; weights: number[] }) {
   )
 }
 
+function ShareProgress() {
+  const [panel, setPanel] = useState<'coach' | 'report' | null>(null)
+  const [intake, setIntake] = useState(false)
+  return (
+    <section className="card settings-share" aria-label="Поделиться прогрессом">
+      <h2>Поделиться <em>прогрессом</em></h2>
+      <button className="share-action" aria-expanded={panel === 'coach'} aria-controls="share-coach"
+        onClick={() => setPanel(panel === 'coach' ? null : 'coach')}>
+        <Icon name="profile" />Тренер<Chevron dir="right" />
+      </button>
+      <div id="share-coach" hidden={panel !== 'coach'}><CoachAccess /></div>
+      <button className="share-action" aria-haspopup="dialog" onClick={() => setIntake(true)}>
+        <Icon name="list" />Анкета для тренера<Chevron dir="right" />
+      </button>
+      <button className="share-action" aria-expanded={panel === 'report'} aria-controls="share-report"
+        onClick={() => setPanel(panel === 'report' ? null : 'report')}>
+        <Icon name="progress" />Отчёт для врача или тренера<Chevron dir="right" />
+      </button>
+      <div id="share-report" hidden={panel !== 'report'}><ReportCard /></div>
+      {intake && <IntakeSheet onClose={() => setIntake(false)} />}
+    </section>
+  )
+}
+
 function Profile({ synced, progress, data, onEdit, top, share, help, privacy, theme, canEdit, awards = [], onAwards, streak = 0, weights = [] }: {
   synced: string; progress: Progress; data: ProfileData | null; onEdit: () => void
   streak?: number; weights?: number[] // days in a row; recorded weights, oldest first
@@ -210,11 +236,10 @@ function Profile({ synced, progress, data, onEdit, top, share, help, privacy, th
   if (mascotSettings) return <MascotSettings onClose={() => setMascotSettings(false)} />
   if (settings) return (
     <>
-      <div className="card-head"><h1>Настройки</h1><button className="link" onClick={() => morph(() => setSettings(false))}>← Профиль</button></div>
+      <div className="card-head settings-heading"><h1>Настройки</h1><button className="link" onClick={() => morph(() => setSettings(false))}>← Профиль</button></div>
       <button className="card profile-mascot-entry" aria-label="Настроить NEX" onClick={() => setMascotSettings(true)}>
         <img src={readMascotSkin().src} alt="" /><span><b>NEX</b><small>Образ, эмоции и аватарка</small></span><Chevron dir="right" />
       </button>
-      {share && <h3 className="profile-group">Поделиться прогрессом</h3>}
       {share}
       {canEdit && <Reminders />}
       <ThemeCard t={theme} />
@@ -231,7 +256,7 @@ function Profile({ synced, progress, data, onEdit, top, share, help, privacy, th
           <Avatar />
           <div className="profile-name">
             <h1>
-              <span className="profile-display-name">{name}</span>
+              <span className="profile-display-name" title={name}><span>{name}</span></span>
               {streak > 0 && <span className="streak-chip" title="Ударные дни подряд" aria-label={`Ударных дней подряд: ${streak}`}><Icon name="flame" size={16} />{streak}</span>}
               {pin && <span className="medal" title={pin.title}><AchievementBadge code={pin.code} fallback={pin.icon} /></span>}
             </h1>
@@ -336,6 +361,7 @@ function NextlyApp() {
   const [loading, setLoading] = useState(!boot) // no data yet (first open, nothing kept on the phone)
   const [quests, setQuests] = useState<QuestWeek | null>(boot?.quests ?? null)
   const [yesterday, setYesterday] = useState(boot?.yesterday)
+  const [faqOpen, setFaqOpen] = useState(false)
   const [habitsOpen, setHabitsOpen] = useState(false)
   const [habits, setHabits] = useState<Habit[]>(boot?.habits ?? [])
   const [consent, setConsent] = useState<ConsentState | null>(boot ? consentOf(boot) : null)
@@ -708,6 +734,7 @@ function NextlyApp() {
   const unlocked = (code: string) => ach.items.some((a) => a.code === code && a.unlocked_at)
 
   const go = (t: Tab) => {
+    if (faqOpen) setFaqOpen(false)
     if (habitsOpen) setHabitsOpen(false)
     if (t === tab) return
     haptic('select')
@@ -791,8 +818,9 @@ function NextlyApp() {
         {tab === 'home' && habitsOpen && canEdit && (
           <Habits habits={habits} onChange={habitsChanged} onQueued={() => setQueued(pending().length)} onBack={() => setHabitsOpen(false)} />
         )}
-        {tab === 'home' && !(habitsOpen && canEdit) && (
-          <Home loading={loading} name={name} level={xp.level} boostUntil={boostUntil} streak={week.streak} targets={me?.targets} day={foodDay} program={program} trainingDays={me?.training_days} yesterday={week.days.length > 1 ? week.days[week.days.length - 2] : null} logs={logs}
+        {tab === 'home' && faqOpen && <Faq onBack={() => { setFaqOpen(false); window.scrollTo(0, 0) }} />}
+        {tab === 'home' && !faqOpen && !(habitsOpen && canEdit) && (
+          <Home onFaq={() => { setFaqOpen(true); window.scrollTo(0, 0) }} loading={loading} name={name} level={xp.level} boostUntil={boostUntil} streak={week.streak} targets={me?.targets} day={foodDay} program={program} trainingDays={me?.training_days} yesterday={week.days.length > 1 ? week.days[week.days.length - 2] : null} logs={logs}
             water={water} aiEnabled={aiEnabled} canEdit={canEdit} tTip={me?.t_tip}
             onFood={(i) => { go('food'); setFoodIntent(i) }} onNutrition={() => go('food')} onWorkouts={() => go('workouts')} onWater={changeWater}
             quests={canEdit && quests && <Quests week={quests} />}
@@ -847,7 +875,7 @@ function NextlyApp() {
           <Profile synced={synced} progress={xp} data={me} streak={week.streak}
             weights={[...measurements].filter(m => m.weight_kg != null).sort((a, b) => a.measured_on.localeCompare(b.measured_on)).map(m => m.weight_kg as number)} onEdit={() => setEditing(true)} theme={theme} canEdit={canEdit}
             awards={ach.items} onAwards={() => { try { sessionStorage.setItem('setly-progress-part', 'awards') } catch { /* private mode */ } go('progress') }}
-            top={canEdit && <CoachClients />} share={canEdit && <><CoachAccess /><IntakeCard /><ReportCard /></>} help={canEdit && <FeedbackCard />}
+            top={canEdit && <CoachClients />} share={canEdit && <ShareProgress />} help={canEdit && <FeedbackCard />}
             privacy={canEdit && consent && <PrivacyCard consent={consent} onHealth={(health) => {
               setConsent({ ...consent, health })
               if (!health && me) setMe({ ...me, allergies: [], injury: null })

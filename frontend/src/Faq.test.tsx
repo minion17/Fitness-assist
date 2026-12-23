@@ -5,13 +5,16 @@ import * as tg from './telegram'
 
 afterEach(() => vi.restoreAllMocks())
 
-test('the FAQ card opens a sheet: topics filter the questions, search narrows them, a tap shows the answer', async () => {
+test('FAQ page: topics filter the questions, search narrows them, a tap shows the answer', async () => {
   vi.spyOn(tg, 'api').mockResolvedValue({
     topics: [{ id: 'a', title: 'Набор' }, { id: 'b', title: 'Сон' }],
     items: [{ id: 1, topic: 'a', q: 'Сколько белка?', a: 'Около 2 г на кг.' }, { id: 2, topic: 'b', q: 'Сколько спать?', a: '7–9 часов.' }],
   })
-  render(<Faq />)
-  fireEvent.click(screen.getByText('Частые вопросы?'))
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+  const back = vi.fn()
+  render(<Faq onBack={back} />)
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(screen.getByRole('heading', { name: 'Частые вопросы?' })).toBeTruthy()
   await screen.findByText('Выбери тему')
   expect(screen.queryByText('Сколько спать?')).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: 'Сон' }))
@@ -27,4 +30,10 @@ test('the FAQ card opens a sheet: topics filter the questions, search narrows th
   expect(screen.queryByText('Сколько спать?')).toBeNull()
   fireEvent.click(screen.getByText('Сколько белка?'))
   await waitFor(() => expect(screen.getByText('Около 2 г на кг.')).toBeTruthy())
+  const question = screen.getByRole('button', { name: 'Сколько белка?' })
+  expect(question.getAttribute('aria-expanded')).toBe('true')
+  fireEvent.click(question)
+  expect(question.getAttribute('aria-expanded')).toBe('false')
+  fireEvent.click(screen.getByRole('button', { name: /Назад/ }))
+  expect(back).toHaveBeenCalledOnce()
 })

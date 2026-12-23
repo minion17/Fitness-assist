@@ -27,13 +27,31 @@ log = logging.getLogger(__name__)
 BARCODE = re.compile(r"\d{8,14}")
 
 
-# shortcut: drinks from Open Food Facts carry no density; by the name they count in ml at 1 g/ml (good to ±5%)
-LIQUID = re.compile(r"молоко|кефир|ряженк|айран|тан\b|снежок|простокваш|напит|сок\b|нектар|морс|компот|квас|лимонад|"
-                    r"вода\b|чай|кофе|капучино|латте|какао|пиво|вино|сидр|энергетик|кола|тоник|смузи|йогурт питьев|бульон")
+# Infer an approximate density only from the name of a drink, not an ingredient/flavour.
+# Explicit catalog/label density always wins. A word-prefix search would misclassify
+# «шоколад», «свиной фарш», «морская капуста», or a chocolate protein bar.
+LIQUID = re.compile(r"^(?:молоко|кефир|ряженка|айран|тан|снежок|простокваша|напиток|сок|нектар|морс|компот|"
+                    r"квас|лимонад|газировка|вода|чай|кофе|капучино|латте|какао|пиво|вино|сидр|энергетик|"
+                    r"изотоник|кола|кока[- ]кола|тоник|смузи|йогурт питьевой|бульон)\b", re.I)
+DRY_LIQUID_NAME = re.compile(r"^(?:молоко|кофе|чай|какао)\b.*\b(?:сух\w*|сгущ[её]н\w*|порош\w*|"
+                             r"молот\w*|зерн\w*|гранул\w*)", re.I)
+
+
+def inferred_liquid_density(p: Product) -> float | None:
+    if p.ml_g is not None:
+        return p.ml_g
+    name = p.name.strip()
+    if DRY_LIQUID_NAME.search(name):
+        return None
+    # The catalog has powdered sports drinks as 25–30 g portions, not ready drinks.
+    if p.category == "Спортивное питание" and p.portion_g is not None and p.portion_g <= 50:
+        return None
+    ready_protein_drink = p.category == "Напитки" and re.match(r"^протеиновый коктейль\b", name, re.I)
+    return 1.0 if LIQUID.search(name) or ready_protein_drink else None
 
 
 def product_out(p: Product) -> dict:
-    ml_g = p.ml_g or (1.0 if LIQUID.search(p.name.lower()) else None)
+    ml_g = inferred_liquid_density(p)
     return {
         "id": p.id, "name": p.name, "brand": p.brand, "category": p.category,
         "kcal": p.kcal, "protein_g": p.protein_g, "fat_g": p.fat_g, "carbs_g": p.carbs_g,

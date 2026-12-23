@@ -28,3 +28,21 @@ test('timed tasks are saved as time, not repetitions', () => {
   expect(exercisePrescription(ex(1, [], { name: 'Планка' }), profile)).toMatchObject({ reps: '20-30', unit: 'seconds' })
   expect(exercisePrescription(ex(2, [], { name: 'Жим' }), profile).unit).toBe('reps')
 })
+test('unknown beginner capacity and incomplete equipment do not become a recommendation',()=>{
+  const wall = ex(1,['chest'],{name:'Отжимания от стены',equipment:['Собственный вес']})
+  const floor = ex(2,['chest'],{name:'Отжимания от пола',equipment:['Собственный вес']})
+  const pull = ex(3,['lats'],{name:'Подтягивания прямым хватом',equipment:['Турник']})
+  expect(workoutCandidates([floor,wall],'chest',profile).map(e=>e.id)).toEqual([1])
+  expect(workoutCandidates([pull],'lats',{...profile,equipment:['pullup_bar']})).toEqual([])
+  expect(availableExercise(ex(4,[],{name:'Подтягивания на брусьях',equipment:['Брусья']}),['pullup_bar'])).toBe(false)
+  expect(availableExercise(ex(5,[],{name:'Жим штанги лежа',equipment:['Штанга','Скамья']}),['barbell','bench'])).toBe(false)
+  expect(exercisePrescription(wall,profile).sets).toBe(2)
+})
+
+test('declared advanced experience still is not proof of strict calisthenics capacity',()=>{
+  const skilled={...profile,experience:'advanced'} as ProfileData
+  const row=ex(1,['chest'],{name:'Отжимания от пола',equipment:['Собственный вес']})
+  const wall=ex(2,['chest'],{name:'Отжимания от стены',equipment:['Собственный вес']})
+  expect(workoutCandidates([row,wall],'chest',skilled).map(x=>x.id)).toEqual([2])
+  expect(exercisePrescription(row,{...skilled,pushups:'10_20'}).reps).toBe('4-8')
+})

@@ -1,20 +1,24 @@
+import type { TrainingIntake } from './TrainingFocusFields'
 import { useState } from 'react'
 import { usesWeight } from './exerciseLoad'
 import { repsLabel } from './reps'
-import type { Program } from './types'
+import type { Program, TrainingSchedule } from './types'
 import { Chevron } from './ui'
 import { matchesExercise } from './workoutSelection'
 
 const formatRest = (seconds: number) => seconds >= 60 ? `${Math.floor(seconds / 60)} мин${seconds % 60 ? ` ${seconds % 60} с` : ''}` : `${seconds} с`
 
-export type ExerciseOption = { id: number; name: string; equipment?: string[]; is_bodyweight?: boolean; aliases?: string[] }
-export type ProgramDraft = { name: string; days: { id?: number; name: string; exercises: { exercise_id: number; sets: number; reps: string; rest_seconds: number; unit?: 'reps' | 'seconds'; superset?: number | null; planned_weights?: (number | null)[] | null }[] }[] }
+export type ExerciseOption = { id: number; name: string; source_id?: string | null; equipment?: string[]; is_bodyweight?: boolean; aliases?: string[] }
+export type MachineLevel = "none" | "few" | "enough" | "many"
+export type MachineAccess = {level:MachineLevel;types:string[]}
+export type VerifiedTrainingRequest = TrainingIntake & {goal:string;equipment:string[];machine_access?:MachineAccess;cycle_weeks:4|8|12;barbell_step_kg?:number|null;session_minutes?:number|null;schedule?:TrainingSchedule}
+export type ProgramDraft = { activate?:boolean;training_request?:VerifiedTrainingRequest;source_program_id?:number;schedule?: TrainingSchedule; training_intake?: TrainingIntake; adaptive?: boolean; cycle_weeks?: number; strength_target?: { exercise_id: number; weight_kg: number; reps: number } | null; name: string; days: { id?: number; name: string; exercises: { exercise_id: number; sets: number; reps: string; rest_seconds: number; unit?: 'reps' | 'seconds'; notes?: string | null; superset?: number | null; planned_weights?: (number | null)[] | null; load_step_kg?: number | null }[] }[] }
 
 export default function ProgramBuilder({ exercises, initial, onSave, onCancel, onCreateExercise }: {
   exercises: ExerciseOption[]; initial?: Program; onSave: (draft: ProgramDraft) => Promise<void>; onCancel: () => void; onCreateExercise?: (name: string) => Promise<ExerciseOption>
 }) {
   const [draft, setDraft] = useState<ProgramDraft>(() => initial ? {
-    name: initial.name, days: initial.days.map(d => ({ id: d.id, name: d.day_name, exercises: d.exercises.map(e => ({ exercise_id: e.exercise_id, sets: e.sets, reps: e.reps, rest_seconds: e.rest_seconds, unit: e.unit, superset: e.superset, planned_weights: e.planned_weights })) }))
+    name: initial.name, days: initial.days.map(d => ({ id: d.id, name: d.day_name, exercises: d.exercises.map(e => ({ exercise_id: e.exercise_id, sets: e.sets, reps: e.reps, rest_seconds: e.rest_seconds, unit: e.unit, notes:e.notes, superset: e.superset, planned_weights: e.planned_weights })) }))
   } : { name: '', days: [] })
   const [stage, setStage] = useState<'name' | 'days' | 'day' | 'preview'>(initial ? 'days' : 'name')
   const [editingItem, setEditingItem] = useState<number | null>(null)
@@ -64,7 +68,7 @@ export default function ProgramBuilder({ exercises, initial, onSave, onCancel, o
       return
     }
     setBusy(true); setError('')
-    try { await onSave({ ...draft, days: draft.days.map(day => ({ ...day, exercises: day.exercises.map(item => usesWeight(exercises.find(e => e.id === item.exercise_id) ?? { name: '' }) ? item : { ...item, planned_weights: null }) })) }) } catch { setError('Не удалось сохранить программу. Попробуй ещё раз.') } finally { setBusy(false) }
+    try { await onSave({ ...draft, days: draft.days.map(day => ({ ...day, exercises: day.exercises.map(item => usesWeight({...(exercises.find(e => e.id === item.exercise_id) ?? { name: '' }), planned_weights:item.planned_weights}) ? item : { ...item, planned_weights: null }) })) }) } catch { setError('Не удалось сохранить программу. Попробуй ещё раз.') } finally { setBusy(false) }
   }
   return <div className={stage === 'name' ? 'program-builder program-builder-naming' : stage === 'days' && draft.days.length === 0 ? 'program-builder program-builder-empty' : stage === 'day' && editingItem === null && (draft.days[activeDay]?.exercises.length ?? 0) > 0 ? 'program-builder program-builder-day-ready' : 'program-builder'}>
     <div className="card-head"><h1>{stage === 'name' ? 'Новая программа' : stage === 'days' ? draft.name : 'Тренировка'}</h1><button className="link" onClick={() => stage === 'preview' ? setStage('day') : stage === 'day' ? (setEditingItem(null), setSearches({}), setStage('days')) : stage === 'days' ? setStage('name') : onCancel()}>{stage === 'name' ? 'Отмена' : 'Назад'}</button></div>
@@ -87,7 +91,7 @@ export default function ProgramBuilder({ exercises, initial, onSave, onCancel, o
         <label>Нагрузка<input aria-label={`${item.unit === 'seconds' ? 'Время' : 'Повторения'} ${ei + 1}`} value={item.reps} onChange={e => updateExercise(di, ei, { reps: e.target.value })} /></label>
         <label>Единица<select aria-label={`Тип нагрузки ${ei + 1}`} value={item.unit ?? 'reps'} onChange={e => updateExercise(di, ei, { unit: e.target.value as 'reps' | 'seconds' })}><option value="reps">Повт.</option><option value="seconds">Сек.</option></select></label>
         <label>Отдых, с<input aria-label={`Отдых ${ei + 1}`} type="number" min="0" max="3600" value={item.rest_seconds} onChange={e => updateExercise(di, ei, { rest_seconds: Number(e.target.value) })} />{item.rest_seconds >= 60 && <small className="rest-display">{formatRest(item.rest_seconds)}</small>}</label></div>
-        {usesWeight(exercises.find(e => e.id === item.exercise_id) ?? { name: '' }) && <details className="planned-weights"><summary>{item.planned_weights?.some(w => w !== null) ? `Вес по подходам: ${item.planned_weights.map(w => w === null ? "—" : w).join(" / ")} кг` : "Указать вес по подходам"}</summary><div className="planned-weights-grid">{Array.from({ length: Math.max(0, Math.min(50, item.sets)) }, (_, si) => <label key={si}>Подход {si + 1}<input aria-label={`Упражнение ${ei + 1}, вес подхода ${si + 1}`} type="number" min="0" max="500" step="0.5" placeholder="—" value={item.planned_weights?.[si] ?? ''} onChange={e => { const weights = Array.from({ length: item.sets }, (_, n) => item.planned_weights?.[n] ?? null); weights[si] = e.target.value === '' ? null : Number(e.target.value); updateExercise(di, ei, { planned_weights: weights }) }} /></label>)}</div></details>}
+        {usesWeight({...(exercises.find(e => e.id === item.exercise_id) ?? { name: '' }), planned_weights:item.planned_weights}) && <details className="planned-weights"><summary>{item.planned_weights?.some(w => w !== null) ? `Вес по подходам: ${item.planned_weights.map(w => w === null ? "—" : w).join(" / ")} кг` : "Указать вес по подходам"}</summary><div className="planned-weights-grid">{Array.from({ length: Math.max(0, Math.min(50, item.sets)) }, (_, si) => <label key={si}>Подход {si + 1}<input aria-label={`Упражнение ${ei + 1}, вес подхода ${si + 1}`} type="number" min="0" max="500" step="0.5" placeholder="—" value={item.planned_weights?.[si] ?? ''} onChange={e => { const weights = Array.from({ length: item.sets }, (_, n) => item.planned_weights?.[n] ?? null); weights[si] = e.target.value === '' ? null : Number(e.target.value); updateExercise(di, ei, { planned_weights: weights }) }} /></label>)}</div></details>}
         {item.superset && day.exercises.findLastIndex(e => e.superset === item.superset) === ei && <button className="link" onClick={() => updateDay(di, { exercises: [...day.exercises.slice(0, ei + 1), { exercise_id: exercises[0].id, sets: 3, reps: '10', rest_seconds: 60, superset: item.superset }, ...day.exercises.slice(ei + 1)] })}>Добавить упражнение в суперсет</button>}
       </div>)}
       {editingItem !== null && <button className="btn" onClick={() => { if (Object.keys(searches).length) { setError('Выбери упражнение из списка или добавь своё.'); return } const group = day.exercises.filter((e, i) => i === editingItem || (!!e.superset && e.superset === day.exercises[editingItem]?.superset)); if (group.some(e => !e.reps.trim() || e.sets < 1 || e.sets > 50 || e.rest_seconds < 0 || e.rest_seconds > 3600 || e.planned_weights?.some(w => w !== null && (!Number.isFinite(w) || w < 0 || w > 500)))) { setError('Проверь параметры упражнения.'); return } setError(''); setEditingItem(null); setNotice(true); window.setTimeout(() => setNotice(false), 1600) }}>Добавить</button>}

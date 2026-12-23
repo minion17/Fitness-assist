@@ -1,12 +1,13 @@
 // Programs for the browser preview and for a phone with no connection and no saved copy (App loads it when needed).
 import programCatalog from '../../content/programs/programs.json'
 import exerciseCatalog from '../../content/exercises/exercises.json'
+import translatedCatalog from '../../content/exercises/translated_exercises.json'
 import type { Program } from './types'
 
 export const demoPrograms: Program[] = []
 
 // The browser preview uses the same program data as the database seed.
-const previewExercises = new Map(exerciseCatalog.map((exercise, index) => [exercise.name, -100000 - index]))
+const previewExercises = new Map([...exerciseCatalog, ...translatedCatalog].map((exercise, index) => [exercise.name, -100000 - index]))
 for (const [index, program] of programCatalog.entries()) {
   demoPrograms.push({
     id: index < 3 ? -1 - index : -100 - (index - 3), name: program.name, goal: program.goal, level: program.level,

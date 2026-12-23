@@ -1,21 +1,29 @@
 import './WorkoutSession.css'
+import './programPassport.css'
+import TrainingFeedback, { type Feedback } from './TrainingFeedback'
+import { fillTrainingTargets } from './trainingTargets'
 import NexAssistant from './NexAssistant'
 import TrainingGuidance from './TrainingGuidance'
+import type { TrainingIntake } from './TrainingFocusFields'
+import TrainingIntentPreview from './TrainingIntentPreview'
+import TrainingBlockReview from './TrainingBlockReview'
+import ScheduleEditor from './ScheduleEditor'
+import ProgramPassport from './ProgramPassport'
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { repsLabel } from './reps'
-import { usesWeight, weightLabel } from './exerciseLoad'
+import { exerciseLoad, usesWeight, weightLabel } from './exerciseLoad'
 import WorkoutSummary from './WorkoutSummary'
 import { resultFromHistory, type WorkoutResult } from './workoutShare'
 import type { ProfileData, Recommendation } from './profile'
 import Library from './Library'
 import { api, postJson, publicGet, tg } from './telegram'
-import { lastLabel, nextDay, type Effort, type Last, type Program, type ProgramDay, type PlannedExercise, type WorkoutLog } from './types'
+import { lastLabel, nextDay, scheduleLabel, formatTrainingDate, type Effort, type Last, type Program, type ProgramDay, type PlannedExercise, type WorkoutLog } from './types'
 import Empty from './Empty'
 import { MUSCLES_BY_NAME } from './exerciseMuscles'
 import { ExercisePlan, ExerciseNote } from './ExercisePoster'
 import exerciseCatalog from '../../content/exercises/exercises.json'
 import KettlebellExercise, { getExerciseGuideImage, hasExerciseGuide } from './KettlebellExercise'
-import ProgramBuilder, { type ExerciseOption, type ProgramDraft } from './ProgramBuilder'
+import ProgramBuilder, { type ExerciseOption, type ProgramDraft, type VerifiedTrainingRequest } from './ProgramBuilder'
 import { advice, deloadWeight, nextWeight, warmup } from './progression'
 import { trainingToday, type TrainingToday } from './trainingToday'
 import MuscleReadiness from './MuscleReadiness'
@@ -50,7 +58,10 @@ function ExerciseThumbnail({ name, index }: { name: string; index: number }) {
   </span>
 }
 
-export default function Workouts({ programs, logs, programId, onSelectProgram, canEdit, onChanged, recommended = null, onProgramsChange, onRecord, profile = null, onMinimize }: {
+export default function Workouts({ programs, logs, programId, onSelectProgram, canEdit, onChanged, recommended = null, onProgramsChange, onRecord, profile = null, onMinimize, openAdaptiveOnEntry, onAdaptiveEntryClose, onTrainingIntake }: {
+  openAdaptiveOnEntry?: 'profile' | 'onboarding' | null
+  onAdaptiveEntryClose?: (returnToProfile:boolean) => void
+  onTrainingIntake?: (intake: TrainingIntake) => void
   onMinimize?: () => void // leave a workout open and go to Home
   onRecord?: (text: string) => void // a personal record: confetti in the app
   profile?: ProfileData | null // equipment and level for "Собрать тренировку"
@@ -58,26 +69,30 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   programs: Program[] | null
   logs: WorkoutLog[]
   programId: number | null
-  onSelectProgram: (id: number | null) => void
+  onSelectProgram: (id: number | null, sync?:boolean) => void
   canEdit: boolean
   onChanged: (xp: number) => void
   onProgramsChange?: (programs: Program[]) => void
 }) {
   const [coachOpen, setCoachOpen] = useState(false)
-  const [extraView, setExtraView] = useState<'readiness' | 'days' | 'history' | null>(null)
+  const [extraView, setExtraView] = useState<'readiness' | 'days' | 'history' | 'program-info' | 'schedule' | null>(null)
   const [historyLog, setHistoryLog] = useState<WorkoutLog | null>(null)
-  const [historySets, setHistorySets] = useState<{ id: number; name: string; set_number: number; reps: number | null; duration_seconds: number | null; weight_kg: number }[] | null>(null)
+  const [historySets, setHistorySets] = useState<{ id: number; name: string; set_number: number; reps: number | null; duration_seconds: number | null; weight_kg: number; assistance?: string | null }[] | null>(null)
   const [historyError, setHistoryError] = useState(false)
   const [historyResult, setHistoryResult] = useState<WorkoutResult | null>(null)
-  const [personalList, setPersonalList] = useState(false)
-  const [making, setMaking] = useState(false)
-  const [makeError, setMakeError] = useState('')
+  const [personalList, setPersonalList] = useState(openAdaptiveOnEntry==='onboarding')
+  const [openAdaptive, setOpenAdaptive] = useState(Boolean(openAdaptiveOnEntry))
+  const [nextIntake,setNextIntake]=useState<TrainingIntake|undefined>()
+  const [adaptiveSource,setAdaptiveSource]=useState<Program|null>(null)
+  function openPlan(source:Program|null, intake?:TrainingIntake){setAdaptiveSource(source);setNextIntake(intake);setOpenAdaptive(true);setExtraView(null);setCoachOpen(false)}
+  function closePlan(saved=false){setOpenAdaptive(false);setNextIntake(undefined);setAdaptiveSource(null);if(openAdaptiveOnEntry)onAdaptiveEntryClose?.(!saved && openAdaptiveOnEntry==='profile')}
+  function newAdaptiveGoal(intake?:TrainingIntake){openPlan(program??null,intake)}
   const [past, setPast] = useState<number | null>(null) // a program day being written in afterwards
   useEffect(() => {
     if (!historyLog) return
     let active = true
     setHistorySets(null); setHistoryError(false)
-    api<{ sets: { id: number; name: string; set_number: number; reps: number | null; duration_seconds: number | null; weight_kg: number }[] }>(`/api/workout-logs/${historyLog.id}`)
+    api<{ sets: { id: number; name: string; set_number: number; reps: number | null; duration_seconds: number | null; weight_kg: number; assistance?: string | null }[] }>(`/api/workout-logs/${historyLog.id}`)
       .then(data => { if (active) { if (data) setHistorySets(data.sets); else setHistoryError(true) } })
       .catch(() => { if (active) setHistoryError(true) })
     return () => { active = false }
@@ -128,32 +143,15 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
       return
     }
     const path = target === 'new' ? '/api/programs' : `/api/programs/${(target as Program).id}`
-    const result = await api<Program>(path, { ...postJson(draft), method: target === 'new' ? 'POST' : 'PUT' })
-    if (!result) throw new Error('No account')
+    const result = await api<Program>(path, { ...postJson(target==='new' && draft.adaptive && (draft.training_request || draft.source_program_id) ? {...draft,activate:true} : draft), method: target === 'new' ? 'POST' : 'PUT' })
+    if (!result) throw new Error('Не удалось сохранить программу')
+    if (target === 'new' && draft.adaptive && draft.training_intake) onTrainingIntake?.(draft.training_intake)
     onProgramsChange?.([...(programs ?? []).filter(p => p.id !== result.id), result])
-    onSelectProgram(result.id)
+    onSelectProgram(result.id, !(target==='new' && draft.adaptive && (draft.training_request || draft.source_program_id)))
     setEditing(null)
   }
 
-  async function generate() {
-    setMaking(true); setMakeError('')
-    try {
-      const result = await api<Program>('/api/programs/generate', { method: 'POST' })
-      if (result) {
-        onProgramsChange?.([...(programs ?? []).filter(p => p.id !== result.id), result])
-        onSelectProgram(result.id)
-        setPersonalList(false)
-      }
-    } catch (e) { setMakeError(e instanceof Error ? e.message : 'Не получилось собрать программу') } finally { setMaking(false) }
-  }
-  const makeButton = canEdit && profile && <>
-    <button className="card program-pick" disabled={making} onClick={generate}>
-      <span className="program-pick-icon" aria-hidden="true"><Icon name="target" size={26} /></span>
-      <span className="program-pick-text"><b>{making ? 'Собираю…' : 'Собрать под тебя'}</b><span className="sub">По анкете: цель, зал, дни, время, травмы</span></span>
-      <Chevron dir="right" />
-    </button>
-    {makeError && <p className="error" role="alert">{makeError}</p>}
-  </>
+  const makeButton = canEdit && profile && <button className="btn" onClick={()=>openPlan(null)}>Создать персональную программу</button>
 
   if (editing) return <ProgramBuilder exercises={exercises} initial={editing === 'new' ? undefined : editing} onSave={saveProgram} onCancel={() => setEditing(null)} onCreateExercise={async name => {
     if (!canEdit) {
@@ -173,6 +171,15 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
 
   if (historyResult) return <WorkoutSummary result={historyResult} records={[]} onExit={() => { setHistoryResult(null); setHistoryLog(null) }} />
   if (programs === null) return <><h1>Тренировки</h1><p className="sub">Загружаем программы…</p></>
+
+  if (openAdaptive && profile) {
+    const seed=adaptiveSource??(openAdaptiveOnEntry==='onboarding'?null:program)
+    const request=seed?.training_context?.request
+    const initialRequest:VerifiedTrainingRequest|undefined=request ? {...request,benchmarks:request.benchmarks??{},cycle_weeks:(seed?.cycle?.weeks??request.cycle_weeks??8) as 4|8|12,schedule:seed?.schedule??request.schedule,session_minutes:seed?.training_context?.session_minutes??request.session_minutes}:undefined
+    return <div className="personal-programs intent-layout">
+      <TrainingIntentPreview initiallyOpen startEditing={Boolean(nextIntake)} canChange={canEdit && !session && !loadActive()} readOnlyReason={session || loadActive() ? 'Заверши текущую тренировку, чтобы изменить её программу.' : undefined} initialRequest={initialRequest} profileGoal={profile.goal} profileSex={profile.sex} initialIntake={nextIntake??(initialRequest?undefined:profile.training_intake)} profileEquipment={profile.equipment} profileMinutes={profile.session_minutes} profileTrainingDays={profile.training_days} profileSessions={profile.sessions_per_week} replacing={!!seed} sourceName={seed?programLabel(seed):undefined} onCancel={()=>closePlan()} onSave={async draft=>{await saveProgram(draft,'new');closePlan(true);setPersonalList(false)}}/>
+    </div>
+  }
 
   if (session && program) {
     return <Session program={program} day={session} onExit={() => morph(() => { saveActive(null); setSession(null) })} onChanged={onChanged} onRecord={onRecord} onMinimize={onMinimize} />
@@ -203,15 +210,17 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   }
 
   if (personalList) return <div className="personal-programs">
-    <div className="card-head programs-page-head"><h1>Программы</h1><button className="link" onClick={() => setPersonalList(false)}>Назад</button></div>
+    <div className="card-head programs-page-head"><h1>Программы</h1><button className="link" onClick={() => { setOpenAdaptive(false); setNextIntake(undefined); setPersonalList(false) }}>Назад</button></div>
     <div className="personal-programs-list">
       {makeButton}
       <div className="programs-section-title"><h2>Мои программы</h2><span className="sub">{programs.filter(p => p.is_personal).length}</span></div>
       {!programs.some(p => p.is_personal) && <div className="programs-empty"><p>У тебя пока нет своих программ</p><span className="sub">Создай программу под свои тренировки</span></div>}
       {programs.filter(p => p.is_personal).map(p => <section className={p.id === programId ? 'card program-card is-selected' : 'card program-card'} key={p.id}>
         <div className="card-head"><h2>{programLabel(p)}</h2>{p.id === programId && <span className="program-selected">✓ Выбрана</span>}</div>
-        <span className="sub">Тренировок: {p.days.length}</span>
-        <div className="program-card-actions"><button className="program-select" onClick={() => { onSelectProgram(p.id); setPersonalList(false) }}>{p.id === programId ? 'Открыть' : 'Выбрать'}</button>{(canEdit || p.id < 0) && <button className="link" onClick={() => openBuilder(p)}>Изменить</button>}</div>
+        <span className="sub">Тренировок: {p.days.length}{p.schedule ? ` · ${scheduleLabel(p.schedule.kind)}` : ""}</span>
+        <div className="program-card-actions"><button className="program-select" onClick={() => { onSelectProgram(p.id); setPersonalList(false) }}>{p.id === programId ? 'Открыть' : 'Выбрать'}</button>{(canEdit || p.id < 0) && (p.goal === 'nextly_adaptive_v1'
+          ? <button className="link" onClick={() => {openPlan(p)}}>Мои цели</button>
+          : <button className="link" onClick={() => openBuilder(p)}>Изменить</button>)}</div>
       </section>)}
       {programs.some(p => !p.is_personal) && <div className="programs-section-title"><h2>Готовые программы</h2></div>}
       {(() => {
@@ -234,7 +243,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
               {items.map(p => <section className={p.id === programId ? 'card program-card is-selected' : 'card program-card'} key={p.id}>
                 <div className="card-head"><h2>{programLabel(p)}</h2>{p.id === programId && <span className="program-selected">✓ Выбрана</span>}</div>
                 {p.id === recommended?.program_id && <span className="chip chip-accent">★ Подходит тебе</span>}
-                <div className="program-card-actions"><button className="link" onClick={() => setPreviewProgramId(p.id)}>Посмотреть тренировки</button><button className="program-select" onClick={() => { onSelectProgram(p.id); setPersonalList(false) }}>{p.id === programId ? 'Открыть' : 'Выбрать'}</button></div>
+                <div className="program-card-actions"><button className="program-select" onClick={() => { if (p.id === programId) setPersonalList(false); else setPreviewProgramId(p.id) }}>{p.id === programId ? 'Открыть' : 'Посмотреть тренировки'}</button></div>
               </section>)}
             </div>
           </details>
@@ -254,7 +263,9 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   if (!program) {
     // First visit: open a suggested program to review its workouts before choosing it.
     const ready = (programs ?? []).filter((p) => !p.is_personal)
-    const picks = [...ready.filter((p) => p.id === recommended?.program_id), ...ready.filter((p) => p.id !== recommended?.program_id && p.level === 'beginner')].slice(0, 3)
+    const picks = profile
+      ? ready.filter(p => p.id === recommended?.program_id)
+      : ready.filter(p => p.name === 'Домашняя тренировка (без инвентаря)')
     return <><h1>Тренировки</h1>
       {makeButton}
       {picks.length > 0 && <section className="program-picks" aria-label="С чего начать">
@@ -271,9 +282,25 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   }
 
   const next = nextDay(program, logs)
+  const finishedCycle = program.cycle?.next_day_id === null
   return (
     <>
-      <section className="card workout-feature workout-feature-efficient">
+      <section className="workout-program-navigation" aria-label="Текущая программа">
+        <button type="button" className="workout-program-link" aria-label="О программе" onClick={()=>setExtraView('program-info')}><span><small>О ПРОГРАММЕ</small><strong>{programLabel(program).replace(/^Мой план · /,'')}</strong></span><Chevron dir="right"/></button>
+        {canEdit&&program.is_personal&&program.cycle&&!finishedCycle&&<button type="button" className="workout-schedule-link" aria-label="Изменить график" onClick={()=>setExtraView('schedule')}><Icon name="clock" size={22}/><span>График{program.schedule?.next_date&&<small>{formatTrainingDate(program.schedule.next_date)}</small>}</span></button>}
+      </section>
+      {finishedCycle ? <section className="card">
+        <h2>Цикл завершён</h2>
+        <p className="sub">Все круги плана закрыты. История сохранена.</p>
+        {canEdit && program.goal === 'nextly_adaptive_v1' && <TrainingBlockReview key={program.id} programId={program.id}
+          onSave={draft=>saveProgram(draft,'new')} onNewGoal={newAdaptiveGoal}/>}
+        {canEdit && program.goal !== 'nextly_adaptive_v1' && <button className="btn" onClick={() => setPersonalList(true)}>К программам</button>}
+      </section> : <section className="card workout-feature workout-feature-efficient">
+        {program.strength_target?.reached && <div className="card">
+          <p>Силовая цель отмечена в журнале. Можно продолжить этот цикл или выбрать следующую цель.</p>
+          {canEdit && program.goal === 'nextly_adaptive_v1' && <TrainingBlockReview key={program.id} programId={program.id}
+            onSave={draft=>saveProgram(draft,'new')} onNewGoal={newAdaptiveGoal}/>}
+        </div>}
         <WorkoutPreview day={next} onRecord={canEdit ? () => setPast(next.id) : undefined} />
         <div className="list">
           {next.exercises.map((e, i) => (
@@ -288,17 +315,20 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
             </button>
           ))}
         </div>
+        {canEdit && program.goal === 'nextly_adaptive_v1' && <TrainingFeedback
+          programId={program.id} day={next} revision={logs.find(l => l.completed_at)?.id} />}
         {canEdit
           ? <button className="btn workout-start" onClick={() => morph(() => setSession(next))}>Начать тренировку</button>
           : <p className="sub">Демо-режим: чтобы записывать тренировки, открой приложение из Telegram.</p>}
-      </section>
+      </section>}
 
       <NexAssistant role="Твой тренер" title="Меню тренера" detail="Программы, упражнения и история"
         open={coachOpen} onToggle={() => setCoachOpen(v => !v)}>
         <div className="nex-choices workout-choices">
           <h3>План тренировок</h3>
           <button onClick={() => setPersonalList(true)}><Icon name="dumbbell" />Программы</button>
-          {canEdit && program.days.length > 1 && <button onClick={() => setExtraView('days')}><Icon name="repeat" />Другие дни программы</button>}
+          {canEdit && profile && <button onClick={()=>openPlan(program)}><Icon name="target" />Мои цели</button>}
+          {canEdit && !finishedCycle && program.days.length > 1 && <button onClick={() => setExtraView('days')}><Icon name="repeat" />Другие дни программы</button>}
           <button onClick={() => setLibrary('build')}><Icon name="target" />Собрать тренировку</button>
           <h3>Техника и прогресс</h3>
           <button onClick={() => setLibrary('browse')}><Icon name="book" />Упражнения</button>
@@ -313,10 +343,12 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
             <ExercisePlan exercise={guideExercise} />
             <ExerciseNote text={guideExercise.notes} />
           </Sheet>)}
-      {extraView && <Sheet smooth title={extraView === 'readiness' ? 'Готовность мышц' : extraView === 'days' ? 'Другие дни программы' : 'История тренировок'} onClose={() => setExtraView(null)}>
+      {extraView && <Sheet smooth title={extraView === 'readiness' ? 'Готовность мышц' : extraView === 'days' ? 'Другие дни программы' : extraView === 'program-info' ? 'О программе' : extraView === 'schedule' ? 'График тренировок' : 'История тренировок'} onClose={() => setExtraView(null)}>
+      {extraView === 'program-info' && <ProgramPassport program={program} title={programLabel(program)} onSchedule={canEdit&&program.is_personal&&program.cycle&&!finishedCycle?()=>setExtraView('schedule'):undefined}/>}
+      {extraView === 'schedule' && <ScheduleEditor key={program.id} program={program} onSaved={updated=>onProgramsChange?.((programs??[]).map(p=>p.id===updated.id?updated:p))}/>}
       {extraView === 'readiness' && canEdit && <MuscleReadiness upcoming={[...new Set(next.exercises.flatMap((e) => MUSCLES_BY_NAME.get(e.name.toLocaleLowerCase('ru-RU')) ?? []))]} />}
 
-      {extraView === 'days' && canEdit && program.days.length > 1 && (
+      {extraView === 'days' && canEdit && !finishedCycle && program.days.length > 1 && (
         <section className="card">
           <h2>Другие дни программы</h2>
           <div className="list">
@@ -331,7 +363,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
       )}
 
       {extraView === 'history' && <section className="card">
-        <div className="card-head"><h2>История</h2>{canEdit && <button className="link" onClick={() => setPast(next.id)}>+ Добавить тренировку</button>}</div>
+        <div className="card-head"><h2>История</h2>{canEdit && !finishedCycle && <button className="link" onClick={() => setPast(next.id)}>+ Добавить тренировку</button>}</div>
         {logs.length === 0 ? <Empty nex="workout-done" title="Здесь будет история тренировок" text="Проведи первую: подходы и веса сохранятся, а в следующий раз подскажем, с чего начать." /> : (
           <div className="list">
             {logs.slice(0, 10).map((l) => (
@@ -347,7 +379,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
       </Sheet>}
       {historyLog && <Sheet title="Тренировка" onClose={() => setHistoryLog(null)}>
         <h2>{historyLog.title}</h2><p className="sub">{dateRu(historyLog.started_at)} · подходов: {historyLog.sets}</p>
-        {historyError ? <p className="error" role="alert">Не удалось загрузить подходы.</p> : !historySets ? <p className="sub">Загрузка…</p> : historySets.length === 0 ? <p className="sub">Подходы не записаны.</p> : <div className="list">{historySets.map(item => <div className="row" key={item.id}><div className="row-main"><div className="row-title">{item.name}</div><div className="row-sub">Подход {item.set_number}</div></div><span className="row-end">{item.duration_seconds != null ? `${item.duration_seconds} сек` : `${item.reps ?? '—'} повт.`}{item.weight_kg ? ` · ${String(item.weight_kg).replace('.', ',')} кг` : ''}</span></div>)}</div>}
+        {historyError ? <p className="error" role="alert">Не удалось загрузить подходы.</p> : !historySets ? <p className="sub">Загрузка…</p> : historySets.length === 0 ? <p className="sub">Подходы не записаны.</p> : <div className="list">{historySets.map(item => <div className="row" key={item.id}><div className="row-main"><div className="row-title">{item.name}</div><div className="row-sub">Подход {item.set_number}</div></div><span className="row-end">{item.duration_seconds != null ? `${item.duration_seconds} сек` : `${item.reps ?? '—'} повт.`}{item.assistance ? ` · ${item.assistance}` : item.weight_kg ? ` · ${String(item.weight_kg).replace('.', ',')} кг` : ''}</span></div>)}</div>}
         {historyLog.completed_at && !historyLog.after && historySets && historySets.length > 0 && !historyError && <button className="btn btn-ghost" onClick={() => setHistoryResult(resultFromHistory(historyLog, historySets))}>Итоги и карточка</button>}
       </Sheet>}
     </>
@@ -362,7 +394,10 @@ const clockLabel = (seconds: number) =>
   `${Math.floor(seconds / 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}`
 const timedExercise = (exercise: PlannedExercise) => exercise.unit === 'seconds' || /сек/i.test(exercise.reps)
 
-type SetState = { reps: string; weight: string; saved: boolean; id?: number }
+const bandAssisted = (e: PlannedExercise) => e.source_id === 'Band_Assisted_Pull-Up'
+const supportSkill = (e: PlannedExercise) => e.source_id==='NEXTLY_Wall_Pushup'?'wall':e.source_id==='Incline_Push-Up'?'incline':null
+const supportLabel = (e: PlannedExercise) => supportSkill(e)==='wall'?'Стопы от стены, см':'Высота опоры, см'
+type SetState = { reps: string; weight: string; assistance?: string; saved: boolean; id?: number }
 
 type Rest = { until: number; total: number; next: string }
 
@@ -378,16 +413,25 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
   // exercises swapped for today only («стойка занята»): by their place in the day; the program stays as it is
   const [swapped, setSwapped] = useState<Record<number, PlannedExercise>>(kept?.swapped ?? {})
   const day = useMemo(() => ({ ...planned, exercises: planned.exercises.map((e, i) => swapped[i] ?? e) }), [planned, swapped])
-  const [swapFor, setSwapFor] = useState<{ ei: number; options: { id: number; name: string; equipment: string[]; is_bodyweight?: boolean }[] | null } | null>(null)
+  const [swapFor, setSwapFor] = useState<{ ei: number; options: { id: number; name: string; source_id?: string | null; is_bodyweight?: boolean; equipment: string[] }[] | null } | null>(null)
   async function openSwap(ei: number) {
     setSwapFor({ ei, options: null })
-    try { setSwapFor({ ei, options: await api<{ id: number; name: string; equipment: string[]; is_bodyweight?: boolean }[]>(`/api/exercises/${day.exercises[ei].exercise_id}/alternatives`) ?? [] }) }
+    try { setSwapFor({ ei, options: await api<{ id: number; name: string; source_id?: string | null; is_bodyweight?: boolean; equipment: string[] }[]>(`/api/exercises/${day.exercises[ei].exercise_id}/alternatives`) ?? [] }) }
     catch { setSwapFor({ ei, options: [] }) }
   }
-  function swap(ei: number, to: { id: number; name: string; is_bodyweight?: boolean } | null) {
-    setSwapped((prev) => { const next = { ...prev }; if (to) next[ei] = { ...planned.exercises[ei], exercise_id: to.id, name: to.name, is_bodyweight: to.is_bodyweight, notes: null, planned_weights: null }; else delete next[ei]; return next })
-    setSets((prev) => prev.map((row, i) => i !== ei ? row : row.map((x) => x.saved ? x : { ...x, weight: '' }))) // its own «в прошлый раз» fills them
+  function swap(ei: number, to: { id: number; name: string; source_id?: string | null; is_bodyweight?: boolean } | null) {
+    setSwapped((prev) => { const next = { ...prev }; if (to) next[ei] = { ...planned.exercises[ei], exercise_id: to.id, name: to.name, source_id: to.source_id, is_bodyweight: to.is_bodyweight, notes: null, planned_weights: null }; else delete next[ei]; return next })
+    setSets((prev) => prev.map((row, i) => i !== ei ? row : (row.length !== planned.exercises[ei].sets || (bandAssisted(planned.exercises[ei]) && swapped[ei]?.source_id === "Pullups"))
+      ? Array.from({length:planned.exercises[ei].sets},()=>({reps:firstNumber(planned.exercises[ei].reps),weight:'',saved:false}))
+      : row.map((x) => x.saved ? x : { ...x, weight: '', assistance: undefined }))) // its own «в прошлый раз» fills them
     setSwapFor(null)
+  }
+  function tryFirstPullup(ei: number) {
+    const target = program.strength_target
+    if (!target || target.reached || sets[ei].some(s => s.saved) || !bandAssisted(day.exercises[ei])) return
+    setSwapped(prev => ({...prev, [ei]: {...planned.exercises[ei], exercise_id:target.exercise_id, source_id:'Pullups', is_bodyweight:true,
+      name:'Подтягивания', sets:1, reps:'1', notes:null, planned_weights:null}}))
+    setSets(prev => prev.map((row,i) => i === ei ? [{reps:'1',weight:'',saved:false}] : row))
   }
   const [rest, setRest] = useState<Rest | null>(() => kept?.rest && kept.rest.until > Date.now() ? kept.rest : null)
   const [now, setNow] = useState(() => Date.now())
@@ -430,6 +474,15 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
   const [sets, setSets] = useState<SetState[][]>(() => kept?.sets ??
     day.exercises.map((e) => Array.from({ length: e.sets }, (_, i) => ({ reps: firstNumber(e.reps), weight: !usesWeight(e) || e.planned_weights?.[i] == null ? '' : String(e.planned_weights[i]), saved: false }))),
   )
+  const changedSets = useRef(new Set<string>())
+  useEffect(() => {
+    if (program.goal !== 'nextly_adaptive_v1' || kept) return
+    let active = true
+    api<Feedback[]>(`/api/programs/${program.id}/days/${day.id}/feedback`).then(rows => {
+      if (rows && active) setSets(prev => fillTrainingTargets(prev, day.exercises, rows, changedSets.current, true))
+    }).catch(() => {}) // manual entry and offline still work
+    return () => { active = false }
+  }, [day, kept, program.goal, program.id])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [last, setLast] = useState<Last>({})
@@ -463,8 +516,10 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
       if (stale || !r) return
       setLast(r)
       setDiary(today)
+      if (program.goal === 'nextly_adaptive_v1') return // don't apply legacy load guesses to the pilot
       // empty weight fields take last time's weight for the same set (or the last set done)
       setSets((prev) => prev.map((row, ei) => {
+        if (bandAssisted(day.exercises[ei])) return row
         const entry = r[day.exercises[ei].exercise_id], done = entry?.sets
         // every set hit the top last time: a bit heavier — not after a short night; a plateau: a lighter day
         const up = today?.short_sleep ? null : nextWeight(done, day.exercises[ei].reps, entry?.effort)
@@ -475,12 +530,14 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
       }))
     }).catch(() => {})  // hint only: the workout works without it
     return () => { stale = true }
-  }, [day])
+  }, [day, program.goal])
 
   const savedCount = sets.flat().filter((s) => s.saved).length
 
-  const update = (ei: number, si: number, patch: Partial<SetState>) =>
+  const update = (ei: number, si: number, patch: Partial<SetState>) => {
+    changedSets.current.add(`${ei}:${si}`)
     setSets((prev) => prev.map((row, i) => (i !== ei ? row : row.map((s, j) => (j === si ? { ...s, ...patch } : s)))))
+  }
 
   // Without a connection the workout goes on: it gets a local id, and it and its sets wait on the phone (offline.ts)
   const [offline, setOffline] = useState(false)
@@ -502,7 +559,13 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
     const s = sets[ei][si]
     const reps = measuredSeconds ?? Number(s.reps)
     const timed = timedExercise(day.exercises[ei])
-    const weight = usesWeight(day.exercises[ei]) && s.weight ? Number(s.weight.replace(',', '.')) : 0
+    const assisted = bandAssisted(day.exercises[ei])
+    const skill = program.goal==='nextly_adaptive_v1' && supportSkill(day.exercises[ei])
+    const setup = assisted || skill
+    if (skill && (!/^\d{1,3}$/.test(s.assistance?.trim() ?? '') || Number(s.assistance)<1 || Number(s.assistance)>300)) return setError('Укажи расстояние до стены или высоту опоры в сантиметрах')
+    if (program.goal === 'nextly_adaptive_v1' && assisted && !s.assistance?.trim()) return setError('Укажи резинку и положение опоры для сравнения нагрузки')
+    if (program.goal === 'nextly_adaptive_v1' && !assisted && exerciseLoad(day.exercises[ei]) === 'external' && !s.weight.trim()) return setError('Укажи фактический рабочий вес в кг, прежде чем сохранять подход')
+    const weight = !assisted && usesWeight(day.exercises[ei]) && s.weight ? Number(s.weight.replace(',', '.')) : 0
     if (!Number.isInteger(reps) || reps <= 0 || reps > (timed ? 86400 : 500)) return setError(timed ? 'Время: укажи секунды' : 'Повторы: целое число от 1 до 500')
     if (!Number.isFinite(weight) || weight < 0 || weight > 500) return setError('Вес: от 0 до 500 кг')
     setError('')
@@ -511,7 +574,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
       const id = await ensureLog()
       const local = localId()
       const sent = await sendOrQueue<{ id: number; record: { kind: string } | null }>({ path: `/api/workout-logs/${id}/sets`, local, kind: 'workout',
-        name: day.exercises[ei].name, body: { exercise_id: day.exercises[ei].exercise_id, set_number: si + 1, ...(timed ? { duration_seconds: reps } : { reps }), weight_kg: weight } }, send)
+        name: day.exercises[ei].name, body: { exercise_id: day.exercises[ei].exercise_id, set_number: si + 1, ...(timed ? { duration_seconds: reps } : { reps }), weight_kg: weight, ...(setup && s.assistance?.trim() ? {assistance: s.assistance.trim()} : {}) } }, send)
       const r = sent.queued ? null : sent.value
       setOffline(sent.queued)
       update(ei, si, { saved: true, reps: String(reps), id: sent.queued ? local : r?.id })
@@ -519,6 +582,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
       const time = Date.now()
       setNow(time)
       setTimer({ phase: 'rest', end: time + rest * 1000, result: `Подход ${si + 1} · ${reps} ${timed ? 'с' : 'повт.'}`, ei, si })
+      if (setup && s.assistance?.trim()) setSets(prev => prev.map((row, i) => i !== ei ? row : row.map((x, j) => j > si && !x.saved && x.assistance === undefined ? { ...x, assistance: s.assistance } : x)))
       if (weight) setSets(prev => prev.map((row, i) => i !== ei ? row : row.map((x, j) => j > si && !x.saved && x.weight === '' ? { ...x, weight: s.weight } : x)))
       if (r?.record) { onRecord?.(`Личный рекорд: ${day.exercises[ei].name}`); setRecords((x) => x.includes(day.exercises[ei].name) ? x : [...x, day.exercises[ei].name]) }
       const nextName = day.exercises[ei + 1]?.name ?? day.exercises[ei].name
@@ -599,7 +663,11 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
   }, [allSetsDone, busy, summary, logId])
 
   useEffect(() => { // kept on the phone as it goes; cleared on «Назад» and at the summary
-    if (summary) return
+    if (summary) {
+      const active = loadActive()
+      if (active?.programId===program.id && active.dayId===day.id) saveActive(null)
+      return
+    }
     const workClock = timer?.phase === 'work' ? { exercise: timer.exercise, set: timer.set, start: timer.start, stoppedSeconds: timer.stoppedSeconds } : null
     const restClock = timer?.phase === 'rest' ? { end: timer.end, result: timer.result, ei: timer.ei, si: timer.si } : null
     saveActive({ programId: program.id, dayId: day.id, title: day.day_name, logId, startedAt, cur, sets, records, rest, workClock, restClock, swapped })
@@ -647,16 +715,20 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
       {shown.map(([e, ei]) => {
         const nextSet = sets[ei].findIndex(s => !s.saved)
         const timed = timedExercise(e)
-        const weighted = usesWeight(e)
+        const weighted = usesWeight(e) && !bandAssisted(e)
+        const skill = program.goal==='nextly_adaptive_v1' && supportSkill(e)
+        const loadField = weighted || bandAssisted(e) || Boolean(skill)
         const setTable = (
           <>
-          <div className={weighted ? "session-set-labels" : "session-set-labels no-weight"} aria-hidden="true"><span>Подход</span><span>{timed ? 'Время' : 'Повторы'}</span>{weighted && <span>{weightLabel(e)}</span>}<span>Готово</span></div>
+          <div className={loadField ? "session-set-labels" : "session-set-labels no-weight"} aria-hidden="true"><span>Подход</span><span>{timed ? 'Время' : 'Повторы'}</span>{loadField && <span>{bandAssisted(e) ? "Помощь" : skill ? "Опора, см" : weightLabel(e)}</span>}<span>Готово</span></div>
           {sets[ei].map((s, si) => (
-            <div className={`set-row${si === nextSet ? ' current' : ''}${weighted ? '' : ' no-weight'}`} key={si}>
+            <div className={`set-row${si === nextSet ? ' current' : ''}${loadField ? '' : ' no-weight'}`} key={si}>
               <span className="sub">{si + 1}</span>
               <div className="input-wrap"><input inputMode="numeric" aria-label={`${e.name}, подход ${si + 1}, ${timed ? 'секунды' : 'повторы'}`} value={s.reps}
                 disabled={s.saved} onChange={(ev) => update(ei, si, { reps: ev.target.value })} /><i>{timed ? 'сек' : 'повт.'}</i></div>
-              {weighted && <div className="input-wrap"><input inputMode="decimal" aria-label={`${e.name}, подход ${si + 1}, вес`} value={s.weight}
+              {bandAssisted(e) ? <div className="input-wrap band-setup"><input aria-label={`${e.name}, подход ${si + 1}, помощь резинки`} value={s.assistance ?? ''}
+                disabled={s.saved} maxLength={80} placeholder="Цвет, опора" onChange={ev => update(ei, si, {assistance:ev.target.value})} /></div> : skill ? <div className="input-wrap band-setup"><input aria-label={`${e.name}, подход ${si + 1}, ${supportLabel(e)}`} inputMode="numeric" maxLength={3} value={s.assistance??''} disabled={s.saved} onChange={ev=>update(ei,si,{assistance:ev.target.value})}/><i>см</i></div> :
+              weighted && <div className="input-wrap"><input inputMode="decimal" aria-label={`${e.name}, подход ${si + 1}, вес`} value={s.weight}
                 disabled={s.saved} placeholder="0" onChange={(ev) => update(ei, si, { weight: ev.target.value })} /><i>кг</i></div>}
               <button className="check" aria-label={`Сохранить подход ${si + 1}`} aria-pressed={s.saved}
                 disabled={s.saved || busy || timer?.phase === 'work'} onClick={() => saveSet(ei, si)}>✓</button>
@@ -695,17 +767,27 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
               <b>{e.sets} {plural(e.sets, 'подход', 'подхода', 'подходов')}: {repsLabel(e.reps)} {timed ? /сек/i.test(e.reps) ? '' : 'секунд' : 'повторений'}</b>
               {e.rest_seconds > 0 && <span>Отдых <strong>{e.rest_seconds} с</strong></span>}
             </div>
+            {program.goal === 'nextly_adaptive_v1' && e.notes && <p className="sub session-calibration-note">{e.notes}</p>}
             {e.superset && !timed && <small className="sub">{program.name.startsWith('Гиря ·') ? 'Круг' : 'Суперсет'} {e.superset}</small>}
 
             {swapped[ei] && <small className="sub">На сегодня вместо «{planned.exercises[ei].name}»</small>}
+            {swapped[ei]?.source_id === 'Pullups' && bandAssisted(planned.exercises[ei]) && !sets[ei].some(s=>s.saved) &&
+              <button className="link" onClick={()=>swap(ei,null)} disabled={busy}>Вернуться к резинке</button>}
+            {bandAssisted(e) && <small className="sub">Укажи свою резинку и опору: стопа или колено. Сравниваем только одинаковые условия.</small>}
+            {skill && <small className="sub">Запиши {supportSkill(e)==='wall'?'расстояние стоп от стены':'высоту устойчивой опоры'}; только одинаковые условия можно сравнивать.</small>}
+            {bandAssisted(e) && program.strength_target && !program.strength_target.reached
+              && program.strength_target.reps === 1 && program.strength_target.weight_kg === 0
+              && !program.days.some(d=>d.exercises.some(x=>x.exercise_id === program.strength_target?.exercise_id))
+              && !sets[ei].some(s=>s.saved) && <><button className="link" disabled={busy} onClick={()=>tryFirstPullup(ei)}>Попробовать одно подтягивание без резинки</button>
+              <small className="sub">Только если уверен в чистом повторе после разминки. Не получилось — верни резинку.</small></>}
             {last[e.exercise_id]?.sets.length ? (
               <div className="sub session-last">Прошлый результат ({new Date(last[e.exercise_id].date + 'T12:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}): {lastLabel(last[e.exercise_id].sets.map(set => weighted ? set : { ...set, weight_kg: 0 })).replace(/(\d+) повт\./g, (_, n) => `${n} ${plural(Number(n), 'повторение', 'повторения', 'повторений')}`)}</div>
             ) : null}
-            {weighted && (nextWeight(last[e.exercise_id]?.sets, e.reps, last[e.exercise_id]?.effort) ? (diary?.short_sleep
+            {weighted && !bandAssisted(e) && program.goal !== 'nextly_adaptive_v1' && (nextWeight(last[e.exercise_id]?.sets, e.reps, last[e.exercise_id]?.effort) ? (diary?.short_sleep
               ? <div className="session-up">Ты спал меньше 6 часов — сегодня без прибавки, держим вес прошлой тренировки.</div>
               : <div className="session-up">Все подходы были по {e.reps.match(/\d+/g)?.pop()} — сегодня попробуй {String(nextWeight(last[e.exercise_id]?.sets, e.reps, last[e.exercise_id]?.effort)).replace('.', ',')} кг</div>
             ) : advice(last[e.exercise_id], e.reps) && <div className="session-up">{advice(last[e.exercise_id], e.reps)}</div>)}
-            {weighted && !timed && !sets[ei].some((x) => x.saved) && warmup(Number(sets[ei][0]?.weight.replace(',', '.'))).length > 0 &&
+            {weighted && !bandAssisted(e) && !timed && !sets[ei].some((x) => x.saved) && warmup(Number(sets[ei][0]?.weight.replace(',', '.'))).length > 0 &&
               <div className="sub session-warmup">Разминка перед рабочим весом: {warmup(Number(sets[ei][0].weight.replace(',', '.'))).map((w) => `${String(w.weight).replace('.', ',')} кг × ${w.reps}`).join(', ')}</div>}
           </div>
           {timed ? <>
@@ -717,8 +799,8 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
             <details className="session-manual"><summary><Icon name="settings" size={17} /><span>{weighted ? 'Вес и подходы' : 'Все подходы'}</span><Chevron dir="right" /></summary>{setTable}</details>
           </> : list ? setTable : <>
             {sets[ei].some(s => s.saved) && <div className="session-splits">{sets[ei].map((s, i) => s.saved &&
-              <span key={i}>✓ {i + 1} · {s.reps}{weighted && s.weight && s.weight !== '0' ? ` × ${s.weight}` : ''}</span>)}</div>}
-            <details className="session-manual"><summary><Icon name="settings" size={17} /><span>Все подходы</span><Chevron dir="right" /></summary>{setTable}</details>
+              <span key={i}>✓ {i + 1} · {s.reps}{s.assistance ? ` · ${s.assistance}${skill ? " см" : ""}` : weighted && s.weight && s.weight !== '0' ? ` × ${s.weight}` : ''}</span>)}</div>}
+            <details className="session-manual" open={bandAssisted(e) || undefined}><summary><Icon name="settings" size={17} /><span>Все подходы</span><Chevron dir="right" /></summary>{setTable}</details>
           </>}
           {!timed && !list && (() => {
             const si = sets[ei].findIndex((x) => !x.saved)
@@ -726,6 +808,16 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
             const s = sets[ei][si], timed = timedOf(ei)
             return (
               <div className="session-dock">
+                {skill && <label className="sub input-wrap">{supportLabel(e)}
+                    <input aria-label="Опора следующего подхода, см" inputMode="numeric" maxLength={3} placeholder="см" value={s.assistance??''}
+                      onChange={event=>update(ei,si,{assistance:event.target.value})} /><i>см</i>
+                  </label>}
+                {program.goal === 'nextly_adaptive_v1' && !bandAssisted(e) && exerciseLoad(e)==='external' &&
+                  <label className="sub input-wrap">Рабочий вес
+                    <input aria-label="Вес следующего подхода, кг" inputMode="decimal" placeholder="кг" value={s.weight}
+                      onChange={event=>update(ei,si,{weight:event.target.value})} />
+                    <i>кг</i>
+                  </label>}
                 <button className="btn set-go" disabled={busy} onClick={() => saveSet(ei, si)} aria-label={`Отметить подход ${si + 1}: ${s.reps || '—'} ${timed ? 'с' : 'повт.'}${weighted && !timed && s.weight && s.weight !== '0' ? ` × ${s.weight} кг` : ''}`}>
                   <span>{s.reps || '—'} {timed ? 'секунд' : plural(Number(s.reps), 'повторение', 'повторения', 'повторений')}</span>{weighted && s.weight && Number(s.weight.replace(',', '.')) > 0 && <small className="set-go-weight">{s.weight.replace('.', ',')} кг</small>}<span className="set-go-tick" aria-hidden="true">✓</span>
                 </button>

@@ -3,7 +3,7 @@ import type { PlannedExercise } from './types'
 // Saved sets are on the server already; this keeps what is only on screen (inputs, current exercise, rest).
 export type ActiveWorkout = {
   programId: number; dayId: number; title: string; logId: number | null; startedAt: number; cur: number
-  sets: { reps: string; weight: string; saved: boolean; id?: number }[][]
+  sets: { reps: string; weight: string; assistance?: string; saved: boolean; id?: number }[][]
   records: string[]; rest: { until: number; total: number; next: string } | null
   workClock?: { exercise: number; set: number; start: number; stoppedSeconds?: number } | null
   restClock?: { end: number; result: string; ei: number; si: number } | null // the «Отдых» clock over the set table

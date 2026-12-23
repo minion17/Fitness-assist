@@ -16,12 +16,20 @@ export type FoodItem = Macros & { id: number; meal_type: MealType; snack_slot?: 
 export type FoodDay = { date: string; items: FoodItem[]; totals: Macros }
 
 export type PlannedExercise = {
-  exercise_id: number; name: string; is_bodyweight?: boolean; sets: number; reps: string; rest_seconds: number; notes: string | null; unit?: 'reps' | 'seconds'; superset?: number | null; planned_weights?: (number | null)[] | null
+  exercise_id: number; name: string; source_id?: string | null; is_bodyweight?: boolean; sets: number; reps: string; rest_seconds: number; notes: string | null; unit?: 'reps' | 'seconds'; superset?: number | null; planned_weights?: (number | null)[] | null
 }
-export type ProgramDay = { id: number; day_name: string; day_order: number; exercises: PlannedExercise[] }
+export type ProgramDay = { id: number; day_name: string; day_order: number; estimated_minutes?: number; exercises: PlannedExercise[] }
+export type TrainingSchedule = {kind:'weekly'; weekdays:number[]} | {kind:'flexible';sessions:number;anchor?:string}
+  | {kind:'2_2';anchor:string} | {kind:'7_7';anchor:string;sessions:number}
+export const scheduleLabel = (kind: TrainingSchedule['kind']) => ({weekly:'По дням недели',flexible:'Свободный график','2_2':'2/2','7_7':'Вахта 7/7'}[kind])
+export const formatTrainingDate = (iso: string) => iso.slice(8,10)+'.'+iso.slice(5,7)
 export type Program = {
   id: number; name: string; goal: string; level: string; days_per_week: number; description: string | null; is_personal?: boolean
   days: ProgramDay[]
+  schedule?: (TrainingSchedule & {next_date:string | null}) | null
+  cycle?: { weeks: number; completed_rounds: number; next_day_id: number | null; completed_by_day?: Record<number,number> } | null
+  strength_target?: { exercise_id: number; weight_kg: number; reps: number; reached: boolean } | null
+  training_context?: { origin:string; request?:Partial<import("./ProgramBuilder").VerifiedTrainingRequest> & Pick<import("./ProgramBuilder").VerifiedTrainingRequest,"goal"|"priority"|"equipment">; session_minutes?:number; quality?:{status:string;limitations:{code:string;message:string}[];sets_per_rotation:Record<string,number>}; source_program_id?:number }
 }
 
 export type WorkoutLog = {
@@ -39,6 +47,8 @@ export function mealNow(hour = new Date().getHours()): MealType {
 
 /** Next day of the program after the last completed one (wraps around). */
 export function nextDay(program: Program, logs: WorkoutLog[]): ProgramDay {
+  const prescribed = program.days.find(d => d.id === program.cycle?.next_day_id)
+  if (prescribed) return prescribed
   const ids = new Set(program.days.map((d) => d.id))
   const last = logs.find((l) => l.completed_at && l.program_day_id !== null && ids.has(l.program_day_id))
   if (!last) return program.days[0]
@@ -81,13 +91,13 @@ export function latestValues(ms: Measurement[]): Partial<Record<MeasureKey, { va
 }
 
 // "В прошлый раз": sets from the latest workout with this exercise (GET /api/exercises/last)
-export type LastSet = { reps: number | null; duration_seconds: number | null; weight_kg: number }
+export type LastSet = { reps: number | null; duration_seconds: number | null; weight_kg: number; assistance?: string | null }
 export type Effort = 'easy' | 'ok' | 'hard'
 export type Last = Record<string, { date: string; sets: LastSet[]; effort?: Effort | null; history?: { weight_kg: number; reps: number }[] }>
 
 const kg = (n: number) => n.toLocaleString('ru-RU', { maximumFractionDigits: 2 })
 export function lastLabel(sets: LastSet[]): string {
-  const one = (x: LastSet) => x.duration_seconds != null ? `${x.duration_seconds} с${x.weight_kg ? ` · ${kg(x.weight_kg)} кг` : ''}`
+  const one = (x: LastSet) => x.assistance ? `${x.reps} повт. · ${x.assistance}` : x.duration_seconds != null ? `${x.duration_seconds} с${x.weight_kg ? ` · ${kg(x.weight_kg)} кг` : ''}`
     : x.weight_kg ? `${kg(x.weight_kg)} кг × ${x.reps}` : `${x.reps} повт.`
   const parts = sets.map(one)
   if (parts.every((p) => p === parts[0])) return parts.length > 1 ? `${parts.length} подх. по ${parts[0]}` : parts[0]

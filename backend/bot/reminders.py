@@ -141,13 +141,25 @@ async def workout_card(session, user: User, p: Profile, today: date) -> Render:
     """The poster: this week's workouts done of those planned, and today's — time, rough burn, the day of the plan."""
     from backend.bot.chat import day_minutes, next_workout
 
+    from backend.database.models import Program, ProgramDay
+    from backend.core.training_schedule import upcoming_dates
+
     monday = today - timedelta(days=today.weekday())
-    done = await session.scalar(select(func.count(WorkoutLog.id)).where(
-        WorkoutLog.user_id == user.id, WorkoutLog.completed_at.is_not(None), WorkoutLog.started_at >= local_start(monday))) or 0
+    program = await session.get(Program,user.program_id) if user.program_id else None
+    planned=len(p.training_days or []) or p.sessions_per_week or (program.days_per_week if program else 1)
+    where=[WorkoutLog.user_id==user.id, WorkoutLog.completed_at.is_not(None),
+           WorkoutLog.started_at>=local_start(monday),WorkoutLog.started_at<local_start(monday+timedelta(days=7))]
+    if program and program.owner_user_id==user.id and program.cycle_weeks:
+        where.append(WorkoutLog.program_day_id.in_(select(ProgramDay.id).where(ProgramDay.program_id==program.id)))
+        if program.training_schedule:
+            dates=upcoming_dates(program.training_schedule,monday,7)
+            planned=sum(monday<=d<monday+timedelta(days=7) for d in dates)
+    starts=(await session.scalars(select(WorkoutLog.started_at).where(*where))).all()
+    done=len({clock.local(at).date() for at in starts})
     day = await next_workout(session, user, p)
     minutes = day_minutes(day) if day else p.session_minutes or 45
-    kcal = round(5 * float(p.weight_kg or 70) * minutes / 60)  # strength training ≈ 5 MET
-    return Render(cards.workout, done, len(p.training_days), minutes, kcal, day.day_name if day else "Своя")
+    kcal = round(5 * float(p.weight_kg or 70) * minutes / 60)  # rough strength estimate, not measured
+    return Render(cards.workout, done, planned, minutes, kcal, day.day_name if day else "Своя")
 
 
 async def day_one(session, user: User, today) -> tuple[str, str, Render, Buttons]:
@@ -422,12 +434,13 @@ async def candidates(session, user: User, cfg: ReminderSettings, now: datetime) 
                         Render(cards.streak, n, week, **look), None))
     if getattr(cfg, "workout", True) and due(cfg.workout_at or "17:30", now):
         p = await session.get(Profile, user.id)
-        if p and p.training_days and now.weekday() in p.training_days:
+        from backend.core.training_schedule import training_due
+        if await training_due(session, user, p, now):
             trained = await session.scalar(select(WorkoutLog.id).where(
                 WorkoutLog.user_id == user.id, WorkoutLog.started_at >= local_start(today)).limit(1))
             if not trained:
-                out.append((f"{today}:workout", "🏋️ Некс зовёт на тренировку: сегодня твой день, веса подставлены с прошлого раза.",
-                            await workout_card(session, user, p, today), [("💪 Начать тренировку", "app:open=workout")]))
+                out.append((f"{today}:workout", "🏋️ Некс зовёт на тренировку: сегодня твой день по плану.",
+                            await workout_card(session, user, p, today) if p else NO_CARD, [("💪 Начать тренировку", "app:open=workout")]))
     if getattr(cfg, "checkin", False) and due(cfg.checkin_at or "09:00", now) and \
             not await session.get(DailyCheckin, (user.id, today)):
         out.append((f"{today}:checkin", "☀️ Доброе утро! Некс на связи: как спалось?", NO_CARD,

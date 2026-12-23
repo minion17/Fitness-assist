@@ -114,6 +114,7 @@ h2 { font-size: 15px; font-weight: 700; }
 .set-row { display: grid; grid-template-columns: 16px 1fr 1fr 44px; gap: 8px; align-items: center; }
 .set-row .input-wrap input { padding: 10px 44px 10px 12px; font-size: 16px; }
 .set-row .input-wrap input:disabled { opacity: .7; }
+.set-row .band-setup input { padding: 10px 8px; font-size: 13px; }
 .check { height: 44px; border-radius: 12px; background: var(--card-2); font-size: 18px; color: var(--muted); }
 .check[aria-pressed='true'] { background: var(--primary-bg); color: var(--primary-fg); }
 
@@ -3425,3 +3426,9 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
    and opens without the springy overshoot */
 .sheet.food-add-sheet { height: 90dvh; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
 .food-add-sheet > * { flex-shrink: 0; }
+
+/* Training goal entry mirrors the same actual target as the My goals sheet. */
+.profile-overview .profile-metrics > button.profile-goal-link { width:100%;text-align:start;cursor:pointer; }
+.profile-goal-link .row-title { display:flex;align-items:center;gap:5px;min-width:0;overflow-wrap:anywhere; }
+.profile-goal-link .row-title > svg { flex:none;color:var(--accent-text); }
+.profile-goal-link:focus-visible { outline:2px solid var(--accent-text);outline-offset:2px; }

@@ -219,12 +219,19 @@ it('каждая карточка вкуса показывает фото бл�
   render(<MealPlan onClose={vi.fn()} />)
   for (let i = 0; i < 12 && !screen.queryByText('Что тебе нравится?'); i++) next()
   fireEvent.click(screen.getByRole('button', { name: 'Все блюда списком' }))
+  // Query the accessibility tree once: hundreds of full-tree scans made this
+  // test time out on slower CI even though every assertion was valid.
+  const images = screen.getAllByRole('img', { name: /^Пример блюда: / })
+  const imagesByName = new Map(images.map(image => [image.getAttribute('aria-label') ?? image.getAttribute('alt'), image]))
+  expect(images).toHaveLength(RECIPES.length)
+  expect(imagesByName.size).toBe(images.length)
   for (const recipe of RECIPES) {
-    const image = screen.getByRole('img', { name: `Пример блюда: ${recipe.name}` })
+    const image = imagesByName.get(`Пример блюда: ${recipe.name}`)
+    expect(image, recipe.id).toBeTruthy()
     const photo = RECIPE_PHOTOS.has(recipe.id)
     expect(photo, recipe.id).toBe(!PHOTO_WANTED.includes(recipe.id)) // every dish has its photo, but the ones being shot
     expect(existsSync(`public/images/recipes/${recipe.id}.jpg`)).toBe(photo)
-    if (photo) expect(image.getAttribute('src')).toBe(`/images/recipes/${recipe.id}.jpg`)
+    if (photo) expect(image?.getAttribute('src')).toBe(`/images/recipes/${recipe.id}.jpg`)
   }
   expect(RECIPES.filter(r => r.meal === 'snack').length).toBeGreaterThanOrEqual(6)
   // a tap marks, a second tap unmarks

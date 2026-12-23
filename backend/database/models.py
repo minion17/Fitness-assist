@@ -51,6 +51,7 @@ class Profile(Base):
     weight_kg: Mapped[float] = mapped_column(Float)
     activity: Mapped[str] = mapped_column(String(16))
     goal: Mapped[str] = mapped_column(String(16))
+    training_intake: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
     # Extended questionnaire (Logos engine). Nullable: profiles saved before it stay valid.
     experience: Mapped[str | None] = mapped_column(String(16))
     equipment: Mapped[list[str] | None] = mapped_column(ARRAY(String))
@@ -203,6 +204,10 @@ class Program(Base):
     goal: Mapped[str] = mapped_column(String(50))
     level: Mapped[str] = mapped_column(String(20))
     days_per_week: Mapped[int] = mapped_column(Integer)
+    cycle_weeks: Mapped[int | None] = mapped_column(Integer)
+    training_schedule: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
+    strength_target: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
+    training_context: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))  # immutable generation provenance for personal adaptive plans
     description: Mapped[str | None] = mapped_column(Text)
     days: Mapped[list["ProgramDay"]] = relationship(cascade="all, delete-orphan", order_by="ProgramDay.day_order")
 
@@ -231,6 +236,7 @@ class ProgramExercise(Base):
     superset: Mapped[int | None] = mapped_column(Integer)
     rest_seconds: Mapped[int] = mapped_column(Integer)
     planned_weights: Mapped[list[float | None] | None] = mapped_column(ARRAY(Float), nullable=True)
+    load_step_kg: Mapped[float | None] = mapped_column(Float)
     notes: Mapped[str | None] = mapped_column(Text)
     position: Mapped[int] = mapped_column(Integer)
     exercise: Mapped[Exercise] = relationship()
@@ -403,6 +409,7 @@ class WorkoutSet(Base):
     reps: Mapped[int | None] = mapped_column(Integer)
     duration_seconds: Mapped[int | None] = mapped_column(Integer)
     weight_kg: Mapped[float] = mapped_column(Float, default=0)
+    assistance: Mapped[str | None] = mapped_column(String(80))  # band/attachment label, never kg
     effort: Mapped[str | None] = mapped_column(String(5))  # how this set felt: easy / ok / hard
 
 

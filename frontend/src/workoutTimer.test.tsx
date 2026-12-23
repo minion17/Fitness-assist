@@ -103,3 +103,43 @@ test.each([20000, -1000])('rest and pending rating restore even after rest expir
   expect(screen.getByRole('group', { name: 'Управление отдыхом' })).toBeTruthy()
   expect(screen.getByRole('button', { name: 'Отменить' })).toBeTruthy()
 })
+
+test('adaptive unknown external load requires explicit weight before saving a set',async()=>{
+  apiMock.mockImplementation(async url=>url.endsWith('/feedback')?[]:url.startsWith('/api/exercises/last')?{}:url==='/api/workout-logs'?{id:99,title:'Силовая'}:url.endsWith('/sets')?{id:101,record:null,xp_awarded:0}:{ok:true})
+  const adaptive:Program={...program,goal:'nextly_adaptive_v1',cycle:{weeks:4,completed_rounds:0,next_day_id:11},
+    days:[{id:11,day_name:'Силовая',day_order:0,exercises:[{exercise_id:7,name:'Жим штанги лежа',source_id:'Barbell_Bench_Press_-_Medium_Grip',
+      is_bodyweight:false,sets:2,reps:'4-6',rest_seconds:120,notes:'Калибровка: подбери рабочий вес.'}]}]}
+  render(<Workouts programs={[adaptive]} logs={[]} programId={1} onSelectProgram={()=>{}} canEdit onChanged={()=>{}}/>)
+  fireEvent.click(screen.getByRole('button',{name:'Начать тренировку'}))
+  expect(screen.getByText(/Калибровка: подбери рабочий вес/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button',{name:/Отметить подход 1/}))
+  expect(screen.getByText(/Укажи фактический рабочий вес/)).toBeTruthy()
+  expect(savedBodies()).toEqual([])
+  fireEvent.change(screen.getByLabelText('Вес следующего подхода, кг'),{target:{value:'30'}})
+  fireEvent.click(screen.getByRole('button',{name:/Отметить подход 1/}))
+  await waitFor(()=>expect(savedBodies()).toEqual([{exercise_id:7,set_number:1,reps:4,weight_kg:30}]))
+})
+
+test('calibrated wall press logs actual distance and never saves an unknown setup',async()=>{
+  apiMock.mockImplementation(async url=>url.endsWith('/feedback')?[]:url.startsWith('/api/exercises/last')?{}:url==='/api/workout-logs'?{id:99,title:'Старт'}:url.endsWith('/sets')?{id:101,record:null,xp_awarded:0}:{ok:true})
+  const adaptive:Program={...program,goal:'nextly_adaptive_v1',cycle:{weeks:4,completed_rounds:0,next_day_id:11},
+    days:[{id:11,day_name:'Старт',day_order:0,exercises:[{exercise_id:7,name:'Отжимания от стены',source_id:'NEXTLY_Wall_Pushup',
+      is_bodyweight:true,sets:2,reps:'5-8',rest_seconds:90,notes:'Калибровка: запиши расстояние.'}]}]}
+  render(<Workouts programs={[adaptive]} logs={[]} programId={1} onSelectProgram={()=>{}} canEdit onChanged={()=>{}}/>)
+  fireEvent.click(screen.getByRole('button',{name:'Начать тренировку'}))
+  fireEvent.click(screen.getByRole('button',{name:/Отметить подход 1/}))
+  expect(screen.getByText(/Укажи расстояние до стены/)).toBeTruthy()
+  expect(savedBodies()).toEqual([])
+  fireEvent.change(screen.getByLabelText('Опора следующего подхода, см'),{target:{value:'50'}})
+  fireEvent.click(screen.getByRole('button',{name:/Отметить подход 1/}))
+  await waitFor(()=>expect(savedBodies()).toEqual([{exercise_id:7,set_number:1,reps:5,weight_kg:0,assistance:'50'}]))
+})
+
+test('first verified bench session keeps the computed starting kilos after feedback loads',async()=>{
+  apiMock.mockImplementation(async url=>url.endsWith('/feedback')?[{exercise_id:7,code:'initial_confirmed',message:'Исходный подход',next_target:null}]:url.startsWith('/api/exercises/last')?{}:url==='/api/workout-logs'?{id:99,title:'Силовая'}:url.endsWith('/sets')?{id:101,record:null,xp_awarded:0}:{ok:true})
+  const p:Program={...program,goal:'nextly_adaptive_v1',cycle:{weeks:4,completed_rounds:0,next_day_id:11},
+    days:[{id:11,day_name:'Силовой жим',day_order:0,exercises:[{exercise_id:7,name:'Жим штанги лежа',source_id:'Barbell_Bench_Press_-_Medium_Grip',is_bodyweight:false,sets:3,reps:'4-6',rest_seconds:180,planned_weights:[72.5,72.5,72.5],notes:'Приоритет'}]}]}
+  render(<Workouts programs={[p]} logs={[]} programId={1} onSelectProgram={()=>{}} canEdit onChanged={()=>{}}/>)
+  fireEvent.click(screen.getByRole('button',{name:'Начать тренировку'}))
+  await waitFor(()=>expect((screen.getByLabelText('Вес следующего подхода, кг') as HTMLInputElement).value).toBe('72.5'))
+})

@@ -57,12 +57,15 @@ def prescription(goal: str, level: str, compound: bool) -> tuple[int, str, int]:
     return (sets, "6-10", 120) if compound and level != "beginner" else (sets, "10-12" if level == "beginner" else "10-15", 90 if level == "beginner" else 75)
 
 
-def build(profile, exercises) -> dict:
+def build(profile, exercises, *, exact_equipment: set[str] | None = None, foundation_ids: set[str] | None = None) -> dict:
     """{'name', 'days': [{'name', 'exercises': [{exercise_id, sets, reps, rest_seconds}]}]}; no days when nothing fits the gear."""
     level = training_level(profile)[0] or "beginner"
     level = level if level in ALLOWED_LEVEL else "beginner"
-    have = set(ALWAYS_AVAILABLE).union(*(EQUIPMENT.get(c, set()) for c in profile.equipment or []))
-    have |= {"Скамья"} if "Штанга" in have else set()  # a barbell rack comes with a bench
+    if exact_equipment is None:
+        have = set(ALWAYS_AVAILABLE).union(*(EQUIPMENT.get(c, set()) for c in profile.equipment or []))
+        have |= {"Скамья"} if "Штанга" in have else set()  # legacy questionnaire presumption
+    else:
+        have = set(ALWAYS_AVAILABLE) | exact_equipment
     pool = [e for e in exercises if usable(e, have, level, profile.injury)]
     sessions = len(profile.training_days or []) or profile.sessions_per_week or 3
     count = max(3, min(10, (profile.session_minutes or 45) // 8))  # ~8 min per exercise with warm-up sets and rest
@@ -72,7 +75,7 @@ def build(profile, exercises) -> dict:
     seen: dict[str, int] = {}
     for n, kind in enumerate(kinds):
         occ = seen[kind] = seen.get(kind, -1) + 1  # which of the week's days of this kind
-        shift = occ % 2 * 2 if kind == "full" else 0  # full-body days start from different muscles
+        shift = occ % 2 * 2 if kind == "full" and foundation_ids is None else 0  # full-body days start from different muscles
         template = TEMPLATE[kind][shift:] + TEMPLATE[kind][:shift]
         extras = [s for f in (profile.focus or [])[:2] for s in FOCUS.get(f, []) if s in template][:2]
         slots = template[: count - len(extras)] + extras + template[count - len(extras):]  # the rest only fills what the gear couldn't
@@ -83,7 +86,7 @@ def build(profile, exercises) -> dict:
             options = [e for e in pool if SLOT[slot] & set(e.primary_muscles) and e not in today]
             if not options:
                 continue
-            options.sort(key=lambda e: (used.get(e.id, 0), (e.mechanic != "compound") == (i < 3), "Другое оборудование" in (e.equipment or []),
+            options.sort(key=lambda e: (bool(foundation_ids and getattr(e, 'source_id', None) not in foundation_ids), used.get(e.id, 0), (e.mechanic != "compound") == (i < 3), "Другое оборудование" in (e.equipment or []),
                                         not e.images, (e.id + n * 7) % 11))
             today.append(options[0])
             used[options[0].id] = used.get(options[0].id, 0) + 1

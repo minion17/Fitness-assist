@@ -1,17 +1,18 @@
 """Conservative program recommendations for healthy adults; no equipment guessing."""
 import re
+from datetime import date
 
 # questionnaire equipment code -> equipment names used in content/exercises/exercises.json
 EQUIPMENT = {
     "bodyweight": {"Собственный вес", "Коврик"},
     "dumbbells": {"Гантели", "Гантель"},
-    "barbell": {"Штанга", "Стойки", "EZ-гриф"},
+    "barbell": {"Штанга"},
     "bench": {"Скамья"},
-    "pullup_bar": {"Турник", "Брусья"},
+    "pullup_bar": {"Турник"},
     "cable_machine": {"Блок"},
-    "machine": {"Тренажёр", "Римский стул"},
+    "machine": {"Тренажёр"},
     "kettlebell": {"Гиря", "Гири"},
-    "band": {"Резина", "Эспандер"},
+    "band": {"Резина"},
 }
 ALWAYS_AVAILABLE = {"Собственный вес", "Коврик"}
 LEVELS = ["beginner", "intermediate", "advanced"]
@@ -62,7 +63,8 @@ def estimate_day_minutes(day) -> int:
         numbers = re.findall(r"\d+", str(item.reps))
         upper = max(map(int, numbers), default=10)
         work = upper if getattr(item, "unit", "reps") == "seconds" or "сек" in str(item.reps) else upper * 3
-        seconds += item.sets * work + max(0, item.sets - 1) * item.rest_seconds + 60
+        sides = 2 if re.search(r"на каждую (?:сторону|руку|ногу)|в каждую сторону",getattr(item,"notes",None) or "",re.I) else 1
+        seconds += item.sets * work * sides + max(0, item.sets - 1) * item.rest_seconds + 60
     return round(seconds / 60)
 
 
@@ -73,7 +75,10 @@ def compatible_program(program, equipment) -> bool:
 
 def required_equipment(exercise) -> set[str]:
     cable = re.search("блок|кроссовер", getattr(exercise, "name", ""), re.IGNORECASE)
-    return {"Блок" if item == "Тренажёр" and cable else item for item in exercise.equipment or []}
+    required = {"Блок" if item == "Тренажёр" and cable else item for item in exercise.equipment or []}
+    if getattr(exercise, "source_id", None) in {"Barbell_Bench_Press_-_Medium_Grip", "Barbell_Squat"}:
+        required.add("Стойки")
+    return required
 
 
 
@@ -107,16 +112,22 @@ def training_level(profile) -> tuple[str | None, bool]:
 def recommend(programs, profile) -> dict | None:
     if profile is None or not programs:
         return None
+    if getattr(profile, 'injury', None) not in (None, '', 'none') or (getattr(profile, 'birth_year', None) is not None and date.today().year-profile.birth_year <= 18):
+        return None
     level, by_test = training_level(profile)
     # An accessory module cannot replace a balanced weekly program.
     level_limit = LEVELS.index(level) if level in LEVELS else 0
-    eligible = [p for p in programs if not p.name.startswith("Модуль ·") and "хват и кисти" not in p.name.lower() and p.days_per_week >= 2
+    eligible = [p for p in programs if not p.name.startswith("Модуль ·") and p.name not in {"Гиря · хват и кисти", "Гиря · динамика и техника", "Турник · первые подтягивания"} and p.days_per_week >= 2
                 and p.level in LEVELS and LEVELS.index(p.level) <= level_limit and compatible_program(p, profile.equipment)]
     if not eligible:
         return None
-    same_schedule = [p for p in eligible if p.days_per_week == profile.sessions_per_week]
-    if same_schedule:
-        eligible = same_schedule
+    # A stock template cannot silently change the requested weekly schedule or time.
+    if profile.sessions_per_week:
+        eligible = [p for p in eligible if p.days_per_week == profile.sessions_per_week]
+    if getattr(profile, "session_minutes", None):
+        eligible = [p for p in eligible if max((estimate_day_minutes(d) for d in p.days),default=0) <= profile.session_minutes]
+    if not eligible:
+        return None
     scored = [(score_program(p, level, profile.equipment, profile.sessions_per_week, getattr(profile, "goal", None), getattr(profile, "session_minutes", None)), p) for p in eligible]
     (score, reasons), best = max(scored, key=lambda x: x[0][0])
     if by_test and "по твоему уровню подготовки" in reasons:

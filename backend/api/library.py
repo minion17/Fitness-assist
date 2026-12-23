@@ -95,7 +95,7 @@ async def exercise_alternatives(exercise_id: int, tg: dict = Depends(telegram_us
         return (set(x.equipment or []) != same_gear, x.mechanic == e.mechanic, x.primary_muscles == e.primary_muscles, -len(x.name))
 
     best = sorted(rows, key=score, reverse=True)[:6]
-    return [{"id": x.id, "name": x.name, "equipment": x.equipment or [], "is_bodyweight": x.is_bodyweight} for x in best]
+    return [{"id": x.id, "name": x.name, "source_id": x.source_id, "equipment": x.equipment or [], "is_bodyweight": x.is_bodyweight} for x in best]
 
 
 RECOVERY_HOURS = (48, 72)  # a muscle after up to 6 hard sets / more (the usual 48–72 h guideline)

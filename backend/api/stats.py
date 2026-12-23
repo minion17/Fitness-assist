@@ -3,7 +3,7 @@ from datetime import date, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select
+from sqlalchemy import func, select, or_
 from sqlalchemy.dialects.postgresql import insert
 
 from backend.api.daily import is_active, local_start, streak_state, water_goal
@@ -112,7 +112,8 @@ async def stats(
         select(Exercise.id, Exercise.name, WorkoutLog.started_at, WorkoutSet.weight_kg, WorkoutSet.reps)
         .join(WorkoutLog, WorkoutLog.id == WorkoutSet.workout_log_id)
         .join(Exercise, Exercise.id == WorkoutSet.exercise_id)
-        .where(WorkoutLog.user_id == user.id, WorkoutLog.started_at >= local_start(since), WorkoutSet.reps.is_not(None))
+        .where(WorkoutLog.user_id == user.id, WorkoutLog.started_at >= local_start(since), WorkoutSet.reps.is_not(None),
+               or_(Exercise.source_id.is_(None),Exercise.source_id.notin_({"Band_Assisted_Pull-Up","NEXTLY_Wall_Pushup","Incline_Push-Up"})))
         .order_by(WorkoutLog.started_at)
     )
     best: dict[int, dict] = {}

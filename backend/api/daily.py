@@ -259,15 +259,22 @@ def next_reminder(cfg: dict, now: datetime) -> dict | None:
         times += [("12:00", "вода"), ("16:00", "вода"), ("19:00", "вода")]
     if cfg["streak"]:
         times.append((cfg["streak_at"], "серия дней"))
-    if cfg.get("workout", True) and now.weekday() in (cfg.get("training_days") or []):  # today is a training day
-        times.append((cfg.get("workout_at") or "17:30", "тренировка"))
     if cfg.get("checkin"):
         times.append((cfg.get("checkin_at") or "09:00", "как спалось"))
-    if not times:
-        return None
+    tomorrow_times = list(times)
+    if cfg.get("workout", True):
+        workout = (cfg.get("workout_at") or "17:30", "тренировка")
+        due_today = cfg.get("workout_due", now.weekday() in (cfg.get("training_days") or []))
+        due_tomorrow = cfg.get("workout_due_tomorrow", due_today)
+        if due_today:
+            times.append(workout)
+        if due_tomorrow:
+            tomorrow_times.append(workout)
     hm = now.strftime("%H:%M")
     later = sorted(t for t in times if t[0] > hm)
-    at, what = later[0] if later else min(times)
+    if not later and not tomorrow_times:
+        return None
+    at, what = later[0] if later else min(tomorrow_times)
     return {"at": at, "what": what, "tomorrow": not later}
 
 
@@ -277,7 +284,10 @@ async def get_next_reminder(tg: dict = Depends(telegram_user), session: AsyncSes
     cfg = await session.get(ReminderSettings, user.id)
     p = await session.get(Profile, user.id)
     settings = {k: getattr(cfg, k) for k in REMINDER_FIELDS} if cfg else REMINDER_DEFAULTS
-    return next_reminder({**settings, "training_days": p.training_days if p else None}, clock.now())
+    from backend.core.training_schedule import training_due
+    now = clock.now()
+    return next_reminder({**settings, "workout_due": await training_due(session, user, p, now),
+                          "workout_due_tomorrow": await training_due(session, user, p, now + timedelta(days=1))}, now)
 
 
 @router.post("/reminders/test")

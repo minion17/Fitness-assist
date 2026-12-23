@@ -1,7 +1,9 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, test } from 'vitest'
 import App from './App'
 
+// App mounts lazy modules and may take longer in a shared CI environment.
+configure({asyncUtilTimeout: 10000})
 afterEach(cleanup)
 
 test('bottom navigation opens all five sections', async () => {
@@ -25,7 +27,8 @@ test('bottom navigation opens all five sections', async () => {
   // API is unreachable in tests -> demo program list
   expect((await screen.findByRole('button', { name: 'Программы' })).textContent).toContain('Программа не выбрана')
   fireEvent.click(screen.getByRole('button', { name: 'Программы' }))
-  fireEvent.click(screen.getAllByRole('button', { name: 'Выбрать' })[0])
+  fireEvent.click(screen.getAllByRole('button', { name: 'Посмотреть тренировки' })[0])
+  fireEvent.click(screen.getByRole('button', { name: 'Выбрать программу' }))
   fireEvent.click(screen.getByRole('button', { name: 'Меню тренера' }))
   expect(screen.getByRole('button', { name: 'Программы' })).toBeTruthy()
   expect(screen.getByText('Следующая тренировка')).toBeTruthy()
@@ -108,13 +111,6 @@ test('questionnaire: selection waits for Continue and all answers are saved', as
   const chooseFirst = (name: string) => fireEvent.keyDown(screen.getByRole('slider', { name }), { key: 'Home' })
   chooseFirst('Уровень подготовки')
   click('Продолжить')
-  expect(screen.getByRole('img', { name: 'Приседания' })).toBeTruthy()
-  click('15–30')
-  click('Продолжить')
-  click('Меньше 10')
-  click('Продолжить')
-  click('Ни одного')
-  click('Продолжить')
   chooseAndContinue(/Умеренная/, 'Где будешь тренироваться?')
   chooseAndContinue(/Дома/, 'Что есть под рукой?')
   expect(screen.getByRole('button', { name: 'Собственный вес' }).getAttribute('aria-pressed')).toBe('true') // home preset
@@ -150,6 +146,15 @@ test('questionnaire: selection waits for Continue and all answers are saved', as
   click('Колени')
   click('Продолжить')
 
+  expect(title()).toBe('Есть отдельная цель в тренировках?')
+  expect(screen.getByRole('button', { name: 'Пропустить' })).toBeTruthy()
+  expect(screen.queryByLabelText('Подтягивания: текущие повторы')).toBeNull()
+  fireEvent.change(screen.getByLabelText('Силовой приоритет'), { target: {value:'first_pullup'} })
+  fireEvent.change(screen.getByLabelText('Подтягивания: текущие повторы'), { target: {value:'0'} })
+  click('Продолжить')
+  click('Назад')
+  expect((screen.getByLabelText('Подтягивания: текущие повторы') as HTMLInputElement).value).toBe('0')
+  click('Продолжить')
   expect(title()).toBe('Твой план готов')
   expect(screen.getByText('11–21 нед.')).toBeTruthy() // 6.5 kg at 0.5–1 % of 61.5 kg a week
   click('Сохранить и начать')
@@ -159,6 +164,13 @@ test('questionnaire: selection waits for Continue and all answers are saved', as
   expect(screen.getByText('168')).toBeTruthy()
   expect(screen.getByText('61,5')).toBeTruthy()
   expect(screen.getByRole('button', { name: 'Изменить анкету' })).toBeTruthy()
+  click('Моя цель: Снижение веса')
+  expect(await screen.findByRole('heading',{name:'Основная цель'})).toBeTruthy()
+  expect(screen.getByRole('region',{name:'Текущие ответы'}).textContent).toContain('Снижение веса')
+  expect(screen.getByRole('region',{name:'Текущие ответы'}).textContent).toContain('Собственный вес, Гантели')
+  expect(screen.queryByRole('button',{name:'Изменить анкету'})).toBeNull() // demo is read-only for training program changes
+  click('Отмена')
+  expect(await screen.findByRole('button',{name:'Моя цель: Снижение веса'})).toBeTruthy()
 })
 
 test('home water tracker, food shortcut and theme picker work in demo mode', async () => {

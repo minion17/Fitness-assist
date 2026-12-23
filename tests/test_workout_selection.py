@@ -50,7 +50,7 @@ def test_home_migration_only_matches_the_untouched_original():
 
 def test_program_catalog_resolves_every_reference_and_preserves_equipment_boundaries():
     root = Path(__file__).resolve().parents[1] / "content"
-    exercises = {e["name"]: e for e in json.loads((root / "exercises/exercises.json").read_text())}
+    exercises = {e["name"]: e for filename in ("exercises.json", "translated_exercises.json") for e in json.loads((root / "exercises" / filename).read_text())}
     programs = json.loads((root / "programs/programs.json").read_text())
     assert len({p["name"] for p in programs}) == len(programs)
     assert any(p["days_per_week"] == 4 and len(p["days"]) == 4 for p in programs)
@@ -62,3 +62,19 @@ def test_program_catalog_resolves_every_reference_and_preserves_equipment_bounda
                 assert item["sets"] > 0 and item["rest_seconds"] >= 0
                 if p["name"].startswith("Гиря ·"):
                     assert set(exercises[item["name"]]["equipment"]) <= {"Гиря", "Гири", "Коврик", "Собственный вес"}
+
+def test_general_recommendation_excludes_specialist_skill_modules_and_injury():
+    skill=program(name="Гиря · динамика и техника")
+    pullup=program(name="Турник · первые подтягивания")
+    assert recommend([skill,pullup],profile()) is None
+    assert recommend([program()],profile(injury="knees")) is None
+    assert recommend([program()],profile(birth_year=2014)) is None
+
+def test_questionnaire_does_not_invent_gear():
+    assert not compatible_program(program(gear=["Штанга","Стойки"]), ["barbell"])
+    assert not compatible_program(program(gear=["Брусья"]), ["pullup_bar"])
+    assert not compatible_program(program(gear=["Эспандер"]), ["band"])
+
+def test_missing_exact_schedule_or_time_does_not_offer_wrong_stock_template():
+    assert recommend([program(days=2)],profile(sessions_per_week=3)) is None
+    assert recommend([program(rest=1800)],profile(session_minutes=20)) is None

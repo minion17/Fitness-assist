@@ -25,23 +25,53 @@ test('готовые программы сгруппированы по уров
 })
 
 
-test('suggested programs open for review and are selected only from the detail page', () => {
+test('without a confirmed recommendation, only equipment-free demo starter is suggested', () => {
   const select = vi.fn()
-  render(<Workouts programs={[makeProgram(1, 'Гиря · всё тело', 'beginner'), makeProgram(2, 'Тренажёрный зал · всё тело', 'beginner'), makeProgram(3, 'Дом · без оборудования', 'beginner')]} logs={[]} programId={null} onSelectProgram={select} canEdit={false} onChanged={() => {}} />)
+  render(<Workouts programs={[makeProgram(1, 'Гиря · всё тело', 'beginner'), makeProgram(2, 'Тренажёрный зал · всё тело', 'beginner'), makeProgram(3, 'Домашняя тренировка (без инвентаря)', 'beginner')]} logs={[]} programId={null} onSelectProgram={select} canEdit={false} onChanged={() => {}} />)
   const picks = screen.getByRole('region', { name: 'С чего начать' })
-  expect(within(picks).getAllByRole('button')).toHaveLength(3)
-  expect(within(picks).getByText('Гиря')).toBeTruthy()
-  expect(within(picks).getByText('Тренажёрный зал')).toBeTruthy()
-  expect(within(picks).getByText('Дома со своим телом')).toBeTruthy()
-  expect(within(picks).queryByRole('button', { name: 'Посмотреть' })).toBeNull()
-  expect(within(picks).queryByRole('button', { name: 'Выбрать' })).toBeNull()
-  fireEvent.click(within(picks).getByRole('button', { name: /Гиря/ }))
+  expect(within(picks).getAllByRole('button')).toHaveLength(1)
+  expect(within(picks).queryByText('Гиря')).toBeNull()
+  expect(within(picks).queryByText('Тренажёрный зал')).toBeNull()
+  fireEvent.click(within(picks).getByRole('button', { name: /Домашняя тренировка/ }))
   expect(select).not.toHaveBeenCalled()
   expect(screen.getByText('День 1')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Назад' }))
   expect(select).not.toHaveBeenCalled()
   fireEvent.click(screen.getByRole('button', { name: 'Назад' }))
-  fireEvent.click(within(screen.getByRole('region', { name: 'С чего начать' })).getByRole('button', { name: /Дома со своим телом/ }))
+  fireEvent.click(within(screen.getByRole('region', { name: 'С чего начать' })).getByRole('button', { name: /Домашняя тренировка/ }))
   fireEvent.click(screen.getByRole('button', { name: 'Выбрать программу' }))
   expect(select).toHaveBeenCalledExactlyOnceWith(3)
+})
+
+test('saved adaptive program carries its rationale and limitations in the existing trainer menu',()=>{
+  const p:Program={...makeProgram(4,'Мой план','beginner'),goal:'nextly_adaptive_v1',description:'Силовые упражнения с запасом.',
+    training_context:{origin:'verified_preview',request:{goal:'maintain',priority:'none',equipment:[]},
+      quality:{status:'limited',sets_per_rotation:{press:4},limitations:[{code:'missing_pull',message:'Нет доступной тяги спины.'}]}}}
+  render(<Workouts programs={[p]} logs={[]} programId={p.id} onSelectProgram={vi.fn()} canEdit={false} onChanged={()=>{}} />)
+  fireEvent.click(screen.getByRole('button',{name:'Меню тренера'}))
+  fireEvent.click(screen.getByRole('button',{name:'О программе'}))
+  const dialog=screen.getByRole('dialog',{name:'О программе'})
+  expect(within(dialog).getByText('Силовые упражнения с запасом.')).toBeTruthy()
+  expect(within(dialog).getByText('Нет доступной тяги спины.')).toBeTruthy()
+})
+
+
+test('program passport shows actual goals and every round with expandable workouts',()=>{
+  const p:Program={...makeProgram(4,'Жим и набор мышц','intermediate'),goal:'nextly_adaptive_v1',description:'Силовой и объёмный дни.',is_personal:true,
+    cycle:{weeks:4,completed_rounds:1,next_day_id:42,completed_by_day:{41:2,42:1}},
+    days:[{id:41,day_name:'Жим · силовой',day_order:1,exercises:[{exercise_id:7,name:'Жим лёжа',sets:3,reps:'4-6',rest_seconds:180,notes:null}]},{id:42,day_name:'Жим · объём',day_order:2,exercises:[{exercise_id:7,name:'Жим лёжа',sets:2,reps:'6-8',rest_seconds:120,notes:null}]}],
+    training_context:{origin:'verified_preview',request:{goal:'gain_muscle',priority:'bench',equipment:['Штанга']},session_minutes:45}}
+  render(<Workouts programs={[p]} logs={[]} programId={p.id} onSelectProgram={vi.fn()} canEdit={false} onChanged={()=>{}} />)
+  fireEvent.click(screen.getByRole('button',{name:'О программе'}))
+  const dialog=screen.getByRole('dialog',{name:'О программе'})
+  expect(within(dialog).getByText('Набрать мышцы')).toBeTruthy()
+  expect(within(dialog).getByText('Увеличить жим')).toBeTruthy()
+  expect(within(dialog).getByText('Силовой и объёмный дни.')).toBeTruthy()
+  const round=within(dialog).getByLabelText('Круг 2').closest('details')!
+  expect(round.open).toBe(true)
+  expect(within(round).getByText('Жим · силовой')).toBeTruthy()
+  expect(within(round).getByText('Жим · объём')).toBeTruthy()
+  expect(within(round).getByText('Выполнено')).toBeTruthy()
+  expect(within(round).getByText('Следующая')).toBeTruthy()
+  expect(within(dialog).getByLabelText('Круг 4')).toBeTruthy()
 })

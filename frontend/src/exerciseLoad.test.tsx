@@ -35,3 +35,9 @@ test('program editor removes stale planned weights from bodyweight exercises', a
   await waitFor(() => expect(save).toHaveBeenCalledOnce())
   expect(save.mock.calls[0][0].days[0].exercises[0].planned_weights).toBeNull()
 })
+
+test('explicitly prescribed added load on strict pullups and dips is not discarded', () => {
+  expect(exerciseLoad({name:"Подтягивания прямым хватом", source_id:"Pullups", is_bodyweight:true, planned_weights:[15,15]})).toBe("additional")
+  expect(exerciseLoad({name:"Отжимания на брусьях", source_id:"Parallel_Bar_Dip", is_bodyweight:true, planned_weights:[20]})).toBe("additional")
+  expect(exerciseLoad({name:"Подтягивания прямым хватом", source_id:"Pullups", is_bodyweight:true, planned_weights:[0]})).toBe("bodyweight")
+})

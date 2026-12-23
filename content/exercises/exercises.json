@@ -235,8 +235,7 @@
       "Разгибатели спины"
     ],
     "equipment": [
-      "Штанга",
-      "Гантели"
+      "Штанга"
     ],
     "difficulty": "intermediate",
     "description": "Отведение таза назад, гриф скользит вдоль ног.",
@@ -596,12 +595,12 @@
       "Бицепс бедра"
     ],
     "equipment": [
-      "Штанга",
-      "Скамья"
+      "Собственный вес",
+      "Коврик"
     ],
     "difficulty": "beginner",
     "description": "Толчок пятками, пиковое сокращение ягодиц.",
-    "is_bodyweight": false,
+    "is_bodyweight": true,
     "source_id": "Butt_Lift_Bridge",
     "primary_muscles": [
       "glutes"
@@ -1350,7 +1349,8 @@
       "Мышцы середины спины"
     ],
     "equipment": [
-      "Турник"
+      "Турник",
+      "Резина"
     ],
     "difficulty": "beginner",
     "description": null,
@@ -2071,7 +2071,7 @@
       "Гиря"
     ],
     "difficulty": "beginner",
-    "description": null,
+    "description": "Поставь одну гирю между стопами, отведи таз назад, возьми рукоять обеими руками и выпрямись. Опусти без рывка, сохраняя устойчивость.",
     "is_bodyweight": false,
     "primary_muscles": [
       "glutes"
@@ -2080,7 +2080,10 @@
       "hamstrings",
       "lower back"
     ],
-    "images": []
+    "images": [],
+    "source_id": "NEXTLY_Kettlebell_Deadlift",
+    "category": "strength",
+    "mechanic": "compound"
   },
   {
     "name": "Выпады с гирей",
@@ -2548,5 +2551,31 @@
     "primary_muscles": [],
     "secondary_muscles": [],
     "images": []
+  },
+  {
+    "name": "Отжимания от стены",
+    "muscle_groups": [
+      "Грудь",
+      "Плечи",
+      "Трицепс"
+    ],
+    "equipment": [
+      "Собственный вес"
+    ],
+    "difficulty": "beginner",
+    "description": "Встань лицом к устойчивой стене, ладони на уровне груди. Сохраняя корпус прямым, медленно согни руки и вернись. Начни с удобной дистанции и не работай через боль.",
+    "is_bodyweight": true,
+    "source": "https://www.nhs.uk/live-well/exercise/strength-exercises/",
+    "source_id": "NEXTLY_Wall_Pushup",
+    "primary_muscles": [
+      "chest"
+    ],
+    "secondary_muscles": [
+      "shoulders",
+      "triceps"
+    ],
+    "images": [],
+    "category": "strength",
+    "mechanic": "compound"
   }
 ]

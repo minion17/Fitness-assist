@@ -1,3 +1,4 @@
+import TrainingFocusFields, { EMPTY_FOCUS, checkTrainingFocus, trainingPayload, type TrainingIntake } from './TrainingFocusFields'
 // Registration questionnaire: one question per screen with explicit navigation. Besides the numbers for the norms it
 // asks what the program needs: body now and the goal shape, a quick self-test (squats, push-ups, pull-ups), where and how
 // often one trains. Ends with an honest plan summary. All calculations stay on the server.
@@ -42,9 +43,6 @@ const PLACE_EQUIPMENT: Record<string, string[]> = {
   gym: ['bodyweight', 'dumbbells', 'barbell', 'bench', 'pullup_bar', 'cable_machine', 'machine', 'treadmill', 'exercise_bike'],
   outdoor: ['bodyweight', 'pullup_bar'],
 }
-const SQUATS: Opt = { lt15: 'Меньше 15', '15_30': '15–30', gt30: 'Больше 30', unknown: 'Не знаю' }
-const PUSHUPS: Opt = { lt10: 'Меньше 10', '10_20': '10–20', gt20: 'Больше 20', unknown: 'Не знаю' }
-const PULLUPS: Opt = { none: 'Ни одного', '1_5': '1–5', '6_10': '6–10', gt10: 'Больше 10', unknown: 'Не знаю' }
 const FOCUS: Opt = { arms: 'Руки', chest: 'Грудь', belly: 'Живот', glutes: 'Ягодицы', legs: 'Ноги', back: 'Спина' }
 const WEEKDAYS: Opt = { '0': 'Пн', '1': 'Вт', '2': 'Ср', '3': 'Чт', '4': 'Пт', '5': 'Сб', '6': 'Вс' }
 const MINUTES: Opt = { '20': '20 мин', '30': '30 мин', '45': '45 мин', '60': '60 мин', '90': '90 мин' }
@@ -52,7 +50,6 @@ const ALLERGIES: Opt = { dairy: 'Молочное', eggs: 'Яйца', gluten: '�
 const STRESS: Opt = { low: 'Низкий', moderate: 'Умеренный', high: 'Высокий' }
 const YES_NO: Opt = { no: 'Нет', yes: 'Да' }
 const INJURY: Opt = { knees: 'Колени', back: 'Спина', shoulders: 'Плечи', other: 'Другое' }
-const IMG = '/images/workout-guide/'
 
 const NUM = {
   birth_year: { label: 'Год рождения', unit: 'г.', min: YEAR - 100, max: YEAR - 12 },
@@ -70,6 +67,7 @@ type Draft = {
   sessions_per_week?: string; session_minutes?: string; meals_per_day?: string; target_date?: string
   stress?: string; has_injury?: string; injury?: string
   body_now?: number; body_target?: number; squats?: string; pushups?: string; pullups?: string; place?: string
+  training_intake?: TrainingIntake
   health?: boolean // health questions are asked only with the separate consent
 }
 
@@ -77,6 +75,7 @@ function toDraft(p: ProfileData | null): Draft {
   if (!p) return { equipment: [], allergies: [], focus: [], training_days: [] }
   const s = (v: unknown) => (v === null || v === undefined ? undefined : String(v))
   return {
+    training_intake: p.training_intake ?? undefined,
     sex: p.sex, goal: p.goal, experience: s(p.experience), activity: p.activity,
     birth_year: s(p.birth_year), height_cm: s(p.height_cm), weight_kg: s(p.weight_kg), sleep_hours: s(p.sleep_hours),
     target_weight_kg: s(p.target_weight_kg),
@@ -134,9 +133,6 @@ const SCREENS: Screen[] = [
   { key: 'target', title: 'Желаемый вес', check: (d) => checkNum(d, 'target_weight_kg') ?? (d.target_date && d.target_date < isoIn(1) ? 'Дата цели должна быть в будущем' : null) },
   { key: 'body_summary', title: 'Твой ориентир' },
   { key: 'experience', title: 'Как давно тренируешься?', check: (d) => (!d.experience ? 'Выбери уровень подготовки' : null) },
-  { key: 'squats', title: 'Сколько приседаний подряд ты сделаешь?', check: (d) => (!d.squats ? 'Выбери ответ' : null) },
-  { key: 'pushups', title: 'А отжиманий?', check: (d) => (!d.pushups ? 'Выбери ответ' : null) },
-  { key: 'pullups', title: 'Сколько раз подтянешься?', check: (d) => (!d.pullups ? 'Выбери ответ' : null) },
   { key: 'activity', title: 'Сколько ты двигаешься в обычные дни?', check: (d) => (!d.activity ? 'Выбери уровень активности' : null) },
   { key: 'place', title: 'Где будешь тренироваться?', check: (d) => (!d.place ? 'Выбери место' : null) },
   { key: 'equipment', title: 'Что есть под рукой?', check: (d) => (!d.equipment.length ? 'Отметь доступное оборудование' : null) },
@@ -148,6 +144,9 @@ const SCREENS: Screen[] = [
     key: 'health', title: 'Здоровье', skip: (d) => !d.health,
     check: (d) => (!d.has_injury ? 'Укажи, есть ли травмы' : d.has_injury === 'yes' && !d.injury ? 'Выбери зону ограничения' : null),
   },
+  { key: 'training_intake', title: 'Есть отдельная цель в тренировках?',
+    hint: 'Необязательно. Позже её можно поменять в разделе «Тренировки → Программы».',
+    check: d => checkTrainingFocus(d.training_intake ?? EMPTY_FOCUS) },
   { key: 'plan', title: 'Твой план готов' },
 ]
 
@@ -228,14 +227,14 @@ export default function Questionnaire({ initial, health = false, onSave, onCance
   onCancel?: () => void
 }) {
   // an unfinished questionnaire comes back where it was left (closing it by mistake shouldn't cost the answers)
-  const [saved] = useState(() => { try { return JSON.parse(localStorage.getItem(DRAFT_KEY) ?? 'null') as { d: Draft; at: number } | null } catch { return null } })
+  const [saved] = useState(() => { try { return JSON.parse(localStorage.getItem(DRAFT_KEY) ?? 'null') as { d: Draft; at: number; intake_v?: number } | null } catch { return null } })
   const [d, setD] = useState<Draft>(() => {
     if (saved?.d) return { ...saved.d, training_days: saved.d.training_days ?? [], health } // a draft from an older version lacks the days
     const draft = toDraft(initial)
     return { ...draft, sessions_per_week: draft.sessions_per_week ?? '1', session_minutes: draft.session_minutes ?? '20', health }
   })
-  const [at, setAt] = useState(saved?.at ?? 0)
-  useEffect(() => { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ d, at })) } catch { /* private mode */ } }, [d, at])
+  const [at, setAt] = useState(saved && !saved.intake_v && saved.at > 7 ? Math.max(7, saved.at - 3) : saved?.at ?? 0)
+  useEffect(() => { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ d, at, intake_v: 1 })) } catch { /* private mode */ } }, [d, at])
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const screens = SCREENS.filter((s) => !s.skip?.(d))
@@ -266,6 +265,7 @@ export default function Questionnaire({ initial, health = false, onSave, onCance
 
   function build(): ProfileData {
     return {
+      training_intake: trainingPayload(d.training_intake ?? EMPTY_FOCUS),
       sex: d.sex as ProfileData['sex'], goal: d.goal as ProfileData['goal'], activity: d.activity as ProfileData['activity'],
       birth_year: Math.round(num(d.birth_year)), height_cm: Math.round(num(d.height_cm)), weight_kg: num(d.weight_kg),
       experience: d.experience as ProfileData['experience'], equipment: d.equipment,
@@ -310,7 +310,6 @@ export default function Questionnaire({ initial, health = false, onSave, onCance
       avatar.src = bodyAvatarSource(sex, level)
     }
   }, [screen.key, sex])
-  const photo = (file: string, alt: string, top = false) => <img className={top ? 'q-photo top' : 'q-photo'} src={IMG + file} alt={alt} />
   const optionsSlider = (label: string, options: Opt, key: keyof Draft) =>
     <OptionSlider label={label} options={options} value={d[key] as string | undefined} onChange={set(key)} />
   function body() {
@@ -353,9 +352,6 @@ export default function Questionnaire({ initial, health = false, onSave, onCance
       }
       case 'body_summary': return <BodySummary draft={d} sex={sex} />
       case 'experience': return optionsSlider('Уровень подготовки', EXPERIENCE, 'experience')
-      case 'squats': return <>{photo('bodyweight_squat.jpg', 'Приседания')}<Cards label="Приседания" options={SQUATS} value={d.squats} onChange={set('squats')} grid /></>
-      case 'pushups': return <>{photo('pushup_floor.webp', 'Отжимания от пола')}<Cards label="Отжимания" options={PUSHUPS} value={d.pushups} onChange={set('pushups')} grid /></>
-      case 'pullups': return <>{photo('pullup.webp', 'Подтягивания', true)}<Cards label="Подтягивания" options={PULLUPS} value={d.pullups} onChange={set('pullups')} grid /></>
       case 'activity': return <Cards label="Повседневная активность" options={ACTIVITY} value={d.activity} onChange={set('activity')} />
       case 'place': return <Cards label="Место тренировок" options={PLACE} value={d.place}
         onChange={place => {
@@ -392,6 +388,11 @@ export default function Questionnaire({ initial, health = false, onSave, onCance
         <fieldset className="field"><legend>Есть ли травмы или ограничения?</legend><Cards label="Травмы" options={YES_NO} value={d.has_injury} onChange={set('has_injury')} grid /></fieldset>
         {d.has_injury === 'yes' && <fieldset className="field"><legend>Какая зона?</legend><Cards label="Зона" options={INJURY} value={d.injury} onChange={set('injury')} grid /></fieldset>}
       </>
+      case 'training_intake': return <div className="training-intent">
+        <TrainingFocusFields value={d.training_intake ?? EMPTY_FOCUS} onChange={training_intake => {
+          setError(''); setD(p => ({...p, training_intake}))
+        }} />
+      </div>
       case 'plan': return <Plan d={d} />
     }
     return null
@@ -418,7 +419,7 @@ export default function Questionnaire({ initial, health = false, onSave, onCance
       {error && <p className="error" role="alert">{error}</p>}
       <div className="q-foot">
         <button type="button" className="btn" disabled={busy} onClick={next}>
-          {busy ? 'Сохраняем…' : last ? 'Сохранить и начать' : (screen.key === 'focus' && !d.focus.length) || (screen.key === 'recovery' && !d.sleep_hours && !d.stress) ? 'Пропустить' : 'Продолжить'}
+          {busy ? 'Сохраняем…' : last ? 'Сохранить и начать' : (screen.key === 'training_intake' && (d.training_intake?.priority ?? 'none') === 'none') || (screen.key === 'focus' && !d.focus.length) || (screen.key === 'recovery' && !d.sleep_hours && !d.stress) ? 'Пропустить' : 'Продолжить'}
         </button>
       </div>
     </div>

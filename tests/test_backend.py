@@ -630,7 +630,7 @@ def test_reminders_daily_cap_leaves_what_the_user_set_up(client, seeded):
         async def seed():
             async with SessionLocal() as s:
                 uid = await s.scalar(select(User.id).where(User.telegram_id == tg))
-                s.add_all(ReminderSent(user_id=uid, key=f"{day}:{k}") for k in sent)
+                s.add_all(ReminderSent(user_id=uid, key=f"{day}:{k}", sent_at=now - timedelta(hours=3)) for k in sent)
                 await s.commit()
         client.portal.call(seed)
         return tg

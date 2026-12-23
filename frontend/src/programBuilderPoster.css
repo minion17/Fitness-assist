@@ -1,0 +1,76 @@
+/* Local editorial visual system for the manual programme constructor. */
+.program-builder.builder-poster{gap:18px;min-width:0;padding-bottom:8px}
+.builder-poster-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.builder-poster-top>span,.builder-poster-kicker{color:var(--accent-text);font:800 11px/1.3 var(--font);letter-spacing:.12em}
+.builder-poster-top .link{color:var(--muted);min-height:44px;font-weight:650;padding:5px 0 5px 10px}
+.builder-main-poster,.builder-section-poster{min-width:0;border-radius:24px;padding:18px;display:grid;gap:9px;position:relative;isolation:isolate;overflow:hidden}
+.builder-main-poster{min-height:170px;align-items:center;background:#11151b url('/images/mascot/workout-poster-gym.jpg') center/cover;color:#fff}
+.builder-main-poster::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#10151bf5,#10151bc4 58%,#10151b60)}
+.builder-main-poster>div{display:grid;gap:10px;width:65%;min-width:0;z-index:1}
+.builder-main-poster>div>span{font:800 11px/1.3 var(--font);letter-spacing:.12em;color:#c8f169}
+.builder-poster .builder-main-poster h1,.builder-poster .builder-section-poster h1{font:850 clamp(27px,7.3vw,39px)/1.06 var(--font-display);letter-spacing:-.045em;margin:0;overflow-wrap:anywhere}
+.builder-main-poster h1{color:#fff}
+.builder-main-poster h1 em{display:block;color:#c8f169;font-style:italic}
+.builder-poster-nex{position:absolute;right:4%;top:50%;transform:translateY(-50%);width:min(34%,140px);aspect-ratio:1;pointer-events:none}
+.builder-poster-nex .day-mascot{width:100%;height:100%;max-width:none}
+.builder-poster-nex .mascot-art{width:100%;height:100%;left:50%;top:50%}
+.builder-section-poster{background:radial-gradient(ellipse at top left,color-mix(in srgb,var(--accent) 10%,transparent),transparent 65%),var(--card);color:var(--text)}
+.builder-metrics{display:flex;flex-wrap:wrap;gap:12px 20px;margin-top:5px}
+.builder-metrics span{display:flex;gap:6px;align-items:baseline;font:600 13px/1.3 var(--font);color:var(--muted)}
+.builder-metrics b{font:italic 850 29px/1 var(--font-display);color:var(--accent-text)}
+.builder-poster .builder-name-content{display:grid;flex:0;gap:20px;justify-content:stretch}
+.builder-poster label{display:flex;flex-direction:column;min-width:0;gap:8px;font:650 14px/1.3 var(--font);color:var(--text)}
+.builder-poster input,.builder-poster select{font:650 16px/1.3 var(--font);width:100%;min-width:0;min-height:51px;padding:12px 14px;border:0;border-radius:15px;color:var(--text);background:var(--card-2)}
+.builder-poster input:focus,.builder-poster select:focus{outline:1px solid var(--accent-text);outline-offset:-1px}
+.builder-poster input::placeholder{color:var(--muted);font-weight:500}
+.builder-poster .btn{width:100%;max-width:none;align-self:stretch;min-height:52px;border-radius:28px;padding:13px 14px;font-weight:750}
+.builder-poster .btn-ghost,.builder-poster .builder-add-day{background:var(--card);border:0;color:var(--accent-text)}
+.builder-block-title{font:800 clamp(20px,5.4vw,25px)/1.13 var(--font-display);letter-spacing:-.035em;margin:0 0 3px;color:var(--text)}
+.builder-block-title em{color:var(--accent-text);font-style:italic}
+.builder-poster .builder-day-entry{display:grid;grid-template-columns:37px minmax(0,1fr) 21px;align-items:center;gap:12px;padding:15px 16px;border:0;border-radius:19px;background:var(--card);box-shadow:none}
+.builder-day-number,.builder-edit-number{font:italic 850 26px/1 var(--font-display);color:var(--accent-text)}
+.builder-day-title{display:grid;gap:6px;min-width:0}
+.builder-day-title strong{font:800 17px/1.2 var(--font-display);color:var(--text)}
+.builder-day-title small{font:550 12px/1.3 var(--font);color:var(--muted)}
+.builder-poster .builder-day{display:grid;gap:18px;padding:0;background:transparent;border:0;box-shadow:none;min-width:0}
+.builder-poster .builder-day-head{align-items:end;gap:12px}
+.builder-day-head label{min-width:0}
+.builder-day-head .link,.builder-exercise-head .link{color:var(--muted);font-weight:650;min-height:44px}
+.builder-poster .builder-exercise{border:0;background:var(--card);border-radius:21px;padding:16px;gap:16px;min-width:0}
+.builder-poster .builder-exercise-head{justify-content:space-between;gap:8px;color:var(--accent-text);align-items:center}
+.builder-poster .builder-edit-number{margin-right:0;flex:none}
+.builder-poster .builder-exercise-head span:not(.builder-edit-number){margin:0;flex:1;font-size:12px}
+.builder-poster .builder-picker{min-width:0}
+.builder-poster .builder-options{position:static;max-height:252px;overflow:auto;border:0;background:var(--card-2);border-radius:16px;margin-top:8px;box-shadow:none}
+.builder-poster .builder-equipment-filter{padding:10px 12px;background:var(--card-2);position:sticky;top:0;z-index:1;color:var(--text);font-size:12px}
+.builder-poster .builder-equipment-filter select{background:var(--card);min-height:44px;padding:8px 12px}
+.builder-poster .builder-options button{min-height:46px;font-weight:650;color:var(--text);padding:10px 12px}
+.builder-poster .builder-options .builder-create{color:var(--accent-text)}
+.builder-poster .builder-params{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+.builder-poster .builder-params input{font:italic 800 23px/1.2 var(--font-display);color:var(--accent-text)}
+.builder-poster .builder-params .rest-display{font:550 12px/1.3 var(--font);color:var(--muted)}
+.builder-poster .planned-weights{border-top:1px solid var(--line);padding-top:9px}
+.builder-poster .planned-weights summary{font:700 14px/1.3 var(--font);min-height:44px;padding:12px 0;overflow-wrap:anywhere}
+.builder-poster .planned-weights-grid{grid-template-columns:repeat(auto-fit,minmax(85px,1fr))}
+.builder-poster .planned-weights-grid label{font-size:12px}
+.builder-poster .planned-weights-grid input{font:750 17px/1.25 var(--font-display);color:var(--accent-text)}
+.builder-workout-list{display:grid;gap:8px;min-width:0}
+.builder-workout-item{display:grid;grid-template-columns:60px minmax(0,1fr) 17px;align-items:center;gap:12px;text-align:left;color:var(--text);width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:none;min-width:0}
+.builder-workout-thumb{position:relative;display:grid;place-items:center;width:60px;height:60px;border-radius:12px;background:var(--card);overflow:hidden;color:var(--accent-text)}
+.builder-workout-thumb img{width:100%;height:100%;object-fit:cover;object-position:center}
+.builder-workout-thumb b{position:absolute;left:4px;bottom:4px;min-width:18px;padding:3px;border-radius:6px;font:italic 800 11px/1 var(--font-display);background:#171c22;color:#fff;text-align:center}
+.builder-workout-copy{display:grid;gap:5px;min-width:0}
+.builder-workout-copy strong{font:800 16px/1.2 var(--font-display);overflow-wrap:anywhere}
+.builder-workout-copy small{color:var(--muted);font:550 12px/1.4 var(--font);overflow-wrap:anywhere}
+.builder-workout-copy .builder-superset-label{color:var(--accent-text);font-weight:750}
+.builder-workout-item>.chev{color:var(--accent-text);width:17px;height:17px}
+.builder-poster .builder-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;border:0;padding:0}
+.builder-poster .builder-actions .link{display:flex;align-items:center;justify-content:center;gap:5px;text-align:center;min-height:56px;border:0;border-radius:17px;background:var(--card);color:var(--accent-text);padding:12px 10px;font:750 14px/1.25 var(--font)}
+.builder-poster .builder-actions .link span{font-size:21px;line-height:1;flex:none}
+.builder-poster .kettlebell-blocks{margin:0;border:0;border-radius:18px;background:var(--card);padding:14px 16px}
+.builder-poster .kettlebell-blocks summary{color:var(--accent-text);font:750 15px/1.3 var(--font);min-height:28px}
+.builder-poster .kettlebell-blocks p{font-size:13px;line-height:1.4;margin:8px 0}
+.builder-poster .kettlebell-blocks .link{min-height:44px}
+.builder-footer-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:10px}
+.builder-poster .error{padding:12px 14px;background:color-mix(in srgb,#e36c66 9%,var(--card));border-radius:14px;font-size:14px}
+@media(max-width:360px){.builder-main-poster,.builder-section-poster{padding:15px}.builder-main-poster{min-height:154px}.builder-poster .builder-exercise{padding:13px}.builder-poster .builder-actions .link{font-size:13px;padding:10px 7px}.builder-poster .builder-params{gap:12px 9px}.builder-workout-item{grid-template-columns:52px minmax(0,1fr) 16px;gap:10px}.builder-workout-thumb{width:52px;height:52px}.builder-footer-actions .btn{font-size:13px;padding-inline:8px}}

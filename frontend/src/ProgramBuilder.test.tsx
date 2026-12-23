@@ -92,6 +92,8 @@ test('adds an exercise then previews the whole workout', () => {
   fireEvent.click(screen.getByRole('button',{name:'Добавить упражнение'}))
   fireEvent.click(screen.getByRole('button',{name:'Добавить'}))
   expect(screen.queryByLabelText('Упражнение 1')).toBeNull()
+  expect(screen.getByText('Планка')).toBeTruthy()
+  expect(screen.getByRole('button',{name:'Изменить Планка'})).toBeTruthy()
   fireEvent.click(screen.getByRole('button',{name:'Готово'}))
   expect(screen.getByText('Планка')).toBeTruthy()
   expect(screen.getByText(/3 × 10/)).toBeTruthy()
@@ -155,4 +157,25 @@ test('добавляет гиревую разминку в начало и ин
   expect(items.map((item: { exercise_id: number }) => item.exercise_id)).toEqual([1, 2, 3, 4, 3])
   expect(items.slice(0, 3).every((item: { superset: number }) => item.superset === 1)).toBe(true)
   expect(items.slice(3).every((item: { unit: string; superset: number }) => item.unit === 'seconds' && item.superset === 2)).toBe(true)
+})
+
+test('deleting a workout returns to the day list without losing the other workouts',()=>{
+ const initial={id:1,name:'Мой план',level:'beginner',goal:'custom',description:null,days_per_week:2,days:[{id:1,day_name:'День А',day_order:1,exercises:[]},{id:2,day_name:'День Б',day_order:2,exercises:[]}]}
+ render(<ProgramBuilder initial={initial} exercises={[{id:1,name:'Планка'}]} onSave={vi.fn()} onCancel={()=>{}}/>)
+ fireEvent.click(screen.getByRole('button',{name:/День Б/}))
+ fireEvent.click(screen.getByRole('button',{name:'Удалить'}))
+ expect(screen.getByRole('button',{name:/День А/})).toBeTruthy()
+ expect(screen.queryByRole('button',{name:/День Б/})).toBeNull()
+ expect(screen.getByRole('button',{name:'+ Добавить тренировку'})).toBeTruthy()
+})
+
+test('does not offer to create an existing exercise with ё instead of е',()=>{
+ render(<ProgramBuilder exercises={[{id:1,name:'Жим штанги лежа'}]} onSave={vi.fn()} onCancel={()=>{}} onCreateExercise={vi.fn()}/>)
+ fireEvent.change(screen.getByLabelText('Название программы'),{target:{value:'План'}})
+ fireEvent.click(screen.getByRole('button',{name:'Продолжить'}))
+ fireEvent.click(screen.getByRole('button',{name:'+ Добавить тренировку'}))
+ fireEvent.click(screen.getByRole('button',{name:'Добавить упражнение'}))
+ fireEvent.change(screen.getByLabelText('Упражнение 1'),{target:{value:'Жим штанги лёжа'}})
+ expect(screen.getByRole('button',{name:'Жим штанги лежа'})).toBeTruthy()
+ expect(screen.queryByRole('button',{name:/Добавить «Жим штанги лёжа»/})).toBeNull()
 })

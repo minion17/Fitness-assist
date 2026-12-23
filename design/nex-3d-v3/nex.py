@@ -86,16 +86,24 @@ def arm_dir(side, a, f):
     return Vector((s * math.sin(a) * math.cos(f), -math.sin(f), -math.cos(a) * math.cos(f)))
 
 
+# body, screen, eyes, glow of the eyes (0 = drawn in ink on a light screen)
+SKINS = {'white': ((.80, .79, .93), (.002, .002, .006), (.34, .68, 1), 3.2),
+         'lime': ((.38, .80, .004), (.002, .002, .004), (.86, .95, 1), 1.5),
+         'black': ((.018, .018, .020), (.86, .86, .88), (.004, .004, .005), 0)}
+
+
 class Nex:
-    def __init__(self, color=(.80, .79, .93)):
+    def __init__(self, skin='white'):
+        self.skin = skin; color, self.screen, self.ink, self.glow = SKINS[skin]
         global sc
         bpy.ops.wm.read_factory_settings(use_empty=True)
         sc = bpy.context.scene
         self.pearl = mat('NEX pearl', color, .24, .03)
         i = self.pearl.node_tree.nodes['Principled BSDF'].inputs
-        i['Thin Film Thickness'].default_value = 380; i['Thin Film IOR'].default_value = 1.25
-        i['Subsurface Weight'].default_value = .12; i['Subsurface Radius'].default_value = (.2, .16, .3)
+        i['Thin Film Thickness'].default_value = 380 if skin == 'white' else 0; i['Thin Film IOR'].default_value = 1.25
+        i['Subsurface Weight'].default_value = .12 if self.skin == 'white' else 0; i['Subsurface Radius'].default_value = (.2, .16, .3)
         self._rig(); self._body(); self._face(); self._studio()
+        for m in self.body.modifiers: m.show_viewport = m.type == 'ARMATURE'  # fusing is only for the picture; posing stays quick
 
     # --- skeleton -------------------------------------------------------------------------------------------------
     def _rig(self):
@@ -164,12 +172,12 @@ class Nex:
             if profile[0][0] < .1: f.append(tuple(reversed(range(m))))
             o = obj(name, v, f, material); self._bind(o, {'body': [(i, 1) for i in range(len(v))]}); return o
         dome = [(s / 24, .034 * (1 - (s / 24) ** 6) + .008) for s in range(1, 24)] + [(1, .004), (1.004, -.03)]
-        self.visor = shell('NEX_Visor', dome, mat('NEX visor', (.002, .002, .006), .22, 0, coat=.25))
-        shell('NEX_Rim', [(.985, -.02), (.992, .012), (1.004, .022), (1.018, .018), (1.03, .004), (1.04, -.02)], mat('NEX rim', (.30, .28, .42), .25, .1))
+        self.visor = shell('NEX_Visor', dome, mat('NEX visor', self.screen, .22, 0, coat=.25))
+        shell('NEX_Rim', [(.985, -.02), (.992, .012), (1.004, .022), (1.018, .018), (1.03, .004), (1.04, -.02)], mat('NEX rim', tuple(c * .4 for c in self.pearl.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value[:3]), .25, .1))
         bpy.context.view_layer.update()
         vt = BVHTree.FromObject(self.visor, bpy.context.evaluated_depsgraph_get())
         self._vy = lambda x, z: (vt.ray_cast(Vector((x, -4, z)), Vector((0, 1, 0)))[0] or Vector((0, front(x, z), 0))).y
-        self.led = mat('NEX LED', (.34, .68, 1), .3, emit=3.2, coat=0)
+        self.led = mat('NEX LED', self.ink, .3, emit=self.glow, coat=0)
         self.eyes = {}
         W = .165
         arc = lambda up, w=W, h=.135: [(w * math.cos(math.pi * k / 40), (h if up else -h) * math.sin(math.pi * k / 40)) for k in range(41)]

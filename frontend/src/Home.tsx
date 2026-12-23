@@ -3,6 +3,7 @@ import { plural } from './plural'
 // Daily overview with compact food and workout summaries.
 import Checkin from './Checkin'
 import { Mascot } from './Mascot'
+import { NexSpot } from './NexNote'
 import { dayMascotEmotion, isNightHour } from './mascotSkins'
 import Fasting from './Fasting'
 import { FaqEntry } from './Faq'
@@ -71,6 +72,7 @@ function WaterCard({ water, canEdit, onWater, onPortion }: { water: Water; canEd
           <span className="water-amount">{liters(water.ml)} <span className="muted">/ {liters(water.goal_ml)} л</span></span>
           <span className="sub">{water.ml >= water.goal_ml ? 'Норма выполнена' : `ещё ${liters(water.goal_ml - water.ml)} л`}</span>
         </div>
+        {water.ml <= 0 && <NexSpot emotion="water" size={76} />}
         {canEdit && water.ml > 0 && (
           <div className="water-mode" role="group" aria-label="Режим">
             <button aria-pressed={!remove} aria-label="Режим: добавлять" onClick={() => { setRemove(false); setCustom(null) }}>+</button>

@@ -8,7 +8,7 @@ import './coachMenu.css'
 export type CoachAction={label:string;icon:IconName;onClick:()=>void}
 export function CoachEntry({onOpen}:{onOpen:()=>void}){
   return <button type="button" className="coach-menu-entry" aria-label="Меню тренера" onClick={onOpen}>
-    <div className="coach-entry-nex"><Mascot decorative/></div>
+    <div className="coach-entry-nex"><Mascot decorative emotion="encouraging"/></div>
     <span><small>NEX / ТВОЙ ТРЕНЕР</small><strong>Меню тренера</strong></span>
     <Chevron dir="right"/>
   </button>

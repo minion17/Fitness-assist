@@ -607,7 +607,7 @@ def test_reminder_settings_and_collect(client, seeded):
 
 def test_reminders_daily_cap_leaves_what_the_user_set_up(client, seeded):
     import random
-    from datetime import datetime
+    from datetime import datetime, timedelta
 
     from sqlalchemy import select
 

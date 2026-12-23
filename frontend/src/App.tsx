@@ -38,6 +38,7 @@ import Progress, { type Achievement } from './Progress'
 import Reward, { AchievementUnlocked, AchievementPreview, LevelPreview } from './Reward'
 import { ACCENTS, LIGHT, THEMES, useTheme, type ThemePref, type ThemeSettings } from './theme'
 import Questionnaire from './Questionnaire'
+import ProfilePoster from './ProfilePoster'
 import { GOALS, YEAR, calculateTargets, type ProfileData, type Recommendation } from './profile'
 import { trainingGoalTitle } from './trainingGoals'
 import { api, apiBlob, initTelegram, postJson, publicGet, putJson, tg, tgUser } from './telegram'
@@ -797,11 +798,10 @@ function NextlyApp() {
     const ready = () => {setOpenAdaptiveFromProfile(null);setOpenProgramsFromProfile(true);finish('workouts')}
     return <div className="app"><main className="screen profile-results basic-results">
       <header><span className="basic-results-kicker">NEXTLY / МОЯ АНКЕТА</span><h1>Твои первые <em>ориентиры</em></h1><p className="sub">Анкета сохранена. Ты сам выбираешь, с чего начать.</p></header>
-      <section className="card profile-results-card"><h2>Дневная норма</h2>
-        {targets && !minors ? <><div className="profile-results-calories">{targets.calories.toLocaleString('ru-RU')} <span>ккал</span></div><div className="basic-results-macro"><div><strong>{targets.protein}</strong><span>Белки, г</span></div><div><strong>{targets.fat}</strong><span>Жиры, г</span></div><div><strong>{targets.carbs}</strong><span>Углеводы, г</span></div></div><p className="sub">Расчётная норма, не готовый рацион. Её можно уточнить по результатам.</p></> : <p className="sub">{minors?'Для твоего возраста нужна индивидуальная оценка питания специалистом.':'Норма пока недоступна.'}</p>}
-      </section>
+      <ProfilePoster profile={p} targets={minors?undefined:targets} restricted={restricted} program={suggestion?.name}/>
+      {minors&&<p className="sub">Для твоего возраста нужна индивидуальная оценка питания специалистом.</p>}
       <section className="basic-results-training"><h2>Тренировки</h2>
-        {!restricted&&<p className="sub basic-results-direction">{p.goal==='muscle_gain'||p.goal==='mass_gain'?'Направление: силовые тренировки на всё тело или сплит.':p.goal==='weight_loss'||p.goal==='fat_loss'?'Направление: силовые тренировки и повседневная активность.':'Направление: регулярные тренировки для сохранения формы.'}</p>}
+
         {suggestion&&!restricted?<><div className="profile-results-program">{suggestion.name}</div><p className="sub">{profileResult.recommendation?.reasons.join(' · ')}</p><p className="sub">Это готовая программа, не индивидуальный план. Посмотри упражнения и выбери её, если подходит.</p></>:<p className="sub">{restricted?'Персональная нагрузка требует оценки специалистом. Готовые программы можно изучить, не начиная занятие.':p.experience?'Выбери готовую программу по уровню и доступному инвентарю. Точный план можно составить позже.':'Начать можно с готовых программ для новичков. Уточнять силовые показатели сейчас не нужно.'}</p>}
       </section>
       <button className="btn" onClick={ready}>Посмотреть готовые программы</button>

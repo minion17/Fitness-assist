@@ -1,4 +1,5 @@
 from types import SimpleNamespace
+from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
@@ -11,7 +12,7 @@ def test_preview_is_read_only_and_refuses_unconfirmed_inventory():
         async def scalar(self, query):
             assert query.is_select
             assert query.compile().params == {"telegram_id_1": 836}
-            return 7
+            return SimpleNamespace(id=7,pro_until=datetime.now(timezone.utc)+timedelta(days=1))
 
         async def get(self, model, key):
             assert key == 7

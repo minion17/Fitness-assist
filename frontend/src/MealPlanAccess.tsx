@@ -1,15 +1,13 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { api } from './telegram'
+import { lazy, Suspense, useState } from 'react'
+import { ProOffer, useProAccess } from './ProAccess'
 import { Mascot } from './Mascot'
 import { Icon, type IconName } from './icons'
-import { Sheet } from './ui'
 import { useBack } from './back'
 import type { ProfileData } from './profile'
 import './mealPlanAccess.css'
 
 const MealPlan = lazy(() => import('./MealPlan'))
 type Mode = 'new' | 'saved' | 'renew' | 'repeat'
-type Subscription = { active: boolean; expires_at: string | null; checkout_available: boolean }
 const benefits: {icon:IconName; title:string; copy:string}[] = [
   {icon:'profile',title:'Для тебя и семьи',copy:'На 1–10 человек. Общие блюда или только твои приёмы пищи.'},
   {icon:'clock',title:'Под твой режим',copy:'На 1, 3, 7 или 14 дней. Готовь ежедневно или сразу на несколько дней.'},
@@ -38,41 +36,11 @@ function Intro({onBack, onStart, checking, error, repeat}:{onBack:()=>void;onSta
 
 export default function MealPlanAccess({mode,canEdit,healthConsent,profile,onClose,onRepeat}:{mode:Mode;canEdit:boolean;healthConsent:boolean;profile:ProfileData|null;onClose:()=>void;onRepeat?:()=>Promise<void>}) {
   const [entered,setEntered]=useState(mode==='saved')
-  const [offer,setOffer]=useState(false)
-  const [checking,setChecking]=useState(false)
-  const [error,setError]=useState('')
-  const pending=useRef<(()=>void)|null>(null)
-  const inFlight=useRef(false)
-  const requestId=useRef(0)
-  useEffect(()=>()=>{requestId.current++},[])
-  async function check(action:()=>void) {
-    if(inFlight.current)return
-    pending.current=action;setError('')
-    if(!canEdit){setOffer(true);return}
-    const request=++requestId.current
-    inFlight.current=true;setChecking(true)
-    try{
-      const status=await api<Subscription>('/api/subscription')
-      if(request!==requestId.current)return
-      if(typeof status?.active!=='boolean')throw new Error()
-      if(status.active){setOffer(false);pending.current=null;action()}
-      else setOffer(true)
-    } catch {if(request===requestId.current)setError('Не удалось проверить подписку. Проверь интернет и попробуй снова.')}
-    finally{if(request===requestId.current){inFlight.current=false;setChecking(false)}}
-  }
-  const start=()=>void check(()=>{if(mode==='repeat'){void onRepeat?.().finally(onClose)}else setEntered(true)})
-  const closeOffer=()=>{requestId.current++;inFlight.current=false;setChecking(false);setOffer(false);pending.current=null;setError('')}
+  const gate=useProAccess(canEdit)
+  const start=()=>void gate.check(()=>{if(mode==='repeat'){void onRepeat?.().finally(onClose)}else setEntered(true)})
   return <>
-    {entered?<Suspense fallback={<p className="sub">Открываем рацион…</p>}><MealPlan onClose={onClose} showSaved={mode==='saved'} renew={mode==='renew'} canEdit={canEdit} healthConsent={healthConsent} profile={profile} onRequirePro={action=>void check(action)}/></Suspense>:<Intro onBack={onClose} onStart={start} checking={checking} error={error} repeat={mode==='repeat'}/>}
-    {entered&&error&&!offer&&<p className="error" role="alert">{error}</p>}
-    {offer&&<Sheet title="Nextly Pro" heading={<span className="meal-pro-heading"><small aria-hidden="true">NEXTLY / ПОДПИСКА</small><span>Nextly <em>Pro</em></span></span>} smooth onClose={closeOffer} className="meal-pro-sheet">
-      <header className="meal-pro-hero"><div><span className="meal-pro-kicker">ПЕРСОНАЛЬНЫЙ РАЦИОН</span><h3>Питание <em>под тебя</em></h3><p>Индивидуальный подбор доступен с Nextly Pro.</p></div><div className="meal-pro-nex"><Mascot decorative emotion="happy"/></div></header>
-      <div className="meal-pro-list">{['Меню и КБЖУ на каждый день','Порции на семью и режим готовки','Бюджет и список покупок','Предпочтения и ограничения'].map(t=><div key={t}><Icon name="tick" size={18}/>{t}</div>)}</div>
-      <button className="btn" disabled>Оформить Nextly Pro</button>
-      <p className="sub meal-pro-note">{canEdit?'Оплата пока не подключена.':'Открой Nextly из Telegram, чтобы проверить подписку.'}</p>
-      {error&&<p className="error" role="alert">{error}</p>}
-      {canEdit&&<button className="btn btn-ghost" disabled={checking} onClick={()=>{if(pending.current)void check(pending.current)}}>{checking?'Проверяем…':'Проверить подписку'}</button>}
-      <button className="link" onClick={closeOffer}>Не сейчас</button>
-    </Sheet>}
+    {entered?<Suspense fallback={<p className="sub">Открываем рацион…</p>}><MealPlan onClose={onClose} showSaved={mode==='saved'} renew={mode==='renew'} canEdit={canEdit} healthConsent={healthConsent} profile={profile} onRequirePro={action=>void gate.check(action)}/></Suspense>:<Intro onBack={onClose} onStart={start} checking={gate.checking} error={gate.error} repeat={mode==='repeat'}/>}
+    {entered&&gate.error&&!gate.offer&&<p className="error" role="alert">{gate.error}</p>}
+    <ProOffer gate={gate} canEdit={canEdit} feature="nutrition"/>
   </>
 }

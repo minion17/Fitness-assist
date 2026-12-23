@@ -1,4 +1,4 @@
-from conftest import new_user_headers
+from conftest import grant_pro, new_user_headers
 
 
 def test_personal_program_creation_editing_and_privacy(client, seeded):
@@ -139,6 +139,7 @@ def _profile(**over):
 
 def test_generated_program_fits_the_person(client, seeded):
     h = new_user_headers()
+    grant_pro(client, h)
     assert client.post('/api/programs/generate', headers=h).status_code == 422  # no questionnaire yet
     assert client.put('/api/profile', json=_profile(), headers=h).status_code == 200
     made = client.post('/api/programs/generate', headers=h)

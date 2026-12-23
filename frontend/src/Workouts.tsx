@@ -185,7 +185,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
     const request=seed?.training_context?.request
     const initialRequest:VerifiedTrainingRequest|undefined=request ? {...request,benchmarks:request.benchmarks??{},cycle_weeks:(seed?.cycle?.weeks??request.cycle_weeks??8) as 4|8|12,schedule:seed?.schedule??request.schedule,session_minutes:seed?.training_context?.session_minutes??request.session_minutes}:undefined
     return <div className="personal-programs intent-layout">
-      <TrainingIntentPreview initiallyOpen startEditing={Boolean(nextIntake)} canChange={canEdit && !session && !loadActive()} readOnlyReason={session || loadActive() ? 'Заверши текущую тренировку, чтобы изменить её программу.' : undefined} initialRequest={initialRequest} profileGoal={profile.goal} profileSex={profile.sex} initialIntake={nextIntake??(initialRequest?undefined:profile.training_intake)} profileEquipment={profile.equipment} profileMinutes={profile.session_minutes} profileTrainingDays={profile.training_days} profileSessions={profile.sessions_per_week} replacing={!!seed} sourceName={seed?programLabel(seed):undefined} onCancel={()=>closePlan()} onSave={async draft=>{await saveProgram(draft,'new');closePlan(true);setPersonalList(false)}}/>
+      <TrainingIntentPreview proGated initiallyOpen startEditing={Boolean(nextIntake)} canChange={canEdit && !session && !loadActive()} readOnlyReason={session || loadActive() ? 'Заверши текущую тренировку, чтобы изменить её программу.' : undefined} initialRequest={initialRequest} profileGoal={profile.goal} profileSex={profile.sex} initialIntake={nextIntake??(initialRequest?undefined:profile.training_intake)} profileEquipment={profile.equipment} profileMinutes={profile.session_minutes} profileTrainingDays={profile.training_days} profileSessions={profile.sessions_per_week} replacing={!!seed} sourceName={seed?programLabel(seed):undefined} onCancel={()=>closePlan()} onSave={async draft=>{await saveProgram(draft,'new');closePlan(true);setPersonalList(false)}}/>
     </div>
   }
 
@@ -320,13 +320,13 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
       {finishedCycle ? <section className="card">
         <h2>Цикл завершён</h2>
         <p className="sub">Все круги плана закрыты. История сохранена.</p>
-        {canEdit && program.goal === 'nextly_adaptive_v1' && <TrainingBlockReview key={program.id} programId={program.id}
+        {canEdit && program.goal === 'nextly_adaptive_v1' && <TrainingBlockReview proGated key={program.id} programId={program.id}
           onSave={draft=>saveProgram(draft,'new')} onNewGoal={newAdaptiveGoal}/>}
         {canEdit && program.goal !== 'nextly_adaptive_v1' && <button className="btn" onClick={() => setPersonalList(true)}>К программам</button>}
       </section> : <section className="card workout-feature workout-feature-efficient">
         {program.strength_target?.reached && <div className="card">
           <p>Силовая цель отмечена в журнале. Можно продолжить этот цикл или выбрать следующую цель.</p>
-          {canEdit && program.goal === 'nextly_adaptive_v1' && <TrainingBlockReview key={program.id} programId={program.id}
+          {canEdit && program.goal === 'nextly_adaptive_v1' && <TrainingBlockReview proGated key={program.id} programId={program.id}
             onSave={draft=>saveProgram(draft,'new')} onNewGoal={newAdaptiveGoal}/>}
         </div>}
         <WorkoutPreview day={next} onRecord={canEdit ? () => setPast(next.id) : undefined} />

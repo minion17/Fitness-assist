@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { api, postJson } from './telegram'
+import { ProOffer, useProAccess } from './ProAccess'
+import TrainingProIntro from './TrainingProIntro'
 import { Icon } from './icons'
 import { Mascot } from './Mascot'
 import type { ProfileData } from './profile'
@@ -67,8 +69,8 @@ const PROFILE_GEAR_LABELS: Record<string,string> = {
 const EQUIPMENT_LABELS: Record<string,string> = {
   kettlebell:'Гиря', dumbbells:'Гантели', barbell:'Штанга', bench:'Скамья',
 }
-export default function TrainingIntentPreview({ profileGoal, profileSex, initialIntake, profileEquipment, initiallyOpen, initialRequest, profileMinutes, profileTrainingDays, profileSessions, replacing, onCancel, onSave, startEditing = false, canChange = true, readOnlyReason }: {
-  profileGoal: string; profileSex?: ProfileData['sex']; initiallyOpen?: boolean; initialIntake?: TrainingIntake | null; profileEquipment?: string[] | null; initialRequest?:VerifiedTrainingRequest; profileMinutes?:number|null; profileTrainingDays?:number[]|null; profileSessions?:number|null; replacing?:boolean; sourceName?:string; startEditing?:boolean; canChange?:boolean; readOnlyReason?:string
+export default function TrainingIntentPreview({ profileGoal, profileSex, initialIntake, profileEquipment, initiallyOpen, initialRequest, profileMinutes, profileTrainingDays, profileSessions, replacing, onCancel, onSave, startEditing = false, canChange = true, readOnlyReason, proGated = false }: {
+  profileGoal: string; profileSex?: ProfileData['sex']; initiallyOpen?: boolean; initialIntake?: TrainingIntake | null; profileEquipment?: string[] | null; initialRequest?:VerifiedTrainingRequest; profileMinutes?:number|null; profileTrainingDays?:number[]|null; profileSessions?:number|null; replacing?:boolean; sourceName?:string; startEditing?:boolean; canChange?:boolean; readOnlyReason?:string; proGated?:boolean
   onCancel?:()=>void; onSave: (draft: ProgramDraft) => Promise<void>
 }) {
   const uid = useId()
@@ -83,7 +85,8 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
   const originalMachine: MachineAccess = initialRequest?.machine_access ?? {level:'none',types:[]}
   const legacyMachine = !initialRequest?.machine_access && (initialRequest?.equipment.some(x=>x==='Блок'||x==='Тренажёр') || (profileEquipment ?? []).some(x=>x==='machine'||x==='cable_machine'))
   const originalGear = initialRequest ? GEAR.filter(([,names])=>names.some(name=>initialRequest.equipment.includes(name))).map(([label])=>label) : (profileEquipment ?? []).flatMap(k=>EQUIPMENT_LABELS[k] ? [EQUIPMENT_LABELS[k]] : [])
-  const [view,setView] = useState<'summary'|'edit'|'preview'>(startEditing && canChange ? 'edit' : 'summary')
+  const gate=useProAccess(canChange)
+  const [view,setView] = useState<'summary'|'intro'|'edit'|'preview'>(startEditing && canChange ? proGated ? 'intro' : 'edit' : 'summary')
   const [question,setQuestion] = useState(0)
   const [committed,setCommitted] = useState(false)
   const [goal, setGoal] = useState(originalGoal)
@@ -119,7 +122,8 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
   const clear = () => { setResult(null); setError('') }
-  const edit = () => { clear();setQuestion(0);setView('edit') }
+  const begin = () => { clear();setQuestion(0);setView('edit') }
+  const edit = () => { clear();setQuestion(0);if(proGated)setView('intro');else begin() }
   function discard() {
     const saved=savedAnswers.current
     setGoal(saved.goal);setIntake(saved.intake);setMode(saved.mode);setAnchor(saved.anchor);
@@ -138,6 +142,7 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
     if ((rotating && !anchor) || (mode === 'weekly' && (weekdays.length < 2 || weekdays.length > 4))) {
       setError('Укажи первый выходной или от 2 до 4 дней недели'); return
     }
+    const build = async () => {
     setLoading(true)
     try {
       const equipment = GEAR.flatMap(([label, names]) => gear.includes(label) ? names : [])
@@ -153,9 +158,11 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Не получилось собрать план')
     } finally { setLoading(false) }
+    }
+    if(proGated)void gate.check(()=>void build());else await build()
   }
 
-  async function save() {
+  async function saveConfirmed() {
     if (!result || saving || !canChange) return
     if (!result.training_request) { setError("Сервер не подтвердил расчёт. Обнови версию приложения и сформируй план заново."); return }
     setSaving(true); setError('')
@@ -180,6 +187,8 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
     } finally { setSaving(false) }
   }
 
+  const save = () => proGated ? void gate.check(()=>void saveConfirmed()) : void saveConfirmed()
+
   const savedTitle = trainingGoalTitle(profileGoal, (initialRequest || committed) ? goal : null)
   const posterTitle = goal==='maintain' ? 'Поддержать форму' : savedTitle
   const [goalAction, ...goalRest] = posterTitle.split(' ')
@@ -200,6 +209,7 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
   const targetLine = intake.target_reps ? 'Цель: '+(intake.target_weight_kg ? intake.target_weight_kg.toLocaleString('ru-RU')+' кг × ' : '')+intake.target_reps+' повт.' : null
   const ambiguousGear = !initialRequest && (profileEquipment ?? []).filter(k=>k==='band'||k==='pullup_bar').map(k=>PROFILE_GEAR_LABELS[k])
 
+  if(view==='intro')return <><TrainingProIntro onBack={()=>setView('summary')} onStart={()=>void gate.check(begin)} checking={gate.checking} error={gate.error}/><ProOffer gate={gate} canEdit={canChange} feature="training"/></>
   const content = <div ref={pageRef} className="intent-flow">
     {view==='summary' && <>
       <section className="intent-overview" aria-label="Текущие ответы">
@@ -232,7 +242,7 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
         </div>
       </header>
     <form onSubmit={submit}>
-      <fieldset disabled={loading || saving} className="intent-form">
+      <fieldset disabled={loading || saving || gate.checking} className="intent-form">
         {question===0 && <section className="intent-section intent-goals">
           <div className="intent-goal-grid" role="radiogroup" aria-label="Цель по форме">
             {GOALS.map(([id, label]) => <label className="intent-goal" key={id}>
@@ -317,7 +327,7 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
     </>}
     {view==='preview' && result && <section className="intent-result" aria-label="Предпросмотр программы">
       <header className="intent-wizard-head intent-preview-top">
-        <div className="intent-wizard-top"><small>NEXTLY / ПЛАН</small><button type="button" className="link" disabled={saving} onClick={edit}>Изменить</button></div>
+        <div className="intent-wizard-top"><small>NEXTLY / ПЛАН</small><button type="button" className="link" disabled={saving || gate.checking} onClick={begin}>Изменить</button></div>
         <h1 tabIndex={-1} data-view-heading>Твой план</h1>
         <p className="sub">План начнёт действовать после подтверждения.</p>
       </header>
@@ -355,9 +365,12 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
       </section>
       {error && <p role="alert" className="error">{error}</p>}
       <p className="intent-hint">{replacing ? 'Предыдущий план и история сохранятся.' : 'История тренировок сохранится.'}</p>
-      <button type="button" className="btn intent-cta" disabled={saving} onClick={save}>{saving ? 'Сохраняю…' : 'Готово'}</button>
+      <button type="button" className="btn intent-cta" disabled={saving || gate.checking} onClick={save}>{saving ? 'Сохраняю…' : 'Готово'}</button>
     </section>}
   </div>
-  return onCancel ? <div className="training-intent intent-page">{content}</div>
-    : <details className="training-intent" open={initiallyOpen || undefined}><summary>Собрать адаптивную программу</summary>{content}</details>
+  return <>{onCancel ? <div className="training-intent intent-page">{content}</div>
+    : <details className="training-intent" open={initiallyOpen || undefined}><summary>Собрать адаптивную программу</summary>{content}</details>}
+    {gate.error&&!gate.offer&&<p className="error" role="alert">{gate.error}</p>}
+    <ProOffer gate={gate} canEdit={canChange} feature="training"/>
+  </>
 }

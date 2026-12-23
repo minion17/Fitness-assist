@@ -1,12 +1,13 @@
 from datetime import datetime,timedelta,timezone
 from sqlalchemy import select
-from conftest import new_user_headers
+from conftest import grant_pro, new_user_headers
 from backend.database.db import SessionLocal
 from backend.database.models import Program, WorkoutLog, WorkoutSet
 
 
 def test_completed_block_review_is_read_only_and_next_save_keeps_history(client, seeded):
     owner,other=new_user_headers(),new_user_headers()
+    grant_pro(client, owner)
     exercise=next(e for e in client.get('/api/exercises').json() if "Штанга" in e["equipment"] and not e["is_bodyweight"] and "жим" in e["name"].lower() and not set(e["equipment"]) & {"Резина","Эспандер"})
     item=dict(exercise_id=exercise["id"],sets=2,reps="6-8",rest_seconds=120,load_step_kg=2.5,planned_weights=[40,40])
     data=dict(name="Блок",adaptive=True,cycle_weeks=4,schedule={"kind":"flexible","sessions":2},

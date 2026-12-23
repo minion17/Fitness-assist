@@ -60,7 +60,7 @@ def test_no_existing_unverified_stock_changes():
 
 
 def test_existing_stock_revision_keeps_day_ids_and_history(client, seeded):
-    from conftest import new_user_headers
+    from conftest import grant_pro, new_user_headers
     from datetime import datetime, timezone
     from sqlalchemy import select, delete
     from sqlalchemy.orm import selectinload
@@ -121,8 +121,9 @@ def test_ppl_not_a_maximum_pullup_test_and_distinct_back_roles():
 
 
 def test_legacy_entry_uses_same_audited_prescription_and_static_time(client, seeded):
-    from conftest import new_user_headers
+    from conftest import grant_pro, new_user_headers
     h=new_user_headers()
+    grant_pro(client, h)
     profile={"sex":"female","birth_year":1994,"height_cm":168,"weight_kg":68,"activity":"moderate",
              "goal":"muscle_gain","experience":"beginner","equipment":["bodyweight","dumbbells"],
              "sessions_per_week":3,"session_minutes":45}

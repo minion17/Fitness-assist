@@ -44,13 +44,14 @@ def test_block_reviews_geometry_without_auto_increasing_difficulty():
 
 
 def test_support_progress_roundtrip_and_next_plan_keeps_old_history(client,seeded):
-    from conftest import new_user_headers
+    from conftest import grant_pro, new_user_headers
     from test_personal_programs import _profile
     from sqlalchemy import update
     from backend.core import clock
     from backend.database.db import SessionLocal
     from backend.database.models import WorkoutLog
     h=new_user_headers()
+    grant_pro(client, h)
     def req(method,path,**kw):
         r=client.request(method,path,headers=h,**kw)
         assert r.status_code==200,r.text

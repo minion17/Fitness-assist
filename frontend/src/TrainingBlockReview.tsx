@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api } from './telegram'
+import { ProOffer, useProAccess } from './ProAccess'
 import type { ProgramDraft } from './ProgramBuilder'
 import type { TrainingIntake } from './TrainingFocusFields'
 
@@ -11,7 +12,8 @@ const number=(n:number)=>n.toLocaleString('ru-RU')
 const label=(s:Snapshot)=>s.assistance ? s.assistance+' · '+s.total_reps+' повт.' : number(s.weight_kg)+' кг · '+s.total_reps+' повт.'
 const trend:Record<string,string>={more_weight:'Больше вес при не меньшем числе повторов',more_reps:'Больше повторов с тем же весом',stable:'Сопоставимые результаты без изменений',fewer_reps:'Меньше повторов при том же весе',less_weight:'Меньше вес при не большем числе повторов',not_comparable:'Недостаточно сопоставимых данных'}
 
-export default function TrainingBlockReview({programId,onSave,onNewGoal}:{programId:number;onSave:(draft:ProgramDraft)=>Promise<void>;onNewGoal:(intake?:TrainingIntake)=>void}){
+export default function TrainingBlockReview({programId,onSave,onNewGoal,proGated=false}:{programId:number;onSave:(draft:ProgramDraft)=>Promise<void>;onNewGoal:(intake?:TrainingIntake)=>void;proGated?:boolean}){
+  const gate=useProAccess(true)
   const [result,setResult]=useState<Review|null>(null)
   const [loading,setLoading]=useState(false)
   const [saving,setSaving]=useState(false)
@@ -35,6 +37,7 @@ export default function TrainingBlockReview({programId,onSave,onNewGoal}:{progra
   return <div className="training-block-review">
     {!result && <button className="btn" disabled={loading} onClick={load}>{loading?'Сверяем журнал…':'Посмотреть итоги блока'}</button>}
     {error && <p className="error" role="alert">{error}</p>}
+    {gate.error&&!gate.offer&&<p className="error" role="alert">{gate.error}</p>}
     {result && <section aria-live="polite">
       <h3>{result.goal_reached?'Цель достигнута':'Что изменилось за блок'}</h3>
       <p className="sub">Сравниваем записанные полные подходы одного дня плана. Это фактические результаты, не прогноз роста силы.</p>
@@ -54,9 +57,10 @@ export default function TrainingBlockReview({programId,onSave,onNewGoal}:{progra
       </details>)}
       {result.draft && <><p className="sub">Сохраним отдельную программу с прежним графиком. История и результаты этого блока останутся.</p>
         {result.next_date && <p className="sub">Следующее занятие: {result.next_date.slice(8,10)}.{result.next_date.slice(5,7)}</p>}
-        <button className="btn" disabled={saving} onClick={save}>{saving?'Сохраняем…':'Начать следующий блок'}</button></>}
+        <button className="btn" disabled={saving||gate.checking} onClick={()=>proGated?void gate.check(()=>void save()):void save()}>{saving?'Сохраняем…':'Начать следующий блок'}</button></>}
       {result.next_intake && <p className="sub">Достигнутый результат перенесём как исходный. Новую цель выберешь сам, не будем автоматически обещать следующий рекорд.</p>}
       <button className="link" disabled={saving} onClick={()=>onNewGoal(result.next_intake)}>Выбрать новую цель</button>
     </section>}
+    <ProOffer gate={gate} canEdit feature="training"/>
   </div>
 }

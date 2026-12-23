@@ -12,9 +12,9 @@ def has_pro(user: User) -> bool:
     return user.pro_until is not None and user.pro_until > datetime.now(timezone.utc)
 
 
-def require_pro(user: User) -> None:
+def require_pro(user: User, feature: str = "нового рациона") -> None:
     if not has_pro(user):
-        raise HTTPException(403, "Для нового рациона нужна активная подписка Nextly Pro")
+        raise HTTPException(403, f"Для {feature} нужна активная подписка Nextly Pro")
 
 
 @router.get("")

@@ -36,3 +36,4 @@
 .meal-pro-sheet>.btn{min-height:46px;border-radius:14px}
 .meal-pro-note{margin:0;text-align:center;font-size:12px}
 @media(max-width:350px){.meal-access-page{gap:12px}.meal-access-hero{min-height:174px;padding:13px}.meal-access-benefit{grid-template-columns:32px minmax(0,1fr);gap:8px;padding:8px 0}.meal-access-icon{width:32px;height:32px}.meal-access-benefit h3{font-size:15px}.meal-access-hero-copy>span{font-size:8px}.sheet.meal-pro-sheet{padding-inline:13px}}
+.training-pro-hero{background-image:url('/images/mascot/workout-poster-gym.jpg')}

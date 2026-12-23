@@ -1,10 +1,11 @@
 """An adaptive preview is not permission to save a forged prescription."""
 from copy import deepcopy
-from conftest import new_user_headers
+from conftest import grant_pro, new_user_headers
 from test_personal_programs import _profile
 
 def test_preview_save_is_regenerated_server_side_and_auditable(client,seeded):
     h=new_user_headers()
+    grant_pro(client, h)
     def req(method,path,**kw):
         r=client.request(method,path,headers=h,**kw)
         assert r.status_code==200,r.text
@@ -45,6 +46,7 @@ def test_preview_save_is_regenerated_server_side_and_auditable(client,seeded):
 
 def test_unverified_legacy_plan_not_labeled_a_checked_engine_output(client,seeded):
     h=new_user_headers()
+    grant_pro(client, h)
     ex=client.get("/api/exercises").json()[0]
     item={"exercise_id":ex["id"],"sets":2,"reps":"8","rest_seconds":90}
     data={"adaptive":True,"name":"Прежний клиент","cycle_weeks":4,"days":[{"name":"A","exercises":[item]},{"name":"B","exercises":[item]}]}
@@ -62,6 +64,7 @@ def test_adaptive_reminder_poster_uses_actual_calendar_and_app_estimate(client,s
     from backend.core.training_schedule import training_due
     from unittest.mock import patch
     h=new_user_headers()
+    grant_pro(client, h)
     def req(method,path,**kw):
         r=client.request(method,path,headers=h,**kw)
         assert r.status_code==200,r.text
@@ -95,6 +98,7 @@ def test_maintenance_context_survives_profile_change_and_controls_feedback(clien
     from backend.database.models import WorkoutLog
     from sqlalchemy import update
     h=new_user_headers()
+    grant_pro(client, h)
     def req(method,path,**kw):
         r=client.request(method,path,headers=h,**kw)
         assert r.status_code==200,r.text
@@ -125,6 +129,7 @@ def test_maintenance_context_survives_profile_change_and_controls_feedback(clien
 
 def test_switch_from_gym_to_home_preserves_history_and_activates_only_confirmed_plan(client,seeded):
     h=new_user_headers()
+    grant_pro(client, h)
     def req(method,path,**kw):
         r=client.request(method,path,headers=h,**kw)
         assert r.status_code==200,r.text
@@ -165,6 +170,7 @@ def test_switch_from_gym_to_home_preserves_history_and_activates_only_confirmed_
 
 def test_machine_access_saved_reloaded_and_tampering_rejected(client,seeded):
     h=new_user_headers()
+    grant_pro(client, h)
     def req(method,path,**kw):
         r=client.request(method,path,headers=h,**kw)
         assert r.status_code==200,r.text

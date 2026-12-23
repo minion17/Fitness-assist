@@ -42,7 +42,7 @@ from backend.api.coach import router as coach_router
 from backend.api.account import router as account_router
 from backend.api.meal_preferences import router as meal_preferences_router
 from backend.api.saved_meal_plan import router as saved_meal_plan_router
-from backend.api.subscription import router as subscription_router
+from backend.api.subscription import router as subscription_router, require_pro
 from backend.api.habits import habit_list, router as habits_router
 from backend.api.kitchen import router as kitchen_router
 from backend.api.energy import router as energy_router
@@ -649,6 +649,7 @@ async def save_personal_program(body: PersonalProgramIn, user: User, session: As
     if (body.training_request or body.source_program_id) and (not body.adaptive or not body.cycle_weeks or program is not None):
         raise HTTPException(422,"Подтверждённый план сохраняется отдельной программой")
     if body.adaptive and program is None:
+        require_pro(user, "персональной программы")
         if body.source_program_id:
             # Serialise retries of the same review; do not make duplicate cycles.
             await session.scalar(select(User.id).where(User.id==user.id).with_for_update())
@@ -787,8 +788,11 @@ def compute_training_preview(profile, exercises, body: TrainingPreviewIn, tz=Non
 
 @app.post("/api/programs/generate/preview")
 async def preview_training_intent(body: TrainingPreviewIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
-    user_id = await session.scalar(select(User.id).where(User.telegram_id == int(tg["id"])))
-    profile = await session.get(Profile, user_id) if user_id is not None else None
+    user = await session.scalar(select(User).where(User.telegram_id == int(tg["id"])))
+    if user is None:
+        raise HTTPException(403, "Для персональной программы нужна активная подписка Nextly Pro")
+    require_pro(user, "персональной программы")
+    profile = await session.get(Profile, user.id)
     exercises = (await session.scalars(select(Exercise).where(Exercise.owner_user_id.is_(None)))).all()
     return compute_training_preview(profile,exercises,body,tg.get("tz"))
 
@@ -916,6 +920,7 @@ async def generate_program(tg: dict = Depends(telegram_user), session: AsyncSess
     Never infer them. New clients offer the explicit adaptive intake instead.
     """
     user = await get_or_create_user(tg, session)
+    require_pro(user, "персональной программы")
     profile = await session.get(Profile, user.id)
     if profile is None:
         raise HTTPException(422, "Сначала заполни анкету")

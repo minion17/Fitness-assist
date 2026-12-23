@@ -5,13 +5,13 @@ from sqlalchemy import update
 from backend.core import clock
 from backend.database.db import SessionLocal
 from backend.database.models import WorkoutLog
-from conftest import new_user_headers
+from conftest import grant_pro, new_user_headers
 from test_personal_programs import _profile
 
 
 def test_preview_save_log_prescribe_and_finish_without_rewriting_history(client, seeded):
     owner, other = new_user_headers(), new_user_headers()
-
+    grant_pro(client, owner)
     def read(method, path, **kwargs):
         reply = client.request(method, path, headers=owner, **kwargs)
         assert reply.status_code == 200, reply.text
@@ -89,6 +89,7 @@ def test_preview_save_log_prescribe_and_finish_without_rewriting_history(client,
 
 def test_intake_survives_old_client_and_new_plan_replaces_only_preference(client, seeded):
     headers = new_user_headers()
+    grant_pro(client, headers)
     def req(method, path, **kwargs):
         response = client.request(method, path, headers=headers, **kwargs)
         assert response.status_code == 200, response.text
@@ -116,6 +117,7 @@ def test_intake_survives_old_client_and_new_plan_replaces_only_preference(client
 
 def test_band_setup_survives_journal_and_drives_feedback(client, seeded):
     h = new_user_headers()
+    grant_pro(client, h)
     def req(method, path, **kwargs):
         result = client.request(method, path, headers=h, **kwargs)
         assert result.status_code == 200, result.text
@@ -153,6 +155,7 @@ def test_band_setup_survives_journal_and_drives_feedback(client, seeded):
 
 def test_first_pullup_is_earned_only_after_unassisted_set(client, seeded):
     h=new_user_headers()
+    grant_pro(client, h)
     def req(method,path,**kwargs):
         r=client.request(method,path,headers=h,**kwargs)
         assert r.status_code==200,r.text
@@ -184,6 +187,7 @@ def test_first_pullup_is_earned_only_after_unassisted_set(client, seeded):
 def test_shift_schedule_preview_save_and_missed_slots(client, seeded):
     from datetime import date as Date
     h=new_user_headers()
+    grant_pro(client, h)
     def req(method,path,**kwargs):
         r=client.request(method,path,headers=h,**kwargs)
         assert r.status_code==200,r.text
@@ -227,6 +231,7 @@ def test_rotating_schedule_controls_bot_not_old_weekdays(client, seeded):
     from backend.bot.chat import next_workout, today_text
     from unittest.mock import patch
     h=new_user_headers()
+    grant_pro(client, h)
     def req(method,path,**kwargs):
         r=client.request(method,path,headers=h,**kwargs)
         assert r.status_code==200,r.text
@@ -255,6 +260,7 @@ def test_rotating_schedule_controls_bot_not_old_weekdays(client, seeded):
 def test_regressed_pushup_and_dip_targets_can_be_saved_and_measured(client, seeded):
     for priority,gear,strict in [("pushups",[],"Pushups"),("dips",["Брусья"],"Parallel_Bar_Dip")]:
         h=new_user_headers()
+        grant_pro(client, h)
         def req(method,path,**kw):
             r=client.request(method,path,headers=h,**kw)
             assert r.status_code==200,r.text

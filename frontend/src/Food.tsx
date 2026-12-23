@@ -294,6 +294,12 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
   const editable = canEdit && date >= shiftDay(today(), -BACKFILL_DAYS) // older days: read only
   const [saving, setSaving] = useState<{ meal: MealType; slot?: string | null; name: string } | null>(null)
   const [saveError, setSaveError] = useState('')
+  const [savingBusy, setSavingBusy] = useState(false)
+  const savingItems = saving ? day.items.filter(i => i.meal_type === saving.meal &&
+    (saving.meal !== 'snack' || !saving.slot || i.snack_slot === saving.slot)).sort((a,b) => a.logged_at.localeCompare(b.logged_at)) : []
+  const savingRows = savingItems.slice(0,30)
+  const savingTotals = savingRows.reduce((a,i) => ({ kcal:a.kcal+i.kcal, protein_g:a.protein_g+i.protein_g, fat_g:a.fat_g+i.fat_g, carbs_g:a.carbs_g+i.carbs_g }),{kcal:0,protein_g:0,fat_g:0,carbs_g:0})
+  const savingQueued = savingItems.some(i => i.id <= 0)
   // ?open=plan (the bot's "send the list to the family chat" tip): straight to the saved plan
   const [planning, setPlanning] = useState<'new' | 'saved' | 'renew' | null>(() => ({ plan: 'saved', renew: 'renew' } as const)[new URLSearchParams(window.location.search).get('open') as 'plan' | 'renew'] ?? null)
   const [recipe, setRecipe] = useState<Meal | null>(null)
@@ -476,7 +482,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
             )}
             {editable && (items.length > 1 || repeat) && (
               <div className="meal-actions">
-                {items.length > 1 && <button className="link" onClick={() => setSaving({ meal, slot, name: `Мой ${MEALS[meal].toLowerCase()}` })}>☆ В наборы</button>}
+                {items.length > 1 && <button className="link" onClick={() => { setSaveError(''); setSaving({ meal, slot, name: `Мой ${MEALS[meal].toLowerCase()}` }) }}>☆ В наборы</button>}
                 {repeat && before && (
                   <button className="link meal-repeat" disabled={copying === meal}
                     onClick={() => { setCopying(meal); onCopy(before.date, meal).finally(() => setCopying(null)) }}>
@@ -514,16 +520,50 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
       {recipe && <Suspense fallback={null}><RecipeCard meal={recipe} onClose={() => setRecipe(null)} /></Suspense>}
       {aiMode && <AiMeal mode={aiMode} initialText={aiText} onClose={() => { setAiMode(null); setAiText('') }} onDone={onAiDone} />}
       {saving && (
-        <Sheet title="Сохранить как набор" onClose={() => setSaving(null)}>
-          <p className="sub">Весь «{MEALS[saving.meal]}» — одним нажатием в любой день: «+ Добавить» → «Наборы».</p>
-          <div className="input-wrap"><input autoFocus aria-label="Название набора" maxLength={60} value={saving.name} onChange={(e) => setSaving({ ...saving, name: e.target.value })} /></div>
+        <Sheet title="Сохранить как набор" heading={<span className="food-add-heading"><small aria-hidden="true">NEXTLY / ПИТАНИЕ</small><span>Сохранить <em>набор</em></span></span>} smooth className="meal-set-save-sheet" onClose={() => setSaving(null)}>
+          <div className="meal-set-preview">
+            <div className="meal-set-preview-copy">
+              <span className="food-add-kicker">ПРИЁМ ПИЩИ</span>
+              <h3>{saving.meal === 'snack' && !saving.slot ? 'Все перекусы' : MEALS[saving.meal]}{saving.slot && saving.meal === 'snack' ? ` · ${saving.slot}` : ''}</h3>
+              <span className="sub">{savingRows.length} {plural(savingRows.length,'позиция','позиции','позиций')}</span>
+            </div>
+            <span className="meal-set-preview-icon"><Icon name={MEAL_ICON[saving.meal]} size={39}/></span>
+          </div>
+          <label className="field meal-set-name">
+            <span>Название набора</span>
+            <div className="input-wrap"><input aria-label="Название набора" maxLength={60} value={saving.name} onChange={(e) => setSaving({ ...saving, name: e.target.value })} /></div>
+          </label>
+          <section className="amount-sum food-portion-summary meal-set-summary" aria-label="КБЖУ набора">
+            <span className="food-add-kicker">КБЖУ НАБОРА</span>
+            <div className="amount-kcal"><strong>{Math.round(savingTotals.kcal)}</strong> ккал</div>
+            <div className="amount-macros">
+              <span className="macro-chip p"><b>{r1(savingTotals.protein_g)} <small>г</small></b><span>Белки</span></span>
+              <span className="macro-chip f"><b>{r1(savingTotals.fat_g)} <small>г</small></b><span>Жиры</span></span>
+              <span className="macro-chip c"><b>{r1(savingTotals.carbs_g)} <small>г</small></b><span>Углеводы</span></span>
+            </div>
+          </section>
+          <details className="meal-set-composition" open={savingRows.length <= 4 ? true : undefined}>
+            <summary><span>Состав набора</span><Chevron /></summary>
+            <ul aria-label="Состав набора">
+              {savingRows.map(i => <li key={i.id}>
+                <span className="food-icon" aria-hidden="true"><FoodEmoji e={foodIcon(i.product.name,i.product.category)}/></span>
+                <span className="meal-set-item"><b>{i.product.name}</b><small>{i.unit && i.qty ? `${fmtQty(i.qty)} ${unitWord(i.unit,i.qty)} · ` : ''}{fmtQty(i.amount_g)} г</small></span>
+                <span className="meal-set-kcal">{Math.round(i.kcal)} <small>ккал</small></span>
+              </li>)}
+            </ul>
+          </details>
+          {savingItems.length > 30 && <p className="sub">Сохраняются первые 30 позиций.</p>}
+          {savingQueued && <p className="sub">Дождись синхронизации продуктов, чтобы сохранить набор целиком.</p>}
+          <p className="meal-set-hint"><Icon name="star" size={16}/>Повторить можно через «Добавить продукт» → «Наборы».</p>
           {saveError && <p className="error" role="alert">{saveError}</p>}
-          <button className="btn" disabled={!saving.name.trim()} onClick={() => {
-            setSaveError('')
+          <button className="btn meal-set-save" disabled={savingBusy || savingQueued || !savingRows.length || !saving.name.trim()} onClick={() => {
+            if (savingBusy) return
+            setSaveError(''); setSavingBusy(true)
             api('/api/meal-sets', postJson({ name: saving.name, from_day: day.date || today(), meal_type: saving.meal, snack_slot: saving.slot }))
               .then(() => { setSaving(null); onSaved?.('Набор сохранён') })
               .catch((e) => setSaveError(e instanceof Error && e.message ? e.message : 'Не получилось сохранить'))
-          }}>Сохранить</button>
+              .finally(() => setSavingBusy(false))
+          }}>{savingBusy ? 'Сохраняем…' : 'Сохранить'}</button>
         </Sheet>
       )}
       {adding && <AddFood meal={adding.meal} slot={adding.slot} dayTitle={isToday ? null : dayLabel(date)} kcalLeft={targets ? goals.calories - t.kcal : undefined} onClose={() => setAdding(null)} onAdd={onAdd} aiEnabled={aiEnabled && isToday} onLogSet={onLogSet}

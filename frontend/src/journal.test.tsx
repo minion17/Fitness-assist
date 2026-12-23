@@ -935,3 +935,30 @@ test('library: tap a muscle on the map, open an exercise; build a workout for ch
   expect(draft.days[0].exercises.map((e: { exercise_id: number }) => e.exercise_id)).toEqual([4])
   expect(draft.days[0].exercises[0]).toMatchObject({ sets: 2, reps: '8-12', rest_seconds: 90 }) // isolation movement, muscle gain
 })
+
+test('meal set poster: selected meal composition and totals, saving once with the same meal and date', async () => {
+  const product = { id: 501, name: 'Гречка', brand: null, category: null, kcal: 100, protein_g: 4, fat_g: 1, carbs_g: 20 }
+  const item = (id: number, meal_type: FoodDay['items'][number]['meal_type'], amount_g: number) => ({
+    id, meal_type, amount_g, logged_at: '2026-12-23T12:00:00Z', kcal: amount_g, protein_g: amount_g * .04, fat_g: amount_g * .01, carbs_g: amount_g * .2, product
+  })
+  const day: FoodDay = { date: '2026-12-23', totals: { kcal: 650, protein_g: 26, fat_g: 6.5, carbs_g: 130 }, items: [item(1,'breakfast',150),item(2,'breakfast',300),item(3,'lunch',200)] }
+  let resolveSave: (v: unknown) => void = () => {}
+  apiMock.mockImplementation(async (path: string) => path === '/api/meal-sets' ? new Promise(resolve => { resolveSave=resolve }) : null)
+  const onSaved=vi.fn()
+  render(<Food day={day} canEdit onAdd={vi.fn()} onDelete={vi.fn()} onSaved={onSaved}/>)
+  fireEvent.click(screen.getByRole('button',{name:'☆ В наборы'}))
+  const dialog=screen.getByRole('dialog',{name:'Сохранить как набор'})
+  const summary=within(dialog).getByRole('region',{name:'КБЖУ набора'})
+  expect(summary.textContent).toContain('450')
+  const rows=within(dialog).getByRole('list',{name:'Состав набора'})
+  expect(rows.textContent).toContain('150 г')
+  expect(rows.textContent).toContain('300 г')
+  expect(rows.textContent).not.toContain('200 г')
+  fireEvent.change(within(dialog).getByRole('textbox',{name:'Название набора'}),{target:{value:'Гречка утром'}})
+  const save=within(dialog).getByRole('button',{name:'Сохранить'})
+  fireEvent.click(save)
+  expect((save as HTMLButtonElement).disabled).toBe(true)
+  expect(apiMock).toHaveBeenCalledWith('/api/meal-sets',expect.objectContaining({body:JSON.stringify({name:'Гречка утром',from_day:'2026-12-23',meal_type:'breakfast',snack_slot:null})}))
+  resolveSave({id:42})
+  await waitFor(()=>expect(onSaved).toHaveBeenCalledWith('Набор сохранён'))
+})

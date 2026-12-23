@@ -146,3 +146,34 @@
   .food-add-sheet:has(.food-picked-poster) .food-add-context>.food-add-kicker{display:none}
   .food-picked-back{min-height:24px;padding-block:0}
 }
+
+/* Saved meal sets use the same typography as portion entry, but stay a content-sized sheet. */
+.sheet.meal-set-save-sheet{--set-bg:color-mix(in srgb,var(--bg) 70%,var(--surface-glass));padding:8px 17px calc(13px + env(safe-area-inset-bottom));gap:11px;max-height:90dvh;border-radius:25px 25px 0 0;background:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 58%),var(--set-bg);border:1px solid var(--line);border-bottom:0}
+.meal-set-save-sheet .sheet-grab{margin:0 -17px;padding:2px 17px 0;gap:8px}
+.meal-set-save-sheet .sheet-grab .card-head{gap:10px;align-items:flex-end}
+.meal-set-save-sheet .sheet-grab .card-head h2{flex:1;min-width:0;margin:0}
+.meal-set-save-sheet .sheet-grab .link{min-height:44px;color:var(--muted);font-size:13px;font-weight:650;padding:6px 0}
+.meal-set-preview{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:10px;padding:13px;border-radius:17px;align-items:center;background:radial-gradient(ellipse at right,color-mix(in srgb,var(--accent) 15%,transparent),transparent 65%),var(--card-2)}
+.meal-set-preview-copy{display:grid;gap:5px;min-width:0}
+.meal-set-preview-copy h3{margin:0;font:850 clamp(23px,6.1vw,30px)/1.07 var(--font-display);letter-spacing:-.04em;overflow-wrap:anywhere}
+.meal-set-preview-icon{display:grid;place-items:center;aspect-ratio:1;border:1px solid color-mix(in srgb,var(--accent) 22%,transparent);border-radius:50%;color:var(--accent-text)}
+.meal-set-name>span{font-size:13px;color:var(--text);font-weight:650}
+.meal-set-name .input-wrap input{min-height:49px;font-weight:700;padding-inline:13px;border-radius:13px;background:var(--card-2)}
+.meal-set-summary{padding:11px 13px}
+.meal-set-summary .amount-kcal strong{font-size:clamp(28px,8vw,36px)}
+.meal-set-composition{min-width:0}
+.meal-set-composition summary{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--accent-text);font-weight:750;cursor:pointer;min-height:36px;list-style:none}
+.meal-set-composition summary::-webkit-details-marker{display:none}
+.meal-set-composition[open] summary .chev{transform:rotate(180deg)}
+.meal-set-composition ul{list-style:none;display:grid;gap:0;margin:0;padding:0}
+.meal-set-composition li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:9px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.meal-set-composition .food-icon{width:34px;height:34px;margin:0;border-radius:10px}
+.meal-set-composition .food-emoji{width:23px;height:23px}
+.meal-set-item{display:grid;min-width:0;gap:3px}
+.meal-set-item b{font:700 14px/1.2 var(--font-display);overflow-wrap:anywhere}
+.meal-set-item small,.meal-set-kcal small{font-size:12px;color:var(--muted)}
+.meal-set-kcal{font:750 14px var(--font-display);white-space:nowrap}
+.meal-set-hint{margin:0;display:flex;align-items:flex-start;gap:6px;color:var(--muted);font:500 12px/1.4 var(--font)}
+.meal-set-hint .icon{flex:none;color:var(--accent-text)}
+.meal-set-save{min-height:48px;border-radius:15px;position:sticky;bottom:0}
+@media(max-width:350px){.sheet.meal-set-save-sheet{padding-inline:13px;gap:9px}.meal-set-save-sheet .sheet-grab{margin-inline:-13px;padding-inline:13px}.meal-set-preview{padding:10px;grid-template-columns:minmax(0,1fr) 48px}.meal-set-preview-icon .icon{width:29px;height:29px}.meal-set-summary{padding:10px}}

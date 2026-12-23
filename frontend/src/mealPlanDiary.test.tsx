@@ -62,6 +62,7 @@ test('перекус из рациона виден, даже когда пер�
   let finished = false
   mock.mockImplementation(async path => {
     if (path === '/api/meal-plan/today') return (finished ? { finished: true, meals: [] } : { finished: false, day: 1, meals }) as never
+    if (path === '/api/subscription') return { active: true, expires_at: null, checkout_available: false } as never
     if (path === '/api/meal-plan') return { plan, input } as never
     return null
   })
@@ -72,6 +73,7 @@ test('перекус из рациона виден, даже когда пер�
   finished = true
   render(<Food day={day} canEdit onAdd={vi.fn()} onDelete={vi.fn()} />)
   fireEvent.click(await screen.findByRole('button', { name: 'Составить следующий' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Составить рацион' }))
   expect(await screen.findByText(/Новый рацион с теми же настройками/)).toBeTruthy()
   expect(screen.getByRole('button', { name: 'Сохранить и использовать рацион' })).toBeTruthy()
 })

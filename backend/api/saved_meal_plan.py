@@ -11,6 +11,7 @@ from sqlalchemy.dialects.postgresql import insert
 
 from backend.core import clock
 from backend.api.deps import get_or_create_user, telegram_user
+from backend.api.subscription import require_pro
 from backend.database.db import AsyncSession, get_session
 from backend.database.models import FoodLog, MealPreferences, Outbox, Product, SavedMealPlan, User
 
@@ -81,6 +82,7 @@ async def put_saved_plan(body: SavedPlanIn, tg: dict = Depends(telegram_user), s
     user = await session.scalar(select(User).where(User.id == user.id).with_for_update().execution_options(populate_existing=True))
     if not user.consent_at:
         raise HTTPException(403, "Для сохранения необходимо согласие на обработку данных")
+    require_pro(user)
     if body.input["allergies"].strip() and not user.health_consent_at:
         raise HTTPException(403, "Для сохранения аллергий необходимо согласие на обработку данных о здоровье")
     today = clock.today()

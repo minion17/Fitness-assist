@@ -1,4 +1,4 @@
-from conftest import new_user_headers
+from conftest import grant_pro, new_user_headers
 
 
 def saved(client, headers):
@@ -10,6 +10,7 @@ def test_saved_plan_is_private_and_requires_consent(client):
     first, second = new_user_headers(), new_user_headers()
     body = {'input': {'days': 1, 'calories': 2000, 'allergies': '', 'liked': '', 'disliked': ''},
             'plan': {'days': [], 'shopping': [], 'warnings': [], 'persons': 1, 'sharedMeals': [], 'basketCostRub': None, 'portionCostRub': None, 'budgetRub': None}}
+    grant_pro(client, first)
     assert client.get('/api/meal-plan', headers=first).json() is None
     assert client.put('/api/meal-plan', headers=first, json=body).status_code == 403
     client.post('/api/consent', headers=first, json={'health': False})
@@ -27,6 +28,7 @@ def test_saved_plan_is_private_and_requires_consent(client):
 
 def test_saved_plan_rejects_invalid_and_oversized_payload_atomically(client):
     headers = new_user_headers()
+    grant_pro(client, headers)
     client.post('/api/consent', headers=headers, json={'health': True})
     body = {'input': {'days': 1, 'calories': 2000, 'allergies': '', 'liked': '', 'disliked': ''},
             'plan': {'days': [], 'shopping': [], 'warnings': [], 'persons': 1, 'sharedMeals': [], 'basketCostRub': None, 'portionCostRub': None, 'budgetRub': None}}

@@ -29,6 +29,7 @@ class User(Base):
     device_tz: Mapped[str | None] = mapped_column(String(64))
     invite_code: Mapped[str | None] = mapped_column(String(16), unique=True)  # t.me/<bot>?start=f<code> makes friends
     invited_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))  # gets XP once we fill the profile
+    pro_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # server-owned entitlement, set only by verified billing
     boost_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # x2 XP until then (duel win)
     consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # agreed to the data processing (152-ФЗ)
     league_tier: Mapped[int] = mapped_column(Integer, default=0, server_default="0")  # 0 Бронза … 4 Алмаз

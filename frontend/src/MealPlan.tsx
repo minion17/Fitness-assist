@@ -52,10 +52,11 @@ const AVERAGE_PRICES = `Цены примерные, средние по рын�
 const ALL_KITCHEN: Appliance[] = ['oven', 'blender', 'microwave']
 type StepId = 'days' | 'goal' | 'persons' | 'meals' | 'cooking' | 'kitchen' | 'budget' | 'sex' | 'diet' | 'tastes' | 'limits'
 
-export default function MealPlan({ onClose, showSaved = false, renew = false, canEdit = false, healthConsent = true, profile = null }: {
-  onClose: () => void; showSaved?: boolean; renew?: boolean; canEdit?: boolean; healthConsent?: boolean; profile?: ProfileData | null
+export default function MealPlan({ onClose, showSaved = false, renew = false, canEdit = false, healthConsent = true, profile = null, onRequirePro }: {
+  onClose: () => void; showSaved?: boolean; renew?: boolean; canEdit?: boolean; healthConsent?: boolean; profile?: ProfileData | null; onRequirePro?: (action: () => void) => void
 }) {
   useBack(onClose)
+  const withPro = (action: () => void) => onRequirePro ? onRequirePro(action) : action()
   const [view, setView] = useState<'form' | 'review' | 'result' | 'loading'>(showSaved || renew ? 'loading' : 'form')
   const [step, setStep] = useState(0)
   const [dayIndex, setDayIndex] = useState<number | null>(null)
@@ -281,8 +282,8 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
       locked={slot => locks.has(`${dayIndex}:${slot}`)} onLock={slot => toggleLock(`${dayIndex}:${slot}`)}
       onBack={() => { setDayIndex(null); setError('') }}
       options={index => replacementOptions(planInput, plan, dayIndex, index)}
-      onPick={p => { setPlan(p); setIsSaved(false); setPlanMessage('') }} onClearError={() => setError('')}
-      onRebuild={() => { try { setPlan(rebuildDay(planInput, plan, dayIndex)); setIsSaved(false) } catch (e) { setError(e instanceof Error ? e.message : 'Не удалось пересобрать день.') } }}
+      onPick={p => withPro(() => { setPlan(p); setIsSaved(false); setPlanMessage('') })} onClearError={() => setError('')}
+      onRebuild={() => withPro(() => { try { setPlan(rebuildDay(planInput, plan, dayIndex)); setIsSaved(false) } catch (e) { setError(e instanceof Error ? e.message : 'Не удалось пересобрать день.') } })}
       cooking={plan.days[dayIndex].meals.flatMap((m, i) => m.repeat ? [] : [{ name: m.name, minutes: m.minutes, meals: cookedFor(plan, dayIndex, i).length }])}
       swaps={id => { try { return swapOptions(planInput, id) } catch { return [] } }}
       onSwap={(index, from, to) => { try { setPlan(swapIngredient(planInput, plan, dayIndex, index, from, to)); setIsSaved(false); setPlanMessage('') } catch (e) { setError(e instanceof Error ? e.message : 'Не удалось заменить.') } }} />
@@ -393,10 +394,10 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
             ? <>Цены — обычные, без акций, по сайту сети «{SHOPS[planInput.shop]}» на {pricesAge(planInput.shop).date}, около {Math.round(shopCoverage(planInput.shop) * 10) * 10}% продуктов; остальные — средние по рынку{pricesAge(planInput.shop).stale ? '. С тех пор цены могли вырасти, держи запас 10–15%' : ''}; в твоём магазине могут отличаться.</>
             : <>{AVERAGE_PRICES}{pricesAge().stale ? ' С тех пор цены могли вырасти, держи запас 10–15%.' : ''}</>} Считаем целыми упаковками. {persons > 1 && `Общие блюда рассчитаны на порции по твоей норме${children ? `, детские — около ${Math.round(CHILD * 100)}% взрослой` : ''}. `}При аллергии проверяй состав и следы аллергенов.</div></div>
         <div className="plan-variants" role="group" aria-label="Пересобрать рацион">
-          <button className="chip" onClick={() => rework('cheaper')}><Icon name="wallet" size={16} /> Дешевле</button>
-          <button className="chip" onClick={() => rework('protein')}><Icon name="dumbbell" size={16} /> Больше белка</button>
-          <button className="chip" disabled={Boolean(planInput?.quick)} onClick={() => rework('quick')}><Icon name="bolt" size={16} /> Быстрее</button>
-          <button className="chip" onClick={() => rework('shuffle')}><Icon name="shuffle" size={16} /> Перемешать{locks.size ? <> · <Icon name="lock" size={14} /> {locks.size}</> : ''}</button>
+          <button className="chip" onClick={() => withPro(() => rework('cheaper'))}><Icon name="wallet" size={16} /> Дешевле</button>
+          <button className="chip" onClick={() => withPro(() => rework('protein'))}><Icon name="dumbbell" size={16} /> Больше белка</button>
+          <button className="chip" disabled={Boolean(planInput?.quick)} onClick={() => withPro(() => rework('quick'))}><Icon name="bolt" size={16} /> Быстрее</button>
+          <button className="chip" onClick={() => withPro(() => rework('shuffle'))}><Icon name="shuffle" size={16} /> Перемешать{locks.size ? <> · <Icon name="lock" size={14} /> {locks.size}</> : ''}</button>
         </div>
         {variantNote ? <p className="sub plan-variant-note" role="status">{variantNote}{previous && <> <button className="link" onClick={undo}>Вернуть как было</button></>}</p>
           : !locks.size && <p className="sub">Понравилось блюдо — открой день и нажми замок: «Перемешать» его оставит, остальное подберёт заново.</p>}
@@ -429,15 +430,15 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
       <span className="sub">Начать</span>
       {startOptions.map(([day, label]) => <button key={day} className="chip" role="radio" aria-checked={(start || today) === day} onClick={() => pickStart(day)}>{label}</button>)}
     </div>}
-    {view === 'result' && canEdit && !isSaved && <button className="btn meal-plan-next" disabled={savingPlan} onClick={savePlan}>{savingPlan ? 'Сохраняем…' : 'Сохранить и использовать рацион'}</button>}
-    {view === 'result' && canEdit && isSaved && plan && planInput && <button className="btn meal-plan-next" onClick={() => nextPlan(planInput, plan)}>Составить следующий рацион</button>}
-    {view === 'result' && canEdit && isSaved && savedPlan && !savedPlan.next_start && <button className="btn btn-ghost meal-plan-next" disabled={savingPlan} onClick={repeat}>Повторить эти блюда</button>}
+    {view === 'result' && canEdit && !isSaved && <button className="btn meal-plan-next" disabled={savingPlan} onClick={() => withPro(() => void savePlan())}>{savingPlan ? 'Сохраняем…' : 'Сохранить и использовать рацион'}</button>}
+    {view === 'result' && canEdit && isSaved && plan && planInput && <button className="btn meal-plan-next" onClick={() => withPro(() => nextPlan(planInput, plan))}>Составить следующий рацион</button>}
+    {view === 'result' && canEdit && isSaved && savedPlan && !savedPlan.next_start && <button className="btn btn-ghost meal-plan-next" disabled={savingPlan} onClick={() => withPro(() => void repeat())}>Повторить эти блюда</button>}
     {view === 'result' && !canEdit && <p className="sub">В деморежиме рацион доступен до закрытия страницы. Чтобы сохранить, открой Nextly в своём аккаунте.</p>}
     {view === 'form' && preview && <Preview plan={preview} />}
     {view === 'form' && step < flow.length - 1 && current !== 'days' && <button className="link plan-skip" onClick={() => { setError(''); setStep(flow.length - 1) }}>Остальное по умолчанию</button>}
     {view === 'form' ? <button className="btn meal-plan-next" disabled={loading} onClick={next}>{step >= flow.length - 1 ? 'Посмотреть ответы' : 'Продолжить'}</button>
-      : view === 'review' ? <><button className="btn meal-plan-next" onClick={generate}>Составить рацион</button>{canEdit && <button className="btn btn-ghost meal-plan-next" disabled={loadFailed} onClick={save}>Сохранить ответы</button>}<button className="btn btn-ghost meal-plan-next" onClick={() => { setSaved(false); setStep(0); setView('form') }}>Изменить ответы</button></>
-      : <button className="btn btn-ghost meal-plan-next" onClick={() => setView('review')}>К ответам</button>}
+      : view === 'review' ? <><button className="btn meal-plan-next" onClick={() => withPro(generate)}>Составить рацион</button>{canEdit && <button className="btn btn-ghost meal-plan-next" disabled={loadFailed} onClick={save}>Сохранить ответы</button>}<button className="btn btn-ghost meal-plan-next" onClick={() => withPro(() => { setSaved(false); setStep(0); setView('form') })}>Изменить ответы</button></>
+      : <button className="btn btn-ghost meal-plan-next" onClick={() => withPro(() => setView('review'))}>К ответам</button>}
   </div>
 }
 

@@ -1,8 +1,9 @@
-from conftest import PROFILE, new_user_headers
+from conftest import PROFILE, grant_pro, new_user_headers
 
 
 def test_plan_meal_confirmation_is_idempotent_and_reversible(client):
     headers = new_user_headers()
+    grant_pro(client, headers)
     client.post('/api/consent', headers=headers, json={'health': False})
     meal = {'id': 'test', 'name': 'Тестовый обед', 'meal': 'lunch', 'ingredients': [{'grams': 200}], 'nutrition': {'kcal': 300, 'protein_g': 25, 'fat_g': 10, 'carbs_g': 30}}
     body = {'input': {'allergies': ''}, 'plan': {'days': [{'day': 1, 'meals': [meal]}], 'shopping': [], 'warnings': []}}
@@ -27,6 +28,7 @@ def test_family_plan_tells_about_the_shared_shopping_list_once(client):
     from backend.database.models import Outbox
 
     headers = new_user_headers()
+    grant_pro(client, headers)
     client.post('/api/consent', headers=headers, json={'health': False})
     plan = {'days': [], 'shopping': [{'product': 'Гречка', 'grams': 500}], 'warnings': []}
 
@@ -48,6 +50,7 @@ def test_plan_snack_goes_to_the_diary_and_the_bot_reminds_before_the_plan_ends(c
     from backend.database.db import SessionLocal
 
     headers = new_user_headers()
+    grant_pro(client, headers)
     client.post('/api/consent', headers=headers, json={'health': False})
     assert client.put('/api/profile', headers=headers, json=PROFILE).status_code == 200
     snack = {'id': 'kefir-banana', 'name': 'Кефир с бананом', 'meal': 'snack', 'ingredients': [{'grams': 420}], 'nutrition': {'kcal': 280, 'protein_g': 9, 'fat_g': 8, 'carbs_g': 40}}
@@ -77,6 +80,7 @@ def test_next_plan_waits_for_the_current_one_and_the_bot_walks_through_the_days(
     from backend.database.db import SessionLocal
 
     headers = new_user_headers()
+    grant_pro(client, headers)
     client.post('/api/consent', headers=headers, json={'health': False})
     assert client.put('/api/profile', headers=headers, json=PROFILE).status_code == 200
     meal = lambda name, slot, repeat=False: {'id': name, 'name': name, 'meal': slot, 'repeat': repeat, 'ingredients': [{'grams': 300}],  # noqa: E731
@@ -108,6 +112,7 @@ def test_next_plan_waits_for_the_current_one_and_the_bot_walks_through_the_days(
 
     # a plan that starts later: the diary says when
     other = new_user_headers()
+    grant_pro(client, other)
     client.post('/api/consent', headers=other, json={'health': False})
     client.put('/api/meal-plan', headers=other, json={'input': {'allergies': ''}, 'plan': second, 'start': (today + timedelta(days=1)).isoformat()})
     assert client.get('/api/meal-plan/today', headers=other).json() == {'finished': False, 'upcoming': (today + timedelta(days=1)).isoformat(), 'meals': []}
@@ -115,6 +120,7 @@ def test_next_plan_waits_for_the_current_one_and_the_bot_walks_through_the_days(
 
 def test_eating_out_takes_a_plan_meal_off_today_without_a_diary_entry(client):
     headers = new_user_headers()
+    grant_pro(client, headers)
     client.post('/api/consent', headers=headers, json={'health': False})
     meal = {'id': 'test', 'name': 'Обед', 'meal': 'lunch', 'ingredients': [{'grams': 200}], 'nutrition': {'kcal': 300, 'protein_g': 25, 'fat_g': 10, 'carbs_g': 30}}
     client.put('/api/meal-plan', headers=headers, json={'input': {'allergies': ''}, 'plan': {'days': [{'day': 1, 'meals': [meal]}], 'shopping': [], 'warnings': []}})
@@ -129,6 +135,7 @@ def test_eating_out_takes_a_plan_meal_off_today_without_a_diary_entry(client):
 
 def test_smaller_portion_vote_and_adherence(client):
     headers = new_user_headers()
+    grant_pro(client, headers)
     client.post('/api/consent', headers=headers, json={'health': False})
     lunch = {'id': 'soup', 'name': 'Суп', 'meal': 'lunch', 'ingredients': [{'grams': 400}], 'nutrition': {'kcal': 400, 'protein_g': 20, 'fat_g': 10, 'carbs_g': 50}}
     dinner = {**lunch, 'id': 'stew', 'name': 'Рагу', 'meal': 'dinner'}
@@ -165,6 +172,7 @@ def test_family_votes_on_the_menu_and_the_next_plan_follows(client):
 
     me = random.randint(5 * 10**10, 6 * 10**10)
     h = {"Authorization": f"tma {make_init_data({**USER, 'id': me, 'first_name': 'Мама'})}"}
+    grant_pro(client, h)
     client.post('/api/consent', headers=h, json={'health': False})
     client.put('/api/profile', headers=h, json=PROFILE)
     client.put('/api/meal-plan', headers=h, json={'input': {'allergies': ''}, 'plan': {'days': [], 'shopping': [], 'warnings': []}})

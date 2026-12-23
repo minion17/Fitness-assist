@@ -32,7 +32,7 @@ const DEFAULT_GOALS: Targets = { calories: 2000, protein: 120, fat: 70, carbs: 2
 // a rough split of the day for an empty meal's hint («≈ 550 ккал»)
 // dishes from the meal plan are logged under the recipe's name: the diary shows their photo
 // the meal planner (with its product catalog) loads when it's opened, not with the app
-const MealPlan = lazy(() => import('./MealPlan'))
+const MealPlanAccess = lazy(() => import('./MealPlanAccess'))
 const RecipeCard = lazy(() => import('./MealDay').then((m) => ({ default: m.RecipeCard })))
 /** Photos of the planner's dishes by name, for food logged from a plan; filled once the catalog has loaded. */
 let RECIPE_PHOTO = new Map<string, string>()
@@ -301,7 +301,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
   const savingTotals = savingRows.reduce((a,i) => ({ kcal:a.kcal+i.kcal, protein_g:a.protein_g+i.protein_g, fat_g:a.fat_g+i.fat_g, carbs_g:a.carbs_g+i.carbs_g }),{kcal:0,protein_g:0,fat_g:0,carbs_g:0})
   const savingQueued = savingItems.some(i => i.id <= 0)
   // ?open=plan (the bot's "send the list to the family chat" tip): straight to the saved plan
-  const [planning, setPlanning] = useState<'new' | 'saved' | 'renew' | null>(() => ({ plan: 'saved', renew: 'renew' } as const)[new URLSearchParams(window.location.search).get('open') as 'plan' | 'renew'] ?? null)
+  const [planning, setPlanning] = useState<'new' | 'saved' | 'renew' | 'repeat' | null>(() => ({ plan: 'saved', renew: 'renew' } as const)[new URLSearchParams(window.location.search).get('open') as 'plan' | 'renew'] ?? null)
   const [recipe, setRecipe] = useState<Meal | null>(null)
   // the last answer is kept between tab switches: the plan rows and cards don't pop in (and out) while it reloads
   const [todayPlan, setTodayPlan] = useState<TodayPlan | null>(() => planCache ?? null)
@@ -358,7 +358,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
     return () => { active = false }
   }, [canEdit, planning, day])
 
-  if (planning) return <Suspense fallback={null}><MealPlan showSaved={planning === 'saved'} renew={planning === 'renew'} onClose={() => setPlanning(null)} canEdit={canEdit} healthConsent={healthConsent || !canEdit} profile={profile} /></Suspense>
+  if (planning) return <Suspense fallback={null}><MealPlanAccess mode={planning} onClose={() => setPlanning(null)} onRepeat={repeatPlan} canEdit={canEdit} healthConsent={healthConsent || !canEdit} profile={profile} /></Suspense>
 
   const groups = mealGroups(day)
   const suggestionMeal = mealNow()
@@ -448,7 +448,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, targets,
       {isToday && todayPlan?.finished && !todayPlan.next_start && editable && <div className="plan-finished">
         <p className="sub">Рацион закончился. Составим следующий с теми же настройками и новыми блюдами?</p>
         <button className="btn btn-ghost" onClick={() => setPlanning('renew')}>Составить следующий</button>
-        <button className="btn btn-ghost" onClick={repeatPlan}>Повторить те же блюда</button>
+        <button className="btn btn-ghost" onClick={() => setPlanning('repeat')}>Повторить те же блюда</button>
       </div>}
       {isToday && repeated && <p className="sub plan-day-label" role="status">Рацион повторили, начало — {planDay(repeated)}.</p>}
       {planError && <Offline text={planError} />}

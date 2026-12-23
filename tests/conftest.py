@@ -4,6 +4,7 @@ import hmac
 import json
 import os
 import time
+from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode
 
 os.environ.setdefault("DATABASE_URL", "postgresql+asyncpg://fitness:fitness@localhost:5432/fitness_test")
@@ -81,3 +82,22 @@ def long_workout(client, log_id: int) -> None:
             await s.execute(update(WorkoutLog).where(WorkoutLog.id == log_id).values(started_at=datetime.now(timezone.utc) - timedelta(minutes=15)))
             await s.commit()
     client.portal.call(run)
+
+
+def set_pro_until(client, headers, until):
+    """Test-only fixture: emulate an entitlement granted/revoked by the billing service."""
+    from sqlalchemy import update
+    from backend.database.db import SessionLocal
+    from backend.database.models import User
+
+    uid = client.post('/api/auth', headers=headers).json()['id']
+
+    async def apply():
+        async with SessionLocal() as s:
+            await s.execute(update(User).where(User.id == uid).values(pro_until=until))
+            await s.commit()
+    client.portal.call(apply)
+
+
+def grant_pro(client, headers):
+    set_pro_until(client, headers, datetime.now(timezone.utc) + timedelta(days=30))

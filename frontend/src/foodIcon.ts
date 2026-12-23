@@ -16,8 +16,9 @@ const RULES: [RegExp, string][] = [
 ]
 
 export function foodIcon(name: string, category?: string | null): string {
-  const text = `${name} ${category ?? ''}`.toLowerCase().replace(/ё/g, 'е')
-  return RULES.find(([re]) => re.test(text))?.[1] ?? '🍽'
+  const normalized = (text: string) => text.toLowerCase().replace(/ё/g, 'е')
+  return RULES.find(([re]) => re.test(normalized(name)))?.[1]
+    ?? RULES.find(([re]) => re.test(normalized(category ?? '')))?.[1] ?? '🍽'
 }
 
 // The emoji as a picture (Twemoji, public/emoji): Windows, Android and iOS each draw emoji their own way,

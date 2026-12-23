@@ -1,0 +1,148 @@
+/* Nutrition entry: fixed-height sheet, one scrolling content area, clear actions. */
+.sheet.food-add-sheet{--food-sheet-bg:color-mix(in srgb,var(--bg) 70%,var(--surface-glass));height:min(94dvh,800px);max-height:94dvh;overflow:hidden;padding:7px 17px calc(13px + env(safe-area-inset-bottom));gap:11px;background:radial-gradient(ellipse at 0 0,color-mix(in srgb,var(--accent) 10%,transparent),transparent 58%),var(--food-sheet-bg);border-radius:25px 25px 0 0;border:1px solid var(--line);border-bottom:0}
+.sheet.food-add-sheet .sheet-grab{flex:0 0 auto;margin:0 -17px;padding:2px 17px 0;gap:8px}
+.food-add-sheet .sheet-grab .card-head{gap:10px;align-items:flex-end}
+.food-add-sheet .sheet-grab .card-head h2{flex:1;min-width:0;margin:0}
+.food-add-heading{display:grid;gap:5px;font:850 clamp(25px,6.6vw,32px)/1.07 var(--font-display);letter-spacing:-.043em;overflow-wrap:anywhere}
+.food-add-heading>small,.food-add-kicker{display:block;color:var(--accent-text);font:800 10px/1.3 var(--font);letter-spacing:.11em}
+.food-add-heading em,.food-add-section-title em{color:var(--accent-text);font-style:italic}
+.food-add-sheet .sheet-grab .link{min-height:44px;color:var(--muted);font-weight:650;font-size:13px;padding:6px 0}
+.food-add-context{display:grid;gap:7px}
+.food-add-meals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.food-add-meals button{min-width:0;min-height:50px;display:grid;gap:4px;justify-items:center;align-content:center;border:0;border-radius:12px;background:var(--card-2);color:var(--muted);font:700 clamp(11px,3.35vw,14px)/1.15 var(--font);padding:7px 2px;box-shadow:none}
+.food-add-meals button[aria-pressed=true]{color:var(--accent-text);background:color-mix(in srgb,var(--accent) 13%,transparent)}
+.food-add-body{flex:1 1 0!important;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin;padding:2px 0 8px;scroll-padding-bottom:12px}
+.food-add-body>*{flex-shrink:0;min-width:0}
+.food-add-body .scroll-list{max-height:none;overflow:visible}
+.food-add-search-row{gap:0}
+.food-add-searchbox{position:relative;display:grid;align-items:center}
+.food-add-searchbox>.icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--accent-text);pointer-events:none}
+.food-add-sheet .food-add-searchbox input{min-height:52px;font:600 16px/1.3 var(--font);padding:12px 82px 12px 43px;border:1px solid var(--line);border-radius:14px;background:var(--card-2);box-shadow:none}
+.food-add-sheet .food-add-searchbox:not(:has(.mic)) input{padding-right:45px}
+.food-add-sheet .food-add-searchbox input:focus{border-color:color-mix(in srgb,var(--accent-text) 68%,var(--line));box-shadow:none;outline:none}
+.food-add-search-clear{position:absolute;right:43px;top:50%;transform:translateY(-50%);width:38px;min-height:38px;display:grid;place-items:center;background:transparent;border:0;color:var(--muted);padding:0}
+.food-add-searchbox:not(:has(.mic)) .food-add-search-clear{right:4px}
+.food-add-sheet .food-add-searchbox .mic{color:var(--accent-text);min-height:42px}
+.food-add-methods{display:grid;grid-template-columns:1fr 1.15fr .8fr;gap:6px;min-width:0}
+.food-add-methods>button,.food-add-sheet .food-add-methods button.food-add-more{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-width:0;min-height:42px;padding:7px 3px;border:0;border-radius:11px;background:var(--card-2);box-shadow:none;color:var(--text);font:650 clamp(11px,3.25vw,13px)/1.2 var(--font);white-space:normal}
+.food-add-methods>button svg,.food-add-methods .food-add-more .icon{color:var(--accent-text);flex-shrink:0}
+.food-add-sheet .food-add-actions{min-width:210px;max-width:calc(100vw - 42px);z-index:10;background:var(--surface-glass);border-color:var(--line);border-radius:13px}
+.food-add-sheet .food-add-actions button{min-height:44px;font-size:14px;width:100%;background:transparent}
+.food-add-library{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border-bottom:1px solid var(--line)}
+.food-add-library button{position:relative;min-width:0;min-height:42px;padding:7px 3px;color:var(--muted);background:transparent;border:0;font:700 clamp(12px,3.5vw,15px)/1.2 var(--font);box-shadow:none}
+.food-add-library button[aria-pressed=true]{color:var(--accent-text)}
+.food-add-library button[aria-pressed=true]::after{content:'';position:absolute;bottom:0;left:12%;right:12%;height:2px;border-radius:5px;background:var(--accent)}
+.food-add-empty{padding:18px 4px 12px;display:grid;justify-items:center;text-align:center;gap:9px}
+.food-add-empty-icon{display:grid;place-items:center;width:54px;height:54px;border-radius:17px;background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--accent-text)}
+.food-add-empty h3{margin:0;font:800 19px/1.2 var(--font-display);letter-spacing:-.03em}
+.food-add-empty p{margin:0;color:var(--muted);font:500 14px/1.4 var(--font)}
+.food-add-examples{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;margin-top:3px}
+.food-add-examples button{padding:8px 10px;min-height:36px;border:0;border-radius:10px;background:var(--card-2);color:var(--accent-text);font:650 12px/1.2 var(--font)}
+.food-add-sheet .query-chips{margin:0;padding:0;min-width:0}
+.food-add-sheet .query-chips .habit-chip{min-height:36px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.food-add-sheet .list-head{font-size:13px;font-weight:700;color:var(--accent-text);margin:7px 0 2px}
+.food-add-sheet .list{gap:0;min-width:0}
+.food-add-sheet .quick-row{display:grid;grid-template-columns:40px minmax(0,1fr) 44px;gap:4px 10px;align-items:center;min-height:70px;padding:10px 0;border-bottom:1px solid var(--line);min-width:0}
+.food-add-sheet .quick-row:has(.result-kcal){grid-template-columns:40px minmax(0,1fr) minmax(68px,auto) 44px;min-height:80px}
+.food-add-sheet .quick-row .food-icon{width:40px;height:40px;margin:0;background:var(--card-2);border-radius:12px}
+.food-add-sheet .quick-row .food-emoji{width:26px;height:26px;object-fit:contain}
+.food-add-sheet .quick-row .row-btn-plain{min-height:44px;display:grid;gap:3px;text-align:left}
+.food-add-sheet .quick-row .row-title{font:750 15px/1.24 var(--font-display);white-space:normal;overflow-wrap:anywhere}
+.food-add-sheet .quick-row .row-title b{font-weight:850}
+.food-add-sheet .quick-row .row-brand,.food-add-sheet .quick-row .row-sub{white-space:normal;overflow-wrap:anywhere;font-size:12px;line-height:1.35}
+.food-add-sheet .quick-row .result-kcal{font:750 14px/1.25 var(--font-display);color:var(--text);text-align:right;padding:5px 0;min-height:44px;white-space:normal;min-width:0}
+.food-add-sheet .result-kcal small{font-size:12px;font-weight:600;color:var(--accent-text)}
+.food-add-sheet .left-after{font-size:11px;line-height:1.2}
+.food-add-sheet .quick-add,.food-add-sheet .quick-add.done{width:44px;height:44px;background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:13px;box-shadow:none}
+.food-add-sheet .quick-add.done{background:var(--accent);color:var(--primary-fg)}
+.food-add-sheet .quick-add .icon{filter:none}
+.food-add-sheet .portion-row{padding:2px 0 9px 48px;gap:5px}
+.food-add-sheet .portion-row .habit-chip{min-height:40px;font-size:13px}
+.food-add-sheet .more-brands{min-height:38px;padding:3px 0 8px 49px}
+.food-add-sheet .not-found{padding:12px;border-radius:16px;background:var(--card-2)}
+.food-add-searching{font:600 14px var(--font);color:var(--muted);margin:3px 0}
+.food-add-section-title{font:800 clamp(19px,5.25vw,23px)/1.12 var(--font-display);letter-spacing:-.032em;margin:0}
+.food-picked-poster{position:relative;isolation:isolate;display:grid;grid-template-columns:52px minmax(0,1fr) 40px;gap:7px 10px;align-items:center;padding:12px;border-radius:18px;background:radial-gradient(ellipse at left,color-mix(in srgb,var(--accent) 12%,transparent),transparent 68%),var(--card-2)}
+.food-picked-poster .food-icon{width:52px;height:52px;border-radius:14px;background:color-mix(in srgb,var(--accent) 8%,var(--card-2));margin:0}
+.food-picked-poster .food-emoji{width:34px;height:34px}
+.food-picked-copy{display:grid;gap:4px;min-width:0}
+.food-picked-copy h3{margin:0;font:850 clamp(19px,5.8vw,25px)/1.12 var(--font-display);letter-spacing:-.035em;overflow-wrap:anywhere}
+.food-picked-copy .row-brand{white-space:normal;overflow-wrap:anywhere}
+.food-picked-poster .star{width:40px;height:40px;align-self:start;background:transparent;box-shadow:none;border:0;color:var(--accent-text)}
+.food-picked-back{grid-column:2/-1;justify-self:start;display:flex;align-items:center;gap:4px;padding:3px 0;min-height:30px}
+.food-portion{display:grid;gap:9px;min-width:0}
+.food-quantity>span,.food-add-sheet .field>span{font-size:13px;font-weight:650;color:var(--text)}
+.food-add-sheet .food-quantity input{font:italic 850 30px/1.15 var(--font-display);letter-spacing:-.04em;color:var(--accent-text);padding:11px 88px 11px 14px;min-height:58px;background:var(--card-2);border-radius:16px}
+.food-add-sheet .food-quantity .input-wrap i{font-size:15px;color:var(--muted);font-weight:700}
+.food-add-sheet .unit-chips{gap:6px}
+.food-add-sheet .unit-chips .habit-chip{min-height:39px;padding:8px 10px;font:700 14px/1 var(--font);border:0;border-radius:11px;background:var(--card-2);color:var(--muted)}
+.food-add-sheet .unit-chips .habit-chip[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent-text)}
+.food-add-sheet .amount-chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.food-add-sheet .amount-chips button{min-width:0;padding-inline:3px}
+.food-portion-summary{padding:13px;border-radius:17px;background:radial-gradient(ellipse at left top,color-mix(in srgb,var(--accent) 10%,transparent),transparent 68%),var(--card-2);gap:10px;min-width:0}
+.food-portion-summary .amount-kcal{gap:6px}
+.food-portion-summary .amount-kcal strong{font:italic 850 clamp(33px,9vw,42px)/1 var(--font-display);color:var(--accent-text)}
+.food-portion-summary .amount-kcal>small{font-size:12px}
+.food-portion-summary .amount-macros{gap:5px}
+.food-portion-summary .macro-chip{background:none;box-shadow:none;border-left:2px solid var(--chip-line);border-radius:0;padding:4px 6px;min-width:0;gap:4px;font-size:12px}
+.food-portion-summary .macro-chip b{font:750 clamp(16px,5vw,21px)/1.1 var(--font-display);white-space:nowrap;letter-spacing:-.03em;color:var(--text)}
+.food-portion-summary .macro-chip b small{font:600 11px var(--font);color:var(--muted)}
+.food-portion-summary .macro-chip>span{white-space:normal;overflow-wrap:anywhere}
+.food-quantity-hint{margin:0}
+.food-add-confirm{padding-top:2px;flex-shrink:0}
+.food-add-confirm .btn{min-height:48px;width:100%;font-weight:800;border-radius:16px}
+.food-add-sheet .added-bar{position:static;margin:0;padding:10px 0 0;gap:8px;background:transparent;border:0;border-top:1px solid var(--line);min-width:0}
+.food-add-sheet .added-bar strong{font:750 14px var(--font-display);color:var(--accent-text)}
+.food-add-sheet .added-bar small{font-size:12px}
+.food-add-sheet .added-bar .btn-side{padding:10px 14px;min-height:44px;border-radius:13px}
+.food-add-sheet .added-bar .link{font-size:12px;min-height:44px}
+.food-add-sheet .recipe,.food-add-sheet .grid2{min-width:0}
+.food-add-sheet .grid2{gap:8px}
+.food-add-sheet .grid2 .input-wrap input{min-width:0;padding-inline:11px}
+.food-add-sheet .recipe .field,.food-add-sheet .grid2 .field{min-width:0}
+.food-add-sheet .product-report{font-size:13px;min-height:38px;align-self:start}
+.food-add-sheet button:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px}
+@media(max-width:420px){
+  .sheet.food-add-sheet{padding-inline:13px;gap:9px}
+  .sheet.food-add-sheet .sheet-grab{margin-inline:-13px;padding-inline:13px}
+  .food-add-sheet .quick-row:has(.result-kcal){grid-template-columns:36px minmax(0,1fr) 44px;gap:3px 8px}
+  .food-add-sheet .quick-row:has(.result-kcal) .food-icon{grid-row:1 / 3;width:36px;height:36px}
+  .food-add-sheet .quick-row:has(.result-kcal) .row-main{grid-column:2;grid-row:1;min-height:30px}
+  .food-add-sheet .quick-row .result-kcal{grid-column:2;grid-row:2;text-align:left;display:flex;flex-direction:row;justify-content:flex-start;gap:4px 6px;align-items:center;flex-wrap:wrap;min-height:34px;padding:0;font-size:13px}
+  .food-add-sheet .quick-row:has(.result-kcal) .quick-add{grid-column:3;grid-row:1 / 3}
+  .food-add-sheet .quick-row .left-after{font-size:11px}
+  .food-add-sheet .portion-row{padding-left:0}
+  .food-add-methods>button svg{width:17px;height:17px}
+}
+@media(max-width:350px){
+  .food-add-heading{font-size:23px}
+  .food-add-meals button{font-size:11px}
+  .food-add-sheet .food-add-searchbox input{font-size:16px;padding-left:34px}
+  .food-add-searchbox>.icon{left:9px;width:18px}
+  .food-add-methods{gap:4px}
+  .food-add-methods>button,.food-add-sheet .food-add-methods button.food-add-more{font-size:11px;gap:3px}
+  .food-portion-summary .macro-chip{padding-inline:4px}
+  .food-portion-summary .macro-chip>span{font-size:11px}
+  .food-picked-poster{padding:10px;grid-template-columns:44px minmax(0,1fr) 36px}
+  .food-picked-poster .food-icon{width:44px;height:44px}
+  .food-picked-poster .star{width:36px;height:40px}
+}
+@media(prefers-reduced-motion:reduce){.food-add-sheet,.food-add-sheet .food-add-body,.food-add-sheet .added-bar{animation:none;transition:none}}
+
+.food-add-searchbox:has(.food-add-search-clear):not(:has(.mic)) input{padding-right:44px}
+.food-add-searchbox:has(.mic):not(:has(.food-add-search-clear)) input{padding-right:48px}
+@media (prefers-reduced-motion:no-preference){.food-picked-poster,.food-portion,.food-portion-summary{animation:food-poster-in .18s ease-out both}@keyframes food-poster-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}}
+
+@media(max-width:350px){
+  .food-add-sheet .food-add-methods .food-add-more .icon{width:17px;height:17px}
+  .food-add-sheet:has(.food-picked-poster) .food-add-meals button{min-height:42px;display:flex;align-items:center;justify-content:center;gap:3px}
+  .food-add-sheet:has(.food-picked-poster) .food-add-meals button .icon{width:14px;height:14px}
+  .food-add-sheet:has(.food-picked-poster) .food-add-body{gap:8px}
+  .food-portion{gap:7px}
+  .food-picked-back{min-height:27px}
+  .food-portion-summary{padding:10px}
+}
+@media(max-width:350px){
+  .food-add-sheet:has(.food-picked-poster) .food-add-context>.food-add-kicker{display:none}
+  .food-picked-back{min-height:24px;padding-block:0}
+}

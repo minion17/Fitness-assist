@@ -12,3 +12,8 @@ test('food icons by name', () => {
   expect(emojiSrc('🍽')).toMatch(/emoji\/1f37d\.svg$/)
   expect(emojiSrc('☕')).toMatch(/emoji\/2615\.svg$/)
 })
+
+test('specific product name outranks mixed category for its picture', () => {
+  expect(foodIcon('Молоко 1%', 'Молочные продукты и яйца')).toBe('🥛')
+  expect(foodIcon('Куриная грудка', 'Мясо и рыба')).toBe('🍗')
+})

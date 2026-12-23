@@ -25,3 +25,52 @@ test.each(cases)('UI: $q preserves requested amount and units', async ({p,q,name
   fireEvent.click(button)
   await waitFor(()=>expect(add).toHaveBeenCalledWith(...(counted?[p.id,g,'breakfast',null,counted]:[p.id,g,'breakfast',null])),{timeout:15000})
 },30000)
+
+test('food poster: direct manual entry options and clear search are discoverable', async () => {
+  vi.mocked(api).mockImplementation(async path => path === '/api/products/recent' || path === '/api/favorites' ? [] as never : null)
+  render(<Food day={{date:'', items:[],totals:{kcal:0,protein_g:0,fat_g:0,carbs_g:0}}} canEdit onAdd={vi.fn()} onDelete={vi.fn()} />)
+  fireEvent.click(screen.getByRole('button',{name:'Добавить продукт: Завтрак'}))
+  const dialog=screen.getByRole('dialog',{name:'Добавить продукт'})
+  expect(within(dialog).getByRole('button',{name:'Штрихкод'})).toBeTruthy()
+  expect(within(dialog).getByRole('button',{name:'Свой продукт'})).toBeTruthy()
+  const search=within(dialog).getByRole('textbox',{name:'Поиск продукта'}) as HTMLInputElement
+  fireEvent.change(search,{target:{value:'гречка'}})
+  fireEvent.click(within(dialog).getByRole('button',{name:'Очистить поиск'}))
+  expect(search.value).toBe('')
+  expect(await within(dialog).findByRole('button',{name:'Недавние'})).toBeTruthy()
+})
+
+test('food poster: amount preview has explicit macro labels and grams and back preserves the search', async () => {
+  const product={...base,id:18090,name:'Тестовый овсяный продукт',kcal:300,protein_g:10,fat_g:5,carbs_g:50}
+  vi.mocked(api).mockImplementation(async path => path.startsWith('/api/products/search')?[product] as never:path === '/api/products/recent' || path === '/api/favorites' ? [] as never : null)
+  const add=vi.fn().mockResolvedValue(undefined)
+  render(<Food day={{date:'', items:[],totals:{kcal:0,protein_g:0,fat_g:0,carbs_g:0}}} canEdit onAdd={add} onDelete={vi.fn()} />)
+  fireEvent.click(screen.getByRole('button',{name:'Добавить продукт: Завтрак'}))
+  fireEvent.change(screen.getByRole('textbox',{name:'Поиск продукта'}),{target:{value:'тестовый овсяный продукт'}})
+  fireEvent.click(await screen.findByRole('button',{name:/^Тестовый овсяный продукт/}))
+  const summary=screen.getByRole('region',{name:'КБЖУ выбранной порции'})
+  expect(within(summary).getByText('Белки')).toBeTruthy()
+  expect(summary.textContent).toContain('10 г')
+  fireEvent.change(screen.getByRole('textbox',{name:'Количество'}),{target:{value:'200'}})
+  expect(summary.textContent).toContain('20 г')
+  fireEvent.click(screen.getByRole('button',{name:'Другой'}))
+  expect((screen.getByRole('textbox',{name:'Поиск продукта'}) as HTMLInputElement).value).toBe('тестовый овсяный продукт')
+  expect(add).not.toHaveBeenCalled()
+})
+
+test('food poster: recent products refresh without closing the sheet after adding and undoing', async () => {
+  const product={...base,id:18091,name:'Тестовая гречка',kcal:100}
+  let logged=false
+  vi.mocked(api).mockImplementation(async path => path.startsWith('/api/products/search')?[product] as never:path === '/api/products/recent' ? (logged ? [{...product,last_amount_g:100,meals:{breakfast:1}}] : []) as never : path === '/api/favorites' ? [] as never : null)
+  const undo=vi.fn(async()=>{logged=false})
+  const add=vi.fn(async()=>{logged=true;return undo})
+  render(<Food day={{date:'', items:[],totals:{kcal:0,protein_g:0,fat_g:0,carbs_g:0}}} canEdit onAdd={add} onDelete={vi.fn()} />)
+  fireEvent.click(screen.getByRole('button',{name:'Добавить продукт: Завтрак'}))
+  fireEvent.change(screen.getByRole('textbox',{name:'Поиск продукта'}),{target:{value:'тестовая гречка'}})
+  fireEvent.click(await screen.findByRole('button',{name:'Добавить 100 г: Тестовая гречка'}))
+  expect(await screen.findByText('Обычно на завтрак')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button',{name:'Отменить'}))
+  await waitFor(()=>expect(screen.queryByText('Обычно на завтрак')).toBeNull())
+  expect(undo).toHaveBeenCalledOnce()
+  expect(screen.getByRole('dialog',{name:'Добавить продукт'})).toBeTruthy()
+})

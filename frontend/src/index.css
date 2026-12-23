@@ -781,6 +781,7 @@ button:not(:disabled):active, .btn:not(:disabled):active, summary:active { trans
 .player-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .player-nav .link { min-height: 44px; padding: 0 6px; font-size: 14px; }
 .player-nav .link:disabled { opacity: .4; }
+.session-finish { display: grid; gap: 4px; margin-top: 12px; }
 
 /* ---- Theme character: not only colours ----
    Тёмная — собранная, спортивная: строгие скругления, шрифт Onest.

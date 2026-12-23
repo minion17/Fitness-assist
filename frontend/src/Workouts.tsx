@@ -740,6 +740,14 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
           {cur < total - 1 && <button className="link" onClick={() => setCur(cur + 1)}>{doneEx(cur) ? 'Следующее' : 'Дальше →'}</button>}
         </div>
       )}
+      {/* the last exercise is done but an earlier one was skipped: no auto-finish, so the way out has to be in sight */}
+      {!list && total > 1 && cur === total - 1 && doneEx(cur) && !allSetsDone && !summary && (() => {
+        const skipped = sets.findIndex((_, ei) => !doneEx(ei))
+        return <div className="session-finish">
+          <button className="btn" disabled={busy} onClick={() => void finish()}>Завершить тренировку</button>
+          <button className="link" onClick={() => setCur(skipped)}>Вернуться к «{day.exercises[skipped].name}»</button>
+        </div>
+      })()}
       {confirmSwap !== null && <Sheet smooth title="Заменить упражнение?" onClose={() => setConfirmSwap(null)}>
         <p>{day.exercises[confirmSwap].name}</p>
         <button className="btn" onClick={() => { const ei = confirmSwap; setConfirmSwap(null); void openSwap(ei) }}>Заменить упражнение</button>

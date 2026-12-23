@@ -216,3 +216,20 @@ test('last planned set completes the workout once and opens the results automati
   expect(apiMock.mock.calls.filter(([u]) => u.endsWith('/complete'))).toHaveLength(1)
   expect(localStorage.getItem('setly-active-workout')).toBeNull()
 })
+
+test('a skipped exercise: the last one done shows the finish button and the way back', async () => {
+  const plan: Program = { ...program, days: [{ ...program.days[0], exercises: [
+    { exercise_id: 7, name: 'Жим штанги лежа', sets: 1, reps: '10', rest_seconds: 0, notes: null },
+    { exercise_id: 8, name: 'Подтягивания широким хватом', sets: 1, reps: '8', rest_seconds: 0, notes: null },
+  ] }] }
+  apiMock.mockImplementation(async url => url.startsWith('/api/exercises/last') ? {} : url === '/api/workout-logs' ? { id: 99 } : url.endsWith('/sets') ? { id: 5 } : url.endsWith('/complete') ? { xp_awarded: 0 } : null)
+  render(<Workouts programs={[plan]} logs={[]} programId={1} onSelectProgram={() => {}} canEdit onChanged={() => {}} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Начать тренировку' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Дальше →' }))
+  fireEvent.click(screen.getByRole('button', { name: /Отметить подход 1/ }))
+  expect(await screen.findByRole('button', { name: 'Вернуться к «Жим штанги лежа»' })).toBeTruthy()
+  expect(screen.queryByText('Тренировка завершена')).toBeNull()
+  fireEvent.click(screen.getByText('Завершить тренировку', { selector: '.btn' }))
+  expect(await screen.findByText('Тренировка завершена')).toBeTruthy()
+  expect(apiMock.mock.calls.filter(([u]) => u.endsWith('/complete'))).toHaveLength(1)
+})

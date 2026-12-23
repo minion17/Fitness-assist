@@ -9,6 +9,7 @@ import TrainingIntentPreview from './TrainingIntentPreview'
 import TrainingBlockReview from './TrainingBlockReview'
 import ScheduleEditor from './ScheduleEditor'
 import ProgramPassport from './ProgramPassport'
+import { ProgramCatalogCard, ProgramGroupPoster, PosterPhoto, isProgramModule, programPhoto, programFrequency, matchesProgram } from './programCatalogPoster'
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { repsLabel } from './reps'
 import { exerciseLoad, usesWeight, weightLabel } from './exerciseLoad'
@@ -17,7 +18,7 @@ import { resultFromHistory, type WorkoutResult } from './workoutShare'
 import type { ProfileData, Recommendation } from './profile'
 import Library from './Library'
 import { api, postJson, publicGet, tg } from './telegram'
-import { lastLabel, nextDay, scheduleLabel, formatTrainingDate, type Effort, type Last, type Program, type ProgramDay, type PlannedExercise, type WorkoutLog } from './types'
+import { lastLabel, nextDay, formatTrainingDate, type Effort, type Last, type Program, type ProgramDay, type PlannedExercise, type WorkoutLog } from './types'
 import Empty from './Empty'
 import { MUSCLES_BY_NAME } from './exerciseMuscles'
 import { ExercisePlan, ExerciseNote } from './ExercisePoster'
@@ -82,6 +83,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   const [historyError, setHistoryError] = useState(false)
   const [historyResult, setHistoryResult] = useState<WorkoutResult | null>(null)
   const [personalList, setPersonalList] = useState(openAdaptiveOnEntry==='onboarding'||Boolean(openProgramsOnEntry))
+  const [programSearch,setProgramSearch]=useState('')
   const [openAdaptive, setOpenAdaptive] = useState(Boolean(openAdaptiveOnEntry))
   const [nextIntake,setNextIntake]=useState<TrainingIntake|undefined>()
   const [adaptiveSource,setAdaptiveSource]=useState<Program|null>(null)
@@ -100,6 +102,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   }, [historyLog])
   const [guideExercise, setGuideExercise] = useState<PlannedExercise | null>(null)
   const [previewProgramId, setPreviewProgramId] = useState<number | null>(null)
+  useEffect(()=>{if(previewProgramId!==null)window.scrollTo(0,0)},[previewProgramId])
   // a workout left to log food comes back where it was (activeWorkout.ts)
   const [session, setSession] = useState<ProgramDay | null>(() => {
     const a = loadActive()
@@ -110,7 +113,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   const [builderError, setBuilderError] = useState('')
   const [library, setLibrary] = useState<'browse' | 'build' | null>(null)
   const program = programs?.find((p) => p.id === programId)
-  const programsButton = <button className="programs-entry" aria-label="Программы" onClick={() => setPersonalList(true)}><span className="programs-entry-text"><strong>Программы</strong><span>{program ? `Выбрана: ${programLabel(program)}` : 'Программа не выбрана'}</span></span><span className="programs-entry-action">Открыть <span aria-hidden="true">→</span></span></button>
+  const programsButton = <button className="programs-entry catalog-entry" aria-label="Программы" onClick={() => setPersonalList(true)}><span className="programs-entry-text"><strong>Программы</strong><span>{program ? `Выбрана: ${programLabel(program)}` : 'Программа не выбрана'}</span></span><span className="programs-entry-action">Открыть <span aria-hidden="true">→</span></span></button>
 
   async function openBuilder(p: Program | 'new') {
     try {
@@ -191,11 +194,20 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   if (personalList && previewProgramId !== null) {
     const preview = programs.find(item => item.id === previewProgramId)
     if (preview) return <div className="ready-program-page">
-      <div className="card-head"><h1>{programLabel(preview)}</h1><button className="link" onClick={() => setPreviewProgramId(null)}>Назад</button></div>
-      <span className="sub">{LEVEL[preview.level] ?? preview.level} · {preview.name.startsWith('Модуль ·') || preview.days_per_week === 1 ? 'Отдельная тренировка / модуль' : `Программа на 6 недель · ${preview.days_per_week} дня в неделю`}</span>
-      {preview.description && <p className="sub">{preview.description}</p>}
-      <TrainingGuidance />
-      {preview.days.map(day => <details className="card ready-program-day" key={day.id}>
+      <div className="catalog-page-top"><span>NEXTLY / ПРОГРАММЫ</span><button className="link" onClick={() => setPreviewProgramId(null)}>Назад</button></div>
+      <header className="catalog-preview-poster">
+        <PosterPhoto src={programPhoto(preview,profile?.sex)}/>
+        <div className="catalog-preview-copy"><span className="catalog-poster-kicker">{LEVEL[preview.level]??preview.level}</span><h1>{programLabel(preview)}</h1><p>{programFrequency(preview)}</p></div>
+      </header>
+      <div className="catalog-preview-metrics">
+        <div><strong>{preview.days.length}</strong><span>{plural(preview.days.length,'тренировка','тренировки','тренировок')} в плане</span></div>
+        <div><strong>{preview.days.reduce((total, day)=>total+day.exercises.length,0)}</strong><span>упражнений в плане</span></div>
+        {preview.cycle?.weeks&&<div><strong>{preview.cycle.weeks}</strong><span>недель</span></div>}
+      </div>
+      {preview.description && <section className="catalog-preview-section"><h2>О программе</h2><p>{preview.description}</p></section>}
+      <TrainingGuidance module={isProgramModule(preview)} weeks={preview.cycle?.weeks}/>
+      <h2 className="catalog-preview-days-heading">Состав тренировок</h2>
+      {preview.days.map(day => <details className="card ready-program-day catalog-preview-day" key={day.id}>
         <summary><strong>{day.day_name}</strong><span>{day.exercises.length} упр. <Chevron /></span></summary>
         <div>{day.exercises.map((exercise, index) => {
           const canOpen = hasExerciseGuide(exercise.name)
@@ -210,53 +222,50 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
     </div>
   }
 
-  const myPrograms=<>{/* Existing user programs stay available without auto-selection. */}
-      <div className="programs-section-title"><h2>Мои программы</h2><span className="sub">{programs.filter(p => p.is_personal).length}</span></div>
-      {!programs.some(p => p.is_personal) && <div className="programs-empty"><p>У тебя пока нет своих программ</p><span className="sub">Создай программу под свои тренировки</span></div>}
-      {programs.filter(p => p.is_personal).map(p => <section className={p.id === programId ? 'card program-card is-selected' : 'card program-card'} key={p.id}>
-        <div className="card-head"><h2>{programLabel(p)}</h2>{p.id === programId && <span className="program-selected">✓ Выбрана</span>}</div>
-        <span className="sub">Тренировок: {p.days.length}{p.schedule ? ` · ${scheduleLabel(p.schedule.kind)}` : ""}</span>
-        <div className="program-card-actions"><button className="program-select" onClick={() => { onSelectProgram(p.id); setPersonalList(false) }}>{p.id === programId ? 'Открыть' : 'Выбрать'}</button>{(canEdit || p.id < 0) && (p.goal === 'nextly_adaptive_v1'
-          ? <button className="link" onClick={() => {openPlan(p)}}>Мои цели</button>
-          : <button className="link" onClick={() => openBuilder(p)}>Изменить</button>)}</div>
-      </section>)}
-  </>
+  const query=programSearch.trim()
+  const filtered=programs.filter(p=>matchesProgram(p,programLabel(p),query))
+  const personal=filtered.filter(p=>p.is_personal)
+  const ready=filtered.filter(p=>!p.is_personal)
+  const sex=profile?.sex??'male'
+  const myPrograms=<section className="catalog-personal-section">
+      <div className="programs-section-title"><h2>Мои <em>программы</em></h2><span className="catalog-section-count">{personal.length}</span></div>
+      {!personal.length && !query&&<div className="catalog-empty-personal"><span>Здесь будут твои планы</span><p>Создай программу под свои тренировки.</p></div>}
+      {personal.map(p=><ProgramCatalogCard key={p.id} p={p} title={programLabel(p)} sex={sex} selected={p.id===programId} recommended={false}
+        onOpen={()=>{onSelectProgram(p.id);setPersonalList(false)}}
+        onEdit={canEdit||p.id<0?()=>p.goal==='nextly_adaptive_v1'?openPlan(p):void openBuilder(p):undefined}/>)}
+  </section>
 
-  if (personalList) return <div className="personal-programs">
-    <div className="card-head programs-page-head"><h1>Программы</h1><button className="link" onClick={() => { setOpenAdaptive(false); setNextIntake(undefined); setPersonalList(false) }}>Назад</button></div>
+  if (personalList) return <div className="personal-programs program-catalog-poster">
+    <header className="catalog-page-head">
+      <div className="catalog-page-top"><span>NEXTLY / ТРЕНИРОВКИ</span><button className="link" onClick={() => { setOpenAdaptive(false); setNextIntake(undefined); setProgramSearch(''); setPersonalList(false) }}>Назад</button></div>
+      <h1>Программы</h1><p>Выбери свой формат тренировок</p>
+      <label className="catalog-search"><Icon name="search" size={19}/><input aria-label="Поиск программ" type="search" placeholder="Например, гиря или турник" value={programSearch} onChange={e=>setProgramSearch(e.target.value)}/></label>
+    </header>
     <div className="personal-programs-list">
-      {!openProgramsOnEntry&&myPrograms}
-      {programs.some(p => !p.is_personal) && <div className="programs-section-title"><h2>Готовые программы</h2></div>}
+      {!openProgramsOnEntry&&personal.length>0&&myPrograms}
+      {ready.length>0 && <div className="programs-section-title"><h2>Готовые программы</h2><span className="catalog-section-count">{ready.length}</span></div>}
       {(() => {
-        const ready = programs.filter(p => !p.is_personal)
         const groups = [
-          { key: 'module', title: 'Отдельные тренировки и модули' },
           { key: 'beginner', title: 'Для новичков' },
           { key: 'intermediate', title: 'Средний уровень' },
           { key: 'advanced', title: 'Для опытных' },
-          ...(ready.some(p => !['beginner', 'intermediate', 'advanced'].includes(p.level)) ? [{ key: 'other', title: 'Другие программы' }] : []),
-        ]
+          { key: 'module', title: 'Отдельные тренировки и модули' },
+          { key: 'other', title: 'Другие программы' },
+        ] as const
         return groups.map(group => {
-          const items = ready.filter(p => group.key === 'module' ? p.name.startsWith('Модуль ·') || p.days_per_week === 1 : !p.name.startsWith('Модуль ·') && p.days_per_week !== 1 && (group.key === 'other' ? !['beginner', 'intermediate', 'advanced'].includes(p.level) : p.level === group.key))
+          const items = ready.filter(p => group.key === 'module' ? isProgramModule(p) : !isProgramModule(p) && (group.key === 'other' ? !['beginner', 'intermediate', 'advanced'].includes(p.level) : p.level === group.key))
             .sort((a, b) => Number(b.id === recommended?.program_id) - Number(a.id === recommended?.program_id))
-          if (!items.length) return null // an empty level is just a dead row to tap
-          return <details className="program-level-group" key={group.key} open={openProgramsOnEntry&&(items.some(p=>p.id===recommended?.program_id)||(!recommended&&group.key==='beginner'))||undefined}>
-            <summary><strong>{group.title}</strong><span className="program-level-meta">{items.length}<Chevron /></span></summary>
-            <div className="program-level-content">
-              {items.length === 0 && <p className="sub">Программ пока нет</p>}
-              {items.map(p => <section className={p.id === programId ? 'card program-card is-selected' : 'card program-card'} key={p.id}>
-                <div className="card-head"><h2>{programLabel(p)}</h2>{p.id === programId && <span className="program-selected">✓ Выбрана</span>}</div>
-                {p.id === recommended?.program_id && <span className="chip chip-accent">★ Подходит тебе</span>}
-                <div className="program-card-actions"><button className="program-select" onClick={() => { if (p.id === programId) setPersonalList(false); else setPreviewProgramId(p.id) }}>{p.id === programId ? 'Открыть' : 'Посмотреть тренировки'}</button></div>
-              </section>)}
-            </div>
-          </details>
+          if (!items.length) return null
+          return <ProgramGroupPoster key={group.key} group={group.key} title={group.title} count={items.length} sex={sex} open={Boolean(query)||openProgramsOnEntry&&(items.some(p=>p.id===recommended?.program_id)||(!recommended&&group.key==='beginner'))||undefined}>
+              {items.map(p=><ProgramCatalogCard key={p.id} p={p} title={programLabel(p)} sex={sex} selected={p.id===programId} recommended={p.id===recommended?.program_id}
+                onOpen={()=>{if(p.id===programId)setPersonalList(false);else setPreviewProgramId(p.id)}}/>)}
+          </ProgramGroupPoster>
         })
       })()}
-      {openProgramsOnEntry&&myPrograms}
+      {(openProgramsOnEntry||!personal.length)&&(!query||personal.length>0)&&myPrograms}
+      {query&&!filtered.length&&<div className="catalog-empty-personal" role="status"><span>Ничего не найдено</span><p>Попробуй другое название или цель.</p><button className="link" onClick={()=>setProgramSearch('')}>Сбросить поиск</button></div>}
     </div>
-    {makeButton}
-    <button className="btn btn-ghost" onClick={() => openBuilder('new')}>Создать программу</button>
+    <div className="catalog-create"><span className="catalog-poster-kicker">Свой маршрут</span><h2>Создай <em>свою</em> программу</h2><p>{makeButton?'Подбери упражнения вручную или настрой персональный план.':'Подбери упражнения вручную.'}</p>{makeButton}<button className="btn btn-ghost" onClick={() => openBuilder('new')}>Создать программу</button></div>
     {!canEdit && <p className="sub">В деморежиме программа доступна до обновления страницы.</p>}
     {builderError && <p className="error" role="alert">{builderError}</p>}
   </div>

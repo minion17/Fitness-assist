@@ -75,3 +75,34 @@ test('program passport shows actual goals and every round with expandable workou
   expect(within(round).getByText('Следующая')).toBeTruthy()
   expect(within(dialog).getByLabelText('Круг 4')).toBeTruthy()
 })
+
+test('catalog search finds programs by name and shows only matching groups without selecting',()=>{
+ const select=vi.fn()
+ const a=makeProgram(1,'Гиря · всё тело','beginner')
+ const b={...makeProgram(2,'Дом · без оборудования','intermediate'),description:'Не нужна гиря'}
+ const personal={...makeProgram(3,'Мой сплит','intermediate'),is_personal:true}
+ render(<Workouts programs={[a,b,personal]} logs={[]} programId={3} onSelectProgram={select} canEdit={false} onChanged={()=>{}} />)
+ fireEvent.click(screen.getByRole('button',{name:'Меню тренера'}))
+ fireEvent.click(screen.getByRole('button',{name:'Программы'}))
+ const search=screen.getByRole('searchbox',{name:'Поиск программ'})
+ fireEvent.change(search,{target:{value:'гиря'}})
+ expect(screen.getByText('Для новичков').closest('details')!.open).toBe(true)
+ expect(screen.queryByText('Средний уровень')).toBeNull()
+ expect(screen.queryByText('Мой сплит')).toBeNull()
+ expect(select).not.toHaveBeenCalled()
+ fireEvent.change(search,{target:{value:'нет такой'}})
+ expect(screen.getByText('Ничего не найдено')).toBeTruthy()
+ fireEvent.change(search,{target:{value:''}})
+ expect(screen.getByText('Мой сплит')).toBeTruthy()
+})
+
+test('poster lists real training frequency and does not claim a fixed duration for unknown programs',()=>{
+ const p=makeProgram(1,'Турник · первые подтягивания','beginner')
+ render(<Workouts programs={[p]} logs={[]} programId={null} onSelectProgram={vi.fn()} canEdit={false} onChanged={()=>{}} />)
+ fireEvent.click(screen.getByRole('button',{name:'Программы'}))
+ expect(screen.getByText('2 тренировки в неделю')).toBeTruthy()
+ fireEvent.click(screen.getByRole('button',{name:'Посмотреть тренировки'}))
+ expect(screen.getByRole('heading',{name:p.name})).toBeTruthy()
+ expect(screen.queryByText(/6 недель/)).toBeNull()
+ expect(screen.getByText('2 тренировки в неделю')).toBeTruthy()
+})

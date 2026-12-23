@@ -152,6 +152,10 @@ test('session menu groups actions and progress belongs to the current exercise',
   expect(menu.closest('details')?.open).toBe(false)
   fireEvent.click(screen.getByRole('button', { name: /Отметить подход 1/ }))
   expect(await screen.findByRole('group', { name: 'Подходы текущего упражнения: 1 из 3' })).toBeTruthy()
+  const elapsed = screen.getByRole('tablist', { name: 'Упражнения' }).nextElementSibling
+  expect(elapsed?.textContent).toMatch(/^\d+:\d{2}$/)
+  expect(elapsed?.nextElementSibling?.textContent).toContain('Отдых')
+  expect(elapsed?.nextElementSibling?.nextElementSibling?.textContent).toBe('1 из 3')
   fireEvent.click(screen.getByRole('tab', { name: '2. Тяга' }))
   expect(screen.getByRole('group', { name: 'Подходы текущего упражнения: 0 из 2' })).toBeTruthy()
   fireEvent.click(screen.getByRole('tab', { name: '1. Жим штанги лежа' }))

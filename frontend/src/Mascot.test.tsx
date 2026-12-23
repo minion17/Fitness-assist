@@ -11,7 +11,7 @@ test('wardrobe previews the selected mascot, replays its wink and closes with Es
   const mascot = screen.getByRole('button', { name: 'Некс: подмигнуть' })
   fireEvent.click(mascot)
   const pulse = mascot.querySelector('.mascot-tap-glow')
-  expect(mascot.querySelector('img')?.getAttribute('src')).toBe('/images/mascot/nex-white.png')
+  expect(mascot.querySelector('img')?.getAttribute('src')).toBe('/images/mascot/v3/original-happy.webp')
   fireEvent.click(mascot)
   expect(mascot.querySelector('.mascot-tap-glow')).not.toBe(pulse)
   const skin = screen.getByRole('button', { name: 'Образ: Классический' })
@@ -24,7 +24,7 @@ test('wardrobe previews the selected mascot, replays its wink and closes with Es
 
 test('a removed or unknown skin falls back to the original instead of a broken image', () => {
   localStorage.setItem('setly-mascot-skin', 'removed-skin')
-  expect(readMascotSkin().src).toBe('/images/mascot/nex-white.png')
+  expect(readMascotSkin().src).toBe('/images/mascot/v3/original-happy.webp')
 })
 
 test('changing skin persists it and the preview keeps its colour on tap', () => {
@@ -33,7 +33,7 @@ test('changing skin persists it and the preview keeps its colour on tap', () => 
   expect(localStorage.getItem('setly-mascot-skin')).toBe('black')
   const mascot = screen.getByRole('button', { name: 'Некс: подмигнуть' })
   fireEvent.click(mascot)
-  expect(mascot.querySelector('img')?.getAttribute('src')).toBe('/images/mascot/nex-black.png')
+  expect(mascot.querySelector('img')?.getAttribute('src')).toBe('/images/mascot/v3/black-happy.webp')
   expect(screen.queryByRole('group', { name: 'Предпросмотр эмоций' })).toBeNull()
   cleanup()
   render(<MascotSettings onClose={() => {}} />)
@@ -45,10 +45,10 @@ test('preview emotion returns after the temporary tap reaction', () => {
   render(<MascotSettings onClose={() => {}} />)
   fireEvent.click(screen.getByRole('button', { name: 'Праздник' }))
   const mascot = screen.getByRole('button', { name: 'Некс: подмигнуть' })
-  expect(mascot.querySelector('img')?.getAttribute('src')).toContain('nex-celebrate.png')
+  expect(mascot.querySelector('img')?.getAttribute('src')).toContain('v3/original-celebrate.webp')
   fireEvent.click(mascot)
   act(() => vi.advanceTimersByTime(900))
-  expect(mascot.querySelector('img')?.getAttribute('src')).toContain('nex-celebrate.png')
+  expect(mascot.querySelector('img')?.getAttribute('src')).toContain('v3/original-celebrate.webp')
 })
 
 test('morning starts calmly, completed days celebrate and rest is never treated as failure', () => {

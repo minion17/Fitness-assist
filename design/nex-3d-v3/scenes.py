@@ -144,15 +144,15 @@ def anim_party(N):
     return 72, step
 
 
-def anim_gym(N):
-    N.frame_camera(0, 1.42, 3.85); D = {s: dumbbell('Dumbbell.' + s) for s in 'LR'}
+def anim_gym(N, *, props=True):
+    N.frame_camera(0, 1.42, 3.85); D = {s: dumbbell('Dumbbell.' + s) for s in 'LR'} if props else {}
     def step(t, fr):
         lift = {'L': ease(t, (0, 0), (.20, 1), (.28, 1), (.48, 0), (1, 0)), 'R': ease(t, (0, 0), (.50, 0), (.70, 1), (.78, 1), (.98, 0), (1, 0))}
         both = lift['R'] - lift['L']; work = max(lift.values())
         N.pose(fr, lean=-6 * both, yaw=-9 * both, crest=8 * both, squash=.05 * (1 - work) + .015 * wave(t, 4),
                armL=(52 + 88 * lift['L'], 14, 1.12 + .16 * lift['L']), armR=(52 + 88 * lift['R'], 14, 1.12 + .16 * lift['R']))
         N.look('strain' if work > .35 else 'open', frame=fr)
-        for s in 'LR': put(D[s], N.hand(s, 1.38) + Vector((0, -.17, 0)), (0, (-.14 if s == 'R' else .14) * lift[s], 0), 1.05, fr)
+        for s in D: put(D[s], N.hand(s, 1.38) + Vector((0, -.17, 0)), (0, (-.14 if s == 'R' else .14) * lift[s], 0), 1.05, fr)
     return 78, step
 
 
@@ -200,8 +200,8 @@ def anim_sleep(N):
     return 84, step
 
 
-def anim_winner(N):
-    N.frame_camera(.14, 1.62, 3.95); cup = trophy()
+def anim_winner(N, *, props=True):
+    N.frame_camera(.14, 1.62, 3.95); cup = trophy() if props else None
     S = [(sparkle(c, z), x, h, ph) for c, z, x, h, ph in ((LIME, .15, -1.25, 2.35, .0), (SKY, .12, -1.45, 1.55, .35), ('FFD34D', .17, 1.62, 2.75, .15), ('FFD34D', .11, .62, 3.10, .55), (VIOLET, .14, 1.72, 1.35, .75))]
     def step(t, fr):
         p = t * 2 % 1; air = 0 if p < .25 or p > .75 else math.sin(math.pi * (p - .25) / .5)
@@ -209,7 +209,7 @@ def anim_winner(N):
         N.pose(fr, z=.26 * air, squash=.09 * dip, yaw=9 + 6 * wave(t), lean=-5 + 2.5 * wave(t), crest=-8 - 8 * dip,
                armR=(140 + 8 * air - 5 * dip, 12, 1.35), armL=(58 + 58 * air, 5, 1.12), footL=(.03 * air, 16 * air), footR=(0, -10 * air))
         N.look('star', frame=fr)
-        put(cup, N.hand('R', 1.25) + Vector((.05, -.06, .02)), (0, .16 - .10 * wave(t, 2), 0), 1.15, fr)
+        if cup: put(cup, N.hand('R', 1.25) + Vector((.05, -.06, .02)), (0, .16 - .10 * wave(t, 2), 0), 1.15, fr)
         for o, x, h, ph in S:
             u = (2 * t + ph) % 1; put(o, (x, -.3, h), (0, .7 * u, 0), max(.001, math.sin(math.pi * u) ** 1.5), fr)
     return 78, step

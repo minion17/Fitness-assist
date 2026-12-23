@@ -700,8 +700,9 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
                 className={doneEx(ei) ? 'done' : ''} onClick={() => { setList(false); setCur(ei) }} />
             ))}
           </div>
+          <span className="sub session-elapsed"><span>{clockLabel(Math.floor((now - startedAt) / 1000))}</span></span>
           {timer?.phase === 'rest' && <span className="session-rest-time">{now < timer.end ? 'Отдых' : 'Отдых завершён'} <span role="timer">{clockLabel(Math.max(0, Math.ceil((timer.end - now) / 1000)))}</span></span>}
-          <span className="sub session-elapsed"><span>{clockLabel(Math.floor((now - startedAt) / 1000))}</span> · {currentSaved} из {currentSets.length}</span>
+          <span className="sub session-set-count">{currentSaved} из {currentSets.length}</span>
           {total > 1 && <button className="link session-icon-action" onClick={() => setList(!list)} aria-label={list ? 'По одному' : 'Все упражнения'} title={list ? 'По одному упражнению' : 'Все упражнения'}><Icon name="list" /></button>}
         </div>
       </div>
@@ -916,8 +917,8 @@ function SessionMenu({ onMinimize, onFinish, disabled }: { onMinimize?: () => vo
     <summary aria-label="Меню тренировки" title="Свернуть или завершить тренировку"><Icon name="close" /></summary>
     <div onClick={event => { if ((event.target as Element).closest('button')) menu.current?.removeAttribute('open') }}>
       {canFullscreen() && <FullscreenToggle />}
-      {onMinimize && <button className="link" onClick={onMinimize}>Свернуть</button>}
-      <button className="link" disabled={disabled} onClick={onFinish}>Завершить тренировку</button>
+      {onMinimize && <button className="link" onClick={onMinimize}><Chevron dir="down" />Свернуть</button>}
+      <button className="link" disabled={disabled} onClick={onFinish}><Icon name="flag" size={18} />Завершить тренировку</button>
     </div>
   </details>
 }
@@ -931,5 +932,5 @@ function FullscreenToggle() {
     // leaving the workout screen (done, minimized, another tab) ends full screen too
     return () => { tg?.offEvent?.('fullscreenChanged', sync); if (isFullscreen()) setFullscreen(false) }
   }, [])
-  return <button className="link" aria-pressed={on} onClick={() => setFullscreen(!on)}>{on ? 'Обычный экран' : 'На весь экран'}</button>
+  return <button className="link" aria-pressed={on} onClick={() => setFullscreen(!on)}><Icon name="fullscreen" size={18} />{on ? 'Обычный экран' : 'На весь экран'}</button>
 }

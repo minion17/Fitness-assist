@@ -1,3 +1,12 @@
 out/*.blend
-out/*.webm
 __pycache__/
+
+out/frames-athlete/
+out/athlete-draft.png
+
+out/athlete-v2/frames-athlete/
+out/athlete-v2/athlete-draft.png
+out/athlete-v1-source/
+
+# Reproducible Blender binaries are generated from the source scripts.
+out/**/*.blend

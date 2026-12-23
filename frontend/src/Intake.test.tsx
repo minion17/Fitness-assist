@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import IntakeCard from './Intake'
+import IntakeSheet from './Intake'
 import * as tg from './telegram'
 
 afterEach(() => { cleanup(); vi.restoreAllMocks() })
@@ -11,8 +11,7 @@ it('без согласия на здоровье анкету не показы
     calls.push(`${init?.method ?? 'GET'} ${url}`)
     return url === '/api/intake' && !init ? { health_consent: false, data: null } : { ok: true }
   })
-  render(<IntakeCard />)
-  fireEvent.click(screen.getByText('Заполнить анкету'))
+  render(<IntakeSheet onClose={vi.fn()} />)
   await screen.findByText(/нужно отдельное согласие/)
   expect(screen.queryByText('Спортивный опыт')).toBeNull()
   fireEvent.click(screen.getByText('Разрешить и заполнить'))

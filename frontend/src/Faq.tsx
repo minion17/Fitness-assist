@@ -1,6 +1,8 @@
+import { readMascotSkin } from './mascotSkins'
 import { useEffect, useState } from 'react'
 import { api } from './telegram'
-import { Chevron, Sheet } from './ui'
+import { useBack } from './back'
+import { Chevron } from './ui'
 import { Icon, type IconName } from './icons'
 import { plural } from './plural'
 import { Offline } from './NexNote'
@@ -16,22 +18,35 @@ const norm = (s: string) => s.toLowerCase().replace(/ё/g, 'е').trim()
 const topicTitle = (s: string) => s.replace(/^[^\p{L}\p{N}]+/u, '')
 const countQuestions = (n: number) => `${n} ${plural(n, 'вопрос', 'вопроса', 'вопросов')}`
 
+function Question({ item, number }: { item: FaqData['items'][number]; number: number }) {
+  const [open, setOpen] = useState(false)
+  const lines = item.a.split(/(?<=[.!?])\s+(?=[А-ЯЁA-Z])/u)
+  return (
+    <li className={open ? 'open' : undefined}>
+      <button className="faq-q" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <em aria-hidden="true">{String(number).padStart(2, '0')}</em>
+        <span>{item.q}</span><Chevron />
+      </button>
+      {open && <div className="faq-a">{lines.map((line, i) => <p key={i}>{line}</p>)}</div>}
+    </li>
+  )
+}
+
 function FaqContent({ data }: { data: FaqData }) {
   const [topic, setTopic] = useState('')
   const [query, setQuery] = useState('')
-  const [open, setOpen] = useState<number | null>(null)
   const q = norm(query)
   const selected = data.topics.find(t => t.id === topic)
   const browsing = !topic && !q
   const items = data.items.filter(i => (!selected || i.topic === topic) && (!q || norm(i.q + ' ' + i.a).includes(q)))
-  const choose = (id: string) => { setTopic(id); setQuery(''); setOpen(null) }
+  const choose = (id: string) => { setTopic(id); setQuery(''); window.scrollTo(0, 0) }
   return (
     <>
       <div className="faq-search">
         <Icon name="search" size={19} />
         <input type="search" aria-label="Поиск по вопросам" placeholder={selected ? 'Поиск в теме' : 'Поиск по всем темам'} value={query}
-          onChange={e => { setQuery(e.target.value); setOpen(null) }} />
-        {query && <button aria-label="Очистить поиск" onClick={() => { setQuery(''); setOpen(null) }}><Icon name="close" size={18} /></button>}
+          onChange={e => { setQuery(e.target.value) }} />
+        {query && <button aria-label="Очистить поиск" onClick={() => { setQuery('') }}><Icon name="close" size={18} /></button>}
       </div>
       <div className="faq-nav">
         {browsing ? <><h3>Выбери тему</h3><button className="link" onClick={() => choose('all')}>Все вопросы <Chevron dir="right" /></button></>
@@ -53,17 +68,10 @@ function FaqContent({ data }: { data: FaqData }) {
         ) : <>
           <h3>{selected ? topicTitle(selected.title) : q ? 'Результаты поиска' : 'Все вопросы'}</h3>
           <ul className="faq-list">
-            {items.map(i => (
-              <li key={i.id} className={open === i.id ? 'open' : undefined}>
-                <button className="faq-q" aria-expanded={open === i.id} onClick={() => setOpen(open === i.id ? null : i.id)}>
-                  <span>{i.q}</span><Chevron />
-                </button>
-                {open === i.id && <p className="faq-a">{i.a}</p>}
-              </li>
-            ))}
+            {items.map((item, index) => <Question key={item.id} item={item} number={index + 1} />)}
           </ul>
           {!items.length && <div className="faq-empty">
-            <p>Ничего не нашлось. Попробуй другое слово.</p>
+            <p>🔎 Ничего не нашлось. Попробуй другое слово.</p>
             {selected && <button className="link" onClick={() => setTopic('')}>Искать во всех темах</button>}
           </div>}
         </>}
@@ -73,8 +81,8 @@ function FaqContent({ data }: { data: FaqData }) {
   )
 }
 
-export default function Faq() {
-  const [open, setOpen] = useState(false)
+export default function Faq({ onBack }: { onBack: () => void }) {
+  useBack(onBack)
   const [data, setData] = useState<FaqData | null>()
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
@@ -83,22 +91,40 @@ export default function Faq() {
     return () => { active = false }
   }, [attempt])
   return (
-    <>
-      <button className="card faq-poster" onClick={() => setOpen(true)}>
-        <span>
-          <small>Справочник NEX</small>
-          <b>Частые вопросы?</b>
-        </span>
-        <Chevron dir="right" />
-      </button>
-      {open && <Sheet smooth title="Частые вопросы?" className="faq-sheet" onClose={() => setOpen(false)}>
+    <section className="faq-page">
+      <button className="link faq-back" onClick={onBack}><Chevron dir="left" /> Назад</button>
+      <header className="card faq-hero">
+        <div><small>Справочник NEX</small><h1>Частые <em>вопросы?</em></h1></div>
+        <svg className="faq-nex" viewBox="0 0 120 120" aria-hidden="true">
+          <image href={readMascotSkin().src} width="120" height="120" />
+          <g strokeLinecap="round">
+            <path d="M35 68 15 89" stroke="#171725" strokeWidth="10" />
+            <path d="M35 68 15 89" stroke="currentColor" strokeWidth="6" />
+            <path d="M32 70 16 87" stroke="white" strokeOpacity=".55" strokeWidth="1.5" />
+            <circle cx="46" cy="56" r="17" fill="#a6edff" fillOpacity=".17" stroke="#171725" strokeWidth="6" />
+            <circle cx="46" cy="56" r="17" fill="none" stroke="currentColor" strokeWidth="3" />
+            <path d="M35 51 Q38 45 45 44" stroke="white" strokeWidth="2" fill="none" />
+          </g>
+        </svg>
+      </header>
         {data ? <FaqContent data={data} /> : <>
           {data === undefined ? <p role="status">Загружаем вопросы…</p> : <>
             <Offline text="Не удалось загрузить вопросы. Проверь подключение к интернету." />
             <button className="btn btn-ghost" onClick={() => { setData(undefined); setAttempt(n => n + 1) }}>Повторить</button>
           </>}
         </>}
-      </Sheet>}
-    </>
+    </section>
+  )
+}
+
+export function FaqEntry({ onOpen }: { onOpen: () => void }) {
+  return (
+      <button className="card faq-poster" onClick={onOpen}>
+        <span>
+          <small>Справочник NEX</small>
+          <b>Частые вопросы?</b>
+        </span>
+        <Chevron dir="right" />
+      </button>
   )
 }

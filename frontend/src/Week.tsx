@@ -1,4 +1,4 @@
-// Прогресс: the current week as rings with calories under each; tap a day for its numbers.
+import { nutritionPercent } from './nutritionProgress'
 import { useState } from 'react'
 import type { WeekDay } from './Home'
 
@@ -19,9 +19,7 @@ function MiniRing({ frac, today }: { frac: number; today: boolean }) {
 }
 
 const cap = (t: string) => t[0].toUpperCase() + t.slice(1)
-const short = (kcal: number) => (kcal >= 1000 ? `${(kcal / 1000).toLocaleString('ru-RU', { maximumFractionDigits: 1 })}к` : kcal > 0 ? String(Math.round(kcal)) : '—')
 
-/** Seven days as rings with calories under each; tap a day for its numbers. */
 export default function WeekCard({ week, goal, norm, onRecap }: { week: WeekDay[]; goal: number; norm: number; onRecap?: () => void }) {
   const empty = week.every((w) => !w.kcal)
   const [picked, setPicked] = useState<number | null>(null)
@@ -32,15 +30,20 @@ export default function WeekCard({ week, goal, norm, onRecap }: { week: WeekDay[
         <h2>Неделя</h2><span className="sub">{empty ? 'пока без записей' : `${norm} из 7 дней в норме`}</span><span aria-hidden="true">›</span>
       </button> : <div className="card-head"><h2>Неделя</h2><span className="sub">{empty ? 'пока без записей' : `${norm} из 7 дней в норме`}</span></div>}
       <div className="week">
-        {week.map((w, i) => (
+        {week.map((w, i) => {
+          const target = w.goal ?? goal
+          const percent = nutritionPercent(w.kcal, target)
+          const label = percent === null ? '—' : percent + '%'
+          return (
           <button key={w.date} className={`week-day${i === 6 ? ' today' : ''}${(picked ?? 6) === i ? ' picked' : ''}`} aria-pressed={picked === i}
-            aria-label={`${new Date(w.date + 'T12:00').toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })}: ${Math.round(w.kcal)} ккал`}
+            aria-label={`${new Date(w.date + 'T12:00').toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })}: ${label} от нормы`}
             onClick={() => setPicked(picked === i ? null : i)}>
-            <MiniRing frac={w.kcal / (w.goal ?? goal)} today={i === 6} />
+            <MiniRing frac={target > 0 ? w.kcal / target : 0} today={i === 6} />
             <span>{WEEKDAY[new Date(w.date + 'T12:00').getDay()]}</span>
-            <span className="week-kcal">{short(w.kcal)}</span>
+            <span className="week-kcal">{label}</span>
           </button>
-        ))}
+          )
+        })}
       </div>
       {d && (
         <p className="week-detail" role="status">

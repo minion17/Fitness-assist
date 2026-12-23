@@ -1,3 +1,5 @@
+import { nutritionPercent } from './nutritionProgress'
+import './Progress.css'
 import { Icon } from './icons'
 import { forecast, forecastText } from './pace'
 import { Offline } from './NexNote'
@@ -70,9 +72,10 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
   }, [canEdit, days])
 
   const logged = s?.days.filter((d) => d.kcal > 0) ?? []
-  const chartDays = s && logged.length < 4 && s.days.length > 7 ? s.days.slice(-7) : s?.days ?? [] // a lone bar among empty days says nothing: show the last week
+  const chartDays = s?.days ?? []
   const avg = (k: keyof Day) => (logged.length ? logged.reduce((a, d) => a + (d[k] as number), 0) / logged.length : 0)
   const goalOf = (d: Day) => d.goal ?? s?.goal?.calories ?? 0
+  const hasTargets = chartDays.every(d => goalOf(d) > 0)
   const inNorm = s?.goal ? logged.filter((d) => Math.abs(d.kcal - goalOf(d)) <= 0.1 * goalOf(d)).length : 0
   const goals = new Set(logged.map(goalOf)) // differs on training / rest days: the average of the days' own norms
   const avgGoal = logged.length ? logged.reduce((a, d) => a + goalOf(d), 0) / logged.length : s?.goal?.calories ?? 0
@@ -85,7 +88,7 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
 
   return (
     <>
-      <h1>Прогресс</h1>
+      <h1 className="progress-title">Прогресс</h1>
       {canEdit && (
         <div className="tabs progress-view" role="tablist" aria-label="Раздел">
           <button role="tab" aria-selected={view === 'me'} onClick={() => setView('me')}>Мой прогресс</button>
@@ -137,7 +140,7 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
           text="Три дня с дневником, и здесь появятся средние калории и дни в норме." />}
         {s && (logged.length > 0 || waterDays.length > 0) && <>
           <section className="card progress-overview">
-            <div className="card-head"><h2>Итоги периода</h2><span className="sub">{PERIODS.find(([n]) => n === days)?.[1]}</span></div>
+            <div className="card-head"><h2>Итоги <em>периода</em></h2><span className="sub">{PERIODS.find(([n]) => n === days)?.[1]}</span></div>
             <div className="grid2 progress-summary">
               <section className="card tile-stat">
                 <span className="sub">Калории в среднем</span>
@@ -158,12 +161,12 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
             ))}
           </section>
           <section className="card progress-chart">
-            <h2>Калории и вода по дням</h2>
+            <h2>Калории и вода <em>по дням</em></h2>
             <div className="seg seg-row progress-chart-tabs" role="group" aria-label="Показатель графика">
               <button aria-pressed={chart === 'calories'} onClick={() => setChart('calories')}>Калории</button>
               <button aria-pressed={chart === 'water'} onClick={() => setChart('water')}>Вода</button>
             </div>
-            {chart === 'calories' && <BarChart data={chartDays.map((d) => ({ date: d.date, value: d.kcal }))} color="var(--accent)" goal={s.goal?.calories} unit="ккал" height={150} />}
+            {chart === 'calories' && <BarChart data={chartDays.map((d) => ({ date: d.date, value: hasTargets ? nutritionPercent(d.kcal, goalOf(d)) ?? 0 : d.kcal }))} color="var(--accent)" goal={hasTargets ? 100 : undefined} unit={hasTargets ? '% нормы' : 'ккал'} height={150} />}
             {chart === 'water' && <BarChart data={chartDays.map((d) => ({ date: d.date, value: d.water_ml }))} color="var(--water)" goal={s.goal?.water_ml} unit="мл" height={150} />}
             {chart === 'water' && <p className="sub">В среднем ≈ {fmt((waterDays.reduce((a, d) => a + d.water_ml, 0) / Math.max(1, waterDays.length)) / 1000, 1)} л в день</p>}
           </section>
@@ -206,7 +209,7 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
         {canEdit && <MuscleWeek />}
         {exercise ? (
           <section className="card">
-            <h2>Рабочие веса</h2>
+            <h2>Рабочие <em>веса</em></h2>
             <div className="chips-scroll" role="group" aria-label="Упражнение">
               {s.exercises.map((e) => (
                 <button key={e.id} className="chip" aria-pressed={e.id === exercise.id} onClick={() => setEx(e.id)}>{e.name}</button>

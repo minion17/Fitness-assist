@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { useState } from 'react'
 import type { ProgramDay } from './types'
 import { Sheet } from './ui'
@@ -23,9 +24,8 @@ export default function WorkoutOverview({day,primary,onRecord}:{day:ProgramDay;p
       <div className="workout-overview-heading">
         <div className="workout-overview-title">
           <p className="workout-overview-kicker">Следующая тренировка</p>
-          <span className="workout-info" aria-hidden="true">i</span>
         </div>
-        <h2>{title}</h2>
+        <h2>{title} <span className="workout-info" aria-hidden="true">i</span></h2>
       </div>
       <div className="workout-overview-body"><MuscleMap primary={primary} mini /></div>
       <div className="workout-overview-facts">
@@ -38,7 +38,7 @@ export default function WorkoutOverview({day,primary,onRecord}:{day:ProgramDay;p
       <button type="button" className="workout-overview-trigger" aria-haspopup="dialog"
         aria-label={`О тренировке: ${day.day_name}`} onClick={() => setInfo(true)} />
     </div>
-    {info && <Sheet smooth className="workout-info-sheet" title="О тренировке" onClose={() => setInfo(false)}>
+    {info && createPortal(<Sheet smooth className="workout-info-sheet" title="О тренировке" onClose={() => setInfo(false)}>
       <section className="workout-info-poster">
         <div className="workout-overview-body"><MuscleMap primary={primary} mini /></div>
         <dl className="workout-info-list">
@@ -56,6 +56,6 @@ export default function WorkoutOverview({day,primary,onRecord}:{day:ProgramDay;p
         <p className="sub">Уже потренировался без приложения?</p>
         <button className="btn btn-ghost" onClick={() => { setInfo(false); onRecord() }}>Записать выполненную тренировку</button>
       </div>}
-    </Sheet>}
+    </Sheet>, document.body)}
   </>
 }

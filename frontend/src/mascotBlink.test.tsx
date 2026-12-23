@@ -17,40 +17,38 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); reduced = false })
 function loadArtwork(button: HTMLElement) {
   fireEvent.load(button.querySelector('img')!)
-  fireEvent.load(button.querySelector('.mascot-face-plate')!)
-  fireEvent.load(button.querySelector('.mascot-body-base')!)
 }
-function open(skin = MASCOT_SKINS[0]) { render(<Mascot skin={skin} emotion="happy" />); const b = screen.getByRole('button'); loadArtwork(b); return b }
-test.each(MASCOT_SKINS)('$id keeps the original fallback until its separated body is loaded', skin => {
+function open(skin = MASCOT_SKINS[0]) {
+  render(<Mascot skin={skin} emotion="happy" />)
+  const b = screen.getByRole('button')
+  loadArtwork(b)
+  act(() => vi.advanceTimersByTime(1160))
+  return b
+}
+test.each(MASCOT_SKINS)('$id keeps its poster until the transparent animation loads', skin => {
   render(<Mascot skin={skin} />)
   const b = screen.getByRole('button')
-  fireEvent.load(b.querySelector('img')!)
-  fireEvent.load(b.querySelector('.mascot-face-plate')!)
-  act(() => vi.advanceTimersByTime(6000))
-  expect(b.getAttribute('data-motion-active')).toBe('false')
-  expect(b.querySelector('img')!.style.opacity).toBe('1')
-  fireEvent.load(b.querySelector('.mascot-body-base')!)
-  expect(b.querySelector('img')!.style.opacity).toBe('0')
-  expect(b.getAttribute('data-motion-active')).toBe('true')
+  loadArtwork(b)
+  const poster = b.querySelector('img')!
+  const wave = b.querySelector('.nex-motion')!
+  expect(wave.getAttribute('src')).toContain(skin.id + '-wave.webp')
+  expect(poster.style.opacity).toBe('1')
+  fireEvent.load(wave)
+  expect(poster.style.opacity).toBe('0')
+  act(() => vi.advanceTimersByTime(1160))
+  expect(poster.style.opacity).toBe('1')
 })
-test.each(MASCOT_SKINS)('$id waits for its face underlay before starting the arrival blink', skin => {
-  render(<Mascot skin={skin} />)
-  const button = screen.getByRole('button')
-  fireEvent.load(button.querySelector('img')!)
-  fireEvent.load(button.querySelector('.mascot-body-base')!)
-  act(() => vi.advanceTimersByTime(10000))
-  expect(button.getAttribute('data-eye-motion')).toBe('idle')
-  fireEvent.load(button.querySelector('.mascot-face-plate')!)
-  act(() => vi.advanceTimersByTime(1499))
-  expect(button.getAttribute('data-eye-motion')).toBe('idle')
-  act(() => vi.advanceTimersByTime(1))
-  expect(button.getAttribute('data-eye-motion')).toBe('blink')
+test.each([['celebrate', 'party'], ['workout-done', 'gym']] as const)('%s uses its own rendered scene', (emotion, name) => {
+  render(<Mascot emotion={emotion} />)
+  const b = screen.getByRole('button')
+  loadArtwork(b)
+  expect(b.querySelector('.nex-motion')?.getAttribute('src')).toContain(name + '.webp')
 })
 test.each(MASCOT_SKINS)('$id blinks after arrival, then at a randomized 3–5 second interval', skin => {
   const b = open(skin)
   act(() => vi.advanceTimersByTime(1499)); expect(b.getAttribute('data-eye-motion')).not.toBe('blink')
   act(() => vi.advanceTimersByTime(1)); expect(b.getAttribute('data-eye-motion')).toBe('blink')
-  act(() => vi.advanceTimersByTime(400)); expect(b.getAttribute('data-eye-motion')).toBe('idle')
+  act(() => vi.advanceTimersByTime(155)); expect(b.getAttribute('data-eye-motion')).toBe('idle')
   act(() => vi.advanceTimersByTime(4000)); expect(b.getAttribute('data-eye-motion')).toBe('blink')
 })
 test.each(MASCOT_SKINS)('$id tap animates one eye without replacing the image', skin => {
@@ -71,39 +69,13 @@ test.each(MASCOT_SKINS)('$id stops timers when hidden and respects reduced motio
   expect(quiet.getAttribute('data-motion-active')).toBe('false')
 })
 
-test.each(MASCOT_SKINS)('$id replays its independent hand gesture on tap and keeps its original arm artwork', skin => {
+test.each(MASCOT_SKINS)('$id replays the matching animation on tap', skin => {
   const b = open(skin)
-  const gesture = b.querySelector('.mascot-body-reaction')
-  expect(gesture).not.toBeNull()
-  expect(b.querySelectorAll('.mascot-arm image')).toHaveLength(2)
-  for (const image of b.querySelectorAll('.mascot-arm image')) expect(image.getAttribute('href')).toBe(skin.src)
   fireEvent.click(b)
-  expect(b.querySelector('.mascot-body-reaction')).not.toBe(gesture)
-  expect(b.getAttribute('data-eye-motion')).toBe('wink')
-})
-
-test('calm eyes use the approved smiling artwork rather than enlarged synthetic ovals', () => {
-  render(<Mascot emotion="calm" />)
-  const button = screen.getByRole('button')
-  const eyes = button.querySelectorAll('.mascot-led-eye image')
-  expect(eyes.length).toBe(2)
-  for (const eye of eyes) expect(eye.getAttribute('href')).toBe('/images/mascot/nex-white.png')
-})
-
-test.each(['lime', 'black'])('%s blinks and winks using its own original eyes, even with a day emotion', id => {
-  const skin = MASCOT_SKINS.find(item => item.id === id)!
-  render(<Mascot skin={skin} emotion="sad" />)
-  const button = screen.getByRole('button', { name: 'Некс: подмигнуть' })
-  loadArtwork(button)
-  const eyes = button.querySelectorAll('.mascot-led-eye image')
-  expect(eyes.length).toBe(2)
-  for (const eye of eyes) expect(eye.getAttribute('href')).toBe(`/images/mascot/nex-${id}.png`)
-  act(() => vi.advanceTimersByTime(1500))
-  expect(button.getAttribute('data-eye-motion')).toBe('blink')
-  act(() => vi.advanceTimersByTime(400))
-  fireEvent.click(button)
-  expect(button.getAttribute('data-eye-motion')).toBe('wink')
-  expect(button.querySelector('img')!.getAttribute('src')).toBe(`/images/mascot/nex-${id}.png`)
+  const wave = b.querySelector('.nex-motion')
+  expect(wave?.getAttribute('src')).toContain(skin.id + '-wave.webp')
+  fireEvent.click(b)
+  expect(b.querySelector('.nex-motion')).not.toBe(wave)
 })
 
 test('switching skins during a wink resets motion and starts a fresh arrival delay', () => {
@@ -117,7 +89,7 @@ test('switching skins during a wink resets motion and starts a fresh arrival del
   act(() => vi.advanceTimersByTime(6000))
   expect(button.getAttribute('data-eye-motion')).toBe('idle')
   loadArtwork(button)
-  act(() => vi.advanceTimersByTime(1499))
+  act(() => vi.advanceTimersByTime(1160 + 1499))
   expect(button.getAttribute('data-eye-motion')).toBe('idle')
   act(() => vi.advanceTimersByTime(1))
   expect(button.getAttribute('data-eye-motion')).toBe('blink')

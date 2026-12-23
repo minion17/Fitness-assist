@@ -11,7 +11,7 @@ vi.mock('./telegram', () => ({
 afterEach(cleanup)
 const next = () => fireEvent.click(screen.getByRole('button',{name:'Далее'}))
 function begin(step = 0) {
-  fireEvent.click(screen.getByRole('button',{name:'Изменить анкету'}))
+  fireEvent.click(screen.getByRole('button',{name:'Уточнить цели'}))
   for (let i=0;i<step;i++) next()
 }
 

@@ -220,7 +220,7 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
         </dl>
       </section>
       <p className="intent-hint">Цель тренировок не меняет питание автоматически. Текущая программа и история тренировок сохранятся, пока ты не подтвердишь новый план.</p>
-      {canChange ? <button type="button" className="btn intent-cta intent-edit-cta" onClick={edit}><span>Изменить анкету</span><span aria-hidden="true">→</span></button> : <p className="sub">{readOnlyReason ?? "Изменение ответов доступно после подключения к аккаунту."}</p>}
+      {canChange ? <button type="button" className="btn intent-cta intent-edit-cta" onClick={edit}><span>Уточнить цели</span><span aria-hidden="true">→</span></button> : <p className="sub">{readOnlyReason ?? "Изменение ответов доступно после подключения к аккаунту."}</p>}
     </>}
     {view==='edit' && <>
       <header className="intent-wizard-head">

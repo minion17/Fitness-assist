@@ -1,36 +1,35 @@
 /* Trainer is its own screen; the entry remains in the workout block. */
-.coach-menu-entry{width:100%;display:grid;grid-template-columns:62px minmax(0,1fr) 18px;gap:12px;align-items:center;min-height:94px;padding:12px 15px 12px 11px;text-align:left;color:var(--text);border:0;border-radius:22px;background:radial-gradient(ellipse at left, color-mix(in srgb,var(--accent) 11%,transparent),transparent 65%),var(--card);font:inherit;overflow:hidden}
+.coach-menu-entry{width:100%;display:grid;grid-template-columns:62px minmax(0,1fr) 18px;gap:12px;align-items:center;min-height:82px;padding:12px 15px 12px 11px;text-align:left;color:var(--text);border:0;border-radius:22px;background:radial-gradient(ellipse at left, color-mix(in srgb,var(--accent) 11%,transparent),transparent 65%),var(--card);font:inherit;overflow:hidden}
 .coach-entry-nex{position:relative;width:62px;aspect-ratio:1;display:grid;place-items:center}
 .coach-entry-nex .day-mascot{width:100%;height:100%;max-width:none}
 .coach-entry-nex .mascot-art{width:94px;height:94px;left:50%;top:50%}
 .coach-menu-entry>span{display:grid;gap:4px;min-width:0}
 .coach-menu-entry>span>small{color:var(--accent-text);font:800 10px/1.25 var(--font);letter-spacing:.10em}
-.coach-menu-entry>span>strong{font:800 20px/1.05 var(--font-display);letter-spacing:-.032em}
-.coach-menu-entry>span>span{font:550 13px/1.35 var(--font);color:var(--muted)}
+.coach-menu-entry>span>strong{font:800 18px/1.1 var(--font-display);letter-spacing:-.032em}
 .coach-menu-entry>.chev{color:var(--accent-text);width:20px;height:20px}
 .coach-workspace{display:grid;gap:20px;min-width:0}
 .coach-page-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .coach-page-top>span{font:800 11px/1.3 var(--font);letter-spacing:.12em;color:var(--accent-text)}
 .coach-page-top .link{color:var(--muted);min-height:44px;font-weight:650}
-.coach-hero{position:relative;isolation:isolate;min-height:178px;overflow:hidden;display:grid;align-items:center;border-radius:25px;background:#11151b url('/images/mascot/workout-poster-gym.jpg') center/cover no-repeat;color:#fff;padding:21px 18px}
+.coach-hero{position:relative;isolation:isolate;min-height:164px;overflow:hidden;display:grid;align-items:center;border-radius:25px;background:#11151b url('/images/mascot/workout-poster-gym.jpg') center/cover no-repeat;color:#fff;padding:21px 18px}
 .coach-hero::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#10151bf2 0%,#10151bc4 55%,#10151b75)}
 .coach-hero-copy{display:grid;gap:8px;width:64%;z-index:1}
 .coach-hero-copy>span{font:800 10px/1.35 var(--font);letter-spacing:.12em;color:#c8f169}
-.coach-workspace .coach-hero h1{font:850 clamp(33px,8.4vw,48px)/.99 var(--font-display);letter-spacing:-.045em;margin:0;color:#fff}
+.coach-workspace .coach-hero h1{font:850 clamp(29px,7.5vw,39px)/1.04 var(--font-display);letter-spacing:-.045em;margin:0;color:#fff}
 .coach-hero h1 em{display:block;color:#c8f169;font-style:italic;text-shadow:0 0 15px #c8f16928}
-.coach-hero-copy p{font:600 13px/1.35 var(--font);color:#cccfd5}
+
 .coach-hero-nex{position:absolute;right:4%;top:50%;transform:translateY(-50%);width:min(36%,152px);aspect-ratio:1;pointer-events:none}
 .coach-hero-nex .day-mascot{height:100%;width:100%;max-width:none}
 .coach-hero-nex .mascot-art{width:100%;height:100%;left:50%;top:50%}
 .coach-group{display:grid;gap:0;min-width:0;padding:0 2px}
-.coach-group h2{font:850 clamp(22px,5.7vw,28px)/1.12 var(--font-display);letter-spacing:-.035em;margin:0 0 9px}
+.coach-group h2{font:850 clamp(19px,5vw,23px)/1.15 var(--font-display);letter-spacing:-.035em;margin:0 0 9px}
 .coach-group h2 em{color:var(--accent-text);font-style:italic}
-.coach-action{display:grid;grid-template-columns:36px minmax(0,1fr) 17px;gap:11px;align-items:center;min-height:64px;padding:12px 0;background:transparent;border:0;text-align:left;color:var(--text);width:100%;font:inherit;min-width:0}
+.coach-action{display:grid;grid-template-columns:36px minmax(0,1fr) 17px;gap:11px;align-items:center;min-height:54px;padding:9px 0;background:transparent;border:0;text-align:left;color:var(--text);width:100%;font:inherit;min-width:0}
 .coach-action+.coach-action{border-top:1px solid var(--line)}
 .coach-action-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;color:var(--accent-text);background:color-mix(in srgb,var(--accent) 8%,var(--card))}
-.coach-action-copy{display:grid;gap:4px;min-width:0}
-.coach-action-copy strong{font:800 clamp(16px,4.5vw,20px)/1.15 var(--font-display);letter-spacing:-.02em}
-.coach-action-copy>span{font-size:13px;line-height:1.35;color:var(--muted);overflow-wrap:break-word}
+.coach-action-copy{display:block;min-width:0}
+.coach-action-copy strong{font:750 clamp(15px,4vw,18px)/1.2 var(--font-display);letter-spacing:-.02em}
+
 .coach-action>.chev{color:var(--accent-text);width:17px;height:17px}
 .coach-action:focus-visible,.coach-menu-entry:focus-visible{outline:2px solid var(--accent-text);outline-offset:3px;border-radius:12px}
-@media(max-width:360px){.coach-workspace{gap:16px}.coach-hero{padding-inline:14px;min-height:163px}.coach-hero-copy>span{font-size:9px}.coach-hero-copy p{font-size:12px}.coach-action{grid-template-columns:32px minmax(0,1fr) 16px;gap:9px}.coach-action-icon{width:32px;height:32px}.coach-action-copy>span{font-size:12px}}
+@media(max-width:360px){.coach-workspace{gap:16px}.coach-hero{padding-inline:14px;min-height:152px}.coach-hero-copy>span{font-size:9px}.coach-action{grid-template-columns:32px minmax(0,1fr) 16px;gap:9px}.coach-action-icon{width:32px;height:32px}}

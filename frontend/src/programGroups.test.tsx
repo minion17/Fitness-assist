@@ -116,6 +116,9 @@ test('coach workspace orders goals before plan days, builder and catalogue; back
  expect(labels.indexOf('Мои цели')).toBeLessThan(labels.indexOf('Дни программы'))
  expect(labels.indexOf('Дни программы')).toBeLessThan(labels.indexOf('Собрать тренировку'))
  expect(labels.indexOf('Собрать тренировку')).toBeLessThan(labels.indexOf('Другие программы'))
+ for (const name of ['Мои цели','Дни программы','Собрать тренировку','Другие программы','Упражнения','Готовность мышц','История тренировок']) {
+  expect(within(menu).getByRole('button',{name}).textContent).toBe(name)
+ }
  expect(screen.queryByRole('button',{name:'Начать тренировку'})).toBeNull()
  fireEvent.click(within(menu).getByRole('button',{name:'Другие программы'}))
  expect(screen.getByRole('heading',{name:'Программы'})).toBeTruthy()

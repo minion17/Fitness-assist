@@ -3,7 +3,6 @@ import './programPassport.css'
 import TrainingFeedback, { type Feedback } from './TrainingFeedback'
 import { fillTrainingTargets } from './trainingTargets'
 import CoachMenu, { CoachEntry } from './CoachMenu'
-import { trainingGoalTitle } from './trainingGoals'
 import TrainingGuidance from './TrainingGuidance'
 import type { TrainingIntake } from './TrainingFocusFields'
 import TrainingIntentPreview from './TrainingIntentPreview'
@@ -304,13 +303,13 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
     <>
       {coachOpen ? <CoachMenu
         onBack={()=>{setCoachOpen(false);window.scrollTo(0,0)}}
-        goals={canEdit&&profile?{label:'Мои цели',detail:trainingGoalTitle(profile.goal,program.training_context?.request?.goal),icon:'target',onClick:()=>openPlan(program)}:undefined}
-        days={canEdit&&!finishedCycle&&program.days.length>1?{label:'Дни программы',detail:'Выбрать другую тренировку текущего плана',icon:'repeat',onClick:()=>setExtraView('days')}:undefined}
-        builder={{label:'Собрать тренировку',detail:'Подобрать упражнения на нужные мышцы',icon:'dumbbell',onClick:()=>setLibrary('build')}}
-        catalog={{label:'Другие программы',detail:'Готовые и свои планы тренировок',icon:'list',onClick:()=>setPersonalList(true)}}
-        exercises={{label:'Упражнения',detail:'Техника, мышцы и инструкции',icon:'book',onClick:()=>setLibrary('browse')}}
-        readiness={canEdit?{label:'Готовность мышц',detail:'Восстановление перед нагрузкой',icon:'heart',onClick:()=>setExtraView('readiness')}:undefined}
-        history={{label:'История тренировок',detail:'Прошлые занятия и рабочие веса',icon:'clock',onClick:()=>setExtraView('history')}}
+        goals={canEdit&&profile?{label:'Мои цели',icon:'target',onClick:()=>openPlan(program)}:undefined}
+        days={canEdit&&!finishedCycle&&program.days.length>1?{label:'Дни программы',icon:'repeat',onClick:()=>setExtraView('days')}:undefined}
+        builder={{label:'Собрать тренировку',icon:'dumbbell',onClick:()=>setLibrary('build')}}
+        catalog={{label:'Другие программы',icon:'list',onClick:()=>setPersonalList(true)}}
+        exercises={{label:'Упражнения',icon:'book',onClick:()=>setLibrary('browse')}}
+        readiness={canEdit?{label:'Готовность мышц',icon:'heart',onClick:()=>setExtraView('readiness')}:undefined}
+        history={{label:'История тренировок',icon:'clock',onClick:()=>setExtraView('history')}}
       /> : <>
       <section className="workout-program-navigation" aria-label="Текущая программа">
         <button type="button" className="workout-program-link" aria-label="О программе" onClick={()=>setExtraView('program-info')}><span><small>О ПРОГРАММЕ</small><strong>{programLabel(program).replace(/^Мой план · /,'')}</strong></span><Chevron dir="right"/></button>

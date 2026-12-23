@@ -69,6 +69,7 @@ async def upgrade(bot, pack, set_name: str, owner: int, created: bool = False):
                 await bot.add_sticker_to_set(user_id=owner, name=set_name, sticker=artwork(emotion, emoji))
             hashes[key] = digest
             changed = True
+            log.info("sticker %s updated in the pack", emotion)
         except Exception:
             log.warning("could not update Nex sticker %s; keeping the existing one", emotion, exc_info=True)
     if changed:
@@ -105,9 +106,12 @@ async def ensure(bot) -> None:
         owners = alerts.admin_ids()
         if owners:
             pack = await upgrade(bot, pack, set_name, owners[0], created)
+        else:
+            log.warning("ADMIN_IDS is empty: the sticker pack stays as it is, only its owner can change it")
         by_emoji = {e: k for k, e in EMOJI.items()}
         _ids.update({by_emoji[s.emoji]: s.file_id for s in pack.stickers if s.emoji in by_emoji})
         _name = set_name
+        log.info("sticker pack %s ready: %d of %d are video", set_name, sum(s.is_video for s in pack.stickers), len(pack.stickers))
     except Exception:
         log.warning("sticker pack not ready, the bot answers without stickers", exc_info=True)
 

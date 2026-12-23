@@ -26,11 +26,15 @@ export const MASCOT_EMOTIONS = [
 ] as const
 export type MascotEmotion = typeof MASCOT_EMOTIONS[number]['id']
 export function mascotImage(skin: typeof MASCOT_SKINS[number], emotion?: MascotEmotion) {
+  if (emotion === 'rest' && !skin.emotions) return nexArt(skin.id + '-blink')
   return skin.emotions && emotion ? nexArt('original-' + emotion) : skin.src
 }
+// The phone's local time controls the presentation only, not the streak or XP.
+export const isNightHour = (hour: number) => hour >= 23 || hour < 6
 export function dayMascotEmotion({ progress, hour, trained = false, restDay = false, loading = false }: {
   progress: number; hour: number; trained?: boolean; restDay?: boolean; loading?: boolean
 }): MascotEmotion {
+  if (isNightHour(hour)) return 'rest'
   if (loading) return 'calm'
   if (progress >= 100) return 'celebrate'
   if (trained) return 'workout-done'

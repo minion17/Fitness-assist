@@ -17,12 +17,12 @@ export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, decorat
   const finish = useRef<() => void>(() => {})
   const src = mascotImage(skin, emotion)
   const ready = loaded === src
-  const motionKind = ready ? motion.kind : 'idle'
+  const motionKind = ready && emotion !== 'rest' ? motion.kind : 'idle'
   const special = skin.emotions && (emotion === 'celebrate' || emotion === 'workout-done')
   const clip = motionKind === 'blink' ? skin.id + '-blink'
     : motionKind === 'arrival' && special ? (emotion === 'celebrate' ? 'party' : 'gym') : skin.id + '-wave'
   useEffect(() => {
-    if (!ready) return
+    if (!ready || emotion === 'rest') return
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')
     let visible = !('IntersectionObserver' in window)
     let next: ReturnType<typeof setTimeout> | undefined
@@ -48,7 +48,7 @@ export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, decorat
     let greeted = false
     const restart = () => {
       clear(); idle(); setActive(available())
-      if (available() && !greeted && (special || emotion !== 'rest' && emotion !== 'sad')) {
+      if (available() && !greeted && (special || emotion !== 'sad')) {
         greeted = true
         run('arrival')
       } else schedule(true)
@@ -68,7 +68,7 @@ export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, decorat
       reduced?.removeEventListener?.('change', restart)
     }
   }, [ready, src, skin.src, emotion, special])
-  const tap = () => { setPulse(v => v + 1); play.current('wink') }
+  const tap = () => { if(emotion==='rest')return; setPulse(v => v + 1); play.current('wink') }
   const Tag = decorative ? 'span' : 'button'
   const controls = decorative ? { 'aria-hidden': true } : { 'aria-label': action?.label ?? 'Некс: подмигнуть', onClick: action?.onClick ?? tap }
   return <Tag {...controls} data-eye-motion={motionKind} data-motion-active={ready && active} data-emotion={emotion ?? 'calm'} className={`day-mascot ${progress >= 80 ? 'is-celebrating' : progress >= 40 ? 'is-active' : 'is-starting'}`}>
@@ -76,6 +76,7 @@ export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, decorat
     <span ref={node} className="mascot-art"><span className="mascot-figure">
       <img src={src} onLoad={() => setLoaded(src)} alt="Некс" width={384} height={384} fetchPriority="high"
         style={{ opacity: motionKind !== 'idle' && playing === motion.serial ? 0 : 1 }} />
+      {emotion === 'rest' && !skin.emotions && <span className="mascot-sleep-letters" aria-hidden="true"><i>Z</i><i>z</i><i>z</i></span>}
       {motionKind !== 'idle' && <img key={motion.serial} className="nex-motion" src={nexArt(clip)} alt=""
         onLoad={() => { setPlaying(motion.serial); finish.current() }} />}
     </span></span>

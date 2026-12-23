@@ -3,11 +3,11 @@ import { plural } from './plural'
 // Daily overview with compact food and workout summaries.
 import Checkin from './Checkin'
 import { Mascot } from './Mascot'
-import { dayMascotEmotion } from './mascotSkins'
+import { dayMascotEmotion, isNightHour } from './mascotSkins'
 import Fasting from './Fasting'
 import { FaqEntry } from './Faq'
 import { DayPlan, type PlanPart } from './DayPlan'
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { Targets } from './profile'
 import { Sheet, Chevron } from './ui'
 import { useCountUp } from './motion'
@@ -215,7 +215,16 @@ export default function Home(props: {
   const next = props.program && props.program.cycle?.next_day_id !== null ? nextDay(props.program, props.logs) : undefined
   const schedule = props.program?.schedule
   const scheduledToday = schedule ? schedule.next_date === new Date().toLocaleDateString("sv-SE") : (props.trainingDays ?? []).includes((new Date().getDay()+6)%7)
-  const [hour] = useState(() => new Date().getHours())
+  const [hour, setHour] = useState(() => new Date().getHours())
+  // Keep the night presentation correct even when the mini app stays open or wakes from the background.
+  useEffect(() => {
+    const update = () => setHour(new Date().getHours())
+    const timer = window.setInterval(update, 15000)
+    window.addEventListener('focus',update)
+    document.addEventListener('visibilitychange',update)
+    return () => { window.clearInterval(timer); window.removeEventListener('focus',update); document.removeEventListener('visibilitychange',update) }
+  }, [])
+  const night = isNightHour(hour)
   const [weekday] = useState(() => (new Date().getDay() + 6) % 7) // 0 = Mon, as in the questionnaire
   const days = props.trainingDays ?? []
   const restDay = !!next && (schedule ? !scheduledToday : days.length > 0 && !days.includes(weekday)) && !trained
@@ -244,11 +253,11 @@ export default function Home(props: {
       <section className={!props.loading && progress >= 100 ? 'card day-card day-card-mascot closed' : 'card day-card day-card-mascot'} aria-busy={props.loading}>
         <header className="home-head">
           <h1 className="home-title">
-            <button type="button" className="home-streak" title="Серия дней: подробнее" onClick={openStreak} aria-haspopup="dialog" disabled={props.loading}>
+            <button type="button" className={night ? "home-streak is-night" : "home-streak"} title="Серия дней: подробнее" onClick={openStreak} aria-haspopup="dialog" disabled={props.loading}>
               <SpeechOutline tail="bottom" />
               {props.loading ? <span className="skeleton skeleton-num" /> : <>
-                <span>{props.streak > 0 ? <>Уже <em>{props.streak} {plural(props.streak, 'день', 'дня', 'дней')}</em> <span className="streak-mode">в ударном режиме</span></> : <>Начни <em>ударную серию</em></>}</span>
-                <Icon name="flame" size={28} />
+                <span>{night ? <>{hour >= 23 ? 'Завтра' : 'Утром'} продолжим <em>ударную серию</em></> : props.streak > 0 ? <>Уже <em>{props.streak} {plural(props.streak, 'день', 'дня', 'дней')}</em> <span className="streak-mode">в ударном режиме</span></> : <>Начни <em>ударную серию</em></>}</span>
+                <Icon name={night ? "moon" : "flame"} size={28} />
               </>}
             </button>
           </h1>

@@ -3476,3 +3476,7 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 .week-card, .progress-weight { --arc-place: right -60px top -65px; }
 .workout-feature { --arc-place: right -65px top 0; }
 .screen[data-screen='progress'] .week-kcal { font-size: clamp(9px,2.8vw,11px); }
+
+/* Night message remains the same interactive streak bubble, with room for two lines. */
+.home-streak.is-night { width:min(100%,260px); min-height:50px; }
+.home-streak.is-night em { white-space:normal; }

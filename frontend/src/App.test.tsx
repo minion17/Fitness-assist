@@ -1,10 +1,11 @@
 import { cleanup, configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { afterEach, expect, test } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from './App'
 
 // App mounts lazy modules and may take longer in a shared CI environment.
 configure({asyncUtilTimeout: 10000})
-afterEach(cleanup)
+beforeEach(()=>{vi.useFakeTimers({toFake:['Date']});vi.setSystemTime(new Date(2026,11,23,13,0))})
+afterEach(()=>{cleanup();vi.useRealTimers()})
 
 test('bottom navigation opens all five sections', async () => {
   window.scrollTo = () => {}

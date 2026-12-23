@@ -15,6 +15,8 @@ test('FAQ page: topics filter the questions, search narrows them, a tap shows th
   render(<Faq onBack={back} />)
   expect(screen.queryByRole('dialog')).toBeNull()
   expect(screen.getByRole('heading', { name: 'Частые вопросы?' })).toBeTruthy()
+  expect(document.querySelector('.faq-nex image')).toBeTruthy()
+  expect(document.querySelector('.faq-nex circle')).toBeNull()
   await screen.findByText('Выбери тему')
   expect(screen.queryByText('Сколько спать?')).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: 'Сон' }))

@@ -97,14 +97,6 @@ export default function Faq({ onBack }: { onBack: () => void }) {
         <div><small>Справочник NEX</small><h1>Частые <em>вопросы?</em></h1></div>
         <svg className="faq-nex" viewBox="0 0 120 120" aria-hidden="true">
           <image href={readMascotSkin().src} width="120" height="120" />
-          <g strokeLinecap="round">
-            <path d="M35 68 15 89" stroke="#171725" strokeWidth="10" />
-            <path d="M35 68 15 89" stroke="currentColor" strokeWidth="6" />
-            <path d="M32 70 16 87" stroke="white" strokeOpacity=".55" strokeWidth="1.5" />
-            <circle cx="46" cy="56" r="17" fill="#a6edff" fillOpacity=".17" stroke="#171725" strokeWidth="6" />
-            <circle cx="46" cy="56" r="17" fill="none" stroke="currentColor" strokeWidth="3" />
-            <path d="M35 51 Q38 45 45 44" stroke="white" strokeWidth="2" fill="none" />
-          </g>
         </svg>
       </header>
         {data ? <FaqContent data={data} /> : <>

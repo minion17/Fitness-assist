@@ -223,7 +223,10 @@ test('shifting the first day off updates dates without creating another program'
   apiMock.mockImplementation(async url=>url.endsWith('/schedule')?saved:[])
   const change=vi.fn()
   render(<Workouts programs={[plan]} logs={[]} programId={1} onSelectProgram={()=>{}} canEdit onChanged={()=>{}} onProgramsChange={change}/>)
-  fireEvent.click(screen.getByText('Изменить график'))
+  expect(screen.queryByLabelText('Первый выходной (новый график)')).toBeNull()
+  expect(document.querySelector('.workout-feature')?.textContent).not.toContain('Изменить график')
+  fireEvent.click(screen.getByRole('button',{name:'Изменить график'}))
+  expect(screen.getByRole('dialog',{name:'График тренировок'})).toBeTruthy()
   fireEvent.change(screen.getByLabelText('Первый выходной (новый график)'),{target:{value:'2026-12-26'}})
   fireEvent.click(screen.getByRole('button',{name:'Сохранить график'}))
   await waitFor(()=>expect(change).toHaveBeenCalledWith([saved]))
@@ -295,10 +298,64 @@ test('change conditions from the current plan opens its own settings and cancell
     profile={{goal:'maintenance',equipment:['kettlebell'],experience:'advanced'} as any}/>)
   fireEvent.click(screen.getByRole('button',{name:'Меню тренера',expanded:false}))
   fireEvent.click(screen.getByRole('button',{name:'Мои цели'}))
+  expect(screen.getByRole('region',{name:'Текущие ответы'}).textContent).toContain('Набрать мышцы')
+  fireEvent.click(screen.getByRole('button',{name:'Изменить анкету'}))
   expect((screen.getByRole('radio',{name:'Набрать мышцы'}) as HTMLInputElement).checked).toBe(true)
+  fireEvent.click(screen.getByRole('button',{name:'Далее'}))
   expect((screen.getByLabelText('Жим лёжа: текущий вес, кг') as HTMLInputElement).value).toBe('75')
+  fireEvent.click(screen.getByRole('button',{name:'Далее'}))
   expect((screen.getByLabelText('Гиря') as HTMLInputElement).checked).toBe(false)
+  fireEvent.click(screen.getByRole('button',{name:'Отменить изменения'}))
   fireEvent.click(screen.getByRole('button',{name:'Отмена'}))
   expect(screen.getByRole('button',{name:'Начать тренировку'})).toBeTruthy()
+  expect(select).not.toHaveBeenCalled()
+})
+
+test('profile entry opens selected adaptive answers and only confirmation creates and activates a new plan',async()=>{
+  const source={goal:'gain_muscle',priority:'none',benchmarks:{},equipment:['Гиря','Гири'],cycle_weeks:8}
+  const selected={...program,goal:'nextly_adaptive_v1',is_personal:true,training_context:{origin:'verified_preview',request:source}} as Program
+  const created={...selected,id:81,name:'Мой план · Поддерживать форму',training_context:{origin:'verified_preview',request:{...source,goal:'maintain'}}} as Program
+  const result={goal_label:'Поддерживать форму',cycle_weeks:8,explanation:'План',training_request:{...source,goal:'maintain'},
+    days:[{name:'День A',estimated_minutes:25,exercises:[{exercise_id:7,name:'Присед',sets:2,reps:'8',rest_seconds:120}]}]}
+  apiMock.mockImplementation(async url => url==='/api/programs/generate/preview'?result:url==='/api/programs'?created:null)
+  const select=vi.fn(), change=vi.fn(), close=vi.fn()
+  render(<Workouts programs={[selected]} logs={[]} programId={1} onSelectProgram={select} canEdit onChanged={()=>{}}
+    onProgramsChange={change} openAdaptiveOnEntry="profile" onAdaptiveEntryClose={close}
+    profile={{goal:'maintenance',equipment:['kettlebell'],experience:'beginner'} as any}/>)
+  expect(screen.getByRole('region',{name:'Текущие ответы'}).textContent).toContain('Набрать мышцы')
+  fireEvent.click(screen.getByRole('button',{name:'Изменить анкету'}))
+  fireEvent.click(screen.getByRole('radio',{name:'Поддерживать форму'}))
+  for(let i=0;i<3;i++) fireEvent.click(screen.getByRole('button',{name:'Далее'}))
+  fireEvent.click(screen.getByRole('button',{name:'Показать план'}))
+  await screen.findByRole('heading',{name:'Твой план'})
+  expect(select).not.toHaveBeenCalled()
+  expect(apiMock.mock.calls.some(([url])=>url==='/api/programs')).toBe(false)
+  fireEvent.click(screen.getByRole('button',{name:'Готово'}))
+  await waitFor(()=>expect(select).toHaveBeenCalledWith(81,false))
+  expect(change).toHaveBeenCalledWith([selected,created])
+  expect(JSON.parse(apiMock.mock.calls.find(([url])=>url==='/api/programs')![1]!.body as string)).toMatchObject({activate:true,training_request:{goal:'maintain'}})
+  expect(close).toHaveBeenCalledWith(false)
+})
+
+test('onboarding entry shows fresh questionnaire answers in the same summary instead of a stale active program',()=>{
+  const old={...program,goal:'nextly_adaptive_v1',is_personal:true,training_context:{origin:'verified_preview',request:{
+    goal:'gain_muscle',priority:'none',equipment:['Штанга'],benchmarks:{},cycle_weeks:8}}} as Program
+  const select=vi.fn(), close=vi.fn()
+  render(<Workouts programs={[old]} logs={[]} programId={1} onSelectProgram={select} canEdit onChanged={()=>{}}
+    openAdaptiveOnEntry="onboarding" onAdaptiveEntryClose={close}
+    profile={{goal:'maintenance',equipment:['kettlebell'],training_days:[1,3],session_minutes:30,training_intake:{priority:'pushups',benchmarks:{pushups:{reps:5,mode:'wall'}}}} as any}/>)
+  const answers=screen.getByRole('region',{name:'Текущие ответы'})
+  expect(answers.textContent).toContain('Поддержать форму')
+  expect(answers.textContent).toContain('Гиря')
+  expect(answers.textContent).toContain('Отжимания: 5 повт.')
+  expect(answers.textContent).toContain('Вт, Чт')
+  fireEvent.click(screen.getByRole('button',{name:'Изменить анкету'}))
+  expect(screen.getByRole('radio',{name:'Поддерживать форму'})).toHaveProperty('checked',true)
+  fireEvent.click(screen.getByRole('button',{name:'Далее'}))
+  expect((screen.getByLabelText('Силовой приоритет') as HTMLSelectElement).value).toBe('pushups')
+  expect((screen.getByLabelText('Отжимания: текущие повторы') as HTMLInputElement).value).toBe('5')
+  fireEvent.click(screen.getByRole('button',{name:'Отменить изменения'}))
+  fireEvent.click(screen.getByRole('button',{name:'Отмена'}))
+  expect(close).toHaveBeenCalledWith(false)
   expect(select).not.toHaveBeenCalled()
 })

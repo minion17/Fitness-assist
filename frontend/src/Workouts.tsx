@@ -1,4 +1,5 @@
 import './WorkoutSession.css'
+import './programPassport.css'
 import TrainingFeedback, { type Feedback } from './TrainingFeedback'
 import { fillTrainingTargets } from './trainingTargets'
 import NexAssistant from './NexAssistant'
@@ -7,6 +8,7 @@ import type { TrainingIntake } from './TrainingFocusFields'
 import TrainingIntentPreview from './TrainingIntentPreview'
 import TrainingBlockReview from './TrainingBlockReview'
 import ScheduleEditor from './ScheduleEditor'
+import ProgramPassport from './ProgramPassport'
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { repsLabel } from './reps'
 import { exerciseLoad, usesWeight, weightLabel } from './exerciseLoad'
@@ -56,8 +58,9 @@ function ExerciseThumbnail({ name, index }: { name: string; index: number }) {
   </span>
 }
 
-export default function Workouts({ programs, logs, programId, onSelectProgram, canEdit, onChanged, recommended = null, onProgramsChange, onRecord, profile = null, onMinimize, openAdaptiveOnEntry, onTrainingIntake }: {
-  openAdaptiveOnEntry?: boolean
+export default function Workouts({ programs, logs, programId, onSelectProgram, canEdit, onChanged, recommended = null, onProgramsChange, onRecord, profile = null, onMinimize, openAdaptiveOnEntry, onAdaptiveEntryClose, onTrainingIntake }: {
+  openAdaptiveOnEntry?: 'profile' | 'onboarding' | null
+  onAdaptiveEntryClose?: (returnToProfile:boolean) => void
   onTrainingIntake?: (intake: TrainingIntake) => void
   onMinimize?: () => void // leave a workout open and go to Home
   onRecord?: (text: string) => void // a personal record: confetti in the app
@@ -72,17 +75,17 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   onProgramsChange?: (programs: Program[]) => void
 }) {
   const [coachOpen, setCoachOpen] = useState(false)
-  const [extraView, setExtraView] = useState<'readiness' | 'days' | 'history' | 'program-info' | null>(null)
+  const [extraView, setExtraView] = useState<'readiness' | 'days' | 'history' | 'program-info' | 'schedule' | null>(null)
   const [historyLog, setHistoryLog] = useState<WorkoutLog | null>(null)
   const [historySets, setHistorySets] = useState<{ id: number; name: string; set_number: number; reps: number | null; duration_seconds: number | null; weight_kg: number; assistance?: string | null }[] | null>(null)
   const [historyError, setHistoryError] = useState(false)
   const [historyResult, setHistoryResult] = useState<WorkoutResult | null>(null)
-  const [personalList, setPersonalList] = useState(Boolean(openAdaptiveOnEntry))
+  const [personalList, setPersonalList] = useState(openAdaptiveOnEntry==='onboarding')
   const [openAdaptive, setOpenAdaptive] = useState(Boolean(openAdaptiveOnEntry))
   const [nextIntake,setNextIntake]=useState<TrainingIntake|undefined>()
   const [adaptiveSource,setAdaptiveSource]=useState<Program|null>(null)
   function openPlan(source:Program|null, intake?:TrainingIntake){setAdaptiveSource(source);setNextIntake(intake);setOpenAdaptive(true);setExtraView(null);setCoachOpen(false)}
-  function closePlan(){setOpenAdaptive(false);setNextIntake(undefined);setAdaptiveSource(null)}
+  function closePlan(saved=false){setOpenAdaptive(false);setNextIntake(undefined);setAdaptiveSource(null);if(openAdaptiveOnEntry)onAdaptiveEntryClose?.(!saved && openAdaptiveOnEntry==='profile')}
   function newAdaptiveGoal(intake?:TrainingIntake){openPlan(program??null,intake)}
   const [past, setPast] = useState<number | null>(null) // a program day being written in afterwards
   useEffect(() => {
@@ -169,17 +172,17 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   if (historyResult) return <WorkoutSummary result={historyResult} records={[]} onExit={() => { setHistoryResult(null); setHistoryLog(null) }} />
   if (programs === null) return <><h1>Тренировки</h1><p className="sub">Загружаем программы…</p></>
 
-  if (session && program) {
-    return <Session program={program} day={session} onExit={() => morph(() => { saveActive(null); setSession(null) })} onChanged={onChanged} onRecord={onRecord} onMinimize={onMinimize} />
-  }
-
-  if (openAdaptive && canEdit && profile) {
-    const seed=adaptiveSource??(openAdaptiveOnEntry&&!adaptiveSource?null:program)
+  if (openAdaptive && profile) {
+    const seed=adaptiveSource??(openAdaptiveOnEntry==='onboarding'?null:program)
     const request=seed?.training_context?.request
     const initialRequest:VerifiedTrainingRequest|undefined=request ? {...request,benchmarks:request.benchmarks??{},cycle_weeks:(seed?.cycle?.weeks??request.cycle_weeks??8) as 4|8|12,schedule:seed?.schedule??request.schedule,session_minutes:seed?.training_context?.session_minutes??request.session_minutes}:undefined
     return <div className="personal-programs intent-layout">
-      <TrainingIntentPreview initiallyOpen initialRequest={initialRequest} profileGoal={profile.goal} profileSex={profile.sex} initialIntake={nextIntake??(initialRequest?undefined:profile.training_intake)} profileEquipment={profile.equipment} profileMinutes={profile.session_minutes} replacing={!!adaptiveSource} sourceName={adaptiveSource?programLabel(adaptiveSource):undefined} onCancel={closePlan} onSave={async draft=>{await saveProgram(draft,'new');closePlan();setPersonalList(false)}}/>
+      <TrainingIntentPreview initiallyOpen startEditing={Boolean(nextIntake)} canChange={canEdit && !session && !loadActive()} readOnlyReason={session || loadActive() ? 'Заверши текущую тренировку, чтобы изменить её программу.' : undefined} initialRequest={initialRequest} profileGoal={profile.goal} profileSex={profile.sex} initialIntake={nextIntake??(initialRequest?undefined:profile.training_intake)} profileEquipment={profile.equipment} profileMinutes={profile.session_minutes} profileTrainingDays={profile.training_days} profileSessions={profile.sessions_per_week} replacing={!!seed} sourceName={seed?programLabel(seed):undefined} onCancel={()=>closePlan()} onSave={async draft=>{await saveProgram(draft,'new');closePlan(true);setPersonalList(false)}}/>
     </div>
+  }
+
+  if (session && program) {
+    return <Session program={program} day={session} onExit={() => morph(() => { saveActive(null); setSession(null) })} onChanged={onChanged} onRecord={onRecord} onMinimize={onMinimize} />
   }
 
   if (past !== null && program) return <PastWorkout program={program} dayId={past} onDone={onChanged} onClose={() => setPast(null)} />
@@ -282,6 +285,10 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   const finishedCycle = program.cycle?.next_day_id === null
   return (
     <>
+      <section className="workout-program-navigation" aria-label="Текущая программа">
+        <button type="button" className="workout-program-link" aria-label="О программе" onClick={()=>setExtraView('program-info')}><span><small>О ПРОГРАММЕ</small><strong>{programLabel(program).replace(/^Мой план · /,'')}</strong></span><Chevron dir="right"/></button>
+        {canEdit&&program.is_personal&&program.cycle&&!finishedCycle&&<button type="button" className="workout-schedule-link" aria-label="Изменить график" onClick={()=>setExtraView('schedule')}><Icon name="clock" size={22}/><span>График{program.schedule?.next_date&&<small>{formatTrainingDate(program.schedule.next_date)}</small>}</span></button>}
+      </section>
       {finishedCycle ? <section className="card">
         <h2>Цикл завершён</h2>
         <p className="sub">Все круги плана закрыты. История сохранена.</p>
@@ -289,9 +296,6 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
           onSave={draft=>saveProgram(draft,'new')} onNewGoal={newAdaptiveGoal}/>}
         {canEdit && program.goal !== 'nextly_adaptive_v1' && <button className="btn" onClick={() => setPersonalList(true)}>К программам</button>}
       </section> : <section className="card workout-feature workout-feature-efficient">
-        {program.cycle && <p className="sub">Круг {program.cycle.completed_rounds + 1} из {program.cycle.weeks}</p>}
-        {program.schedule?.next_date && <p className="sub">{scheduleLabel(program.schedule.kind)} · Следующее занятие {formatTrainingDate(program.schedule.next_date)}. Можно тренироваться в другой день, план не потеряется.</p>}
-        {canEdit && program.is_personal && program.cycle && <ScheduleEditor key={program.id} program={program} onSaved={updated=>onProgramsChange?.((programs??[]).map(p=>p.id===updated.id?updated:p))}/>}
         {program.strength_target?.reached && <div className="card">
           <p>Силовая цель отмечена в журнале. Можно продолжить этот цикл или выбрать следующую цель.</p>
           {canEdit && program.goal === 'nextly_adaptive_v1' && <TrainingBlockReview key={program.id} programId={program.id}
@@ -324,7 +328,6 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
           <h3>План тренировок</h3>
           <button onClick={() => setPersonalList(true)}><Icon name="dumbbell" />Программы</button>
           {canEdit && profile && <button onClick={()=>openPlan(program)}><Icon name="target" />Мои цели</button>}
-          {(program.description||program.training_context) && <button onClick={()=>setExtraView('program-info')}><Icon name="book" />О программе</button>}
           {canEdit && !finishedCycle && program.days.length > 1 && <button onClick={() => setExtraView('days')}><Icon name="repeat" />Другие дни программы</button>}
           <button onClick={() => setLibrary('build')}><Icon name="target" />Собрать тренировку</button>
           <h3>Техника и прогресс</h3>
@@ -340,16 +343,9 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
             <ExercisePlan exercise={guideExercise} />
             <ExerciseNote text={guideExercise.notes} />
           </Sheet>)}
-      {extraView && <Sheet smooth title={extraView === 'readiness' ? 'Готовность мышц' : extraView === 'days' ? 'Другие дни программы' : extraView === 'program-info' ? 'Почему такая программа' : 'История тренировок'} onClose={() => setExtraView(null)}>
-      {extraView === 'program-info' && <section className="card">
-        <h2>{program.name}</h2>
-        {program.description && <p>{program.description}</p>}
-        {program.training_context?.origin==='verified_preview' && <p className="sub">План повторно проверен при сохранении. Это стартовая схема, а не обещание определённого результата.</p>}
-        {program.training_context?.origin==='verified_review' && <p className="sub">Следующий блок сформирован по фактически записанным подходам предыдущего.</p>}
-        {program.training_context?.origin==='legacy_unverified' && <p className="sub">План сохранён прежней версией приложения. Пересобери его для новой проверки.</p>}
-        {program.training_context?.request && <p className="sub">Оборудование при построении: {program.training_context.request.equipment.length ? program.training_context.request.equipment.join(', ') : 'без инвентаря'}.</p>}
-        {!!program.training_context?.quality?.limitations.length && <><h3>Ограничения при построении</h3><ul>{program.training_context.quality.limitations.map((x,i)=><li key={x.code+i}>{x.message}</li>)}</ul></>}
-      </section>}
+      {extraView && <Sheet smooth title={extraView === 'readiness' ? 'Готовность мышц' : extraView === 'days' ? 'Другие дни программы' : extraView === 'program-info' ? 'О программе' : extraView === 'schedule' ? 'График тренировок' : 'История тренировок'} onClose={() => setExtraView(null)}>
+      {extraView === 'program-info' && <ProgramPassport program={program} title={programLabel(program)} onSchedule={canEdit&&program.is_personal&&program.cycle&&!finishedCycle?()=>setExtraView('schedule'):undefined}/>}
+      {extraView === 'schedule' && <ScheduleEditor key={program.id} program={program} onSaved={updated=>onProgramsChange?.((programs??[]).map(p=>p.id===updated.id?updated:p))}/>}
       {extraView === 'readiness' && canEdit && <MuscleReadiness upcoming={[...new Set(next.exercises.flatMap((e) => MUSCLES_BY_NAME.get(e.name.toLocaleLowerCase('ru-RU')) ?? []))]} />}
 
       {extraView === 'days' && canEdit && !finishedCycle && program.days.length > 1 && (
@@ -667,7 +663,11 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
   }, [allSetsDone, busy, summary, logId])
 
   useEffect(() => { // kept on the phone as it goes; cleared on «Назад» and at the summary
-    if (summary) return
+    if (summary) {
+      const active = loadActive()
+      if (active?.programId===program.id && active.dayId===day.id) saveActive(null)
+      return
+    }
     const workClock = timer?.phase === 'work' ? { exercise: timer.exercise, set: timer.set, start: timer.start, stoppedSeconds: timer.stoppedSeconds } : null
     const restClock = timer?.phase === 'rest' ? { end: timer.end, result: timer.result, ei: timer.ei, si: timer.si } : null
     saveActive({ programId: program.id, dayId: day.id, title: day.day_name, logId, startedAt, cur, sets, records, rest, workClock, restClock, swapped })

@@ -35,7 +35,7 @@ def test_preview_save_log_prescribe_and_finish_without_rewriting_history(client,
     def cycle():
         return saved()["cycle"]
     assert not saved()["strength_target"]["reached"]
-    assert cycle() == {"weeks": 4, "completed_rounds": 0, "next_day_id": a}
+    assert cycle() == {"weeks": 4, "completed_rounds": 0, "next_day_id": a, "completed_by_day": {str(a):0, str(b):0}}
     bench = template["days"][0]["exercises"][0]["exercise_id"]
     assert bench == template["days"][1]["exercises"][0]["exercise_id"]
 
@@ -65,6 +65,7 @@ def test_preview_save_log_prescribe_and_finish_without_rewriting_history(client,
     # Reach the measured goal on a real eight-rep set, not just a planned target.
     old = exercise_day(a, 4, max(a_high,8), 50, a_count)
     assert cycle()["next_day_id"] == b
+    assert cycle()["completed_by_day"] == {str(a):1,str(b):0}
     assert saved()["strength_target"]["reached"] # observed early; remaining block stays intact
     review=read("GET",f"/api/programs/{pid}/block-review")
     assert review["goal_reached"] and review["draft"] is None
@@ -82,7 +83,7 @@ def test_preview_save_log_prescribe_and_finish_without_rewriting_history(client,
     # Replay two prior rounds to finish the cycle; intervals between actual training slots remain distinct.
     for day, offset, n, weight, count in [(a, 12, 7, 50, 3), (b, 11, 8, 42.5, 2), (a, 10, 7, 50, 3), (b, 9, 8, 42.5, 2)]:
         exercise_day(day, offset, n, weight, count)
-    assert cycle() == {"weeks": 4, "completed_rounds": 4, "next_day_id": None}
+    assert cycle() == {"weeks": 4, "completed_rounds": 4, "next_day_id": None, "completed_by_day": {str(a):4, str(b):4}}
     assert all(s["weight_kg"] == 50 for s in read("GET", f"/api/workout-logs/{old}")["sets"])
 
 

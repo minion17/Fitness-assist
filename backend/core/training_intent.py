@@ -42,6 +42,25 @@ EQUIPMENT = {
     "Блок", "Тренажёр", "Римский стул", "Платформа",
 }
 
+# Confirmed machine types are mapped to exact catalog movements. A generic
+# quantity (even "many") never unlocks a machine the user did not confirm.
+MACHINE_SOURCES = {
+    "leg_press": {"Leg_Press"},
+    "lat_pulldown": {"Wide-Grip_Lat_Pulldown", "Close-Grip_Front_Lat_Pulldown"},
+    "seated_row": {"Seated_Cable_Rows"},
+    "chest_press": {"Leverage_Chest_Press"},
+    "shoulder_press": {"Leverage_Shoulder_Press"},
+    "leg_curl_seated": {"Seated_Leg_Curl"},
+    "leg_curl_lying": {"Lying_Leg_Curls"},
+    "leg_curl_standing": {"Standing_Leg_Curl"},
+    "machine_row": {"Leverage_Iso_Row"},
+    "crossover": {"Cable_Chest_Press", "Cable_Shoulder_Press", "Cable_Deadlifts", "Triceps_Pushdown", "Cable_One_Arm_Tricep_Extension"},
+    "calf_raise": {"Seated_Calf_Raise"},
+    "bicep_curl": {"Machine_Bicep_Curl"},
+    "leverage_deadlift": {"Leverage_Deadlift"},
+}
+MACHINE_FLAGS = {"Блок", "Тренажёр"}
+
 # Product defaults, not a list of exercises copied from a third-party plan.
 FOUNDATIONS = {
     SQUAT, BENCH, DEADLIFT, PULLUPS, DIPS, "Goblet_Squat", "Bodyweight_Squat", "Pushups",
@@ -57,9 +76,19 @@ class IntentError(ValueError):
 
 
 def build_preview(profile, exercises, *, goal: str, priority: str, equipment: set[str], cycle_weeks: int = 8, barbell_step_kg: float | None = None,
-                  target_reps: int | None = None, target_weight_kg: float | None = None, benchmarks: dict | None = None, session_count: int | None = None, session_minutes: int | None = None) -> dict:
+                  target_reps: int | None = None, target_weight_kg: float | None = None, benchmarks: dict | None = None, session_count: int | None = None, session_minutes: int | None = None, machine_access: dict | None = None) -> dict:
     if goal not in GOALS or priority not in PRIORITIES or equipment - EQUIPMENT:
         raise IntentError("Проверь цель и оборудование")
+    allowed_machines = None
+    if machine_access is not None:
+        level = machine_access.get("level")
+        types = machine_access.get("types", [])
+        if level not in {"none", "few", "enough", "many"} or not isinstance(types, list) or any(t not in MACHINE_SOURCES for t in types) or len(set(types)) != len(types) or level == "none" and types:
+            raise IntentError("Уточни количество и типы тренажёров")
+        allowed_machines = set().union(*(MACHINE_SOURCES[t] for t in types))
+        # Older catalog entries use both generic tags interchangeably. The
+        # allowlist below, not those tags, determines exact availability.
+        equipment = (equipment - MACHINE_FLAGS) | (MACHINE_FLAGS if allowed_machines else set())
     if cycle_weeks not in (4, 8, 12) or (barbell_step_kg is not None and (
         not 0.5 <= barbell_step_kg <= 5 or "Штанга" not in equipment
     )):
@@ -77,6 +106,8 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
     exercises = list(exercises)
     benchmarks = benchmarks or {}
     label, _, reason = GOALS[goal]
+    if machine_access is not None and machine_access.get("level") != "none" and not allowed_machines:
+        reason += " Типы тренажёров не подтверждены: план использует только остальной инвентарь. Уточни доступные тренажёры для расширения выбора."
     ids, required = PRIORITIES[priority]
     if target_reps is not None or target_weight_kg is not None:
         if priority not in {"bench", "squat", "deadlift", "pullups", "pushups", "dips"} or target_reps is None or not 1 <= target_reps <= 30:
@@ -126,6 +157,8 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
         needs = set(e.equipment or [])
         sid = getattr(e, "source_id", None)
         name = e.name.lower().replace("ё", "е")
+        if allowed_machines is not None and (needs & MACHINE_FLAGS or re.search(r"тренаж|блок|кроссовер", name)) and sid not in allowed_machines:
+            continue
         if sid in NOT_DEFAULT:
             continue
         # Guard against known ambiguous/mistranslated equipment tags in the general catalog.

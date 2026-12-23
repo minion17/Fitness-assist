@@ -54,7 +54,7 @@ def cycle_progress(day_ids, rounds, log_rows, tz):
             dates.add(local)
     complete = min(counts.values(), default=0)
     next_id = next((i for i, n in counts.items() if n == complete and n < rounds), None)
-    return {"weeks": rounds, "completed_rounds": complete, "next_day_id": next_id}, last
+    return {"weeks": rounds, "completed_rounds": complete, "next_day_id": next_id, "completed_by_day": counts}, last
 
 
 async def stored_cycle(session, user, program, now):

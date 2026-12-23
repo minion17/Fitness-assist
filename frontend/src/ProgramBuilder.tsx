@@ -9,7 +9,9 @@ import { matchesExercise } from './workoutSelection'
 const formatRest = (seconds: number) => seconds >= 60 ? `${Math.floor(seconds / 60)} мин${seconds % 60 ? ` ${seconds % 60} с` : ''}` : `${seconds} с`
 
 export type ExerciseOption = { id: number; name: string; source_id?: string | null; equipment?: string[]; is_bodyweight?: boolean; aliases?: string[] }
-export type VerifiedTrainingRequest = TrainingIntake & {goal:string;equipment:string[];cycle_weeks:4|8|12;barbell_step_kg?:number|null;session_minutes?:number|null;schedule?:TrainingSchedule}
+export type MachineLevel = "none" | "few" | "enough" | "many"
+export type MachineAccess = {level:MachineLevel;types:string[]}
+export type VerifiedTrainingRequest = TrainingIntake & {goal:string;equipment:string[];machine_access?:MachineAccess;cycle_weeks:4|8|12;barbell_step_kg?:number|null;session_minutes?:number|null;schedule?:TrainingSchedule}
 export type ProgramDraft = { activate?:boolean;training_request?:VerifiedTrainingRequest;source_program_id?:number;schedule?: TrainingSchedule; training_intake?: TrainingIntake; adaptive?: boolean; cycle_weeks?: number; strength_target?: { exercise_id: number; weight_kg: number; reps: number } | null; name: string; days: { id?: number; name: string; exercises: { exercise_id: number; sets: number; reps: string; rest_seconds: number; unit?: 'reps' | 'seconds'; notes?: string | null; superset?: number | null; planned_weights?: (number | null)[] | null; load_step_kg?: number | null }[] }[] }
 
 export default function ProgramBuilder({ exercises, initial, onSave, onCancel, onCreateExercise }: {

@@ -1,6 +1,8 @@
 import {useState} from 'react'
 import {api,postJson} from './telegram'
-import type {Program,TrainingSchedule} from './types'
+import {formatTrainingDate,scheduleLabel,type Program,type TrainingSchedule} from './types'
+import {Icon} from './icons'
+import {plural} from './plural'
 
 export default function ScheduleEditor({program,onSaved}:{program:Program;onSaved:(p:Program)=>void}) {
   const original=program.schedule
@@ -25,17 +27,26 @@ export default function ScheduleEditor({program,onSaved}:{program:Program;onSave
     } catch(e){setNotice(e instanceof Error?e.message:'Не удалось сохранить график')}
     finally{setBusy(false)}
   }
-  return <details className="training-intent">
-    <summary>Изменить график</summary>
-    <p className="sub">Меняется только календарь, не упражнения и история. В круге {count} тренировки.</p>
-    <label>Новый график<select value={mode} onChange={e=>{setMode(e.target.value as typeof mode);setNotice('')}}>
-      <option value="flexible">Свободный</option><option value="weekly">По дням недели</option>
-      {original?.kind==='2_2' && <option value="2_2">Текущий график 2/2</option>}
-      {original?.kind==='7_7' && <option value="7_7">Текущий график 7/7</option>}
-    </select></label>
-    {(mode==='2_2'||mode==='7_7')&&<label>Первый выходной (новый график)<input type="date" value={anchor} onChange={e=>setAnchor(e.target.value)}/></label>}
-    {mode==='weekly'&&<div className="training-intent-gear">{['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map((d,i)=><label key={d}><input type="checkbox" checked={weekdays.includes(i)} onChange={e=>setWeekdays(prev=>e.target.checked?[...prev,i].sort((a,b)=>a-b):prev.filter(x=>x!==i))}/>{d}</label>)}</div>}
-    <button type="button" className="btn btn-ghost" disabled={busy} onClick={save}>Сохранить график</button>
+  const options: {kind:TrainingSchedule['kind']; title:string; detail:string}[]=[
+    {kind:'weekly',title:'По дням недели',detail:'Точные дни занятий'},
+    {kind:'flexible',title:'Свободный график',detail:'Гибкий ритм недели'},
+    ...(original?.kind==='2_2' ? [{kind:'2_2' as const,title:'2/2',detail:'Текущий сменный график'}]:[]),
+    ...(original?.kind==='7_7' ? [{kind:'7_7' as const,title:'7/7',detail:'Текущий график вахты'}]:[]),
+  ]
+  return <section className="schedule-workspace" aria-label="Настройки расписания">
+    <div className="schedule-poster"><span className="program-kicker">NEXTLY / РАСПИСАНИЕ</span><h2>Твой <em>ритм</em></h2>
+      <div className="schedule-poster-metrics"><div><strong>{count}</strong><span>{plural(count,'тренировка','тренировки','тренировок')} в круге</span></div>{original?.next_date && <div><strong>{formatTrainingDate(original.next_date)}</strong><span>следующее занятие</span></div>}</div>
+      <p>{original ? scheduleLabel(original.kind) : 'Расписание не задано'}. Упражнения и история сохраняются.</p>
+    </div>
+    <h3 className="program-section-title">Выбери график</h3>
+    <div className="schedule-mode-grid" role="radiogroup" aria-label="Новый график">{options.map(option=><label key={option.kind} className="schedule-mode">
+      <input type="radio" name="schedule-mode" value={option.kind} aria-label={option.title} checked={mode===option.kind} onChange={()=>{setMode(option.kind);setNotice('')}}/>
+      <strong>{option.title}</strong><span>{option.detail}</span><i aria-hidden="true">{mode===option.kind&&<Icon name="tick" size={13}/>}</i>
+    </label>)}</div>
+    {(mode==='2_2'||mode==='7_7')&&<label className="schedule-date">Первый выходной (новый график)<input type="date" value={anchor} onChange={e=>{setAnchor(e.target.value);setNotice('')}}/></label>}
+    {mode==='weekly'&&<section className="schedule-week"><div className="schedule-week-head"><h3>Дни тренировок</h3><span><b>{weekdays.length}</b> из {count}</span></div><div className="schedule-week-grid" role="group" aria-label="Дни тренировок">{['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map((d,i)=><label key={d} className="schedule-week-day"><input type="checkbox" aria-label={d} checked={weekdays.includes(i)} onChange={e=>{setWeekdays(prev=>e.target.checked?[...prev,i].sort((a,b)=>a-b):prev.filter(x=>x!==i));setNotice('')}}/><span>{d}</span><small aria-hidden="true">{weekdays.includes(i)?'✓':'·'}</small></label>)}</div>
+      <p className="sub">Выбери {count} {plural(count,'день','дня','дней')} для своего текущего плана.</p></section>}
+    <button type="button" className="btn schedule-save" disabled={busy || mode==='weekly'&&weekdays.length!==count || (mode==='2_2'||mode==='7_7')&&!anchor} onClick={save}>{busy?'Сохраняем…':'Сохранить график'}<span aria-hidden="true">→</span></button>
     {notice&&<p role="status" className="sub">{notice}</p>}
-  </details>
+  </section>
 }

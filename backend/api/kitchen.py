@@ -325,10 +325,17 @@ async def suggest_meal(meal_type: str = "dinner", tg: dict = Depends(telegram_us
     return await meal_suggestions(session, await get_or_create_user(tg, session), meal_type)
 
 
+class BatchItem(BaseModel):
+    product_id: int
+    amount_g: float = Field(gt=0, le=5000)
+    unit: str | None = Field(default=None, max_length=12)
+    qty: float | None = Field(default=None, gt=0, le=5000)
+
+
 class BatchIn(BaseModel):
     meal_type: str
-    snack_slot: str | None = None
-    items: list[dict] = Field(min_length=1, max_length=30)  # [{"product_id", "amount_g", "unit"?, "qty"?}]
+    snack_slot: str | None = Field(default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    items: list[BatchItem] = Field(min_length=1, max_length=30)
     day: date | None = None
 
 
@@ -340,18 +347,13 @@ async def log_batch(body: BatchIn, tg: dict = Depends(telegram_user), session: A
     if body.meal_type not in MEALS:
         raise HTTPException(422, "Неизвестный приём пищи")
     user = await get_or_create_user(tg, session)
-    try:
-        items = [(int(i["product_id"]), float(i["amount_g"]), i.get("unit"), i.get("qty")) for i in body.items]
-    except (KeyError, TypeError, ValueError):
-        raise HTTPException(422, "Неверные продукты") from None
-    if any(not 0 < g <= 5000 for _, g, _, _ in items):
-        raise HTTPException(422, "Граммы: от 1 до 5000")
+    items = [(i.product_id, i.amount_g, i.unit, i.qty) for i in body.items]
     known = await products(session, user, {pid for pid, *_ in items})
     if any(pid not in known for pid, *_ in items):
         raise HTTPException(404, "Продукт не найден")
     when, day = entry_time(body.day, body.meal_type, body.snack_slot)
-    logs = [FoodLog(user_id=user.id, product_id=pid, amount_g=g, unit=str(u)[:12] if u else None,
-                    qty=float(q) if q else None, meal_type=body.meal_type, **when) for pid, g, u, q in items]
+    logs = [FoodLog(user_id=user.id, product_id=pid, amount_g=g, unit=u, qty=q,
+                    meal_type=body.meal_type, **when) for pid, g, u, q in items]
     session.add_all(logs)
     await session.commit()
     xp = await meal_xp(session, user, day, body.meal_type)

@@ -29,6 +29,23 @@ class IntentTests(unittest.TestCase):
     def build(self, p, gear, priority="none", goal="gain_muscle"):
         return build_preview(p,self.rows,goal=goal,priority=priority,equipment=set(gear))
 
+    def test_machine_quantity_does_not_grant_unconfirmed_equipment(self):
+        for level in ('none','few','enough','many'):
+            plan=build_preview(profile(),self.rows,goal='maintain',priority='none',equipment={'Блок','Тренажёр','Гиря'},machine_access={'level':level,'types':[]})
+            for day in plan['days']:
+                for item in day['exercises']:
+                    self.assertFalse(set(self.by_id[item['exercise_id']].equipment or []) & {'Блок','Тренажёр'})
+
+    def test_confirmed_leg_press_and_upper_pulley_do_not_authorize_other_machines(self):
+        plan=build_preview(profile(),self.rows,goal='gain_muscle',priority='none',equipment={'Гиря'},machine_access={'level':'many','types':['leg_press','lat_pulldown']})
+        machine_sources={item['source_id'] for day in plan['days'] for item in day['exercises'] if set(self.by_id[item['exercise_id']].equipment or []) & {'Блок','Тренажёр'}}
+        self.assertIn('Leg_Press',machine_sources)
+        self.assertTrue(machine_sources <= {'Leg_Press','Wide-Grip_Lat_Pulldown','Close-Grip_Front_Lat_Pulldown'})
+
+    def test_machine_none_rejects_contradictory_types(self):
+        with self.assertRaises(IntentError):
+            build_preview(profile(),self.rows,goal='maintain',priority='none',equipment=set(),machine_access={'level':'none','types':['leg_press']})
+
     def test_bench_prescription_depends_on_recent_set_not_goal(self):
         def first(kg):
             x = build_preview(profile(), self.rows, goal="maintain", priority="bench",

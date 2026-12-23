@@ -37,6 +37,7 @@ import Reward, { AchievementUnlocked, AchievementPreview, LevelPreview } from '.
 import { ACCENTS, LIGHT, THEMES, useTheme, type ThemePref, type ThemeSettings } from './theme'
 import Questionnaire from './Questionnaire'
 import { GOALS, YEAR, calculateTargets, type ProfileData, type Recommendation } from './profile'
+import { trainingGoalTitle } from './trainingGoals'
 import { api, apiBlob, initTelegram, postJson, publicGet, putJson, tg, tgUser } from './telegram'
 import { MEALS, mealNow, type FoodDay, type FoodItem, type MealType, type Measurement, type Program, type WorkoutLog } from './types'
 import { Bar, Chevron, Sheet, Skeletons } from './ui'
@@ -191,8 +192,8 @@ function GoalPath({ data, weights }: { data: ProfileData; weights: number[] }) {
   )
 }
 
-function Profile({ synced, progress, data, onEdit, top, share, help, privacy, theme, canEdit, awards = [], onAwards, streak = 0, weights = [] }: {
-  synced: string; progress: Progress; data: ProfileData | null; onEdit: () => void
+function Profile({ synced, progress, data, onEdit, onGoal, activeGoal, top, share, help, privacy, theme, canEdit, awards = [], onAwards, streak = 0, weights = [] }: {
+  synced: string; progress: Progress; data: ProfileData | null; onEdit: () => void; onGoal?: () => void; activeGoal?: string
   streak?: number; weights?: number[] // days in a row; recorded weights, oldest first
   top?: React.ReactNode; share?: React.ReactNode; help?: React.ReactNode; privacy?: React.ReactNode // coach board; coach + PDF; feedback; data
   awards?: Achievement[]; onAwards?: () => void // unlocked badges as medals; the full list is in Прогресс → Награды
@@ -259,7 +260,9 @@ function Profile({ synced, progress, data, onEdit, top, share, help, privacy, th
         <section className="card"><span className="sub">Возраст</span><div className="stat">{shown.age}<small>лет</small></div></section>
         <section className="card"><span className="sub">Рост</span><div className="stat">{shown.height}<small>см</small></div></section>
         <section className="card"><span className="sub">Вес</span><div className="stat">{Number(shown.weight).toLocaleString("ru-RU", { maximumFractionDigits: 1 })}<small>кг</small></div></section>
-        <section className="card profile-goal"><span className="sub"><Icon name="target" size={21} /> Цель</span><div className="row-title">{shown.goal}</div></section>
+        {data && onGoal
+          ? <button type="button" className="card profile-goal profile-goal-link" onClick={onGoal} aria-label={'Моя цель: '+(activeGoal ?? shown.goal)}><span className="sub"><Icon name="target" size={21} /> Моя цель</span><span className="row-title">{activeGoal ?? shown.goal}<Chevron dir="right" /></span></button>
+          : <section className="card profile-goal"><span className="sub"><Icon name="target" size={21} /> Моя цель</span><div className="row-title">{shown.goal}</div></section>}
       </div>
       {norm && <>
         <div className="card-head"><h2>Дневная <em>норма</em></h2><span className="sub">{data?.kcal_override ? 'по твоим данным' : 'по формуле'}</span></div>
@@ -300,7 +303,7 @@ function NextlyApp() {
   const [boostUntil, setBoostUntil] = useState<string | null>(boot?.auth.settings.boost_until ?? null) // x2 XP after a duel win
   const [me, setMe] = useState<ProfileData | null>(boot?.auth.profile ?? null)
   const [editing, setEditing] = useState(false)
-  const [openAdaptiveFromProfile, setOpenAdaptiveFromProfile] = useState(false)
+  const [openAdaptiveFromProfile, setOpenAdaptiveFromProfile] = useState<'profile'|'onboarding'|null>(null)
   const [profileResult, setProfileResult] = useState<{ profile: ProfileData; recommendation: Recommendation | null } | null>(null)
   const [canEdit, setCanEdit] = useState(Boolean(boot))
   const [foodDay, setFoodDay] = useState<FoodDay>(boot?.food_day ?? demoFoodDay)
@@ -753,7 +756,7 @@ function NextlyApp() {
   }
 
   useEffect(() => {
-    if (tab !== 'workouts' && !profileResult) setOpenAdaptiveFromProfile(false)
+    if (tab !== 'workouts' && !profileResult) setOpenAdaptiveFromProfile(null)
   }, [tab, profileResult])
 
   if (profileResult) {
@@ -769,7 +772,7 @@ function NextlyApp() {
       <section className="card"><h2>Тренировки</h2>
         {wantsAdaptive ? <p className="sub">Ответы сохранены. Уточни инвентарь, цель и график, затем посмотри персональную программу.</p> : suggestion ? <><div className="profile-results-program">{suggestion.name}</div>{profileResult.recommendation?.reasons.length ? <p className="sub">{profileResult.recommendation.reasons.join(' · ')}</p> : <p className="sub">Посмотри программу и реши, подходит ли она тебе.</p>}<p className="sub">Подбор учитывает уровень, оборудование и частоту занятий; ограничения и травмы автоматически не проверяются.</p></> : <p className="sub">Рекомендация пока недоступна. Можно посмотреть готовые программы и создать свою.</p>}
       </section>
-      <button className="btn" onClick={() => { setOpenAdaptiveFromProfile(Boolean(wantsAdaptive)); finish('workouts') }}>
+      <button className="btn" onClick={() => { setOpenAdaptiveFromProfile(wantsAdaptive?'onboarding':null); finish('workouts') }}>
         {wantsAdaptive ? 'Собрать персональную программу' : 'Посмотреть тренировки'}</button>
       <button className="btn btn-ghost" onClick={() => finish('food')}>Перейти к питанию</button>
       <button className="link profile-results-close" onClick={() => finish('profile')}>Вернуться в профиль</button>
@@ -830,7 +833,8 @@ function NextlyApp() {
           <Workouts programs={programs} logs={logs} programId={programId} onSelectProgram={selectProgram} recommended={recommended}
             canEdit={canEdit} profile={me} onChanged={workoutChanged} onProgramsChange={setPrograms} onRecord={(t) => { celebrate(t); refreshJournal().catch(() => {}) }}
             openAdaptiveOnEntry={openAdaptiveFromProfile}
-            onTrainingIntake={training_intake => { setMe(p => p ? {...p, training_intake} : p); setOpenAdaptiveFromProfile(false) }}
+            onAdaptiveEntryClose={returnToProfile=>{setOpenAdaptiveFromProfile(null);if(returnToProfile)go('profile')}}
+            onTrainingIntake={training_intake => { setMe(p => p ? {...p, training_intake} : p) }}
             onMinimize={() => go('home')} />
           </Suspense>
         )}
@@ -855,6 +859,8 @@ function NextlyApp() {
         {tab === 'profile' && (
           <Profile synced={synced} progress={xp} data={me} streak={week.streak}
             weights={[...measurements].filter(m => m.weight_kg != null).sort((a, b) => a.measured_on.localeCompare(b.measured_on)).map(m => m.weight_kg as number)} onEdit={() => setEditing(true)} theme={theme} canEdit={canEdit}
+            activeGoal={me ? trainingGoalTitle(me.goal,program?.training_context?.request?.goal) : undefined}
+            onGoal={me?()=>{setOpenAdaptiveFromProfile('profile');go('workouts')}:undefined}
             awards={ach.items} onAwards={() => { try { sessionStorage.setItem('setly-progress-part', 'awards') } catch { /* private mode */ } go('progress') }}
             top={canEdit && <CoachClients />} share={canEdit && <><CoachAccess /><IntakeCard /><ReportCard /></>} help={canEdit && <FeedbackCard />}
             privacy={canEdit && consent && <PrivacyCard consent={consent} onHealth={(health) => {

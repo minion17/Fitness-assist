@@ -556,7 +556,13 @@ class TrainingScheduleIn(BaseModel):
         return self.model_dump(mode="json", exclude_none=True)
 
 
+class MachineAccessIn(BaseModel):
+    level: Literal["none", "few", "enough", "many"]
+    types: list[str] = Field(default_factory=list, max_length=13)
+
+
 class TrainingPreviewIn(TrainingIntakeIn):
+    machine_access: MachineAccessIn | None = None
     session_minutes: Literal[20,30,45,60,90] | None = None
     schedule: TrainingScheduleIn | None = None
     goal: Literal["lose_fat", "gain_muscle", "maintain", "recompose"]
@@ -745,7 +751,8 @@ def compute_training_preview(profile, exercises, body: TrainingPreviewIn, tz=Non
                              cycle_weeks=body.cycle_weeks, barbell_step_kg=body.barbell_step_kg,
                              target_reps=body.target_reps, target_weight_kg=body.target_weight_kg,
                              benchmarks=body.model_dump()["benchmarks"],
-                             session_count=schedule_slots(config) if config else None,session_minutes=body.session_minutes)
+                             session_count=schedule_slots(config) if config else None,session_minutes=body.session_minutes,
+                             machine_access=body.machine_access.model_dump() if body.machine_access else None)
         if config:
             plan["schedule"] = config
             plan["schedule_dates"] = [d.isoformat() for d in upcoming_dates(config, clock.today(), len(plan["days"]))]

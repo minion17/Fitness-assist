@@ -50,7 +50,28 @@ test('saved adaptive program carries its rationale and limitations in the existi
   render(<Workouts programs={[p]} logs={[]} programId={p.id} onSelectProgram={vi.fn()} canEdit={false} onChanged={()=>{}} />)
   fireEvent.click(screen.getByRole('button',{name:'Меню тренера'}))
   fireEvent.click(screen.getByRole('button',{name:'О программе'}))
-  const dialog=screen.getByRole('dialog',{name:'Почему такая программа'})
+  const dialog=screen.getByRole('dialog',{name:'О программе'})
   expect(within(dialog).getByText('Силовые упражнения с запасом.')).toBeTruthy()
   expect(within(dialog).getByText('Нет доступной тяги спины.')).toBeTruthy()
+})
+
+
+test('program passport shows actual goals and every round with expandable workouts',()=>{
+  const p:Program={...makeProgram(4,'Жим и набор мышц','intermediate'),goal:'nextly_adaptive_v1',description:'Силовой и объёмный дни.',is_personal:true,
+    cycle:{weeks:4,completed_rounds:1,next_day_id:42,completed_by_day:{41:2,42:1}},
+    days:[{id:41,day_name:'Жим · силовой',day_order:1,exercises:[{exercise_id:7,name:'Жим лёжа',sets:3,reps:'4-6',rest_seconds:180,notes:null}]},{id:42,day_name:'Жим · объём',day_order:2,exercises:[{exercise_id:7,name:'Жим лёжа',sets:2,reps:'6-8',rest_seconds:120,notes:null}]}],
+    training_context:{origin:'verified_preview',request:{goal:'gain_muscle',priority:'bench',equipment:['Штанга']},session_minutes:45}}
+  render(<Workouts programs={[p]} logs={[]} programId={p.id} onSelectProgram={vi.fn()} canEdit={false} onChanged={()=>{}} />)
+  fireEvent.click(screen.getByRole('button',{name:'О программе'}))
+  const dialog=screen.getByRole('dialog',{name:'О программе'})
+  expect(within(dialog).getByText('Набрать мышцы')).toBeTruthy()
+  expect(within(dialog).getByText('Увеличить жим')).toBeTruthy()
+  expect(within(dialog).getByText('Силовой и объёмный дни.')).toBeTruthy()
+  const round=within(dialog).getByLabelText('Круг 2').closest('details')!
+  expect(round.open).toBe(true)
+  expect(within(round).getByText('Жим · силовой')).toBeTruthy()
+  expect(within(round).getByText('Жим · объём')).toBeTruthy()
+  expect(within(round).getByText('Выполнено')).toBeTruthy()
+  expect(within(round).getByText('Следующая')).toBeTruthy()
+  expect(within(dialog).getByLabelText('Круг 4')).toBeTruthy()
 })

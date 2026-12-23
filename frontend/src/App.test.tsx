@@ -1,7 +1,9 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, test } from 'vitest'
 import App from './App'
 
+// App mounts lazy modules and may take longer in a shared CI environment.
+configure({asyncUtilTimeout: 10000})
 afterEach(cleanup)
 
 test('bottom navigation opens all five sections', async () => {
@@ -162,6 +164,13 @@ test('questionnaire: selection waits for Continue and all answers are saved', as
   expect(screen.getByText('168')).toBeTruthy()
   expect(screen.getByText('61,5')).toBeTruthy()
   expect(screen.getByRole('button', { name: 'Изменить анкету' })).toBeTruthy()
+  click('Моя цель: Снижение веса')
+  expect(await screen.findByRole('heading',{name:'Основная цель'})).toBeTruthy()
+  expect(screen.getByRole('region',{name:'Текущие ответы'}).textContent).toContain('Снижение веса')
+  expect(screen.getByRole('region',{name:'Текущие ответы'}).textContent).toContain('Собственный вес, Гантели')
+  expect(screen.queryByRole('button',{name:'Изменить анкету'})).toBeNull() // demo is read-only for training program changes
+  click('Отмена')
+  expect(await screen.findByRole('button',{name:'Моя цель: Снижение веса'})).toBeTruthy()
 })
 
 test('home water tracker, food shortcut and theme picker work in demo mode', async () => {

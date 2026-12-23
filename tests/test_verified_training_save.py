@@ -161,3 +161,27 @@ def test_switch_from_gym_to_home_preserves_history_and_activates_only_confirmed_
     assert req("GET","/api/profile")["session_minutes"]==60
     req("PUT","/api/settings",json={"program_id":old["id"]})
     assert req("GET","/api/settings")["program_id"]==old["id"]
+
+
+def test_machine_access_saved_reloaded_and_tampering_rejected(client,seeded):
+    h=new_user_headers()
+    def req(method,path,**kw):
+        r=client.request(method,path,headers=h,**kw)
+        assert r.status_code==200,r.text
+        return r.json()
+    req("PUT","/api/profile",json=_profile(experience="beginner",sessions_per_week=3))
+    access={"level":"many","types":["leg_press","lat_pulldown"]}
+    p=req("POST","/api/programs/generate/preview",json={"goal":"gain_muscle","priority":"none","equipment":["Гиря"],"machine_access":access})
+    assert p["training_request"]["machine_access"]==access
+    sources={i["source_id"] for d in p["days"] for i in d["exercises"]}
+    assert "Leg_Press" in sources
+    assert not {"Leverage_Chest_Press","Seated_Cable_Rows","Lying_Leg_Curls"} & sources
+    draft=dict(name="QA тренажёры",adaptive=True,activate=True,cycle_weeks=p["cycle_weeks"],schedule=p["schedule"],training_request=p["training_request"],days=p["days"])
+    broken=deepcopy(draft)
+    broken["training_request"]["machine_access"]["types"]=[]
+    assert client.post("/api/programs",headers=h,json=broken).status_code in (409,422)
+    saved=req("POST","/api/programs",json=draft)
+    restored=next(x for x in req("GET","/api/programs") if x["id"]==saved["id"])
+    assert restored["training_context"]["request"]["machine_access"]==access
+    invalid=dict(goal="maintain",priority="none",equipment=[],machine_access={"level":"none","types":["leg_press"]})
+    assert client.post("/api/programs/generate/preview",headers=h,json=invalid).status_code==422

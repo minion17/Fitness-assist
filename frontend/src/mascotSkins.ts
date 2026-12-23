@@ -3,6 +3,7 @@ export const MASCOT_SKINS = [
   { id: 'original', name: 'Классический', src: nexArt('original-happy'), emotions: true },
   { id: 'lime', name: 'Салатовый', src: nexArt('lime-happy'), emotions: false },
   { id: 'black', name: 'Чёрный', src: nexArt('black-happy'), emotions: false },
+  { id: 'athlete', name: 'Спортсмен', src: nexArt('athlete-happy'), emotions: true, waveMs: 2600 },
 ]
 const SKIN_KEY = 'setly-mascot-skin'
 export function readMascotSkin() {
@@ -26,7 +27,7 @@ export const MASCOT_EMOTIONS = [
 ] as const
 export type MascotEmotion = typeof MASCOT_EMOTIONS[number]['id']
 export function mascotImage(skin: typeof MASCOT_SKINS[number], emotion?: MascotEmotion) {
-  return skin.emotions && emotion ? nexArt('original-' + emotion) : skin.src
+  return skin.emotions && emotion ? nexArt(skin.id + '-' + emotion) : skin.src
 }
 export function dayMascotEmotion({ progress, hour, trained = false, restDay = false, loading = false }: {
   progress: number; hour: number; trained?: boolean; restDay?: boolean; loading?: boolean
@@ -43,7 +44,7 @@ export function dayMascotEmotion({ progress, hour, trained = false, restDay = fa
 const AVATAR_PICK_KEY = 'setly-avatar-pick'
 export const AVATAR_CHOICES: { id: string; name: string; src: string }[] = [
   ...MASCOT_EMOTIONS.map(e => ({ id: `original:${e.id}`, name: e.name, src: nexArt('original-' + e.id) })),
-  ...MASCOT_SKINS.filter(k => !k.emotions).map(k => ({ id: k.id, name: k.name, src: k.src })),
+  ...MASCOT_SKINS.filter(k => k.id !== 'original').map(k => ({ id: k.id, name: k.name, src: k.src })),
 ]
 export function readAvatarPick(): string | null {
   try { return localStorage.getItem(AVATAR_PICK_KEY) } catch { return null }

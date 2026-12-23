@@ -2835,7 +2835,10 @@ body::before {
 .mascot-settings-preview .day-mascot { width: 210px; height: 210px; margin-bottom: 12px; }
 .mascot-settings-preview .mascot-art { width: 270px; height: 270px; }
 .mascot-settings-preview h2 { font-size: 18px; }
-.mascot-skins-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+.mascot-skins-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 530px) { .mascot-skins-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.mascot-emotion-options.athlete-scenes { justify-content: center; margin-top: 8px; }
+.athlete-scenes button { background: var(--panel-gradient); }
 .mascot-skin { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px; border: 1px solid var(--card-border); border-radius: 16px; background: transparent; color: var(--text); }
 .mascot-skin[aria-pressed='true'] { border-color: color-mix(in srgb, var(--accent) 40%, transparent); background: color-mix(in srgb, var(--accent) 5%, transparent); }
 .mascot-skin img { width: 96px; height: 104px; object-fit: contain; }

@@ -19,8 +19,9 @@ export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, decorat
   const ready = loaded === src
   const motionKind = ready ? motion.kind : 'idle'
   const special = skin.emotions && (emotion === 'celebrate' || emotion === 'workout-done')
+  const scene = (skin.id === 'athlete' ? 'athlete-' : '') + (emotion === 'celebrate' ? 'party' : 'gym')
   const clip = motionKind === 'blink' ? skin.id + '-blink'
-    : motionKind === 'arrival' && special ? (emotion === 'celebrate' ? 'party' : 'gym') : skin.id + '-wave'
+    : motionKind === 'arrival' && special ? scene : skin.id + '-wave'
   useEffect(() => {
     if (!ready) return
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')
@@ -38,12 +39,17 @@ export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, decorat
       if (!available()) return
       clear()
       setMotion(m => ({ kind, serial: m.serial + 1 }))
-      const duration = kind === 'blink' ? 155 : kind === 'arrival' && special ? (emotion === 'celebrate' ? 2400 : 2600) : 1160
+      const duration = kind === 'blink' ? 155 : skin.waveMs ?? (
+        kind === 'arrival' && special ? (emotion === 'celebrate' ? 2400 : 2600) : 1160
+      )
       finish.current = () => {
         clearTimeout(end)
         end = setTimeout(() => { idle(); schedule(kind === 'arrival') }, duration)
       }
-      finish.current()
+      // Keep the poster visible during a slow first download.
+      if (skin.id === 'athlete' && kind !== 'blink') {
+        end = setTimeout(() => { idle(); schedule() }, 15000)
+      } else finish.current()
     }
     let greeted = false
     const restart = () => {
@@ -67,7 +73,7 @@ export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, decorat
       document.removeEventListener('visibilitychange', restart)
       reduced?.removeEventListener?.('change', restart)
     }
-  }, [ready, src, skin.src, emotion, special])
+  }, [ready, src, skin.id, skin.src, skin.waveMs, emotion, special])
   const tap = () => { setPulse(v => v + 1); play.current('wink') }
   const Tag = decorative ? 'span' : 'button'
   const controls = decorative ? { 'aria-hidden': true } : { 'aria-label': action?.label ?? 'Некс: подмигнуть', onClick: action?.onClick ?? tap }
@@ -77,6 +83,7 @@ export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, decorat
       <img src={src} onLoad={() => setLoaded(src)} alt="Некс" width={384} height={384} fetchPriority="high"
         style={{ opacity: motionKind !== 'idle' && playing === motion.serial ? 0 : 1 }} />
       {motionKind !== 'idle' && <img key={motion.serial} className="nex-motion" src={nexArt(clip)} alt=""
+        onError={() => setMotion(m => ({ ...m, kind: 'idle' }))}
         onLoad={() => { setPlaying(motion.serial); finish.current() }} />}
     </span></span>
   </Tag>
@@ -86,19 +93,32 @@ export default function MascotSettings({ onClose }: { onClose: () => void }) {
   useBack(onClose)
   const [skin, setSkin] = useState(readMascotSkin)
   const [emotion, setEmotion] = useState<MascotEmotion | undefined>()
+  const previewPanel = useRef<HTMLElement>(null)
+  const [replay, setReplay] = useState(0)
+  const preview = (next?: MascotEmotion) => {
+    setEmotion(next)
+    setReplay(n => n + 1)
+    previewPanel.current?.scrollIntoView?.({ block: 'nearest' })
+  }
   const [pick, setPick] = useState(readAvatarPick)
   const choose = (id: string | null) => { saveAvatarPick(id); setPick(id) }
   return <>
     <div className="card-head"><h1>NEX</h1><button className="link" onClick={onClose}>← Настройки</button></div>
-    <section className="card mascot-settings-preview" aria-label="Предпросмотр маскота">
-      <Mascot skin={skin} emotion={emotion} />
+    <section ref={previewPanel} className="card mascot-settings-preview" aria-label="Предпросмотр маскота">
+      <Mascot key={replay} skin={skin} emotion={emotion} />
       <h2>{skin.name}</h2>
-      <p className="sub">Нажми — помашу и подмигну</p>
+      {skin.id === 'athlete' ? (
+        <div className="mascot-emotion-options athlete-scenes" role="group" aria-label="Анимации спортсмена">
+          <button onClick={() => preview()} aria-pressed={!emotion}>Приветствие</button>
+          <button onClick={() => preview('workout-done')} aria-pressed={emotion === 'workout-done'}>Гантели</button>
+          <button onClick={() => preview('celebrate')} aria-pressed={emotion === 'celebrate'}>Кубок</button>
+        </div>
+      ) : <p className="sub">Нажми — помашу и подмигну</p>}
     </section>
     <section className="card mascot-skins">
       <h2>Образы</h2>
       <div className="mascot-skins-grid" role="group" aria-label="Образ маскота">
-        {MASCOT_SKINS.map(item => <button key={item.id} className="mascot-skin" aria-label={`Образ: ${item.name}`} aria-pressed={item.id === skin.id} onClick={() => { setSkin(item); setEmotion(undefined); saveMascotSkin(item.id) }}>
+        {MASCOT_SKINS.map(item => <button key={item.id} className="mascot-skin" aria-label={`Образ: ${item.name}`} aria-pressed={item.id === skin.id} onClick={() => { setSkin(item); preview(); saveMascotSkin(item.id) }}>
           <img src={item.src} alt="" /><span>{item.name}</span><small>{item.id === skin.id ? 'Выбран' : 'Выбрать'}</small>
         </button>)}
       </div>
@@ -106,7 +126,7 @@ export default function MascotSettings({ onClose }: { onClose: () => void }) {
     {skin.emotions && <section className="card mascot-emotions">
       <h2>Эмоции</h2>
       <div className="mascot-emotion-options" role="group" aria-label="Предпросмотр эмоций">
-        {MASCOT_EMOTIONS.map(item => <button key={item.id} aria-pressed={emotion === item.id} onClick={() => setEmotion(item.id)}>{item.name}</button>)}
+        {MASCOT_EMOTIONS.map(item => <button key={item.id} aria-pressed={emotion === item.id} onClick={() => preview(item.id)}>{item.name}</button>)}
       </div>
       <p className="sub">На главной настроение меняется по прогрессу дня.</p>
     </section>}

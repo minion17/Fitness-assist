@@ -22,7 +22,9 @@ function open(skin = MASCOT_SKINS[0]) {
   render(<Mascot skin={skin} emotion="happy" />)
   const b = screen.getByRole('button')
   loadArtwork(b)
-  act(() => vi.advanceTimersByTime(1160))
+  const arrival = b.querySelector('.nex-motion')
+  if (arrival) fireEvent.load(arrival)
+  act(() => vi.advanceTimersByTime(skin.waveMs ?? 1160))
   return b
 }
 test.each(MASCOT_SKINS)('$id keeps its poster until the transparent animation loads', skin => {
@@ -35,7 +37,7 @@ test.each(MASCOT_SKINS)('$id keeps its poster until the transparent animation lo
   expect(poster.style.opacity).toBe('1')
   fireEvent.load(wave)
   expect(poster.style.opacity).toBe('0')
-  act(() => vi.advanceTimersByTime(1160))
+  act(() => vi.advanceTimersByTime(skin.waveMs ?? 1160))
   expect(poster.style.opacity).toBe('1')
 })
 test.each([['celebrate', 'party'], ['workout-done', 'gym']] as const)('%s uses its own rendered scene', (emotion, name) => {

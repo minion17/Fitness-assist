@@ -62,3 +62,21 @@ test('morning starts calmly, completed days celebrate and rest is never treated 
   expect(dayMascotEmotion({ progress: 100, hour: 23, loading: true })).toBe('calm')
   for (const skin of MASCOT_SKINS.filter(skin => !skin.emotions)) expect(mascotImage(skin, 'sad')).toBe(skin.src)
 })
+
+test('athlete keeps its outfit across reload, scene changes and replays', () => {
+  const mount = () => render(<MascotSettings onClose={() => {}} />)
+  const first = mount()
+  fireEvent.click(screen.getByRole('button', { name: 'Образ: Спортсмен' }))
+  first.unmount()
+  mount()
+  const skin = readMascotSkin()
+  expect(skin.id).toBe('athlete')
+  for (const [button, clip] of [['Гантели', 'gym'], ['Кубок', 'party'], ['Кубок', 'party'], ['Приветствие', 'wave']]) {
+    fireEvent.click(screen.getByRole('button', { name: button }))
+    const nex = screen.getByRole('button', { name: 'Некс: подмигнуть' })
+    const poster = nex.querySelector('img')!
+    expect(poster.getAttribute('src')).toContain('v3/athlete-')
+    fireEvent.load(poster)
+    expect(nex.querySelector('.nex-motion')?.getAttribute('src')).toContain('athlete-' + clip + '.webp')
+  }
+})

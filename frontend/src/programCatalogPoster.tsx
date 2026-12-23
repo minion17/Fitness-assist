@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { useBack } from './back'
+import { Icon } from './icons'
 import { Chevron } from './ui'
 import { scheduleLabel, type Program } from './types'
 import { plural } from './plural'
@@ -7,7 +8,7 @@ import { trainingGoalPhoto } from './trainingGoals'
 import type { ProfileData } from './profile'
 import './programCatalogPoster.css'
 
-type GroupKey = 'module' | 'beginner' | 'intermediate' | 'advanced' | 'other'
+export type GroupKey = 'module' | 'beginner' | 'intermediate' | 'advanced' | 'other'
 export const isProgramModule = (p: Program) => p.name.startsWith('Модуль ·') || p.days_per_week === 1
 export function programFrequency(p: Program) {
   if (isProgramModule(p) && !p.is_personal) return 'Отдельная тренировка'
@@ -61,16 +62,30 @@ export function matchesProgram(p:Program,label:string,query:string){
 export function PosterPhoto({src}:{src:string}) {
   return <img className="program-poster-photo" aria-hidden="true" alt="" src={src} loading="lazy" onError={e=>{e.currentTarget.style.visibility='hidden'}}/>
 }
-export function ProgramGroupPoster({group,title,count,sex,open,children}:{group:GroupKey;title:string;count:number;sex:ProfileData['sex'];open?:boolean;children:ReactNode}){
-  const subtitle={beginner:'Базовые движения и первые занятия',intermediate:'Сплиты, техника и новый уровень',advanced:'Для тех, кто уже тренируется',module:'Дополнение к основному плану',other:'Другие форматы'}[group]
-  return <details className="program-level-group catalog-level" open={open}>
-    <summary className="catalog-level-hero">
-      <PosterPhoto src={groupPhoto(group,sex)}/>
-      <div className="catalog-level-title"><strong>{title}</strong><small>{subtitle}</small></div>
-      <span className="catalog-level-count"><b>{count}</b><small>{plural(count,'вариант','варианта','вариантов')}</small><Chevron/></span>
-    </summary>
-    <div className="program-level-content">{children}</div>
-  </details>
+export const PROGRAM_GROUPS: {key:GroupKey;title:string}[] = [
+  {key:'beginner',title:'Для новичков'},
+  {key:'intermediate',title:'Средний уровень'},
+  {key:'advanced',title:'Для опытных'},
+  {key:'module',title:'Отдельные тренировки и модули'},
+  {key:'other',title:'Другие программы'},
+]
+export function GroupMark({group}:{group:GroupKey}){
+  const level=group==='beginner'?1:group==='intermediate'?2:group==='advanced'?3:0
+  if(level) return <span aria-hidden="true" className="catalog-group-mark catalog-level-bars">{[1,2,3].map(n=><i key={n} className={n<=level?'is-filled':''}/>)}</span>
+  if(group==='module')return <span aria-hidden="true" className="catalog-group-mark catalog-module-mark"><i/><i/><i/><i>+</i></span>
+  return <span aria-hidden="true" className="catalog-group-mark catalog-other-mark"><Icon name="list" size={31}/></span>
+}
+export function ProgramGroupPoster({group,title,count,onOpen}:{group:GroupKey;title:string;count:number;onOpen:()=>void}){
+  return <button className="catalog-level-hero catalog-level" type="button" aria-label={title} onClick={onOpen}>
+    <GroupMark group={group}/>
+    <span className="catalog-level-title"><strong>{title}</strong></span>
+    <span className="catalog-level-count"><b>{count}</b><small>{plural(count,'вариант','варианта','вариантов')}</small></span>
+    <Chevron dir="right"/>
+  </button>
+}
+export function CatalogBack({onBack}:{onBack:()=>void}){
+  useBack(onBack)
+  return <button className="link" type="button" onClick={onBack}>Назад</button>
 }
 export function ProgramCatalogCard({p,title,sex,selected,recommended,onOpen,onEdit}:{p:Program;title:string;sex:ProfileData['sex'];selected:boolean;recommended:boolean;onOpen:()=>void;onEdit?:()=>void}){
   return <article className={'catalog-program-card'+(selected?' is-selected':'')}>

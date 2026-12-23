@@ -9,7 +9,7 @@ import TrainingIntentPreview from './TrainingIntentPreview'
 import TrainingBlockReview from './TrainingBlockReview'
 import ScheduleEditor from './ScheduleEditor'
 import ProgramPassport from './ProgramPassport'
-import { ProgramCatalogCard, ProgramGroupPoster, PosterPhoto, isProgramModule, programPhoto, programFrequency, matchesProgram } from './programCatalogPoster'
+import { ProgramCatalogCard, ProgramGroupPoster, GroupMark, PROGRAM_GROUPS, CatalogBack, type GroupKey, PosterPhoto, isProgramModule, programPhoto, programFrequency, matchesProgram } from './programCatalogPoster'
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { repsLabel } from './reps'
 import { exerciseLoad, usesWeight, weightLabel } from './exerciseLoad'
@@ -84,6 +84,8 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   const [historyResult, setHistoryResult] = useState<WorkoutResult | null>(null)
   const [personalList, setPersonalList] = useState(openAdaptiveOnEntry==='onboarding'||Boolean(openProgramsOnEntry))
   const [programSearch,setProgramSearch]=useState('')
+  const [catalogGroup,setCatalogGroup]=useState<GroupKey|null>(null)
+  const closeCatalog=()=>{setOpenAdaptive(false);setNextIntake(undefined);setProgramSearch('');setCatalogGroup(null);setPersonalList(false);window.scrollTo(0,0)}
   const [openAdaptive, setOpenAdaptive] = useState(Boolean(openAdaptiveOnEntry))
   const [nextIntake,setNextIntake]=useState<TrainingIntake|undefined>()
   const [adaptiveSource,setAdaptiveSource]=useState<Program|null>(null)
@@ -196,7 +198,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   if (personalList && previewProgramId !== null) {
     const preview = programs.find(item => item.id === previewProgramId)
     if (preview) return <div className="ready-program-page">
-      <div className="catalog-page-top"><span>NEXTLY / ПРОГРАММЫ</span><button className="link" onClick={() => setPreviewProgramId(null)}>Назад</button></div>
+      <div className="catalog-page-top"><span>NEXTLY / ПРОГРАММЫ</span><CatalogBack onBack={()=>{setPreviewProgramId(null);window.scrollTo(0,0)}}/></div>
       <header className="catalog-preview-poster">
         <PosterPhoto src={programPhoto(preview,profile?.sex)}/>
         <div className="catalog-preview-copy"><span className="catalog-poster-kicker">{LEVEL[preview.level]??preview.level}</span><h1>{programLabel(preview)}</h1><p>{programFrequency(preview)}</p></div>
@@ -220,7 +222,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
         })}</div>
       </details>)}
       {guideExercise && <KettlebellExercise exercise={guideExercise} onClose={() => setGuideExercise(null)} />}
-      <button className="btn" onClick={() => { onSelectProgram(preview.id); setPreviewProgramId(null); setPersonalList(false); setCoachOpen(false) }}>{preview.id === programId ? 'Открыть программу' : 'Выбрать программу'}</button>
+      <button className="btn" onClick={() => { onSelectProgram(preview.id); setPreviewProgramId(null); setCatalogGroup(null);setProgramSearch('');setPersonalList(false); setCoachOpen(false) }}>{preview.id === programId ? 'Открыть программу' : 'Выбрать программу'}</button>
     </div>
   }
 
@@ -237,33 +239,33 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
         onEdit={canEdit||p.id<0?()=>p.goal==='nextly_adaptive_v1'?openPlan(p):void openBuilder(p):undefined}/>)}
   </section>
 
+  const groups=PROGRAM_GROUPS.map(group=>({...group,items:ready.filter(p=>group.key==='module'?isProgramModule(p):!isProgramModule(p)&&(group.key==='other'?!['beginner','intermediate','advanced'].includes(p.level):p.level===group.key))
+    .sort((a,b)=>Number(b.id===recommended?.program_id)-Number(a.id===recommended?.program_id))}))
+  const activeGroup=groups.find(group=>group.key===catalogGroup)
+  const readyCard=(p:Program)=><ProgramCatalogCard key={p.id} p={p} title={programLabel(p)} sex={sex} selected={p.id===programId} recommended={p.id===recommended?.program_id}
+    onOpen={()=>{if(p.id===programId){setCatalogGroup(null);setProgramSearch('');setPersonalList(false);setCoachOpen(false)}else setPreviewProgramId(p.id)}}/>
+
+  if(personalList&&activeGroup)return <div className="personal-programs program-catalog-poster catalog-group-page">
+    <div className="catalog-page-top"><span>NEXTLY / ПРОГРАММЫ</span><CatalogBack onBack={()=>{setCatalogGroup(null);window.scrollTo(0,0)}}/></div>
+    <header className="catalog-category-heading">
+      <GroupMark group={activeGroup.key}/>
+      <div><span className="catalog-poster-kicker">{activeGroup.items.length} {plural(activeGroup.items.length,'вариант','варианта','вариантов')}</span><h1>{activeGroup.title}</h1></div>
+    </header>
+    <div className="personal-programs-list">{activeGroup.items.map(readyCard)}</div>
+  </div>
+
   if (personalList) return <div className="personal-programs program-catalog-poster">
     <header className="catalog-page-head">
-      <div className="catalog-page-top"><span>NEXTLY / ТРЕНИРОВКИ</span><button className="link" onClick={() => { setOpenAdaptive(false); setNextIntake(undefined); setProgramSearch(''); setPersonalList(false) }}>Назад</button></div>
+      <div className="catalog-page-top"><span>NEXTLY / ТРЕНИРОВКИ</span><CatalogBack onBack={closeCatalog}/></div>
       <h1>Программы</h1><p>Выбери свой формат тренировок</p>
       <label className="catalog-search"><Icon name="search" size={19}/><input aria-label="Поиск программ" type="search" placeholder="Например, гиря или турник" value={programSearch} onChange={e=>setProgramSearch(e.target.value)}/></label>
     </header>
     <div className="personal-programs-list">
       {!openProgramsOnEntry&&personal.length>0&&myPrograms}
       {ready.length>0 && <div className="programs-section-title"><h2>Готовые программы</h2><span className="catalog-section-count">{ready.length}</span></div>}
-      {(() => {
-        const groups = [
-          { key: 'beginner', title: 'Для новичков' },
-          { key: 'intermediate', title: 'Средний уровень' },
-          { key: 'advanced', title: 'Для опытных' },
-          { key: 'module', title: 'Отдельные тренировки и модули' },
-          { key: 'other', title: 'Другие программы' },
-        ] as const
-        return groups.map(group => {
-          const items = ready.filter(p => group.key === 'module' ? isProgramModule(p) : !isProgramModule(p) && (group.key === 'other' ? !['beginner', 'intermediate', 'advanced'].includes(p.level) : p.level === group.key))
-            .sort((a, b) => Number(b.id === recommended?.program_id) - Number(a.id === recommended?.program_id))
-          if (!items.length) return null
-          return <ProgramGroupPoster key={group.key} group={group.key} title={group.title} count={items.length} sex={sex} open={Boolean(query)||openProgramsOnEntry&&(items.some(p=>p.id===recommended?.program_id)||(!recommended&&group.key==='beginner'))||undefined}>
-              {items.map(p=><ProgramCatalogCard key={p.id} p={p} title={programLabel(p)} sex={sex} selected={p.id===programId} recommended={p.id===recommended?.program_id}
-                onOpen={()=>{if(p.id===programId){setPersonalList(false);setCoachOpen(false)}else setPreviewProgramId(p.id)}}/>)}
-          </ProgramGroupPoster>
-        })
-      })()}
+      {groups.filter(group=>group.items.length>0).map(group=>query
+        ? <section key={group.key} className="catalog-search-results"><h3>{group.title}</h3>{group.items.map(readyCard)}</section>
+        : <ProgramGroupPoster key={group.key} group={group.key} title={group.title} count={group.items.length} onOpen={()=>{setCatalogGroup(group.key);window.scrollTo(0,0)}}/>)}
       {(openProgramsOnEntry||!personal.length)&&(!query||personal.length>0)&&myPrograms}
       {query&&!filtered.length&&<div className="catalog-empty-personal" role="status"><span>Ничего не найдено</span><p>Попробуй другое название или цель.</p><button className="link" onClick={()=>setProgramSearch('')}>Сбросить поиск</button></div>}
     </div>

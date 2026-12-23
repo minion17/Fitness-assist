@@ -21,19 +21,33 @@
 .catalog-empty-personal>span{font:800 19px/1.2 var(--font-display)}
 .catalog-empty-personal p{color:var(--muted);font-size:14px;line-height:1.45}
 .catalog-empty-personal .link{color:var(--accent-text);text-align:left;min-height:44px}
-.program-catalog-poster .catalog-level{border:0;border-radius:23px;background:transparent;overflow:hidden}
-.program-catalog-poster .catalog-level-hero{position:relative;isolation:isolate;overflow:hidden;min-height:115px;border-radius:23px;padding:17px 16px;gap:12px;background:#11151b;color:#fff}
-.catalog-level-hero .program-poster-photo,.catalog-preview-poster .program-poster-photo,.catalog-program-hero .program-poster-photo{position:absolute;inset:0 0 0 auto;width:66%;height:100%;object-fit:cover;object-position:center 35%;z-index:-2}
-.catalog-level-hero::after,.catalog-program-hero::after,.catalog-preview-poster::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#11151b 4%,#11151bdc 38%,#11151b25 100%),linear-gradient(0deg,#11151b70,transparent 75%);z-index:-1;pointer-events:none}
-.catalog-level-title{display:grid;gap:6px;min-width:0;flex:1}
-.program-catalog-poster .catalog-level-title strong{font:850 clamp(20px,6vw,28px)/1.07 var(--font-display);letter-spacing:-.035em;overflow-wrap:break-word}
-.catalog-level-title small{color:#c2c7cf;font:550 12px/1.35 var(--font);max-width:26ch}
-.catalog-level-count{display:grid;gap:3px;justify-items:end;align-items:end;flex:none}
-.catalog-level-count b{font:italic 850 30px/1 var(--font-display);color:#c8f169;text-shadow:0 0 10px #c8f16944}
-.catalog-level-count small{color:#d0d2d5;font-size:10px}
-.catalog-level-count .chev{color:#c8f169;width:20px;height:20px;transition:transform .16s}
-.catalog-level[open] .catalog-level-count .chev{transform:rotate(180deg)}
-.program-catalog-poster .catalog-level .program-level-content{padding:10px 0 3px;gap:9px}
+.program-catalog-poster .catalog-level-hero{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr) 44px 16px;align-items:center;gap:12px;width:100%;min-height:94px;border:0;border-radius:21px;padding:14px;text-align:left;background:radial-gradient(ellipse at left,color-mix(in srgb,var(--accent) 8%,transparent),transparent 62%),var(--card);color:var(--text);cursor:pointer;font:inherit}
+.catalog-level-hero:focus-visible{outline:2px solid var(--accent-text);outline-offset:3px}
+.catalog-level-title{min-width:0}
+.program-catalog-poster .catalog-level-title strong{font:800 clamp(17px,4.5vw,21px)/1.15 var(--font-display);letter-spacing:-.025em;overflow-wrap:break-word}
+.catalog-level-count{display:grid;gap:3px;justify-items:end;flex:none}
+.catalog-level-count b{font:italic 850 25px/1 var(--font-display);color:var(--accent-text)}
+.catalog-level-count small{color:var(--muted);font-size:10px}
+.catalog-level-hero>.chev{color:var(--accent-text);width:16px;height:16px}
+.catalog-group-mark{display:flex;align-items:center;justify-content:center;width:64px;height:56px;flex:none}
+.catalog-level-bars{align-items:end;gap:6px;padding:7px 8px}
+.catalog-level-bars i{width:12px;height:17px;border-radius:4px;background:color-mix(in srgb,var(--text) 12%,var(--card));border:1px solid var(--line)}
+.catalog-level-bars i:nth-child(2){height:27px}
+.catalog-level-bars i:nth-child(3){height:40px}
+.catalog-level-bars i.is-filled:nth-child(1){background:#b9ed69;border-color:#b9ed69;box-shadow:0 0 12px #b9ed692b}
+.catalog-level-bars i.is-filled:nth-child(2){background:#f5cf59;border-color:#f5cf59;box-shadow:0 0 12px #f5cf592b}
+.catalog-level-bars i.is-filled:nth-child(3){background:#f16b69;border-color:#f16b69;box-shadow:0 0 12px #f16b692b}
+.catalog-module-mark{display:grid;grid-template-columns:18px 18px;grid-template-rows:18px 18px;gap:5px}
+.catalog-module-mark i{width:18px;height:18px;border-radius:5px;border:1px solid var(--accent-text);background:color-mix(in srgb,var(--accent) 15%,var(--card))}
+.catalog-module-mark i:last-child{display:grid;place-items:center;background:var(--accent);color:#141817;font:800 17px/1 var(--font);font-style:normal}
+.catalog-other-mark{color:var(--accent-text)}
+.catalog-category-heading{display:flex;align-items:center;gap:16px;padding:19px 16px;border-radius:22px;background:radial-gradient(ellipse at left,color-mix(in srgb,var(--accent) 11%,transparent),transparent 70%),var(--card)}
+.catalog-category-heading>div{min-width:0;display:grid;gap:7px}
+.catalog-category-heading h1{font:850 clamp(24px,6vw,34px)/1.08 var(--font-display);letter-spacing:-.035em;margin:0;overflow-wrap:break-word}
+.catalog-search-results{display:grid;gap:10px}
+.catalog-search-results h3{margin:8px 0 0;font:750 17px/1.2 var(--font-display);color:var(--accent-text)}
+.catalog-preview-poster .program-poster-photo,.catalog-program-hero .program-poster-photo{position:absolute;inset:0 0 0 auto;width:66%;height:100%;object-fit:cover;object-position:center 35%;z-index:-2}
+.catalog-program-hero::after,.catalog-preview-poster::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#11151b 4%,#11151bdc 38%,#11151b25 100%),linear-gradient(0deg,#11151b70,transparent 75%);z-index:-1;pointer-events:none}
 .catalog-program-card{display:grid;overflow:hidden;border:0;border-radius:19px;background:var(--card);min-width:0}
 .catalog-program-hero{position:relative;isolation:isolate;display:flex;align-items:end;min-height:118px;overflow:hidden;color:#f6f7f5;background:#11151b}
 .catalog-program-hero .program-poster-photo{width:58%;object-position:center 40%}
@@ -71,8 +85,7 @@
 .ready-program-page .catalog-preview-day{border:0;border-radius:18px;background:var(--card)}
 .ready-program-page .catalog-preview-day summary strong{font:800 17px/1.25 var(--font-display)}
 .catalog-preview-day>summary>span{color:var(--accent-text)!important}
-@media(max-width:360px){.program-catalog-poster .catalog-level-hero{padding:14px 12px;min-height:106px}.catalog-level-title small{font-size:11px}.catalog-program-copy{padding:12px;max-width:89%}.catalog-program-actions{gap:8px;padding-inline:12px}.catalog-program-open{font-size:13px}.catalog-program-actions .link{font-size:13px}.catalog-preview-copy{padding:16px;max-width:95%}}
+@media(max-width:360px){.program-catalog-poster .catalog-level-hero{padding:12px 10px;grid-template-columns:49px minmax(0,1fr) 38px 14px;gap:8px;min-height:88px}.catalog-group-mark{width:49px}.catalog-level-bars{gap:4px;padding-inline:3px}.catalog-level-bars i{width:10px}.catalog-level-count small{font-size:9px}.catalog-category-heading{padding:15px 12px;gap:10px}.catalog-program-copy{padding:12px;max-width:89%}.catalog-program-actions{gap:8px;padding-inline:12px}.catalog-program-open{font-size:13px}.catalog-program-actions .link{font-size:13px}.catalog-preview-copy{padding:16px;max-width:95%}}
 /* Keep the athlete's head and the movement visible in wide section banners. */
-.catalog-level-hero .program-poster-photo{width:58%;object-position:center top}
 .catalog-program-hero .program-poster-photo{object-position:center top}
 .catalog-preview-poster .program-poster-photo{object-position:center top}

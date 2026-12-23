@@ -63,6 +63,8 @@ class Profile(Base):
     stress: Mapped[str | None] = mapped_column(String(16))
     injury: Mapped[str | None] = mapped_column(String(16))  # None = no injuries; knees | back | shoulders | other
     target_weight_kg: Mapped[float | None] = mapped_column(Float)
+    weight_goal_start_kg: Mapped[float | None] = mapped_column(Float)
+    weight_goal_started_on: Mapped[date | None] = mapped_column(Date)
     # body and fitness check from the questionnaire: for picking the program (levels 1..8 / 1..5 match the pictures)
     body_now: Mapped[int | None] = mapped_column(Integer)
     body_target: Mapped[int | None] = mapped_column(Integer)

@@ -101,6 +101,11 @@ ADDED_COLUMNS = [
     "ALTER TABLE food_logs ADD COLUMN IF NOT EXISTS unit VARCHAR(12)",
     "ALTER TABLE food_logs ADD COLUMN IF NOT EXISTS qty FLOAT",
     "ALTER TABLE profiles ADD COLUMN IF NOT EXISTS target_weight_kg FLOAT",
+    "ALTER TABLE profiles ADD COLUMN IF NOT EXISTS weight_goal_start_kg FLOAT",
+    "ALTER TABLE profiles ADD COLUMN IF NOT EXISTS weight_goal_started_on DATE",
+    # Historical goal start dates are unknown: start tracking legacy targets at today's recorded weight.
+    "UPDATE profiles SET weight_goal_start_kg = weight_kg, weight_goal_started_on = CURRENT_DATE WHERE target_weight_kg IS NOT NULL AND weight_goal_start_kg IS NULL",
+
     "ALTER TABLE profiles ADD COLUMN IF NOT EXISTS kcal_override INTEGER",
     "ALTER TABLE exercises ADD COLUMN IF NOT EXISTS source_id VARCHAR(80)",
     "CREATE INDEX IF NOT EXISTS ix_exercises_source_id ON exercises (source_id)",

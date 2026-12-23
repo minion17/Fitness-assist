@@ -4095,3 +4095,34 @@ def test_reminders_are_spread_through_the_day(client, seeded):
     second = client.portal.call(at, 10, 31)
     assert len(second) == 1 and second != first
     assert client.portal.call(at, 11, 0) == []
+
+
+def test_weight_goal_baseline_survives_measurements_and_rebases_only_on_new_target(client):
+    from datetime import timedelta
+    from backend.core import clock
+
+    h = new_user_headers()
+    start = client.put("/api/profile", headers=h, json={**PROFILE, "weight_kg": 80, "target_weight_kg": 90}).json()
+    assert start["weight_goal_start_kg"] == 80
+    assert start["weight_goal_started_on"] == clock.today().isoformat()
+    # The very first entry since setting the goal must not become the starting weight.
+    m = client.put("/api/measurements", headers=h, json={"weight_kg": 85}).json()
+    p = client.get("/api/profile", headers=h).json()
+    assert (p["weight_goal_start_kg"], p["weight_kg"]) == (80, 85)
+    p = client.put("/api/profile", headers=h, json={**PROFILE, "weight_kg": 85, "target_weight_kg": 90}).json()
+    assert p["weight_goal_start_kg"] == 80
+    # Backfill before the goal: do not move the current weight or baseline.
+    client.put("/api/measurements", headers=h, json={"measured_on": (clock.today()-timedelta(days=10)).isoformat(), "weight_kg": 76})
+    p = client.get("/api/profile", headers=h).json()
+    assert (p["weight_goal_start_kg"], p["weight_kg"]) == (80, 85)
+    client.delete(f"/api/measurements/{m['id']}", headers=h)
+    p = client.get("/api/profile", headers=h).json()
+    assert (p["weight_goal_start_kg"], p["weight_kg"]) == (80, 80)
+    client.put("/api/measurements", headers=h, json={"weight_kg": 83})
+    client.post("/api/profile/target-weight", headers=h, json={"target_weight_kg": 78})
+    p = client.get("/api/profile", headers=h).json()
+    assert (p["weight_goal_start_kg"], p["target_weight_kg"]) == (83, 78)
+    client.post("/api/profile/target-weight", headers=h, json={"target_weight_kg": 78})
+    assert client.get("/api/profile", headers=h).json()["weight_goal_start_kg"] == 83
+    client.post("/api/profile/target-weight", headers=h, json={"target_weight_kg": None})
+    assert client.get("/api/profile", headers=h).json()["weight_goal_start_kg"] is None

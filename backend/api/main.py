@@ -22,6 +22,7 @@ from backend.core.config import settings
 from backend.core.search import alternatives, first_words, fuzzy_match, has_word, norm, starts_with_word, typo_pool, word_start
 from backend.core.gamification import MIN_WORKOUT_MINUTES, MIN_WORKOUT_SETS, level_progress
 from backend.core.nutrition import daily_targets
+from backend.core.weight_goal import set_weight_goal
 from backend.core.plan import MARK
 from backend.core.training_feedback import ADAPTIVE_PROGRAM, decide as training_feedback
 from backend.core.training_block_review import build_block_review
@@ -154,7 +155,8 @@ def profile_out(profile: Profile | None, trained: bool = False) -> dict | None:
         return None
     data = ProfileIn.model_validate(profile, from_attributes=True).model_dump()
     base = daily_targets(**{k: data[k] for k in BASE_FIELDS}, calories=profile.kcal_override)
-    return {**data, "target_weight_kg": profile.target_weight_kg, "kcal_override": profile.kcal_override,
+    return {**data, "target_weight_kg": profile.target_weight_kg, "weight_goal_start_kg": profile.weight_goal_start_kg,
+            "weight_goal_started_on": profile.weight_goal_started_on, "kcal_override": profile.kcal_override,
             "targets": for_day(profile, base, trained), "targets_base": base,
             "t_tip": body_facts.weight_tip(profile.sex, profile.weight_kg, profile.height_cm)}
 
@@ -321,6 +323,8 @@ async def save_profile(
     if existing and existing.goal != body.goal:
         profile.kcal_override = None  # an accepted norm was for the old goal
         profile.kcal_auto_at = None  # and the data-based one is recalculated for the new goal at the next chance
+    if "target_weight_kg" in data:
+        set_weight_goal(profile, data.pop("target_weight_kg"), body.weight_kg)
     for k, v in data.items():
         setattr(profile, k, v)
     session.add(profile)
@@ -1145,7 +1149,7 @@ async def save_measurement(
             )
         )
         profile = await session.get(Profile, user.id)
-        if profile and (latest is None or day >= latest):
+        if profile and (latest is None or day >= latest) and (profile.weight_goal_started_on is None or day >= profile.weight_goal_started_on):
             profile.weight_kg = body.weight_kg
     await session.commit()
     # XP for today's weigh-in only: filling in past dates is history, not a daily habit (and would farm XP)
@@ -1175,7 +1179,17 @@ async def delete_measurement(
     if m is None or m.user_id != user.id:
         raise HTTPException(404, "Замер не найден")
     day = m.measured_on
+    removed_weight = m.weight_kg
+    profile = await session.get(Profile, user.id) if removed_weight is not None else None
     await session.delete(m)
+    if profile and profile.weight_goal_start_kg is not None and profile.weight_goal_started_on is not None and day >= profile.weight_goal_started_on and profile.weight_kg == removed_weight:
+        await session.flush()
+        latest = (await session.execute(select(BodyMeasurement.measured_on, BodyMeasurement.weight_kg).where(
+            BodyMeasurement.user_id == user.id, BodyMeasurement.weight_kg.is_not(None),
+            BodyMeasurement.measured_on >= profile.weight_goal_started_on
+        ).order_by(BodyMeasurement.measured_on.desc()).limit(1))).first()
+        if latest is None or latest.measured_on <= day:
+            profile.weight_kg = latest.weight_kg if latest else profile.weight_goal_start_kg
     await session.commit()
     if not await session.scalar(select(BodyMeasurement.id).where(BodyMeasurement.user_id == user.id, BodyMeasurement.measured_on == day)):
         await revoke_xp(session, user.id, f"measure:{day}")  # weigh, delete, weigh again doesn't pay twice

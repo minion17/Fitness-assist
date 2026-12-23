@@ -14,6 +14,7 @@ from sqlalchemy import func, select
 from backend.api.deps import get_or_create_user, telegram_user
 from backend.api.stats import daily_series
 from backend.core import clock
+from backend.core.weight_goal import set_weight_goal
 from backend.core.nutrition import MIN_CALORIES, OLD_GOALS, daily_targets, goal_calories, maintenance
 from backend.database.db import AsyncSession, get_session
 from backend.database.models import BodyMeasurement, Profile
@@ -237,6 +238,6 @@ async def target_weight(body: TargetWeight, tg: dict = Depends(telegram_user), s
     profile = await session.get(Profile, user.id)
     if profile is None:
         raise HTTPException(404, "Сначала заполни анкету")
-    profile.target_weight_kg = body.target_weight_kg
+    set_weight_goal(profile, body.target_weight_kg, profile.weight_kg)
     await session.commit()
     return {"target_weight_kg": profile.target_weight_kg}

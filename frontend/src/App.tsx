@@ -170,29 +170,36 @@ function Avatar() {
 }
 
 /** «Мои данные»: where the person is and where they are heading: the body now and the body they chose, and the weight between. */
-function GoalPath({ data, weights }: { data: ProfileData; weights: number[] }) {
-  const now = weights.length ? weights[weights.length - 1] : data.weight_kg
-  const start = weights.length ? weights[0] : data.weight_kg
+export function GoalPath({ data, weights }: { data: ProfileData; weights: number[] }) {
+  // The server records the weight when the goal is set and updates current weight after each weigh-in.
+  // Legacy cached profiles can still show the recorded history until the new server fields arrive.
+  const knownStart=data.weight_goal_start_kg
+  const now = knownStart!=null ? data.weight_kg : weights.at(-1) ?? data.weight_kg
+  const start = knownStart ?? weights[0] ?? data.weight_kg
   const goal = data.target_weight_kg
   const bodies = data.body_now != null && data.body_target != null
-  if (!bodies && !goal) return null
-  const span = goal != null ? start - goal : 0
-  const done = goal == null ? 0 : Math.abs(span) < 0.1 ? 1 : Math.max(0, Math.min(1, (start - now) / span))
-  const left = goal == null ? 0 : Math.abs(now - goal)
-  const fmtKg = (n: number) => n.toLocaleString('ru-RU', { maximumFractionDigits: 1 })
-  return (
-    <div className="goal-path" aria-label="Путь к цели">
-      {bodies && <div className="goal-path-bodies">
-        <figure><BodyFigure sex={data.sex} level={data.body_now!} label="Сейчас" /><figcaption>Сейчас</figcaption></figure>
-        <span className="goal-path-arrow" aria-hidden="true"><Chevron dir="right" /><Chevron dir="right" /><Chevron dir="right" /></span>
-        <figure className="is-target"><BodyFigure sex={data.sex} level={targetAvatar(data.body_target!)} label="Цель" /><figcaption>Цель</figcaption></figure>
-      </div>}
-      {goal != null && <div className="goal-path-weight">
-        <div className="goal-path-labels"><b>{fmtKg(now)} кг</b><span>{left < 0.1 ? 'цель достигнута' : `осталось ${fmtKg(left)} кг`}</span><b>{fmtKg(goal)} кг</b></div>
-        <div className="goal-path-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(done * 100)} aria-label="Путь к цели по весу"><i style={{ width: `${done * 100}%` }} /></div>
-      </div>}
-    </div>
-  )
+  if (!bodies && goal==null) return null
+  const span=goal==null?0:goal-start
+  const maintenance=Math.abs(span)<0.05
+  const done=goal==null||maintenance?0:Math.max(0,Math.min(1,(now-start)/span))
+  const pct=done>=1?100:Math.min(99,Math.round(done*100))
+  const fmtKg=(n:number)=>n.toLocaleString('ru-RU',{maximumFractionDigits:1})
+  const delta=goal==null?0:now-goal
+  const atGoal=Math.abs(delta)<0.05
+  const status=atGoal?'Целевой вес':maintenance?`Отклонение ${fmtKg(Math.abs(delta))} кг`:done>=1?`Цель пройдена · ${fmtKg(Math.abs(delta))} кг`:`Осталось ${fmtKg(Math.abs(delta))} кг`
+  return <div className="goal-path" aria-label="Путь к цели">
+    {bodies&&<div className="goal-path-bodies">
+      <figure><div className="goal-figure-crop"><BodyFigure sex={data.sex} level={data.body_now!} label="Сейчас"/></div><figcaption>Сейчас</figcaption></figure>
+      <span className="goal-path-arrow" aria-hidden="true"><Chevron dir="right"/><Chevron dir="right"/><Chevron dir="right"/></span>
+      <figure className="is-target"><div className="goal-figure-crop"><BodyFigure sex={data.sex} level={targetAvatar(data.body_target!)} label="Цель"/></div><figcaption>Цель</figcaption></figure>
+    </div>}
+    {goal!=null&&<div className="goal-path-weight">
+      <div className="goal-path-progress-head"><span>{maintenance?'Поддержание веса':'Прогресс по весу'}</span><strong>{maintenance?(atGoal?'В цели':'Вне цели'):`${pct}%`}</strong></div>
+      <div className="goal-path-labels"><b>{fmtKg(start)} кг<small>Старт</small></b><span><b>{fmtKg(now)} кг</b><small>Сейчас</small></span><b>{fmtKg(goal)} кг<small>Цель</small></b></div>
+      {maintenance?<div className="goal-path-track" aria-hidden="true"><i style={{width:atGoal?'100%':'0%'}}/></div>:<div className="goal-path-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Путь к цели по весу"><i style={{width:`${done*100}%`}}/></div>}
+      <p className="goal-path-status">{status}</p>
+    </div>}
+  </div>
 }
 
 function ShareProgress() {
@@ -768,7 +775,7 @@ function NextlyApp() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(p),
     })
-    const resultProfile = saved ?? { ...p, targets: calculateTargets(p) }
+    const resultProfile = saved ?? { ...p, weight_goal_start_kg: p.target_weight_kg==null?null:me?.target_weight_kg===p.target_weight_kg?me?.weight_goal_start_kg??p.weight_kg:p.weight_kg, targets: calculateTargets(p) }
     setMe(resultProfile)
     let recommendation: Recommendation | null = null
     if (saved) {

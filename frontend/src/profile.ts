@@ -31,6 +31,8 @@ export type ProfileData = {
   place?: 'home' | 'gym' | 'gym_s' | 'outdoor' | null
   focus?: string[] | null
   target_weight_kg?: number | null
+  weight_goal_start_kg?: number | null
+  weight_goal_started_on?: string | null
   training_days?: number[] | null // weekdays, 0 = Mon
   target_date?: string | null // ISO date, optional
   targets?: Targets

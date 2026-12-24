@@ -10,6 +10,7 @@ import {accountOwner} from './accountCache'
 import { confirmClosing, keepAwake } from './device'
 import HomeScreenOffer from './HomeScreenOffer'
 import UpdateNotice from './UpdateNotice'
+import { mobileWarmAllowed } from './mobilePerf'
 import MascotSettings, { Mascot } from './Mascot'
 import { avatarChoice, readAvatarPick, readMascotSkin } from './mascotSkins'
 import BodyFigure from './BodyFigure'
@@ -848,11 +849,13 @@ function NextlyApp() {
     })
   }
   useEffect(() => {
-    // the other tabs' code loads while the phone is idle: the first switch to them doesn't wait for the network
-    const load = () => { import('./Workouts'); import('./MealPlan'); import('./MealDay'); import('./mealCatalog') }
-    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number }
+    // Warm only the most-used lazy screen on a good link. The service worker
+    // keeps immutable files for offline use; compile the large meal catalogue on demand.
+    if (!mobileWarmAllowed()) return
+    const load = () => { if (mobileWarmAllowed()) void import('./Workouts').catch(() => {}) }
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number; cancelIdleCallback?: (id: number) => void }
     const id = w.requestIdleCallback ? w.requestIdleCallback(load) : window.setTimeout(load, 1500)
-    return () => { if (!w.requestIdleCallback) clearTimeout(id) }
+    return () => { if (w.requestIdleCallback) w.cancelIdleCallback?.(id); else clearTimeout(id) }
   }, [])
 
   async function saveProfile(p: ProfileData) {

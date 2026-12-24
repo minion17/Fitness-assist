@@ -20,48 +20,62 @@ export default function Scanner({ onCode, onPhoto, onManual, onClose, note }: {
 
   useEffect(() => {
     let stream: MediaStream | null = null
-    let stopped = false
+    let mounted = true, terminal = false, starting = false
+    let generation = 0
+    let timer: ReturnType<typeof setTimeout> | null = null
     const canvas = document.createElement('canvas')
-
-    async function loop() {
-      const v = video.current
-      if (stopped || !v) return
-      if (v.readyState >= 2 && v.videoWidth) {
-        // only the band inside the frame: smaller image, faster decode, fewer stray codes
-        const w = Math.round(v.videoWidth * 0.8), h = Math.round(v.videoHeight * 0.5)
-        canvas.width = w
-        canvas.height = h
-        const ctx = canvas.getContext('2d', { willReadFrequently: true })!
-        ctx.drawImage(v, (v.videoWidth - w) / 2, (v.videoHeight - h) / 2, w, h, 0, 0, w, h)
-        const code = await readBarcode(ctx.getImageData(0, 0, w, h)).catch(() => null)
-        if (code && !stopped) {
-          stopped = true
-          haptic('success')
-          onCodeRef.current(code)
-          return
-        }
-      }
-      setTimeout(loop, 150)
+    const stopTracks = (source: MediaStream | null) => source?.getTracks().forEach(t => t.stop())
+    function stop() {
+      generation++
+      if (timer !== null) clearTimeout(timer)
+      timer = null
+      stopTracks(stream); stream = null
+      if (video.current) video.current.srcObject = null
     }
-
-    ;(async () => {
+    function fail(message: string) { terminal = true; stop(); if (mounted) setError(message) }
+    const fallback = 'Камера недоступна в этой версии Telegram. Выбери фото штрихкода или введи цифры.'
+    const pageVisible = () => document.visibilityState !== 'hidden'
+    const valid = (g: number) => mounted && !terminal && g === generation && pageVisible()
+    async function loop(g: number, readyDeadline: number) {
+      const v = video.current
+      if (!valid(g) || !v) return
+      try {
+        if (v.readyState >= 2 && v.videoWidth && v.videoHeight) {
+          const w = Math.round(v.videoWidth * 0.8), h = Math.round(v.videoHeight * 0.5)
+          canvas.width = w; canvas.height = h
+          const ctx = canvas.getContext('2d', { willReadFrequently: true })
+          if (!ctx) { fail(fallback); return }
+          ctx.drawImage(v, (v.videoWidth - w) / 2, (v.videoHeight - h) / 2, w, h, 0, 0, w, h)
+          const code = await readBarcode(ctx.getImageData(0, 0, w, h))
+          if (!valid(g)) return
+          if (code) { terminal = true; stop(); haptic('success'); onCodeRef.current(code); return }
+        } else if (Date.now() >= readyDeadline) { fail(fallback); return }
+      } catch { if (valid(g)) fail(fallback); return }
+      if (valid(g)) timer = setTimeout(() => { void loop(g, readyDeadline) }, 150)
+    }
+    async function start() {
+      if (!mounted || terminal || starting || stream || !pageVisible()) return
+      starting = true
+      const g = ++generation
       try {
         if (!navigator.mediaDevices?.getUserMedia) throw new Error('unsupported')
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false,
-        })
-        if (stopped) return
-        video.current!.srcObject = stream
-        await video.current!.play().catch(() => {})
-        loop()
+        const source = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false})
+        // Permission can arrive after this screen closed or entered background.
+        if (!valid(g) || !video.current) { stopTracks(source); return }
+        stream = source; video.current.srcObject = source; await video.current.play()
+        if (valid(g)) void loop(g, Date.now() + 8000)
       } catch (e) {
+        if (!valid(g)) return
         const denied = e instanceof DOMException && e.name === 'NotAllowedError'
-        setError(denied
-          ? 'Нет доступа к камере. Разреши его Telegram в настройках телефона или выбери фото.'
-          : 'Камера недоступна в этой версии Telegram. Выбери фото штрихкода или введи цифры.')
+        fail(denied ? 'Нет доступа к камере. Разреши его Telegram в настройках телефона или выбери фото.' : fallback)
+      } finally {
+        starting = false
+        if (mounted && !terminal && g !== generation && pageVisible()) void start()
       }
-    })()
-    return () => { stopped = true; stream?.getTracks().forEach((t) => t.stop()) }
+    }
+    const visibility = () => pageVisible() ? void start() : stop()
+    document.addEventListener('visibilitychange', visibility); void start()
+    return () => { mounted = false; stop(); document.removeEventListener('visibilitychange', visibility) }
   }, [])
 
   return (

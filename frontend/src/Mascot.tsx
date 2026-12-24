@@ -3,6 +3,18 @@ import { useBack } from './back'
 import { MASCOT_SKINS, MASCOT_EMOTIONS, AVATAR_CHOICES, readAvatarPick, saveAvatarPick, readMascotSkin, saveMascotSkin, mascotImage, mascotLoop, type MascotEmotion } from './mascotSkins'
 
 const HELLO_MS = 2600 // one wave
+// Browser-gated motion only; preserve the exact existing artwork.
+const saveData = () => Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData)
+const useStillWhenHidden = () => {
+  const [still, setStill] = useState(() => document.visibilityState === 'hidden' || saveData())
+  useEffect(() => {
+    const update = () => setStill(document.visibilityState === 'hidden' || saveData())
+    const connection = (navigator as Navigator & { connection?: EventTarget }).connection
+    document.addEventListener('visibilitychange', update); connection?.addEventListener?.('change', update)
+    return () => { document.removeEventListener('visibilitychange', update); connection?.removeEventListener?.('change', update) }
+  }, [])
+  return still
+}
 
 export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, decorative, action }: {
   progress?: number; skin?: typeof MASCOT_SKINS[number]; emotion?: MascotEmotion; decorative?: boolean
@@ -11,6 +23,8 @@ export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, decorat
   const [taps, setTaps] = useState(0)
   const [hello, setHello] = useState(false)
   const [loaded, setLoaded] = useState('')
+  const [failedLoop, setFailedLoop] = useState('')
+  const preferStill = useStillWhenHidden()
   useEffect(() => {
     if (!hello) return
     const t = setTimeout(() => setHello(false), HELLO_MS)
@@ -18,8 +32,9 @@ export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, decorat
   }, [hello, taps])
   const sleeping = emotion === 'rest'
   const mood = hello && !sleeping ? 'happy' : emotion
-  const src = mascotLoop(skin, mood)
+  const loop = mascotLoop(skin, mood)
   const still = mascotImage(skin, mood)
+  const src = preferStill || failedLoop === loop ? still : loop
   const tap = () => { if (sleeping) return; setTaps(v => v + 1); setHello(true) }
   const Tag = decorative ? 'span' : 'button'
   const controls = decorative ? { 'aria-hidden': true } : { 'aria-label': action?.label ?? 'Некс: помахать', onClick: action?.onClick ?? tap }
@@ -28,7 +43,7 @@ export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, decorat
     <span className="mascot-art"><picture className="mascot-figure">
       <source media="(prefers-reduced-motion: reduce)" srcSet={still} />
       {/* the light picture stands in while the loop loads */}
-      <img src={src} onLoad={() => setLoaded(src)} alt="Некс" width={448} height={448} style={loaded === src ? undefined : { backgroundImage: `url(${still})` }} />
+      <img src={src} onLoad={() => setLoaded(src)} onError={() => { if (src === loop) setFailedLoop(loop) }} alt="Некс" width={448} height={448} style={loaded === src ? undefined : { backgroundImage: `url(${still})` }} />
     </picture></span>
   </Tag>
 }

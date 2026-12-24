@@ -6,7 +6,7 @@ export type Unit = { label: string; g: number } // grams in one unit
 export function unitsFor(p: Product): Unit[] {
   const out: Unit[] = [{ label: 'г', g: 1 }]
   const add = (label: string | null | undefined, g: number | null | undefined) => {
-    if (label && g && g > 0 && !out.some((u) => u.label === label)) out.push({ label, g })
+    if (label && typeof g === 'number' && Number.isFinite(g) && g > 0 && !out.some((u) => u.label === label)) out.push({ label, g })
   }
   add(p.piece_name ?? 'шт', p.piece_g)
   add(p.portion_name ?? 'порция', p.portion_g)
@@ -29,10 +29,10 @@ export function defaultAmount(p: Product): { unit: Unit; qty: number } {
 }
 
 /** "1,5" for display */
-export const fmtQty = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',')
+export const fmtQty = (n: number) => String(Math.round(n * 1000000) / 1000000).replace('.', ',')
 
 // "яйцо 2", "гречка 150", "молоко 200 мл", "2 банана", "сметана 1 ст. л." -> the search text and the amount
-const AMOUNT = /(^|\s)(\d+(?:[.,]\d+)?)\s*(шт\S*|штук\S*|кг|гр?\.?|грамм\S*|мл|л|литр\S*|стакан\S*|ст\.?\s?л\.?|ч\.?\s?л\.?|ложк\S*|ломтик\S*|кус\S*|порци\S*|упак\S*|бутыл\S*|банк\S*)?(?=\s|$)/i
+const AMOUNT = /(^|\s)([+-]?\d+(?:[.,]\d+)?)\s*(шт\S*|штук\S*|кг|гр?\.?|грамм\S*|мл|л|литр\S*|стакан\S*|ст\.?\s?л\.?|ч\.?\s?л\.?|ложк\S*|ломтик\S*|кус\S*|порци\S*|упак\S*|бутыл\S*|банк\S*)?(?=\s|$)/i
 
 export type Wanted = { qty: number; unit: string | null } // unit as typed, null = just a number
 
@@ -64,11 +64,11 @@ export function applyWanted(p: Product, w: Wanted): { unit: Unit; qty: number } 
   if (!u) {
     if (w.qty >= 20) return { unit: by('мл') ?? us[0], qty: w.qty } // "гречка 150" — grams; a drink — ml
     const one = piece ?? portion // "яйцо 2" — pieces, if the product has them
-    return one && (Number.isInteger(w.qty) || w.qty === 0.5) && w.qty <= 10 ? { unit: one, qty: w.qty } : null
+    return one && w.qty <= 10 ? {unit:one,qty:w.qty} : null
   }
   if (/^г|^грамм/.test(u)) return { unit: us[0], qty: w.qty }
   if (u === 'кг' || u.startsWith('кило')) return { unit: us[0], qty: w.qty * 1000 }
-  if (u === 'мл') return by('мл') ? { unit: by('мл')!, qty: w.qty } : { unit: us[0], qty: w.qty }
+  if (u === 'мл') return by('мл') ? { unit: by('мл')!, qty: w.qty } : null
   if (u === 'л' || u.startsWith('литр')) return by('мл') ? { unit: by('мл')!, qty: w.qty * 1000 } : null
   const found =
     u.startsWith('стакан') || u.startsWith('кружк') || u.startsWith('чашк') ? by('стакан')

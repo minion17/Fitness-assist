@@ -15,7 +15,7 @@ import Consent, { PrivacyCard } from './Consent'
 
 vi.mock('./telegram', () => {
   class ApiError extends Error { status: number; constructor(status: number, msg: string) { super(msg); this.status = status } }
-  return { api: vi.fn(), publicGet: vi.fn(), postJson: (b: unknown) => ({ method: 'POST', body: JSON.stringify(b) }), ApiError, tg: undefined, tgUser: undefined }
+  return { api: vi.fn(), publicGet: vi.fn(), postJson: (b: unknown) => ({ method: 'POST', body: JSON.stringify(b) }), ApiError, tg: undefined, tgUser: {id:731} }
 })
 vi.mock('./MuscleReadiness', () => ({ default: () => null }))
 vi.mock('./trainingToday', () => ({ trainingToday: async () => null })) // its own request would shift the API calls these tests count (training.test.tsx)
@@ -523,13 +523,13 @@ test('habits: one tap ticks today, a server error puts it back', async () => {
   // no connection at all: the tick stays and waits in the offline queue
   onChange.mockReset()
   const onQueued = vi.fn()
-  localStorage.removeItem('setly-offline-queue')
+  localStorage.removeItem('setly-offline-queue:731')
   apiMock.mockRejectedValueOnce(new TypeError('Failed to fetch'))
   render(<Habits onBack={vi.fn()} habits={[{ ...sleep, title: 'Растяжка', id: 5 }]} onChange={onChange} onQueued={onQueued} />)
   fireEvent.click(screen.getByRole('button', { name: /Растяжка/ }))
   await waitFor(() => expect(onQueued).toHaveBeenCalled())
   expect(onChange).toHaveBeenCalledTimes(1) // only the instant tick, not taken back
-  expect(JSON.parse(localStorage.getItem('setly-offline-queue')!)[0].path).toBe('/api/habits/5/check')
+  expect(JSON.parse(localStorage.getItem('setly-offline-queue:731')!)[0].path).toBe('/api/habits/5/check')
 })
 
 test('habits: empty list offers to set them up with presets', async () => {
@@ -611,7 +611,7 @@ test('search: an amount in the query opens the product with it; brands of one pr
 
   fireEvent.change(screen.getByPlaceholderText(/Поиск/), { target: { value: 'яйцо 2' } })
   const row = await screen.findByRole('button', { name: /^Яйцо куриное/ }, { timeout: 2000 })
-  expect(row.parentElement!.textContent).toContain('173 ккал') // 2 × 55 g
+  expect(row.parentElement!.textContent).toContain('172,7 ккал') // 2 × 55 g, display one decimal
   expect(screen.getByRole('button', { name: 'Добавить 2 шт: Яйцо куриное' })).toBeTruthy()
   expect(publicGetMock).toHaveBeenCalledWith(`/api/products/search?q=${encodeURIComponent('яйцо 2')}&quiet=1`) // tried whole first
   fireEvent.click(row)

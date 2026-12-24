@@ -12,7 +12,7 @@ export type Product = Macros & {
 export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack'
 export const MEALS: Record<MealType, string> = { breakfast: 'Завтрак', lunch: 'Обед', dinner: 'Ужин', snack: 'Перекус' }
 
-export type FoodItem = Macros & { id: number; meal_type: MealType; snack_slot?: string | null; amount_g: number; logged_at: string; product: Product; unit?: string | null; qty?: number | null }
+export type FoodItem = Macros & { id: number; client_request_id?: string | null; meal_type: MealType; snack_slot?: string | null; amount_g: number; logged_at: string; product: Product; unit?: string | null; qty?: number | null }
 export type FoodDay = { date: string; items: FoodItem[]; totals: Macros }
 
 export type PlannedExercise = {

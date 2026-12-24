@@ -1,8 +1,10 @@
-import { beforeEach, expect, test } from 'vitest'
+import { beforeEach, expect, test, vi } from 'vitest'
 import { ApiError } from './telegram'
-import { cancel, enqueue, flush, localId, pending, real, unreachable, waitingOn } from './offline'
+import { cancel, enqueue, flush, localId, pending, real, unreachable, waitingOn, hasUnownedQueue } from './offline'
 
-beforeEach(() => localStorage.clear())
+const owner=vi.hoisted(()=>({id:101 as number|null}))
+vi.mock('./telegram',async orig=>{const actual=await orig<typeof import('./telegram')>();return {...actual,get tgUser(){return owner.id===null?undefined:{id:owner.id}}}})
+beforeEach(()=>{localStorage.clear();owner.id=101})
 
 const food = (n: number) => ({ path: '/api/food-logs', body: { n }, name: String(n), kind: 'food' as const })
 
@@ -56,13 +58,48 @@ test('a record whose parent was refused is dropped, not stuck', async () => {
   expect(pending()).toEqual([])
 })
 
-test('the first, food-only queue is carried over', () => {
-  localStorage.setItem('setly-food-queue', JSON.stringify([{ name: 'Творог', body: { product_id: 1 } }]))
-  expect(pending()).toEqual([{ path: '/api/food-logs', body: { product_id: 1 }, name: 'Творог', kind: 'food' }])
-  expect(localStorage.getItem('setly-food-queue')).toBeNull()
+test('legacy ownerless queue is quarantined, no accidental migration to a new account',()=>{
+  const legacy=JSON.stringify([{name:'Творог',body:{product_id:1}}])
+  localStorage.setItem('setly-food-queue',legacy);localStorage.setItem('setly-offline-queue',legacy)
+  expect(pending()).toEqual([]);expect(hasUnownedQueue()).toBe(true)
+  expect(localStorage.getItem('setly-food-queue')).toBe(legacy);expect(localStorage.getItem('setly-offline-queue')).toBe(legacy)
+})
+test('queued food and ID mapping are isolated to the signed account; guests cannot replay',async()=>{
+  enqueue({...food(1),local:-1})
+  owner.id=102;expect(pending()).toEqual([])
+  const send=vi.fn().mockResolvedValue({id:42})
+  expect(await flush(send)).toBe(0)
+  enqueue({...food(2),local:-1});await flush(send);expect(real(-1)).toBe(42)
+  owner.id=101;expect(real(-1)).toBe(-1);expect(pending().map(j=>j.name)).toEqual(['1'])
+  owner.id=null;expect(pending()).toEqual([]);expect(enqueue(food(3))).toBe(false);expect(await flush(send)).toBe(0)
 })
 
 test('a tunnel HTML page never reaches the user as an error text', () => {
   expect(new ApiError(404, '<html><head><title>Туннель не найден</title></head></html>').message).toBe('Нет связи с сервером. Попробуй через минуту')
   expect(new ApiError(422, '{"detail":"Слишком много"}').message).toBe('Слишком много')
+})
+
+test('adding a food while another job is in flight does not lose the new queued record', async()=>{
+  enqueue(food(1))
+  let release!:()=>void
+  const gate=new Promise<void>(r=>{release=r}),sent:number[]=[]
+  const run=flush(async(_path,init)=>{const n=JSON.parse(String(init.body)).n;sent.push(n);if(n===1)await gate})
+  enqueue(food(2)); release();await run
+  expect(sent).toEqual([1,2]);expect(pending()).toEqual([])
+})
+test('two overlapping queue flushes do not send the same record twice',async()=>{
+  enqueue(food(1))
+  let release!:()=>void
+  const gate=new Promise<void>(r=>{release=r}),calls:string[]=[]
+  const send=async(path:string)=>{calls.push(path);await gate}
+  const a=flush(send),b=flush(send);release();await Promise.all([a,b])
+  expect(calls).toEqual(['/api/food-logs'])
+})
+test('food undo queued during an in-flight replay stays behind that exact POST',async()=>{
+  enqueue({path:'/api/food-logs',local:-100,kind:'food',body:{client_request_id:'demo-uuid'}})
+  let release!:()=>void
+  const gate=new Promise<void>(r=>{release=r}),paths:string[]=[]
+  const run=flush(async(path)=>{paths.push(path);if(path==='/api/food-logs')await gate;return {id:25}})
+  enqueue({path:'/api/food-logs/by-request/demo-uuid',method:'DELETE',kind:'food'})
+  release();await run;expect(paths).toEqual(['/api/food-logs','/api/food-logs/by-request/demo-uuid'])
 })

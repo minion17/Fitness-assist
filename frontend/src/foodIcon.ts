@@ -1,7 +1,7 @@
 // An emoji for a product by its name/category: the diary reads faster with a picture per line.
 const RULES: [RegExp, string][] = [
   [/пицц/, '🍕'], [/бургер|шаурм|сэндвич|ролл|хот-?дог/, '🍔'], [/суши|сашими/, '🍣'], [/суп|борщ|щи\b|солянк/, '🍲'],
-  [/кофе|капучино|латте|эспрессо|американо/, '☕'], [/чай/, '🍵'], [/сок|морс|компот|лимонад|кола|газиров/, '🧃'], [/пиво|вино/, '🍷'],
+  [/кофе|капучино|латте|эспрессо|американо/, '☕'], [/чай/, '🍵'], [/сок|морс|компот|лимонад|газиров|напитк|(?:^|[^\p{L}])(?:кола|колы|пепси|pepsi|cola)(?=$|[^\p{L}])/u, '🧃'], [/пиво|вино/, '🍷'],
   [/шоколад|конфет|печень|торт|пирожн|вафл|мороженое|десерт|пончик/, '🍫'], [/мёд|мед\b|варень|сахар/, '🍯'],
   // dishes first ("овсянка на молоке" is porridge, not milk)
   [/овсян|каш|мюсли|гранол|хлопь|гречк|киноа|булгур|пшен|перлов|кускус/, '🥣'], [/рис/, '🍚'], [/макарон|паст|спагет|лапш/, '🍝'],
@@ -17,7 +17,10 @@ const RULES: [RegExp, string][] = [
 
 export function foodIcon(name: string, category?: string | null): string {
   const normalized = (text: string) => text.toLowerCase().replace(/ё/g, 'е')
-  return RULES.find(([re]) => re.test(normalized(name)))?.[1]
+  const title = normalized(name), group = normalized(category ?? '')
+  // A flavour is not the product itself.
+  if (/спортивн.*питан/.test(group) && /протеин|гейнер|креатин|коллаген|аминокислот|изотоник|батончик/.test(title)) return '💪'
+  return RULES.find(([re]) => re.test(title))?.[1]
     ?? RULES.find(([re]) => re.test(normalized(category ?? '')))?.[1] ?? '🍽'
 }
 

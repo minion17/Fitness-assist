@@ -258,6 +258,7 @@ SUMMARY_SYSTEM = """Ты доброжелательный фитнес-помо�
 
 
 async def summary_data(session: AsyncSession, user: User, period: str) -> str:
+    from backend.database.food_history import snapshot_of, amount_nutrients
     today = clock.today()
     days = 1 if period == "day" else 7
     start = day_start(today - timedelta(days=days - 1))
@@ -285,10 +286,11 @@ async def summary_data(session: AsyncSession, user: User, period: str) -> str:
     products = {p.id: p for p in (await session.scalars(select(Product).where(Product.id.in_(ids)))).all()} if ids else {}
     by_day: dict[date, dict] = {}
     for l in logs:
-        p, k = products[l.product_id], l.amount_g / 100
+        snap = snapshot_of(l, products[l.product_id])
+        n = amount_nutrients(snap, l.amount_g)
         d = by_day.setdefault(l.logged_at.astimezone(clock.tz()).date(), {"kcal": 0, "p": 0, "f": 0, "c": 0, "items": []})
-        d["kcal"] += p.kcal * k; d["p"] += p.protein_g * k; d["f"] += p.fat_g * k; d["c"] += p.carbs_g * k
-        d["items"].append(f"{p.name} {round(l.amount_g)} г")
+        d["kcal"] += n["kcal"]; d["p"] += n["protein_g"]; d["f"] += n["fat_g"]; d["c"] += n["carbs_g"]
+        d["items"].append(f"{snap['name']} {round(l.amount_g)} г")
     if by_day:
         for d, v in sorted(by_day.items()):
             extra = f"; продукты: {', '.join(v['items'][:15])}" if period == "day" else ""

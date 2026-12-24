@@ -300,7 +300,9 @@ async def card_text(session, user: User, profile: Profile | None, meal: str, ids
     """The card for these entries as they are in the diary now (moved or deleted elsewhere is taken into account)."""
     logs = list(await session.scalars(select(FoodLog).options(selectinload(FoodLog.product))
                                       .where(FoodLog.id.in_(ids or [0]), FoodLog.user_id == user.id).order_by(FoodLog.id)))
-    rows = [(l.product.name, l.amount_g, l.product.kcal, l.product.protein_g, l.product.fat_g, l.product.carbs_g) for l in logs]
+    from backend.database.food_history import snapshot_of
+    rows = [(snap["name"], l.amount_g, snap["kcal"], snap["protein_g"], snap["fat_g"], snap["carbs_g"])
+            for l in logs for snap in [snapshot_of(l, l.product)]]
     return logged_text(meal, rows, await day_kcal(session, user), await today_targets(session, user, profile), note), [l.id for l in logs]
 
 

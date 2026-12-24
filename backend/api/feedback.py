@@ -34,9 +34,14 @@ async def build_export(session: AsyncSession, user: User) -> bytes:
     r1 = lambda x: round(x, 1)  # noqa: E731
     food = list(await session.scalars(select(FoodLog).options(selectinload(FoodLog.product))
                                       .where(FoodLog.user_id == user.id).order_by(FoodLog.logged_at)))
-    food_rows = [[clock.local(f.logged_at).strftime("%Y-%m-%d %H:%M"), MEALS_RU.get(f.meal_type, f.meal_type), f.product.name,
-                  f.product.brand or "", r1(f.amount_g), r1(f.product.kcal * f.amount_g / 100), r1(f.product.protein_g * f.amount_g / 100),
-                  r1(f.product.fat_g * f.amount_g / 100), r1(f.product.carbs_g * f.amount_g / 100)] for f in food]
+    from backend.database.food_history import snapshot_of, amount_nutrients
+    food_rows = []
+    for f in food:
+        snap = snapshot_of(f, f.product)
+        n = amount_nutrients(snap, f.amount_g)
+        food_rows.append([clock.local(f.logged_at).strftime("%Y-%m-%d %H:%M"),
+                          MEALS_RU.get(f.meal_type, f.meal_type), snap["name"], snap["brand"] or "",
+                          r1(f.amount_g), *(r1(n[k]) for k in ("kcal", "protein_g", "fat_g", "carbs_g"))])
     body = list(await session.scalars(select(BodyMeasurement).where(BodyMeasurement.user_id == user.id).order_by(BodyMeasurement.measured_on)))
     body_rows = [[m.measured_on.isoformat(), m.weight_kg or "", m.waist_cm or "", m.chest_cm or "", m.hips_cm or "", m.body_fat_pct or ""] for m in body]
     water = list(await session.scalars(select(WaterIntake).where(WaterIntake.user_id == user.id).order_by(WaterIntake.day)))

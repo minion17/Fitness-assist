@@ -17,3 +17,11 @@ test('specific product name outranks mixed category for its picture', () => {
   expect(foodIcon('Молоко 1%', 'Молочные продукты и яйца')).toBe('🥛')
   expect(foodIcon('Куриная грудка', 'Мясо и рыба')).toBe('🍗')
 })
+
+test('visual categories distinguish chocolate, sports powder and actual drinks', () => {
+  expect(foodIcon('Шоколад тёмный 70–85%','Сладости')).toBe('🍫')
+  expect(foodIcon('Протеин сывороточный — Молочный шоколад','Спортивное питание')).toBe('💪')
+  expect(foodIcon('Колбаса докторская','Мясо и птица')).toBe('🥩')
+  expect(foodIcon('Pepsi Zero','Напитки')).toBe('🧃')
+  expect(foodIcon('Кока-Кола Zero','Напитки')).toBe('🧃')
+})

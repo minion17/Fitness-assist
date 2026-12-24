@@ -1,56 +1,22 @@
-// Test-only private diary: never use remote storage or global account attributes.
-import { useEffect, useState } from 'react'
+// Local DEV_AUTH only, with server-backed synthetic health data. Never cache or
+// enqueue these records; old sessionStorage demos are deliberately not imported.
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { api, ApiError, tg, tgUser } from './telegram'
 
 export const SLOTS = [['morning','Утро','sunrise'], ['day','День','sun'], ['evening','Вечер','moon'], ['night','Ночь','star']] as const
 export type Slot = typeof SLOTS[number][0]
-export type SupplementPlan = { id: string; name: string; dose: string; slots: Slot[] }
-export type LegacySupplement = { id: string; name: string; dose: string; day: string; time: string }
-export type Supplement = SupplementPlan | LegacySupplement
+export type SupplementPlan = { id: string; name: string; dose: string; slots: Slot[]; times?: Partial<Record<Slot,string>> }
 export type Lab = { id: string; marker: string; day: string; value: number; unit: string; reference: string }
-// Immutable description of what was marked, distinct from the editable plan.
 export type Intake = { planId: string; slot: Slot; day: string; at: string; name: string; dose: string }
-export type Diary = { consent: boolean; labs: Lab[]; supplements: Supplement[]; intakes: Intake[] }
-
-export const emptyHealth = (): Diary => ({ consent:false, labs:[], supplements:[], intakes:[] })
-export const isSupplementHabitTitle = (title: string) => ['витамины','бады','прием бадов'].includes(title.trim().toLocaleLowerCase('ru-RU').replace(/ё/g,'е').replace(/\s+/g,' '))
+export type Diary = { consent: boolean; consent_version: string; consent_id: string | null; consent_at: string | null; day: string; labs: Lab[]; supplements: SupplementPlan[]; intakes: Intake[] }
+export const CONSENT_VERSION = 'local-test-v1'
 export const localHealthDay = () => new Date().toLocaleDateString('sv-SE')
-const key = (devId: number) => `nextly-health-preview-v1:${devId}`
-const EVENT = 'nextly-health-preview-changed'
-export const canHealthPreview = (devId: number | undefined): devId is number => !!devId && Number.isInteger(devId) && devId >= -1000 && devId <= -1 && ['127.0.0.1','localhost','[::1]'].includes(window.location.hostname)
-const validSlot = (s: unknown): s is Slot => SLOTS.some(([k])=>k===s)
-const validDay = (s: unknown): s is string => typeof s==='string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(s))
-export const isPlan = (s: Supplement): s is SupplementPlan => 'slots' in s && Array.isArray(s.slots)
-const validSupplement = (x: Supplement) => typeof x?.id==='string'&&typeof x.name==='string'&&typeof x.dose==='string'&&(isPlan(x)?x.slots.length>0&&x.slots.every(validSlot):validDay(x.day)&&typeof x.time==='string')
-const uniqueBy = <T,>(rows:T[], k:(r:T)=>string):T[] => { const seen=new Set<string>(); return rows.filter(r=>{const v=k(r);if(seen.has(v))return false;seen.add(v);return true}) }
-const intakeKey = (i: Pick<Intake,'planId'|'slot'|'day'>) => JSON.stringify([i.planId,i.slot,i.day])
-const validIntake = (x: Intake) => typeof x?.planId==='string'&&validSlot(x.slot)&&validDay(x.day)&&typeof x.at==='string'&&Number.isFinite(Date.parse(x.at))&&typeof x.name==='string'&&typeof x.dose==='string'
-
-export function readHealth(devId: number | undefined): Diary {
-  if(!canHealthPreview(devId))return emptyHealth()
-  try {
-    const s=JSON.parse(sessionStorage.getItem(key(devId))??'null')
-    if(s?.consent===true&&Array.isArray(s.labs)&&Array.isArray(s.supplements))return {
-      consent:true,
-      labs:s.labs.filter((x:Lab)=>typeof x?.id==='string'&&typeof x.marker==='string'&&typeof x.unit==='string'&&typeof x.reference==='string'&&validDay(x.day)&&Number.isFinite(x.value)),
-      supplements:uniqueBy<Supplement>(s.supplements.filter(validSupplement),s=>s.id).map(s=>isPlan(s)?{...s,slots:[...new Set(s.slots)]}:s),
-      intakes:uniqueBy<Intake>(Array.isArray(s.intakes)?s.intakes.filter(validIntake):[],intakeKey),
-    }
-  } catch { /* private mode: no records */ }
-  return emptyHealth()
-}
-export function updateHealth(devId:number|undefined, update:(current:Diary)=>Diary):boolean {
-  if(!canHealthPreview(devId))return false
-  try {
-    const next=update(readHealth(devId))
-    if (next.consent) sessionStorage.setItem(key(devId),JSON.stringify(next))
-    else sessionStorage.removeItem(key(devId))
-    window.dispatchEvent(new Event(EVENT)) // no health details in the event itself
-    return true
-  } catch { return false }
-}
+export const emptyHealth = (): Diary => ({ consent:false,consent_version:CONSENT_VERSION,consent_id:null,consent_at:null,day:localHealthDay(),labs:[],supplements:[],intakes:[] })
+export const isSupplementHabitTitle = (title: string) => ['витамины','бады','прием бадов'].includes(title.trim().toLocaleLowerCase('ru-RU').replace(/ё/g,'е').replace(/\s+/g,' '))
+export const canHealthPreview = (devId: number | undefined): devId is number => !!devId && Number.isInteger(devId) && devId >= -1000 && devId <= -1 && ['127.0.0.1','localhost','[::1]'].includes(window.location.hostname) && tgUser?.id===devId && tg?.initData===`dev=${devId}`
 
 export function todayPlan(diary: Diary, day: string) {
-  const plans=diary.consent?diary.supplements.filter(isPlan):[]
+  const plans=diary.consent?diary.supplements:[]
   const posted=diary.consent?diary.intakes.filter(i=>i.day===day):[]
   const groups=SLOTS.map(([slot,label,icon])=>{
     const rows=plans.filter(p=>p.slots.includes(slot)).map(plan=>({ plan, slot, intake:posted.find(i=>i.planId===plan.id&&i.slot===slot) }))
@@ -60,35 +26,114 @@ export function todayPlan(diary: Diary, day: string) {
   return {groups,done,total,habitDone:total>0&&done===total}
 }
 
-// Only record an active plan's current slots. Repeated "mark all" is idempotent,
-// and removing a slot doesn't delete the historical intake. A restored identical
-// slot stays marked for that day to avoid falsely suggesting it was not taken.
-export function recordSlot(devId:number|undefined, day:string, slot:Slot, planId?:string, unmark=false):boolean {
-  if(day!==localHealthDay()||!validSlot(slot))return false
-  return updateHealth(devId, data=>{
-    if (!data.consent) return data
-    const plans=data.supplements.filter(isPlan).filter(p=>p.slots.includes(slot)&&(!planId||p.id===planId))
-    const ids=new Set(plans.map(p=>p.id))
-    if(!ids.size)return data
-    if(unmark&&planId) return {...data,intakes:data.intakes.filter(i=>!(i.day===day&&i.slot===slot&&ids.has(i.planId)))}
-    const previous=new Set(data.intakes.map(intakeKey))
-    const next=plans.map(p=>({planId:p.id,slot,day,at:new Date().toISOString(),name:p.name,dose:p.dose})).filter(i=>!previous.has(intakeKey(i)))
-    return {...data,intakes:[...data.intakes,...next]}
-  })
-}
-export function useHealthPreview(devId:number|undefined) {
-  // Derive from storage on each render so changing the account cannot expose
-  // a previous account even for the one render before an effect executes.
-  const [,refresh]=useState(0)
+const PATH='/api/health-diary', EVENT='nextly-health-diary-changed'
+const GENERIC_ERROR='Не удалось подтвердить сохранение. Проверь связь и актуальные записи.'
+type Snapshot={owner:number;data:Diary}
+
+/** Account and request generations fence stale async UI results. Other mounted
+ * views reload when a mutation succeeds; events contain no health data.
+ * The default view only reads today's supplement plans/marks, never labs.
+ */
+export function useHealthPreview(devId:number|undefined, full=false) {
+  const enabled=canHealthPreview(devId)
+  const [snapshot,setSnapshot]=useState<Snapshot|null>(null)
+  const [loading,setLoading]=useState(enabled)
+  const [failed,setFailed]=useState(false)
+  const [busy,setBusy]=useState(false)
+  const source=useRef(Symbol('health-diary-view'))
+  const lifecycle=useRef(0), requests=useRef(0), writing=useRef(false)
+  const currentOwner=useRef<number|undefined>(enabled?devId:undefined)
+  currentOwner.current=enabled?devId:undefined
+
+  const sync=useCallback(async(clear=false, preserveError=false)=>{
+    if(!canHealthPreview(devId))return false
+    const life=lifecycle.current, seq=++requests.current
+    // A cross-view mutation may have revoked consent. Hide old state at once.
+    if(clear)setSnapshot(null)
+    setLoading(true)
+    if(!preserveError)setFailed(false)
+    try {
+      const result=await api<Diary>(full?PATH:`${PATH}/today`,{cache:'no-store'})
+      if(life!==lifecycle.current||seq!==requests.current||currentOwner.current!==devId||!canHealthPreview(devId))return false
+      if(!result)throw new Error('unavailable')
+      setSnapshot({owner:devId,data:result})
+      return true
+    }catch(e){
+      if(life===lifecycle.current&&seq===requests.current&&currentOwner.current===devId){
+        if(!preserveError||clear||e instanceof ApiError&&[401,403,404].includes(e.status))setSnapshot(null)
+        setFailed(true)
+      }
+      return false
+    }finally{
+      if(life===lifecycle.current&&seq===requests.current&&currentOwner.current===devId)setLoading(false)
+    }
+  },[devId,full])
+
   useEffect(()=>{
-    if(!canHealthPreview(devId))return
-    const rerender=()=>refresh(n=>n+1)
-    const clock=window.setInterval(rerender,15000)
-    window.addEventListener(EVENT,rerender)
-    window.addEventListener('focus',rerender)
-    document.addEventListener('visibilitychange',rerender)
-    return ()=>{window.clearInterval(clock);window.removeEventListener(EVENT,rerender);window.removeEventListener('focus',rerender);document.removeEventListener('visibilitychange',rerender)}
-  },[devId])
-  const data=readHealth(devId),day=localHealthDay()
-  return {data,day,...todayPlan(data,day)}
+    lifecycle.current++; requests.current++; writing.current=false
+    setSnapshot(null);setBusy(false);setFailed(false);setLoading(enabled)
+    if(!enabled)return
+    void sync(true)
+    const invalidated=(event:Event)=>{if((event as CustomEvent).detail!==source.current)void sync(true)}
+    const refresh=()=>{if(!document.hidden&&!writing.current)void sync()}
+    window.addEventListener(EVENT,invalidated)
+    window.addEventListener('focus',refresh)
+    document.addEventListener('visibilitychange',refresh)
+    const timer=window.setInterval(refresh,30000)
+    return ()=>{lifecycle.current++;requests.current++;window.removeEventListener(EVENT,invalidated);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);window.clearInterval(timer)}
+  },[enabled,sync])
+
+  const data=enabled&&snapshot?.owner===devId?snapshot.data:emptyHealth()
+  async function mutate(path:string,method:string,body?:unknown):Promise<boolean>{
+    if(!canHealthPreview(devId)||writing.current||!snapshot||snapshot.owner!==devId||!data.consent_id)return false
+    writing.current=true;setBusy(true);setFailed(false)
+    const life=lifecycle.current
+    ++requests.current;setLoading(false)
+    try{
+      const headers:Record<string,string>={'X-Health-Consent':data.consent_id}
+      if(body!==undefined)headers['Content-Type']='application/json'
+      const result=await api<Diary>(`${PATH}${path}`,{method,headers,cache:'no-store',...(body===undefined?{}:{body:JSON.stringify(body)})})
+      if(!result)throw new Error('unavailable')
+      if(life===lifecycle.current&&currentOwner.current===devId&&canHealthPreview(devId)){
+        ++requests.current
+        setSnapshot({owner:devId,data:result});setLoading(false)
+      }
+      window.dispatchEvent(new CustomEvent(EVENT,{detail:source.current}))
+      return true
+    }catch{
+      // Connection loss may mean the server applied the write, or did not.
+      // Never replay it automatically; retain entered form, read actual state.
+      if(life===lifecycle.current&&currentOwner.current===devId&&canHealthPreview(devId)){
+        setFailed(true);void sync(false,true)
+      }
+      return false
+    }finally{
+      if(life===lifecycle.current&&currentOwner.current===devId){writing.current=false;setBusy(false)}
+    }
+  }
+  async function exportRecords():Promise<boolean>{
+    if(!canHealthPreview(devId)||!data.consent||!data.consent_id||writing.current)return false
+    const life=lifecycle.current,seq=requests.current
+    try{
+      const result=await api<Diary>(`${PATH}/export`,{cache:'no-store',headers:{'X-Health-Consent':data.consent_id}})
+      if(!result||life!==lifecycle.current||seq!==requests.current||currentOwner.current!==devId||!canHealthPreview(devId))return false
+      const blob=new Blob([JSON.stringify(result,null,2)],{type:'application/json'})
+      const url=URL.createObjectURL(blob)
+      const link=document.createElement('a');link.href=url;link.download='nextly-health-diary.json';link.click()
+      window.setTimeout(()=>URL.revokeObjectURL(url),0)
+      return true
+    }catch{if(life===lifecycle.current&&currentOwner.current===devId)setFailed(true);return false}
+  }
+  const day=data.day
+  return {
+    data,day,loading:enabled&&(loading||!snapshot&&!failed),failed,busy,ready:enabled&&snapshot?.owner===devId,error:GENERIC_ERROR,
+    refresh:()=>sync(true),
+    grant:()=>mutate('/consent','POST',{accepted:true,version:CONSENT_VERSION}),
+    revoke:()=>mutate('/consent','DELETE'), clear:()=>mutate('/records','DELETE'),
+    addLab:(lab:Lab)=>mutate('/labs','POST',lab), deleteLab:(id:string)=>mutate(`/labs/${encodeURIComponent(id)}`,'DELETE'),
+    savePlan:(plan:SupplementPlan,editing=false)=>mutate(`/supplements${editing?`/${encodeURIComponent(plan.id)}`:''}`,editing?'PUT':'POST',plan),
+    deletePlan:(id:string)=>mutate(`/supplements/${encodeURIComponent(id)}`,'DELETE'),
+    recordSlot:(slot:Slot,planId?:string,unmark=false)=>mutate('/intakes','POST',{day,slot,done:!unmark,...(planId?{plan_id:planId}:{})}),
+    exportRecords,...todayPlan(data,day),
+  }
 }

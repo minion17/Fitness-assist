@@ -22,7 +22,9 @@ export type Job = {
   kind?: 'food' | 'water' | 'habit' | 'workout'
   queueKey?: string
   foodPreview?: {date:string;item:FoodItem}
-  foodInfo?: {date:string;grams:number} // metadata for an offline undo, not part of its request
+  foodInfo?: {date:string;grams?:number}
+  bulkIntent?: string // identical pending submission, account scoped
+  bulkCancel?: string // request UUID cancelled as one logical meal
 }
 
 /** Worth retrying later: no connection, the server or the tunnel down, or the Telegram sign-in went stale while
@@ -77,6 +79,83 @@ function archiveFood(job:Job,e:ApiError,owner:number){
   return saveRejected([...rows,row],owner)
 }
 const queueKey=()=>globalThis.crypto?.randomUUID?.()??String(localId())
+const bulkUuid=()=>globalThis.crypto?.randomUUID?.()??'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{
+  const v=Math.floor(Math.random()*16);return (c==='x'?v:(v&3)|8).toString(16)
+})
+const canonical=(value:unknown):string=>JSON.stringify(value,(_key,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v)
+const bulkPath=(path:string)=>path==='/api/food-logs/batch'||path==='/api/food-logs/copy'||path==='/api/ai/meal/confirm'||/^\/api\/meal-sets\/\d+\/log$/.test(path)
+const bulkRetryable=(e:unknown)=>unreachable(e)||(e instanceof ApiError&&(e.status>=500||e.status===408||(e.status===404&&e.message.startsWith('Нет связи с сервером'))))
+export type BulkFoodReceipt={ids:number[];xp_awarded:number;logged?:number;copied?:number;added?:number}
+function validBulkReceipt(path:string,r:unknown):r is BulkFoodReceipt{
+  const receipt=r as BulkFoodReceipt|null
+  const count=path==='/api/food-logs/copy'?receipt?.copied:path==='/api/ai/meal/confirm'?receipt?.added:receipt?.logged
+  return !!receipt&&typeof count==='number'&&Number.isInteger(count)&&count>0&&Array.isArray(receipt.ids)&&receipt.ids.length===count&&
+    receipt.ids.every(id=>Number.isSafeInteger(id)&&id>0)&&new Set(receipt.ids).size===count&&Number.isSafeInteger(receipt.xp_awarded)&&receipt.xp_awarded>=0
+}
+const postingBulk=new Set<string>()
+const bulkId=(owner:number,job:Job)=>`${owner}:${job.bulkCancel??job.body?.client_request_id}`
+const bulkAck=(path:string,job:Job,r:unknown)=>job.bulkCancel?(r as {ok?:boolean}|null)?.ok===true:validBulkReceipt(path,r)
+type BulkResult={queued:true;requestId:string}|{queued:false;requestId:string;value:BulkFoodReceipt}
+
+/** Persist the intent BEFORE network I/O; exact pending action reuses UUID/date/slot across restart. */
+export async function submitBulkFood(path:string,body:Record<string,unknown>,name:string,
+  send:(path:string,init:RequestInit)=>Promise<unknown>):Promise<BulkResult>{
+  const owner=accountOwner()
+  if(owner===null||!bulkPath(path))throw new Error('Войди в аккаунт, чтобы записать блюдо.')
+  const day=String(body.day??body.to_day??'')
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(day))throw new Error('Не указана дата записи.')
+  const intent=canonical([path,body]),refused=new Set(rejectedFood(owner).map(r=>r.key))
+  let job=pending(owner).find(j=>j.bulkIntent===intent&&!refused.has(j.queueKey??''))
+  if(!job){
+    const time=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})
+    const frozen={...body,...(path!=='/api/food-logs/copy'&&body.meal_type==='snack'&&!body.snack_slot?{snack_slot:day===new Date().toLocaleDateString('sv-SE')?time:'16:00'}:{}),client_request_id:bulkUuid()}
+    job={path,body:frozen,name,kind:'food',queueKey:queueKey(),bulkIntent:intent,foodInfo:{date:day}}
+    if(!save([...pending(owner),job],owner))throw new Error('Не удалось сохранить блюдо на устройстве. Проверь свободное место.')
+  }
+  const id=bulkId(owner,job),requestId=String(job.body?.client_request_id)
+  // Do not copy a source meal before earlier offline additions have reached the server.
+  if(pending(owner)[0]?.queueKey!==job.queueKey||postingBulk.has(id)||activeFlush.has(owner))return {queued:true,requestId}
+  postingBulk.add(id)
+  try{
+    const r=await send(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(job.body)})
+    if(!validBulkReceipt(path,r))throw new Error('Нет подтверждения записи')
+    save(pending(owner).filter(j=>j.queueKey!==job!.queueKey),owner)
+    if(accountOwner()!==owner)throw new Error('Аккаунт изменился')
+    return {queued:false,value:r,requestId}
+  }catch(e){
+    if(accountOwner()!==owner)throw e
+    if(bulkRetryable(e))return {queued:true,requestId}
+    if(e instanceof ApiError&&e.status===410){save(pending(owner).filter(j=>j.queueKey!==job!.queueKey),owner);throw e}
+    if(e instanceof ApiError&&archiveFood(job,e,owner))save(pending(owner).filter(j=>j.queueKey!==job!.queueKey),owner)
+    throw e
+  }finally{postingBulk.delete(id)}
+}
+
+/** Cancel whole logical meal with one durable DELETE; suppress its pending add. */
+export async function submitBulkUndo(requestId:string,day:string,send:(path:string,init:RequestInit)=>Promise<unknown>):Promise<{queued:boolean}>{
+  const owner=accountOwner()
+  if(owner===null||!/^[a-f0-9-]{36}$/i.test(requestId))throw new Error('Войди в аккаунт, чтобы отменить запись.')
+  const path=`/api/food-logs/bulk-by-request/${requestId}`
+  const remaining=pending(owner).filter(j=>!j.bulkIntent||j.body?.client_request_id!==requestId)
+  const job=remaining.find(j=>j.bulkCancel===requestId)??{path,method:'DELETE',kind:'food' as const,name:'Отмена приёма пищи',bulkCancel:requestId,queueKey:queueKey(),foodInfo:{date:day}}
+  if(!save(remaining.some(j=>j.queueKey===job.queueKey)?remaining:[...remaining,job],owner))throw new Error('Не удалось сохранить отмену.')
+  const id=bulkId(owner,job)
+  if(postingBulk.has(id)||activeFlush.has(owner))return {queued:true}
+  postingBulk.add(id)
+  try{
+    const r=await send(path,{method:'DELETE'})
+    if(!bulkAck(path,job,r))throw new Error('Нет подтверждения отмены')
+    save(pending(owner).filter(j=>j.queueKey!==job.queueKey),owner)
+    if(accountOwner()!==owner)throw new Error('Аккаунт изменился')
+    return {queued:false}
+  }catch(e){
+    if(accountOwner()!==owner)throw e
+    if(bulkRetryable(e))return {queued:true}
+    if(e instanceof ApiError&&archiveFood(job,e,owner))save(pending(owner).filter(j=>j.queueKey!==job.queueKey),owner)
+    throw e
+  }finally{postingBulk.delete(id)}
+}
+
 export function enqueue(job:Job,owner=accountOwner()){return save([...pending(owner),{...job,queueKey:queueKey()}],owner)}
 export function pendingFoodUndoIds():Set<string>{
   const rejected=new Set(rejectedFood().map(j=>j.key))
@@ -135,20 +214,22 @@ async function flushJobs(send:(path:string,init:RequestInit)=>Promise<unknown>,o
       continue
     }
     const path=job.path.split('/').map(s=>/^-\d+$/.test(s)?String(ids[s]?.[0]??s):s).join('/')
+    if((job.bulkIntent||job.bulkCancel)&&postingBulk.has(bulkId(owner,job)))break
     if(!/\/-\d+(\/|$)/.test(path)){
       try{
         const r=await send(path,{method:job.method??'POST',...(job.body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(job.body)}:{})})
+        if((job.bulkIntent||job.bulkCancel)&&!bulkAck(path,job,r))throw new Error('Нет подтверждения записи')
         sent++
         const id=(r as {id?:unknown}|null)?.id
         if(job.local&&typeof id==='number')ids[job.local]=[id,Date.now()]
       }catch(e){
-        if(unreachable(e))break
+        if((job.bulkIntent||job.bulkCancel)?bulkRetryable(e):unreachable(e))break
         if(e instanceof ApiError&&job.kind==='food'){
           const uuid=job.body?.client_request_id
           const isPost=job.path==='/api/food-logs'&&(job.method??'POST')==='POST'
-          const isUndo=job.method==='DELETE'&&job.path.startsWith('/api/food-logs/by-request/')
+          const isUndo=job.method==='DELETE'&&(job.path.startsWith('/api/food-logs/by-request/')||!!job.bulkCancel)
           const cancelled=isPost&&typeof uuid==='string'&&(e.status===410||pending(owner).some(j=>j.method==='DELETE'&&j.path==='/api/food-logs/by-request/'+uuid))
-          if((isPost||isUndo)&&!cancelled&&!archiveFood(job,e,owner))break
+          if((isPost||isUndo||!!job.bulkIntent)&&!cancelled&&!(job.bulkIntent&&e.status===410)&&!archiveFood(job,e,owner))break
         }
       }
     }

@@ -303,10 +303,10 @@ export default function Food({ day, date = today(), onDate, queued = 0, legacyQu
   onMove?: (id: number, meal: MealType) => Promise<void>
   onCopyToday?: (item: FoodItem) => Promise<void>
   aiEnabled?: boolean
-  onAiDone?: (xp: number) => Promise<void>
+  onAiDone?: (xp: number, requestId?:string, queued?:boolean,date?:string) => Promise<void>
   intent?: FoodIntent | null // shortcut from Home: open the matching sheet right away
   onCopy?: (fromDay: string, meal: MealType) => Promise<void>
-  onLogSet?: (setId: number, meal: MealType, slot: string | null) => Promise<void>
+  onLogSet?: (setId: number, meal: MealType, slot: string | null) => Promise<void | 'queued'>
   onSaved?: (message: string) => void
   onLogBatch?: (meal: MealType, items: { product_id: number; amount_g: number }[]) => Promise<void>
   onPlanLogged?: () => Promise<void>
@@ -740,7 +740,7 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
   slot?: string | null
   dayTitle?: string | null // a past day of the diary
   aiEnabled?: boolean
-  onLogSet?: (setId: number, meal: MealType, slot: string | null) => Promise<void>
+  onLogSet?: (setId: number, meal: MealType, slot: string | null) => Promise<void | 'queued'>
   onAiText?: (text: string) => void // nothing found: describe it to the AI instead
   onClose: () => void
   onAdd: (productId: number, grams: number, meal: MealType, slot?: string | null, counted?: { unit: string; qty: number }) => Promise<(() => Promise<void>) | void>
@@ -859,7 +859,8 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
     const set=sets?.find(x=>x.id===id)
     if(!onLogSet||!!set?.unavailable_count||!begin())return
     try {
-      await onLogSet(id, meal, meal === 'snack' ? slot : null)
+      const result = await onLogSet(id, meal, meal === 'snack' ? slot : null)
+      if(result==='queued'){onClose();return}
       if (set) setAdded((a) => [...a, { name: set.name, kcal: set.kcal }])
       void refreshRecent()
     }catch(e){setError(e instanceof Error&&e.message?e.message:'Набор не добавился. Попробуй ещё раз')}

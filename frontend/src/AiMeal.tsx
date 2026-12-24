@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { api, ApiError, postJson } from './telegram'
 import { MEALS, mealNow, type MealType } from './types'
 import { shrink } from './image'
 import { Sheet } from './ui'
+import { submitBulkFood } from './offline'
 
 type DraftItem = {
   product_id: number | null; name: string; grams: number; from_catalog: boolean
@@ -16,12 +17,13 @@ export default function AiMeal({ mode, initialText = '', onClose, onDone }: {
   mode: 'text' | 'photo'
   initialText?: string // from a search that found nothing
   onClose: () => void
-  onDone: (xp: number) => Promise<void>
+  onDone: (xp: number,requestId?:string,queued?:boolean,date?:string) => Promise<void>
 }) {
   const [text, setText] = useState(initialText)
   const [draft, setDraft] = useState<Draft | null>(null)
   const [meal, setMeal] = useState<MealType>(mealNow())
   const [busy, setBusy] = useState(false)
+  const confirming = useRef(false)
   const [error, setError] = useState('')
 
   async function run(request: () => Promise<Draft | null>) {
@@ -53,12 +55,15 @@ export default function AiMeal({ mode, initialText = '', onClose, onDone }: {
   const total = Math.round(items.reduce((s, it) => s + (it.kcal_100g * it.grams) / 100, 0))
 
   async function confirm() {
-    await run(async () => {
-      const r = await api<{ xp_awarded: number }>('/api/ai/meal/confirm', postJson({ meal_type: meal, items }))
-      await onDone(r?.xp_awarded ?? 0)
+    if(confirming.current)return
+    confirming.current=true
+    try{await run(async () => {
+      const day=new Date().toLocaleDateString('sv-SE')
+      const result=await submitBulkFood('/api/ai/meal/confirm',{meal_type:meal,items,day},'Блюдо из AI',api)
+      await onDone(result.queued?0:result.value.xp_awarded,result.requestId,result.queued,day).catch(()=>{})
       onClose()
       return null
-    })
+    })}finally{confirming.current=false}
   }
 
   return (

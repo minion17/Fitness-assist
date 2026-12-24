@@ -24,6 +24,7 @@ from backend.database.db import AsyncSession, get_session
 from backend.database.models import BarcodeMiss, FavoriteProduct, FoodLog, Product, ProductCheck, User, UserBarcode
 from backend.database.rewards import award_xp
 from backend.database.food_history import snapshot_of
+from backend.database.food_bulk import BulkFoodIn, begin_bulk, commit_bulk
 from backend.api.social import notify
 
 router = APIRouter(prefix="/api")
@@ -195,7 +196,7 @@ async def remove_favorite(product_id: int, tg: dict = Depends(telegram_user), se
     return {"ok": True}
 
 
-class CopyIn(BaseModel):
+class CopyIn(BulkFoodIn):
     from_day: date
     meal_type: Literal["breakfast", "lunch", "dinner", "snack"]
     to_day: date | None = None  # default today
@@ -204,9 +205,12 @@ class CopyIn(BaseModel):
 @router.post("/food-logs/copy")
 async def copy_meal(body: CopyIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     """Repeat a meal (e.g. yesterday's breakfast) into today or another recent day."""
-    from backend.api.main import entry_time, meal_xp
+    from backend.api.main import entry_time
 
     user = await get_or_create_user(tg, session)
+    key, replay = await begin_bulk(session, user.id, "copy", body)
+    if replay is not None:
+        return replay
     today = clock.today()
     if not (today - timedelta(days=30) <= body.from_day <= today) or body.from_day == (body.to_day or today):
         raise HTTPException(422, "Можно повторить приём пищи только из последних 30 дней")
@@ -220,15 +224,14 @@ async def copy_meal(body: CopyIn, tg: dict = Depends(telegram_user), session: As
     if not src:
         raise HTTPException(404, "В этот день такого приёма пищи нет")
     when, day = entry_time(body.to_day, body.meal_type, None)
-    session.add_all(
+    logs = [
         FoodLog(user_id=user.id, product_id=s.product_id, amount_g=s.amount_g, unit=s.unit, qty=s.qty, meal_type=s.meal_type,
                 nutrition_snapshot=snapshot_of(s, s.product),
                 **{**when, "snack_slot": s.snack_slot})
         for s in src
-    )
-    await session.commit()
-    xp = await meal_xp(session, user, day, body.meal_type)
-    return {"copied": len(src), "xp_awarded": xp}
+    ]
+    session.add_all(logs)
+    return await commit_bulk(session, user.id, key, logs, day, body.meal_type, "copied")
 
 
 @router.get("/products/barcode/{code}")

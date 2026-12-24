@@ -1,6 +1,7 @@
 """Own meal sets ("Мой завтрак" in one tap) and home recipes (a dish from catalog products, logged per plate)."""
 from datetime import date
 from typing import Literal
+from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import func, select
@@ -12,6 +13,7 @@ from backend.core import clock
 from backend.database.db import AsyncSession, get_session
 from backend.database.models import FoodLog, MealSet, Product, Recipe, User, _search_text
 from backend.database.food_history import amount_nutrients, day_totals, snapshot_of, snapshot_product
+from backend.database.food_bulk import BulkFoodIn, begin_bulk, cancel_bulk, commit_bulk
 
 router = APIRouter(prefix="/api")
 MAX_SETS = 20
@@ -113,7 +115,7 @@ async def delete_set(set_id: int, tg: dict = Depends(telegram_user), session: As
     return {"ok": True}
 
 
-class LogSetIn(BaseModel):
+class LogSetIn(BulkFoodIn):
     meal_type: Literal["breakfast", "lunch", "dinner", "snack"]
     snack_slot: str | None = Field(default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
     day: date | None = None
@@ -122,11 +124,14 @@ class LogSetIn(BaseModel):
 @router.post("/meal-sets/{set_id}/log")
 async def log_set(set_id: int, body: LogSetIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     """Everything of the set into a meal (today or a past day); XP as for any meal (once per meal per day)."""
-    from backend.api.main import entry_time, meal_xp
+    from backend.api.main import entry_time
 
     if body.meal_type not in MEALS:
         raise HTTPException(422, "Неизвестный приём пищи")
     user = await get_or_create_user(tg, session)
+    key, replay = await begin_bulk(session, user.id, f"set:{set_id}", body)
+    if replay is not None:
+        return replay
     s = await session.get(MealSet, set_id)
     if s is None or s.user_id != user.id:
         raise HTTPException(404, "Набор не найден")
@@ -135,11 +140,10 @@ async def log_set(set_id: int, body: LogSetIn, tg: dict = Depends(telegram_user)
     if len(items) != len(s.items) or not items:
         raise HTTPException(409, "Часть продуктов недоступна. Создай новый набор, чтобы записать полный состав.")
     when, day = entry_time(body.day, body.meal_type, body.snack_slot)
-    session.add_all(FoodLog(user_id=user.id, product_id=i["product_id"], amount_g=i["amount_g"], unit=i.get("unit"),
-                            qty=i.get("qty"), meal_type=body.meal_type, nutrition_snapshot=set_snapshot(i, known[i["product_id"]]), **when) for i in items)
-    await session.commit()
-    xp = await meal_xp(session, user, day, body.meal_type)
-    return {"logged": len(items), "xp_awarded": xp}
+    logs = [FoodLog(user_id=user.id, product_id=i["product_id"], amount_g=i["amount_g"], unit=i.get("unit"),
+                    qty=i.get("qty"), meal_type=body.meal_type, nutrition_snapshot=set_snapshot(i, known[i["product_id"]]), **when) for i in items]
+    session.add_all(logs)
+    return await commit_bulk(session, user.id, key, logs, day, body.meal_type, "logged")
 
 
 # ---- Recipes ----
@@ -360,7 +364,7 @@ class BatchItem(BaseModel):
     qty: float | None = Field(default=None, gt=0, le=5000)
 
 
-class BatchIn(BaseModel):
+class BatchIn(BulkFoodIn):
     meal_type: str
     snack_slot: str | None = Field(default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
     items: list[BatchItem] = Field(min_length=1, max_length=30)
@@ -370,11 +374,14 @@ class BatchIn(BaseModel):
 @router.post("/food-logs/batch")
 async def log_batch(body: BatchIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     """Several products into one meal at once (a suggested meal)."""
-    from backend.api.main import entry_time, meal_xp
+    from backend.api.main import entry_time
 
     if body.meal_type not in MEALS:
         raise HTTPException(422, "Неизвестный приём пищи")
     user = await get_or_create_user(tg, session)
+    key, replay = await begin_bulk(session, user.id, "batch", body)
+    if replay is not None:
+        return replay
     items = [(i.product_id, i.amount_g, i.unit, i.qty) for i in body.items]
     known = await products(session, user, {pid for pid, *_ in items})
     if any(pid not in known for pid, *_ in items):
@@ -385,9 +392,13 @@ async def log_batch(body: BatchIn, tg: dict = Depends(telegram_user), session: A
     logs = [FoodLog(user_id=user.id, product_id=pid, amount_g=g, unit=u, qty=q,
                     nutrition_snapshot=snapshot_product(known[pid]), meal_type=body.meal_type, **when) for pid, g, u, q in items]
     session.add_all(logs)
-    await session.commit()
-    xp = await meal_xp(session, user, day, body.meal_type)
-    return {"logged": len(items), "ids": [log.id for log in logs], "xp_awarded": xp}  # ids: "Отменить" deletes them
+    return await commit_bulk(session, user.id, key, logs, day, body.meal_type, "logged", legacy_ids=True)  # ids: "Отменить" deletes them
+
+
+@router.delete("/food-logs/bulk-by-request/{client_request_id}")
+async def cancel_food_bulk(client_request_id: UUID, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+    user = await get_or_create_user(tg, session)
+    return await cancel_bulk(session, user.id, str(client_request_id))
 
 
 # ---- "Как обычно": the meal the user eats again and again, logged in one tap from Home ----

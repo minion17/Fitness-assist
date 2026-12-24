@@ -4,7 +4,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { demoAchievements, demoFoodDay, demoMeasurements, profile } from './demo'
 const demoPrograms = () => import('./demoPrograms').then((m) => m.demoPrograms)
 import AiSummary from './AiSummary'
-import { CHANGED, enqueue, flush, pending, pendingFoodEntries, pendingFoodUndoIds, hasUnownedQueue, rejectedFood, dismissRejectedFood, unreachable } from './offline'
+import { CHANGED, enqueue, flush, pending, pendingFoodEntries, pendingFoodUndoIds, hasUnownedQueue, rejectedFood, dismissRejectedFood, unreachable, submitBulkFood, submitBulkUndo } from './offline'
 import {makeFoodRequest,mergeProvisionalFood} from './foodRequest'
 import {accountOwner} from './accountCache'
 import { confirmClosing, keepAwake } from './device'
@@ -514,10 +514,10 @@ function NextlyApp() {
     setTimeout(() => setParty((p) => (p === id ? 0 : p)), 2200)
   }
 
-  const bulkRequests=useRef(new Map<string,Promise<void>>())
-  function bulkOnce(key:string,run:()=>Promise<void>){
+  const bulkRequests=useRef(new Map<string,Promise<unknown>>())
+  function bulkOnce<T>(key:string,run:()=>Promise<T>):Promise<T>{
     const active=bulkRequests.current.get(key)
-    if(active)return active
+    if(active)return active as Promise<T>
     const task=Promise.resolve().then(run).catch(e=>{
       if(unreachable(e))throw new Error('Связь прервалась. Проверь дневник перед повтором: запись могла сохраниться.')
       throw e
@@ -607,6 +607,18 @@ function NextlyApp() {
     return undo
   }
 
+  function flashBulk(text:string,requestId:string,date:string){
+    const owner=accountOwner()
+    flashUndo(text,async()=>{
+      if(accountOwner()!==owner)throw new Error('Аккаунт изменился')
+      const undo=await submitBulkUndo(requestId,date,api)
+      if(undo.queued){flash('Отмена ждёт связи · отправим автоматически');return}
+      await refreshJournal().catch(()=>{})
+      if(foodDateRef.current)await loadPast(foodDateRef.current).catch(()=>{})
+      flash('Отменено')
+    })
+  }
+
   /** "Повторить вчерашний завтрак": the meal of this hour is empty today and was logged yesterday. */
   function repeatOffer() {
     const meal = mealNow()
@@ -618,33 +630,40 @@ function NextlyApp() {
   async function copyMeal(fromDay: string, meal: MealType) {
     const date=foodDate||localDay()
     return bulkOnce(`copy:${date}:${fromDay}:${meal}`,async()=>{
-    const r=await api<{copied:number;xp_awarded:number}>('/api/food-logs/copy',postJson({from_day:fromDay,meal_type:meal,to_day:date}))
+    const result=await submitBulkFood('/api/food-logs/copy',{from_day:fromDay,meal_type:meal,to_day:date},'Повтор приёма пищи',api)
+    if(result.queued){flashBulk('Повтор ждёт связи · отправим автоматически',result.requestId,date);return}
+    const r=result.value
     await refreshFood().catch(()=>{})
-    flash(r?.xp_awarded ? `Повторено · +${r.xp_awarded} XP` : 'Повторено')
+    flashBulk(r.xp_awarded ? `Повторено · +${r.xp_awarded} XP` : 'Повторено',result.requestId,date)
     })
   }
 
   async function logSet(setId: number, meal: MealType, slot: string | null) {
     const date=foodDate||localDay()
     return bulkOnce(`set:${date}:${setId}:${meal}:${slot??''}`,async()=>{
-    const r=await api<{logged:number;xp_awarded:number}>(`/api/meal-sets/${setId}/log`,postJson({meal_type:meal,snack_slot:slot,day:date}))
+    const result=await submitBulkFood(`/api/meal-sets/${setId}/log`,{meal_type:meal,snack_slot:slot,day:date},'Набор продуктов',api)
+    if(result.queued){flashBulk('Набор ждёт связи · отправим автоматически',result.requestId,date);return 'queued' as const}
+    const r=result.value
     await refreshFood().catch(()=>{})
-    flash(r?.xp_awarded ? `Набор добавлен · +${r.xp_awarded} XP` : 'Набор добавлен')
+    flashBulk(r.xp_awarded ? `Набор добавлен · +${r.xp_awarded} XP` : 'Набор добавлен',result.requestId,date)
     })
   }
 
   async function logBatch(meal: MealType, items: { product_id: number; amount_g: number }[]) {
     const date=foodDate||localDay()
     return bulkOnce(`batch:${date}:${meal}:${JSON.stringify(items)}`,async()=>{
-    const r=await api<{logged:number;xp_awarded:number}>('/api/food-logs/batch',postJson({meal_type:meal,items,day:date}))
+    const result=await submitBulkFood('/api/food-logs/batch',{meal_type:meal,items,day:date},'Блюдо NEX',api)
+    if(result.queued){flashBulk('Блюдо ждёт связи · отправим автоматически',result.requestId,date);return}
+    const r=result.value
     await refreshFood().catch(()=>{})
-    flash(r?.xp_awarded ? `Записано · +${r.xp_awarded} XP` : 'Записано')
+    flashBulk(r.xp_awarded ? `Записано · +${r.xp_awarded} XP` : 'Записано',result.requestId,date)
     })
   }
 
-  async function aiMealDone(xpAwarded: number) {
-    await refreshJournal()
-    flash(xpAwarded ? `Добавлено · +${xpAwarded} XP` : 'Добавлено')
+  async function aiMealDone(xpAwarded:number,requestId?:string,queued?:boolean,date=localDay()) {
+    if(!queued)await refreshJournal().catch(()=>{})
+    const text=queued?'Блюдо ждёт связи · отправим автоматически':xpAwarded?`Добавлено · +${xpAwarded} XP`:'Добавлено'
+    if(requestId)flashBulk(text,requestId,date);else flash(text)
   }
 
   async function changeGrams(id: number, grams: number) {
@@ -755,14 +774,13 @@ function NextlyApp() {
   async function logUsual(u: Usual) {
     const date=localDay()
     return bulkOnce(`usual:${date}:${u.meal_type}:${JSON.stringify(u.items)}`,async()=>{
-    const r=await api<{ids:number[];xp_awarded:number}>('/api/food-logs/batch',postJson({meal_type:u.meal_type,items:u.items,day:date}))
+    const result=await submitBulkFood('/api/food-logs/batch',{meal_type:u.meal_type,items:u.items,day:date},'Обычный приём пищи',api)
+    if(result.queued){setUsual(null);flashBulk('Приём пищи ждёт связи · отправим автоматически',result.requestId,date);return}
+    const r=result.value
     haptic('success')
     setUsual(null)
     await refreshJournal().catch(()=>{})
-    flashUndo(r?.xp_awarded ? `Записано · +${r.xp_awarded} XP` : 'Записано', async () => {
-      await Promise.all((r?.ids ?? []).map((id) => api(`/api/food-logs/${id}`, { method: 'DELETE' })))
-      await refreshJournal()
-    })
+    flashBulk(r.xp_awarded ? `Записано · +${r.xp_awarded} XP` : 'Записано',result.requestId,date)
     })
   }
 

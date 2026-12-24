@@ -250,7 +250,7 @@ test('AI meal from text: edit draft, confirm sends edited items', async () => {
     { product_id: null, name: 'Плов домашний', grams: 300, from_catalog: false, kcal_100g: 180, protein_100g: 7, fat_100g: 9, carbs_100g: 20 },
     { product_id: null, name: 'Чай', grams: 250, from_catalog: false, kcal_100g: 1, protein_100g: 0, fat_100g: 0, carbs_100g: 0 },
   ] }
-  apiMock.mockResolvedValueOnce(draft).mockResolvedValueOnce({ added: 2, xp_awarded: 10 })
+  apiMock.mockResolvedValueOnce(draft).mockResolvedValueOnce({ added: 2, ids: [100, 101], xp_awarded: 10 })
   const onDone = vi.fn().mockResolvedValue(undefined)
   render(<AiMeal mode="text" onClose={() => {}} onDone={onDone} />)
 
@@ -266,11 +266,13 @@ test('AI meal from text: edit draft, confirm sends edited items', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Ужин' }))
   fireEvent.click(screen.getByRole('button', { name: 'Добавить в «Ужин»' }))
 
-  await waitFor(() => expect(onDone).toHaveBeenCalledWith(10))
+  await waitFor(() => expect(onDone).toHaveBeenCalledWith(10,expect.stringMatching(/^[a-f0-9-]{36}$/),false,new Date().toLocaleDateString('sv-SE')))
   const [url, init] = apiMock.mock.calls[1]
   expect(url).toBe('/api/ai/meal/confirm')
   const body = JSON.parse(init!.body as string)
   expect(body.meal_type).toBe('dinner')
+  expect(body.client_request_id).toMatch(/^[a-f0-9-]{36}$/)
+  expect(body.day).toBe(new Date().toLocaleDateString('sv-SE'))
   expect(body.items.map((i: { name: string; grams: number }) => [i.name, i.grams])).toEqual([['Гречка', 200], ['Плов домашний', 250]])
 })
 

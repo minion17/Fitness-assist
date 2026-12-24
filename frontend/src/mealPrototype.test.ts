@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ABSENT, ALLERGY_CHIPS, budgetRange, CHILD, cookedFor, createMealPlan, whyDish, forWhom, DISLIKE_CHIPS, rebuildDay, replaceMeal, reshuffle, replacementOptions, retime, SNACK_FROM, swapIngredient, swapOptions, tagsOf, trainingFactors, type MealPlan } from './mealPrototype'
+import { ABSENT, ALLERGY_CHIPS, budgetRange, CHILD, cookedFor, cookingAmounts, createMealPlan, whyDish, forWhom, DISLIKE_CHIPS, rebuildDay, replaceMeal, reshuffle, replacementOptions, retime, SNACK_FROM, swapIngredient, swapOptions, tagsOf, trainingFactors, type MealPlan } from './mealPrototype'
 import { BUY, INGREDIENTS, packOf, RECIPES, toBuy } from './mealCatalog'
 
 describe('подбор блюд', () => {
@@ -102,10 +102,10 @@ it('сохраняет долю дневной цели для выбранны�
 
 const mains = (day: MealPlan['days'][number], slot: string) => day.meals.filter(m => m.meal === slot).map(m => m.id)
 /** What the shopping list should say for a product: every portion's grams, turned into what's bought. */
-const bought = (plan: MealPlan, id: string) => Math.round(plan.days.flatMap(d => d.meals).reduce((sum, m) => sum + m.ingredients.reduce((n, i) => {
+const bought = (plan: MealPlan, id: string) => Math.ceil(plan.days.flatMap(d => d.meals).reduce((sum, m) => sum + m.ingredients.reduce((n, i) => {
   const [to, grams] = toBuy(i.productId, i.grams * m.portions)
   return n + (to === id ? grams : 0)
-}, 0), 0))
+}, 0), 0)-1e-9)
 
 it('при готовке каждый день ужин готовится на две порции: вторая — обед на завтра', () => {
   for (const days of [3, 7, 14]) {
@@ -304,8 +304,11 @@ it('вилка бюджета: самое дешёвое меню ≤ меню �
 
 it('детям в общих блюдах — порция меньше, и корзина дешевле', () => {
   const family = { days: 7, calories: 2000, allergies: '', disliked: '', liked: '', persons: 3, sharedMeals: ['lunch', 'dinner'] as const, cookingMode: 'varied' as const }
-  const adults = createMealPlan(family)
-  const withKid = createMealPlan({ ...family, children: 1 })
+  // Compare identical recipes: independently optimized baskets need not have the same menu.
+  const draft = createMealPlan(family)
+  const locks = new Map(draft.days.flatMap((d,i)=>d.meals.map(m=>[`${i}:${m.meal}`,m.id] as const)))
+  const adults = createMealPlan(family, [], locks)
+  const withKid = createMealPlan({ ...family, children: 1 }, [], locks)
   const dinner = withKid.days[0].meals.find(m => m.meal === 'dinner')!
   expect(dinner.portions).toBe(2 + CHILD)
   expect(forWhom(dinner)).toBe('на 2 взр. и 1 реб.')
@@ -383,7 +386,13 @@ it('цены другой сети: свои, где есть, остально�
   const input = { days: 7, calories: 2000, allergies: '', disliked: '', liked: '' }
   const magnit = createMealPlan(input)
   const vv = createMealPlan({ ...input, shop: 'vkusvill' })
-  expect(vv.basketCostRub!).toBeGreaterThan(magnit.basketCostRub!)
+  // A different shop can choose cheaper recipes; assert actual pack prices, not a predicted price ordering.
+  for (const [plan,shop] of [[magnit, undefined], [vv, 'vkusvill']] as const) {
+    for (const item of plan.shopping) {
+      const [grams, price] = packOf(item.productId, shop)
+      expect(item.costRub).toBe(Math.round(Math.ceil(item.grams / grams) * price))
+    }
+  }
   expect(budgetRange({ ...input, shop: 'auchan' })!.full).not.toBe(budgetRange(input)!.full)
 })
 
@@ -451,4 +460,64 @@ it('без духовки и блендера — только блюда, ко�
   expect(RECIPES.find(r => r.id === 'curd-casserole')!.needs).toEqual([['oven']])
   expect(RECIPES.find(r => r.id === 'baked-apple-walnut')!.needs).toEqual([['oven', 'microwave']])
   expect(RECIPES.find(r => r.id === 'lentil-soup')!.needs).toEqual([['blender']])
+})
+
+it('явно выбранный перекус получает полноценную долю калорий, а не минимальные остатки', () => {
+  const input = { days:1,calories:2200,allergies:'',disliked:'',liked:'',selectedMeals:['snack'] as const }
+  const plan=createMealPlan(input)
+  expect(plan.days[0].meals).toHaveLength(1)
+  expect(plan.days[0].meals[0].meal).toBe('snack')
+  expect(Math.abs(plan.days[0].totals.kcal-264)/264).toBeLessThan(.10)
+})
+
+it('корзина учитывает целые упаковки, включая масло и крупы; стоимость порций — для всех едоков', () => {
+  const input = { days:1,calories:2200,allergies:'',disliked:'',liked:'',selectedMeals:['lunch'] as const,persons:3,sharedMeals:['lunch'] as const }
+  const plan=createMealPlan(input,[],new Map([['0:lunch','chicken-rice']]))
+  expect(plan.shopping.some(i=>i.productId==='oil')).toBe(true)
+  expect(plan.shopping.every(i=>i.costRub===i.packs*packOf(i.productId)[1])).toBe(true)
+  expect(plan.basketCostRub).toBeCloseTo(plan.shopping.reduce((n,i)=>n+i.costRub!,0),2)
+  expect(plan.portionCostRub).toBeCloseTo(plan.days[0].meals[0].costRub!*3,2)
+})
+
+it('замок повторной порции сохраняет весь общий рецепт и не разрывает партию', () => {
+  const input={days:3,calories:2000,allergies:'',disliked:'',liked:'',cookingMode:'daily' as const}
+  const original=createMealPlan(input)
+  const lunch=original.days[1].meals.find(m=>m.meal==='lunch')!
+  const next=reshuffle(input,original,new Set(['1:lunch']))
+  expect(next.days[1].meals.find(m=>m.meal==='lunch')!.id).toBe(lunch.id)
+  expect(next.days[0].meals.find(m=>m.meal==='dinner')!.id).toBe(lunch.id)
+  expect(next.days[1].meals.find(m=>m.meal==='lunch')!.repeat).toBe(true)
+})
+
+it('замена ингредиента в повторной порции изменяет начальное приготовление тоже', () => {
+  const input={days:3,calories:2000,allergies:'',disliked:'',liked:'',cookingMode:'daily' as const}
+  const plan=createMealPlan(input,[],new Map([['0:dinner','chicken-rice']]))
+  const m=plan.days[1].meals.findIndex(m=>m.meal==='lunch')
+  const from=plan.days[1].meals[m].ingredients.find(i=>swapOptions(input,i.productId).length)!.productId
+  const to=swapOptions(input,from)[0].id
+  const next=swapIngredient(input,plan,1,m,from,to)
+  expect(next.days[1].meals[m].ingredients.some(i=>i.productId===to)).toBe(true)
+  expect(next.days[0].meals.find(m=>m.meal==='dinner')!.ingredients.some(i=>i.productId===to)).toBe(true)
+})
+
+
+it('количество на всю готовку считает фактические разные порции взрослых и детей',()=>{
+  const input={days:3,calories:2000,allergies:'',disliked:'',liked:'',cookingMode:'daily' as const,persons:3,children:1,sharedMeals:['dinner'] as const}
+  const plan=createMealPlan(input,[],new Map([['0:dinner','chicken-rice']]))
+  const i=plan.days[0].meals.findIndex(m=>m.meal==='dinner'),j=plan.days[1].meals.findIndex(m=>m.meal==='lunch')
+  const a=cookingAmounts(plan,0,i,input),b=cookingAmounts(plan,1,j,input)
+  expect(a).toEqual(b)
+  expect(a.meals).toBe(2)
+  expect(a.portions).toBe(3.6)
+  for(const item of a.ingredients){const total=[plan.days[0].meals[i],plan.days[1].meals[j]].reduce((sum,m)=>sum+m.ingredients.filter(x=>x.productId===item.productId).reduce((n,x)=>n+x.grams*m.portions,0),0)
+    expect(item.grams).toBe(Math.ceil(total-1e-9))}
+})
+
+it('автоматическое увеличение рациона не раздувает вес концентрированных добавок и масла',()=>{
+  const input={days:1,calories:5000,allergies:'',disliked:'',liked:'',dietary:'vegan' as const}
+  const plan=createMealPlan(input,[],new Map([['0:snack','soy-protein-shake'],['0:breakfast','oats-soy-protein']]))
+  const portions=plan.days[0].meals.flatMap(m=>m.ingredients)
+  expect(portions.filter(i=>i.productId==='soyProtein').length).toBe(2)
+  expect(portions.filter(i=>i.productId==='soyProtein').every(i=>i.grams<=35)).toBe(true)
+  expect(portions.filter(i=>i.productId==='oil').every(i=>i.grams<=25)).toBe(true)
 })

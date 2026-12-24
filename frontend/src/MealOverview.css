@@ -85,3 +85,5 @@ details.plan-basket { padding: 0; }
 
 .plan-day-copy > .plan-day-target { font-size: 11px; line-height: 1.4; }
 .plan-day-copy > .plan-day-deviation { color: var(--warn, #f8b86c); font-size: 12px; font-weight: 650; line-height: 1.4; }
+
+.plan-basket li .basket-pack-qty { display: block; color: var(--muted); font-size: 11px; font-weight: 400; white-space: normal; text-align: right; }

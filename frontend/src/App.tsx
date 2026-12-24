@@ -9,6 +9,7 @@ import {makeFoodRequest,mergeProvisionalFood} from './foodRequest'
 import {accountOwner} from './accountCache'
 import { confirmClosing, keepAwake } from './device'
 import HomeScreenOffer from './HomeScreenOffer'
+import UpdateNotice from './UpdateNotice'
 import MascotSettings, { Mascot } from './Mascot'
 import { avatarChoice, readAvatarPick, readMascotSkin } from './mascotSkins'
 import BodyFigure from './BodyFigure'
@@ -927,6 +928,7 @@ function NextlyApp() {
           <Habits habits={habits} onChange={habitsChanged} onQueued={() => setQueued(pending().length)} onBack={() => setHabitsOpen(false)} />
         )}
         {tab === 'home' && faqOpen && <Faq onBack={() => { setFaqOpen(false); window.scrollTo(0, 0) }} />}
+        {tab === 'home' && !faqOpen && !(habitsOpen && canEdit) && <UpdateNotice />}
         {tab === 'home' && !faqOpen && !(habitsOpen && canEdit) && (
           <Home onFaq={() => { setFaqOpen(true); window.scrollTo(0, 0) }} loading={loading} name={name} level={xp.level} boostUntil={boostUntil} streak={week.streak} targets={me?.targets} day={foodDay} program={program} trainingDays={me?.training_days} yesterday={week.days.length > 1 ? week.days[week.days.length - 2] : null} logs={logs}
             water={water} aiEnabled={aiEnabled} canEdit={canEdit} tTip={me?.t_tip}

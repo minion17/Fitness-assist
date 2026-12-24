@@ -35,7 +35,6 @@ import './Settings.css'
 import ReportCard from './Report'
 import { CoachAccess, CoachClients } from './Coach'
 import { canStory, shareStory } from './story'
-import WeekCard from './Week'
 import { loadSnapshot, saveSnapshot } from './snapshot'
 import { prefetchStats } from './stats'
 import Progress, { type Achievement } from './Progress'
@@ -968,10 +967,8 @@ function NextlyApp() {
             setAch(a => ({ ...a, items: a.items.map(i => ({ ...i, pinned: i.code === pinned, featured: codes.includes(i.code) })) }))
           }} canEdit={canEdit} achievements={ach.items} freezes={ach.freezes}
             weightGoal={me?.target_weight_kg}
-            top={<>{week.days.length === 7 && <WeekCard week={week.days} goal={(me?.targets_base ?? me?.targets)?.calories ?? 2000}
-              norm={week.days.filter((d) => { const g = d.goal ?? (me?.targets_base ?? me?.targets)?.calories; return g && Math.abs(d.kcal - g) <= 0.1 * g }).length}
-              onRecap={canEdit ? () => setRecapAsked(true) : undefined} />}
-              {aiEnabled && <AiSummary />}</>}
+            onRecap={canEdit && week.days.length===7 ? () => setRecapAsked(true) : undefined}
+            top={aiEnabled && <AiSummary /> }
             bodyTop={canEdit && me && <EnergyCard calories={(me.targets_base ?? me.targets)?.calories} onNormChanged={() => {
               api<ProfileData>('/api/profile').then((p) => p && setMe(p)).catch(() => {})
             }} />}

@@ -238,3 +238,13 @@ def test_distinct_transactions_settle_meal_reward_after_predecessor_commit(clien
     for row in diary(client,h)["items"]:
         assert client.patch(f"/api/food-logs/{row['id']}",headers=h,json={"amount_g":60}).status_code==200
     assert client.portal.call(race, True) == (0, 0)
+
+
+def test_full_year_stats_distinguishes_zero_recorded_from_missing_day(client):
+    h=new_user_headers();p=create_product(client,h,0,0,0,0)
+    add_log(client,h,p,100)
+    stats=client.get('/api/stats?days=366',headers=h).json()['days']
+    assert len(stats)==366
+    assert stats[-1]['kcal']==0 and stats[-1]['food_logged'] is True
+    assert stats[-2]['kcal']==0 and stats[-2]['food_logged'] is False
+    assert client.get('/api/stats?days=367',headers=h).status_code==422

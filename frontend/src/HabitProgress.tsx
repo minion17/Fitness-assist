@@ -38,7 +38,18 @@ function DateMarks({ dates, checked, eligible }: { dates: string[]; checked: str
   </div>
 }
 
-export default function HabitProgress({ days }: { days: number }) {
+export function selectHabitRange(data:HabitHistory,range:{start:string;end:string}):HabitHistory {
+ const inside=(d:string)=>d>=range.start&&d<=range.end
+ const dates=data.dates.filter(inside), habits=data.habits.map(h=>{
+   const checked_dates=h.checked_dates.filter(inside),eligible_dates=h.eligible_dates.filter(inside),done=new Set(checked_dates)
+   const completed=eligible_dates.filter(d=>done.has(d)).length,eligible=eligible_dates.length
+   return {...h,checked_dates,eligible_dates,eligible,completed,percent:eligible?Math.round(completed/eligible*100):null}
+ }).filter(h=>!h.archived||h.checked_dates.length||h.eligible)
+ const eligible=habits.reduce((n,h)=>n+h.eligible,0),completed=habits.reduce((n,h)=>n+h.completed,0)
+ const includesToday=dates.includes(data.dates.at(-1)??'')
+ return {...data,dates,habits,eligible,completed,percent:eligible?Math.round(completed/eligible*100):null,eligible_calendar_days:new Set(habits.flatMap(h=>h.eligible_dates)).size,today_total:includesToday?data.today_total:0,today_done:includesToday?data.today_done:0}
+}
+export default function HabitProgress({days,range}:{days:number;range?:{start:string;end:string}}) {
   const [response, setResponse] = useState<{ period: number; value: HabitHistory } | null>(null)
   const [error, setError] = useState<number | null>(null)
   const [retry, setRetry] = useState(0)
@@ -53,7 +64,8 @@ export default function HabitProgress({ days }: { days: number }) {
     }).catch(() => { if (!stale) setError(days) })
     return () => { stale = true }
   }, [days, retry])
-  const data = response?.period === days ? response.value : null
+  const raw = response?.period === days ? response.value : null
+  const data = raw&&range?selectHabitRange(raw,range):raw
   if (error === days) return <section className="card habit-history-error" role="alert">
     <h2>Не удалось загрузить привычки</h2><button className="btn" onClick={() => setRetry(n => n + 1)}>Повторить</button>
   </section>

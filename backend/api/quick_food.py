@@ -215,7 +215,7 @@ async def copy_meal(body: CopyIn, tg: dict = Depends(telegram_user), session: As
         select(FoodLog).options(selectinload(FoodLog.product)).where(
             FoodLog.user_id == user.id, FoodLog.meal_type == body.meal_type,
             FoodLog.logged_at >= start, FoodLog.logged_at < start + timedelta(days=1),
-        ).order_by(FoodLog.logged_at)
+        ).order_by(FoodLog.logged_at, FoodLog.id)
     )).all()
     if not src:
         raise HTTPException(404, "В этот день такого приёма пищи нет")

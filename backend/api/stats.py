@@ -95,7 +95,7 @@ async def food_calendar(month: str = Query(pattern=r"^\d{4}-(0[1-9]|1[0-2])$"), 
 
 @router.get("/stats")
 async def stats(
-    days: int = Query(30, ge=7, le=365), tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)
+    days: int = Query(30, ge=7, le=366), tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)
 ):
     user = await get_or_create_user(tg, session)
     today = clock.today()
@@ -129,7 +129,7 @@ async def stats(
         ({**e, "points": list(e["points"].values())} for e in best.values()), key=lambda e: -len(e["points"])
     )[:12]
 
-    series = await daily_series(session, user, since, today)
+    series = await daily_series(session, user, since, today, include_logged=True)
     day_goals(t, profile, series)
     return {
         "days": series,

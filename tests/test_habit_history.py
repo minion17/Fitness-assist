@@ -23,7 +23,9 @@ def test_habit_history_period_ownership_archive_and_restore(client):
                                'checked_dates': [(today-timedelta(days=1)).isoformat(), today.isoformat()], 'streak': 2,
                                'known_from': today.isoformat(), 'eligible_dates': [], 'eligible': 0, 'completed': 0, 'percent': None}]
     assert data['today_done'] == 1 and data['today_total'] == 1
-    assert client.get('/api/habits/history?days=31', headers=h).status_code == 422
+    assert len(client.get('/api/habits/history?days=31', headers=h).json()['dates']) == 31
+    assert len(client.get('/api/habits/history?days=366', headers=h).json()['dates']) == 366
+    assert client.get('/api/habits/history?days=367', headers=h).status_code == 422
     client.delete(f'/api/habits/{hid}', headers=h)
     data = client.get('/api/habits/history?days=30', headers=h).json()
     assert len(data['dates']) == 30

@@ -5,19 +5,19 @@ const W = 340
 const shortDate = (iso: string) => new Date(iso + 'T12:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }).replace('.', '')
 
 export function BarChart({ data, color, goal, unit, height = 140 }: {
-  data: { date: string; value: number }[]; color: string; goal?: number; unit: string; height?: number
+  data: { date: string; value: number; label?: string; empty?: boolean }[]; color: string; goal?: number; unit: string; height?: number
 }) {
   const [sel, setSel] = useState<number | null>(null)
   const max = Math.max(goal ?? 0, ...data.map((d) => d.value), 1) * 1.08
   const gap = data.length > 40 ? 1 : 2
   const bw = (W - gap * (data.length - 1)) / data.length
   const y = (v: number) => height - (v / max) * height
-  const shown = sel ?? data.length - 1
+  const shown = sel !== null && sel < data.length ? sel : data.length - 1
   return (
     <figure className="chart">
       <figcaption className="chart-read">
-        <b>{data[shown] ? Math.round(data[shown].value).toLocaleString('ru-RU') : '—'}</b> {unit}
-        <span>{data[shown] && shortDate(data[shown].date)}</span>
+        <b>{data[shown] && !data[shown].empty ? Math.round(data[shown].value).toLocaleString('ru-RU') : '—'}</b> {unit}
+        <span>{data[shown] && (data[shown].label ?? shortDate(data[shown].date))}</span>
       </figcaption>
       <svg viewBox={`0 0 ${W} ${height + 18}`} role="img" aria-label={`График, ${unit}`} onMouseLeave={() => setSel(null)}>
         {data.map((d, i) => {
@@ -36,8 +36,8 @@ export function BarChart({ data, color, goal, unit, height = 140 }: {
             <text x={W} y={y(goal) - 4} textAnchor="end" fontSize="10" fill="var(--muted)">норма</text>
           </g>
         ) : null}
-        <text x={0} y={height + 14} fontSize="10" fill="var(--muted)">{data[0] && shortDate(data[0].date)}</text>
-        <text x={W} y={height + 14} fontSize="10" fill="var(--muted)" textAnchor="end">{data.length > 0 && shortDate(data[data.length - 1].date)}</text>
+        <text x={0} y={height + 14} fontSize="10" fill="var(--muted)">{data[0] && (data[0].label ?? shortDate(data[0].date))}</text>
+        <text x={W} y={height + 14} fontSize="10" fill="var(--muted)" textAnchor="end">{data.length > 0 && (data[data.length - 1].label ?? shortDate(data[data.length - 1].date))}</text>
       </svg>
     </figure>
   )

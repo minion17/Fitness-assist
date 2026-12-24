@@ -104,8 +104,8 @@ async def habit_history(days: int = 30, tg: dict = Depends(telegram_user), sessi
     actually tracked. Older check marks are displayed but never retroactively
     interpreted as a schedule.
     """
-    if days not in (7, 30, 90):
-        raise HTTPException(422, "Период: 7, 30 или 90 дней")
+    if not 1 <= days <= 366:
+        raise HTTPException(422, "Период: от 1 до 366 дней")
     user = await get_or_create_user(tg, session)
     today = clock.today()
     since = today - timedelta(days=days - 1)

@@ -44,6 +44,7 @@ test('social navigation: the friends area can be opened directly without scrolli
   render(<Progress canEdit achievements={[]} freezes={0} body={null} start="friends"/>)
   expect(await screen.findByRole('region', {name:'Друзья'})).toBeTruthy()
   expect(screen.queryByRole('region', {name:'Лига недели'})).toBeNull()
+  fireEvent.click(screen.getByRole('button', {name:'Друзья'}))
   fireEvent.click(screen.getByRole('button', {name:'Лига'}))
   expect(await screen.findByRole('region', {name:'Лига недели'})).toBeTruthy()
   expect(screen.queryByRole('region', {name:'Друзья'})).toBeNull()

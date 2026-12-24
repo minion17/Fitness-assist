@@ -1,4 +1,6 @@
-import { nutritionPercent } from './nutritionProgress'
+import { calendarWindow, PERIODS, hasFood, rangeLabel, summarizeNutrition, sliceStats, type Bucket, type Period } from './progressCalendar'
+import PeriodCalendar from './PeriodCalendar'
+import { readPrivate, writePrivate } from './accountCache'
 import './Progress.css'
 import SleepProgress from './SleepDiary'
 import HabitProgress from './HabitProgress'
@@ -24,13 +26,12 @@ import { Bar, Chevron, Skeletons } from './ui'
 
 export type Achievement = { title_selected?: boolean; holder_percent?: number | null; quote?: string; featured?: boolean; pinned?: boolean; stage?: number; stage_xp?: number; code: string; icon: string; title: string; hint: string; progress: number; target: number; unlocked_at: string | null }
 
-const PERIODS = [[7, 'Неделя'], [30, 'Месяц'], [90, '3 месяца']] as const
 const fmt = (n: number, d = 0) => n.toLocaleString('ru-RU', { maximumFractionDigits: d })
 
 type Part = 'food' | 'body' | 'training' | 'sleep' | 'habits' | 'awards'
 const PARTS: [Part, string][] = [['food', 'Питание'], ['body', 'Тело'], ['training', 'Тренировки'], ['sleep','Сон'], ['habits','Привычки'], ['awards', 'Награды']]
 
-export default function Progress({ canEdit, achievements, freezes, body, top, bodyTop, weightGoal, onShowcase, onTitle, start }: {
+export default function Progress({ canEdit, achievements, freezes, body, top, bodyTop, weightGoal, onShowcase, onTitle, start, onRecap }: {
   canEdit: boolean; achievements: Achievement[]; freezes: number; body: React.ReactNode
   start?: 'friends' // opened from Home's «Друзья ждут ответа»
   top?: React.ReactNode // this week + the AI summary: the «Питание» part
@@ -38,6 +39,7 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
   onTitle?: (code: string | null) => Promise<void>
   onShowcase?: (codes: string[], pinned: string | null) => Promise<void>
   weightGoal?: number | null
+  onRecap?: () => void
 }) {
   // one part at a time: the screen had grown to ten blocks in a row
   const [wrapOpen, setWrapOpen] = useState(false)
@@ -57,30 +59,48 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
   }
   const [partsOpen, setPartsOpen] = useState(false)
   const [periodOpen, setPeriodOpen] = useState(false)
-  const [days, setDays] = useState<number>(30)
-  const [s, setS] = useState<Stats | null>(() => cachedStats(30))
-  const found = s ? insights(s.days) : [] // «Замечено»: patterns in the user's own days
+  const [days, setDays] = useState<Period>(30)
+  const win=calendarWindow(days)
+  const [selection,setSelection]=useState<Bucket|null>(null)
+  const selected=selection && win.buckets.some(b=>b.start===selection.start)?selection:null
+  const [response,setResponse]=useState<{days:number;value:Stats|null}>(()=>({days:win.requestDays,value:cachedStats(win.requestDays)}))
+  const source=response.days===win.requestDays?response.value:cachedStats(win.requestDays)
+  const full=source?sliceStats(source,win.start,win.elapsedEnd):null
+  const s=full&&selected?sliceStats(full,selected.start,selected.end):full
+  const periodLabel=selected?rangeLabel(selected.start,selected.end):PERIODS.find(([n])=>n===days)?.[1]??''
+  const found = s ? insights(s.days) : [] // patterns only inside the selected interval
   const [error, setError] = useState('')
   const [ex, setEx] = useState<number | null>(null)
   const [chart, setChart] = useState<'calories' | 'water'>('calories')
   // the bot's month-end message opens ?open=month
-  const [view, setView] = useState<'me' | 'friends' | 'league' | 'month'>(() => start ?? (new URLSearchParams(window.location.search).get('open') === 'month' ? 'month' : 'me'))
+  type View='me'|'friends'|'league'|'month'
+  const [view, setView] = useState<View>(() => start ?? (new URLSearchParams(window.location.search).get('open') === 'month' ? 'month' : 'me'))
+  const [viewOpen,setViewOpen]=useState(false)
+  const views:[View,string][]=[['me','Мой прогресс'],['month','Челлендж'],['league','Лига'],['friends','Друзья']]
+  const now=new Date(), wrapLabel=now.getDate()<=7?`Итоги: ${wrapMonth(now)}`:`Твой ${wrapMonth(now)}`
+  const wrapDate=new Date(now.getFullYear(),now.getMonth()-(now.getDate()<=7?1:0),1)
+  const wrapKey=`nextly-wrap-seen-${wrapDate.getFullYear()}-${wrapDate.getMonth()+1}`
+  const [wrapSeen,setWrapSeen]=useState(()=>readPrivate(wrapKey,false))
+  const openWrap=()=>{setWrapOpen(true);setWrapSeen(true);writePrivate(wrapKey,true)}
 
   useEffect(() => {
     if (!canEdit) return
     let stale = false
-    loadStats(days)
-      .then((r) => { if (!stale && r) { setS(r); setError('') } })
+    setError('')
+    loadStats(win.requestDays)
+      .then((r) => { if (!stale && r) { setResponse({days:win.requestDays,value:r}); setError('') } })
       .catch(() => !stale && setError('Нет связи. Графики появятся, как только вернётся интернет'))
     return () => { stale = true }
-  }, [canEdit, days])
+  }, [canEdit, win.requestDays])
 
-  const logged = s?.days.filter((d) => d.kcal > 0) ?? []
+  const logged = s?.days.filter(hasFood) ?? []
   const chartDays = s?.days ?? []
+  const chartGroups = selected ? chartDays.map(d=>({start:d.date,end:d.date,label:undefined})) : win.buckets.filter(b=>!b.future)
+  const chartRows = chartGroups.map(b=>{const rows=chartDays.filter(d=>d.date>=b.start&&d.date<=b.end);const result=summarizeNutrition(rows,s?.goal?.calories);return {date:b.start,label:b.label,kcal:result.averageKcal,percent:result.percent,water:result.waterAverage}})
   const avg = (k: keyof Day) => (logged.length ? logged.reduce((a, d) => a + (d[k] as number), 0) / logged.length : 0)
   const goalOf = (d: Day) => d.goal ?? s?.goal?.calories ?? 0
-  const hasTargets = chartDays.every(d => goalOf(d) > 0)
-  const inNorm = s?.goal ? logged.filter((d) => Math.abs(d.kcal - goalOf(d)) <= 0.1 * goalOf(d)).length : 0
+  const hasTargets = logged.length>0 && logged.every(d => goalOf(d)>0)
+  const inNorm = logged.filter(d=>goalOf(d)>0 && Math.abs(d.kcal-goalOf(d))<=.1*goalOf(d)).length
   const goals = new Set(logged.map(goalOf)) // differs on training / rest days: the average of the days' own norms
   const avgGoal = logged.length ? logged.reduce((a, d) => a + goalOf(d), 0) / logged.length : s?.goal?.calories ?? 0
   const waterDays = s?.days.filter((d) => d.water_ml > 0) ?? []
@@ -92,25 +112,19 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
 
   return (
     <>
-      <h1 className="progress-title">Прогресс</h1>
-      {canEdit && (
-        <div className="tabs progress-view" role="tablist" aria-label="Раздел">
-          <button role="tab" aria-selected={view === 'me'} onClick={() => setView('me')}>Мой прогресс</button>
-          <button role="tab" aria-selected={view === 'month'} onClick={() => setView('month')}>Челлендж</button>
-          <button role="tab" aria-selected={view === 'league' || view === 'friends'} onClick={() => setView('league')}>Лига и друзья</button>
-        </div>
-      )}
-      {view === 'friends' || view === 'league' ? <>
-        <div className="social-navigation" role="group" aria-label="Лига и друзья">
-          <button type="button" aria-pressed={view === 'league'} onClick={() => setView('league')}><Icon name="trophy" size={18}/> Лига</button>
-          <button type="button" aria-pressed={view === 'friends'} onClick={() => setView('friends')}><Icon name="profile" size={18}/> Друзья</button>
-        </div>
-        {view === 'league' ? <League /> : <Friends />}
-      </> : view === 'month' ? <Month /> : <>
+      <div className="progress-header"><h1 className="progress-title">Прогресс</h1>
+        {canEdit&&(now.getDate()<=7||now.getDate()>=24)&&<button className={`progress-wrap-short${wrapSeen?' is-seen':''}`} aria-label={wrapLabel} onClick={openWrap}><Icon name="sparkles" size={20}/>{!wrapSeen&&<span>{wrapLabel}</span>}</button>}
+      </div>
+      {wrapOpen && <MonthWrap onClose={() => setWrapOpen(false)} />}
+      {canEdit&&<div className="progress-picker progress-section-picker" role="group" aria-label="Раздел">
+        <button className="progress-picker-current" aria-expanded={viewOpen} aria-controls="progress-view-menu" onClick={()=>{setViewOpen(!viewOpen);setPartsOpen(false);setPeriodOpen(false)}}>{views.find(([id])=>id===view)?.[1]} <Chevron dir="right"/></button>
+        {viewOpen&&<div className="progress-picker-options" id="progress-view-menu">{views.filter(([id])=>id!==view).map(([id,label])=><button key={id} onClick={()=>{setView(id);setViewOpen(false)}}>{label}</button>)}</div>}
+      </div>}
+      {view === 'friends' ? <Friends/> : view==='league' ? <League/> : view === 'month' ? <Month /> : <>
       {!canEdit && <p className="sub">Демо-режим: графики появятся, когда откроешь приложение из Telegram и начнёшь вести дневник.</p>}
       <div className="progress-filters">
       <div className="progress-picker" role="group" aria-label="Что смотреть">
-        <button className="progress-picker-current" aria-expanded={partsOpen} aria-controls="progress-parts-menu" onClick={() => { setPartsOpen(!partsOpen); setPeriodOpen(false) }}>
+        <button className="progress-picker-current" aria-expanded={partsOpen} aria-controls="progress-parts-menu" onClick={() => { setPartsOpen(!partsOpen); setPeriodOpen(false);setViewOpen(false) }}>
           {PARTS.find(([p]) => p === part)?.[1]} <Chevron dir="right" />
         </button>
         {partsOpen && <div className="progress-picker-options" id="progress-parts-menu">
@@ -120,20 +134,17 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
       </div>
       {canEdit && part !== 'awards' && part !== 'sleep' && (
         <div className="progress-picker" role="group" aria-label="Период">
-          <button className="progress-picker-current" aria-expanded={periodOpen} aria-controls="progress-period-menu" onClick={() => { setPeriodOpen(!periodOpen); setPartsOpen(false) }}>
+          <button className="progress-picker-current" aria-expanded={periodOpen} aria-controls="progress-period-menu" onClick={() => { setPeriodOpen(!periodOpen); setPartsOpen(false);setViewOpen(false) }}>
             {PERIODS.find(([n]) => n === days)?.[1]} <Chevron dir="right" />
           </button>
           {periodOpen && <div className="progress-picker-options" id="progress-period-menu">
-            {PERIODS.filter(([n]) => n !== days).map(([n, label]) => <button key={n} onClick={() => { setDays(n); const kept = cachedStats(n); if (kept) setS(kept); setPeriodOpen(false) }}>{label}</button>)}
+            {PERIODS.filter(([n]) => n !== days).map(([n, label]) => <button key={n} onClick={() => { setDays(n); setSelection(null); setError(''); setPeriodOpen(false) }}>{label}</button>)}
           </div>}
         </div>
       )}
       </div>
       {error && <Offline text={error} />}
-      {canEdit && part !== 'awards' && part !== 'sleep' && (new Date().getDate() <= 7 || new Date().getDate() >= 24) && <button className="card month-wrap-entry" onClick={() => setWrapOpen(true)}>
-        <span aria-hidden="true"><Icon name="sparkles" size={22} /></span><span><b>{new Date().getDate() <= 7 ? `Итоги: ${wrapMonth()}` : `Твой ${wrapMonth()}`}</b></span><Chevron dir="right" />
-      </button>}
-      {wrapOpen && <MonthWrap onClose={() => setWrapOpen(false)} />}
+      {canEdit && part!=='awards'&&part!=='sleep'&&<PeriodCalendar period={days} window={win} stats={full} part={part} selected={selected} onSelect={setSelection} onRecap={onRecap}/>}
       {streakOpen && <StreakSheet onClose={()=>setStreakOpen(false)}/>}
       {found.length > 0 && ['food','body','training'].includes(part) && <section className="card insights-card">
         <h2>Замечено</h2>
@@ -141,12 +152,11 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
       </section>}
 
       {canEdit && part === 'sleep' && <SleepProgress days={days}/>}
-      {canEdit && part === 'habits' && <HabitProgress days={days}/>}
+      {canEdit && part === 'habits' && <HabitProgress days={win.requestDays} range={{start:selected?.start??win.start,end:selected?.end??win.elapsedEnd}}/>}
       {part === 'food' && <>
-        {top}
         {!s && <Skeletons rows={2} tall />}
-        {s?.plan && <section className="card plan-adherence" aria-label="Рацион">
-          <div className="plan-adherence-line"><span className="plan-adherence-title">Рацион</span><Bar value={s.plan.done} goal={s.plan.planned} />
+        {!selected&&s?.plan && <section className="card plan-adherence" aria-label="Рацион">
+          <div className="plan-adherence-line"><span className="plan-adherence-title">Текущий рацион</span><Bar value={s.plan.done} goal={s.plan.planned} />
             <b>{s.plan.percent}%</b><span className="sub">{s.plan.done} из {s.plan.planned}</span></div>
           {s.plan.percent < 50 && s.plan.planned >= 6 && <span className="sub">Блюда не подходят? Отметь их 👎 — в следующем рационе их не будет.</span>}
         </section>}
@@ -154,11 +164,11 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
           text="Три дня с дневником, и здесь появятся средние калории и дни в норме." />}
         {s && (logged.length > 0 || waterDays.length > 0) && <>
           <section className="card progress-overview">
-            <div className="card-head"><h2>Итоги <em>периода</em></h2><span className="sub">{PERIODS.find(([n]) => n === days)?.[1]}</span></div>
+            <div className="card-head"><h2>Итоги <em>периода</em></h2><span className="sub">{periodLabel}</span></div>
             <div className="grid2 progress-summary">
               <section className="card tile-stat">
                 <span className="sub">Калории в среднем</span>
-                <div className="stat">{fmt(avg('kcal'))}<small>ккал</small></div>
+                <div className="stat">{logged.length?fmt(avg('kcal')):'—'}<small>ккал</small></div>
                 {s.goal && <span className="sub">{goals.size > 1 ? 'норма в среднем' : 'норма'} {fmt(avgGoal)}</span>}
               </section>
               <section className="card tile-stat">
@@ -175,16 +185,17 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
             ))}
           </section>
           <section className="card progress-chart">
-            <h2>Калории и вода <em>по дням</em></h2>
+            <h2>Калории и вода <em>{selected||days===7?'по дням':days===30?'по неделям':'по месяцам'}</em></h2>
             <div className="seg seg-row progress-chart-tabs" role="group" aria-label="Показатель графика">
               <button aria-pressed={chart === 'calories'} onClick={() => setChart('calories')}>Калории</button>
               <button aria-pressed={chart === 'water'} onClick={() => setChart('water')}>Вода</button>
             </div>
-            {chart === 'calories' && <BarChart data={chartDays.map((d) => ({ date: d.date, value: hasTargets ? nutritionPercent(d.kcal, goalOf(d)) ?? 0 : d.kcal }))} color="var(--accent)" goal={hasTargets ? 100 : undefined} unit={hasTargets ? '% нормы' : 'ккал'} height={150} />}
-            {chart === 'water' && <BarChart data={chartDays.map((d) => ({ date: d.date, value: d.water_ml }))} color="var(--water)" goal={s.goal?.water_ml} unit="мл" height={150} />}
+            {chart === 'calories' && <BarChart key={`food-${days}-${selected?.start??'all'}`} data={chartRows.map(d=>({date:d.date,label:d.label,value:(hasTargets?d.percent:d.kcal)??0,empty:d.kcal===null}))} color="var(--accent)" goal={hasTargets ? 100 : undefined} unit={hasTargets ? '% нормы' : 'ккал/день'} height={150} />}
+            {chart === 'water' && <BarChart key={`water-${days}-${selected?.start??'all'}`} data={chartRows.map(d=>({date:d.date,label:d.label,value:d.water??0,empty:d.water===null}))} color="var(--water)" goal={s.goal?.water_ml} unit="мл/день" height={150} />}
             {chart === 'water' && <p className="sub">В среднем ≈ {fmt((waterDays.reduce((a, d) => a + d.water_ml, 0) / Math.max(1, waterDays.length)) / 1000, 1)} л в день</p>}
           </section>
         </>}
+        {!selected&&top}
       </>}
 
       {part === 'body' && <>
@@ -192,16 +203,16 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
         {s && (
           <section className="card progress-weight">
             <div className="card-head"><h2>Вес</h2>
-              {delta !== null && <span className={delta <= 0 ? 'sub pos' : 'sub'}>{delta > 0 ? '+' : ''}{fmt(delta, 1)} кг за {PERIODS.find(([n]) => n === days)?.[1].toLowerCase()}</span>}</div>
+              {delta !== null && <span className={delta <= 0 ? 'sub pos' : 'sub'}>{delta > 0 ? '+' : ''}{fmt(delta, 1)} кг за {periodLabel.toLowerCase()}</span>}</div>
             {w.length
-              ? <LineChart points={w.map((p) => ({ date: p.date, value: p.kg }))} color="var(--accent)" unit="кг" height={170} goal={weightGoal} />
+              ? <LineChart key={`body-${days}-${selected?.start??'all'}`} points={w.map((p) => ({ date: p.date, value: p.kg }))} color="var(--accent)" unit="кг" height={170} goal={weightGoal} />
               : <Empty nex="encouraging" title="Пока нет записей веса" text="Запиши вес на главной, и здесь появится график." />}
             {weightGoal && w.length > 0 && <p className="sub">До цели {fmt(Math.abs(w[w.length - 1].kg - weightGoal), 1)} кг</p>}
             {(() => { const f = forecast(w, weightGoal); return f && weightGoal ? <p className="sub forecast">{forecastText(f, weightGoal)}</p> : null })()}
           </section>
         )}
-        {bodyTop}
-        {body}
+        {!selected&&bodyTop}
+        {!selected&&body}
       </>}
 
       {part === 'training' && s && <>
@@ -210,7 +221,7 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
             <section className="card tile-stat">
               <span className="sub">Тренировок</span>
               <div className="stat">{workouts}</div>
-              <span className="sub">за {PERIODS.find(([n]) => n === days)?.[1].toLowerCase()}</span>
+              <span className="sub">за {periodLabel.toLowerCase()}</span>
             </section>
             <section className="card tile-stat">
               <span className="sub">Упражнений с весами</span>
@@ -219,8 +230,8 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
             </section>
           </div>
         </section>}
-        {canEdit && <StrengthLevels />}
-        {canEdit && <MuscleWeek />}
+        {canEdit && !selected && <StrengthLevels />}
+        {canEdit && !selected && days===7 && <MuscleWeek />}
         {exercise ? (
           <section className="card">
             <h2>Рабочие <em>веса</em></h2>
@@ -230,7 +241,7 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
               ))}
             </div>
             {exercise.points.some((p) => p.kg > 0)
-              ? <LineChart points={exercise.points.map((p) => ({ date: p.date, value: p.kg }))} color="var(--accent)" unit="кг" height={140} />
+              ? <LineChart key={`exercise-${exercise.id}-${days}-${selected?.start??'all'}`} points={exercise.points.map((p) => ({ date: p.date, value: p.kg }))} color="var(--accent)" unit="кг" height={140} />
               : <p className="sub">Упражнение с собственным весом: лучший подход — {Math.max(...exercise.points.map((p) => p.reps))} повт.</p>}
           </section>
         ) : <Empty nex="workout-done" title="Пока нет тренировок за период" text="После первой тренировки здесь появятся рабочие веса и нагрузка на мышцы." />}

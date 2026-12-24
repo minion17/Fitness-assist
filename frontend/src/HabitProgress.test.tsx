@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import HabitProgress from './HabitProgress'
+import HabitProgress, {selectHabitRange} from './HabitProgress'
 
 const {api} = vi.hoisted(() => ({api:vi.fn()}))
 vi.mock('./telegram', () => ({api}))
@@ -42,3 +42,9 @@ it('does not invent historical percentage when only the current day is known',as
   expect(screen.getByText('1 из 1 · 100%')).toBeTruthy()
   expect(screen.queryByText('0%')).toBeNull()
 })
+
+ it('filters a selected week using eligible dates instead of copying the overall percentage',()=>{
+  const data={dates,habits:[row],today_done:1,today_total:1,eligible:2,completed:1,eligible_calendar_days:2,percent:50}
+  const result=selectHabitRange(data,{start:dates[0],end:dates[0]})
+  expect(result.percent).toBe(100);expect(result.completed).toBe(1);expect(result.eligible).toBe(1);expect(result.today_total).toBe(0)
+ })

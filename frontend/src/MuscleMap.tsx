@@ -1,10 +1,8 @@
 // Body map, front and back: main muscles bright, helpers pale; a tap on a zone picks that muscle (the library filter).
 import { useId } from 'react'
-import { figure } from './bodyShape'
-import { MUSCLES, ZONES, type Muscle } from './muscles'
+import { FIGURE, type Side } from './muscleFigure'
+import { MUSCLES, type Muscle } from './muscles'
 import './MuscleMap.css'
-
-const BASE = figure('male', 0.15, 0.55)
 
 export default function MuscleMap({ primary = [], secondary = [], heat, onPick, compact = false, mini = false }: {
   primary?: string[]
@@ -12,7 +10,7 @@ export default function MuscleMap({ primary = [], secondary = [], heat, onPick, 
   heat?: Partial<Record<string, number>> // 0..1 per muscle: the week's load
   onPick?: (m: Muscle) => void
   compact?: boolean
-  mini?: boolean // the small card figure: only the worked muscles, accent colour, labels outside the picture
+  mini?: boolean // the small card figure: accent colour
 }) {
   const id = useId()
   const fill = (m: Muscle) => {
@@ -24,29 +22,24 @@ export default function MuscleMap({ primary = [], secondary = [], heat, onPick, 
   }
   const label = heat ? 'Нагрузка на мышцы за неделю'
     : `Мышцы: ${[...primary, ...secondary].map((m) => MUSCLES[m as Muscle] ?? m).join(', ') || 'не указаны'}`
-  const view = (side: 'front' | 'back') => (
-    <svg viewBox="0 0 200 400" className="muscle-view" aria-hidden={!onPick}>
-      <g className="muscle-base">
-        {BASE.arms.map((d) => <path key={d} d={d} />)}
-        {BASE.legs.map((d) => <path key={d} d={d} />)}
-        <path d={BASE.body} />
-        <ellipse {...BASE.head} />
-      </g>
-      {(Object.entries(ZONES[side]) as [Muscle, string[]][]).map(([m, paths]) => (
+  const view = (side: Side) => (
+    <svg viewBox={FIGURE[side].box} className="muscle-view" aria-hidden={!onPick}>
+      <g className="muscle-base">{[FIGURE[side].outline, ...FIGURE[side].head].map((d) => <path key={d} d={d} />)}</g>
+      <g className="muscle-rest">{FIGURE[side].rest.map((d) => <path key={d} d={d} />)}</g>
+      {(Object.entries(FIGURE[side].zones) as [Muscle, string[]][]).map(([m, paths]) => (
         <g key={m} className={`muscle-zone${onPick ? ' pick' : ''}${fill(m) ? ' on' : ''}`} style={{ fill: fill(m) }}
           onClick={onPick ? () => onPick(m) : undefined} role={onPick ? 'button' : undefined} aria-label={onPick ? MUSCLES[m] : undefined}>
           {paths.map((d) => <path key={d} d={d} />)}
         </g>
       ))}
-      {!mini && <text x="100" y="398" textAnchor="middle" className="muscle-side">{side === 'front' ? 'спереди' : 'сзади'}</text>}
     </svg>
   )
   return (
     <div className={mini ? 'muscle-map-wrap compact mini' : compact ? 'muscle-map-wrap compact' : 'muscle-map-wrap'}>
-      <div className={mini ? 'muscle-map anatomical compact mini' : compact ? 'muscle-map anatomical compact' : 'muscle-map anatomical'} role={onPick ? 'group' : 'img'} aria-label={label} id={id}>
+      <div className={mini ? 'muscle-map compact mini' : compact ? 'muscle-map compact' : 'muscle-map'} role={onPick ? 'group' : 'img'} aria-label={label} id={id}>
         {view('front')}{view('back')}
       </div>
-      {mini && <div className="muscle-sides"><span>спереди</span><span>сзади</span></div>}
+      <div className="muscle-sides"><span>спереди</span><span>сзади</span></div>
       {heat && <div className="muscle-scale" aria-label="Относительное количество подходов за неделю">
         <div className="muscle-scale-bar"><i /><i /><i /></div>
         <div className="muscle-scale-labels"><span>Меньше</span><span>Больше</span></div>

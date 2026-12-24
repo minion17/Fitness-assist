@@ -1,13 +1,8 @@
-/* Keep the anatomical zones visible at every size, including workout thumbnails. */
-.muscle-map.anatomical .muscle-base {
-  fill: color-mix(in srgb, var(--muted) 6%, var(--card-2));
-  opacity: .35;
-}
-.muscle-map.anatomical .muscle-zone {
-  fill: color-mix(in srgb, var(--muted) 30%, var(--card-2));
-  stroke: var(--bg);
-  stroke-width: 1.2;
-  stroke-linejoin: round;
-}
-.muscle-map.anatomical.mini .muscle-zone:not(.on) { display: inline; }
-.muscle-map.anatomical .muscle-zone.on { stroke: var(--bg); stroke-width: 1.2; }
+/* One figure at every size. Tones are mixed from the text colour, so it reads on the dark and the light theme. */
+.muscle-view { width: 100%; height: auto; display: block; }
+.muscle-base { fill: color-mix(in srgb, var(--text) 11%, var(--card)); }
+.muscle-zone, .muscle-rest { fill: color-mix(in srgb, var(--text) 22%, var(--card)); }
+.muscle-zone { transition: fill .2s; }
+.muscle-zone.pick { cursor: pointer; }
+.muscle-zone.pick:active { opacity: .7; }
+.muscle-sides { display: grid; grid-template-columns: 1fr 1fr; text-align: center; font-size: 11px; color: var(--muted); margin-top: 4px; }

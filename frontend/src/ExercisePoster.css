@@ -49,9 +49,8 @@
   padding: 12px; border-radius: 16px; background: var(--poster-glass); border: 1px solid var(--poster-edge);
 }
 .exercise-muscles { display: flex; gap: 14px; align-items: center; }
-.exercise-muscles .muscle-map-wrap.compact { flex: 0 0 clamp(94px, 26vw, 122px); margin: 0; }
+.exercise-muscles .muscle-map-wrap.compact { flex: 0 0 clamp(116px, 35vw, 150px); margin: 0; }
 .exercise-muscles .muscle-sides { font-size: 10px; }
-.exercise-muscles .muscle-zone.on { filter: drop-shadow(0 0 5px var(--glow)); }
 .exercise-muscles .muscle-key { display: none; }
 .exercise-muscles-copy { min-width: 0; overflow-wrap: anywhere; }
 .exercise-muscles-copy .lib-tags { margin-top: 8px; }

@@ -1601,16 +1601,6 @@ body:has(.sheet-backdrop) .nav-inner { backdrop-filter: none; -webkit-backdrop-f
 /* ---- Muscle map and exercise library ---- */
 .muscle-map { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; max-width: 420px; width: 100%; margin: 0 auto; }
 .muscle-map.compact { max-width: 300px; }
-.muscle-view { width: 100%; height: auto; }
-.muscle-base { fill: var(--card-2); }
-.muscle-zone { fill: color-mix(in srgb, var(--muted) 22%, var(--card-2)); stroke: var(--bg); stroke-width: 1.2; transition: fill .2s; }
-.muscle-zone.pick { cursor: pointer; }
-.muscle-zone.pick:active { opacity: .7; }
-.muscle-side { fill: var(--muted); font-size: 12px; }
-.muscle-map.mini .muscle-zone:not(.on) { display: none; }
-.muscle-map.mini .muscle-base { fill: color-mix(in srgb, var(--muted) 16%, var(--card-2)); }
-.muscle-map.mini .muscle-zone.on { stroke: none; }
-.muscle-sides { display: grid; grid-template-columns: 1fr 1fr; text-align: center; font-size: 11px; color: var(--muted); margin-top: 2px; }
 .lib-entries { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .lib-entry { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 14px; }
 .lib-entry span { font-size: 22px; } .lib-entry small { color: var(--muted); }

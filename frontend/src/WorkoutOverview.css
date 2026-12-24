@@ -7,7 +7,7 @@
 .card.workout-feature.workout-feature-efficient { padding: clamp(12px, 4vw, 16px); gap: 0; }
 .workout-overview {
   position: relative;
-  display: grid; grid-template-columns: minmax(0, 1fr) clamp(106px, 32vw, 150px);
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(118px, 37vw, 170px);
   gap: 12px; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--line);
   background: radial-gradient(ellipse 20% 49% at 79% 50%, color-mix(in srgb, var(--accent) 12%, transparent), transparent);
 }
@@ -56,7 +56,7 @@
 .workout-overview-trigger:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
 .workout-overview-body { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
 .workout-overview-body .muscle-map-wrap.compact { width: 100%; margin: 0; }
-.workout-overview-body .muscle-map { width: 100%; gap: 4px; }
+.workout-overview-body .muscle-map { width: 100%; gap: 2px; }
 .workout-overview-body .muscle-view { min-width: 0; }
 .workout-overview-body .muscle-key { display: none; }
 .workout-overview-body .muscle-sides { font-size: 10px; color: var(--muted); margin-top: 2px; }
@@ -76,8 +76,6 @@
   grid-column: 1; grid-row: 1; min-width: 0;
   background: radial-gradient(ellipse, color-mix(in srgb, var(--accent) 12%, transparent), transparent 72%);
 }
-.workout-info-poster .muscle-map.mini .muscle-base { fill: color-mix(in srgb, var(--muted) 36%, var(--card-2)); }
-.workout-info-poster .muscle-zone.on { filter: drop-shadow(0 0 5px var(--glow)); }
 .workout-info-list { margin: 0; min-width: 0; }
 .workout-info-list > div + div { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 8px; }
 .workout-info-list dt { font-size: 12px; color: var(--muted); line-height: 1.3; }

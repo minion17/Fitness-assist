@@ -65,21 +65,21 @@
   filter: drop-shadow(0 0 5px var(--glow));
 }
 .compact-session .session-prescription-below {
-  position: relative; margin: 16px 0 0; padding: 12px 14px;
+  position: relative; margin: 10px 0 0; padding: 8px 11px;
   border: 1px solid var(--line); border-radius: 14px;
   background: linear-gradient(115deg, color-mix(in srgb, var(--accent) 9%, transparent), transparent);
 }
 .session-prescription-below::before {
   content: ''; position: absolute; top: 50%; left: -1px; transform: translateY(-50%);
-  width: 3px; height: 22px; background: var(--accent); border-radius: 5px;
+  width: 3px; height: 18px; background: var(--accent); border-radius: 5px;
   box-shadow: 0 0 8px var(--accent);
 }
 .compact-session .session-prescription-below b {
-  font: 750 clamp(15px, 4.3vw, 19px)/1.3 var(--font-display); letter-spacing: -.02em;
+  font: 750 clamp(14px, 3.9vw, 17px)/1.25 var(--font-display); letter-spacing: -.02em;
 }
 .compact-session .session-prescription-below > span { font-size: 13px; }
 .session-prescription-below strong {
-  font: italic 800 15px var(--font-display); color: var(--accent-text); text-shadow: 0 0 10px var(--glow);
+  font: italic 800 13px var(--font-display); color: var(--accent-text); text-shadow: 0 0 7px var(--glow);
 }
 
 .compact-session .session-splits { gap: 6px; }
@@ -155,30 +155,30 @@
 }
 
 /* The elapsed session clock stays above. Rest is beside the exercise prescription. */
-.compact-session .session-prescription-below{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:12px}
-.compact-session .session-prescription-below.with-rest{grid-template-columns:minmax(0,1fr) minmax(84px,auto)}
-.session-prescription-copy{display:grid;gap:5px;min-width:0}
-.session-prescription-copy>span{color:var(--muted);font-size:13px}
+.compact-session .session-prescription-below{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:8px}
+.compact-session .session-prescription-below.with-rest{grid-template-columns:minmax(0,1fr) minmax(70px,auto)}
+.session-prescription-copy{display:grid;gap:3px;min-width:0}
+.session-prescription-copy>span{color:var(--muted);font-size:12px}
 .session-prescription-copy>span strong{white-space:nowrap}
-.session-rest-time{display:grid;align-content:center;justify-items:end;gap:3px;padding-left:12px;border-left:1px solid var(--line);min-width:0;max-width:132px;color:var(--accent-text);text-align:right}
+.session-rest-time{display:grid;align-content:center;justify-items:end;gap:2px;padding-left:9px;border-left:1px solid var(--line);min-width:0;max-width:132px;color:var(--accent-text);text-align:right}
 .session-rest-time>span{color:var(--muted);font:650 11px/1.2 var(--font);overflow-wrap:anywhere}
-.session-rest-time>strong{font:italic 850 clamp(25px,7vw,34px)/1.08 var(--font-display);font-variant-numeric:tabular-nums;letter-spacing:-.04em;color:var(--accent-text);text-shadow:0 0 8px var(--glow);white-space:nowrap}
+.session-rest-time>strong{font:italic 850 clamp(18px,5vw,23px)/1.1 var(--font-display);font-variant-numeric:tabular-nums;letter-spacing:-.04em;color:var(--accent-text);text-shadow:0 0 8px var(--glow);white-space:nowrap}
 .session-rest-time>small{font-size:10px;line-height:1.3;color:var(--muted);overflow-wrap:anywhere;max-width:100%}
 /* Previous training: all actual sets, three calm columns, no truncated comma-separated string. */
-.session-history{display:grid;gap:7px;min-width:0;margin:13px 0 2px;padding:0}
+.session-history{display:grid;gap:4px;min-width:0;margin:10px 0 2px;padding:0}
 .session-history-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.session-history-head h3{margin:0;color:var(--text);font:800 clamp(16px,4.7vw,20px)/1.2 var(--font-display);letter-spacing:-.025em}
+.session-history-head h3{margin:0;color:var(--text);font:750 clamp(14px,3.8vw,17px)/1.25 var(--font-display);letter-spacing:-.025em}
 .session-history-head em{font-style:italic;color:var(--accent-text)}
-.session-history-head time{font:600 12px/1.3 var(--font);color:var(--muted);white-space:nowrap}
+.session-history-head time{font:600 11px/1.25 var(--font);color:var(--muted);white-space:nowrap}
 .session-history-labels,.session-history-sets>li{display:grid;grid-template-columns:minmax(60px,.72fr) minmax(0,1fr);gap:10px;align-items:center;text-align:left;min-width:0}
 .session-history-labels.has-load,.session-history-sets.has-load>li{grid-template-columns:minmax(55px,.68fr) minmax(0,1.1fr) minmax(0,1fr)}
-.session-history-labels{font:650 11px/1.2 var(--font);color:var(--muted);padding:3px 4px 5px}
+.session-history-labels{font:650 11px/1.2 var(--font);color:var(--muted);padding:2px 4px 3px}
 .session-history-labels>span:last-child,.session-history-result{text-align:right}
 .session-history-sets{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
-.session-history-sets>li{min-height:44px;padding:8px 4px;border-bottom:1px solid var(--line)}
+.session-history-sets>li{min-height:28px;padding:4px 4px;border-bottom:1px solid var(--line)}
 .session-history-sets>li:last-child{border-bottom:0}
-.session-history-index{font:italic 850 20px/1.1 var(--font-display);color:var(--accent-text);font-variant-numeric:tabular-nums}
+.session-history-index{font:italic 800 14px/1.2 var(--font-display);color:var(--accent-text);font-variant-numeric:tabular-nums}
 .session-history-index small{font-size:inherit}
-.session-history-load,.session-history-result{font:italic 800 clamp(17px,4.8vw,22px)/1.12 var(--font-display);color:var(--text);letter-spacing:-.025em;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.session-history-load,.session-history-result{font:italic 750 clamp(14px,3.8vw,16px)/1.2 var(--font-display);color:var(--text);letter-spacing:-.025em;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .session-history-load small,.session-history-result small{font:550 11px/1.2 var(--font);color:var(--muted);letter-spacing:0;white-space:nowrap}
-@media(max-width:350px){.compact-session .session-prescription-below.with-rest{gap:7px;padding-inline:10px}.session-rest-time{padding-left:8px;max-width:94px}.session-history-labels,.session-history-sets>li{gap:6px}.session-history-load,.session-history-result{font-size:16px}}
+@media(max-width:350px){.compact-session .session-prescription-below.with-rest{gap:7px;padding-inline:10px}.session-rest-time{padding-left:8px;max-width:94px}.session-history-labels,.session-history-sets>li{gap:6px}.session-history-load,.session-history-result{font-size:14px}}

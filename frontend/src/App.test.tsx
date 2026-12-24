@@ -109,9 +109,16 @@ test('home water tracker, food shortcut and theme picker work in demo mode', asy
 
 test('guests can view all 18 PNG awards inside the app and open their details', async () => {
   window.scrollTo = () => {}
-  sessionStorage.setItem('setly-progress-part', 'awards')
+  sessionStorage.setItem('setly-progress-part', 'awards') // old selection must no longer open awards
   render(<App />)
   fireEvent.click(screen.getByRole('button', { name: 'Прогресс' }))
+  const reports = within(screen.getByRole('group', {name:'Что смотреть'}))
+  fireEvent.click(reports.getByRole('button', { name: 'Питание' }))
+  expect(reports.queryByRole('button', { name: 'Награды' })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Профиль' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Все награды' }))
+  expect(await screen.findByRole('heading', { name: 'Награды' })).toBeTruthy()
+  expect(screen.queryByRole('group', {name:'Что смотреть'})).toBeNull()
   const awards = await screen.findAllByRole('button', { name: /^Открыть достижение:/ })
   expect(awards).toHaveLength(18)
   const paths = awards.map(button => button.querySelector('img')?.getAttribute('src'))

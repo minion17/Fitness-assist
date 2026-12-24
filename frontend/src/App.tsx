@@ -234,7 +234,7 @@ function Profile({ synced, progress, data, onEdit, onGoal, activeGoal, top, shar
   synced: string; progress: Progress; data: ProfileData | null; onEdit: () => void; onGoal?: () => void; activeGoal?: string
   streak?: number; weights?: number[] // days in a row; recorded weights, oldest first
   top?: React.ReactNode; share?: React.ReactNode; help?: React.ReactNode; privacy?: React.ReactNode // coach board; coach + PDF; feedback; data
-  awards?: Achievement[]; onAwards?: () => void // unlocked badges as medals; the full list is in Прогресс → Награды
+  awards?: Achievement[]; onAwards?: () => void // unlocked badges as medals; the full list opens from the profile
   theme: ReturnType<typeof useTheme>
   canEdit: boolean
 }) {
@@ -283,7 +283,7 @@ function Profile({ synced, progress, data, onEdit, onGoal, activeGoal, top, shar
           <div className="profile-nex"><Mascot emotion="happy" /></div>
         </div>
         <LevelCard p={progress} />
-        {awards.some((a) => a.unlocked_at) && (
+        {awards.length > 0 && (
           <button className="medals" onClick={onAwards} aria-label="Все награды">
             <span className="profile-award-label"><Icon name="trophy" size={19} />Награды</span>
             {awards.filter((a) => a.featured && a.unlocked_at).sort((a, b) => b.unlocked_at!.localeCompare(a.unlocked_at!)).slice(0, 3).map((a) => (
@@ -364,7 +364,7 @@ function NextlyApp() {
   const [toast, setToast] = useState<{ id: number; text: string; undo?: () => Promise<void> } | null>(null)
   const [usual, setUsual] = useState<Usual | null>(null) // "Как обычно" on Home
   const [invites, setInvites] = useState<Invites | null>(null) // friends' calls not answered yet
-  const [progressView, setProgressView] = useState<'friends' | undefined>(undefined)
+  const [progressView, setProgressView] = useState<'friends' | 'awards' | undefined>(undefined)
   const usualFor = useRef<number | null>(null) // food entries count the bootstrap brought «Как обычно» for
   const [,refreshRejected]=useState(0)
   const [queued, setQueued] = useState(() => pending().length) // food logged offline, not sent yet
@@ -966,7 +966,7 @@ function NextlyApp() {
           </Suspense>
         )}
         {tab === 'progress' && (
-          <Progress start={progressView} onTitle={async code => {
+          <Progress start={progressView} onAwardsClose={() => {setProgressView(undefined);go('profile')}} onTitle={async code => {
             await api('/api/achievements/title', putJson({ code }))
             setAch(a => ({ ...a, items: a.items.map(i => ({ ...i, title_selected: i.code === code })) }))
           }} onShowcase={async (codes, pinned) => {
@@ -986,7 +986,7 @@ function NextlyApp() {
             weights={[...measurements].filter(m => m.weight_kg != null).sort((a, b) => a.measured_on.localeCompare(b.measured_on)).map(m => m.weight_kg as number)} onEdit={() => setEditing(true)} theme={theme} canEdit={canEdit}
             activeGoal={me ? trainingGoalTitle(me.goal,program?.training_context?.request?.goal) : undefined}
             onGoal={me?()=>{setOpenAdaptiveFromProfile('profile');go('workouts')}:undefined}
-            awards={ach.items} onAwards={() => { try { sessionStorage.setItem('setly-progress-part', 'awards') } catch { /* private mode */ } go('progress') }}
+            awards={ach.items} onAwards={() => { setProgressView('awards'); go('progress') }}
             top={canEdit && <CoachClients />} share={canEdit && <ShareProgress />} help={canEdit && <FeedbackCard />}
             privacy={canEdit && consent && <PrivacyCard consent={consent} onHealth={(health) => {
               setConsent({ ...consent, health })

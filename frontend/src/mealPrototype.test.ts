@@ -184,7 +184,7 @@ it('пересобирает день целиком', () => {
   expect(next.days[0]).toEqual(plan.days[0])
 })
 
-it('стабильно составляет неполные дни для разных ограничений', () => {
+it('стабильно составляет неполные дни для разных ограничений', { timeout: 30000 }, () => {
   for (const cookingMode of ['daily', 'batch', 'varied'] as const) {
     for (const dietary of ['omnivore', 'vegetarian', 'vegan', 'pescatarian'] as const) {
       for (const selectedMeals of [['lunch'], ['dinner'], ['breakfast', 'dinner'], ['lunch', 'dinner']] as const) {

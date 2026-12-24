@@ -493,6 +493,30 @@ function balancePortions(input:PlanInput, ctx:Ctx, plan:MealPlan, locked?:Readon
   const result=compile(input,ctx,days)
   return result.basketCostRub!==null&&result.basketCostRub<=ceiling+.05 ? result : plan
 }
+/** Correct rare high-energy misses without changing a cooking group or a locked
+ * dish. Search only already-eligible snack recipes; accept a substitution if the
+ * whole basket remains feasible, energy improves and daily macro tails do not grow. */
+function repairEnergyTails(input:PlanInput, plan:MealPlan, locked?:ReadonlyMap<string,string>):MealPlan {
+  const before=mealBalance(input,plan)
+  const ceiling=plan.basketCostRub===null?null:Math.max(plan.basketCostRub,plan.budgetRub??plan.basketCostRub)
+  if(ceiling===null)return plan
+  for(const [d,b] of before.entries()) {
+    if(Math.abs(b.off.kcal)<=.10||locked?.has(`${d}:snack`))continue
+    const m=plan.days[d].meals.findIndex(meal=>meal.meal==='snack')
+    if(m<0)continue
+    const adjacent=[plan.days[d-1],plan.days[d+1]].flatMap(day=>day?.meals.filter(meal=>meal.meal==='snack').map(meal=>meal.id)??[])
+    let choices:ReturnType<typeof replacementOptions>
+    try{choices=replacementOptions(input,plan,d,m)}catch{continue}
+    const tailCount=(n:Nutrients,target:Nutrients)=>macroKeys.filter(k=>Math.abs(n[k]-target[k])/target[k]>.25).length
+    const old=plan.days[d].totals, oldTail=tailCount(old,b.target)
+    const option=choices.find(({meal,plan:next})=>next.basketCostRub!==null&&next.basketCostRub<=ceiling+.01&&!adjacent.includes(meal.id)
+      && Math.abs(next.days[d].totals.kcal-b.target.kcal)/b.target.kcal<=.10
+      && tailCount(next.days[d].totals,b.target)<=oldTail
+      && balanceError(next.days[d].totals,b.target)<balanceError(old,b.target))
+    if(option)plan=option.plan
+  }
+  return plan
+}
 /** `avoid`: dishes of the previous plan, so the next one (the same answers) brings new ones first. */
 /** `locked`: "dayIndex:slot" -> dish kept in its place (🔒 before «Перемешать»). */
 export function createMealPlan(input: PlanInput, avoid: readonly string[] = [], locked?: ReadonlyMap<string, string>): MealPlan {
@@ -501,10 +525,10 @@ export function createMealPlan(input: PlanInput, avoid: readonly string[] = [], 
   const ctx={selected,fr,notes}
   let best: MealPlan | undefined
   for (const plan of attempts(input,avoid,locked,prepared)) {
-    if (plan.budgetRub === null || (plan.basketCostRub !== null && plan.basketCostRub <= plan.budgetRub)) return balancePortions(input,ctx,plan,locked)
+    if (plan.budgetRub === null || (plan.basketCostRub !== null && plan.basketCostRub <= plan.budgetRub)) return repairEnergyTails(input,balancePortions(input,ctx,plan,locked),locked)
     if (!best || (plan.basketCostRub ?? Infinity) < (best.basketCostRub ?? Infinity)) best = plan
   }
-  return balancePortions(input,ctx,best!,locked)
+  return repairEnergyTails(input,balancePortions(input,ctx,best!,locked),locked)
 }
 /** What a week costs for these answers, in rubles: the cheapest menu, the cheapest one that still keeps 90 % of the
  * protein target, and the menu with no budget. null when a price is unknown. */

@@ -358,7 +358,12 @@ async def search_products(
         owner = owner | (Product.owner_user_id == user.id)
     words = query_words(q)
     if len(words) == 1 and words[0] in ("коллаген", "collagen", "креатин", "creatine"):
-        owner = owner & (Product.category == "Спортивное питание")
+        # A plain supplement query hides incidental public foods (e.g. yogurt
+        # with collagen), but never hides the caller's own named product.
+        supplement = Product.category == "Спортивное питание"
+        if user:
+            supplement = supplement | (Product.owner_user_id == user.id)
+        owner = owner & supplement
     groups = alternatives(q)
     if not groups:
         return []

@@ -204,3 +204,23 @@ def test_label_basis_requires_exact_public_product_identity():
     for changes in ({"owner_user_id": 25}, {"category": "Другие"}, {"kcal": 999}, {"name": "Похожий продукт"}):
         p = product_out(SimpleNamespace(**(fields | changes)))
         assert "nutrition_basis_ml" not in p and "density_approximate" not in p
+
+@pytest.mark.parametrize("query, name, english", [
+    ("креатин", "Креатин личный", "creatine"),
+    ("коллаген", "Коллаген личный", "collagen"),
+])
+def test_supplement_search_keeps_only_callers_private_product(client, catalog, query, name, english):
+    from conftest import new_user_headers
+    a, b = new_user_headers(), new_user_headers()
+    made = client.post("/api/products", headers=a, json={
+        "name": name, "kcal": 23, "protein_g": 1, "fat_g": 2, "carbs_g": 0.25,
+    })
+    made.raise_for_status()
+    pid = made.json()["id"]
+    for word in (query, english):
+        for headers in (a, b, {}):
+            response = client.get("/api/products/search", headers=headers, params={"q": word})
+            response.raise_for_status()
+            rows = response.json()
+            assert (pid in {row["id"] for row in rows}) == (headers is a)
+            assert all(row["category"] == "Спортивное питание" or row["id"] == pid for row in rows)

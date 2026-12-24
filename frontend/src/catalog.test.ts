@@ -73,3 +73,24 @@ test('private product catalog is account-scoped, legacy cache ignored, and late 
   state.id = 101
   expect(localSearch('секрет').map(x=>x.id)).toEqual([11])
 })
+
+test('supplement search includes own products but not unrelated public foods or other account', async () => {
+  const personal = p(21, 'Коллаген личный', {category:'Мои продукты'})
+  const creatine = p(22, 'Креатин личный', {category:'Мои продукты'})
+  const sports = p(23, 'Коллаген морской', {category:'Спортивное питание'})
+  const yogurt = p(24, 'Йогурт с коллагеном', {category:'Молочные продукты'})
+  state.api.mockResolvedValueOnce([personal, creatine, sports, yogurt])
+  const { localSearch, syncCatalog, fits } = await import('./catalog')
+  await syncCatalog(true)
+  expect(localSearch('collagen').map(x=>x.id).sort()).toEqual([21,23])
+  expect(localSearch('creatine').map(x=>x.id)).toEqual([22])
+  expect(fits(personal,'коллаген')).toBe(true)
+  expect(fits(yogurt,'коллаген')).toBe(false)
+  state.id = 102
+  state.api.mockResolvedValueOnce([sports, yogurt])
+  await syncCatalog(true)
+  expect(localSearch('коллаген').map(x=>x.id)).toEqual([23])
+  state.id = undefined
+  expect(localSearch('коллаген')).toEqual([])
+  expect(fits(personal,'коллаген')).toBe(false)
+})

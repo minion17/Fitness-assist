@@ -57,6 +57,16 @@ test('waiting for record confirmation prevents duplicate clicks on the same row'
   await act(async()=>hold.resolve())
   expect(await screen.findByText('Добавлено: 1')).toBeTruthy()
 })
+test('a new typed product survives confirmation of the previous quick add',async()=>{
+  const hold=deferred<void>(), add=vi.fn(()=>hold.promise)
+  const {product}=setup({onAdd:add});open();query(product.name+' 100 г')
+  fireEvent.click(await screen.findByRole('button',{name:'Добавить 100 г: '+product.name}))
+  query('Перловка варёная 150 г')
+  await act(async()=>hold.resolve())
+  expect(await screen.findByText('Добавлено: 1')).toBeTruthy()
+  expect((screen.getByRole('textbox',{name:'Поиск продукта'}) as HTMLInputElement).value).toBe('Перловка варёная 150 г')
+  expect(add).toHaveBeenCalledTimes(1)
+})
 test('multi-add retry cannot duplicate a successful earlier item',async()=>{
   const first={...rice,id:22001,name:'Тест гренки'}, second={...rice,id:22002,name:'Тест мюсли'}
   const add=vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(Error('reject')).mockResolvedValueOnce(undefined)

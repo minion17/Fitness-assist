@@ -730,6 +730,8 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
 }) {
   const [meal, setMeal] = useState(initialMeal)
   const [q, setQ] = useState('')
+  const latestQuery = useRef(q)
+  latestQuery.current = q
   const [toolsOpen, setToolsOpen] = useState(false)
   const toolsTrigger = useRef<HTMLButtonElement>(null)
   const [found, setFound] = useState<{ q: string; items: Product[] } | null>(null) // the server's answer, for the query it answered
@@ -791,9 +793,14 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
     setAdded((a) => [...a, { name: p.name, kcal: p.kcal*grams/100, undo: undo || undefined }])
     setJustAdded(p.id)
     setTimeout(() => setJustAdded((id) => (id === p.id ? null : id)), 1200)
-    setPicked(null); setQ(''); setFound(null); setWanted(null); setThanks(''); void refreshRecent()
-    if (fromScan) setTimeout(() => setScanner(true), 250)
-    else setTimeout(() => search.current?.focus({ preventScroll: true }), 0)
+    // A user may already be typing the next product while this write resolves.
+    // Clear only the search belonging to the completed write, never the new one.
+    if (latestQuery.current === q) {
+      setPicked(null); setQ(''); setFound(null); setWanted(null); setThanks('')
+      if (fromScan) setTimeout(() => setScanner(true), 250)
+      else setTimeout(() => search.current?.focus({ preventScroll: true }), 0)
+    }
+    void refreshRecent()
   }
 
   function shownAmount(p: Product | RecentProduct): Amount|null {

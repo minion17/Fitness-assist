@@ -822,8 +822,8 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
               {activeRest && <div className="session-rest-time">
                 <span>{now<activeRest.end?'Отдых':'Отдых завершён'}</span>
                 <strong role="timer" aria-label="Оставшееся время отдыха">{clockLabel(Math.max(0,Math.ceil((activeRest.end-now)/1000)))}</strong>
-                {activeRest.ei!==ei&&<small>Отдых после: {day.exercises[activeRest.ei]?.name??'предыдущего упражнения'}</small>}
               </div>}
+              {activeRest && activeRest.ei!==ei && <small className="session-rest-source">Отдых после: {day.exercises[activeRest.ei]?.name??'предыдущего упражнения'}</small>}
             </div>
             {program.goal === 'nextly_adaptive_v1' && e.notes && <p className="sub session-calibration-note">{e.notes}</p>}
             {e.superset && !timed && <small className="sub">{program.name.startsWith('Гиря ·') ? 'Круг' : 'Суперсет'} {e.superset}</small>}

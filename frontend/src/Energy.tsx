@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { api, postJson } from './telegram'
 import { Bar } from './ui'
+import { Icon } from './icons'
 
 type Energy = {
   ready: boolean; formula: number; days_logged: number; weighins: number; need_days: number; need_weighins: number
@@ -37,7 +38,7 @@ export default function EnergyCard({ calories, onNormChanged }: { calories?: num
   const autoRow = (
     <div className="energy-auto">
       <div>
-        <b>Пересчитывать норму сама</b>
+        <b>Автопересчёт нормы</b>
         <small>{!e.kcal_auto ? 'Выключено, норма не меняется'
           : e.kcal_auto_at ? `Раз в неделю по дневнику и весу · последний раз ${date(e.kcal_auto_at)}`
           : e.ready ? 'Раз в неделю по дневнику и весу · первый пересчёт сегодня вечером' : 'Начнёт, как только хватит данных'}</small>
@@ -90,20 +91,23 @@ export default function EnergyCard({ calories, onNormChanged }: { calories?: num
   const differs = calories !== undefined && Math.abs(suggest - calories) >= 50
   return (
     <section className="card energy">
-      <div className="card-head"><h2>Реальный расход</h2><span className="sub">за 4 недели</span></div>
-      <div className="energy-main"><b>{fmt(tdee)}</b><span>ккал в день</span></div>
-      <p className="sub">По формуле было {fmt(e.formula)}. Ты ел в среднем {fmt(e.intake!)} ккал, вес {perWeek === 0 ? 'не менялся' : `${kg(perWeek)} в неделю`}.</p>
+      <div className="card-head"><h2>Реальный расход</h2><span className="sub">оценка за 4 недели</span></div>
+      <div className="energy-main"><div><b>{fmt(tdee)}</b><span>ккал в день</span></div><span className="energy-hero-icon"><Icon name="bolt" size={28}/></span></div>
+      <div className="energy-metrics" role="group" aria-label="Данные за 4 недели">
+        <div><span>По формуле</span><strong>{fmt(e.formula)}<small>ккал</small></strong></div>
+        <div><span>Питание</span><strong>{fmt(e.intake!)}<small>ккал</small></strong></div>
+        <div><span>Вес / нед.</span><strong>{perWeek === 0 ? '0 кг' : kg(perWeek)}</strong></div>
+      </div>
       {plateau}
-      <p className="energy-forecast">{e.eta ? <>Цель {String(e.target_weight_kg).replace('.', ',')} кг — примерно <b>к {date(e.eta)}</b></>
-        : <>Через 30 дней — около <b>{String(e.in_30_days).replace('.', ',')} кг</b></>}</p>
-      {autoRow}
-      {goalRow}
+      <div className="energy-forecast"><Icon name="target" size={21}/><div><span>Прогноз при текущем темпе</span><p>{e.eta ? <>Цель {String(e.target_weight_kg).replace('.', ',')} кг — примерно <b>к {date(e.eta)}</b></>
+        : <>Через 30 дней — около <b>{String(e.in_30_days).replace('.', ',')} кг</b></>}</p></div></div>
+      <div className="energy-settings">{autoRow}{goalRow}</div>
       {differs && (
         <button className="btn" disabled={busy} onClick={() => applyNorm(suggest)}>
-          Сделать норму {fmt(suggest)} ккал{e.goal.includes('loss') ? ' (−0,5 кг в неделю)' : e.goal.includes('gain') ? ' (+0,25 кг в неделю)' : ''}
+          Сделать норму {fmt(suggest)} ккал
         </button>
       )}
-      {e.kcal_override && <button className="link" disabled={busy} onClick={() => applyNorm(null)}>Вернуть норму по формуле и не пересчитывать</button>}
+      {e.kcal_override && <button className="link" disabled={busy} onClick={() => applyNorm(null)}>Вернуть расчёт по формуле</button>}
     </section>
   )
 }

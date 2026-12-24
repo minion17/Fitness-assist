@@ -4,14 +4,14 @@ import { readPrivate, writePrivate } from './accountCache'
 import './Progress.css'
 import SleepProgress from './SleepDiary'
 import HabitProgress from './HabitProgress'
-import { StreakSheet } from './StreakSheet'
-import { Icon } from './icons'
+import { Icon, type IconName } from './icons'
+import { useBack } from './back'
 import { forecast, forecastText } from './pace'
 import { Offline } from './NexNote'
 import AchievementBadge from './AchievementBadge'
 import { AchievementUnlocked } from './Reward'
 // "Прогресс": period summary, charts (calories, weight, water, macros, exercise records) and achievements.
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { insights } from './insights'
 import MonthWrap, { wrapMonth } from './MonthWrap'
 import { BarChart, LineChart } from './charts'
@@ -29,7 +29,38 @@ export type Achievement = { title_selected?: boolean; holder_percent?: number | 
 const fmt = (n: number, d = 0) => n.toLocaleString('ru-RU', { maximumFractionDigits: d })
 
 type Part = 'food' | 'body' | 'training' | 'sleep' | 'habits' | 'awards'
-const PARTS: [Part, string][] = [['food', 'Питание'], ['body', 'Тело'], ['training', 'Тренировки'], ['sleep','Сон'], ['habits','Привычки'], ['awards', 'Награды']]
+const PARTS: [Part, string, IconName][] = [['food', 'Питание','utensils'], ['body', 'Тело','scale'], ['training', 'Тренировки','dumbbell'], ['sleep','Сон','moon'], ['habits','Привычки','check'], ['awards', 'Награды','trophy']]
+type PickerID = 'view' | 'parts' | 'period'
+
+function PickerDismiss({ id, onClose, onOutside }: { id: PickerID; onClose: () => void; onOutside: () => void }) {
+  useBack(onClose)
+  useEffect(() => {
+    const outside = (e: PointerEvent) => {
+      if (e.target instanceof Element && !e.target.closest(`[data-progress-picker="${id}"]`)) onOutside()
+    }
+    document.addEventListener('pointerdown', outside)
+    return () => document.removeEventListener('pointerdown', outside)
+  }, [id, onOutside])
+  return null
+}
+
+function ProgressPicker<T extends string | number>({ id, label, value, options, open, onToggle, onClose, onChoose }: {
+  id: PickerID; label: string; value: T; options: ReadonlyArray<readonly [T, string, IconName]>;
+  open: boolean; onToggle: () => void; onClose: () => void; onChoose: (value: T) => void
+}) {
+  const trigger = useRef<HTMLButtonElement>(null)
+  const current = options.find(([key]) => key === value)
+  const close = () => { trigger.current?.focus(); onClose() }
+  return <div className={`progress-picker${id === 'view' ? ' progress-section-picker' : ''}`} data-progress-picker={id} role="group" aria-label={label}>
+    {open && <PickerDismiss id={id} onClose={close} onOutside={onClose}/>}
+    <button ref={trigger} type="button" className="progress-picker-current" aria-expanded={open} aria-controls={`progress-${id}-menu`} onClick={onToggle}>
+      {current && <><Icon name={current[2]} size={19}/><span>{current[1]}</span></>}<Chevron/>
+    </button>
+    <div className="progress-picker-options" id={`progress-${id}-menu`} data-open={open} aria-hidden={!open} inert={!open}>
+      {options.filter(([key])=>key!==value).map(([key,title,icon])=><button type="button" key={key} onClick={()=>{onChoose(key);close()}}><Icon name={icon} size={19}/><span>{title}</span></button>)}
+    </div>
+  </div>
+}
 
 export default function Progress({ canEdit, achievements, freezes, body, top, bodyTop, weightGoal, onShowcase, onTitle, start, onRecap }: {
   canEdit: boolean; achievements: Achievement[]; freezes: number; body: React.ReactNode
@@ -43,7 +74,6 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
 }) {
   // one part at a time: the screen had grown to ten blocks in a row
   const [wrapOpen, setWrapOpen] = useState(false)
-  const [streakOpen,setStreakOpen]=useState(false)
   const [part, setPart] = useState<Part>(() => { try { const saved=sessionStorage.getItem('setly-progress-part') as Part; return PARTS.some(([p])=>p===saved) && (canEdit||!['sleep','habits'].includes(saved)) ? saved : 'food' } catch { return 'food' } })
   const choosePart = (p: Part) => { setPart(p); try { sessionStorage.setItem('setly-progress-part', p) } catch { /* private mode */ } }
   const [selectedAward, setSelectedAward] = useState<Achievement | null>(null)
@@ -57,8 +87,9 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
     catch { setSaveError('Не удалось сохранить. Попробуй ещё раз.') }
     finally { setSaving(false) }
   }
-  const [partsOpen, setPartsOpen] = useState(false)
-  const [periodOpen, setPeriodOpen] = useState(false)
+  const [picker, setPicker] = useState<PickerID|null>(null)
+  const togglePicker = (id: PickerID) => setPicker(current=>current===id?null:id)
+  const closePicker = () => setPicker(null)
   const [days, setDays] = useState<Period>(30)
   const win=calendarWindow(days)
   const [selection,setSelection]=useState<Bucket|null>(null)
@@ -68,20 +99,20 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
   const full=source?sliceStats(source,win.start,win.elapsedEnd):null
   const s=full&&selected?sliceStats(full,selected.start,selected.end):full
   const periodLabel=selected?rangeLabel(selected.start,selected.end):PERIODS.find(([n])=>n===days)?.[1]??''
-  const found = s ? insights(s.days) : [] // patterns only inside the selected interval
+  const found = s && part === 'food' ? insights(s.days) : [] // patterns only inside the selected interval
   const [error, setError] = useState('')
   const [ex, setEx] = useState<number | null>(null)
   const [chart, setChart] = useState<'calories' | 'water'>('calories')
   // the bot's month-end message opens ?open=month
   type View='me'|'friends'|'league'|'month'
   const [view, setView] = useState<View>(() => start ?? (new URLSearchParams(window.location.search).get('open') === 'month' ? 'month' : 'me'))
-  const [viewOpen,setViewOpen]=useState(false)
-  const views:[View,string][]=[['me','Мой прогресс'],['month','Челлендж'],['league','Лига'],['friends','Друзья']]
+  const views:[View,string,IconName][]=[['me','Мой прогресс','progress'],['month','Челлендж','flag'],['league','Лига','trophy'],['friends','Друзья','profile']]
+  const periodOptions: [Period,string,IconName][] = PERIODS.map(([n,title])=>[n,title,'clock'])
   const now=new Date(), wrapLabel=now.getDate()<=7?`Итоги: ${wrapMonth(now)}`:`Твой ${wrapMonth(now)}`
   const wrapDate=new Date(now.getFullYear(),now.getMonth()-(now.getDate()<=7?1:0),1)
   const wrapKey=`nextly-wrap-seen-${wrapDate.getFullYear()}-${wrapDate.getMonth()+1}`
   const [wrapSeen,setWrapSeen]=useState(()=>readPrivate(wrapKey,false))
-  const openWrap=()=>{setWrapOpen(true);setWrapSeen(true);writePrivate(wrapKey,true)}
+  const openWrap=()=>{closePicker();setWrapOpen(true);setWrapSeen(true);writePrivate(wrapKey,true)}
 
   useEffect(() => {
     if (!canEdit) return
@@ -116,37 +147,17 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
         {canEdit&&(now.getDate()<=7||now.getDate()>=24)&&<button className={`progress-wrap-short${wrapSeen?' is-seen':''}`} aria-label={wrapLabel} onClick={openWrap}><Icon name="sparkles" size={20}/>{!wrapSeen&&<span>{wrapLabel}</span>}</button>}
       </div>
       {wrapOpen && <MonthWrap onClose={() => setWrapOpen(false)} />}
-      {canEdit&&<div className="progress-picker progress-section-picker" role="group" aria-label="Раздел">
-        <button className="progress-picker-current" aria-expanded={viewOpen} aria-controls="progress-view-menu" onClick={()=>{setViewOpen(!viewOpen);setPartsOpen(false);setPeriodOpen(false)}}>{views.find(([id])=>id===view)?.[1]} <Chevron dir="right"/></button>
-        {viewOpen&&<div className="progress-picker-options" id="progress-view-menu">{views.filter(([id])=>id!==view).map(([id,label])=><button key={id} onClick={()=>{setView(id);setViewOpen(false)}}>{label}</button>)}</div>}
-      </div>}
+      {canEdit&&<ProgressPicker id="view" label="Раздел" value={view} options={views} open={picker==='view'} onToggle={()=>togglePicker('view')} onClose={closePicker} onChoose={setView}/>}
       {view === 'friends' ? <Friends/> : view==='league' ? <League/> : view === 'month' ? <Month /> : <>
       {!canEdit && <p className="sub">Демо-режим: графики появятся, когда откроешь приложение из Telegram и начнёшь вести дневник.</p>}
       <div className="progress-filters">
-      <div className="progress-picker" role="group" aria-label="Что смотреть">
-        <button className="progress-picker-current" aria-expanded={partsOpen} aria-controls="progress-parts-menu" onClick={() => { setPartsOpen(!partsOpen); setPeriodOpen(false);setViewOpen(false) }}>
-          {PARTS.find(([p]) => p === part)?.[1]} <Chevron dir="right" />
-        </button>
-        {partsOpen && <div className="progress-picker-options" id="progress-parts-menu">
-          {PARTS.filter(([p]) => p !== part && (canEdit || (p!=='sleep'&&p!=='habits'))).map(([p, label]) => <button key={p} onClick={() => { choosePart(p); setPartsOpen(false) }}>{label}</button>)}
-          {canEdit && <button onClick={()=>{setStreakOpen(true);setPartsOpen(false)}}>Ударные дни</button>}
-        </div>}
-      </div>
-      {canEdit && part !== 'awards' && part !== 'sleep' && (
-        <div className="progress-picker" role="group" aria-label="Период">
-          <button className="progress-picker-current" aria-expanded={periodOpen} aria-controls="progress-period-menu" onClick={() => { setPeriodOpen(!periodOpen); setPartsOpen(false);setViewOpen(false) }}>
-            {PERIODS.find(([n]) => n === days)?.[1]} <Chevron dir="right" />
-          </button>
-          {periodOpen && <div className="progress-picker-options" id="progress-period-menu">
-            {PERIODS.filter(([n]) => n !== days).map(([n, label]) => <button key={n} onClick={() => { setDays(n); setSelection(null); setError(''); setPeriodOpen(false) }}>{label}</button>)}
-          </div>}
-        </div>
-      )}
+        <ProgressPicker id="parts" label="Что смотреть" value={part} options={PARTS.filter(([p])=>canEdit||!['sleep','habits'].includes(p))} open={picker==='parts'} onToggle={()=>togglePicker('parts')} onClose={closePicker} onChoose={choosePart}/>
+        {canEdit && part !== 'awards' && part !== 'sleep' &&
+          <ProgressPicker id="period" label="Период" value={days} options={periodOptions} open={picker==='period'} onToggle={()=>togglePicker('period')} onClose={closePicker} onChoose={n=>{setDays(n);setSelection(null);setError('')}}/>}
       </div>
       {error && <Offline text={error} />}
       {canEdit && part!=='awards'&&part!=='sleep'&&<PeriodCalendar period={days} window={win} stats={full} part={part} selected={selected} onSelect={setSelection} onRecap={onRecap}/>}
-      {streakOpen && <StreakSheet onClose={()=>setStreakOpen(false)}/>}
-      {found.length > 0 && ['food','body','training'].includes(part) && <section className="card insights-card">
+      {part === 'food' && found.length > 0 && <section className="card insights-card">
         <h2>Замечено</h2>
         <ul>{found.map(f => <li key={f}>{f}</li>)}</ul>
       </section>}

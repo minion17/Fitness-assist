@@ -140,6 +140,13 @@ async def timing(request, call_next):
     """Where the app waits: requests slower than SLOW_MS go to the journal (journalctl -u nextly-api | grep slow)."""
     started = time.perf_counter()
     response = await call_next(request)
+    if request.url.path.startswith("/api/"):
+        vary = [value.strip() for value in response.headers.get("Vary", "").split(",") if value.strip()]
+        if "*" not in vary and not any(value.lower() == "authorization" for value in vary):
+            vary.append("Authorization")
+            response.headers["Vary"]=", ".join(vary)
+        if request.headers.get("Authorization") or response.status_code in (401,403):
+            response.headers["Cache-Control"]="private, no-store"
     ms = (time.perf_counter() - started) * 1000
     if ms > SLOW_MS and request.url.path.startswith("/api/"):
         route = getattr(request.scope.get("route"), "path", None) or "unknown"

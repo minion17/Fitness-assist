@@ -6,6 +6,7 @@ import { plural } from './plural'
 import { Chevron } from './ui'
 import { Icon } from './icons'
 import './fasting-toggle.css'
+import {accountOwner} from './accountCache'
 import { api, putJson } from './telegram'
 
 type Plan = { hours: number; eat_from: string; eat_to: string; remind: boolean }
@@ -29,16 +30,17 @@ const dur = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} ч ` : '') + `${m %
 export const proteinPerMeal = (protein: number, hours: number) => Math.round(protein / (hours >= 18 ? 2 : 3) / 5) * 5
 
 /** The status the app's first request brought: the first card shows it without asking again. */
-let primed: Status | null = null
-export const primeFasting = (s: Status) => { primed = s }
+let primed: {owner:number,status:Status}|null=null
+export const primeFasting = (s: Status) => { const owner=accountOwner();primed=owner===null?null:{owner,status:s} }
 
 export default function Fasting({ home = false, protein, refresh = 0 }: { home?: boolean; protein?: number; refresh?: number }) {
-  const [s, setS] = useState<Status | null>(primed)
+  const [owner]=useState(accountOwner)
+  const [s, setS] = useState<Status | null>(()=>primed?.owner===owner?primed.status:null)
   const [edit, setEdit] = useState(() => !home && new URLSearchParams(window.location.search).get('open') === 'fasting')
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
-    if (primed) { primed = null; return } // fresh from the bootstrap
-    api<Status>('/api/fasting').then((r) => r && setS(r)).catch(() => {})
+    if (primed?.owner===owner) { primed = null; return } // fresh from the bootstrap
+    api<Status>('/api/fasting').then((r) => r && accountOwner()===owner && setS(r)).catch(() => {})
   }, [refresh])
   useEffect(() => { const t = setInterval(() => setNow(new Date()), 30_000); return () => clearInterval(t) }, [])
   if (!s || (home && !s.plan)) return null
@@ -47,7 +49,7 @@ export default function Fasting({ home = false, protein, refresh = 0 }: { home?:
     haptic('success')
     setEdit(false)
     const req = body ? api<Status>('/api/fasting', putJson({ ...body, safe: true })) : api<Status>('/api/fasting', { method: 'DELETE' })
-    req.then((r) => r && setS(r)).catch(() => {})
+    req.then((r) => r && accountOwner()===owner && setS(r)).catch(() => {})
   }
   if (!s.plan || edit) return <Setup plan={s.plan} open={edit} onOpen={() => setEdit(true)} onSave={save} onCancel={() => setEdit(false)} />
 

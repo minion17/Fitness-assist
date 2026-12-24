@@ -13,16 +13,17 @@ import Quests from './Quests'
 import Habits, { type Habit } from './Habits'
 import Consent, { PrivacyCard } from './Consent'
 
+const identity=vi.hoisted(()=>({id:731}))
 vi.mock('./telegram', () => {
   class ApiError extends Error { status: number; constructor(status: number, msg: string) { super(msg); this.status = status } }
-  return { api: vi.fn(), publicGet: vi.fn(), postJson: (b: unknown) => ({ method: 'POST', body: JSON.stringify(b) }), ApiError, tg: undefined, tgUser: {id:731} }
+  return { api: vi.fn(), publicGet: vi.fn(), postJson: (b: unknown) => ({ method: 'POST', body: JSON.stringify(b) }), ApiError, tg: undefined, get tgUser(){return {id:identity.id}} }
 })
 vi.mock('./MuscleReadiness', () => ({ default: () => null }))
 vi.mock('./trainingToday', () => ({ trainingToday: async () => null })) // its own request would shift the API calls these tests count (training.test.tsx)
 const apiMock = vi.mocked(api)
 const publicGetMock = vi.mocked(publicGet)
 
-beforeEach(() => { apiMock.mockReset(); apiMock.mockResolvedValue(null); publicGetMock.mockReset(); localStorage.removeItem('setly-active-workout') }) // a workout from the previous test isn't resumed
+beforeEach(() => { identity.id=731; apiMock.mockReset(); apiMock.mockResolvedValue(null); publicGetMock.mockReset(); localStorage.removeItem('setly-active-workout:731') }) // a workout from the previous test isn't resumed
 afterEach(() => { cleanup(); resetPlanCache() })
 
 const program: Program = {
@@ -94,10 +95,10 @@ test('a workout left to log food comes back with its saved set', async () => {
   unmount() // the tab changes
 
   render(<Workouts programs={[program]} logs={[]} programId={1} onSelectProgram={() => {}} canEdit onChanged={() => {}} />)
-  expect(JSON.parse(localStorage.getItem('setly-active-workout')!).sets[0][0].saved).toBe(true) // the same workout, the set kept
+  expect(JSON.parse(localStorage.getItem('setly-active-workout:731')!).sets[0][0].saved).toBe(true) // the same workout, the set kept
   fireEvent.click(screen.getByLabelText('Меню тренировки'))
   fireEvent.click(screen.getByRole('button', { name: 'Завершить тренировку' }))
-  await waitFor(() => expect(localStorage.getItem('setly-active-workout')).toBeNull())
+  await waitFor(() => expect(localStorage.getItem('setly-active-workout:731')).toBeNull())
 })
 
 test('workout session shows last time and prefills its weights', async () => {
@@ -582,6 +583,7 @@ test('privacy export cannot claim success outside an authenticated session', asy
 })
 
 test('privacy card: deleting the account asks first, then calls the API', async () => {
+ identity.id=732
   render(<PrivacyCard consent={{ ok: true, health: true, url: null }} onHealth={() => {}} />)
   fireEvent.click(screen.getByRole('button', { name: 'Удалить аккаунт и все данные' }))
   expect(apiMock).not.toHaveBeenCalled()

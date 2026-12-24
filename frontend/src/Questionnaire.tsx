@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import {accountOwner,readPrivate,writePrivate,removePrivate} from './accountCache'
 import { ApiError } from './telegram'
 import { YEAR, type Goal, type ProfileData } from './profile'
 import { profileGoalPhoto } from './profilePosterArt'
@@ -34,7 +35,8 @@ function Choice({label,options,value,onChange,multi=false,compact=false}:{label:
  return <div className={`basic-q-options${compact?' basic-q-compact':''}${Object.keys(options).every(k=>/^\d+$/.test(k))?' basic-q-numeric':''}`} role="group" aria-label={label}>{Object.entries(options).map(([id,text])=>{const checked=multi?(value as string[]|undefined)?.includes(id):String(value??'')===id;return <button type="button" key={id} aria-pressed={!!checked} onClick={()=>onChange(id)}><span>{text}</span><i aria-hidden="true">{checked?'✓':''}</i></button>})}</div>
 }
 export default function Questionnaire({initial,health=false,onSave,onCancel}:{initial:ProfileData|null;health?:boolean;onSave:(p:ProfileData)=>Promise<void>;onCancel?:()=>void}){
- const [cached]=useState(()=>{try{const s=JSON.parse(localStorage.getItem(KEY)??'null');return s?.editing===Boolean(initial)?s:null}catch{return null}})
+ const [owner]=useState(accountOwner)
+ const [cached]=useState(()=>{const s=readPrivate<{editing:boolean,screen:string,d:Draft}|null>(KEY,null,owner);return s?.editing===Boolean(initial)?s:null})
  const [d,setD]=useState<Draft>(()=>cached?.d?{...draftOf(initial),...cached.d}:draftOf(initial))
  const screens=[{id:'about',title:'О тебе',hint:'Основные данные для расчёта нормы питания'}, {id:'goal',title:'Основная цель',hint:'Что хочешь изменить сейчас?'},{id:'activity',title:'Повседневная активность',hint:'Оцени обычную неделю, не один активный день'},{id:'training',title:'Тренировки',hint:'Необязательно. Поможет предложить готовые программы.'},...(health?[{id:'health',title:'Здоровье и питание',hint:'Необязательно. Учитываем только то, что ты указал.'}]:[]),{id:'summary',title:'Твои ответы',hint:'Проверь основные данные, прежде чем сохранить'}]
  const [step,setStep]=useState(()=>Math.max(0,Math.min(screens.length-1,screens.findIndex(s=>s.id===cached?.screen))))
@@ -43,7 +45,7 @@ export default function Questionnaire({initial,health=false,onSave,onCancel}:{in
  const set=<K extends keyof Draft>(key:K,value:Draft[K])=>{setError('');setD(p=>({...p,[key]:value}))}
  const toggle=(key:'equipment'|'allergies',v:string)=>setD(p=>({...p,[key]:(p[key]??[]).includes(v)?p[key]!.filter(x=>x!==v):[...(p[key]??[]),v]}))
  const trainingFilled=Boolean(d.experience||d.place||d.equipment?.length||d.sessions_per_week||d.session_minutes)
- useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify({editing:Boolean(initial),screen:screen.id,d}))}catch{/* private mode */}},[d,screen.id,initial])
+ useEffect(()=>{const safe={...d};if(!health){delete safe.allergies;delete safe.injury;delete safe.healthAnswer;delete safe.sleep_hours;delete safe.stress}writePrivate(KEY,{editing:Boolean(initial),screen:screen.id,d:safe},owner)},[d,screen.id,initial,health,owner])
  function go(n:number){setStep(i=>Math.max(0,Math.min(screens.length-1,i+n)));setError('');window.scrollTo(0,0)}
  function check(){if(screen.id==='about')return (!d.sex?'Выбери пол':null)??validNumber(d,'birth_year')??validNumber(d,'height_cm')??validNumber(d,'weight_kg');if(screen.id==='goal'){if(!d.goal)return 'Выбери цель';if(!d.target_weight_kg)return 'Желаемый вес: укажи значение или выбери текущий вес';if(d.target_weight_kg&&(!Number.isFinite(num(d.target_weight_kg))||num(d.target_weight_kg)<30||num(d.target_weight_kg)>300))return 'Желаемый вес: от 30 до 300';if(d.target_date&&d.target_date<isoIn(1))return 'Дата цели должна быть в будущем'}if(screen.id==='activity'&&!d.activity)return 'Выбери уровень активности';if(screen.id==='health'&&d.healthAnswer==='yes'&&!d.injury)return 'Выбери зону ограничения';if(screen.id==='health'&&d.sleep_hours&&(!Number.isFinite(num(d.sleep_hours))||num(d.sleep_hours)<3||num(d.sleep_hours)>12))return 'Сон: от 3 до 12 часов';return null}
  function build():ProfileData{
@@ -56,7 +58,7 @@ export default function Questionnaire({initial,health=false,onSave,onCancel}:{in
   else{delete result.allergies;delete result.injury}
   return result
  }
- async function next(){const problem=check();if(problem){setError(problem);return}if(!last){go(1);return}if(!d.sex||!d.goal||!d.activity||validNumber(d,'birth_year')||validNumber(d,'height_cm')||validNumber(d,'weight_kg')){setStep(0);setError('Проверь основные данные');return}if(!d.target_weight_kg||!Number.isFinite(num(d.target_weight_kg))||num(d.target_weight_kg)<30||num(d.target_weight_kg)>300){setStep(1);setError('Укажи желаемый вес');return}setBusy(true);try{await onSave(build());localStorage.removeItem(KEY)}catch(e){setError(e instanceof ApiError?`Не сохранилось: ${e.message}`:'Не сохранилось. Попробуй ещё раз');setBusy(false)}}
+ async function next(){const problem=check();if(problem){setError(problem);return}if(!last){go(1);return}if(!d.sex||!d.goal||!d.activity||validNumber(d,'birth_year')||validNumber(d,'height_cm')||validNumber(d,'weight_kg')){setStep(0);setError('Проверь основные данные');return}if(!d.target_weight_kg||!Number.isFinite(num(d.target_weight_kg))||num(d.target_weight_kg)<30||num(d.target_weight_kg)>300){setStep(1);setError('Укажи желаемый вес');return}setBusy(true);try{await onSave(build());removePrivate(KEY,owner)}catch(e){setError(e instanceof ApiError?`Не сохранилось: ${e.message}`:'Не сохранилось. Попробуй ещё раз');setBusy(false)}}
  const field=(k:NumberField)=><label className="basic-q-number"><span>{NUM[k].label}</span><div><input aria-label={NUM[k].label} inputMode={k==='weight_kg'?'decimal':'numeric'} placeholder={`${NUM[k].min}–${NUM[k].max}`} value={d[k]} onChange={e=>set(k,e.target.value)}/><small>{NUM[k].unit}</small></div></label>
  const sex=d.sex??'male'
  const block=(label:string,children:React.ReactNode,hint?:string)=><fieldset className="basic-q-block"><legend>{label}</legend>{hint&&<p className="basic-q-block-hint">{hint}</p>}{children}</fieldset>

@@ -280,9 +280,9 @@ function WhatToEat({ eaten, onLog }: { eaten: number; onLog: (meal: MealType, it
 }
 
 /** Search answers for this session, by URL: typing back over the same letters needs no network. */
-let planCache: TodayPlan | null | undefined // undefined: not loaded yet in this session
+const planCache=new Map<number,TodayPlan|null>()
 /** Tests start each case without the previous one's plan. */
-export const resetPlanCache = () => { planCache = undefined }
+export const resetPlanCache = () => { planCache.clear() }
 
 export default function Food({ day, date = today(), onDate, queued = 0, legacyQueued=false,pastIncomplete=false,rejected=[],onDismissRejected, targets, canEdit, healthConsent = false, profile = null, onAdd, onDelete, onGrams = async () => {}, onMove, onCopyToday, aiEnabled = false, onAiDone = async () => {}, intent = null, onCopy = async () => {}, onLogSet, onSaved, onLogBatch, onPlanLogged = async () => {} }: {
   day: FoodDay
@@ -330,9 +330,10 @@ export default function Food({ day, date = today(), onDate, queued = 0, legacyQu
   const [planning, setPlanning] = useState<'new' | 'saved' | 'renew' | 'repeat' | null>(() => ({ plan: 'saved', renew: 'renew' } as const)[new URLSearchParams(window.location.search).get('open') as 'plan' | 'renew'] ?? null)
   const [recipe, setRecipe] = useState<Meal | null>(null)
   // the last answer is kept between tab switches: the plan rows and cards don't pop in (and out) while it reloads
-  const [todayPlan, setTodayPlan] = useState<TodayPlan | null>(() => planCache ?? null)
-  const [planReady, setPlanReady] = useState(planCache !== undefined)
-  useEffect(() => { if (planReady) planCache = todayPlan }, [todayPlan, planReady])
+  const [planOwner]=useState(accountOwner)
+  const [todayPlan, setTodayPlan] = useState<TodayPlan | null>(() => planOwner===null?null:planCache.get(planOwner)??null)
+  const [planReady, setPlanReady] = useState(planOwner!==null&&planCache.has(planOwner))
+  useEffect(() => { if (planReady&&planOwner!==null&&accountOwner()===planOwner) planCache.set(planOwner,todayPlan) }, [todayPlan, planReady,planOwner])
   const [askNex, setAskNex] = useState(false)
   const [extrasOpen, setExtrasOpen] = useState(() => new URLSearchParams(window.location.search).get('open') === 'fasting')
   const [planBusy,setPlanBusy]=useState<number|null>(null)

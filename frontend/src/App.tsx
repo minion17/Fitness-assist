@@ -6,7 +6,7 @@ const demoPrograms = () => import('./demoPrograms').then((m) => m.demoPrograms)
 import AiSummary from './AiSummary'
 import { CHANGED, enqueue, flush, pending, pendingFoodEntries, pendingFoodUndoIds, hasUnownedQueue, rejectedFood, dismissRejectedFood, unreachable, submitBulkFood, submitBulkUndo } from './offline'
 import {makeFoodRequest,mergeProvisionalFood} from './foodRequest'
-import {accountOwner} from './accountCache'
+import {accountOwner,readPrivate,writePrivate,removePrivate} from './accountCache'
 import { confirmClosing, keepAwake } from './device'
 import HomeScreenOffer from './HomeScreenOffer'
 import UpdateNotice from './UpdateNotice'
@@ -155,20 +155,21 @@ const AVATAR_KEY = 'setly-avatar'
  * phone's network like telegram.org); photo_url is only the fallback. Kept on the phone for the next open. */
 function Avatar() {
   const nex = avatarChoice(readAvatarPick())
-  const [src, setSrc] = useState<string | null>(() => { try { return localStorage.getItem(AVATAR_KEY) } catch { return null } })
+  const [owner]=useState(accountOwner)
+  const [src, setSrc] = useState<string | null>(()=>readPrivate(AVATAR_KEY,null,owner))
   useEffect(() => {
     let stale = false
     apiBlob('/api/me/photo').then((b) => {
-      if (stale) return
+      if(stale||accountOwner()!==owner)return
       if (!b) { if (tgUser?.photo_url) setSrc((s) => s ?? tgUser!.photo_url!); return }
       const r = new FileReader()
       r.onload = () => {
         const url = String(r.result)
-        if (!stale) setSrc(url)
-        try { localStorage.setItem(AVATAR_KEY, url) } catch { /* too big or private mode */ }
+        if(stale||accountOwner()!==owner)return
+        setSrc(url);writePrivate(AVATAR_KEY,url,owner)
       }
       r.readAsDataURL(b)
-    }).catch(() => { if (!stale && tgUser?.photo_url) setSrc((s) => s ?? tgUser!.photo_url!) })
+    }).catch(() => { if (!stale && accountOwner()===owner && tgUser?.photo_url) setSrc((s) => s ?? tgUser!.photo_url!) })
     return () => { stale = true }
   }, [])
   if (nex) return <div className="avatar avatar-nex"><img src={nex.src} alt="" /></div>
@@ -335,7 +336,9 @@ export default function App() {
 
 function NextlyApp() {
   // the last server answer kept on this phone: the screen starts from it instead of zeros (see snapshot.ts)
-  const [boot] = useState(() => { const b = loadSnapshot<Bootstrap>(); return b && fresh(b) })
+  const [owner]=useState(accountOwner)
+  const [accountDeleted,setAccountDeleted]=useState(false)
+  const [boot] = useState(() => { const b = loadSnapshot<Bootstrap>(owner); return b && fresh(b) })
   const kcalRef = useRef<number | null>(null) // last known kcal, to notice the moment the norm is reached
   // the bot's buttons open the app on a tab: ?open=workout (today's workout), ?open=food (the diary)
   const [tab, setTab] = useState<Tab>(() => ({ workout: 'workouts', food: 'food', fasting: 'food', plan: 'food', renew: 'food', month: 'progress', coach: 'profile' } as Record<string, Tab>)[new URLSearchParams(window.location.search).get('open') ?? ''] ?? 'home')
@@ -361,7 +364,7 @@ function NextlyApp() {
   const [logs, setLogs] = useState<WorkoutLog[]>(boot?.workout_logs ?? [])
   // kept on the account (see /api/settings); localStorage only until the account loads
   const [programId, setProgramId] = useState<number | null>(() => {
-    try { return Number(localStorage.getItem(PROGRAM_KEY)) || null } catch { return null }
+    const v=readPrivate<number|null>(PROGRAM_KEY,null,owner);return Number.isSafeInteger(v)&&v!==0?v:null
   })
   const [toast, setToast] = useState<{ id: number; text: string; undo?: () => Promise<void> } | null>(null)
   const [usual, setUsual] = useState<Usual | null>(null) // "Как обычно" on Home
@@ -442,9 +445,9 @@ function NextlyApp() {
 
   const refreshJournal = useCallback(async () => {
     const b = await api<Bootstrap>(`/api/bootstrap?meal_type=${mealNow()}`, { method: 'POST' })
-    if (!b) return
+    if (!b||accountOwner()!==owner)return
     apply(b)
-    saveSnapshot(b)
+    saveSnapshot(b,owner)
   }, [apply])
 
   useEffect(() => {
@@ -462,7 +465,7 @@ function NextlyApp() {
     }
     api<Bootstrap>(`/api/bootstrap?meal_type=${mealNow()}`, { method: 'POST' })
       .then((b) => {
-        if (!b) return
+        if (!b||accountOwner()!==owner)return
         const u = b.auth
         setSynced('')
         setCanEdit(true)
@@ -473,7 +476,7 @@ function NextlyApp() {
         else if (local) api('/api/settings', putJson({ program_id: local })).catch(() => {}) // upload this device's choice once
         setEditing(!u.profile) // first visit: questionnaire before anything else
         apply(b)
-        saveSnapshot(b)
+        saveSnapshot(b,owner)
         prefetchStats()
       })
       .catch(() => { setSynced('Нет связи. Показываем сохранённое'); setOffline(snap ? 'saved' : 'demo'); if (!snap) demoPrograms().then(setPrograms) })
@@ -846,7 +849,7 @@ function NextlyApp() {
   function selectProgram(id: number | null, sync = true) {
     setProgramId(id)
     if (sync) api('/api/settings', putJson({ program_id: id })).catch(() => {})
-    try { if (id) localStorage.setItem(PROGRAM_KEY, String(id)); else localStorage.removeItem(PROGRAM_KEY) } catch { /* private mode */ }
+    if(accountOwner()===owner){if(id)writePrivate(PROGRAM_KEY,id,owner);else removePrivate(PROGRAM_KEY,owner)}
   }
 
   const program = programs?.find((p) => p.id === programId)
@@ -902,6 +905,8 @@ function NextlyApp() {
   useEffect(() => {
     if (tab !== 'workouts' && !profileResult) {setOpenAdaptiveFromProfile(null);setOpenProgramsFromProfile(false)}
   }, [tab, profileResult])
+
+  if(accountDeleted)return <div className="app"><main className="screen"><h1>Аккаунт удалён</h1><p>Данные аккаунта удалены с сервера. Чтобы начать заново, открой NEXTLY из Telegram.</p><button className="btn" onClick={()=>tg?.close?.()}>Закрыть</button></main></div>
 
   if (profileResult) {
     const targets = profileResult.profile.targets_base ?? profileResult.profile.targets
@@ -1011,7 +1016,7 @@ function NextlyApp() {
             onGoal={me?()=>{setOpenAdaptiveFromProfile('profile');go('workouts')}:undefined}
             awards={ach.items} onAwards={() => { setProgressView('awards'); go('progress') }}
             top={canEdit && <CoachClients />} share={canEdit && <ShareProgress />} help={canEdit && <FeedbackCard />}
-            privacy={canEdit && consent && <PrivacyCard consent={consent} onHealth={(health) => {
+            privacy={canEdit && consent && <PrivacyCard consent={consent} onDeleted={()=>{setCanEdit(false);setAccountDeleted(true);setQueued(0)}} onHealth={(health) => {
               setConsent({ ...consent, health })
               if (!health && me) setMe({ ...me, allergies: [], injury: null })
             }} />} />
@@ -1062,7 +1067,7 @@ function NextlyApp() {
 
 /** Above the tab bar while a workout is left open: its name, the time since the start (or the rest left), back in one tap. */
 function ActiveWorkoutBar({ onOpen }: { onOpen: () => void }) {
-  const [a, setA] = useState(loadActive)
+  const [a, setA] = useState(()=>loadActive())
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     const sync = () => setA(loadActive())

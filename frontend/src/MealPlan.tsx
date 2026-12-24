@@ -1,3 +1,4 @@
+import {accountOwner,readPrivate,writePrivate} from './accountCache'
 import { Icon } from './icons'
 import { useEffect, useMemo, useState } from 'react'
 import { animate } from './motion'
@@ -109,11 +110,12 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
   /** Bigger portions on the profile's training days, for a plan starting on `first`. */
   const factorsFrom = (first: string, n: number) => trainingFactors(Array.from({ length: n }, (_, i) => (new Date(`${shift(first, i)}T12:00`).getDay() + 6) % 7), profile?.training_days ?? [])
   // products already at home, ticked in the shopping list; kept on this device for the next plans too
-  const [home, setHome] = useState<Set<string>>(() => { try { return new Set(JSON.parse(localStorage.getItem(PANTRY_KEY) ?? '[]')) } catch { return new Set() } })
+  const [owner]=useState(accountOwner)
+  const [home, setHome] = useState<Set<string>>(()=>{const items=readPrivate<string[]>(PANTRY_KEY,[],owner);return new Set(Array.isArray(items)?items:[])})
   const toggleHome = (id: string) => setHome(prev => {
     const next = new Set(prev)
     if (!next.delete(id)) next.add(id)
-    try { localStorage.setItem(PANTRY_KEY, JSON.stringify([...next])) } catch { /* private mode */ }
+    writePrivate(PANTRY_KEY,[...next],owner)
     return next
   })
 

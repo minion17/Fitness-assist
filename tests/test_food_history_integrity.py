@@ -177,4 +177,16 @@ def test_concurrent_add_and_cancel_never_leaves_a_row_or_reward(client):
         assert a.result().status_code in (200,410)
         assert b.result().status_code==200
     assert diary(client,h)["items"]==[]
-    assert client.post("/api/auth",headers=h).json()["xp"]==0
+    uid = client.post("/api/auth", headers=h).json()["id"]
+    from sqlalchemy import func, select
+    from backend.database.db import SessionLocal
+    from backend.database.models import User, XpEvent
+
+    async def ledger():
+        async with SessionLocal() as session:
+            user = await session.get(User, uid)
+            count = await session.scalar(select(func.count(XpEvent.id)).where(
+                XpEvent.user_id == uid, XpEvent.event_type == "meal_logged"))
+            return user.xp, count
+
+    assert client.portal.call(ledger) == (0, 0)

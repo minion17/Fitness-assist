@@ -73,7 +73,9 @@ def test_verified_persona_api_and_next_cycle(client,seeded,case):
             st=req("POST",f"/api/workout-logs/{lid}/sets",json=values(exercise,i))
             req("POST",f"/api/workout-logs/{lid}/sets/{st['id']}/effort",json={"effort":"easy"})
         req("POST",f"/api/workout-logs/{lid}/complete")
-        assert req("GET",f"/api/workout-logs/{lid}")["sets"][0]["exercise_id"]==exercise["exercise_id"]
+        stored=req("GET",f"/api/workout-logs/{lid}")["sets"]
+        assert len(stored)==exercise["sets"] and stored[0]["name"]==exercise["name"]
+        assert stored[0]["weight_kg"]==values(exercise,1)["weight_kg"]
         assert client.get(f"/api/workout-logs/{lid}",headers=other).status_code==404
 
         # Accelerate past dates without spending weeks of wall-clock time. Skip an
@@ -104,9 +106,11 @@ def test_verified_persona_api_and_next_cycle(client,seeded,case):
         assert before["cycle"]["next_day_id"] is None
         review=req("GET",path)
         assert review["completed"] and review["draft"]
+        assert any(e["code"]=="recovery" for d in review["days"] for e in d["exercises"])
         nxt=req("POST","/api/programs",json=review["draft"])
         assert nxt["id"]!=pid and nxt["cycle"]["completed_rounds"]==0
         assert nxt["training_context"]["source_program_id"]==pid
         assert nxt["training_context"]["origin"]=="verified_review"
+        assert all(d["estimated_minutes"]<=case["minutes"] for d in nxt["days"])
         after=next(x for x in req("GET","/api/programs") if x["id"]==pid)
         assert before["days"]==after["days"] and before["training_context"]==after["training_context"]

@@ -102,10 +102,10 @@ it('сохраняет долю дневной цели для выбранны�
 
 const mains = (day: MealPlan['days'][number], slot: string) => day.meals.filter(m => m.meal === slot).map(m => m.id)
 /** What the shopping list should say for a product: every portion's grams, turned into what's bought. */
-const bought = (plan: MealPlan, id: string) => Math.round(plan.days.flatMap(d => d.meals).reduce((sum, m) => sum + m.ingredients.reduce((n, i) => {
+const bought = (plan: MealPlan, id: string) => Math.ceil(plan.days.flatMap(d => d.meals).reduce((sum, m) => sum + m.ingredients.reduce((n, i) => {
   const [to, grams] = toBuy(i.productId, i.grams * m.portions)
   return n + (to === id ? grams : 0)
-}, 0), 0))
+}, 0), 0)-1e-9)
 
 it('при готовке каждый день ужин готовится на две порции: вторая — обед на завтра', () => {
   for (const days of [3, 7, 14]) {

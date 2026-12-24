@@ -3424,12 +3424,11 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 .session-swap-trigger { display: grid; place-items: center; flex: 0 0 44px; width: 44px; min-height: 44px; color: var(--accent-text); padding: 8px; }
 
 /* Rest controls have no rating panel during a workout. */
-.session-control-row .session-rest-time { flex: none; color: var(--accent-text); font-size: 11px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .session-control-row { column-gap: 6px; }
 .session-rest-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .session-rest-actions .link { min-height: 44px; font-size: 12px; }
 .session-rest-actions .link:first-child { color: var(--muted); }
-@media (max-width: 360px) { .session-control-row { gap: 3px; } .session-control-row .session-elapsed, .session-control-row .session-rest-time { font-size: 10px; } }
+@media (max-width: 360px) { .session-control-row { gap: 3px; } .session-control-row .session-elapsed { font-size: 10px; } }
 
 /* Glass level ceremony. Halo and emblem share a bounded, isolated stage. */
 .level-reward { background: var(--bg); background: color-mix(in srgb, var(--bg) 85%, transparent); }

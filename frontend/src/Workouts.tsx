@@ -20,7 +20,7 @@ import { resultFromHistory, type WorkoutResult } from './workoutShare'
 import type { ProfileData, Recommendation } from './profile'
 import Library from './Library'
 import { api, postJson, publicGet, tg } from './telegram'
-import { lastLabel, nextDay, formatTrainingDate, type Effort, type Last, type Program, type ProgramDay, type PlannedExercise, type WorkoutLog } from './types'
+import { nextDay, formatTrainingDate, type Effort, type Last, type LastSet, type Program, type ProgramDay, type PlannedExercise, type WorkoutLog } from './types'
 import Empty from './Empty'
 import { MUSCLES_BY_NAME } from './exerciseMuscles'
 import { ExercisePlan, ExerciseNote } from './ExercisePoster'
@@ -52,6 +52,29 @@ const PROGRAM_LABELS: Record<string, string> = {
 const programLabel = (program: Program) => program.is_personal ? program.name : PROGRAM_LABELS[program.name] ?? program.name
 const firstNumber = (s: string) => s.match(/\d+/)?.[0] ?? ''
 const dateRu = (iso: string) => new Date(iso).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })
+
+/** One visible row per previously logged set, without grouping identical results or guessing loads. */
+function PreviousWorkoutSets({ date, sets, weighted, loadLabel, assisted, support }: {
+  date: string; sets: LastSet[]; weighted: boolean; loadLabel: string; assisted: boolean; support: boolean
+}) {
+  const hasAssistance = assisted || support || sets.some(s=>Boolean(s.assistance))
+  const showLoad = weighted || hasAssistance
+  const timeOnly = sets.every(s=>s.duration_seconds!=null)
+  const repOnly = sets.every(s=>s.duration_seconds==null)
+  const resultLabel = timeOnly?'Время':repOnly?'Повторы':'Результат'
+  const fmt = (n: number) => n.toLocaleString('ru-RU',{maximumFractionDigits:2})
+  return <section className="session-history" role="group" aria-label="Прошлый результат">
+    <div className="session-history-head"><h3>Прошлый <em>результат</em></h3><time dateTime={date}>{new Date(date+'T12:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}</time></div>
+    <div className={`session-history-labels${showLoad?' has-load':''}`} aria-hidden="true"><span>Подход</span>{showLoad&&<span>{support?'Опора':hasAssistance&&weighted?'Вес / помощь':hasAssistance?'Помощь':loadLabel}</span>}<span>{resultLabel}</span></div>
+    <ol className={`session-history-sets${showLoad?' has-load':''}`}>
+      {sets.map((set,i)=><li key={i} aria-label={`Подход ${i+1}`}>
+        <span className="session-history-index">{i+1}<small>.</small></span>
+        {showLoad && <span className="session-history-load">{set.assistance ? <>{set.assistance}{support&&<small> см</small>}</> : weighted&&set.weight_kg>0?<>{fmt(set.weight_kg)}<small> кг</small></>:'—'}</span>}
+        <span className="session-history-result">{set.duration_seconds!=null?<>{fmt(set.duration_seconds)}<small> с</small></>:set.reps!=null?<>{fmt(set.reps)}<small> повт.</small></>:'—'}</span>
+      </li>)}
+    </ol>
+  </section>
+}
 
 function ExerciseThumbnail({ name, index }: { name: string; index: number }) {
   const image = getExerciseGuideImage(name)
@@ -726,7 +749,6 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
             ))}
           </div>
           <span className="sub session-elapsed"><span>{clockLabel(Math.floor((now - startedAt) / 1000))}</span></span>
-          {timer?.phase === 'rest' && <span className="session-rest-time">{now < timer.end ? 'Отдых' : 'Отдых завершён'} <span role="timer">{clockLabel(Math.max(0, Math.ceil((timer.end - now) / 1000)))}</span></span>}
           <span className="sub session-set-count">{currentSaved} из {currentSets.length}</span>
           {total > 1 && <button className="link session-icon-action" onClick={() => setList(!list)} aria-label={list ? 'По одному' : 'Все упражнения'} title={list ? 'По одному упражнению' : 'Все упражнения'}><Icon name="list" /></button>}
         </div>
@@ -744,6 +766,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
         const weighted = usesWeight(e) && !bandAssisted(e)
         const skill = program.goal==='nextly_adaptive_v1' && supportSkill(e)
         const loadField = weighted || bandAssisted(e) || Boolean(skill)
+        const activeRest = timer?.phase === 'rest' && (!list || timer.ei===ei) ? timer : null
         const setTable = (
           <>
           <div className={loadField ? "session-set-labels" : "session-set-labels no-weight"} aria-hidden="true"><span>Подход</span><span>{timed ? 'Время' : 'Повторы'}</span>{loadField && <span>{bandAssisted(e) ? "Помощь" : skill ? "Опора, см" : weightLabel(e)}</span>}<span>Готово</span></div>
@@ -789,9 +812,16 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
                 </div>}
             {!sets[ei].some(x => x.saved) && <button className="link session-swap-trigger" aria-label={`Заменить упражнение ${e.name}`} title="Заменить упражнение" disabled={busy || timer?.phase === 'work'} onClick={() => setConfirmSwap(ei)}><Icon name="shuffle" size={21} /></button>}
             </div>
-            <div className="session-prescription-below">
-              <b>{e.sets} {plural(e.sets, 'подход', 'подхода', 'подходов')}: {repsLabel(e.reps)} {timed ? /сек/i.test(e.reps) ? '' : 'секунд' : 'повторений'}</b>
-              {e.rest_seconds > 0 && <span>Отдых <strong>{e.rest_seconds} с</strong></span>}
+            <div className={`session-prescription-below${activeRest?' with-rest':''}`}>
+              <div className="session-prescription-copy">
+                <b>{e.sets} {plural(e.sets, 'подход', 'подхода', 'подходов')}: {repsLabel(e.reps)} {timed ? /сек/i.test(e.reps) ? '' : 'секунд' : 'повторений'}</b>
+                {e.rest_seconds > 0 && (!activeRest || activeRest.ei!==ei) && <span>Отдых <strong>{e.rest_seconds} с</strong></span>}
+              </div>
+              {activeRest && <div className="session-rest-time">
+                <span>{now<activeRest.end?'Отдых':'Отдых завершён'}</span>
+                <strong role="timer" aria-label="Оставшееся время отдыха">{clockLabel(Math.max(0,Math.ceil((activeRest.end-now)/1000)))}</strong>
+                {activeRest.ei!==ei&&<small>Отдых после: {day.exercises[activeRest.ei]?.name??'предыдущего упражнения'}</small>}
+              </div>}
             </div>
             {program.goal === 'nextly_adaptive_v1' && e.notes && <p className="sub session-calibration-note">{e.notes}</p>}
             {e.superset && !timed && <small className="sub">{program.name.startsWith('Гиря ·') ? 'Круг' : 'Суперсет'} {e.superset}</small>}
@@ -806,9 +836,8 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
               && !program.days.some(d=>d.exercises.some(x=>x.exercise_id === program.strength_target?.exercise_id))
               && !sets[ei].some(s=>s.saved) && <><button className="link" disabled={busy} onClick={()=>tryFirstPullup(ei)}>Попробовать одно подтягивание без резинки</button>
               <small className="sub">Только если уверен в чистом повторе после разминки. Не получилось — верни резинку.</small></>}
-            {last[e.exercise_id]?.sets.length ? (
-              <div className="sub session-last">Прошлый результат ({new Date(last[e.exercise_id].date + 'T12:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}): {lastLabel(last[e.exercise_id].sets.map(set => weighted ? set : { ...set, weight_kg: 0 })).replace(/(\d+) повт\./g, (_, n) => `${n} ${plural(Number(n), 'повторение', 'повторения', 'повторений')}`)}</div>
-            ) : null}
+            {last[e.exercise_id]?.sets.length ? <PreviousWorkoutSets date={last[e.exercise_id].date} sets={last[e.exercise_id].sets}
+              weighted={weighted} loadLabel={weightLabel(e)} assisted={bandAssisted(e)} support={Boolean(skill)}/> : null}
             {weighted && !bandAssisted(e) && program.goal !== 'nextly_adaptive_v1' && (nextWeight(last[e.exercise_id]?.sets, e.reps, last[e.exercise_id]?.effort) ? (diary?.short_sleep
               ? <div className="session-up">Ты спал меньше 6 часов — сегодня без прибавки, держим вес прошлой тренировки.</div>
               : <div className="session-up">Все подходы были по {e.reps.match(/\d+/g)?.pop()} — сегодня попробуй {String(nextWeight(last[e.exercise_id]?.sets, e.reps, last[e.exercise_id]?.effort)).replace('.', ',')} кг</div>

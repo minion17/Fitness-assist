@@ -77,7 +77,7 @@ const hit = (q: string, name: string, whole = false, start = false) => {
 }
 const matches = (word: string, name: string) => variants(word).some(v => hit(stem(v), name))
 export function wordHit(word: string, names: string[]) { return matches(norm(word), norm(names.join(' '))) }
-const supplementsOnly = (words: string[], p: Product) => !(words.length === 1 && ['коллаген','collagen','креатин','creatine'].includes(words[0])) || p.category === 'Спортивное питание'
+const supplementsOnly = (words: string[], p: Product) => !(words.length === 1 && ['коллаген','collagen','креатин','creatine'].includes(words[0])) || p.category === 'Спортивное питание' || (Boolean(accountKey()) && p.category === 'Мои продукты')
 
 export function localSearch(text: string, limit = 12): Product[] {
   const words = queryWords(text)

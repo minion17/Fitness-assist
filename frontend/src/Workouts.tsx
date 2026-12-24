@@ -1,5 +1,7 @@
 import './WorkoutSession.css'
 import './programPassport.css'
+import './workoutStarter.css'
+import { Mascot } from './Mascot'
 import TrainingFeedback, { type Feedback } from './TrainingFeedback'
 import { fillTrainingTargets } from './trainingTargets'
 import CoachMenu, { CoachEntry } from './CoachMenu'
@@ -115,7 +117,10 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   const [builderError, setBuilderError] = useState('')
   const [library, setLibrary] = useState<'browse' | 'build' | null>(null)
   const program = programs?.find((p) => p.id === programId)
-  const programsButton = <button className="programs-entry catalog-entry" aria-label="Программы" onClick={() => setPersonalList(true)}><span className="programs-entry-text"><strong>Программы</strong><span>{program ? `Выбрана: ${programLabel(program)}` : 'Программа не выбрана'}</span></span><span className="programs-entry-action">Открыть <span aria-hidden="true">→</span></span></button>
+  // A legacy profile with only calorie data is not a completed training questionnaire.
+  const questionnaireComplete = Boolean(profile?.experience && Array.isArray(profile.equipment)
+    && profile.sessions_per_week && profile.session_minutes)
+  const matchedProgramId = questionnaireComplete ? recommended?.program_id : undefined
 
   async function openBuilder(p: Program | 'new') {
     try {
@@ -240,9 +245,9 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   </section>
 
   const groups=PROGRAM_GROUPS.map(group=>({...group,items:ready.filter(p=>group.key==='module'?isProgramModule(p):!isProgramModule(p)&&(group.key==='other'?!['beginner','intermediate','advanced'].includes(p.level):p.level===group.key))
-    .sort((a,b)=>Number(b.id===recommended?.program_id)-Number(a.id===recommended?.program_id))}))
+    .sort((a,b)=>Number(b.id===matchedProgramId)-Number(a.id===matchedProgramId))}))
   const activeGroup=groups.find(group=>group.key===catalogGroup)
-  const readyCard=(p:Program)=><ProgramCatalogCard key={p.id} p={p} title={programLabel(p)} sex={sex} selected={p.id===programId} recommended={p.id===recommended?.program_id}
+  const readyCard=(p:Program)=><ProgramCatalogCard key={p.id} p={p} title={programLabel(p)} sex={sex} selected={p.id===programId} recommended={p.id===matchedProgramId}
     onOpen={()=>{if(p.id===programId){setCatalogGroup(null);setProgramSearch('');setPersonalList(false);setCoachOpen(false)}else setPreviewProgramId(p.id)}}/>
 
   if(personalList&&activeGroup)return <div className="personal-programs program-catalog-poster catalog-group-page">
@@ -274,31 +279,35 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
     {builderError && <p className="error" role="alert">{builderError}</p>}
   </div>
 
-  const libraryEntries = <div className="lib-entries">
-        <button className="card lib-entry" onClick={() => setLibrary('browse')}><span className="lib-entry-icon" aria-hidden="true"><Icon name="book" size={22} /></span><b>Упражнения</b><small>Техника и мышцы</small></button>
-        <button className="card lib-entry" onClick={() => setLibrary('build')}><span className="lib-entry-icon" aria-hidden="true"><Icon name="target" size={22} /></span><b>Собрать тренировку</b><small>На нужные мышцы</small></button>
-      </div>
-
   if (!program) {
-    // First visit: open a suggested program to review its workouts before choosing it.
-    const ready = (programs ?? []).filter((p) => !p.is_personal)
-    const picks = profile
-      ? ready.filter(p => p.id === recommended?.program_id)
-      : ready.filter(p => p.name === 'Домашняя тренировка (без инвентаря)')
-    return <><h1>Тренировки</h1>
-      {picks.length > 0 && <section className="program-picks" aria-label="С чего начать">
-        <h2>С чего <em>начать</em></h2>
-        {picks.map((p) => <button className="card program-pick" key={p.id} onClick={() => { setPersonalList(true); setPreviewProgramId(p.id) }}>
-          <span className="program-pick-icon" aria-hidden="true"><Icon name={/гир/i.test(p.name) ? 'kettlebell' : /дом/i.test(p.name) ? 'home' : 'dumbbell'} size={26} /></span>
-          <span className="program-pick-text"><b>{programLabel(p)}</b><span className="sub">{LEVEL[p.level] ?? p.level}{p.id === recommended?.program_id ? ' · Подходит тебе' : ''}</span></span>
-          <Chevron dir="right" />
+    const available = (programs ?? []).filter(p => !p.is_personal)
+    const picks = profile ? available.filter(p => p.id === matchedProgramId)
+      : available.filter(p => p.name === 'Домашняя тренировка (без инвентаря)')
+    return <section className="workout-starter" aria-label="Начало тренировок">
+      <header className="starter-heading"><span>NEXTLY / ТРЕНИРОВКИ</span><h1>Тренировки</h1></header>
+      <button className="starter-hero" type="button" aria-label="Программы" onClick={()=>{setPersonalList(true);window.scrollTo(0,0)}}>
+        <span className="starter-hero-copy"><span className="starter-kicker">Программа не выбрана</span><strong>Выбери <em>программу</em></strong><span className="starter-hero-cta">Готовые программы <span aria-hidden="true">→</span></span></span>
+        <span className="starter-hero-nex" aria-hidden="true"><Mascot decorative emotion="encouraging"/></span>
+      </button>
+      {picks.length > 0 && <section className="starter-picks" aria-label={profile?'По твоей анкете':'С чего начать'}>
+        <h2>{profile?<>По твоей <em>анкете</em></>:<>С чего <em>начать</em></>}</h2>
+        {picks.map(p=><button type="button" className="starter-suggestion" key={p.id} onClick={()=>{setPersonalList(true);setPreviewProgramId(p.id)}}>
+          <PosterPhoto src={programPhoto(p,sex)}/>
+          <span className="starter-suggestion-copy"><small>{profile?'Рекомендация':'Готовый вариант'}</small><strong>{programLabel(p)}</strong><span>{LEVEL[p.level]??p.level} · {programFrequency(p)}</span></span>
+          <Chevron dir="right"/>
         </button>)}
       </section>}
-      {programsButton}{makeButton}{libraryEntries}
-      {!picks.length && <p className="sub">Выбери программу, чтобы начать тренировки.</p>}
-    </>
+      {canEdit&&profile&&<button type="button" className="starter-personal" aria-label="Создать персональную программу" onClick={()=>openPlan(null)}>
+        <span className="starter-personal-icon"><Icon name="target" size={28}/></span>
+        <span className="starter-personal-copy"><span className="starter-pro">NEXTLY PRO</span><strong>Персональная <em>программа</em></strong></span><Chevron dir="right"/>
+      </button>}
+      <section className="starter-tools" aria-label="Самостоятельные тренировки">
+        <h2>Тренируйся <em>по-своему</em></h2>
+        <button className="starter-tool" type="button" onClick={()=>setLibrary('build')}><span className="starter-tool-icon"><Icon name="dumbbell" size={23}/></span><strong>Собрать тренировку</strong><Chevron dir="right"/></button>
+        <button className="starter-tool" type="button" onClick={()=>setLibrary('browse')}><span className="starter-tool-icon"><Icon name="book" size={23}/></span><strong>Библиотека упражнений</strong><Chevron dir="right"/></button>
+      </section>
+    </section>
   }
-
   const next = nextDay(program, logs)
   const finishedCycle = program.cycle?.next_day_id === null
   return (

@@ -7,6 +7,8 @@ const LEGACY = 'setly-shell-v1'
 const PAGE = '/'
 const MANIFEST = '/.vite/manifest.json'
 const MEDIA_LIMIT = 100
+// Tiny critical default stills only: no animated loops or all skins on a weak link.
+const CRITICAL_STILLS = ['idle','calm','rest','sad'].map(mood => `/images/nex/white/${mood}-still.webp`)
 const stages = new Map()
 let latestSeen = ''
 let trimQueue = Promise.resolve()
@@ -85,8 +87,20 @@ async function stageShell(response) {
   stages.set(entry, stage)
   try { await stage } finally { stages.delete(entry) }
 }
+async function warmDefaultStills() {
+  // The complete shell is published first. Decorative assets are best-effort;
+  // a missing mascot must never prevent offline app boot or visible navigation.
+  const cache = await caches.open(MEDIA)
+  await Promise.all(CRITICAL_STILLS.map(async path => {
+    try {
+      if (await cache.match(path)) return
+      const r = await timedFetch(path, { credentials: 'omit' }, 3000)
+      if (publicResponse(r)) await cache.put(path, r)
+    } catch { /* use the available image or native fallback */ }
+  }))
+}
 self.addEventListener('install', e => {
-  e.waitUntil(timedFetch(PAGE, { cache: 'no-store', credentials: 'omit' }).then(stageShell).catch(() => {}))
+  e.waitUntil(timedFetch(PAGE, { cache: 'no-store', credentials: 'omit' }).then(stageShell).then(warmDefaultStills).catch(() => {}))
   self.skipWaiting()
 })
 self.addEventListener('activate', e => {
@@ -98,7 +112,7 @@ async function fetchPage(req) {
   try {
     const r = await timedFetch(req, { cache: 'no-store' }, 6000)
     if (!htmlResponse(r)) throw new Error('app shell unavailable')
-    return { response: r, preload: stageShell(r.clone()).catch(() => {}) }
+    return { response: r, preload: stageShell(r.clone()).then(warmDefaultStills).catch(() => {}) }
   } catch {
     const response = await caches.open(SHELL).then(c => c.match(PAGE)) || await caches.open(LEGACY).then(c => c.match(PAGE))
     // Legacy worker could accidentally have kept a non-app page under '/'.
@@ -116,7 +130,7 @@ async function hashed(req) {
 }
 function trimMedia(cache) {
   trimQueue = trimQueue.catch(() => {}).then(async () => {
-    const paths = (await cache.keys()).filter(k => /\/(images|emoji)\//.test(new URL(k.url).pathname))
+    const paths = (await cache.keys()).filter(k => { const path = new URL(k.url).pathname; return /\/(images|emoji)\//.test(path) && !CRITICAL_STILLS.includes(path) })
     for (const key of paths.slice(0, Math.max(0, paths.length - MEDIA_LIMIT))) await cache.delete(key)
   })
   return trimQueue

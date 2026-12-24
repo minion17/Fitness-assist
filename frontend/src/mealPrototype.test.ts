@@ -452,3 +452,41 @@ it('без духовки и блендера — только блюда, ко�
   expect(RECIPES.find(r => r.id === 'baked-apple-walnut')!.needs).toEqual([['oven', 'microwave']])
   expect(RECIPES.find(r => r.id === 'lentil-soup')!.needs).toEqual([['blender']])
 })
+
+it('явно выбранный перекус получает полноценную долю калорий, а не минимальные остатки', () => {
+  const input = { days:1,calories:2200,allergies:'',disliked:'',liked:'',selectedMeals:['snack'] as const }
+  const plan=createMealPlan(input)
+  expect(plan.days[0].meals).toHaveLength(1)
+  expect(plan.days[0].meals[0].meal).toBe('snack')
+  expect(Math.abs(plan.days[0].totals.kcal-264)/264).toBeLessThan(.10)
+})
+
+it('корзина учитывает целые упаковки, включая масло и крупы; стоимость порций — для всех едоков', () => {
+  const input = { days:1,calories:2200,allergies:'',disliked:'',liked:'',selectedMeals:['lunch'] as const,persons:3,sharedMeals:['lunch'] as const }
+  const plan=createMealPlan(input,[],new Map([['0:lunch','chicken-rice']]))
+  expect(plan.shopping.some(i=>i.productId==='oil')).toBe(true)
+  expect(plan.shopping.every(i=>i.costRub===i.packs*packOf(i.productId)[1])).toBe(true)
+  expect(plan.basketCostRub).toBeCloseTo(plan.shopping.reduce((n,i)=>n+i.costRub!,0),2)
+  expect(plan.portionCostRub).toBeCloseTo(plan.days[0].meals[0].costRub!*3,2)
+})
+
+it('замок повторной порции сохраняет весь общий рецепт и не разрывает партию', () => {
+  const input={days:3,calories:2000,allergies:'',disliked:'',liked:'',cookingMode:'daily' as const}
+  const original=createMealPlan(input)
+  const lunch=original.days[1].meals.find(m=>m.meal==='lunch')!
+  const next=reshuffle(input,original,new Set(['1:lunch']))
+  expect(next.days[1].meals.find(m=>m.meal==='lunch')!.id).toBe(lunch.id)
+  expect(next.days[0].meals.find(m=>m.meal==='dinner')!.id).toBe(lunch.id)
+  expect(next.days[1].meals.find(m=>m.meal==='lunch')!.repeat).toBe(true)
+})
+
+it('замена ингредиента в повторной порции изменяет начальное приготовление тоже', () => {
+  const input={days:3,calories:2000,allergies:'',disliked:'',liked:'',cookingMode:'daily' as const}
+  const plan=createMealPlan(input,[],new Map([['0:dinner','chicken-rice']]))
+  const m=plan.days[1].meals.findIndex(m=>m.meal==='lunch')
+  const from=plan.days[1].meals[m].ingredients.find(i=>swapOptions(input,i.productId).length)!.productId
+  const to=swapOptions(input,from)[0].id
+  const next=swapIngredient(input,plan,1,m,from,to)
+  expect(next.days[1].meals[m].ingredients.some(i=>i.productId===to)).toBe(true)
+  expect(next.days[0].meals.find(m=>m.meal==='dinner')!.ingredients.some(i=>i.productId===to)).toBe(true)
+})

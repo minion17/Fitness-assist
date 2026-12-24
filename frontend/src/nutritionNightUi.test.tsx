@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import Food, { resetPlanCache } from './Food'
 import { api } from './telegram'
 import type { Product } from './types'
-vi.mock('./telegram', () => ({ api: vi.fn(), publicGet: vi.fn(), postJson: (body: unknown) => ({ method: 'POST', body: JSON.stringify(body) }), putJson: (body: unknown) => ({ method: 'PUT', body: JSON.stringify(body) }), ApiError: Error, tg: undefined }))
+vi.mock('./telegram', () => ({ api: vi.fn(), publicGet: vi.fn(), postJson: (body: unknown) => ({ method: 'POST', body: JSON.stringify(body) }), putJson: (body: unknown) => ({ method: 'PUT', body: JSON.stringify(body) }), ApiError: Error, tg: undefined, tgUser: { id: 18000 } }))
 beforeEach(() => { localStorage.clear(); vi.mocked(api).mockReset() })
 afterEach(() => { cleanup(); resetPlanCache() })
 const base = { brand: null, category: 'QA', protein_g: 2, fat_g: 1, carbs_g: 20 }

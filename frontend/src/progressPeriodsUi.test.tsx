@@ -16,6 +16,7 @@ it('month starts with calendar weeks, selecting a week recalculates totals and c
  setup();await screen.findByText('Калории в среднем');expect(api).toHaveBeenCalledWith('/api/stats?days=24')
  const cal=within(screen.getByRole('region',{name:'Календарь прогресса'}))
  expect(cal.getAllByRole('button',{name:/я неделя:/})).toHaveLength(5)
+ expect(screen.getByRole('group',{name:'Недели месяца'}).querySelectorAll('.week-day svg')).toHaveLength(5)
  expect((cal.getByRole('button',{name:/5-я неделя/}) as HTMLButtonElement).disabled).toBe(true)
  fireEvent.click(cal.getByRole('button',{name:/2-я неделя/}))
  expect(screen.getByText('2-я неделя: 7 дек. – 13 дек. · итоги ниже')).toBeTruthy()
@@ -29,6 +30,7 @@ it('week is Monday to Sunday, year displays twelve months, quarter three; switch
  expect((within(group).getByRole('button',{name:/Пятница/}) as HTMLButtonElement).disabled).toBe(true)
  choose('3 месяца');expect(within(screen.getByRole('group',{name:'Месяцы'})).getAllByRole('button')).toHaveLength(3)
  choose('Год');expect(within(screen.getByRole('group',{name:'Месяцы'})).getAllByRole('button')).toHaveLength(12)
+ expect(screen.getByRole('group',{name:'Месяцы'}).querySelectorAll('.week-day svg')).toHaveLength(12)
  await waitFor(()=>expect(api).toHaveBeenCalledWith('/api/stats?days=358'))
 })
 it('uses one section switch and makes the month story icon-only after opening it',async()=>{

@@ -6,7 +6,7 @@ const WEEKDAY = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб']
 const fmt = (n: number) => Math.round(n).toLocaleString('ru-RU')
 const liters = (ml: number) => (ml / 1000).toLocaleString('ru-RU', { maximumFractionDigits: 2 })
 
-function MiniRing({ frac, today }: { frac: number; today: boolean }) {
+export function MiniRing({ frac, today }: { frac: number; today: boolean }) {
   const r = 13
   const c = 2 * Math.PI * r
   return (

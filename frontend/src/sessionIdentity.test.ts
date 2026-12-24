@@ -26,3 +26,9 @@ test('account deletion drains signed requests and invalidates document',async()=
  expect(app.tgUser).toBeUndefined();await expect(app.api('/api/profile')).rejects.toMatchObject({status:401})
  expect(fetchMock).toHaveBeenCalledTimes(2)
 })
+
+test('public fetch bypasses any stale pre-upgrade HTTP cache',async()=>{
+ const fetchMock=vi.fn().mockResolvedValue(new Response('[]',{status:200}));vi.stubGlobal('fetch',fetchMock)
+ const {publicGet}=await import('./telegram');await publicGet('/api/exercises')
+ expect(fetchMock).toHaveBeenCalledWith('/api/exercises',{cache:'no-store'})
+})

@@ -20,6 +20,7 @@ from fastapi import HTTPException
 from sqlalchemy import delete, select
 from sqlalchemy.orm import selectinload
 
+from backend.database.food_history import nutrient_col
 from backend.api.ai import DraftItem, recognise, save_draft
 from backend.api.daily import GLASS_ML, WaterIn, add_water, local_start, water_goal
 from backend.api.deps import get_or_create_user
@@ -293,7 +294,7 @@ def draft_items(draft: dict) -> list[DraftItem]:
 
 
 async def day_kcal(session, user: User) -> float:
-    rows = await session.execute(select(FoodLog.amount_g, Product.kcal).join(Product, Product.id == FoodLog.product_id)
+    rows = await session.execute(select(FoodLog.amount_g, nutrient_col("kcal")).join(Product, Product.id == FoodLog.product_id)
                                  .where(FoodLog.user_id == user.id, FoodLog.logged_at >= local_start(clock.today())))
     return sum(a * k / 100 for a, k in rows.all())
 
@@ -361,7 +362,9 @@ async def card_text(session, user: User, profile: Profile | None, meal: str, ids
     """The card for these entries as they are in the diary now (moved or deleted elsewhere is taken into account)."""
     logs = list(await session.scalars(select(FoodLog).options(selectinload(FoodLog.product))
                                       .where(FoodLog.id.in_(ids or [0]), FoodLog.user_id == user.id).order_by(FoodLog.id)))
-    rows = [(l.product.name, l.amount_g, l.product.kcal, l.product.protein_g, l.product.fat_g, l.product.carbs_g) for l in logs]
+    from backend.database.food_history import snapshot_of
+    rows = [(snap["name"], l.amount_g, snap["kcal"], snap["protein_g"], snap["fat_g"], snap["carbs_g"])
+            for l in logs for snap in [snapshot_of(l, l.product)]]
     return logged_text(meal, rows, await day_kcal(session, user), await today_targets(session, user, profile), note), [l.id for l in logs]
 
 
@@ -397,6 +400,9 @@ async def log_food(message: Message, text: str = "", image: dict | None = None, 
                 items, note, guessed = draft_items(draft), draft["note"], False
         if guessed:
             note = "Граммы взял по обычной порции. Не так? Напиши, например «кофе было 300»"
+        if not items and not heard:  # a voice message says below what it was heard as
+            await message.answer(f"Не получилось определить продукты с корректным КБЖУ. {note or f'Напиши с граммами, например {EXAMPLE}.'}")
+            return
         if heard:  # a voice message: what it was heard as, so a mishearing is seen at once and not taken for a wrong product
             note = f"Услышал: «{text}»" + (f". {note}" if note else "")
             if not items:
@@ -1267,7 +1273,7 @@ async def menu_photo(message: Message, image: dict) -> None:
 # ---- Morning check-in: sleep and energy ----
 
 SLEEP_BTN = (("<6 ч", 1), ("6–7", 2), ("7–8", 3), ("8+", 4))
-QUALITY_BTN = (("😣 плохой", 1), ("😐 так себе", 2), ("😴 крепкий", 3))
+QUALITY_BTN = (("😣 плохой", 1), ("😐 нормальный", 2), ("😴 крепкий", 3))
 ENERGY_BTN = (("😩 мало сил", 1), ("🙂 норм", 2), ("💪 бодро", 3))
 
 

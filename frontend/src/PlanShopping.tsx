@@ -5,9 +5,11 @@ import type { MealPlan } from './mealPrototype'
 import { api, postJson } from './telegram'
 import { Chevron } from './ui'
 
-const weight = (g: number) => (g >= 1000 ? `${(Math.round(g / 100) / 10).toString().replace('.', ',')} кг` : `${Math.round(g)} г`)
-/** Eggs and fruit by the piece («12 шт»), the rest by weight. */
-const qty = (id: string, g: number) => (PIECES[id] ? `${Math.max(1, Math.ceil(g / PIECES[id] - .15))} шт` : weight(g))
+const weight = (g: number) => {const grams=Math.ceil(g-1e-9);return grams>=1000?`${(grams/1000).toString().replace('.',',')} кг`:`${grams} г`}
+/** Nominal piece weights are estimates. Always round UP to avoid promising less
+ * than the recipe requires. Telegram's quantity field is limited to 20 chars. */
+const qty = (id: string, g: number) => PIECES[id] ? `${Math.max(1,Math.ceil(g/PIECES[id]-1e-9))} шт` : weight(g)
+const packQty=(item:MealPlan['shopping'][number])=>`${item.packs} уп. × ${weight(item.packGrams)}`
 
 /** The list goes to a chat as one message with a button per item: in the family group whoever buys it ticks it off. */
 function ShareList({ items, title }: { items: MealPlan['shopping']; title: string }) {
@@ -18,7 +20,7 @@ function ShareList({ items, title }: { items: MealPlan['shopping']; title: strin
   const send = (groupId: number | null, where: string) => {
     haptic('success')
     setError('')
-    api('/api/shopping/share', postJson({ group_id: groupId, title, items: items.slice(0, 90).map((i) => ({ name: i.product.slice(0, 60), qty: qty(i.productId, i.grams) })) }))
+    api('/api/shopping/share', postJson({ group_id: groupId, title, items: items.map((i) => ({ name: i.product.slice(0, 60), qty: qty(i.productId, i.grams) })) }))
       .then(() => setSent(where)).catch(() => setError('Не отправилось. Попробуй ещё раз'))
   }
   if (sent) return <p className="sub pos" role="status">Список отправлен {sent}. Купленное отмечают прямо в сообщении, список обновится у всех.</p>
@@ -41,7 +43,7 @@ const aisle = (c: string) => { const i = AISLES.indexOf(c); return i < 0 ? AISLE
 
 /** The whole list as text, one product per line: pasted into a shop's chat or a notes app, or read to Алиса in Лавка. */
 function copyList(items: MealPlan['shopping'], done: (note: string) => void) {
-  const text = items.map(i => `${i.product} — ${qty(i.productId, i.grams)}`).join('\n')
+  const text = items.map(i => `${i.product} — ${qty(i.productId,i.grams)}${PIECES[i.productId] ? ` (≈ ${weight(i.grams)} нужно)` : ''}; фасовка по смете: ${packQty(i)}`).join('\n')
   navigator.clipboard?.writeText(text).then(() => done('Список скопирован: вставь его в заметки или в чат с магазином.'), () => done('Не получилось скопировать. Отправь список в чат кнопкой ниже.'))
     ?? done('Не получилось скопировать. Отправь список в чат кнопкой ниже.')
 }
@@ -80,14 +82,15 @@ export default function PlanShopping({ items: all, canShare = false, days, home 
         const have = home.has(item.productId)
         return <li key={item.product} className={have ? 'at-home' : undefined}>
           {onHome ? <label><input type="checkbox" checked={have} onChange={() => onHome(item.productId)} aria-label={`${item.product}: есть дома`} />{item.product}</label> : <span>{item.product}</span>}
-          <strong>{have ? 'дома' : qty(item.productId, item.grams)}</strong>
+          <strong>{have ? 'дома' : <>{qty(item.productId,item.grams)}<small className="basket-pack-qty">{PIECES[item.productId]?`${weight(item.grams)} нужно · `:''}{packQty(item)}</small></>}</strong>
           {!have && <a className="buy-link" href={shopSearch(buyAt, item.product)} target="_blank" rel="noreferrer" aria-label={`Найти «${item.product}»: ${SEARCH_SITES[buyAt][0]}`}>↗</a>}</li>
       })}</ul>
     </section>)}
-    <p>Вес — для сырых продуктов, как в магазине. Яйца и фрукты — в штуках. ↗ открывает поиск продукта на сайте магазина: добавь нужный в корзину там.</p>
+    <p>Вес — для покупки сырых продуктов; пересчёт из приготовленного веса и вес одной штуки примерные. Количество округляется вверх, фасовка взята из сметы и может отличаться в магазине. ↗ открывает поиск продукта на сайте магазина: добавь нужный в корзину там.</p>
     {items.length > 0 && <button type="button" className="btn btn-ghost copy-list" onClick={() => copyList(items, setCopied)}>Скопировать весь список</button>}
     {copied && <p className="sub" role="status">{copied}</p>}
   </details>
-  {canShare && items.length > 0 && <ShareList items={items} title={days ? `Покупки на ${days} ${days === 1 ? 'день' : days < 5 ? 'дня' : 'дней'}` : 'Список покупок'} />}
+  {canShare&&items.length>90&&<p className="sub">Для одного сообщения в боте доступно до 90 позиций. Скопируй полный список выше.</p>}
+  {canShare && items.length > 0 && items.length<=90 && <ShareList items={items} title={days ? `Покупки на ${days} ${days === 1 ? 'день' : days < 5 ? 'дня' : 'дней'}` : 'Список покупок'} />}
   </>
 }

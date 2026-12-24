@@ -48,7 +48,9 @@ async def import_products(s) -> int:
     numeric = ("kcal", "protein_g", "fat_g", "carbs_g")
     rows = [*load("products/products.json", ("name", "kcal"), numeric),
             *load("products/usda_basics.json", ("name", "kcal"), numeric),
-            *load("products/basics_ru.json", ("name", "kcal"), numeric)]
+            *load("products/basics_ru.json", ("name", "kcal"), numeric),
+            *load("products/sr28_expansion.json", ("name", *numeric), numeric),
+            *load("products/label_expansion_20261224.json", ("name", *numeric), numeric)]
     for p in rows:
         brand = p.get("brand") or None
         if brand and brand.strip().lower() in ("не указан", "нет", "-"):  # placeholder, not a real brand

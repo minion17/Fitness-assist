@@ -79,3 +79,27 @@ def test_first_session_keeps_calculated_starter_but_not_stale_or_false_zero():
     assert decide("4-6",3,[],NOW,requires_external_load=True)["code"]=="calibration"
     wrong=log(1,reps=(6,6,6),numbers=(1,2,3),weight=0)
     assert decide("4-6",3,[wrong],NOW,requires_external_load=True,confirmed_starter=True)["code"]=="calibration"
+
+def test_today_short_sleep_suppresses_only_progression_not_recovery():
+    rows=[log(1,weight=50),log(4,weight=50)]
+    normal=decide("8-10",2,rows,NOW,load_step_kg=2.5)
+    assert normal["code"]=="ready" and normal["next_target"]["weight_kg"]==52.5
+    today=decide("8-10",2,rows,NOW,load_step_kg=2.5,suppress_increase=True)
+    assert today["code"]=="sleep_hold" and today["next_target"]=={"weight_kg":50,"reps":[10,10]}
+    body=decide("8-10",2,[log(1,weight=0),log(4,weight=0)],NOW,bodyweight_progression=True,suppress_increase=True)
+    assert body["code"]=="sleep_hold" and body["next_target"]["reps"]==[10,10]
+    hard=[log(1,weight=50,effort="hard"),log(4,weight=50,effort="hard")]
+    assert decide("8-10",2,hard,NOW,load_step_kg=2.5,suppress_increase=True)["code"]=="recovery"
+    assert decide("8-10",2,[],NOW,requires_external_load=True,confirmed_starter=True,suppress_increase=True)["code"]=="initial_confirmed"
+
+def test_short_sleep_does_not_change_setup_or_fabricate_a_target():
+    partial_progress=decide("8-10",2,[log(1,reps=(8,9),weight=50)],NOW,suppress_increase=True)
+    assert partial_progress["code"]=="sleep_hold" and partial_progress["next_target"]=={"weight_kg":50,"reps":[8,9]}
+    rows=[log(1,weight=0),log(4,weight=0)]
+    for event in rows:
+        for s in event["sets"]:
+            s["assistance"]="60 см"
+    for kw in (dict(skill_stage="wall"),dict(skill_stage="incline"),dict(band_assisted=True)):
+        held=decide("8-10",2,rows,NOW,suppress_increase=True,**kw)
+        assert held["code"]=="sleep_hold" and held["next_target"] is None
+        assert decide("8-10",2,[log(1,weight=0)],NOW,suppress_increase=True,**kw)["code"] in {"support_unknown","assistance_unknown"}

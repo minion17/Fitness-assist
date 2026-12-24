@@ -1,0 +1,275 @@
+[
+  {
+    "name": "Кетчуп томатный (FR)",
+    "brand": "Heinz",
+    "category": "Масла и соусы",
+    "kcal": 102.0,
+    "protein_g": 1.2,
+    "fat_g": 0.1,
+    "carbs_g": 23.2,
+    "source": "Manufacturer nutrition label",
+    "source_date": "2026-12-24",
+    "source_url": "https://www.heinz.com/fr-FR/produits/03660603081676-tomato-ketchup-nature",
+    "source_nutrition": {
+      "kcal": 102,
+      "protein_g": 1.2,
+      "fat_g": 0.1,
+      "carbs_g": 23.2
+    },
+    "source_basis_g": 100
+  },
+  {
+    "name": "Фасоль в томатном соусе Baked Beanz (UK)",
+    "brand": "Heinz",
+    "category": "Бобовые",
+    "kcal": 80.96,
+    "protein_g": 4.82,
+    "fat_g": 0.34,
+    "carbs_g": 15.47,
+    "source": "Manufacturer nutrition label",
+    "source_date": "2026-12-24",
+    "source_url": "https://www.heinz.com/en-GB/products/05000157024671-baked-beans",
+    "source_nutrition": {
+      "kcal": 168,
+      "protein_g": 10,
+      "fat_g": 0.7,
+      "carbs_g": 32.1
+    },
+    "source_basis_g": 207.5
+  },
+  {
+    "name": "Йогурт клубничный (UK)",
+    "brand": "Activia",
+    "category": "Молочные продукты",
+    "kcal": 90.0,
+    "protein_g": 3.9,
+    "fat_g": 2.8,
+    "carbs_g": 12.0,
+    "source": "Manufacturer nutrition label",
+    "source_date": "2026-12-24",
+    "source_url": "https://www.activia.com/en-uk/products/fruits-strawberry/",
+    "source_nutrition": {
+      "kcal": 90,
+      "protein_g": 3.9,
+      "fat_g": 2.8,
+      "carbs_g": 12
+    },
+    "source_basis_g": 100,
+    "portion_g": 115,
+    "portion_name": "стаканчик"
+  },
+  {
+    "name": "Йогурт клубничный без добавленного сахара 0% (UK)",
+    "brand": "Activia",
+    "category": "Молочные продукты",
+    "kcal": 48.0,
+    "protein_g": 4.6,
+    "fat_g": 0.1,
+    "carbs_g": 7.0,
+    "source": "Manufacturer nutrition label",
+    "source_date": "2026-12-24",
+    "source_url": "https://www.activia.com/en-uk/products/no-fat-no-sugar-strawberry/",
+    "source_nutrition": {
+      "kcal": 48,
+      "protein_g": 4.6,
+      "fat_g": 0.1,
+      "carbs_g": 7
+    },
+    "source_basis_g": 100,
+    "portion_g": 115,
+    "portion_name": "стаканчик"
+  },
+  {
+    "name": "Кефир клубничный питьевой (UK)",
+    "brand": "Activia",
+    "category": "Молочные продукты",
+    "kcal": 72.0,
+    "protein_g": 3.1,
+    "fat_g": 3.1,
+    "carbs_g": 7.9,
+    "source": "Manufacturer nutrition label",
+    "source_date": "2026-12-24",
+    "source_url": "https://www.activia.com/en-uk/products/kefir-strawberry-drink/",
+    "source_nutrition": {
+      "kcal": 72,
+      "protein_g": 3.1,
+      "fat_g": 3.1,
+      "carbs_g": 7.9
+    },
+    "source_basis_g": 100,
+    "portion_g": 280,
+    "portion_name": "бутылочка"
+  },
+  {
+    "name": "Напиток соевый без сахара (UK)",
+    "brand": "Alpro",
+    "category": "Напитки",
+    "kcal": 33.0,
+    "protein_g": 3.3,
+    "fat_g": 1.9,
+    "carbs_g": 0.0,
+    "source": "Manufacturer nutrition label",
+    "source_date": "2026-12-24",
+    "source_url": "https://www.alpro.com/en-gb/products/drinks/soya-no-sugars",
+    "source_nutrition": {
+      "kcal": 33,
+      "protein_g": 3.3,
+      "fat_g": 1.9,
+      "carbs_g": 0
+    },
+    "source_basis_ml": 100,
+    "ml_g": 1.0,
+    "density_approximate": true,
+    "source_note": "Label per ml; volume logging uses label values directly. Mass conversion uses approximate 1 g/ml, not measured density."
+  },
+  {
+    "name": "Напиток овсяный без сахара (UK)",
+    "brand": "Alpro",
+    "category": "Напитки",
+    "kcal": 44.0,
+    "protein_g": 0.8,
+    "fat_g": 1.5,
+    "carbs_g": 6.4,
+    "source": "Manufacturer nutrition label",
+    "source_date": "2026-12-24",
+    "source_url": "https://www.alpro.com/en-gb/products/drinks/oat-no-sugars",
+    "source_nutrition": {
+      "kcal": 44,
+      "protein_g": 0.8,
+      "fat_g": 1.5,
+      "carbs_g": 6.4
+    },
+    "source_basis_ml": 100,
+    "ml_g": 1.0,
+    "density_approximate": true,
+    "source_note": "Label per ml; volume logging uses label values directly. Mass conversion uses approximate 1 g/ml, not measured density."
+  },
+  {
+    "name": "Напиток миндальный без сахара (UK)",
+    "brand": "Alpro",
+    "category": "Напитки",
+    "kcal": 14.0,
+    "protein_g": 0.5,
+    "fat_g": 1.1,
+    "carbs_g": 0.0,
+    "source": "Manufacturer nutrition label",
+    "source_date": "2026-12-24",
+    "source_url": "https://www.alpro.com/en-gb/products/drinks/almond-roasted-no-sugars",
+    "source_nutrition": {
+      "kcal": 14,
+      "protein_g": 0.5,
+      "fat_g": 1.1,
+      "carbs_g": 0
+    },
+    "source_basis_ml": 100,
+    "ml_g": 1.0,
+    "density_approximate": true,
+    "source_note": "Label per ml; volume logging uses label values directly. Mass conversion uses approximate 1 g/ml, not measured density."
+  },
+  {
+    "name": "Pepsi Classic (UK)",
+    "brand": "Pepsi",
+    "category": "Напитки",
+    "kcal": 18.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 4.6,
+    "source": "Manufacturer nutrition label",
+    "source_date": "2026-12-24",
+    "source_url": "https://www.pepsi.co.uk/products/pepsi",
+    "source_nutrition": {
+      "kcal": 18,
+      "protein_g": 0,
+      "fat_g": 0,
+      "carbs_g": 4.6
+    },
+    "source_basis_ml": 100,
+    "ml_g": 1.0,
+    "density_approximate": true,
+    "source_note": "Label per ml; volume logging uses label values directly. Mass conversion uses approximate 1 g/ml, not measured density."
+  },
+  {
+    "name": "Pepsi Max без сахара (UK)",
+    "brand": "Pepsi",
+    "category": "Напитки",
+    "kcal": 0.4,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 0.0,
+    "source": "Manufacturer nutrition label",
+    "source_date": "2026-12-24",
+    "source_url": "https://www.pepsi.co.uk/products/pepsi-max",
+    "source_nutrition": {
+      "kcal": 0.4,
+      "protein_g": 0,
+      "fat_g": 0,
+      "carbs_g": 0
+    },
+    "source_basis_ml": 100,
+    "ml_g": 1.0,
+    "density_approximate": true,
+    "source_note": "Label per ml; volume logging uses label values directly. Mass conversion uses approximate 1 g/ml, not measured density."
+  },
+  {
+    "name": "Coca-Cola Zero без сахара (UK)",
+    "brand": "Coca-Cola",
+    "category": "Напитки",
+    "kcal": 0.3,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 0.0,
+    "source": "Manufacturer nutrition label",
+    "source_date": "2026-12-24",
+    "source_url": "https://www.coca-cola.com/gb/en/brands/coca-cola-zero-sugar",
+    "source_nutrition": {
+      "kcal": 0.3,
+      "protein_g": 0,
+      "fat_g": 0,
+      "carbs_g": 0
+    },
+    "source_basis_ml": 100,
+    "ml_g": 1.0,
+    "density_approximate": true,
+    "source_note": "Label per ml; volume logging uses label values directly. Mass conversion uses approximate 1 g/ml, not measured density."
+  },
+  {
+    "name": "Коллаген морской Marine Collagen Plus",
+    "brand": "Maxler",
+    "category": "Спортивное питание",
+    "kcal": 368.0,
+    "protein_g": 97.0,
+    "fat_g": 0.0,
+    "carbs_g": 0.0,
+    "source": "Manufacturer nutrition label",
+    "source_date": "2026-12-24",
+    "source_url": "https://www.maxler.com/products/marine-collagen-plus",
+    "source_nutrition": {
+      "kcal": 368,
+      "protein_g": 97,
+      "fat_g": 0,
+      "carbs_g": 0
+    },
+    "source_basis_g": 100,
+    "portion_g": 5.15,
+    "portion_name": "мерная ложка"
+  },
+  {
+    "name": "Креатин моногидрат Creapure (AU)",
+    "brand": "ATP Science",
+    "category": "Спортивное питание",
+    "kcal": 0.0,
+    "protein_g": 0.0,
+    "fat_g": 0.0,
+    "carbs_g": 0.0,
+    "source": "Manufacturer nutrition label",
+    "source_date": "2026-12-24",
+    "source_url": "https://atpscience.com.au/products/creatine-monohydrate/",
+    "source_nutrition": {
+      "kcal": 0,
+      "protein_g": 0,
+      "fat_g": 0,
+      "carbs_g": 0
+    },
+    "source_basis_g": 100
+  }
+]

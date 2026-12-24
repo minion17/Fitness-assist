@@ -174,7 +174,7 @@ def test_food_diary_totals_and_xp(client, seeded):
 
     day = client.get("/api/food-logs", headers=h).json()
     assert len(day["items"]) == 2
-    assert day["totals"]["kcal"] == 242 + 60  # 121 * 0.5 = 60.5 -> 60
+    assert day["totals"]["kcal"] == 302.5
 
     assert client.post("/api/food-logs", headers=h, json={"product_id": 10**9, "amount_g": 100, "meal_type": "lunch"}).status_code == 404
     assert client.post("/api/food-logs", headers=h, json={"product_id": pid, "amount_g": 0, "meal_type": "lunch"}).status_code == 422
@@ -213,6 +213,11 @@ def test_workout_flow(client, seeded):
     last = client.get(f"/api/exercises/last?ids={ex_id},999999", headers=h).json()
     assert [x["weight_kg"] for x in last[str(ex_id)]["sets"]] == [62.5, 60] and "999999" not in last
     assert client.get(f"/api/exercises/last?ids={ex_id}", headers=other).json() == {}
+    # When resuming the second workout, the previous training must exclude its own sets.
+    previous = client.get("/api/exercises/last", params={"ids": str(ex_id), "exclude_log_id": w2["id"]}, headers=h).json()[str(ex_id)]
+    assert len(previous["sets"]) == 3
+    assert [x["weight_kg"] for x in previous["sets"]] == [60, 60, 60]
+    assert len(previous["history"]) == 1
 
     # undo a set saved by mistake: only yours, only while the workout goes on
     extra = client.post(f"/api/workout-logs/{w2['id']}/sets", headers=h, json={**s, "set_number": 3, "weight_kg": 100}).json()["id"]
@@ -458,10 +463,10 @@ def test_off_parse():
     ok = {"status": 1, "product": {"product_name": "Milk", "product_name_ru": "Молоко 3,2%", "brands": "Простоквашино, ПепсиКо",
           "nutriments": {"energy-kcal_100g": 59, "proteins_100g": 2.9, "fat_100g": 3.2, "carbohydrates_100g": 4.7}}}
     assert parse(ok) == {"name": "Молоко 3,2%", "brand": "Простоквашино", "kcal": 59, "protein_g": 2.9, "fat_g": 3.2, "carbs_g": 4.7}
-    kj = {"status": 1, "product": {"product_name": "Сок", "nutriments": {"energy_100g": 188}}}
-    assert parse(kj)["kcal"] == 45 and parse(kj)["protein_g"] == 0  # kJ converted, missing macros = 0
+    kj = {"status": 1, "product": {"product_name": "Сок", "nutriments": {"energy_100g": 188, "proteins_100g": 0, "fat_100g": 0, "carbohydrates_100g": 11}}}
+    assert parse(kj)["kcal"] == 45 and parse(kj)["protein_g"] == 0  # kJ converted, explicit zero retained
     quoted = {"status": 1, "product": {"product_name": "Сок &quot;яблоко вишня&quot;", "brands": "Сады &amp; Ко",
-              "nutriments": {"energy-kcal_100g": 45}}}
+              "nutriments": {"energy-kcal_100g": 45, "proteins_100g": 0, "fat_100g": 0, "carbohydrates_100g": 11}}}
     assert (parse(quoted)["name"], parse(quoted)["brand"]) == ('Сок "яблоко вишня"', "Сады & Ко")
     assert parse({"status": 0}) is None
     assert parse({"status": 1, "product": {"product_name": "Без КБЖУ", "nutriments": {}}}) is None
@@ -1296,7 +1301,7 @@ def test_change_grams_of_a_diary_entry(client, seeded):
     assert client.patch(f"/api/food-logs/{log['id']}", headers=other, json={"amount_g": 50}).status_code == 404
     assert client.patch(f"/api/food-logs/{log['id']}", headers=h, json={"amount_g": 0}).status_code == 422
     r = client.patch(f"/api/food-logs/{log['id']}", headers=h, json={"amount_g": 250}).json()
-    assert r["amount_g"] == 250 and r["kcal"] == round(log["kcal"] * 2.5)
+    assert r["amount_g"] == 250 and r["kcal"] == round(log["kcal"] * 2.5, 4)
 
 
 def test_open_food_facts_bulk_sync(client, seeded, tmp_path, monkeypatch):
@@ -1379,7 +1384,8 @@ def test_errors_reach_the_owner_once(client, seeded, monkeypatch):
 
     h = new_user_headers()
     assert client.post("/api/client-error", json={"message": "x"}).status_code == 401  # only real users
-    client.post("/api/client-error", headers=h, json={"message": "TypeError: undefined is not a function", "where": "питание"})
+    client.post("/api/client-error", headers=h, json={"message": "TypeError: private value B12", "where": "питание", "stack": "signed token=SECRET", "build": "assets/index-abcdefgh.js"})
+    client.post("/api/client-error", headers=h, json={"message": "TypeError: a different private value", "where": "питание", "stack": "lab result SECRET"})
 
     async def sent():
         async with SessionLocal() as s:
@@ -1389,8 +1395,11 @@ def test_errors_reach_the_owner_once(client, seeded, monkeypatch):
             return rows
     rows = client.portal.call(sent)
     assert [r.kind for r in rows] == ["alert", "alert"]  # the API error once (not twice) + the app crash
-    assert "ValueError: сломалось" in rows[0].text and "test-boom" in rows[0].text
-    assert "приложение питание" in rows[1].text
+    assert "ValueError" in rows[0].text and "test-boom" in rows[0].text
+    assert "сломалось" not in rows[0].text and str(admin) not in rows[0].text
+    assert "приложение питание" in rows[1].text and "TypeError" in rows[1].text
+    assert "assets/index-abcdefgh.js" in rows[1].text
+    assert "private" not in rows[1].text and "SECRET" not in rows[1].text and "B12" not in rows[1].text
 
 
 def test_daily_backup_with_pg_dump(client, seeded, tmp_path, monkeypatch):
@@ -2155,7 +2164,10 @@ def test_local_catalog(client, seeded):
     items = client.get("/api/products/local", headers=h).json()
     by_id = {i["id"]: i for i in items}
     assert by_id[pid]["mine"] and by_id[own["id"]]["mine"] and items[0]["id"] == pid  # what I eat first
-    assert len(items) > 2 and all(i["brand"] is None or i["mine"] for i in items)  # the rest: common plain products
+    from backend.api.quick_food import curated_offline_pairs
+    curated = set(curated_offline_pairs())
+    assert len(items) > 2 and all(i["brand"] is None or i["mine"] or (i["name"], i["brand"]) in curated
+                                  for i in items)  # public plain + explicitly curated reference rows
     other = client.get("/api/products/local", headers=new_user_headers()).json()
     assert own["id"] not in {i["id"] for i in other}  # private products stay private
 

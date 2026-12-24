@@ -1,5 +1,7 @@
 import './WorkoutSession.css'
 import './programPassport.css'
+import './workoutStarter.css'
+import { Mascot } from './Mascot'
 import TrainingFeedback, { type Feedback } from './TrainingFeedback'
 import { fillTrainingTargets } from './trainingTargets'
 import CoachMenu, { CoachEntry } from './CoachMenu'
@@ -18,7 +20,7 @@ import { resultFromHistory, type WorkoutResult } from './workoutShare'
 import type { ProfileData, Recommendation } from './profile'
 import Library from './Library'
 import { api, postJson, publicGet, tg } from './telegram'
-import { lastLabel, nextDay, formatTrainingDate, type Effort, type Last, type Program, type ProgramDay, type PlannedExercise, type WorkoutLog } from './types'
+import { nextDay, formatTrainingDate, type Effort, type Last, type LastSet, type Program, type ProgramDay, type PlannedExercise, type WorkoutLog } from './types'
 import Empty from './Empty'
 import { dayMuscles } from './exerciseMuscles'
 import { ExercisePlan, ExerciseNote } from './ExercisePoster'
@@ -32,6 +34,7 @@ import WorkoutImport from './WorkoutImport'
 import { Chevron, Sheet } from './ui'
 import { plural } from './plural'
 import { Icon } from './icons'
+import {accountOwner} from './accountCache'
 import { loadActive, saveActive } from './activeWorkout'
 import { canFullscreen, isFullscreen, setFullscreen } from './device'
 import WorkoutOverview from './WorkoutOverview'
@@ -50,6 +53,29 @@ const PROGRAM_LABELS: Record<string, string> = {
 const programLabel = (program: Program) => program.is_personal ? program.name : PROGRAM_LABELS[program.name] ?? program.name
 const firstNumber = (s: string) => s.match(/\d+/)?.[0] ?? ''
 const dateRu = (iso: string) => new Date(iso).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })
+
+/** One visible row per previously logged set, without grouping identical results or guessing loads. */
+function PreviousWorkoutSets({ date, sets, weighted, loadLabel, assisted, support }: {
+  date: string; sets: LastSet[]; weighted: boolean; loadLabel: string; assisted: boolean; support: boolean
+}) {
+  const hasAssistance = assisted || support || sets.some(s=>Boolean(s.assistance))
+  const showLoad = weighted || hasAssistance
+  const timeOnly = sets.every(s=>s.duration_seconds!=null)
+  const repOnly = sets.every(s=>s.duration_seconds==null)
+  const resultLabel = timeOnly?'Время':repOnly?'Повторы':'Результат'
+  const fmt = (n: number) => n.toLocaleString('ru-RU',{maximumFractionDigits:2})
+  return <section className="session-history" role="group" aria-label="Прошлый результат">
+    <div className="session-history-head"><h3>Прошлый <em>результат</em></h3><time dateTime={date}>{new Date(date+'T12:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}</time></div>
+    <div className={`session-history-labels${showLoad?' has-load':''}`} aria-hidden="true"><span>Подход</span>{showLoad&&<span>{support?'Опора':hasAssistance&&weighted?'Вес / помощь':hasAssistance?'Помощь':loadLabel}</span>}<span>{resultLabel}</span></div>
+    <ol className={`session-history-sets${showLoad?' has-load':''}`}>
+      {sets.map((set,i)=><li key={i} aria-label={`Подход ${i+1}`}>
+        <span className="session-history-index">{i+1}<small>.</small></span>
+        {showLoad && <span className="session-history-load">{set.assistance ? <>{set.assistance}{support&&<small> см</small>}</> : weighted&&set.weight_kg>0?<>{fmt(set.weight_kg)}<small> кг</small></>:'—'}</span>}
+        <span className="session-history-result">{set.duration_seconds!=null?<>{fmt(set.duration_seconds)}<small> с</small></>:set.reps!=null?<>{fmt(set.reps)}<small> повт.</small></>:'—'}</span>
+      </li>)}
+    </ol>
+  </section>
+}
 
 function ExerciseThumbnail({ name, index }: { name: string; index: number }) {
   const image = getExerciseGuideImage(name)
@@ -115,12 +141,15 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   const [builderError, setBuilderError] = useState('')
   const [library, setLibrary] = useState<'browse' | 'build' | null>(null)
   const program = programs?.find((p) => p.id === programId)
-  const programsButton = <button className="programs-entry catalog-entry" aria-label="Программы" onClick={() => setPersonalList(true)}><span className="programs-entry-text"><strong>Программы</strong><span>{program ? `Выбрана: ${programLabel(program)}` : 'Программа не выбрана'}</span></span><span className="programs-entry-action">Открыть <span aria-hidden="true">→</span></span></button>
+  // A legacy profile with only calorie data is not a completed training questionnaire.
+  const questionnaireComplete = Boolean(profile?.experience && Array.isArray(profile.equipment)
+    && profile.sessions_per_week && profile.session_minutes)
+  const matchedProgramId = questionnaireComplete ? recommended?.program_id : undefined
 
   async function openBuilder(p: Program | 'new') {
     try {
       const list = canEdit
-        ? (exerciseCache ??= await api<ExerciseOption[]>('/api/exercises?brief=1'))
+        ? await scopedExercisePicker(accountOwner())
         : await publicGet<ExerciseOption[]>('/api/exercises').catch(() => (programs ?? []).flatMap(program => program.days.flatMap(day => day.exercises.map(exercise => ({ id: exercise.exercise_id, name: exercise.name })))))
 
       const translatedCatalog = canEdit ? [] : (await import('../../content/exercises/translated_exercises.json')).default // demo only
@@ -168,7 +197,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
       return created
     }
     const created = await api<ExerciseOption>('/api/exercises', postJson({ name }))
-    exerciseCache = null
+    {const owner=accountOwner();if(owner!==null)exerciseCache.delete(owner)}
     if (!created) throw new Error('No account')
     setExercises(prev => [...prev.filter(e => e.id !== created.id), created])
     return created
@@ -240,9 +269,9 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   </section>
 
   const groups=PROGRAM_GROUPS.map(group=>({...group,items:ready.filter(p=>group.key==='module'?isProgramModule(p):!isProgramModule(p)&&(group.key==='other'?!['beginner','intermediate','advanced'].includes(p.level):p.level===group.key))
-    .sort((a,b)=>Number(b.id===recommended?.program_id)-Number(a.id===recommended?.program_id))}))
+    .sort((a,b)=>Number(b.id===matchedProgramId)-Number(a.id===matchedProgramId))}))
   const activeGroup=groups.find(group=>group.key===catalogGroup)
-  const readyCard=(p:Program)=><ProgramCatalogCard key={p.id} p={p} title={programLabel(p)} sex={sex} selected={p.id===programId} recommended={p.id===recommended?.program_id}
+  const readyCard=(p:Program)=><ProgramCatalogCard key={p.id} p={p} title={programLabel(p)} sex={sex} selected={p.id===programId} recommended={p.id===matchedProgramId}
     onOpen={()=>{if(p.id===programId){setCatalogGroup(null);setProgramSearch('');setPersonalList(false);setCoachOpen(false)}else setPreviewProgramId(p.id)}}/>
 
   if(personalList&&activeGroup)return <div className="personal-programs program-catalog-poster catalog-group-page">
@@ -274,31 +303,35 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
     {builderError && <p className="error" role="alert">{builderError}</p>}
   </div>
 
-  const libraryEntries = <div className="lib-entries">
-        <button className="card lib-entry" onClick={() => setLibrary('browse')}><span className="lib-entry-icon" aria-hidden="true"><Icon name="book" size={22} /></span><b>Упражнения</b><small>Техника и мышцы</small></button>
-        <button className="card lib-entry" onClick={() => setLibrary('build')}><span className="lib-entry-icon" aria-hidden="true"><Icon name="target" size={22} /></span><b>Собрать тренировку</b><small>На нужные мышцы</small></button>
-      </div>
-
   if (!program) {
-    // First visit: open a suggested program to review its workouts before choosing it.
-    const ready = (programs ?? []).filter((p) => !p.is_personal)
-    const picks = profile
-      ? ready.filter(p => p.id === recommended?.program_id)
-      : ready.filter(p => p.name === 'Домашняя тренировка (без инвентаря)')
-    return <><h1>Тренировки</h1>
-      {picks.length > 0 && <section className="program-picks" aria-label="С чего начать">
-        <h2>С чего <em>начать</em></h2>
-        {picks.map((p) => <button className="card program-pick" key={p.id} onClick={() => { setPersonalList(true); setPreviewProgramId(p.id) }}>
-          <span className="program-pick-icon" aria-hidden="true"><Icon name={/гир/i.test(p.name) ? 'kettlebell' : /дом/i.test(p.name) ? 'home' : 'dumbbell'} size={26} /></span>
-          <span className="program-pick-text"><b>{programLabel(p)}</b><span className="sub">{LEVEL[p.level] ?? p.level}{p.id === recommended?.program_id ? ' · Подходит тебе' : ''}</span></span>
-          <Chevron dir="right" />
+    const available = (programs ?? []).filter(p => !p.is_personal)
+    const picks = profile ? available.filter(p => p.id === matchedProgramId)
+      : available.filter(p => p.name === 'Домашняя тренировка (без инвентаря)')
+    return <section className="workout-starter" aria-label="Начало тренировок">
+      <header className="starter-heading"><span>NEXTLY / ТРЕНИРОВКИ</span><h1>Тренировки</h1></header>
+      <button className="starter-hero" type="button" aria-label="Программы" onClick={()=>{setPersonalList(true);window.scrollTo(0,0)}}>
+        <span className="starter-hero-copy"><span className="starter-kicker">Программа не выбрана</span><strong>Выбери <em>программу</em></strong><span className="starter-hero-cta">Готовые программы <span aria-hidden="true">→</span></span></span>
+        <span className="starter-hero-nex" aria-hidden="true"><Mascot decorative emotion="encouraging"/></span>
+      </button>
+      {picks.length > 0 && <section className="starter-picks" aria-label={profile?'По твоей анкете':'С чего начать'}>
+        <h2>{profile?<>По твоей <em>анкете</em></>:<>С чего <em>начать</em></>}</h2>
+        {picks.map(p=><button type="button" className="starter-suggestion" key={p.id} onClick={()=>{setPersonalList(true);setPreviewProgramId(p.id)}}>
+          <PosterPhoto src={programPhoto(p,sex)}/>
+          <span className="starter-suggestion-copy"><small>{profile?'Рекомендация':'Готовый вариант'}</small><strong>{programLabel(p)}</strong><span>{LEVEL[p.level]??p.level} · {programFrequency(p)}</span></span>
+          <Chevron dir="right"/>
         </button>)}
       </section>}
-      {programsButton}{makeButton}{libraryEntries}
-      {!picks.length && <p className="sub">Выбери программу, чтобы начать тренировки.</p>}
-    </>
+      {canEdit&&profile&&<button type="button" className="starter-personal" aria-label="Создать персональную программу" onClick={()=>openPlan(null)}>
+        <span className="starter-personal-icon"><Icon name="target" size={28}/></span>
+        <span className="starter-personal-copy"><span className="starter-pro">NEXTLY PRO</span><strong>Персональная <em>программа</em></strong></span><Chevron dir="right"/>
+      </button>}
+      <section className="starter-tools" aria-label="Самостоятельные тренировки">
+        <h2>Тренируйся <em>по-своему</em></h2>
+        <button className="starter-tool" type="button" onClick={()=>setLibrary('build')}><span className="starter-tool-icon"><Icon name="dumbbell" size={23}/></span><strong>Собрать тренировку</strong><Chevron dir="right"/></button>
+        <button className="starter-tool" type="button" onClick={()=>setLibrary('browse')}><span className="starter-tool-icon"><Icon name="book" size={23}/></span><strong>Библиотека упражнений</strong><Chevron dir="right"/></button>
+      </section>
+    </section>
   }
-
   const next = nextDay(program, logs)
   const finishedCycle = program.cycle?.next_day_id === null
   return (
@@ -425,7 +458,8 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
   onChanged: (xp: number) => void
   onRecord?: (text: string) => void
 }) {
-  const [kept] = useState(() => { const a = loadActive(); return a && a.programId === program.id && a.dayId === planned.id ? a : null })
+  const [owner]=useState(accountOwner)
+  const [kept] = useState(() => { const a = loadActive(owner); return a && a.programId === program.id && a.dayId === planned.id ? a : null })
   // exercises swapped for today only («стойка занята»): by their place in the day; the program stays as it is
   const [swapped, setSwapped] = useState<Record<number, PlannedExercise>>(kept?.swapped ?? {})
   const day = useMemo(() => ({ ...planned, exercises: planned.exercises.map((e, i) => swapped[i] ?? e) }), [planned, swapped])
@@ -526,9 +560,11 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
   }
 
   const [diary, setDiary] = useState<TrainingToday | null>(null) // today's sleep and protein from the diary
+  const currentLogId = logId === null ? null : real(logId)
+  const excludeLogId = currentLogId !== null && currentLogId > 0 ? currentLogId : null
   useEffect(() => {
     let stale = false
-    Promise.all([api<Last>(`/api/exercises/last?ids=${day.exercises.map((e) => e.exercise_id).join(',')}`), trainingToday()]).then(([r, today]) => {
+    Promise.all([api<Last>(`/api/exercises/last?ids=${day.exercises.map((e) => e.exercise_id).join(',')}${excludeLogId ? `&exclude_log_id=${excludeLogId}` : ''}`), trainingToday()]).then(([r, today]) => {
       if (stale || !r) return
       setLast(r)
       setDiary(today)
@@ -546,7 +582,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
       }))
     }).catch(() => {})  // hint only: the workout works without it
     return () => { stale = true }
-  }, [day, program.goal])
+  }, [day, program.goal, excludeLogId])
 
   const savedCount = sets.flat().filter((s) => s.saved).length
 
@@ -655,7 +691,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
       const done = sets.flat().filter((x) => x.saved)
       const tonnage = sets.reduce((n, row, ei) => n + ((!usesWeight(day.exercises[ei]) || timedExercise(day.exercises[ei])) ? 0
         : row.filter((x) => x.saved).reduce((m, x) => m + Number(x.reps) * (Number(x.weight.replace(',', '.')) || 0), 0)), 0)
-      saveActive(null)
+      saveActive(null,owner)
       setSummary({ title: day.day_name, completedAt: new Date().toISOString(), plannedSets: sets.flat().length, exercises: day.exercises.map((exercise, ei) => {
         const done = sets[ei].filter(set => set.saved)
         const timed = timedExercise(exercise)
@@ -680,13 +716,13 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
 
   useEffect(() => { // kept on the phone as it goes; cleared on «Назад» and at the summary
     if (summary) {
-      const active = loadActive()
-      if (active?.programId===program.id && active.dayId===day.id) saveActive(null)
+      const active = loadActive(owner)
+      if (active?.programId===program.id && active.dayId===day.id) saveActive(null,owner)
       return
     }
     const workClock = timer?.phase === 'work' ? { exercise: timer.exercise, set: timer.set, start: timer.start, stoppedSeconds: timer.stoppedSeconds } : null
     const restClock = timer?.phase === 'rest' ? { end: timer.end, result: timer.result, ei: timer.ei, si: timer.si } : null
-    saveActive({ programId: program.id, dayId: day.id, title: day.day_name, logId, startedAt, cur, sets, records, rest, workClock, restClock, swapped })
+    saveActive({ programId: program.id, dayId: day.id, title: day.day_name, logId, startedAt, cur, sets, records, rest, workClock, restClock, swapped },owner)
   }, [program.id, day.id, day.day_name, logId, startedAt, cur, sets, records, rest, timer, summary, swapped])
 
   function exit() {
@@ -717,7 +753,6 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
             ))}
           </div>
           <span className="sub session-elapsed"><span>{clockLabel(Math.floor((now - startedAt) / 1000))}</span></span>
-          {timer?.phase === 'rest' && <span className="session-rest-time">{now < timer.end ? 'Отдых' : 'Отдых завершён'} <span role="timer">{clockLabel(Math.max(0, Math.ceil((timer.end - now) / 1000)))}</span></span>}
           <span className="sub session-set-count">{currentSaved} из {currentSets.length}</span>
           {total > 1 && <button className="link session-icon-action" onClick={() => setList(!list)} aria-label={list ? 'По одному' : 'Все упражнения'} title={list ? 'По одному упражнению' : 'Все упражнения'}><Icon name="list" /></button>}
         </div>
@@ -735,6 +770,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
         const weighted = usesWeight(e) && !bandAssisted(e)
         const skill = program.goal==='nextly_adaptive_v1' && supportSkill(e)
         const loadField = weighted || bandAssisted(e) || Boolean(skill)
+        const activeRest = timer?.phase === 'rest' && (!list || timer.ei===ei) ? timer : null
         const setTable = (
           <>
           <div className={loadField ? "session-set-labels" : "session-set-labels no-weight"} aria-hidden="true"><span>Подход</span><span>{timed ? 'Время' : 'Повторы'}</span>{loadField && <span>{bandAssisted(e) ? "Помощь" : skill ? "Опора, см" : weightLabel(e)}</span>}<span>Готово</span></div>
@@ -780,9 +816,16 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
                 </div>}
             {!sets[ei].some(x => x.saved) && <button className="link session-swap-trigger" aria-label={`Заменить упражнение ${e.name}`} title="Заменить упражнение" disabled={busy || timer?.phase === 'work'} onClick={() => setConfirmSwap(ei)}><Icon name="shuffle" size={21} /></button>}
             </div>
-            <div className="session-prescription-below">
-              <b>{e.sets} {plural(e.sets, 'подход', 'подхода', 'подходов')}: {repsLabel(e.reps)} {timed ? /сек/i.test(e.reps) ? '' : 'секунд' : 'повторений'}</b>
-              {e.rest_seconds > 0 && <span>Отдых <strong>{e.rest_seconds} с</strong></span>}
+            <div className={`session-prescription-below${activeRest?' with-rest':''}`}>
+              <div className="session-prescription-copy">
+                <b>{e.sets} {plural(e.sets, 'подход', 'подхода', 'подходов')}: {repsLabel(e.reps)} {timed ? /сек/i.test(e.reps) ? '' : 'секунд' : 'повторений'}</b>
+                {e.rest_seconds > 0 && (!activeRest || activeRest.ei!==ei) && <span>Отдых <strong>{e.rest_seconds} с</strong></span>}
+              </div>
+              {activeRest && <div className="session-rest-time">
+                <span>{now<activeRest.end?'Отдых':'Отдых завершён'}</span>
+                <strong role="timer" aria-label="Оставшееся время отдыха">{clockLabel(Math.max(0,Math.ceil((activeRest.end-now)/1000)))}</strong>
+              </div>}
+              {activeRest && activeRest.ei!==ei && <small className="session-rest-source">Отдых после: {day.exercises[activeRest.ei]?.name??'предыдущего упражнения'}</small>}
             </div>
             {program.goal === 'nextly_adaptive_v1' && e.notes && <p className="sub session-calibration-note">{e.notes}</p>}
             {e.superset && !timed && <small className="sub">{program.name.startsWith('Гиря ·') ? 'Круг' : 'Суперсет'} {e.superset}</small>}
@@ -797,9 +840,8 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
               && !program.days.some(d=>d.exercises.some(x=>x.exercise_id === program.strength_target?.exercise_id))
               && !sets[ei].some(s=>s.saved) && <><button className="link" disabled={busy} onClick={()=>tryFirstPullup(ei)}>Попробовать одно подтягивание без резинки</button>
               <small className="sub">Только если уверен в чистом повторе после разминки. Не получилось — верни резинку.</small></>}
-            {last[e.exercise_id]?.sets.length ? (
-              <div className="sub session-last">Прошлый результат ({new Date(last[e.exercise_id].date + 'T12:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}): {lastLabel(last[e.exercise_id].sets.map(set => weighted ? set : { ...set, weight_kg: 0 })).replace(/(\d+) повт\./g, (_, n) => `${n} ${plural(Number(n), 'повторение', 'повторения', 'повторений')}`)}</div>
-            ) : null}
+            {last[e.exercise_id]?.sets.length ? <PreviousWorkoutSets date={last[e.exercise_id].date} sets={last[e.exercise_id].sets}
+              weighted={weighted} loadLabel={weightLabel(e)} assisted={bandAssisted(e)} support={Boolean(skill)}/> : null}
             {weighted && !bandAssisted(e) && program.goal !== 'nextly_adaptive_v1' && (nextWeight(last[e.exercise_id]?.sets, e.reps, last[e.exercise_id]?.effort) ? (diary?.short_sleep
               ? <div className="session-up">Ты спал меньше 6 часов — сегодня без прибавки, держим вес прошлой тренировки.</div>
               : <div className="session-up">Все подходы были по {e.reps.match(/\d+/g)?.pop()} — сегодня попробуй {String(nextWeight(last[e.exercise_id]?.sets, e.reps, last[e.exercise_id]?.effort)).replace('.', ',')} кг</div>
@@ -883,7 +925,15 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
 }
 
 /** The picker's exercise list, kept while the app is open: ~0,2 MB that doesn't change between openings. */
-let exerciseCache: ExerciseOption[] | null = null
+const exerciseCache=new Map<number,ExerciseOption[]>()
+async function scopedExercisePicker(owner:number|null){
+ const hit=owner===null?undefined:exerciseCache.get(owner)
+ if(hit)return hit
+ const rows=await api<ExerciseOption[]>('/api/exercises?brief=1')
+ if(accountOwner()!==owner||!Array.isArray(rows))return null
+ if(owner!==null)exerciseCache.set(owner,rows)
+ return rows
+}
 
 /** Before the start: about how long, how many sets, and which muscles work. */
 function WorkoutPreview({ day, onRecord }: { day: ProgramDay; onRecord?: () => void }) {

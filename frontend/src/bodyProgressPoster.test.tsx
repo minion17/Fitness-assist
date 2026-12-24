@@ -1,0 +1,36 @@
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, expect, it, vi } from 'vitest'
+import Body from './Body'
+import EnergyCard from './Energy'
+import { api } from './telegram'
+vi.mock('./telegram',()=>({api:vi.fn(),postJson:(body:unknown)=>({method:'POST',body:JSON.stringify(body)})}))
+afterEach(()=>{cleanup();vi.clearAllMocks()})
+const measurements=Array.from({length:12},(_,i)=>({id:i+1,measured_on:`2026-12-${24-i}`,weight_kg:81.5+i*.1,waist_cm:87.1+i*.1,chest_cm:102.4,hips_cm:98,body_fat_pct:19.8}))
+it('shows every metric of a historical measurement with separate labels and reveals older records',()=>{
+ const onDelete=vi.fn().mockResolvedValue(undefined)
+ render(<Body measurements={measurements} canEdit hideWeight onDelete={onDelete} onSave={vi.fn()}/>)
+ const row=screen.getByRole('group',{name:'Замер за 24 дек.'})
+ expect(within(row).getByText('Талия')).toBeTruthy()
+ expect(within(row).getByText('Грудь')).toBeTruthy()
+ expect(within(row).getByText('Бёдра')).toBeTruthy()
+ expect(within(row).getByText('% жира')).toBeTruthy()
+ expect(row.textContent).toContain('81,5')
+ expect(row.textContent).toContain('19,8')
+ expect(screen.queryByRole('group',{name:'Замер за 13 дек.'})).toBeNull()
+ fireEvent.click(screen.getByRole('button',{name:'Показать ещё 2'}))
+ expect(screen.getByRole('group',{name:'Замер за 13 дек.'})).toBeTruthy()
+ fireEvent.click(within(row).getByRole('button',{name:'Удалить замер за 24 дек.'}))
+ fireEvent.click(within(row).getByRole('button',{name:'Отмена'}))
+ expect(onDelete).not.toHaveBeenCalled()
+ expect(within(row).getByRole('button',{name:'Удалить замер за 24 дек.'})).toBeTruthy()
+})
+it('reports separate estimate inputs and never claims a fixed rate for the suggested calorie target',async()=>{
+ vi.mocked(api).mockResolvedValue({ready:true,formula:2778,days_logged:27,weighins:10,need_days:10,need_weighins:3,target_weight_kg:79,kcal_override:2250,goal:'fat_loss',tdee:2630,intake:2260,kg_per_week:-.34,suggest:2180,in_30_days:80,eta:'2027-02-13',kcal_auto:false} as never)
+ render(<EnergyCard calories={2250} onNormChanged={vi.fn()}/>)
+ const metrics=await screen.findByRole('group',{name:'Данные за 4 недели'})
+ expect(within(metrics).getByText('По формуле')).toBeTruthy()
+ expect(within(metrics).getByText('Питание')).toBeTruthy()
+ expect(within(metrics).getByText('Вес / нед.')).toBeTruthy()
+ expect(screen.getByRole('button',{name:/^Сделать норму 2\s180 ккал$/})).toBeTruthy()
+ expect(screen.getByRole('switch',{name:'Пересчитывать норму автоматически'})).toBeTruthy()
+})

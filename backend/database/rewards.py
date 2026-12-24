@@ -3,6 +3,7 @@ from datetime import timedelta
 from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 
+from backend.database.food_history import nutrient_col
 from backend.core.gamification import (BOOST, BOOST_HOURS, BOOST_MAX_BONUS, CAP_WINDOW_HOURS, EVOLUTIONS, NOT_BOOSTED, ROLLING_CAPS,
                                        level_progress, xp_for_rule)
 from backend.database.db import AsyncSession
@@ -65,7 +66,7 @@ async def revoke_xp(session: AsyncSession, user_id: int, event_key: str, *, comm
 MIN_MEAL_KCAL = 50  # a meal worth XP: not "1 g of cucumber"
 
 
-async def settle_meal_xp(session: AsyncSession, user_id: int, day, meal_type: str) -> int:
+async def settle_meal_xp(session: AsyncSession, user_id: int, day, meal_type: str, *, commit: bool = True) -> int:
     """XP for a meal follows what's in it: awarded once it has MIN_MEAL_KCAL (today or yesterday — a forgotten dinner
     counts, older back-fills don't), taken back if it's emptied. Call after any add / delete / move / edit."""
     from datetime import timedelta
@@ -73,16 +74,23 @@ async def settle_meal_xp(session: AsyncSession, user_id: int, day, meal_type: st
     from backend.core import clock
     from backend.database.models import FoodLog, Product
 
+    # A row and its reward may be committed together. Distinct in-flight writes
+    # must not each calculate from only their own uncommitted row; under PostgreSQL
+    # READ COMMITTED, a fresh SELECT after this lock sees the predecessor's commit.
+    # One lock per user (not per meal) also avoids opposite lock ordering on moves.
+    # It is separate from row/request locks and held until the caller commits.
+    await session.execute(select(func.pg_advisory_xact_lock(func.hashtextextended(
+        f"nextly-meal-xp:{user_id}", 0))))
     key = f"meal:{day}:{meal_type}"
     start = clock.local_start(day)
-    kcal = await session.scalar(select(func.coalesce(func.sum(FoodLog.amount_g * Product.kcal / 100), 0))
+    kcal = await session.scalar(select(func.coalesce(func.sum(FoodLog.amount_g * nutrient_col("kcal") / 100), 0))
                                 .join(Product, Product.id == FoodLog.product_id)
                                 .where(FoodLog.user_id == user_id, FoodLog.meal_type == meal_type,
                                        FoodLog.logged_at >= start, FoodLog.logged_at < start + timedelta(days=1)))
     if kcal >= MIN_MEAL_KCAL and day >= clock.today() - timedelta(days=1):
-        return await award_xp(session, user_id, "meal_logged", key)
+        return await award_xp(session, user_id, "meal_logged", key, commit=commit)
     if kcal < MIN_MEAL_KCAL:
-        await revoke_xp(session, user_id, key)
+        await revoke_xp(session, user_id, key, commit=commit)
     return 0
 
 

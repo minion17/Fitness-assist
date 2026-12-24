@@ -38,6 +38,7 @@ async def gather(session: AsyncSession, user: User, days: int) -> dict:
     from backend.api.daily import water_goal
     from backend.core.nutrition import daily_targets, maintenance
     from backend.database.models import DailyCheckin, FastingPlan, FoodLog, Product
+    from backend.database.food_history import snapshot_of, amount_nutrients
 
     until = clock.today()
     since = until - timedelta(days=days - 1)
@@ -83,15 +84,17 @@ async def gather(session: AsyncSession, user: User, days: int) -> dict:
         local = log.logged_at.astimezone(clock.tz())
         times.setdefault(local.date(), []).append(local.hour * 60 + local.minute)
         g = log.amount_g
-        f = foods.setdefault(p.name, {"name": p.name, "days": set(), "grams": 0.0, "kcal": 0.0, "protein": 0.0})
+        snap = snapshot_of(log, p)
+        n = amount_nutrients(snap, g)
+        f = foods.setdefault(snap["name"], {"name": snap["name"], "days": set(), "grams": 0.0, "kcal": 0.0, "protein": 0.0})
         f["days"].add(local.date())
         f["grams"] += g
-        f["kcal"] += p.kcal * g / 100
-        f["protein"] += p.protein_g * g / 100
+        f["kcal"] += n["kcal"]
+        f["protein"] += n["protein_g"]
         if local.date() >= diary_from:
             diary.setdefault(local.date(), []).append({
-                "time": f"{local:%H:%M}", "meal": MEAL_RU.get(log.meal_type, log.meal_type), "name": p.name, "grams": g,
-                "kcal": p.kcal * g / 100, "protein": p.protein_g * g / 100, "fat": p.fat_g * g / 100, "carbs": p.carbs_g * g / 100})
+                "time": f"{local:%H:%M}", "meal": MEAL_RU.get(log.meal_type, log.meal_type), "name": snap["name"], "grams": g,
+                "kcal": n["kcal"], "protein": n["protein_g"], "fat": n["fat_g"], "carbs": n["carbs_g"]})
     total_kcal = sum(f["kcal"] for f in foods.values()) or 1
     top = sorted(foods.values(), key=lambda f: -f["kcal"])[:10]
     firsts = [min(v) for v in times.values()]

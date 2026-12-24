@@ -3,12 +3,15 @@ from datetime import date, timedelta
 from typing import Literal
 
 import logging
+import json
+from functools import lru_cache
+from pathlib import Path
 import re
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, distinct, func, select
+from sqlalchemy import delete, distinct, func, select, tuple_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import selectinload
@@ -20,6 +23,8 @@ from backend.core import clock
 from backend.database.db import AsyncSession, get_session
 from backend.database.models import BarcodeMiss, FavoriteProduct, FoodLog, Product, ProductCheck, User, UserBarcode
 from backend.database.rewards import award_xp
+from backend.database.food_history import snapshot_of
+from backend.database.food_bulk import BulkFoodIn, begin_bulk, commit_bulk
 from backend.api.social import notify
 
 router = APIRouter(prefix="/api")
@@ -52,13 +57,56 @@ def inferred_liquid_density(p: Product) -> float | None:
 
 def product_out(p: Product) -> dict:
     ml_g = inferred_liquid_density(p)
+    reference = curated_offline_records().get((p.name, p.brand or ""), {}) if getattr(p, "owner_user_id", False) is None else {}
+    if reference and (p.category != reference["category"] or any(
+        getattr(p, field) != reference[field] for field in ("kcal", "protein_g", "fat_g", "carbs_g")
+    )):
+        reference = {}  # never label a mismatching or user-specific product as manufacturer-verified
+    nutrition_basis_ml = reference.get("source_basis_ml")
+    density_approximate = bool(reference.get("density_approximate")) or (ml_g is not None and p.ml_g is None)
     return {
         "id": p.id, "name": p.name, "brand": p.brand, "category": p.category,
         "kcal": p.kcal, "protein_g": p.protein_g, "fat_g": p.fat_g, "carbs_g": p.carbs_g,
         "portion_g": p.portion_g, "portion_name": p.portion_name,
         "piece_g": p.piece_g, "piece_name": p.piece_name, "ml_g": ml_g, "tbsp_g": p.tbsp_g or (round(15 * ml_g, 1) if ml_g else None),
         "barcode": p.barcode, "unverified": bool(p.unverified),
+        **({"nutrition_basis_ml": nutrition_basis_ml} if nutrition_basis_ml else {}),
+        **({"density_approximate": True} if density_approximate else {}),
     }
+
+
+def validate_counted(product: dict, grams: float, unit: str | None, qty: float | None) -> None:
+    """A counted label must mean the same thing as its stored grams."""
+    if unit is None and qty is None:
+        return
+    if not unit or qty is None:
+        raise HTTPException(422, "Укажи количество и единицу или только граммы")
+    units = {"г": 1.0}
+
+    def add(label, value):
+        if label and value and value > 0:
+            units.setdefault(label, value)
+
+    add(product["piece_name"] or "шт", product["piece_g"])
+    add(product["portion_name"] or "порция", product["portion_g"])
+    ml_g = product["ml_g"]
+    if ml_g:
+        add("мл", ml_g)
+        add("стакан", 250 * ml_g)
+    tbsp_g = product["tbsp_g"]
+    if tbsp_g:
+        add("ст. л.", tbsp_g)
+        add("ч. л.", int(tbsp_g / 3 * 10 + 0.5) / 10)
+    if unit not in units or abs(grams - units[unit] * qty) > 0.051:
+        raise HTTPException(422, "Количество не соответствует граммам. Обнови продукт или укажи вес в граммах.")
+
+
+def counted_for_current_product(log: FoodLog, product: Product) -> dict:
+    try:
+        validate_counted(product_out(product), log.amount_g, log.unit, log.qty)
+    except HTTPException:
+        return {"unit": None, "qty": None}
+    return {"unit": log.unit, "qty": log.qty}
 
 
 @router.get("/products/recent")
@@ -83,6 +131,19 @@ LOCAL_CATALOG = 500  # the most eaten plain products: kept on the phone so searc
 LOCAL_MINE = 300
 
 
+@lru_cache(maxsize=1)
+def curated_offline_records() -> dict[tuple[str, str], dict]:
+    """New curated reference foods are kept available on a cold offline install."""
+    root = Path(__file__).resolve().parents[2] / "content" / "products"
+    return {(row["name"], row.get("brand") or ""): row
+            for filename in ("sr28_expansion.json", "label_expansion_20261224.json")
+            for row in json.loads((root / filename).read_text(encoding="utf-8"))}
+
+
+def curated_offline_pairs() -> list[tuple[str, str]]:
+    return list(curated_offline_records())
+
+
 @router.get("/products/local")
 async def local_catalog(tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     """What the app keeps on the phone for instant search: what this user eats (and their own products) + the common
@@ -95,8 +156,11 @@ async def local_catalog(tg: dict = Depends(telegram_user), session: AsyncSession
     popular = (select(Product.id).outerjoin(FoodLog, FoodLog.product_id == Product.id)
                .where(Product.owner_user_id.is_(None), Product.brand.is_(None))
                .group_by(Product.id).order_by(eaten.desc(), func.length(Product.name)).limit(LOCAL_CATALOG))
-    ids = list(dict.fromkeys([*mine_ids, *own, *await session.scalars(popular)]))
-    rows = {p.id: p for p in await session.scalars(select(Product).where(Product.id.in_(ids or [0])))}
+    curated_ids = list(await session.scalars(select(Product.id).where(
+        Product.owner_user_id.is_(None), tuple_(Product.name, func.coalesce(Product.brand, "")).in_(curated_offline_pairs()))))
+    ids = list(dict.fromkeys([*mine_ids, *own, *curated_ids, *await session.scalars(popular)]))
+    rows = {p.id: p for p in await session.scalars(select(Product).where(Product.id.in_(ids or [0]),
+        (Product.owner_user_id.is_(None)) | (Product.owner_user_id == user.id)))}
     mine = set(mine_ids) | set(own)
     return [{**product_out(rows[i]), "mine": i in mine} for i in ids if i in rows]
 
@@ -132,7 +196,7 @@ async def remove_favorite(product_id: int, tg: dict = Depends(telegram_user), se
     return {"ok": True}
 
 
-class CopyIn(BaseModel):
+class CopyIn(BulkFoodIn):
     from_day: date
     meal_type: Literal["breakfast", "lunch", "dinner", "snack"]
     to_day: date | None = None  # default today
@@ -141,30 +205,33 @@ class CopyIn(BaseModel):
 @router.post("/food-logs/copy")
 async def copy_meal(body: CopyIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     """Repeat a meal (e.g. yesterday's breakfast) into today or another recent day."""
-    from backend.api.main import entry_time, meal_xp
+    from backend.api.main import entry_time
 
     user = await get_or_create_user(tg, session)
+    key, replay = await begin_bulk(session, user.id, "copy", body)
+    if replay is not None:
+        return replay
     today = clock.today()
     if not (today - timedelta(days=30) <= body.from_day <= today) or body.from_day == (body.to_day or today):
         raise HTTPException(422, "Можно повторить приём пищи только из последних 30 дней")
     start = local_start(body.from_day)
     src = (await session.scalars(
-        select(FoodLog).where(
+        select(FoodLog).options(selectinload(FoodLog.product)).where(
             FoodLog.user_id == user.id, FoodLog.meal_type == body.meal_type,
             FoodLog.logged_at >= start, FoodLog.logged_at < start + timedelta(days=1),
-        ).order_by(FoodLog.logged_at)
+        ).order_by(FoodLog.logged_at, FoodLog.id)
     )).all()
     if not src:
         raise HTTPException(404, "В этот день такого приёма пищи нет")
     when, day = entry_time(body.to_day, body.meal_type, None)
-    session.add_all(
+    logs = [
         FoodLog(user_id=user.id, product_id=s.product_id, amount_g=s.amount_g, unit=s.unit, qty=s.qty, meal_type=s.meal_type,
+                nutrition_snapshot=snapshot_of(s, s.product),
                 **{**when, "snack_slot": s.snack_slot})
         for s in src
-    )
-    await session.commit()
-    xp = await meal_xp(session, user, day, body.meal_type)
-    return {"copied": len(src), "xp_awarded": xp}
+    ]
+    session.add_all(logs)
+    return await commit_bulk(session, user.id, key, logs, day, body.meal_type, "copied")
 
 
 @router.get("/products/barcode/{code}")

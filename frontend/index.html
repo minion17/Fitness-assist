@@ -27,8 +27,8 @@
       (function () {
         var why = ''
         window.addEventListener('error', function (e) {
-          var t = e.target && e.target.src ? 'не загрузился ' + e.target.src.split('/').pop() : (e.message || '') + (e.lineno ? ' (' + String(e.filename || '').split('/').pop() + ':' + e.lineno + ')' : '')
-          if (!why) why = t
+          // Don't interpolate exception strings/URLs into HTML or expose signed query data.
+          if (!why) why = e.target && e.target.src ? 'Не загрузился ресурс приложения' : 'Ошибка запуска приложения'
         }, true)
         setTimeout(function () {
           var r = document.getElementById('root')
@@ -36,7 +36,7 @@
           r.innerHTML = '<div style="padding:32px 20px;font:16px/1.45 system-ui,sans-serif;color:#e8e8ea;background:#0e0f12;min-height:100vh">' +
             '<h2 style="margin:0 0 12px">Nextly не загрузился</h2><p>Проверь интернет и обнови Telegram, затем открой приложение снова.</p>' +
             '<button onclick="location.reload()" style="margin:12px 0;padding:12px 20px;border:0;border-radius:12px;background:#c6f36b;font-weight:700">Обновить</button>' +
-            '<p style="color:#888;font-size:12px;word-break:break-all">' + (why || 'нет ответа') + '<br>' + navigator.userAgent + '</p></div>'
+            '<p style="color:#888;font-size:12px;word-break:break-all">' + (why || 'Нет ответа') + '</p></div>'
         }, 12000)
       })()
     </script>

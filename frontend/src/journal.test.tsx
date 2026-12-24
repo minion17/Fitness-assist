@@ -13,16 +13,17 @@ import Quests from './Quests'
 import Habits, { type Habit } from './Habits'
 import Consent, { PrivacyCard } from './Consent'
 
+const identity=vi.hoisted(()=>({id:731}))
 vi.mock('./telegram', () => {
   class ApiError extends Error { status: number; constructor(status: number, msg: string) { super(msg); this.status = status } }
-  return { api: vi.fn(), publicGet: vi.fn(), postJson: (b: unknown) => ({ method: 'POST', body: JSON.stringify(b) }), ApiError, tg: undefined, tgUser: undefined }
+  return { api: vi.fn(), publicGet: vi.fn(), postJson: (b: unknown) => ({ method: 'POST', body: JSON.stringify(b) }), ApiError, tg: undefined, get tgUser(){return {id:identity.id}} }
 })
 vi.mock('./MuscleReadiness', () => ({ default: () => null }))
 vi.mock('./trainingToday', () => ({ trainingToday: async () => null })) // its own request would shift the API calls these tests count (training.test.tsx)
 const apiMock = vi.mocked(api)
 const publicGetMock = vi.mocked(publicGet)
 
-beforeEach(() => { apiMock.mockReset(); apiMock.mockResolvedValue(null); publicGetMock.mockReset(); localStorage.removeItem('setly-active-workout') }) // a workout from the previous test isn't resumed
+beforeEach(() => { identity.id=731; apiMock.mockReset(); apiMock.mockResolvedValue(null); publicGetMock.mockReset(); localStorage.removeItem('setly-active-workout:731') }) // a workout from the previous test isn't resumed
 afterEach(() => { cleanup(); resetPlanCache() })
 
 const program: Program = {
@@ -94,10 +95,10 @@ test('a workout left to log food comes back with its saved set', async () => {
   unmount() // the tab changes
 
   render(<Workouts programs={[program]} logs={[]} programId={1} onSelectProgram={() => {}} canEdit onChanged={() => {}} />)
-  expect(JSON.parse(localStorage.getItem('setly-active-workout')!).sets[0][0].saved).toBe(true) // the same workout, the set kept
+  expect(JSON.parse(localStorage.getItem('setly-active-workout:731')!).sets[0][0].saved).toBe(true) // the same workout, the set kept
   fireEvent.click(screen.getByLabelText('Меню тренировки'))
   fireEvent.click(screen.getByRole('button', { name: 'Завершить тренировку' }))
-  await waitFor(() => expect(localStorage.getItem('setly-active-workout')).toBeNull())
+  await waitFor(() => expect(localStorage.getItem('setly-active-workout:731')).toBeNull())
 })
 
 test('workout session shows last time and prefills its weights', async () => {
@@ -105,7 +106,14 @@ test('workout session shows last time and prefills its weights', async () => {
     { reps: 8, duration_seconds: null, weight_kg: 60 }, { reps: 6, duration_seconds: null, weight_kg: 62.5 }] } })
   render(<Workouts programs={[program]} logs={[]} programId={1} onSelectProgram={() => {}} canEdit onChanged={() => {}} />)
   fireEvent.click(screen.getByRole('button', { name: 'Начать тренировку' }))
-  expect((await screen.findByText(/Прошлый результат/)).textContent).toMatch(/3 ноября.*60 кг × 8, 62,5 кг × 6/)
+  const previous = await screen.findByRole('group',{name:'Прошлый результат'})
+  expect(within(previous).getByText('3 ноября')).toBeTruthy()
+  const rows=within(previous).getAllByRole('listitem')
+  expect(rows).toHaveLength(2)
+  expect(rows[0].textContent).toContain('60 кг')
+  expect(rows[0].textContent).toContain('8 повт.')
+  expect(rows[1].textContent).toContain('62,5 кг')
+  expect(rows[1].textContent).toContain('6 повт.')
   expect((screen.getByLabelText('Жим лёжа, подход 2, вес') as HTMLInputElement).value).toBe('62.5')
   expect(lastLabel([{ reps: 8, duration_seconds: null, weight_kg: 60 }, { reps: 8, duration_seconds: null, weight_kg: 60 }])).toBe('2 подх. по 60 кг × 8')
   expect(lastLabel([{ reps: 12, duration_seconds: null, weight_kg: 0 }])).toBe('12 повт.')
@@ -159,7 +167,8 @@ test('food: line actions — change grams, move, delete', async () => {
   const onGrams = vi.fn().mockResolvedValue(undefined)
   const onMove = vi.fn().mockResolvedValue(undefined)
   render(<Food day={day} canEdit onAdd={vi.fn()} onDelete={onDelete} onGrams={onGrams} onMove={onMove} />)
-  // meals are open: the line is visible right away; ⋯ (or a long press) opens its menu
+  // Explicitly unfold the meal; ⋯ (or a long press) opens its menu
+  fireEvent.click(screen.getByRole('button', { name: /^Обед 121 ккал/ }))
   fireEvent.click(screen.getByRole('button', { name: 'Действия: Творог 5%' }))
   fireEvent.click(screen.getByRole('button', { name: 'Изменить количество' }))
   fireEvent.change(screen.getByLabelText('Граммы, Творог 5%'), { target: { value: '150' } })
@@ -242,7 +251,7 @@ test('AI meal from text: edit draft, confirm sends edited items', async () => {
     { product_id: null, name: 'Плов домашний', grams: 300, from_catalog: false, kcal_100g: 180, protein_100g: 7, fat_100g: 9, carbs_100g: 20 },
     { product_id: null, name: 'Чай', grams: 250, from_catalog: false, kcal_100g: 1, protein_100g: 0, fat_100g: 0, carbs_100g: 0 },
   ] }
-  apiMock.mockResolvedValueOnce(draft).mockResolvedValueOnce({ added: 2, xp_awarded: 10 })
+  apiMock.mockResolvedValueOnce(draft).mockResolvedValueOnce({ added: 2, ids: [100, 101], xp_awarded: 10 })
   const onDone = vi.fn().mockResolvedValue(undefined)
   render(<AiMeal mode="text" onClose={() => {}} onDone={onDone} />)
 
@@ -258,11 +267,13 @@ test('AI meal from text: edit draft, confirm sends edited items', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Ужин' }))
   fireEvent.click(screen.getByRole('button', { name: 'Добавить в «Ужин»' }))
 
-  await waitFor(() => expect(onDone).toHaveBeenCalledWith(10))
+  await waitFor(() => expect(onDone).toHaveBeenCalledWith(10,expect.stringMatching(/^[a-f0-9-]{36}$/),false,new Date().toLocaleDateString('sv-SE')))
   const [url, init] = apiMock.mock.calls[1]
   expect(url).toBe('/api/ai/meal/confirm')
   const body = JSON.parse(init!.body as string)
   expect(body.meal_type).toBe('dinner')
+  expect(body.client_request_id).toMatch(/^[a-f0-9-]{36}$/)
+  expect(body.day).toBe(new Date().toLocaleDateString('sv-SE'))
   expect(body.items.map((i: { name: string; grams: number }) => [i.name, i.grams])).toEqual([['Гречка', 200], ['Плов домашний', 250]])
 })
 
@@ -523,13 +534,13 @@ test('habits: one tap ticks today, a server error puts it back', async () => {
   // no connection at all: the tick stays and waits in the offline queue
   onChange.mockReset()
   const onQueued = vi.fn()
-  localStorage.removeItem('setly-offline-queue')
+  localStorage.removeItem('setly-offline-queue:731')
   apiMock.mockRejectedValueOnce(new TypeError('Failed to fetch'))
   render(<Habits onBack={vi.fn()} habits={[{ ...sleep, title: 'Растяжка', id: 5 }]} onChange={onChange} onQueued={onQueued} />)
   fireEvent.click(screen.getByRole('button', { name: /Растяжка/ }))
   await waitFor(() => expect(onQueued).toHaveBeenCalled())
   expect(onChange).toHaveBeenCalledTimes(1) // only the instant tick, not taken back
-  expect(JSON.parse(localStorage.getItem('setly-offline-queue')!)[0].path).toBe('/api/habits/5/check')
+  expect(JSON.parse(localStorage.getItem('setly-offline-queue:731')!)[0].path).toBe('/api/habits/5/check')
 })
 
 test('habits: empty list offers to set them up with presets', async () => {
@@ -572,6 +583,7 @@ test('privacy export cannot claim success outside an authenticated session', asy
 })
 
 test('privacy card: deleting the account asks first, then calls the API', async () => {
+ identity.id=732
   render(<PrivacyCard consent={{ ok: true, health: true, url: null }} onHealth={() => {}} />)
   fireEvent.click(screen.getByRole('button', { name: 'Удалить аккаунт и все данные' }))
   expect(apiMock).not.toHaveBeenCalled()
@@ -611,7 +623,7 @@ test('search: an amount in the query opens the product with it; brands of one pr
 
   fireEvent.change(screen.getByPlaceholderText(/Поиск/), { target: { value: 'яйцо 2' } })
   const row = await screen.findByRole('button', { name: /^Яйцо куриное/ }, { timeout: 2000 })
-  expect(row.parentElement!.textContent).toContain('173 ккал') // 2 × 55 g
+  expect(row.parentElement!.textContent).toContain('172,7 ккал') // 2 × 55 g, display one decimal
   expect(screen.getByRole('button', { name: 'Добавить 2 шт: Яйцо куриное' })).toBeTruthy()
   expect(publicGetMock).toHaveBeenCalledWith(`/api/products/search?q=${encodeURIComponent('яйцо 2')}&quiet=1`) // tried whole first
   fireEvent.click(row)
@@ -946,6 +958,7 @@ test('meal set poster: selected meal composition and totals, saving once with th
   apiMock.mockImplementation(async (path: string) => path === '/api/meal-sets' ? new Promise(resolve => { resolveSave=resolve }) : null)
   const onSaved=vi.fn()
   render(<Food day={day} canEdit onAdd={vi.fn()} onDelete={vi.fn()} onSaved={onSaved}/>)
+  fireEvent.click(screen.getByRole('button',{name:/^Завтрак 450 ккал/}))
   fireEvent.click(screen.getByRole('button',{name:'☆ В наборы'}))
   const dialog=screen.getByRole('dialog',{name:'Сохранить как набор'})
   const summary=within(dialog).getByRole('region',{name:'КБЖУ набора'})
@@ -961,4 +974,27 @@ test('meal set poster: selected meal composition and totals, saving once with th
   expect(apiMock).toHaveBeenCalledWith('/api/meal-sets',expect.objectContaining({body:JSON.stringify({name:'Гречка утром',from_day:'2026-12-23',meal_type:'breakfast',snack_slot:null})}))
   resolveSave({id:42})
   await waitFor(()=>expect(onSaved).toHaveBeenCalledWith('Набор сохранён'))
+})
+
+test('food diary: eaten meals are collapsed until tapped, independent by meal and reset on date change',()=>{
+ const product={id:501,name:'Демо-продукт',brand:null,category:null,kcal:100,protein_g:4,fat_g:1,carbs_g:20}
+ const item=(id:number,meal_type:FoodDay['items'][number]['meal_type'],name:string)=>({id,meal_type,amount_g:100,logged_at:'2026-12-24T05:00:00Z',kcal:100,protein_g:4,fat_g:1,carbs_g:20,product:{...product,name}})
+ const day:FoodDay={date:'2026-12-24',totals:{kcal:300,protein_g:12,fat_g:3,carbs_g:60},items:[item(1,'breakfast','А завтрак'),item(2,'breakfast','Б завтрак'),item(3,'lunch','В обед')]}
+ const props={canEdit:true,onAdd:vi.fn(),onDelete:vi.fn()}
+ const {rerender}=render(<Food {...props} day={day} date="2026-12-24"/>)
+ const breakfast=screen.getByRole('button',{name:/^Завтрак 200 ккал/}),lunch=screen.getByRole('button',{name:/^Обед 100 ккал/})
+ expect(breakfast.getAttribute('aria-expanded')).toBe('false')
+ expect(lunch.getAttribute('aria-expanded')).toBe('false')
+ expect(screen.queryByText('А завтрак')).toBeNull()
+ expect(screen.queryByRole('button',{name:'☆ В наборы'})).toBeNull()
+ fireEvent.click(breakfast);
+ expect(screen.getByText('А завтрак')).toBeTruthy()
+ expect(screen.queryByText('В обед')).toBeNull()
+ expect(screen.getByRole('button',{name:'☆ В наборы'})).toBeTruthy()
+ fireEvent.click(lunch);expect(screen.getByText('В обед')).toBeTruthy()
+ fireEvent.click(breakfast);expect(screen.queryByText('А завтрак')).toBeNull()
+ expect(screen.getByText('В обед')).toBeTruthy()
+ rerender(<Food {...props} day={{...day,date:'2026-12-23'}} date="2026-12-23"/>)
+ expect(screen.queryByText('В обед')).toBeNull()
+ expect(screen.getByRole('button',{name:/^Обед 100 ккал/}).getAttribute('aria-expanded')).toBe('false')
 })

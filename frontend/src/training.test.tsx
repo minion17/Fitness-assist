@@ -9,9 +9,9 @@ import * as device from './device'
 
 vi.mock('./trainingToday', () => ({ trainingToday: vi.fn(async () => null) }))
 
-vi.mock('./telegram', () => ({ api: vi.fn(), postJson: (b: unknown) => ({ method: 'POST', body: JSON.stringify(b) }), tg: undefined, tgUser: undefined }))
+vi.mock('./telegram', () => ({ api: vi.fn(), postJson: (b: unknown) => ({ method: 'POST', body: JSON.stringify(b) }), tg: undefined, tgUser: {id:802} }))
 const apiMock = vi.mocked(api)
-beforeEach(() => { apiMock.mockReset(); apiMock.mockResolvedValue(null); localStorage.removeItem('setly-active-workout') })
+beforeEach(() => { apiMock.mockReset(); apiMock.mockResolvedValue(null); localStorage.removeItem('setly-active-workout:802') })
 afterEach(cleanup)
 
 const program: Program = { id: 1, name: 'PPL', goal: 'Масса', level: 'intermediate', days_per_week: 3, description: null,
@@ -155,8 +155,9 @@ test('session menu groups actions and progress belongs to the current exercise',
   expect(await screen.findByRole('group', { name: 'Подходы текущего упражнения: 1 из 3' })).toBeTruthy()
   const elapsed = screen.getByRole('tablist', { name: 'Упражнения' }).nextElementSibling
   expect(elapsed?.textContent).toMatch(/^\d+:\d{2}$/)
-  expect(elapsed?.nextElementSibling?.textContent).toContain('Отдых')
-  expect(elapsed?.nextElementSibling?.nextElementSibling?.textContent).toBe('1 из 3')
+  expect(elapsed?.nextElementSibling?.textContent).toBe('1 из 3')
+  expect(screen.getByRole('timer').closest('.session-exercise-title')?.textContent).toContain('Отдых')
+  expect(document.querySelector('.session-progress [role=timer]')).toBeNull()
   fireEvent.click(screen.getByRole('tab', { name: '2. Тяга' }))
   expect(screen.getByRole('group', { name: 'Подходы текущего упражнения: 0 из 2' })).toBeTruthy()
   fireEvent.click(screen.getByRole('tab', { name: '1. Жим штанги лежа' }))
@@ -247,7 +248,8 @@ test.each(['Подтягивания широким хватом', 'Подъём
     : url === '/api/workout-logs' ? { id: 99 } : { id: 5 })
   render(<Workouts programs={[plan]} logs={[]} programId={1} onSelectProgram={() => {}} canEdit onChanged={() => {}} />)
   fireEvent.click(screen.getByRole('button', { name: 'Начать тренировку' }))
-  await screen.findByText(/Прошлый результат/)
+  const previous = await screen.findByRole('group',{name:'Прошлый результат'})
+  expect(previous.textContent).not.toContain('50 кг')
   expect(screen.queryByLabelText(`${name}, подход 1, вес`)).toBeNull()
   expect(screen.queryByText(/сегодня попробуй.*кг/)).toBeNull()
   fireEvent.click(screen.getByText('Все подходы'))
@@ -291,7 +293,7 @@ test('last planned set completes the workout once and opens the results automati
   expect(screen.getByText('Выполнено 2 из 2 подходов')).toBeTruthy()
   expect(screen.getByRole('group', { name: 'Оцени тренировку' })).toBeTruthy()
   expect(apiMock.mock.calls.filter(([u]) => u.endsWith('/complete'))).toHaveLength(1)
-  expect(localStorage.getItem('setly-active-workout')).toBeNull()
+  expect(localStorage.getItem('setly-active-workout:802')).toBeNull()
 })
 
 test('a skipped exercise: the last one done shows the finish button and the way back', async () => {

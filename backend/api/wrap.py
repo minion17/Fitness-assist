@@ -68,7 +68,8 @@ async def wrap_numbers(session: AsyncSession, user, month: str | None) -> dict |
         step, e, kg = max(steps)
         record = {"exercise": await session.scalar(select(Exercise.name).where(Exercise.id == e)), "kg": round(kg, 1), "step": round(step, 1)}
 
-    names = Counter((await session.scalars(select(Product.name).join(FoodLog, FoodLog.product_id == Product.id).where(
+    from backend.database.food_history import text_col
+    names = Counter((await session.scalars(select(text_col("name")).select_from(FoodLog).join(Product, Product.id == FoodLog.product_id).where(
         FoodLog.user_id == user.id, FoodLog.meal_type == "breakfast", FoodLog.logged_at >= start, FoodLog.logged_at < end))).all())
     weights = list(await session.scalars(select(BodyMeasurement.weight_kg).where(
         BodyMeasurement.user_id == user.id, BodyMeasurement.measured_on >= first, BodyMeasurement.measured_on <= last,

@@ -1,8 +1,10 @@
 // Прогресс data: fetched in the background after startup and kept on the phone, so the tab opens with numbers.
 import { cache, cached } from './snapshot'
+import {accountOwner} from './accountCache'
 import { api } from './telegram'
+import { calendarWindow } from './progressCalendar'
 
-export type Day = { date: string; kcal: number; protein: number; fat: number; carbs: number; water_ml: number; workouts: number; goal?: number } // goal: that day's own calorie norm (training / rest)
+export type Day = { date: string; kcal: number; protein: number; fat: number; carbs: number; water_ml: number; workouts: number; food_logged?: boolean; goal?: number } // goal: that day's own calorie norm (training / rest)
 export type Stats = {
   days: Day[]
   goal: { calories: number; protein: number; fat: number; carbs: number; water_ml: number } | null
@@ -14,11 +16,13 @@ export type Stats = {
 export const cachedStats = (days: number) => cached<Stats>(`stats${days}`)
 
 export async function loadStats(days: number): Promise<Stats | null> {
+  const owner=accountOwner()
   const s = await api<Stats>(`/api/stats?days=${days}`)
-  if (s) cache(`stats${days}`, s)
+  if(accountOwner()!==owner)return null
+  if (s) cache(`stats${days}`, s,owner)
   return s
 }
 
 export function prefetchStats(): void {
-  loadStats(30).catch(() => {})  // the default period of the tab
+  loadStats(calendarWindow(30).requestDays).catch(() => {})  // the default period of the tab
 }

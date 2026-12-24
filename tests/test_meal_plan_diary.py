@@ -210,3 +210,18 @@ def test_family_votes_on_the_menu_and_the_next_plan_follows(client):
     assert saved['likedRecipeIds'] == ['soup'] and saved['dislikedRecipeIds'] == ['stew']
     assert tap(3, f'mv:{poll}:1:down').answer.call_args.args[0] == 'Голос снят'  # the same tap again takes it back
     assert tap(3, f'mv:{poll + 999}:1:down').answer.call_args.args[0] == 'Это голосование уже не найти'
+
+
+def test_planned_portion_unit_keeps_base_recipe_weight(client):
+    headers = new_user_headers()
+    grant_pro(client, headers)
+    client.post('/api/consent', headers=headers, json={'health': False})
+    meal = {'id': 'portion', 'name': 'Проверка порции', 'meal': 'lunch', 'ingredients': [{'grams': 200}],
+            'nutrition': {'kcal': 320, 'protein_g': 18, 'fat_g': 10, 'carbs_g': 39}}
+    assert client.put('/api/meal-plan', headers=headers, json={'input': {'allergies': ''}, 'plan': {'days': [{'day': 1, 'meals': [meal]}], 'shopping': [], 'warnings': []}}).status_code == 200
+    assert client.put('/api/meal-plan/today/0', headers=headers, json={'completed': True, 'portion': 1.5}).status_code == 200
+    item = client.get('/api/food-logs', headers=headers).json()['items'][0]
+    assert item['qty'] == 1.5 and item['amount_g'] == 300 and item['kcal'] == 480
+    assert item['product']['portion_g'] == 200
+    changed = client.patch(f"/api/food-logs/{item['id']}", headers=headers, json={'amount_g': item['product']['portion_g']*2, 'qty': 2, 'unit': 'порция'}).json()
+    assert changed['amount_g'] == 400 and changed['qty'] == 2 and changed['kcal'] == 640

@@ -149,3 +149,27 @@ test('module category is independent of skill level; Escape returns to the categ
  fireEvent.keyDown(window,{key:'Escape'})
  expect(screen.getByRole('heading',{name:'Программы'})).toBeTruthy()
 })
+
+test('start screen does not present a generic recommendation as personalized for an incomplete profile',()=>{
+ const p=makeProgram(3,'Домашняя тренировка (без инвентаря)','beginner')
+ const select=vi.fn()
+ render(<Workouts programs={[p]} logs={[]} programId={null} onSelectProgram={select} canEdit onChanged={()=>{}} profile={{sex:'male',goal:'maintenance',birth_year:1995,height_cm:180,weight_kg:80,activity:'moderate'}} recommended={{program_id:3,score:50,reasons:['цель программы соответствует твоей цели']}}/>)
+ expect(screen.queryByText('Домашняя тренировка (без инвентаря)')).toBeNull()
+ expect(screen.getByRole('button',{name:'Программы'})).toBeTruthy()
+ expect(screen.getByRole('button',{name:'Создать персональную программу'})).toBeTruthy()
+ fireEvent.click(screen.getByRole('button',{name:'Программы'}))
+ fireEvent.click(screen.getByRole('button',{name:'Для новичков'}))
+ expect(screen.getByText(p.name)).toBeTruthy()
+ expect(screen.queryByText(/Подходит тебе/)).toBeNull()
+ expect(select).not.toHaveBeenCalled()
+})
+
+test('start screen shows a reviewed suggestion for a completed questionnaire without activating it',()=>{
+ const p=makeProgram(3,'Домашняя тренировка (без инвентаря)','beginner')
+ const select=vi.fn()
+ render(<Workouts programs={[p]} logs={[]} programId={null} onSelectProgram={select} canEdit onChanged={()=>{}} profile={{sex:'male',goal:'maintenance',birth_year:1995,height_cm:180,weight_kg:80,activity:'moderate',experience:'beginner',place:'home',equipment:[],sessions_per_week:2,session_minutes:45}} recommended={{program_id:3,score:100,reasons:['всё оборудование у тебя есть']}}/>)
+ const picks=screen.getByRole('region',{name:'По твоей анкете'})
+ fireEvent.click(within(picks).getByRole('button',{name:/Домашняя тренировка/}))
+ expect(screen.getByRole('heading',{name:p.name})).toBeTruthy()
+ expect(select).not.toHaveBeenCalled()
+})

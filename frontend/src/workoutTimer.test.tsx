@@ -5,7 +5,7 @@ import { api, ApiError } from './telegram'
 import type { Program } from './types'
 
 vi.mock('./telegram', async importOriginal => ({
-  ...await importOriginal<typeof import('./telegram')>(), api: vi.fn(),
+  ...await importOriginal<typeof import('./telegram')>(), api: vi.fn(),tgUser:{id:801},
 }))
 vi.mock('./MuscleReadiness', () => ({ default: () => null }))
 vi.mock('./trainingToday', () => ({ trainingToday: async () => null }))
@@ -89,17 +89,20 @@ test('a stopped timed set retains its measured seconds after a failed save and r
   ])
 })
 
-test.each([20000, -1000])('rest and pending rating restore even after rest expires (%i ms)', remaining => {
+test.each([20000, -1000])('rest and pending rating restore even after rest expires (%i ms)', async remaining => {
   const start = Date.now()
   vi.spyOn(Date, 'now').mockReturnValue(start)
-  localStorage.setItem('setly-active-workout', JSON.stringify({
+  localStorage.setItem('setly-active-workout:801', JSON.stringify({
     programId: 1, dayId: 11, title: 'Кор', logId: 99, startedAt: start - 60000, cur: 0,
     sets: [[{ reps: '30', weight: '', saved: true, id: 101 }, { reps: '30', weight: '', saved: false }]],
     records: [], rest: null,
     restClock: { end: start + remaining, result: 'Подход 1 · 30 с', ei: 0, si: 0 },
   }))
   show()
+  await waitFor(()=>expect(apiMock.mock.calls.some(([url])=>url.startsWith('/api/exercises/last?')&&url.includes('exclude_log_id=99'))).toBe(true))
   expect(screen.getByRole('timer').textContent).toBe(remaining > 0 ? '00:20' : '00:00')
+  expect(screen.getByRole('timer').closest('.session-exercise-title')).toBeTruthy()
+  expect(document.querySelector('.session-progress [role=timer]')).toBeNull()
   expect(screen.getByRole('group', { name: 'Управление отдыхом' })).toBeTruthy()
   expect(screen.getByRole('button', { name: 'Отменить' })).toBeTruthy()
 })
@@ -142,4 +145,22 @@ test('first verified bench session keeps the computed starting kilos after feedb
   render(<Workouts programs={[p]} logs={[]} programId={1} onSelectProgram={()=>{}} canEdit onChanged={()=>{}}/>)
   fireEvent.click(screen.getByRole('button',{name:'Начать тренировку'}))
   await waitFor(()=>expect((screen.getByLabelText('Вес следующего подхода, кг') as HTMLInputElement).value).toBe('72.5'))
+})
+
+test('rest remains visible once when switching exercise or opening list, and identifies the preceding exercise',()=>{
+ const start=Date.now();vi.spyOn(Date,'now').mockReturnValue(start)
+ const p:Program={...program,days:[{...program.days[0],exercises:[...program.days[0].exercises,{exercise_id:8,name:'Скручивания',sets:2,reps:'10',rest_seconds:60,notes:null}]}]}
+ localStorage.setItem('setly-active-workout:801',JSON.stringify({programId:1,dayId:11,title:'Кор',logId:99,startedAt:start-60000,cur:0,
+ sets:[[{reps:'30',weight:'',saved:true,id:101},{reps:'30',weight:'',saved:false}],[{reps:'10',weight:'',saved:false},{reps:'10',weight:'',saved:false}]],
+ records:[],rest:null,restClock:{end:start+20000,result:'Подход 1 · 30 с',ei:0,si:0}}))
+ render(<Workouts programs={[p]} logs={[]} programId={1} onSelectProgram={()=>{}} canEdit onChanged={()=>{}}/>)
+ expect(screen.getByRole('timer').textContent).toBe('00:20')
+ fireEvent.click(screen.getByRole('tab',{name:'2. Скручивания'}))
+ expect(screen.getAllByRole('timer')).toHaveLength(1)
+ expect(screen.getByRole('timer').closest('.session-exercise-title')?.querySelector('.session-rest-source')?.textContent).toBe('Отдых после: Планка')
+ expect(screen.getByRole('timer').parentElement?.textContent).not.toContain('Планка')
+ fireEvent.click(screen.getByRole('button',{name:'Все упражнения'}))
+ expect(screen.getAllByRole('timer')).toHaveLength(1)
+ expect(screen.getByRole('timer').closest('.session-exercise-title')?.textContent).toContain('Планка')
+ expect(document.querySelector('.session-progress [role=timer]')).toBeNull()
 })

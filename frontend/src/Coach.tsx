@@ -25,7 +25,7 @@ type Detail = Client & {
 const n = (x: number) => x.toLocaleString('ru-RU')
 const dm = (iso: string) => new Date(iso + 'T00:00:00').toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'numeric' })
 const c1 = (x: number) => String(x).replace('.', ',')
-const QUALITY = ['', 'плохо', 'так себе', 'крепко']
+const QUALITY = ['', 'плохо', 'нормально', 'крепко']
 const SLEEP = ['', '<6 ч', '6–7', '7–8', '8+']
 const ENERGY = ['', 'мало', 'норм', 'бодро']
 const FACE = ['', '😣', '😐', '😴']
@@ -138,7 +138,7 @@ export function CoachClients() {
           </span>
         ))}
       </div>
-      <p className="sub">Цвет — качество сна: зелёный крепкий, жёлтый так себе, красный плохой.{open.insight ? ` ${open.insight}` : ''}</p>
+      <p className="sub">Цвет — качество сна: зелёный крепкий, жёлтый нормальный, красный плохой.{open.insight ? ` ${open.insight}` : ''}</p>
       <table className="coach-days">
         <thead><tr><th>День</th><th>Ккал</th><th>Б</th><th>Трен.</th><th>Сон</th><th>Энергия</th></tr></thead>
         <tbody>{[...open.days].reverse().map((d) => (

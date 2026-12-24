@@ -14,6 +14,7 @@ from sqlalchemy.dialects.postgresql import insert
 
 from functools import partial
 
+from backend.database.food_history import nutrient_col
 from backend.api import fasting
 from backend.api.daily import is_active, local_start, streak_state, water_goal
 from backend.api.kitchen import usual_for
@@ -64,7 +65,7 @@ def due(at: str, now: datetime) -> bool:
 async def eaten_today(session, user: User, start: datetime, until: datetime | None = None) -> tuple[set[str], dict[str, float]]:
     """Meal types logged since `start` (until `until`) and totals (kcal, protein, fat, carbs)."""
     rows = (await session.execute(
-        select(FoodLog.meal_type, FoodLog.amount_g, Product.kcal, Product.protein_g, Product.fat_g, Product.carbs_g)
+        select(FoodLog.meal_type, FoodLog.amount_g, nutrient_col("kcal"), nutrient_col("protein_g"), nutrient_col("fat_g"), nutrient_col("carbs_g"))
         .join(Product, Product.id == FoodLog.product_id)
         .where(FoodLog.user_id == user.id, FoodLog.logged_at >= start, *([FoodLog.logged_at < until] if until else []))
     )).all()

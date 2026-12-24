@@ -126,9 +126,9 @@ def bodyweight_capacity(profile,benchmarks=None):
             out[sid]=0 if b.get("mode") in {"band","wall","incline"} else b["reps"]
     return out
 
-def basic_days(profile, goal, priority, count, source_map, anchors):
+def basic_days(profile, goal, priority, count, source_map, anchors, *, session_minutes=None, benchmarks=None):
     level=level_for(profile)
-    ability=bodyweight_capacity(profile)
+    ability=bodyweight_capacity(profile,benchmarks)
     known_push=(ability["Pushups"] or 0)>=10
     known_pull=(ability["Pullups"] or 0)>=6
     # A novice with no known successful floor push-up is offered a loadable
@@ -141,7 +141,7 @@ def basic_days(profile, goal, priority, count, source_map, anchors):
         return (e.difficulty=="beginner" or level!="beginner" and e.difficulty=="intermediate"
                 or level=="beginner" and sid in CALIBRATABLE)
     general=priority=="none"
-    short_general=general and (getattr(profile,"session_minutes",None) or 45)<=30
+    short_general=general and (session_minutes if session_minutes is not None else getattr(profile,"session_minutes",None) or 45)<=30
     days=[]
     for n in range(count):
         anchor_ids=set(anchors[n])
@@ -208,9 +208,11 @@ def basic_days(profile, goal, priority, count, source_map, anchors):
                 if sid=="NEXTLY_Wall_Pushup":
                     reps="5-10"
                 if sid=="Pushups":
-                    reps="4-8" if ability["Pushups"]==10 else "8-12"
+                    high=min(12,ability["Pushups"]-2)
+                    reps=f"{min(8,max(1,high-4))}-{high}"
                 if sid=="Pullups":
-                    reps="3-4" if ability["Pullups"]==6 else "5-8"
+                    high=min(8,ability["Pullups"]-2)
+                    reps=f"{min(5,max(1,high-1))}-{high}"
                 if sid=="Dead_Bug":
                     reps="6-10"
                 note=ROLE_TEXT[role]+". Начни с 2–3 повторов в запасе, прекращай подход при потере техники."
@@ -224,7 +226,7 @@ def basic_days(profile, goal, priority, count, source_map, anchors):
                         note="Посильный жим от стены. Оставляй 3–4 повтора в запасе; не считай его заменой целевому движению."
                     if role=="row" and sid in SUPPORTED_ROWS:
                         note="Тяга с опорой или сидя: работа спины без дополнительной тяжёлой тяги в наклоне."
-                if sid in {"One-Arm_Dumbbell_Row","Cable_One_Arm_Tricep_Extension","Single_Leg_Glute_Bridge","Glute_Kickback","Dead_Bug","Kettlebell_One-Legged_Deadlift","One-Arm_Kettlebell_Row","One-Arm_Kettlebell_Floor_Press"}:
+                if sid in {"Standing_Leg_Curl","Dumbbell_Seated_One-Leg_Calf_Raise","One-Arm_Dumbbell_Row","Cable_One_Arm_Tricep_Extension","Single_Leg_Glute_Bridge","Glute_Kickback","Dead_Bug","Kettlebell_One-Legged_Deadlift","One-Arm_Kettlebell_Row","One-Arm_Kettlebell_Floor_Press"}:
                     note+=" На каждую сторону."
                 items.append(dict(exercise_id=e.id,source_id=sid,name=e.name,sets=sets,reps=reps,unit=unit,rest_seconds=rest,
                     role=ROLE_TEXT[role],notes=note,priority=False))

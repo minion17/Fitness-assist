@@ -1,14 +1,19 @@
 """Own meal sets ("Мой завтрак" in one tap) and home recipes (a dish from catalog products, logged per plate)."""
 from datetime import date
+from typing import Literal
+from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import func, select
+from sqlalchemy.orm import selectinload
 
 from backend.api.deps import get_or_create_user, telegram_user
-from backend.api.quick_food import local_start, product_out
+from backend.api.quick_food import counted_for_current_product, local_start, product_out, validate_counted
 from backend.core import clock
 from backend.database.db import AsyncSession, get_session
 from backend.database.models import FoodLog, MealSet, Product, Recipe, User, _search_text
+from backend.database.food_history import amount_nutrients, day_totals, snapshot_of, snapshot_product
+from backend.database.food_bulk import BulkFoodIn, begin_bulk, cancel_bulk, commit_bulk
 
 router = APIRouter(prefix="/api")
 MAX_SETS = 20
@@ -31,11 +36,20 @@ def totals(pairs) -> dict:
 
 # ---- Meal sets ----
 
+def set_snapshot(item: dict, product: Product) -> dict:
+    # Old saved sets did not include a snapshot. Preserve the current available values.
+    return item.get("nutrition_snapshot") or snapshot_product(product)
+
+
 async def set_out(session: AsyncSession, user: User, s: MealSet, known: dict[int, Product] | None = None) -> dict:
-    known = known or await products(session, user, {i["product_id"] for i in s.items})
-    items = [{**i, "name": known[i["product_id"]].name} for i in s.items if i["product_id"] in known]
-    return {"id": s.id, "name": s.name, "items": items,
-            **totals((known[i["product_id"]], i["amount_g"]) for i in items)}
+    if known is None:
+        known = await products(session, user, {i["product_id"] for i in s.items})
+    available = [i for i in s.items if i["product_id"] in known]
+    snapshots = [(i, set_snapshot(i, known[i["product_id"]])) for i in available]
+    items = [{**{k: v for k, v in i.items() if k != "nutrition_snapshot"}, "name": snapshot["name"]}
+             for i, snapshot in snapshots]
+    return {"id": s.id, "name": s.name, "items": items, "unavailable_count": len(s.items) - len(available),
+            **day_totals([amount_nutrients(snapshot, i["amount_g"]) for i, snapshot in snapshots])}
 
 
 @router.get("/meal-sets")
@@ -49,8 +63,8 @@ async def list_sets(tg: dict = Depends(telegram_user), session: AsyncSession = D
 class SetIn(BaseModel):
     name: str = Field(min_length=1, max_length=60)
     from_day: str  # YYYY-MM-DD: the meal of that day becomes the set
-    meal_type: str
-    snack_slot: str | None = None
+    meal_type: Literal["breakfast", "lunch", "dinner", "snack"]
+    snack_slot: str | None = Field(default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
 
     @field_validator("name")
     @classmethod
@@ -73,15 +87,18 @@ async def create_set(body: SetIn, tg: dict = Depends(telegram_user), session: As
     except ValueError:
         raise HTTPException(422, "Неверная дата") from None
     start = local_start(day)
-    q = select(FoodLog).where(FoodLog.user_id == user.id, FoodLog.meal_type == body.meal_type,
+    q = select(FoodLog).options(selectinload(FoodLog.product)).where(FoodLog.user_id == user.id, FoodLog.meal_type == body.meal_type,
                               FoodLog.logged_at >= start, FoodLog.logged_at < start + timedelta(days=1))
     if body.meal_type == "snack" and body.snack_slot:
         q = q.where(FoodLog.snack_slot == body.snack_slot)
     logs = list(await session.scalars(q.order_by(FoodLog.logged_at)))
     if not logs:
         raise HTTPException(404, "В этом приёме пищи пока ничего нет")
+    if len(logs) > 30:
+        raise HTTPException(422, "В наборе не больше 30 продуктов. Раздели этот приём пищи.")
     s = MealSet(user_id=user.id, name=body.name, items=[
-        {"product_id": x.product_id, "amount_g": x.amount_g, "unit": x.unit, "qty": x.qty} for x in logs[:30]])
+        {"product_id": x.product_id, "amount_g": x.amount_g, "unit": x.unit, "qty": x.qty,
+         "nutrition_snapshot": snapshot_of(x, x.product)} for x in logs])
     session.add(s)
     await session.commit()
     return await set_out(session, user, s)
@@ -98,33 +115,35 @@ async def delete_set(set_id: int, tg: dict = Depends(telegram_user), session: As
     return {"ok": True}
 
 
-class LogSetIn(BaseModel):
-    meal_type: str
-    snack_slot: str | None = None
+class LogSetIn(BulkFoodIn):
+    meal_type: Literal["breakfast", "lunch", "dinner", "snack"]
+    snack_slot: str | None = Field(default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
     day: date | None = None
 
 
 @router.post("/meal-sets/{set_id}/log")
 async def log_set(set_id: int, body: LogSetIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     """Everything of the set into a meal (today or a past day); XP as for any meal (once per meal per day)."""
-    from backend.api.main import entry_time, meal_xp
+    from backend.api.main import entry_time
 
     if body.meal_type not in MEALS:
         raise HTTPException(422, "Неизвестный приём пищи")
     user = await get_or_create_user(tg, session)
+    key, replay = await begin_bulk(session, user.id, f"set:{set_id}", body)
+    if replay is not None:
+        return replay
     s = await session.get(MealSet, set_id)
     if s is None or s.user_id != user.id:
         raise HTTPException(404, "Набор не найден")
     known = await products(session, user, {i["product_id"] for i in s.items})
     items = [i for i in s.items if i["product_id"] in known]
-    if not items:
-        raise HTTPException(404, "Продуктов из набора больше нет")
+    if len(items) != len(s.items) or not items:
+        raise HTTPException(409, "Часть продуктов недоступна. Создай новый набор, чтобы записать полный состав.")
     when, day = entry_time(body.day, body.meal_type, body.snack_slot)
-    session.add_all(FoodLog(user_id=user.id, product_id=i["product_id"], amount_g=i["amount_g"], unit=i.get("unit"),
-                            qty=i.get("qty"), meal_type=body.meal_type, **when) for i in items)
-    await session.commit()
-    xp = await meal_xp(session, user, day, body.meal_type)
-    return {"logged": len(items), "xp_awarded": xp}
+    logs = [FoodLog(user_id=user.id, product_id=i["product_id"], amount_g=i["amount_g"], unit=i.get("unit"),
+                    qty=i.get("qty"), meal_type=body.meal_type, nutrition_snapshot=set_snapshot(i, known[i["product_id"]]), **when) for i in items]
+    session.add_all(logs)
+    return await commit_bulk(session, user.id, key, logs, day, body.meal_type, "logged")
 
 
 # ---- Recipes ----
@@ -199,7 +218,7 @@ async def own_recipe(session: AsyncSession, user: User, product_id: int) -> tupl
 @router.put("/recipes/{product_id}")
 async def update_recipe(product_id: int, body: RecipeIn, tg: dict = Depends(telegram_user),
                         session: AsyncSession = Depends(get_session)):
-    """shortcut: the dish is edited in place, so plates logged before show the new numbers too; make a copy if that matters."""
+    """Edit the current recipe; previously logged plates retain their nutrition snapshots."""
     user = await get_or_create_user(tg, session)
     p, r = await own_recipe(session, user, product_id)
     for k, v in (await build(session, user, body)).items():
@@ -307,10 +326,23 @@ async def meal_suggestions(session: AsyncSession, user: User, meal_type: str) ->
         seen.add(key)
         candidates.append({
             "title": joined(p.name for _, p in items[:3]) + ("…" if len(items) > 3 else ""),
-            "items": [{"product_id": p.id, "name": p.name, "amount_g": log.amount_g, "unit": log.unit, "qty": log.qty} for log, p in items],
+            "items": [{"product_id": p.id, "name": p.name, "amount_g": log.amount_g, **counted_for_current_product(log, p)} for log, p in items],
             **totals((p, log.amount_g) for log, p in items)})
     for s in await session.scalars(select(MealSet).where(MealSet.user_id == user.id)):
-        candidates.append({**(c := await set_out(session, user, s)), "title": f"☆ {c['name']}"})
+        known = await products(session, user, {i["product_id"] for i in s.items})
+        if len(known) < len({i["product_id"] for i in s.items}):
+            continue
+        items = []
+        for i in s.items:
+            p = known[i["product_id"]]
+            unit, qty = i.get("unit"), i.get("qty")
+            try:
+                validate_counted(product_out(p), i["amount_g"], unit, qty)
+            except HTTPException:
+                unit, qty = None, None
+            items.append({"product_id": p.id, "name": p.name, "amount_g": i["amount_g"], "unit": unit, "qty": qty})
+        candidates.append({"title": f"☆ {s.name}", "items": items,
+                           **totals((known[i["product_id"]], i["amount_g"]) for i in items)})
     fit = sorted((c for c in candidates if 0.35 * aim <= c["kcal"] <= 1.1 * aim and c["items"]),
                  key=lambda c: score(c, aim, protein_left if meal_type != "snack" else 0))[:3]
     if len(fit) < 3:  # little history yet: plain ideas fill the rest
@@ -332,7 +364,7 @@ class BatchItem(BaseModel):
     qty: float | None = Field(default=None, gt=0, le=5000)
 
 
-class BatchIn(BaseModel):
+class BatchIn(BulkFoodIn):
     meal_type: str
     snack_slot: str | None = Field(default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
     items: list[BatchItem] = Field(min_length=1, max_length=30)
@@ -342,22 +374,31 @@ class BatchIn(BaseModel):
 @router.post("/food-logs/batch")
 async def log_batch(body: BatchIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     """Several products into one meal at once (a suggested meal)."""
-    from backend.api.main import entry_time, meal_xp
+    from backend.api.main import entry_time
 
     if body.meal_type not in MEALS:
         raise HTTPException(422, "Неизвестный приём пищи")
     user = await get_or_create_user(tg, session)
+    key, replay = await begin_bulk(session, user.id, "batch", body)
+    if replay is not None:
+        return replay
     items = [(i.product_id, i.amount_g, i.unit, i.qty) for i in body.items]
     known = await products(session, user, {pid for pid, *_ in items})
     if any(pid not in known for pid, *_ in items):
         raise HTTPException(404, "Продукт не найден")
+    for pid, grams, unit, qty in items:
+        validate_counted(product_out(known[pid]), grams, unit, qty)
     when, day = entry_time(body.day, body.meal_type, body.snack_slot)
     logs = [FoodLog(user_id=user.id, product_id=pid, amount_g=g, unit=u, qty=q,
-                    meal_type=body.meal_type, **when) for pid, g, u, q in items]
+                    nutrition_snapshot=snapshot_product(known[pid]), meal_type=body.meal_type, **when) for pid, g, u, q in items]
     session.add_all(logs)
-    await session.commit()
-    xp = await meal_xp(session, user, day, body.meal_type)
-    return {"logged": len(items), "ids": [log.id for log in logs], "xp_awarded": xp}  # ids: "Отменить" deletes them
+    return await commit_bulk(session, user.id, key, logs, day, body.meal_type, "logged", legacy_ids=True)  # ids: "Отменить" deletes them
+
+
+@router.delete("/food-logs/bulk-by-request/{client_request_id}")
+async def cancel_food_bulk(client_request_id: UUID, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+    user = await get_or_create_user(tg, session)
+    return await cancel_bulk(session, user.id, str(client_request_id))
 
 
 # ---- "Как обычно": the meal the user eats again and again, logged in one tap from Home ----
@@ -407,7 +448,7 @@ async def usual_for(session: AsyncSession, user: User, meal_type: str) -> dict |
         return None
     items = sorted(items, key=lambda x: x[0].logged_at)
     return {"meal_type": meal_type, "title": ", ".join(p.name for _, p in items[:3]) + ("…" if len(items) > 3 else ""),
-            "items": [{"product_id": p.id, "name": p.name, "amount_g": log.amount_g, "unit": log.unit, "qty": log.qty} for log, p in items],
+            "items": [{"product_id": p.id, "name": p.name, "amount_g": log.amount_g, **counted_for_current_product(log, p)} for log, p in items],
             **totals((p, log.amount_g) for log, p in items)}
 
 

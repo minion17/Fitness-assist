@@ -4,9 +4,13 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { demoAchievements, demoFoodDay, demoMeasurements, profile } from './demo'
 const demoPrograms = () => import('./demoPrograms').then((m) => m.demoPrograms)
 import AiSummary from './AiSummary'
-import { cancel, CHANGED, enqueue, flush, pending, unreachable } from './offline'
+import { CHANGED, enqueue, flush, pending, pendingFoodEntries, pendingFoodUndoIds, hasUnownedQueue, rejectedFood, dismissRejectedFood, unreachable, submitBulkFood, submitBulkUndo } from './offline'
+import {makeFoodRequest,mergeProvisionalFood} from './foodRequest'
+import {accountOwner,readPrivate,writePrivate,removePrivate} from './accountCache'
 import { confirmClosing, keepAwake } from './device'
 import HomeScreenOffer from './HomeScreenOffer'
+import UpdateNotice from './UpdateNotice'
+import { mobileWarmAllowed } from './mobilePerf'
 import MascotSettings, { Mascot } from './Mascot'
 import { avatarChoice, readAvatarPick, readMascotSkin } from './mascotSkins'
 import BodyFigure from './BodyFigure'
@@ -22,6 +26,9 @@ import FirstSteps from './FirstSteps'
 import Quests, { type QuestWeek } from './Quests'
 import Faq from './Faq'
 import Habits, { type Habit } from './Habits'
+import HealthPreview from './HealthPreview'
+import { isLocalSleepDev } from './SleepDiary'
+import { markAppSleepPrompt } from './sleepPromptWindow'
 import { animate, morph, tabSwitch } from './motion'
 import Consent, { PrivacyCard, type ConsentState } from './Consent'
 import FeedbackCard from './Feedback'
@@ -31,7 +38,6 @@ import './Settings.css'
 import ReportCard from './Report'
 import { CoachAccess, CoachClients } from './Coach'
 import { canStory, shareStory } from './story'
-import WeekCard from './Week'
 import { loadSnapshot, saveSnapshot } from './snapshot'
 import { prefetchStats } from './stats'
 import Progress, { type Achievement } from './Progress'
@@ -149,20 +155,21 @@ const AVATAR_KEY = 'setly-avatar'
  * phone's network like telegram.org); photo_url is only the fallback. Kept on the phone for the next open. */
 function Avatar() {
   const nex = avatarChoice(readAvatarPick())
-  const [src, setSrc] = useState<string | null>(() => { try { return localStorage.getItem(AVATAR_KEY) } catch { return null } })
+  const [owner]=useState(accountOwner)
+  const [src, setSrc] = useState<string | null>(()=>readPrivate(AVATAR_KEY,null,owner))
   useEffect(() => {
     let stale = false
     apiBlob('/api/me/photo').then((b) => {
-      if (stale) return
+      if(stale||accountOwner()!==owner)return
       if (!b) { if (tgUser?.photo_url) setSrc((s) => s ?? tgUser!.photo_url!); return }
       const r = new FileReader()
       r.onload = () => {
         const url = String(r.result)
-        if (!stale) setSrc(url)
-        try { localStorage.setItem(AVATAR_KEY, url) } catch { /* too big or private mode */ }
+        if(stale||accountOwner()!==owner)return
+        setSrc(url);writePrivate(AVATAR_KEY,url,owner)
       }
       r.readAsDataURL(b)
-    }).catch(() => { if (!stale && tgUser?.photo_url) setSrc((s) => s ?? tgUser!.photo_url!) })
+    }).catch(() => { if (!stale && accountOwner()===owner && tgUser?.photo_url) setSrc((s) => s ?? tgUser!.photo_url!) })
     return () => { stale = true }
   }, [])
   if (nex) return <div className="avatar avatar-nex"><img src={nex.src} alt="" /></div>
@@ -230,7 +237,7 @@ function Profile({ synced, progress, data, onEdit, onGoal, activeGoal, top, shar
   synced: string; progress: Progress; data: ProfileData | null; onEdit: () => void; onGoal?: () => void; activeGoal?: string
   streak?: number; weights?: number[] // days in a row; recorded weights, oldest first
   top?: React.ReactNode; share?: React.ReactNode; help?: React.ReactNode; privacy?: React.ReactNode // coach board; coach + PDF; feedback; data
-  awards?: Achievement[]; onAwards?: () => void // unlocked badges as medals; the full list is in Прогресс → Награды
+  awards?: Achievement[]; onAwards?: () => void // unlocked badges as medals; the full list opens from the profile
   theme: ReturnType<typeof useTheme>
   canEdit: boolean
 }) {
@@ -242,6 +249,9 @@ function Profile({ synced, progress, data, onEdit, onGoal, activeGoal, top, shar
     : profile
   const [settings, setSettings] = useState(false) // reminders, look, data: a screen of their own, not the profile's tail
   const [mascotSettings, setMascotSettings] = useState(false)
+  const [healthOpen,setHealthOpen]=useState(false)
+  const localHealth=canEdit && isLocalSleepDev()
+  if (healthOpen && localHealth && tgUser) return <HealthPreview devId={tgUser.id} onBack={()=>setHealthOpen(false)}/>
   if (mascotSettings) return <MascotSettings onClose={() => setMascotSettings(false)} />
   if (settings) return (
     <>
@@ -276,7 +286,7 @@ function Profile({ synced, progress, data, onEdit, onGoal, activeGoal, top, shar
           <div className="profile-nex"><Mascot emotion="happy" /></div>
         </div>
         <LevelCard p={progress} />
-        {awards.some((a) => a.unlocked_at) && (
+        {awards.length > 0 && (
           <button className="medals" onClick={onAwards} aria-label="Все награды">
             <span className="profile-award-label"><Icon name="trophy" size={19} />Награды</span>
             {awards.filter((a) => a.featured && a.unlocked_at).sort((a, b) => b.unlocked_at!.localeCompare(a.unlocked_at!)).slice(0, 3).map((a) => (
@@ -310,6 +320,7 @@ function Profile({ synced, progress, data, onEdit, onGoal, activeGoal, top, shar
           углеводы {data.targets.carbs} г — это норма в «Питании» на сегодня.</p>}
       </>}
       </section>
+      {localHealth && <button className="card profile-settings-entry profile-health-entry" onClick={()=>setHealthOpen(true)}><Icon name="heart" size={23}/><span className="profile-health-copy"><b>Моё здоровье</b><small className="sub">Анализы и БАДы</small></span><Chevron dir="right"/></button>}
       <button className="card profile-settings-entry" onClick={() => morph(() => setSettings(true))}>
         <Icon name="settings" size={23} />
         <span><b>Настройки</b><small className="sub">{share ? 'Тренер, отчёт врачу, напоминания, NEX, оформление и данные' : 'Напоминания, NEX, оформление, данные и конфиденциальность'}</small></span><Chevron dir="right" />
@@ -325,7 +336,9 @@ export default function App() {
 
 function NextlyApp() {
   // the last server answer kept on this phone: the screen starts from it instead of zeros (see snapshot.ts)
-  const [boot] = useState(() => { const b = loadSnapshot<Bootstrap>(); return b && fresh(b) })
+  const [owner]=useState(accountOwner)
+  const [accountDeleted,setAccountDeleted]=useState(false)
+  const [boot] = useState(() => { const b = loadSnapshot<Bootstrap>(owner); return b && fresh(b) })
   const kcalRef = useRef<number | null>(null) // last known kcal, to notice the moment the norm is reached
   // the bot's buttons open the app on a tab: ?open=workout (today's workout), ?open=food (the diary)
   const [tab, setTab] = useState<Tab>(() => ({ workout: 'workouts', food: 'food', fasting: 'food', plan: 'food', renew: 'food', month: 'progress', coach: 'profile' } as Record<string, Tab>)[new URLSearchParams(window.location.search).get('open') ?? ''] ?? 'home')
@@ -340,18 +353,25 @@ function NextlyApp() {
   const [openAdaptiveFromProfile, setOpenAdaptiveFromProfile] = useState<'profile'|'onboarding'|null>(null)
   const [profileResult, setProfileResult] = useState<{ profile: ProfileData; recommendation: Recommendation | null } | null>(null)
   const [canEdit, setCanEdit] = useState(Boolean(boot))
-  const [foodDay, setFoodDay] = useState<FoodDay>(boot?.food_day ?? demoFoodDay)
+  // The morning window begins at app opening, even if a deep link opens another tab.
+  useEffect(()=>{
+    const mark=()=>{if(tg?.initData)markAppSleepPrompt()}
+    mark();document.addEventListener('visibilitychange',mark);window.addEventListener('focus',mark)
+    return()=>{document.removeEventListener('visibilitychange',mark);window.removeEventListener('focus',mark)}
+  },[])
+  const [foodDay, setFoodDay] = useState<FoodDay>(()=>boot?mergeProvisionalFood(boot.food_day,pendingFoodEntries(localDay()),pendingFoodUndoIds()):demoFoodDay)
   const [programs, setPrograms] = useState<Program[] | null>(boot?.programs ?? null)
   const [logs, setLogs] = useState<WorkoutLog[]>(boot?.workout_logs ?? [])
   // kept on the account (see /api/settings); localStorage only until the account loads
   const [programId, setProgramId] = useState<number | null>(() => {
-    try { return Number(localStorage.getItem(PROGRAM_KEY)) || null } catch { return null }
+    const v=readPrivate<number|null>(PROGRAM_KEY,null,owner);return Number.isSafeInteger(v)&&v!==0?v:null
   })
   const [toast, setToast] = useState<{ id: number; text: string; undo?: () => Promise<void> } | null>(null)
   const [usual, setUsual] = useState<Usual | null>(null) // "Как обычно" on Home
   const [invites, setInvites] = useState<Invites | null>(null) // friends' calls not answered yet
-  const [progressView, setProgressView] = useState<'friends' | undefined>(undefined)
+  const [progressView, setProgressView] = useState<'friends' | 'awards' | undefined>(undefined)
   const usualFor = useRef<number | null>(null) // food entries count the bootstrap brought «Как обычно» for
+  const [,refreshRejected]=useState(0)
   const [queued, setQueued] = useState(() => pending().length) // food logged offline, not sent yet
   const [dir, setDir] = useState(0) // the next screen slides in from the side of its tab
   const [xpFloat, setXpFloat] = useState<{ id: number; n: number } | null>(null)
@@ -369,7 +389,9 @@ function NextlyApp() {
   const [ach, setAch] = useState<{ items: Achievement[]; new: Achievement[]; freezes: number }>(boot ? { ...boot.achievements, new: [] } : { items: tg?.initData ? [] : demoAchievements, new: [], freezes: 0 })
   const [foodIntent, setFoodIntent] = useState<FoodIntent | null>(null)
   const [foodDate, setFoodDate] = useState('') // a past day open in the diary; '' = today
-  const [pastDay, setPastDay] = useState<FoodDay | null>(null)
+  const foodDateRef=useRef(foodDate);foodDateRef.current=foodDate
+  const [pastDay,setPastDay]=useState<FoodDay|null>(null)
+  const [pastUnavailable,setPastUnavailable]=useState(false)
   const [reward, setReward] = useState(false)
   const [loading, setLoading] = useState(!boot) // no data yet (first open, nothing kept on the phone)
   const [quests, setQuests] = useState<QuestWeek | null>(boot?.quests ?? null)
@@ -397,10 +419,10 @@ function NextlyApp() {
   // instantly on the next open, so numbers don't flash from 0 while the network catches up.
   // entries shown before the server confirmed them (tempId -> entry and its day): a refresh mid-way must not hide them
   const optimistic = useRef(new Map<number, { item: FoodItem; date: string }>())
-  const withOptimistic = useCallback((d: FoodDay, date: string): FoodDay => {
-    const extra = [...optimistic.current.values()].filter((o) => o.date === date && !d.items.some((i) => i.id === o.item.id)).map((o) => o.item)
-    return extra.length ? withItems(d, [...d.items, ...extra]) : d
-  }, [])
+  const withOptimistic = useCallback((d: FoodDay, date: string): FoodDay => mergeProvisionalFood(d,[
+    ...pendingFoodEntries(date),
+    ...[...optimistic.current.values()].filter(o=>o.date===date).map(o=>o.item)
+  ],pendingFoodUndoIds()),[])
 
   const apply = useCallback((b: Bootstrap) => {
     const u = b.auth
@@ -423,9 +445,9 @@ function NextlyApp() {
 
   const refreshJournal = useCallback(async () => {
     const b = await api<Bootstrap>(`/api/bootstrap?meal_type=${mealNow()}`, { method: 'POST' })
-    if (!b) return
+    if (!b||accountOwner()!==owner)return
     apply(b)
-    saveSnapshot(b)
+    saveSnapshot(b,owner)
   }, [apply])
 
   useEffect(() => {
@@ -443,7 +465,7 @@ function NextlyApp() {
     }
     api<Bootstrap>(`/api/bootstrap?meal_type=${mealNow()}`, { method: 'POST' })
       .then((b) => {
-        if (!b) return
+        if (!b||accountOwner()!==owner)return
         const u = b.auth
         setSynced('')
         setCanEdit(true)
@@ -454,7 +476,7 @@ function NextlyApp() {
         else if (local) api('/api/settings', putJson({ program_id: local })).catch(() => {}) // upload this device's choice once
         setEditing(!u.profile) // first visit: questionnaire before anything else
         apply(b)
-        saveSnapshot(b)
+        saveSnapshot(b,owner)
         prefetchStats()
       })
       .catch(() => { setSynced('Нет связи. Показываем сохранённое'); setOffline(snap ? 'saved' : 'demo'); if (!snap) demoPrograms().then(setPrograms) })
@@ -497,80 +519,109 @@ function NextlyApp() {
     setTimeout(() => setParty((p) => (p === id ? 0 : p)), 2200)
   }
 
-  const at = foodDate ? { day: foodDate } : {} // diary writes go to the day on screen
-  const loadPast = useCallback(async (d: string) => { const r = await api<FoodDay>(`/api/food-logs?day=${d}`); if (r) setPastDay(withOptimistic(r, d)) }, [withOptimistic])
-  useEffect(() => {
-    if (!foodDate) return
-    let stale = false
-    api<FoodDay>(`/api/food-logs?day=${foodDate}`).then((r) => { if (r && !stale) setPastDay(withOptimistic(r, foodDate)) }).catch(() => {})
-    return () => { stale = true }
-  }, [foodDate, withOptimistic])
+  const bulkRequests=useRef(new Map<string,Promise<unknown>>())
+  function bulkOnce<T>(key:string,run:()=>Promise<T>):Promise<T>{
+    const active=bulkRequests.current.get(key)
+    if(active)return active as Promise<T>
+    const task=Promise.resolve().then(run).catch(e=>{
+      if(unreachable(e))throw new Error('Связь прервалась. Проверь дневник перед повтором: запись могла сохраниться.')
+      throw e
+    }).finally(()=>bulkRequests.current.delete(key))
+    bulkRequests.current.set(key,task)
+    return task
+  }
+  const loadPast=useCallback(async(d:string)=>{
+    try{
+      const r=await api<FoodDay>(`/api/food-logs?day=${d}`)
+      if(!r)throw new Error('No response')
+      if(foodDateRef.current===d){setPastDay(withOptimistic(r,d));setPastUnavailable(false)}
+    }catch{if(foodDateRef.current===d)setPastUnavailable(true)}
+  },[withOptimistic])
+  useEffect(()=>{
+    if(!foodDate)return
+    setPastDay(withOptimistic({date:foodDate,items:[],totals:{kcal:0,protein_g:0,fat_g:0,carbs_g:0}},foodDate))
+    setPastUnavailable(true)
+    void loadPast(foodDate)
+  },[foodDate,withOptimistic,loadPast])
   async function refreshFood() {
     await refreshJournal()
     if (foodDate) await loadPast(foodDate)
   }
   function openDay(d: string) {
-    setPastDay(null)
-    setFoodDate(d === localDay() ? '' : d)
+    setPastDay(null);setPastUnavailable(d!==localDay())
+    const next=d===localDay()?'':d;foodDateRef.current=next;setFoodDate(next)
   }
 
   /** The entry shows in the diary at once (if the product is known — it always is from search, recent, favourites);
    * the server confirms in the background. No network: it waits in the offline queue; a refusal takes it back out. */
   /** Returns an undo: takes the entry back wherever it got to (on screen, in the offline queue, on the server). */
-  async function addFood(productId: number, grams: number, meal: MealType, slot?: string | null, counted?: { unit: string; qty: number }, name = ''): Promise<() => Promise<void>> {
-    const body = { product_id: productId, amount_g: grams, meal_type: meal, ...(slot ? { snack_slot: slot } : {}), ...(counted ?? {}), ...at }
-    const date = foodDate || localDay()
-    const p = known.get(productId)
-    const tempId = -Math.round(Date.now() * 1000 + Math.random() * 1000)
-    const show = (on: boolean) => {
-      const change = (d: FoodDay) => withItems(d, on ? [...d.items, optimistic.current.get(tempId)!.item] : d.items.filter((i) => i.id !== tempId))
-      if (foodDate) setPastDay((d) => d && change(d)); else setFoodDay(change)
+  async function addFood(productId:number,grams:number,meal:MealType,slot?:string|null,counted?:{unit:string;qty:number},name=''):Promise<()=>Promise<void>>{
+    const date=foodDate||localDay()
+    const body=makeFoodRequest(productId,grams,meal,slot,counted,date,localDay(),new Date().toTimeString().slice(0,5))
+    const p=known.get(productId)
+    const tempId=-Math.round(Date.now()*1000+Math.random()*1000)
+    const update=(change:(d:FoodDay)=>FoodDay)=>{
+      if(date===localDay())setFoodDay(d=>d.date===date||!d.date?change(d):d)
+      else setPastDay(d=>foodDateRef.current===date&&d?.date===date?change(d):d)
     }
-    if (p) {
-      const k = grams / 100
-      optimistic.current.set(tempId, { date, item: {
-        id: tempId, meal_type: meal, snack_slot: meal === 'snack' ? slot ?? new Date().toTimeString().slice(0, 5) : null, amount_g: grams,
-        logged_at: new Date().toISOString(), product: p, unit: counted?.unit ?? null, qty: counted?.qty ?? null,
-        kcal: p.kcal * k, protein_g: p.protein_g * k, fat_g: p.fat_g * k, carbs_g: p.carbs_g * k,
-      } })
-      show(true)
+    const remove=()=>{optimistic.current.delete(tempId);update(d=>withItems(d,d.items.filter(i=>i.id!==tempId&&i.client_request_id!==body.client_request_id)))}
+    let preview:FoodItem|undefined
+    if(p){
+      const k=grams/100
+      preview={id:tempId,client_request_id:body.client_request_id,meal_type:meal,snack_slot:body.snack_slot,amount_g:grams,
+        logged_at:new Date().toISOString(),product:p,unit:counted?.unit??null,qty:counted?.qty??null,
+        kcal:p.kcal*k,protein_g:p.protein_g*k,fat_g:p.fat_g*k,carbs_g:p.carbs_g*k}
+      optimistic.current.set(tempId,{date,item:preview})
+      update(d=>mergeProvisionalFood(d,[preview!]))
       haptic('success')
     }
-    let saved: number | null = null, undone = false
-    const drop = (id: number) => api(`/api/food-logs/${id}`, { method: 'DELETE' })
-    const undo = async () => {
-      undone = true
-      if (p && optimistic.current.has(tempId)) { show(false); optimistic.current.delete(tempId) }
-      cancel(tempId)
-      if (saved) await drop(saved)
-      await refreshFood()
-    }
-    const send = async () => {
-      let r: { id: number; xp_awarded: number } | null
-      try {
-        r = await api<{ id: number; xp_awarded: number }>('/api/food-logs', postJson(body))
-      } catch (e) {
-        if (!unreachable(e)) {
-          if (p) { show(false); optimistic.current.delete(tempId) }
-          throw e
-        }
-        // keep the day and the snack's time as of now: it may be sent tomorrow
-        enqueue({ path: '/api/food-logs', kind: 'food', name, local: tempId, body: { day: localDay(), ...body, ...(meal === 'snack' && !slot ? { snack_slot: new Date().toTimeString().slice(0, 5) } : {}) } })
-        setQueued(pending().length)
-        flash('Нет связи. Запишем, как только она появится')
-        return
+    const dropPath='/api/food-logs/by-request/'+body.client_request_id
+    const undo=async()=>{
+      const stillQueued=pending().some(j=>j.body?.client_request_id===body.client_request_id)
+      if(stillQueued){
+        if(!enqueue({path:dropPath,method:'DELETE',kind:'food',name:name||p?.name,foodInfo:{date,grams}}))throw new Error('Не удалось сохранить отмену офлайн')
+        setQueued(pending().length);remove();return
       }
-      optimistic.current.delete(tempId)
-      saved = r?.id ?? null
-      if (undone && saved) { await drop(saved); return } // taken back while it was on its way
-      if (!p) haptic('success')
-      await refreshFood()
-      if (r?.xp_awarded || !p) flash(r?.xp_awarded ? `Добавлено · +${r.xp_awarded} XP` : 'Добавлено')
+      try{await api(dropPath,{method:'DELETE'})}catch(e){
+        if(!unreachable(e))throw e
+        if(!enqueue({path:dropPath,method:'DELETE',kind:'food',name:name||p?.name,foodInfo:{date,grams}}))throw new Error('Не удалось сохранить отмену офлайн')
+        setQueued(pending().length)
+      }
+      remove()
+      await refreshFood().catch(()=>{})
     }
-    if (!p) { await send(); return undo }
-    flash('Добавлено')
-    send().catch((e) => flash(e instanceof Error && e.message ? e.message : 'Не добавилось. Попробуй ещё раз'))
+    let r:(FoodItem&{xp_awarded:number})|null
+    try{
+      r=await api<FoodItem&{xp_awarded:number}>('/api/food-logs',postJson(body))
+      if(!r?.id)throw new Error('Нет подтверждения записи')
+    }catch(e){
+      if(!unreachable(e)){remove();throw e}
+      const q=enqueue({path:'/api/food-logs',kind:'food',name:name||p?.name,local:tempId,body,
+        ...(preview?{foodPreview:{date,item:preview}}:{})})
+      if(!q){remove();throw new Error('Не удалось сохранить запись офлайн')}
+      optimistic.current.delete(tempId);setQueued(pending().length)
+      flash('Нет связи. Запишем, как только она появится')
+      return undo
+    }
+    optimistic.current.delete(tempId)
+    const accepted=r.product?r:preview?{...preview,id:r.id}:null
+    if(accepted)update(d=>withItems(d,[...d.items.filter(i=>i.id!==tempId&&i.id!==accepted.id&&i.client_request_id!==body.client_request_id),accepted]))
+    if(!p)haptic('success')
+    flash(r.xp_awarded?`Добавлено · +${r.xp_awarded} XP`:'Добавлено')
+    await refreshFood().catch(()=>{})
     return undo
+  }
+
+  function flashBulk(text:string,requestId:string,date:string){
+    const owner=accountOwner()
+    flashUndo(text,async()=>{
+      if(accountOwner()!==owner)throw new Error('Аккаунт изменился')
+      const undo=await submitBulkUndo(requestId,date,api)
+      if(undo.queued){flash('Отмена ждёт связи · отправим автоматически');return}
+      await refreshJournal().catch(()=>{})
+      if(foodDateRef.current)await loadPast(foodDateRef.current).catch(()=>{})
+      flash('Отменено')
+    })
   }
 
   /** "Повторить вчерашний завтрак": the meal of this hour is empty today and was logged yesterday. */
@@ -582,58 +633,90 @@ function NextlyApp() {
   }
 
   async function copyMeal(fromDay: string, meal: MealType) {
-    const r = await api<{ copied: number; xp_awarded: number }>('/api/food-logs/copy', postJson({ from_day: fromDay, meal_type: meal, ...(at.day ? { to_day: at.day } : {}) }))
-    await refreshFood()
-    flash(r?.xp_awarded ? `Повторено · +${r.xp_awarded} XP` : 'Повторено')
+    const date=foodDate||localDay()
+    return bulkOnce(`copy:${date}:${fromDay}:${meal}`,async()=>{
+    const result=await submitBulkFood('/api/food-logs/copy',{from_day:fromDay,meal_type:meal,to_day:date},'Повтор приёма пищи',api)
+    if(result.queued){flashBulk('Повтор ждёт связи · отправим автоматически',result.requestId,date);return}
+    const r=result.value
+    await refreshFood().catch(()=>{})
+    flashBulk(r.xp_awarded ? `Повторено · +${r.xp_awarded} XP` : 'Повторено',result.requestId,date)
+    })
   }
 
   async function logSet(setId: number, meal: MealType, slot: string | null) {
-    const r = await api<{ logged: number; xp_awarded: number }>(`/api/meal-sets/${setId}/log`, postJson({ meal_type: meal, snack_slot: slot, ...at }))
-    await refreshFood()
-    flash(r?.xp_awarded ? `Набор добавлен · +${r.xp_awarded} XP` : 'Набор добавлен')
+    const date=foodDate||localDay()
+    return bulkOnce(`set:${date}:${setId}:${meal}:${slot??''}`,async()=>{
+    const result=await submitBulkFood(`/api/meal-sets/${setId}/log`,{meal_type:meal,snack_slot:slot,day:date},'Набор продуктов',api)
+    if(result.queued){flashBulk('Набор ждёт связи · отправим автоматически',result.requestId,date);return 'queued' as const}
+    const r=result.value
+    await refreshFood().catch(()=>{})
+    flashBulk(r.xp_awarded ? `Набор добавлен · +${r.xp_awarded} XP` : 'Набор добавлен',result.requestId,date)
+    })
   }
 
   async function logBatch(meal: MealType, items: { product_id: number; amount_g: number }[]) {
-    const r = await api<{ logged: number; xp_awarded: number }>('/api/food-logs/batch', postJson({ meal_type: meal, items, ...at }))
-    await refreshFood()
-    flash(r?.xp_awarded ? `Записано · +${r.xp_awarded} XP` : 'Записано')
+    const date=foodDate||localDay()
+    return bulkOnce(`batch:${date}:${meal}:${JSON.stringify(items)}`,async()=>{
+    const result=await submitBulkFood('/api/food-logs/batch',{meal_type:meal,items,day:date},'Блюдо NEX',api)
+    if(result.queued){flashBulk('Блюдо ждёт связи · отправим автоматически',result.requestId,date);return}
+    const r=result.value
+    await refreshFood().catch(()=>{})
+    flashBulk(r.xp_awarded ? `Записано · +${r.xp_awarded} XP` : 'Записано',result.requestId,date)
+    })
   }
 
-  async function aiMealDone(xpAwarded: number) {
-    await refreshJournal()
-    flash(xpAwarded ? `Добавлено · +${xpAwarded} XP` : 'Добавлено')
+  async function aiMealDone(xpAwarded:number,requestId?:string,queued?:boolean,date=localDay()) {
+    if(!queued)await refreshJournal().catch(()=>{})
+    const text=queued?'Блюдо ждёт связи · отправим автоматически':xpAwarded?`Добавлено · +${xpAwarded} XP`:'Добавлено'
+    if(requestId)flashBulk(text,requestId,date);else flash(text)
   }
 
   async function changeGrams(id: number, grams: number) {
     await api(`/api/food-logs/${id}`, { ...postJson({ amount_g: grams }), method: 'PATCH' })
-    await refreshFood()
+    await refreshFood().catch(()=>{})
   }
 
   async function moveFood(id: number, meal: MealType) {
     await api(`/api/food-logs/${id}`, { ...postJson({ meal_type: meal }), method: 'PATCH' })
-    await refreshFood()
+    await refreshFood().catch(()=>{})
     flash(`Перенесено в «${MEALS[meal]}»`)
   }
 
   /** "Скопировать на сегодня" from a past day of the diary. */
-  async function copyToToday(item: FoodItem) {
-    const r = await api<{ xp_awarded: number }>('/api/food-logs', postJson({ product_id: item.product.id, amount_g: item.amount_g, meal_type: item.meal_type,
-      ...(item.unit && item.qty ? { unit: item.unit, qty: item.qty } : {}) }))
-    await refreshJournal()
-    flash(r?.xp_awarded ? `Скопировано на сегодня · +${r.xp_awarded} XP` : 'Скопировано на сегодня')
+  async function copyToToday(item:FoodItem){
+    const date=localDay()
+    return bulkOnce(`copyItem:${date}:${item.id}`,async()=>{
+    const body={...makeFoodRequest(item.product.id,item.amount_g,item.meal_type,item.snack_slot,item.unit&&item.qty?{unit:item.unit,qty:item.qty}:undefined,date,date,new Date().toTimeString().slice(0,5)),copy_from_log_id:item.id}
+    try{
+      const r=await api<FoodItem&{xp_awarded:number}>('/api/food-logs',postJson(body))
+      if(!r?.id)throw new Error('Нет подтверждения записи')
+      await refreshJournal().catch(()=>{})
+      flash(r.xp_awarded?`Скопировано на сегодня · +${r.xp_awarded} XP`:'Скопировано на сегодня')
+    }catch(e){
+      if(!unreachable(e))throw e
+      const local=-Math.round(Date.now()*1000+Math.random()*1000)
+      const preview={...item,id:local,client_request_id:body.client_request_id,snack_slot:body.snack_slot,logged_at:new Date().toISOString()}
+      if(!enqueue({path:'/api/food-logs',kind:'food',name:item.product.name,local,body,foodPreview:{date,item:preview}}))throw new Error('Не удалось сохранить копию офлайн')
+      setFoodDay(d=>mergeProvisionalFood(d,[preview]));setQueued(pending().length);flash('Нет связи. Копия ждёт отправки')
+    }
+    })
   }
 
   /** Deleted at once; "Отменить" puts the same entry back (same meal, snack, day, amount). */
   async function deleteFood(id: number) {
+    return bulkOnce(`deleteFood:${id}`,async()=>{
     const item = (foodDate ? pastDay : foodDay)?.items.find((i) => i.id === id)
-    const where = at
+    const originalDay=foodDate||localDay()
     const drop = (d: FoodDay) => withItems(d, d.items.filter((i) => i.id !== id)) // gone at once; the server follows
     if (foodDate) setPastDay((d) => d && drop(d)); else setFoodDay(drop)
-    try { await api(`/api/food-logs/${id}`, { method: 'DELETE' }) } finally { refreshFood().catch(() => {}) }
-    if (item) flashUndo(`Удалено: ${item.product.name}`, async () => {
-      await api('/api/food-logs', postJson({ product_id: item.product.id, amount_g: item.amount_g, meal_type: item.meal_type, ...where,
-        ...(item.snack_slot ? { snack_slot: item.snack_slot } : {}), ...(item.unit && item.qty ? { unit: item.unit, qty: item.qty } : {}) }))
+    try{await api(`/api/food-logs/${id}`,{method:'DELETE'})}catch(e){
+      if(item){const restore=(d:FoodDay)=>withItems(d,[...d.items.filter(i=>i.id!==id),item]);if(originalDay===localDay())setFoodDay(restore);else setPastDay(d=>d?.date===originalDay?restore(d):d)}
+      flash('Не удалось удалить запись. Попробуй ещё раз');throw e
+    }finally{void refreshFood().catch(()=>{})}
+    if(item)flashUndo(`Удалено: ${item.product.name}. Отмена создаст новую запись по текущим КБЖУ продукта.`,async()=>{
+      await api('/api/food-logs',postJson(makeFoodRequest(item.product.id,item.amount_g,item.meal_type,item.snack_slot,item.unit&&item.qty?{unit:item.unit,qty:item.qty}:undefined,originalDay,localDay(),new Date().toTimeString().slice(0,5))))
       await refreshFood()
+    })
     })
   }
 
@@ -650,17 +733,41 @@ function NextlyApp() {
     const send = async () => {
       if (busy || !pending().length) return
       busy = true
-      const n = await flush((path, init) => api(path, init)).finally(() => { busy = false })
+      const owner=accountOwner()
+      const beforeRejected=new Set(rejectedFood(owner).map(r=>r.key))
+      const before=pending().map(j=>j.queueKey).join('|')
+      const confirmed: {date:string;item:FoodItem}[]=[]
+      const removed=new Set<string>()
+      const n=await flush(async(path,init)=>{
+        const r=await api<FoodItem>(path,init)
+        if(path==='/api/food-logs'){if(!r?.id)throw new Error('Нет подтверждения записи');if(r.product){const body=JSON.parse(String(init.body));confirmed.push({date:body.day??localDay(),item:r})}}
+        if(path.startsWith('/api/food-logs/by-request/')&&init.method==='DELETE')removed.add(path.split('/').at(-1)!)
+        return r
+      }).finally(()=>{busy=false})
+      if(accountOwner()!==owner)return
       setQueued(pending().length)
-      if (n) { await refreshJournal().catch(() => {}); flash(`Отправлено записей: ${n}`) }
+      const refused=rejectedFood(owner).filter(r=>!beforeRejected.has(r.key)).length
+      if(before!==pending().map(j=>j.queueKey).join('|')||n||refused){
+        const reconcile=(d:FoodDay)=>{
+          const day=d.date||localDay()
+          const hidden=new Set([...removed,...pendingFoodUndoIds()])
+          let next=withItems(d,d.items.filter(i=>(i.id>=0||optimistic.current.has(i.id))&&(!i.client_request_id||!hidden.has(i.client_request_id))))
+          next=mergeProvisionalFood(next,confirmed.filter(x=>x.date===day).map(x=>x.item),hidden)
+          return withOptimistic(next,day)
+        }
+        setFoodDay(reconcile);setPastDay(d=>d&&reconcile(d))
+        await refreshJournal().catch(()=>{});if(foodDateRef.current)await loadPast(foodDateRef.current).catch(()=>{})
+        if(refused)flash(`Не удалось обработать записей питания: ${refused}. Причины в Питании`)
+        else if(n)flash(`Отправлено записей: ${n}`)
+      }
     }
     send()
-    const count = () => setQueued(pending().length)
+    const count = () => {setQueued(pending().length);refreshRejected(n=>n+1)}
     window.addEventListener(CHANGED, count)
     window.addEventListener('online', send)
     const timer = setInterval(send, 30_000)
     return () => { window.removeEventListener(CHANGED, count); window.removeEventListener('online', send); clearInterval(timer) }
-  }, [canEdit, refreshJournal])
+  }, [canEdit, refreshJournal, loadPast, withOptimistic])
 
   useEffect(() => {
     if (!canEdit || usualFor.current === foodDay.items.length) return // the bootstrap brought it for this day
@@ -670,13 +777,15 @@ function NextlyApp() {
   }, [canEdit, foodDay.items.length])
 
   async function logUsual(u: Usual) {
-    const r = await api<{ ids: number[]; xp_awarded: number }>('/api/food-logs/batch', postJson({ meal_type: u.meal_type, items: u.items }))
+    const date=localDay()
+    return bulkOnce(`usual:${date}:${u.meal_type}:${JSON.stringify(u.items)}`,async()=>{
+    const result=await submitBulkFood('/api/food-logs/batch',{meal_type:u.meal_type,items:u.items,day:date},'Обычный приём пищи',api)
+    if(result.queued){setUsual(null);flashBulk('Приём пищи ждёт связи · отправим автоматически',result.requestId,date);return}
+    const r=result.value
     haptic('success')
     setUsual(null)
-    await refreshJournal()
-    flashUndo(r?.xp_awarded ? `Записано · +${r.xp_awarded} XP` : 'Записано', async () => {
-      await Promise.all((r?.ids ?? []).map((id) => api(`/api/food-logs/${id}`, { method: 'DELETE' })))
-      await refreshJournal()
+    await refreshJournal().catch(()=>{})
+    flashBulk(r.xp_awarded ? `Записано · +${r.xp_awarded} XP` : 'Записано',result.requestId,date)
     })
   }
 
@@ -740,7 +849,7 @@ function NextlyApp() {
   function selectProgram(id: number | null, sync = true) {
     setProgramId(id)
     if (sync) api('/api/settings', putJson({ program_id: id })).catch(() => {})
-    try { if (id) localStorage.setItem(PROGRAM_KEY, String(id)); else localStorage.removeItem(PROGRAM_KEY) } catch { /* private mode */ }
+    if(accountOwner()===owner){if(id)writePrivate(PROGRAM_KEY,id,owner);else removePrivate(PROGRAM_KEY,owner)}
   }
 
   const program = programs?.find((p) => p.id === programId)
@@ -761,11 +870,13 @@ function NextlyApp() {
     })
   }
   useEffect(() => {
-    // the other tabs' code loads while the phone is idle: the first switch to them doesn't wait for the network
-    const load = () => { import('./Workouts'); import('./MealPlan'); import('./MealDay'); import('./mealCatalog') }
-    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number }
+    // Warm only the most-used lazy screen on a good link. The service worker
+    // keeps immutable files for offline use; compile the large meal catalogue on demand.
+    if (!mobileWarmAllowed()) return
+    const load = () => { if (mobileWarmAllowed()) void import('./Workouts').catch(() => {}) }
+    const w = window as unknown as { requestIdleCallback?: (cb: () => void) => number; cancelIdleCallback?: (id: number) => void }
     const id = w.requestIdleCallback ? w.requestIdleCallback(load) : window.setTimeout(load, 1500)
-    return () => { if (!w.requestIdleCallback) clearTimeout(id) }
+    return () => { if (w.requestIdleCallback) w.cancelIdleCallback?.(id); else clearTimeout(id) }
   }, [])
 
   async function saveProfile(p: ProfileData) {
@@ -794,6 +905,8 @@ function NextlyApp() {
   useEffect(() => {
     if (tab !== 'workouts' && !profileResult) {setOpenAdaptiveFromProfile(null);setOpenProgramsFromProfile(false)}
   }, [tab, profileResult])
+
+  if(accountDeleted)return <div className="app"><main className="screen"><h1>Аккаунт удалён</h1><p>Данные аккаунта удалены с сервера. Чтобы начать заново, открой NEXTLY из Telegram.</p><button className="btn" onClick={()=>tg?.close?.()}>Закрыть</button></main></div>
 
   if (profileResult) {
     const targets = profileResult.profile.targets_base ?? profileResult.profile.targets
@@ -841,12 +954,13 @@ function NextlyApp() {
           <Habits habits={habits} onChange={habitsChanged} onQueued={() => setQueued(pending().length)} onBack={() => setHabitsOpen(false)} />
         )}
         {tab === 'home' && faqOpen && <Faq onBack={() => { setFaqOpen(false); window.scrollTo(0, 0) }} />}
+        {tab === 'home' && !faqOpen && !(habitsOpen && canEdit) && <UpdateNotice />}
         {tab === 'home' && !faqOpen && !(habitsOpen && canEdit) && (
           <Home onFaq={() => { setFaqOpen(true); window.scrollTo(0, 0) }} loading={loading} name={name} level={xp.level} boostUntil={boostUntil} streak={week.streak} targets={me?.targets} day={foodDay} program={program} trainingDays={me?.training_days} yesterday={week.days.length > 1 ? week.days[week.days.length - 2] : null} logs={logs}
             water={water} aiEnabled={aiEnabled} canEdit={canEdit} tTip={me?.t_tip}
             onFood={(i) => { go('food'); setFoodIntent(i) }} onNutrition={() => go('food')} onWorkouts={() => go('workouts')} onWater={changeWater}
             quests={canEdit && quests && <Quests week={quests} />}
-            onHabits={canEdit ? () => { setHabitsOpen(true); window.scrollTo(0, 0) } : undefined} habitsDone={[habits.filter((h) => h.done).length, habits.length]}
+            onHabits={canEdit ? () => { setHabitsOpen(true); window.scrollTo(0, 0) } : undefined} habitsDone={[habits.filter((h) => h.done).length, habits.length]} habits={habits}
             weight={canEdit && <QuickWeight measurements={measurements} onSave={saveMeasurement} goal={me?.target_weight_kg} />}
             repeat={canEdit && !usual ? repeatOffer() : null}
             usual={canEdit && usual ? { meal: MEALS[usual.meal_type], title: usual.title, kcal: usual.kcal, run: () => logUsual(usual).catch(() => flash('Не записалось. Попробуй ещё раз')) } : null}
@@ -867,7 +981,7 @@ function NextlyApp() {
             ]} /></>} />
         )}
         {tab === 'food' && <Food day={foodDate ? pastDay ?? { date: foodDate, items: [], totals: { kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0 } } : foodDay}
-          date={foodDate || localDay()} onDate={openDay} queued={queued} onMove={moveFood} onCopyToday={copyToToday} targets={me?.targets} canEdit={canEdit} healthConsent={consent?.health} profile={me} onAdd={addFood} onDelete={deleteFood} onGrams={changeGrams} aiEnabled={aiEnabled} onAiDone={aiMealDone} intent={foodIntent} onCopy={copyMeal} onLogSet={logSet} onSaved={flash} onLogBatch={logBatch} onPlanLogged={refreshJournal} />}
+          date={foodDate || localDay()} onDate={openDay} queued={queued} legacyQueued={canEdit&&hasUnownedQueue()} pastIncomplete={!!foodDate&&pastUnavailable} rejected={canEdit?rejectedFood():[]} onDismissRejected={dismissRejectedFood} onMove={moveFood} onCopyToday={copyToToday} targets={me?.targets} canEdit={canEdit} healthConsent={consent?.health} profile={me} onAdd={addFood} onDelete={deleteFood} onGrams={changeGrams} aiEnabled={aiEnabled} onAiDone={aiMealDone} intent={foodIntent} onCopy={copyMeal} onLogSet={logSet} onSaved={flash} onLogBatch={logBatch} onPlanLogged={refreshJournal} />}
         {tab === 'workouts' && (
           <Suspense fallback={<Skeletons rows={3} />}>
           <BodySex value={me?.sex ?? 'male'}><Workouts programs={programs} logs={logs} programId={programId} onSelectProgram={selectProgram} recommended={recommended}
@@ -880,7 +994,7 @@ function NextlyApp() {
           </Suspense>
         )}
         {tab === 'progress' && (
-          <Progress start={progressView} onTitle={async code => {
+          <Progress start={progressView} onAwardsClose={() => {setProgressView(undefined);go('profile')}} onTitle={async code => {
             await api('/api/achievements/title', putJson({ code }))
             setAch(a => ({ ...a, items: a.items.map(i => ({ ...i, title_selected: i.code === code })) }))
           }} onShowcase={async (codes, pinned) => {
@@ -888,10 +1002,8 @@ function NextlyApp() {
             setAch(a => ({ ...a, items: a.items.map(i => ({ ...i, pinned: i.code === pinned, featured: codes.includes(i.code) })) }))
           }} canEdit={canEdit} achievements={ach.items} freezes={ach.freezes}
             weightGoal={me?.target_weight_kg}
-            top={<>{week.days.length === 7 && <WeekCard week={week.days} goal={(me?.targets_base ?? me?.targets)?.calories ?? 2000}
-              norm={week.days.filter((d) => { const g = d.goal ?? (me?.targets_base ?? me?.targets)?.calories; return g && Math.abs(d.kcal - g) <= 0.1 * g }).length}
-              onRecap={canEdit ? () => setRecapAsked(true) : undefined} />}
-              {aiEnabled && <AiSummary />}</>}
+            onRecap={canEdit && week.days.length===7 ? () => setRecapAsked(true) : undefined}
+            top={aiEnabled && <AiSummary /> }
             bodyTop={canEdit && me && <EnergyCard calories={(me.targets_base ?? me.targets)?.calories} onNormChanged={() => {
               api<ProfileData>('/api/profile').then((p) => p && setMe(p)).catch(() => {})
             }} />}
@@ -902,9 +1014,9 @@ function NextlyApp() {
             weights={[...measurements].filter(m => m.weight_kg != null).sort((a, b) => a.measured_on.localeCompare(b.measured_on)).map(m => m.weight_kg as number)} onEdit={() => setEditing(true)} theme={theme} canEdit={canEdit}
             activeGoal={me ? trainingGoalTitle(me.goal,program?.training_context?.request?.goal) : undefined}
             onGoal={me?()=>{setOpenAdaptiveFromProfile('profile');go('workouts')}:undefined}
-            awards={ach.items} onAwards={() => { try { sessionStorage.setItem('setly-progress-part', 'awards') } catch { /* private mode */ } go('progress') }}
+            awards={ach.items} onAwards={() => { setProgressView('awards'); go('progress') }}
             top={canEdit && <CoachClients />} share={canEdit && <ShareProgress />} help={canEdit && <FeedbackCard />}
-            privacy={canEdit && consent && <PrivacyCard consent={consent} onHealth={(health) => {
+            privacy={canEdit && consent && <PrivacyCard consent={consent} onDeleted={()=>{setCanEdit(false);setAccountDeleted(true);setQueued(0)}} onHealth={(health) => {
               setConsent({ ...consent, health })
               if (!health && me) setMe({ ...me, allergies: [], injury: null })
             }} />} />
@@ -955,7 +1067,7 @@ function NextlyApp() {
 
 /** Above the tab bar while a workout is left open: its name, the time since the start (or the rest left), back in one tap. */
 function ActiveWorkoutBar({ onOpen }: { onOpen: () => void }) {
-  const [a, setA] = useState(loadActive)
+  const [a, setA] = useState(()=>loadActive())
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     const sync = () => setA(loadActive())

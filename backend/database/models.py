@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from sqlalchemy import ARRAY, BigInteger, Boolean, Date, DateTime, Float, ForeignKey, Index, Integer, JSON, SmallInteger, String, Text, UniqueConstraint, func
+from sqlalchemy import ARRAY, BigInteger, Boolean, Date, DateTime, FetchedValue, Float, ForeignKey, Index, Integer, JSON, SmallInteger, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.database.db import Base
@@ -255,6 +255,9 @@ class FoodLog(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     product_id: Mapped[int] = mapped_column(ForeignKey("products.id"))
     amount_g: Mapped[float] = mapped_column(Float)
+    # Frozen per-100 g values and presentation fields at logging time.
+    nutrition_snapshot: Mapped[dict | None] = mapped_column(JSON(none_as_null=True), server_default=FetchedValue())
+    client_request_id: Mapped[str | None] = mapped_column(String(36))
     unit: Mapped[str | None] = mapped_column(String(12))  # how it was entered, for display: 2 "шт" = amount_g grams
     qty: Mapped[float | None] = mapped_column(Float)
     meal_type: Mapped[str] = mapped_column(String(20))  # breakfast | lunch | dinner | snack
@@ -262,6 +265,23 @@ class FoodLog(Base):
     snack_slot: Mapped[str | None] = mapped_column(String(5))
     logged_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
     product: Mapped[Product] = relationship()
+
+
+class FoodRequestCancellation(Base):
+    __tablename__ = "food_request_cancellations"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    request_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    cancelled_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
+
+
+class FoodBulkRequest(Base):
+    """Immutable receipt: one user/UUID across the bulk diary endpoints, retained until account deletion."""
+    __tablename__ = "food_bulk_requests"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    request_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    fingerprint: Mapped[str] = mapped_column(String(64))
+    receipt: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class FavoriteProduct(Base):
@@ -331,6 +351,7 @@ class DailyCheckin(Base):
     sleep: Mapped[int | None] = mapped_column(SmallInteger)  # 1: <6 h, 2: 6–7, 3: 7–8, 4: 8+
     energy: Mapped[int | None] = mapped_column(SmallInteger)  # 1 low, 2 ok, 3 high
     quality: Mapped[int | None] = mapped_column(SmallInteger)  # sleep quality: 1 poor, 2 so-so, 3 good
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # first completed entry, never extended by edits
 
 
 class FastingPlan(Base):
@@ -778,3 +799,15 @@ class Feedback(Base):
     text: Mapped[str] = mapped_column(Text)
     product_id: Mapped[int | None] = mapped_column(ForeignKey("products.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class HealthDiaryRecord(Base):
+    """Local synthetic diary, isolated by owner. Never include in trainer/report queries."""
+    __tablename__ = 'health_diary_records'
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'), primary_key=True)
+    consent_version: Mapped[str] = mapped_column(String(32))
+    consent_id: Mapped[str] = mapped_column(String(36))
+    consent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    labs: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)
+    supplements: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)
+    intakes: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)

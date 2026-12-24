@@ -34,6 +34,7 @@ export default function Body({ measurements, canEdit, onSave, onDelete, hideWeig
 }) {
   const [adding, setAdding] = useState(false)
   const [confirm, setConfirm] = useState<number | null>(null)
+  const [historyLimit, setHistoryLimit] = useState(10)
   const trend = weightTrend(measurements)
   const latest = latestValues(measurements)
   const weights = measurements.filter((m) => m.weight_kg !== null).slice(0, 30).reverse().map((m) => m.weight_kg!)
@@ -50,39 +51,44 @@ export default function Body({ measurements, canEdit, onSave, onDelete, hideWeig
       </section>}
 
       <section className="card body-measures">
-        <h2>Параметры тела</h2>
+        <div className="card-head"><h2>Параметры тела</h2><Icon name="scale" size={22}/></div>
         <div className="body-measures-grid">
-          {MEASURES.filter((m) => m.key !== 'weight_kg').map((m) => (
-            <div className="row" key={m.key}>
-              <div className="row-main row-title">{m.label}</div>
-              <div className="row-end">{latest[m.key] ? `${ru(latest[m.key]!.value)} ${m.unit}` : <span className="sub">нет записи</span>}</div>
+          {MEASURES.filter((m) => m.key !== 'weight_kg').map((m) => {
+            const last = latest[m.key]
+            return <div className="body-metric" key={m.key}>
+              <span>{m.label}</span>
+              {last ? <strong>{ru(last.value)}<small>{m.unit}</small></strong> : <strong className="body-metric-empty">—</strong>}
+              {last && last.on !== measurements[0]?.measured_on && <small className="body-metric-date">{dateRu(last.on)}</small>}
             </div>
-          ))}
+          })}
         </div>
         {canEdit
-          ? <button className="btn btn-ghost" onClick={() => setAdding(true)}>+ Добавить замер</button>
+          ? <button className="btn btn-ghost body-add-measure" onClick={() => setAdding(true)}>+ Добавить замер</button>
           : <span className="sub">Демо-режим: замеры сохраняются, только если открыть приложение из Telegram.</span>}
       </section>
 
       {measurements.length > 0 && (
         <section className="card body-history">
-          <h2>История замеров</h2>
-          <div className="list">
-            {measurements.slice(0, 10).map((m) => (
-              <div className="row" key={m.id}>
-                <div className="row-main">
-                  <div className="row-title">{dateRu(m.measured_on)}</div>
-                  <div className="row-sub">{MEASURES.filter((x) => m[x.key] != null).map((x) => `${x.label} ${m[x.key]} ${x.unit}`).join(' · ')}</div>
+          <div className="card-head"><h2>История замеров</h2><span className="body-history-count">{measurements.length}</span></div>
+          <div className="body-history-list">
+            {measurements.slice(0, historyLimit).map((m) => (
+              <article className="body-history-entry" role="group" aria-label={`Замер за ${dateRu(m.measured_on)}`} key={m.id}>
+                <div className="body-history-head">
+                  <time dateTime={m.measured_on}>{dateRu(m.measured_on)}</time>
+                  {m.weight_kg != null && <span className="body-history-weight">{ru(m.weight_kg)}<small>кг</small></span>}
+                  {canEdit && confirm !== m.id && <button className="icon-btn body-history-delete" aria-label={`Удалить замер за ${dateRu(m.measured_on)}`} onClick={() => setConfirm(m.id)}><Icon name="close" size={18}/></button>}
                 </div>
-                {canEdit && (confirm === m.id ? (
-                  <div className="confirm">
-                    <button className="link danger" onClick={() => onDelete(m.id).finally(() => setConfirm(null))}>Удалить</button>
-                    <button className="link" onClick={() => setConfirm(null)}>Отмена</button>
-                  </div>
-                ) : <button className="icon-btn" aria-label={`Удалить замер за ${dateRu(m.measured_on)}`} onClick={() => setConfirm(m.id)}>✕</button>)}
-              </div>
+                {MEASURES.some(x=>x.key!=='weight_kg'&&m[x.key]!=null) && <div className="body-history-metrics">
+                  {MEASURES.filter(x=>x.key!=='weight_kg'&&m[x.key]!=null).map(x=><div key={x.key}><span>{x.label}</span><b>{ru(m[x.key]!)}<small>{x.unit}</small></b></div>)}
+                </div>}
+                {canEdit && confirm === m.id && <div className="body-history-confirm">
+                  <span>Удалить этот замер?</span><button className="link" onClick={() => setConfirm(null)}>Отмена</button>
+                  <button className="link danger" onClick={() => onDelete(m.id).finally(() => setConfirm(null))}>Удалить</button>
+                </div>}
+              </article>
             ))}
           </div>
+          {measurements.length>historyLimit && <button className="link body-history-more" onClick={()=>setHistoryLimit(n=>n+10)}>Показать ещё {Math.min(10,measurements.length-historyLimit)} <Icon name="more" size={19}/></button>}
         </section>
       )}
 

@@ -4,13 +4,15 @@ import { useEffect, useState } from 'react'
 import { haptic } from './haptics'
 import { plural } from './plural'
 import { Chevron } from './ui'
+import { Icon } from './icons'
 import './fasting-toggle.css'
+import {accountOwner} from './accountCache'
 import { api, putJson } from './telegram'
 
 type Plan = { hours: number; eat_from: string; eat_to: string; remind: boolean }
 export type FastingStatus = Status
 type Status = { plan: null } | { plan: Plan; fast_start: string; kept: number; logged: number; series?: number }
-const PROTOCOLS: [number, string][] = [[12, 'мягкий старт'], [14, 'золотая середина'], [16, 'самая популярная'], [18, 'для опытных']]
+const PROTOCOLS = [12,14,16,18] as const
 
 const mins = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m }
 export const windowEnd = (from: string, hours: number) => {
@@ -28,16 +30,17 @@ const dur = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} ч ` : '') + `${m %
 export const proteinPerMeal = (protein: number, hours: number) => Math.round(protein / (hours >= 18 ? 2 : 3) / 5) * 5
 
 /** The status the app's first request brought: the first card shows it without asking again. */
-let primed: Status | null = null
-export const primeFasting = (s: Status) => { primed = s }
+let primed: {owner:number,status:Status}|null=null
+export const primeFasting = (s: Status) => { const owner=accountOwner();primed=owner===null?null:{owner,status:s} }
 
 export default function Fasting({ home = false, protein, refresh = 0 }: { home?: boolean; protein?: number; refresh?: number }) {
-  const [s, setS] = useState<Status | null>(primed)
+  const [owner]=useState(accountOwner)
+  const [s, setS] = useState<Status | null>(()=>primed?.owner===owner?primed.status:null)
   const [edit, setEdit] = useState(() => !home && new URLSearchParams(window.location.search).get('open') === 'fasting')
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
-    if (primed) { primed = null; return } // fresh from the bootstrap
-    api<Status>('/api/fasting').then((r) => r && setS(r)).catch(() => {})
+    if (primed?.owner===owner) { primed = null; return } // fresh from the bootstrap
+    api<Status>('/api/fasting').then((r) => r && accountOwner()===owner && setS(r)).catch(() => {})
   }, [refresh])
   useEffect(() => { const t = setInterval(() => setNow(new Date()), 30_000); return () => clearInterval(t) }, [])
   if (!s || (home && !s.plan)) return null
@@ -46,7 +49,7 @@ export default function Fasting({ home = false, protein, refresh = 0 }: { home?:
     haptic('success')
     setEdit(false)
     const req = body ? api<Status>('/api/fasting', putJson({ ...body, safe: true })) : api<Status>('/api/fasting', { method: 'DELETE' })
-    req.then((r) => r && setS(r)).catch(() => {})
+    req.then((r) => r && accountOwner()===owner && setS(r)).catch(() => {})
   }
   if (!s.plan || edit) return <Setup plan={s.plan} open={edit} onOpen={() => setEdit(true)} onSave={save} onCancel={() => setEdit(false)} />
 
@@ -55,7 +58,7 @@ export default function Fasting({ home = false, protein, refresh = 0 }: { home?:
   const fasted = Math.max(0, Math.floor((now.getTime() - Date.parse(s.fast_start)) / 60_000))
   const done = fasted >= plan.hours * 60
   return (
-    <section className="card fasting" aria-label="Интервальное голодание">
+    <section className="card fasting fasting-status" aria-label="Интервальное голодание">
       <div className="card-head">
         <h2>Голодание {plan.hours}:{24 - plan.hours}</h2>
         {!home && <button className="link" onClick={() => setEdit(true)}>Изменить</button>}
@@ -85,33 +88,40 @@ function Setup({ plan, open, onOpen, onSave, onCancel }: { plan: Plan | null; op
   const [safe, setSafe] = useState(!!plan)
   if (!open) return (
     <button className="card fasting-entry" aria-expanded="false" onClick={onOpen}>
+      <span className="fasting-entry-icon"><Icon name="clock" size={22}/></span>
       <span className="fasting-entry-text"><strong>Интервальное голодание</strong><small>16:8 и другие схемы, таймер, напоминания</small></span>
       <Chevron />
     </button>
   )
+  const to=windowEnd(from,hours)
+  const nextDay=mins(to)<=mins(from)
   return (
-    <section className="card fasting" aria-label="Настройка голодания">
-      <h2><button className="fasting-toggle" aria-expanded="true" onClick={onCancel}>Интервальное голодание <Chevron /></button></h2>
+    <section className="card fasting fasting-setup" aria-label="Настройка голодания">
+      <h2><button className="fasting-toggle" aria-expanded="true" onClick={onCancel}><Icon name="clock" size={22}/><span>Интервальное <em>голодание</em></span><Chevron /></button></h2>
+      <div className="fasting-section-label">Режим</div>
       <div className="fasting-protocols" role="radiogroup" aria-label="Схема">
-        {PROTOCOLS.map(([h, note]) => (
-          <button key={h} role="radio" aria-checked={hours === h} className="fasting-protocol" onClick={() => setHours(h)}>
-            <b>{h}:{24 - h}</b><small>{note}</small>
+        {PROTOCOLS.map(h => (
+          <button key={h} type="button" role="radio" aria-checked={hours === h} className="fasting-protocol" onClick={() => setHours(h)}>
+            <b>{h}<span>:</span>{24-h}</b><small>{24-h} ч питания</small>
+            <span className="fasting-protocol-mark" aria-hidden="true">{hours===h&&<Icon name="tick" size={13}/>}</span>
           </button>
         ))}
       </div>
+      <div className="fasting-section-label">Окно питания</div>
       <div className="fasting-row">
-        <label className="time-field"><span>Окно питания с</span><input type="time" value={from} aria-label="Окно питания с" onChange={(e) => e.target.value && setFrom(e.target.value)} /></label>
-        <span className="fasting-to">до <b>{windowEnd(from, hours)}</b></span>
+        <label className="time-field"><span>Начало</span><input type="time" value={from} aria-label="Окно питания с" onChange={(e) => e.target.value && setFrom(e.target.value)} /></label>
+        <span className="fasting-window-arrow" aria-hidden="true"><Chevron dir="right"/></span>
+        <div className="fasting-to"><span>Конец</span><b>{to}</b>{nextDay&&<small>следующий день</small>}</div>
       </div>
-      <label className="fasting-check"><input type="checkbox" checked={remind} onChange={(e) => setRemind(e.target.checked)} /> Напоминать в боте, когда окно открывается и закрывается</label>
-      <ul className="fasting-facts">
+      <label className="fasting-check fasting-reminder"><Icon name="clock" size={19}/><span>Уведомлять в боте об открытии и закрытии окна</span><input type="checkbox" checked={remind} onChange={(e) => setRemind(e.target.checked)} /></label>
+      <details className="fasting-info"><summary>Что важно знать <Chevron /></summary><ul className="fasting-facts">
         <li>Голодание помогает не переедать, но жир сам по себе не сжигает: при тех же калориях результат как у обычной диеты.</li>
         <li>Норма КБЖУ та же, просто съедаешь её в окне. Белок — на 2–3 приёма.</li>
         <li>Тренируйся в окне или прямо перед первой едой. Тяжело? Начни с 12:12.</li>
-      </ul>
+      </ul></details>
       <div className="fasting-warn">
-        <b>Не подходит, если:</b> беременность или кормление грудью; тебе меньше 18; диабет на инсулине или таблетках, снижающих
-        сахар; расстройство пищевого поведения сейчас или в прошлом. В этих случаях сначала обсуди с врачом.
+        <b><Icon name="heart" size={18}/> Не подходит, если:</b>
+        <p>беременность или кормление грудью; тебе меньше 18; диабет на инсулине или таблетках, снижающих сахар; расстройство пищевого поведения сейчас или в прошлом. В этих случаях сначала обсуди с врачом.</p>
         <label className="fasting-check"><input type="checkbox" checked={safe} onChange={(e) => setSafe(e.target.checked)} /> Ничего из этого не про меня</label>
       </div>
       <button className="btn" disabled={!safe} onClick={() => onSave({ hours, eat_from: from, eat_to: windowEnd(from, hours), remind })}>{plan ? 'Сохранить' : 'Начать'}</button>

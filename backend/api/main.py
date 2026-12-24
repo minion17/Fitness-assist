@@ -6,6 +6,8 @@ from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Annotated, Literal
+from types import SimpleNamespace
+from uuid import UUID
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
@@ -19,7 +21,7 @@ from sqlalchemy.orm import selectinload
 
 from backend.core import dev_auth
 from backend.core.config import settings
-from backend.core.search import alternatives, first_words, fuzzy_match, has_word, norm, starts_with_word, typo_pool, word_start
+from backend.core.search import alternatives, first_words, fuzzy_allowed, fuzzy_match, has_word, norm, query_words, starts_with_word, typo_pool, word_start
 from backend.core.gamification import MIN_WORKOUT_MINUTES, MIN_WORKOUT_SETS, level_progress
 from backend.core.nutrition import daily_targets
 from backend.core.weight_goal import set_weight_goal
@@ -34,6 +36,8 @@ from backend.core.training_intent import ASSISTED, PULLUPS, WALL, INCLINE, PUSHU
 from backend.core.programs import recommend, training_level, EQUIPMENT as QUESTIONNAIRE_EQUIPMENT
 from backend.api.ai import router as ai_router
 from backend.api.daily import router as daily_router
+from backend.api.sleep_diary import router as sleep_diary_router
+from backend.api.health_diary import router as health_diary_router
 from backend.api.monthly import router as monthly_router
 from backend.api.wrap import router as wrap_router
 from backend.api.fasting import router as fasting_router
@@ -55,7 +59,8 @@ from backend.api.teams import router as teams_router
 from backend.api.faq import router as faq_router
 from backend.api.intake import router as intake_router
 from backend.api.feedback import router as feedback_router
-from backend.api.quick_food import product_out, router as quick_food_router
+from backend.api.quick_food import product_out, validate_counted, router as quick_food_router
+from backend.database.food_history import amount_nutrients, day_totals, snapshot_of, snapshot_product
 from backend.api.quests import router as quests_router
 from backend.api.social import router as social_router
 from backend.api.speech import router as speech_router
@@ -66,7 +71,7 @@ from backend.database.db import AsyncSession, get_session, init_db
 from backend.database.models import (
     BodyMeasurement,
     Exercise,
-    FoodLog,
+    FoodLog, FoodRequestCancellation,
     Product,
     Outbox,
     Profile,
@@ -103,8 +108,11 @@ app = FastAPI(title="Nextly API", lifespan=lifespan)
 @app.exception_handler(Exception)
 async def unexpected_error(request: Request, exc: Exception):
     """Anything not handled: the user gets a plain 500, the owner gets a message from the bot."""
-    log.exception("Unhandled error on %s %s", request.method, request.url.path)
-    await alerts.report(f"API {request.method} {request.url.path}", alerts.describe(exc))
+    # Route templates (not ids/queries) + source locations (not exception body).
+    route = getattr(request.scope.get("route"), "path", None) or "unknown"
+    detail = alerts.describe(exc)
+    log.error("Unhandled error on %s %s: %s", request.method, route, detail)
+    await alerts.report(f"API {request.method} {route}", detail)
     return JSONResponse({"detail": "Ошибка на сервере. Мы уже знаем и разбираемся."}, status_code=500)
 
 
@@ -112,21 +120,37 @@ class ClientError(BaseModel):
     message: str = Field(max_length=500)
     where: str = Field(default="", max_length=120)
     stack: str = Field(default="", max_length=1500)
+    build: str = Field(default="", max_length=80)
 
 
 @app.post("/api/client-error")
 async def client_error(body: ClientError, tg: dict = Depends(telegram_user)):
     """A crash in the Mini App on someone's phone (only from real Telegram users, so it can't be spammed anonymously)."""
-    await alerts.report(f"приложение {body.where or ''}".strip(), f"{body.message}\n{body.stack[:800]}".strip())
+    # Accept legacy bodies but never forward raw JS exceptions, stacks or URLs.
+    kinds = {"TypeError", "ReferenceError", "SyntaxError", "RangeError", "URIError", "EvalError", "Error", "ResourceError", "UnknownError"}
+    candidate = body.message.split(":", 1)[0].strip()
+    kind = candidate if candidate in kinds else "UnknownError"
+    contexts = {"render": "экран", "promise": "promise", "resource": "ресурс", "window": "окно", "экран": "экран", "питание": "питание"}
+    where = contexts.get(body.where, "неизвестно")
+    build = body.build if re.fullmatch(r"assets/index-[A-Za-z0-9_-]{8}\.js", body.build, flags=re.ASCII) else ""
+    await alerts.report(f"приложение {where}", f"{kind}\nСборка: {build}" if build else kind)
     return {"ok": True}
 @app.middleware("http")
 async def timing(request, call_next):
     """Where the app waits: requests slower than SLOW_MS go to the journal (journalctl -u nextly-api | grep slow)."""
     started = time.perf_counter()
     response = await call_next(request)
+    if request.url.path.startswith("/api/"):
+        vary = [value.strip() for value in response.headers.get("Vary", "").split(",") if value.strip()]
+        if "*" not in vary and not any(value.lower() == "authorization" for value in vary):
+            vary.append("Authorization")
+            response.headers["Vary"]=", ".join(vary)
+        if request.headers.get("Authorization") or response.status_code in (401,403):
+            response.headers["Cache-Control"]="private, no-store"
     ms = (time.perf_counter() - started) * 1000
     if ms > SLOW_MS and request.url.path.startswith("/api/"):
-        log.info("slow %s %s %.0f ms", request.method, request.url.path, ms)
+        route = getattr(request.scope.get("route"), "path", None) or "unknown"
+        log.info("slow %s %s %.0f ms", request.method, route, ms)
     return response
 
 
@@ -355,6 +379,14 @@ async def search_products(
     user = await get_or_create_user(tg, session) if tg else None
     if user:
         owner = owner | (Product.owner_user_id == user.id)
+    words = query_words(q)
+    if len(words) == 1 and words[0] in ("коллаген", "collagen", "креатин", "creatine"):
+        # A plain supplement query hides incidental public foods (e.g. yogurt
+        # with collagen), but never hides the caller's own named product.
+        supplement = Product.category == "Спортивное питание"
+        if user:
+            supplement = supplement | (Product.owner_user_id == user.id)
+        owner = owner & supplement
     groups = alternatives(q)
     if not groups:
         return []
@@ -375,8 +407,7 @@ async def search_products(
                   Product.eaten_count.desc(), func.length(Product.name), Product.name)
         .limit(40)
     ))
-    if len(rows) < 3:  # maybe a typo: compare with products that have a similar word (same first letter, similar length)
-        words = norm(q).split()
+    if not rows and fuzzy_allowed(q):  # last resort only; never append unrelated results to a successful match
         seen = {p.id for p in rows}
         indexed=database.trgm and (database.trgm_cyrillic or not re.search(r"[а-яё]",words[0],re.I))
         if indexed:  # the index finds words that look alike; Python then checks every word and the first letter
@@ -620,7 +651,7 @@ async def verify_training_draft(body,user,session,tg):
         if body.training_intake is not None and body.training_intake!=intake:
             raise HTTPException(409,"Данные цели изменились: сформируй план заново")
         body.training_intake=intake
-        return {"origin":"verified_preview","rule_version":"2026-12-22","request":plan["training_request"],
+        return {"origin":"verified_preview","rule_version":"2026-12-24","request":plan["training_request"],
                 "experience":getattr(profile,"experience",None) or "beginner","session_minutes":body.training_request.session_minutes or profile.session_minutes or 45,
                 "quality":{k:v for k,v in plan["quality"].items() if k!="calendar_volume"}},plan["explanation"]
     if body.source_program_id:
@@ -631,7 +662,7 @@ async def verify_training_draft(body,user,session,tg):
         check_training_draft(body,expected)
         source=await session.get(Program,body.source_program_id)
         context=source.training_context or {}
-        return {"origin":"verified_review","rule_version":"2026-12-22","source_program_id":source.id,
+        return {"origin":"verified_review","rule_version":"2026-12-24","source_program_id":source.id,
                 "parent_origin":context.get("origin","legacy_unverified"),"experience":source.level,
                 **({"session_minutes":context["session_minutes"]} if context.get("session_minutes") else {}),
                 **({"request":context["request"]} if "request" in context else {})},source.description
@@ -799,9 +830,10 @@ async def preview_training_intent(body: TrainingPreviewIn, tg: dict = Depends(te
 
 @app.get("/api/programs/{program_id}/days/{day_id}/feedback")
 async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
-    user_id = await session.scalar(select(User.id).where(User.telegram_id == int(tg["id"])))
-    if user_id is None:
+    user = await session.scalar(select(User).where(User.telegram_id == int(tg["id"])))
+    if user is None:
         raise HTTPException(404, "День программы не найден")
+    user_id = user.id
     day = await session.scalar(
         select(ProgramDay).join(Program).where(ProgramDay.id == day_id, Program.id == program_id,
                                               Program.owner_user_id == user_id, Program.goal == ADAPTIVE_PROGRAM)
@@ -813,9 +845,11 @@ async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends
                                                           WorkoutLog.completed_at.is_not(None))
                                   .order_by(WorkoutLog.completed_at.desc(), WorkoutLog.id.desc())
                                   .limit(6).options(selectinload(WorkoutLog.sets)))).all()
-    clock.use_tz(tg.get("tz"))
+    clock.use_tz(tg.get("tz") if clock.valid(tg.get("tz")) else user.device_tz)
     now = clock.now()
     program = await session.get(Program,program_id)
+    from backend.database.models import DailyCheckin
+    checkin=await session.get(DailyCheckin,(user_id,now.date()))
     gap=comparison_gap(program.training_schedule if program else None)
     out = []
     for item in day.items:
@@ -836,7 +870,8 @@ async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends
                 load_step_kg=getattr(item, "load_step_kg", None), band_assisted=band,
                 requires_external_load=not item.exercise.is_bodyweight and not band,max_gap_days=gap,
                 bodyweight_progression=item.exercise.source_id in {"Pushups", "Incline_Push-Up", "NEXTLY_Wall_Pushup", "Pullups", "Parallel_Bar_Dip"},
-                skill_stage={WALL:"wall",INCLINE:"incline"}.get(item.exercise.source_id),allow_increase=progression_allowed(program),confirmed_starter=confirmed_starter):
+                skill_stage={WALL:"wall",INCLINE:"incline"}.get(item.exercise.source_id),allow_increase=progression_allowed(program),confirmed_starter=confirmed_starter,
+                suppress_increase=bool(checkin and checkin.sleep==1)):
             out.append({"exercise_id": item.exercise_id, **advice})
     return out
 
@@ -995,6 +1030,8 @@ class FoodLogIn(BaseModel):
     meal_type: Literal["breakfast", "lunch", "dinner", "snack"]
     snack_slot: str | None = Field(default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")  # which snack of the day
     day: date | None = None  # a past day of the diary (a forgotten dinner); default today
+    client_request_id: UUID | None = None
+    copy_from_log_id: int | None = Field(default=None, gt=0)
 
 
 def snack_slot(meal_type: str, slot: str | None) -> str | None:
@@ -1024,31 +1061,69 @@ async def meal_xp(session: AsyncSession, user: User, day: date, meal_type: str) 
 
 
 def food_log_out(log: FoodLog) -> dict:
-    k = log.amount_g / 100  # product nutrition is per 100 g
-    p = log.product
+    snapshot = snapshot_of(log, log.product)
+    p = SimpleNamespace(id=log.product_id, **snapshot)
     return {
         "id": log.id, "meal_type": log.meal_type, "snack_slot": log.snack_slot, "amount_g": log.amount_g, "logged_at": log.logged_at.isoformat(),
-        "unit": log.unit, "qty": log.qty,
+        "unit": log.unit, "qty": log.qty, "client_request_id": log.client_request_id,
         "product": product_out(p),
-        "kcal": round(p.kcal * k), "protein_g": round(p.protein_g * k, 1),
-        "fat_g": round(p.fat_g * k, 1), "carbs_g": round(p.carbs_g * k, 1),
+        **{k: round(v, 4) for k, v in amount_nutrients(snapshot, log.amount_g).items()},
     }
+
+
+async def lock_food_request(session: AsyncSession, user_id: int, request_id: str):
+    """Serialize each request and cancellation, including DELETE before POST."""
+    await session.execute(select(func.pg_advisory_xact_lock(func.hashtextextended(
+        f"nextly-food-log:{user_id}:{request_id}", 0))))
+    # Retain no deleted nutrition, only the request UUID; bounded cleanup.
+    await session.execute(delete(FoodRequestCancellation).where(
+        FoodRequestCancellation.user_id == user_id,
+        FoodRequestCancellation.cancelled_at < func.now() - timedelta(days=60)))
+
+
+async def remember_food_cancel(session: AsyncSession, user_id: int, request_id: str):
+    await session.execute(insert(FoodRequestCancellation).values(user_id=user_id, request_id=request_id)
+        .on_conflict_do_update(index_elements=["user_id","request_id"], set_={"cancelled_at":func.now()}))
 
 
 @app.post("/api/food-logs")
 async def add_food_log(body: FoodLogIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     user = await get_or_create_user(tg, session)
+    request_id = str(body.client_request_id) if body.client_request_id else None
+    data = body.model_dump(exclude={"day", "client_request_id", "copy_from_log_id"})
+    if request_id:
+        await lock_food_request(session, user.id, request_id)
+        if await session.get(FoodRequestCancellation, (user.id, request_id)):
+            raise HTTPException(410, "Запись уже отменена")
+        existing = await session.scalar(select(FoodLog).options(selectinload(FoodLog.product)).where(
+            FoodLog.user_id == user.id, FoodLog.client_request_id == request_id))
+        if existing is not None:
+            if (any(getattr(existing, field) != value for field, value in data.items() if field != "snack_slot")
+                    or (body.snack_slot is not None and body.meal_type == "snack" and existing.snack_slot != body.snack_slot)
+                    or (body.day is not None and clock.local(existing.logged_at).date() != body.day)):
+                raise HTTPException(409, "Этот запрос уже использован для другой записи")
+            return {**food_log_out(existing), "xp_awarded": 0}
     product = await session.get(Product, body.product_id)
     if product is None or product.owner_user_id not in (None, user.id):
         raise HTTPException(404, "Продукт не найден")
+    snapshot = snapshot_product(product)
+    if body.copy_from_log_id is not None:
+        source = await session.scalar(select(FoodLog).where(FoodLog.id == body.copy_from_log_id,
+            FoodLog.user_id == user.id, FoodLog.product_id == body.product_id))
+        if source is None:
+            raise HTTPException(404, "Запись не найдена")
+        snapshot = snapshot_of(source, product)
+    validate_counted(product_out(SimpleNamespace(id=product.id, **snapshot)), body.amount_g, body.unit, body.qty)
     when, day = entry_time(body.day, body.meal_type, body.snack_slot)
-    log = FoodLog(user_id=user.id, **{**body.model_dump(exclude={"day"}), **when})
-    session.add(log)
+    values = {**data, **when, "user_id": user.id, "nutrition_snapshot": snapshot, "client_request_id":request_id}
+    row = FoodLog(**values, product=product)
+    session.add(row)
+    await session.flush()
+    # XP and the new diary row commit together while the request lock is held.
+    xp = await settle_meal_xp(session, user.id, day, row.meal_type, commit=False)
+    out = {**food_log_out(row), "xp_awarded": xp}
     await session.commit()
-    log = await session.scalar(select(FoodLog).options(selectinload(FoodLog.product)).where(FoodLog.id == log.id))
-    # One reward per meal type per day, so XP can't be farmed by logging many items.
-    xp = await meal_xp(session, user, day, log.meal_type)
-    return {**food_log_out(log), "xp_awarded": xp}
+    return out
 
 
 @app.get("/api/food-logs")
@@ -1066,9 +1141,32 @@ async def get_food_logs(
         .where(FoodLog.user_id == user.id, FoodLog.logged_at >= start, FoodLog.logged_at < start + timedelta(days=1))
         .order_by(FoodLog.logged_at, FoodLog.id)
     )
-    items = [food_log_out(log) for log in rows]
-    totals = {k: round(sum(i[k] for i in items), 1) for k in ("kcal", "protein_g", "fat_g", "carbs_g")}
+    logs = list(rows)
+    items = [food_log_out(log) for log in logs]
+    totals = day_totals([amount_nutrients(snapshot_of(log, log.product), log.amount_g) for log in logs])
     return {"date": day.isoformat(), "items": items, "totals": totals}
+
+
+async def remove_food_log(session: AsyncSession, user: User, log: FoodLog) -> dict:
+    day, meal = clock.local(log.logged_at).date(), log.meal_type
+    await session.delete(log)
+    await session.flush()
+    await settle_meal_xp(session, user.id, day, meal, commit=False)
+    await session.commit()
+    return {"ok": True}
+
+
+@app.delete("/api/food-logs/by-request/{client_request_id}")
+async def delete_food_log_by_request(client_request_id: UUID, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+    user = await get_or_create_user(tg, session)
+    request_id = str(client_request_id)
+    await lock_food_request(session, user.id, request_id)
+    await remember_food_cancel(session, user.id, request_id)
+    log = await session.scalar(select(FoodLog).where(FoodLog.user_id == user.id, FoodLog.client_request_id == request_id))
+    if log is not None:
+        return await remove_food_log(session,user,log)
+    await session.commit()
+    return {"ok":True}
 
 
 @app.delete("/api/food-logs/{log_id}")
@@ -1077,11 +1175,15 @@ async def delete_food_log(log_id: int, tg: dict = Depends(telegram_user), sessio
     log = await session.get(FoodLog, log_id)
     if log is None or log.user_id != user.id:
         raise HTTPException(404, "Запись не найдена")
-    day, meal = clock.local(log.logged_at).date(), log.meal_type
-    await session.delete(log)
-    await session.commit()
-    await settle_meal_xp(session, user.id, day, meal)  # the meal emptied: its XP goes back
-    return {"ok": True}
+    if log.client_request_id:
+        request_id=log.client_request_id
+        await lock_food_request(session,user.id,request_id)
+        await remember_food_cancel(session,user.id,request_id)
+        log=await session.get(FoodLog,log_id,populate_existing=True)
+        if log is None:
+            await session.commit()
+            return {"ok":True}
+    return await remove_food_log(session,user,log)
 
 
 class FoodLogPatch(BaseModel):
@@ -1099,7 +1201,10 @@ async def change_food_log(log_id: int, body: FoodLogPatch, tg: dict = Depends(te
     if log is None or log.user_id != user.id:
         raise HTTPException(404, "Запись не найдена")
     if body.amount_g is not None:
+        validate_counted(food_log_out(log)["product"], body.amount_g, body.unit, body.qty)
         log.amount_g, log.unit, log.qty = body.amount_g, body.unit, body.qty
+    elif body.unit is not None or body.qty is not None:
+        raise HTTPException(422, "Для изменения единицы укажи также вес")
     was = log.meal_type
     if body.meal_type and body.meal_type != log.meal_type:
         # a snack keeps to its day: the slot is the entry's own local time
@@ -1515,7 +1620,8 @@ async def workout_log_detail(log_id: int, tg: dict = Depends(telegram_user), ses
 
 @app.get("/api/exercises/last")
 async def last_sets(
-    ids: str = Query(..., max_length=500), tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)
+    ids: str = Query(..., max_length=500), exclude_log_id: int | None = Query(None, ge=1),
+    tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)
 ):
     """For each exercise id: the sets from the latest workout where the user did it ("в прошлый раз 60 кг × 8"), how
     that workout felt, and the best set of each of the last 4 workouts (a plateau: the weight stopped growing)."""
@@ -1524,7 +1630,8 @@ async def last_sets(
     rows = await session.execute(
         select(WorkoutSet, WorkoutLog.id, WorkoutLog.started_at, WorkoutLog.effort)
         .join(WorkoutLog, WorkoutLog.id == WorkoutSet.workout_log_id)
-        .where(WorkoutLog.user_id == user.id, WorkoutSet.exercise_id.in_(wanted))
+        .where(WorkoutLog.user_id == user.id, WorkoutSet.exercise_id.in_(wanted),
+               *([WorkoutLog.id != exclude_log_id] if exclude_log_id is not None else []))
         .order_by(WorkoutLog.started_at.desc(), WorkoutSet.set_number)
     )
     out: dict[int, dict] = {}
@@ -1608,6 +1715,8 @@ app.include_router(faq_router)
 app.include_router(intake_router)
 app.include_router(feedback_router)
 app.include_router(daily_router)
+app.include_router(sleep_diary_router)
+app.include_router(health_diary_router)
 app.include_router(wrap_router)
 app.include_router(monthly_router)
 app.include_router(fasting_router)

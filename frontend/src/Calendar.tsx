@@ -17,7 +17,7 @@ function addMonths(month: string, n: number): string {
 
 /** In the norm (±10%), over it, or under: the same bands as the rest of the app. */
 function dayState(kcal: number | undefined, goal: number | null): 'ok' | 'over' | 'under' | null {
-  if (!kcal) return null
+  if (kcal == null || !Number.isFinite(kcal)) return null
   if (!goal) return 'ok'
   return kcal > goal * 1.1 ? 'over' : kcal < goal * 0.9 ? 'under' : 'ok'
 }
@@ -69,7 +69,7 @@ export default function Calendar({ value, onPick, onClose }: { value: string; on
           return (
             <button key={day} className={['cal-day', state ?? '', day === today ? 'today' : '', day === value ? 'picked' : ''].join(' ')}
               disabled={off} aria-pressed={day === value}
-              aria-label={`${new Date(`${day}T12:00:00`).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}${kcal ? `, ${Math.round(kcal)} ккал` : ''}`}
+              aria-label={`${new Date(`${day}T12:00:00`).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}${kcal != null ? `, ${Math.round(kcal)} ккал` : ''}`}
               onClick={() => { onPick(day); onClose() }}>
               <span>{Number(day.slice(8))}</span>
               <i aria-hidden="true" />

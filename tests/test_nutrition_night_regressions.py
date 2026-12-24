@@ -70,4 +70,4 @@ def test_batch_preserves_valid_qty_and_portion(client, seeded):
     assert r.status_code == 200
     item = client.get("/api/food-logs", headers=h).json()["items"][0]
     assert (item["amount_g"], item["unit"], item["qty"], item["snack_slot"]) == (110, "шт", 2, "16:45")
-    assert item["kcal"] == round(egg["kcal"] * 1.1)
+    assert item["kcal"] == round(egg["kcal"] * 1.1, 4)

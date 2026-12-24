@@ -85,3 +85,5 @@
 .plan-meal-copy .plan-why { color: var(--accent-text); }
 .plan-lock { flex: 0 0 48px; height: 48px; border-radius: 16px; border: 1px solid var(--card-border); background: var(--card); font-size: 18px; opacity: .55; cursor: pointer; }
 .plan-lock.on { opacity: 1; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--card)); }
+
+.ingredient-weight-state{display:block;color:var(--muted);font-size:11px;font-weight:400}.recipe-batch-amounts{margin-top:8px}.recipe-batch-amounts>summary{padding:9px 0;color:var(--accent-text);font-size:13px;font-weight:650;cursor:pointer}.recipe-batch-amounts .sub{margin:4px 0 8px}

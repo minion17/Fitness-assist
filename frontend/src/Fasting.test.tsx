@@ -26,6 +26,11 @@ it('setup needs the contraindications confirmed before it starts', async () => {
   fireEvent.click(screen.getByRole('button', { name: /Интервальное голодание/, expanded: false }))
   fireEvent.click(screen.getByRole('radio', { name: /14:10/ }))
   expect(screen.getByText('22:00')).toBeTruthy() // 12:00 + 10 h
+  const from=screen.getByLabelText('Окно питания с')
+  fireEvent.change(from,{target:{value:'20:00'}})
+  expect(screen.getByText('06:00')).toBeTruthy()
+  expect(screen.getByText('следующий день')).toBeTruthy()
+  fireEvent.change(from,{target:{value:'12:00'}})
   const start = screen.getByRole('button', { name: 'Начать' }) as HTMLButtonElement
   expect(start.disabled).toBe(true)
   fireEvent.click(screen.getByLabelText('Ничего из этого не про меня'))

@@ -18,13 +18,14 @@ type Source = Blob | ImageData
 
 async function native(file: Source): Promise<string | null> {
   if (!window.BarcodeDetector) return null
+  let bitmap: ImageBitmap | null = null
   try {
-    const hits = await new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'data_matrix'] })
-      .detect(await createImageBitmap(file))
+    bitmap = await createImageBitmap(file)
+    const hits = await new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'data_matrix'] }).detect(bitmap)
     return hits.map((h) => toGtin(h.rawValue)).find(Boolean) ?? null
   } catch {
     return null // some devices reject part of the format list
-  }
+  } finally { bitmap?.close() }
 }
 
 async function wasm(file: Source): Promise<string | null> {

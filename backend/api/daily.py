@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 
+from backend.database.food_history import nutrient_col
 from backend.api.deps import get_or_create_user, telegram_user
 from backend.core import body_facts, clock
 from backend.core.nutrition import daily_targets, day_goals
@@ -77,7 +78,7 @@ async def active_days(session: AsyncSession, user: User, since: date) -> dict[da
         return days.setdefault(d, {"kcal": 0.0, "water_ml": 0, "workouts": 0})
 
     rows = await session.execute(
-        select(FoodLog.logged_at, FoodLog.amount_g, Product.kcal)
+        select(FoodLog.logged_at, FoodLog.amount_g, nutrient_col("kcal"))
         .join(Product, Product.id == FoodLog.product_id)
         .where(FoodLog.user_id == user.id, FoodLog.logged_at >= start)
     )
@@ -333,11 +334,28 @@ class CheckinIn(BaseModel):
     quality: int | None = Field(default=None, ge=1, le=3)
 
 
+def checkin_complete(c: DailyCheckin | None) -> bool:
+    return bool(c and (c.completed_at is not None or all(v is not None for v in (c.sleep, c.quality, c.energy))))
+
+
+async def write_checkin(session: AsyncSession, user, day: date, values: dict, *, detailed: bool = False) -> None:
+    """Lock one day's row so the first completion timestamp never moves on retries or edits.
+    Legacy completed records with no timestamp remain complete, with no grace window.
+    The caller owns the transaction (a detailed diary is saved atomically with its quick fields).
+    """
+    await session.execute(insert(DailyCheckin).values(user_id=user.id, day=day).on_conflict_do_nothing())
+    row = await session.scalar(select(DailyCheckin).where(DailyCheckin.user_id == user.id, DailyCheckin.day == day).with_for_update().execution_options(populate_existing=True))
+    was_complete = checkin_complete(row)
+    for key, value in values.items():
+        if value is not None:
+            setattr(row, key, value)
+    if not was_complete and (detailed or checkin_complete(row)):
+        row.completed_at = clock.now()
+
+
 async def save_checkin(session: AsyncSession, user, sleep: int | None, energy: int | None, quality: int | None = None) -> None:
     """Today's answers; one call may carry only one of them (the bot asks sleep, its quality, then energy)."""
-    values = {k: v for k, v in (("sleep", sleep), ("energy", energy), ("quality", quality)) if v is not None}
-    stmt = insert(DailyCheckin).values(user_id=user.id, day=clock.today(), **values)
-    await session.execute(stmt.on_conflict_do_update(index_elements=["user_id", "day"], set_=values) if values else stmt.on_conflict_do_nothing())
+    await write_checkin(session, user, clock.today(), {"sleep": sleep, "energy": energy, "quality": quality})
     await session.commit()
 
 
@@ -353,7 +371,7 @@ async def checkin_insight(session: AsyncSession, user) -> str | None:
     if len(good) < 4 or len(bad) < 4:
         return None
     kcal: dict = {}
-    for at, g, k in await session.execute(select(FoodLog.logged_at, FoodLog.amount_g, Product.kcal).join(Product, Product.id == FoodLog.product_id)
+    for at, g, k in await session.execute(select(FoodLog.logged_at, FoodLog.amount_g, nutrient_col("kcal")).join(Product, Product.id == FoodLog.product_id)
                                           .where(FoodLog.user_id == user.id, FoodLog.logged_at >= local_start(since))):
         d = clock.local(at).date()
         kcal[d] = kcal.get(d, 0) + g * k / 100
@@ -381,10 +399,18 @@ async def checkin_insight(session: AsyncSession, user) -> str | None:
 @router.get("/checkin")
 async def get_checkin(tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     user = await get_or_create_user(tg, session)
-    c = await session.get(DailyCheckin, (user.id, clock.today()))
+    today = clock.today()
+    c = await session.get(DailyCheckin, (user.id, today))
+    complete = checkin_complete(c)
+    # A previous detailed preview may predate the completion column; do not re-open it.
+    if not complete and user.telegram_id < 0:
+        from backend.api.sleep_diary import SleepDiary, detailed_enabled
+        if detailed_enabled(user):
+            complete = await session.get(SleepDiary, (user.id, today)) is not None
     profile = await session.get(Profile, user.id)
     tip = c and profile and body_facts.sleep_tip(profile.sex, c.sleep)  # a short night today: why sleep matters
-    return {"sleep": c and c.sleep, "quality": c and c.quality, "energy": c and c.energy, "insight": tip or await checkin_insight(session, user)}
+    return {"date": today.isoformat(), "sleep": c and c.sleep, "quality": c and c.quality, "energy": c and c.energy,
+            "insight": tip or await checkin_insight(session, user), "complete": complete, "completed_at": c and c.completed_at}
 
 
 @router.post("/checkin")

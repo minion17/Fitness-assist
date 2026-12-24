@@ -43,15 +43,33 @@ declare global {
 function devWebApp(real: WebApp | undefined): WebApp | undefined {
   try {
     if (!['localhost', '127.0.0.1'].includes(location.hostname)) return real
-    const n = Number(new URLSearchParams(location.search).get('dev') ?? sessionStorage.getItem('fa.dev'))
-    if (!Number.isInteger(n) || n < 1 || n > 1000) return real
+    const requested=new URLSearchParams(location.search).get('dev')
+    if(requested===null&&real?.initData){sessionStorage.removeItem('fa.dev');return real}
+    const n=Number(requested??sessionStorage.getItem('fa.dev'))
+    if(!Number.isInteger(n)||n<1||n>1000){if(requested!==null)sessionStorage.removeItem('fa.dev');return real}
     sessionStorage.setItem('fa.dev', String(n))
     const user = { id: -n, first_name: 'Dev', username: `dev${n}`, language_code: 'ru' }
     return new Proxy((real ?? {}) as WebApp, { get: (t, k) => k === 'initData' ? `dev=${-n}` : k === 'initDataUnsafe' ? { user } : (t as never)[k] })
   } catch { return real }
 }
 export const tg: WebApp | undefined = devWebApp(window.Telegram?.WebApp)
-export const tgUser: TgUser | undefined = tg?.initDataUnsafe.user
+/** HMAC verification is server-side; never derive cache owner from display-only initDataUnsafe. */
+export function userFromInitData(initData:string,hostname:string):TgUser|undefined{
+ try{
+  const dev=/^dev=(-\d+)$/.exec(initData)
+  if(dev&&['localhost','127.0.0.1'].includes(hostname)){
+   const id=Number(dev[1]);return Number.isInteger(id)&&id>=-1000&&id<=-1?{id,first_name:'Dev',username:'dev'+(-id)}:undefined
+  }
+  const fields=new URLSearchParams(initData)
+  if(fields.getAll('user').length!==1||fields.getAll('hash').length!==1||!/^[a-fA-F0-9]{64}$/.test(fields.get('hash')??''))return undefined
+  const user=JSON.parse(fields.get('user')??'null') as TgUser|null
+  return user&&Number.isSafeInteger(user.id)&&user.id>0?user:undefined
+ }catch{return undefined}
+}
+let sessionInitData=tg?.initData??''
+export let tgUser:TgUser|undefined=userFromInitData(sessionInitData,location.hostname)
+let deletingAccount=false,deletedAccount=false
+const inFlight=new Set<Promise<unknown>>()
 
 export function initTelegram() {
   if (!tg) return
@@ -63,7 +81,7 @@ export function initTelegram() {
 
 /** Public reference data (products, programs) — works outside Telegram too. */
 export async function publicGet<T>(path: string): Promise<T> {
-  const res = await fetch(path)
+  const res = await fetch(path,{cache:'no-store'}) // do not reuse pre-upgrade responses that lacked Vary
   if (!res.ok) throw new Error(`${res.status}`)
   return res.json()
 }
@@ -79,18 +97,27 @@ export const putJson = (body: unknown): RequestInit => ({ ...postJson(body), met
 /** The phone's IANA zone, e.g. "Asia/Yekaterinburg": the server counts days and reminders in it. */
 export const deviceTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || '' } catch { return '' } }
 
-export async function api<T>(path: string, init: RequestInit = {}): Promise<T | null> {
-  if (!tg?.initData) return null
-  const res = await fetch(path, { ...init, headers: { ...init.headers, Authorization: `tma ${tg.initData}`, 'X-Timezone': deviceTz() } })
-  if (!res.ok) throw new ApiError(res.status, await res.text())
-  return res.status === 204 ? null : res.json() // an empty answer (account deletion) is a success, not a JSON error
+export async function api<T>(path:string,init:RequestInit={}):Promise<T|null>{
+ if(deletedAccount)throw new ApiError(401,'Аккаунт удалён. Открой приложение заново.')
+ if(deletingAccount)throw new ApiError(503,'Удаляем аккаунт')
+ if(!sessionInitData)return null
+ const deletion=path==='/api/account'&&init.method==='DELETE'
+ if(deletion){deletingAccount=true;await Promise.allSettled([...inFlight])}
+ const request=(async()=>{
+  const res=await fetch(path,{...init,cache:'no-store',headers:{...init.headers,Authorization:`tma ${sessionInitData}`,'X-Timezone':deviceTz()}})
+  if(!res.ok)throw new ApiError(res.status,await res.text())
+  const data=res.status===204?null:await res.json() as T
+  if(deletion){deletedAccount=true;sessionInitData='';tgUser=undefined}
+  return data
+ })()
+ inFlight.add(request)
+ try{return await request}finally{inFlight.delete(request);if(deletion)deletingAccount=false}
 }
-
-/** A signed GET for a binary answer (an image): null outside Telegram or on 404. */
-export async function apiBlob(path: string): Promise<Blob | null> {
-  if (!tg?.initData) return null
-  const res = await fetch(path, { headers: { Authorization: `tma ${tg.initData}` } })
-  return res.ok ? res.blob() : null
+export async function apiBlob(path:string):Promise<Blob|null>{
+ if(!sessionInitData||deletingAccount||deletedAccount)return null
+ const request=(async()=>{const res=await fetch(path,{cache:'no-store',headers:{Authorization:`tma ${sessionInitData}`}});return res.ok?res.blob():null})()
+ inFlight.add(request)
+ try{return await request}finally{inFlight.delete(request)}
 }
 
 /** Error with the backend's human-readable `detail` as the message. */

@@ -1,6 +1,7 @@
 // Before anything else: consent to data processing (152-ФЗ), and a separate optional one for health data.
 // Also the Profile card to change the health consent or delete the account.
 import { useState } from 'react'
+import {accountOwner,removePrivate,retireAccountStorage} from './accountCache'
 import { saveSnapshot } from './snapshot'
 import { api, ApiError, postJson, tg } from './telegram'
 import { Chevron, Sheet } from './ui'
@@ -52,7 +53,7 @@ export default function Consent({ url, onDone }: { url: string | null; onDone: (
 }
 
 /** Profile: health consent switch and account deletion. */
-export function PrivacyCard({ consent, onHealth }: { consent: ConsentState; onHealth: (health: boolean) => void }) {
+export function PrivacyCard({ consent, onHealth, onDeleted }: { consent: ConsentState; onHealth: (health: boolean) => void; onDeleted?:()=>void }) {
   const [ask, setAsk] = useState(false)
   const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle')
 
@@ -76,16 +77,17 @@ export function PrivacyCard({ consent, onHealth }: { consent: ConsentState; onHe
   }
 
   async function toggleHealth() {
-    const next = !consent.health
-    try { await api('/api/consent', postJson({ health: next })); onHealth(next) } catch { /* the switch stays as it was */ }
+    const next = !consent.health,owner=accountOwner()
+    try { await api('/api/consent', postJson({ health: next })); if(accountOwner()!==owner)return;if(!next){removePrivate('setly-q-short-v2',owner);saveSnapshot(null,owner)};onHealth(next) } catch { /* the switch stays as it was */ }
   }
 
   async function remove() {
     setState('busy')
     try {
+      const owner=accountOwner();if(owner===null)throw new Error('Нет авторизации')
       await api('/api/account', { method: 'DELETE' })
-      saveSnapshot(null) // nothing of the old account stays on the phone
-      setState('done')
+      retireAccountStorage(owner)
+      setState('done');onDeleted?.()
       setTimeout(() => tg?.close?.(), 2500)
     } catch { setState('error') }
   }

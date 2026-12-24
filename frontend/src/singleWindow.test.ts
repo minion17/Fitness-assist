@@ -1,11 +1,14 @@
 import { expect, test, vi } from 'vitest'
 
+// the account comes from the signed string (telegram.ts), not from initDataUnsafe
+const signed = (id: number) => new URLSearchParams({ user: JSON.stringify({ id }), hash: 'a'.repeat(64) }).toString()
+
 test('ten windows opened by queued taps leave the newest one; an older session is not touched', async () => {
   const closed: string[] = []
   const channels: { close(): void }[] = []
   const open = async (name: string, at: number, user = 1) => {
     vi.resetModules()
-    vi.stubGlobal('Telegram', { WebApp: { initData: 'x', initDataUnsafe: { user: { id: user } }, close: () => closed.push(name) } })
+    vi.stubGlobal('Telegram', { WebApp: { initData: signed(user), close: () => closed.push(name) } })
     const { keepOneWindow } = await import('./singleWindow')
     channels.push(keepOneWindow(at)!)
   }

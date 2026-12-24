@@ -157,8 +157,9 @@ const SHOP_PRICES: Record<Exclude<Shop, 'magnit'>, Record<string, [number, numbe
 export function packOf(id: string, shop: Shop = 'magnit'): [number, number] {
  return (shop !== 'magnit' && SHOP_PRICES[shop][id]) || [INGREDIENTS[id].packGrams, INGREDIENTS[id].packRub]
 }
-/** How many of a shop's products have its own price, of all bought: shown so a «Ашан» total isn't read as exact. */
-export const shopCoverage = (shop: Exclude<Shop, 'magnit'>) => Object.keys(SHOP_PRICES[shop]).length / Object.keys(PRICES).length
+// Distinguish the share of this actual basket with a shop-specific quote
+// from fallback estimates in the general catalog.
+export const shopCoverage = (shop: Exclude<Shop,'magnit'>,ids:readonly string[]=Object.keys(PRICES)) => ids.length ? ids.filter(id=>Object.prototype.hasOwnProperty.call(SHOP_PRICES[shop],id)).length/ids.length:0
 /** Recipes weigh some things cooked («куриное филе отварное»); the shop sells them raw: what to buy and how many grams
  * of it make a gram of the cooked one. */
 export const BUY: Record<string, [string, number]> = {
@@ -167,7 +168,7 @@ export const BUY: Record<string, [string, number]> = {
 }
 /** The name on the shopping list where the catalog's one describes a portion or a state. */
 export const SHOP_NAME: Record<string, string> = {
- trout: 'Форель (филе)', cherryFruit: 'Вишня (можно замороженную)', cranberry: 'Клюква (можно замороженную)', creamCheese: 'Сыр творожный', bread: 'Батон или хлеб пшеничный', chickpeas: 'Нут консервированный', oil: 'Масло растительное', beans: 'Фасоль красная консервированная', tuna: 'Тунец консервированный', egg: 'Яйца', rawCarrot: 'Морковь', rawPotato: 'Картофель',
+ trout: 'Форель (филе)', cherryFruit: 'Вишня (можно замороженную)', cranberry: 'Клюква (можно замороженную)', creamCheese: 'Сыр творожный', bread: 'Батон или хлеб пшеничный', chickpeas: 'Нут консервированный', oil: 'Масло оливковое', beans: 'Фасоль красная консервированная', tuna: 'Тунец консервированный', egg: 'Яйца', rawCarrot: 'Морковь', rawPotato: 'Картофель',
  oats: 'Овсяные хлопья', pollock: 'Минтай (филе)', rawCod: 'Треска (филе)', rawTurkey: 'Индейка (филе)', rawChicken: 'Куриная грудка',
  rawBroccoli: 'Брокколи', liver: 'Печень куриная', whey: 'Сывороточный протеин (без вкуса или ванильный)', eggWhite: 'Яичный белок пастеризованный (или белки от яиц)', salmon: 'Горбуша (филе)', shrimp: 'Креветки очищенные', squid: 'Кальмар (тушка)', turkeyMince: 'Фарш из индейки', whiteBeans: 'Фасоль белая сухая', pork: 'Свиная вырезка', porkLoin: 'Свиная корейка без кости', porkBeefMince: 'Фарш свино-говяжий', codLiver: 'Печень трески (банка)', seaweed: 'Морская капуста (салат)', herring: 'Сельдь солёная (филе)', pickles: 'Огурцы солёные или маринованные', cornTin: 'Кукуруза в банке', greenPeas: 'Зелёный горошек в банке', chickenThigh: 'Куриное бедро (филе)', mackerel: 'Скумбрия свежемороженая', pepper: 'Перец болгарский', berries: 'Смородина или другие ягоды (можно замороженные)',
 }
@@ -178,6 +179,12 @@ export function toBuy(productId: string, grams: number): [string, number] {
  const [id, k] = BUY[productId] ?? [productId, 1]
  return [id, grams * k]
 }
+// These IDs are weighed in the stated form in the catalog. Keep ingredient
+// names intact (the diary resolves identity by those names); describe weight
+// state separately in the recipe UI. No inferred cooking yield for dry grain.
+const DRY_WEIGHT = new Set(['oats','rice','buckwheat','millet','pasta','semolina','lentils','greenLentils','peas','mung','bulgur','quinoa','whiteBeans','pearlBarley','eggNoodles','riceNoodles','cornGrits','couscous','oatBran','flour','riceFlour','buckwheatFlour','starch'])
+const RAW_WEIGHT = new Set(['rawChicken','rawTurkey','rawPotato','rawCarrot','rawBroccoli','pollock','rawCod'])
+export const ingredientWeightState = (id:string):string|null => Object.prototype.hasOwnProperty.call(BUY,id)?'готовый вес':DRY_WEIGHT.has(id)?'сухой вес':RAW_WEIGHT.has(id)?'сырой вес':null
 export const INGREDIENTS = Object.fromEntries(Object.entries(names).map(([id, [name, tags]]) => {
  const item = products.find(product => product.name === name)
  if (!item) throw new Error(`Нет данных КБЖУ: ${name}`)

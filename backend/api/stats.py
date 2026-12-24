@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select, or_
 from sqlalchemy.dialects.postgresql import insert
 
+from backend.database.food_history import day_totals, nutrient_col
 from backend.api.daily import is_active, local_start, streak_state, water_goal
 from backend.api.deps import get_or_create_user, telegram_user
 from backend.api.saved_meal_plan import adherence
@@ -44,24 +45,25 @@ async def today_targets(session: AsyncSession, user: User, profile: Profile | No
     return for_day(profile, targets(profile), profile is not None and await trained_today(session, user.id))
 
 
-async def daily_series(session: AsyncSession, user: User, since: date, until: date) -> list[dict]:
+async def daily_series(session: AsyncSession, user: User, since: date, until: date, *, include_logged: bool = False) -> list[dict]:
     """One row per local day in [since, until]: kcal, macros, water, completed workouts (zeros for empty days)."""
     rows = {since + timedelta(days=i): {"kcal": 0.0, "protein": 0.0, "fat": 0.0, "carbs": 0.0, "water_ml": 0, "workouts": 0}
             for i in range((until - since).days + 1)}
     start, end = local_start(since), local_start(until + timedelta(days=1))
     food = await session.execute(
-        select(FoodLog.logged_at, FoodLog.amount_g, Product.kcal, Product.protein_g, Product.fat_g, Product.carbs_g)
+        select(FoodLog.logged_at, FoodLog.amount_g, nutrient_col("kcal"), nutrient_col("protein_g"), nutrient_col("fat_g"), nutrient_col("carbs_g"))
         .join(Product, Product.id == FoodLog.product_id)
         .where(FoodLog.user_id == user.id, FoodLog.logged_at >= start, FoodLog.logged_at < end)
     )
+    per_day: dict[date, list[dict]] = {}
     for at, grams, kcal, p, f, c in food:
-        r = rows.get(at.astimezone(clock.tz()).date())
-        if r:
+        day = at.astimezone(clock.tz()).date()
+        if day in rows:
             k = grams / 100
-            r["kcal"] += kcal * k
-            r["protein"] += p * k
-            r["fat"] += f * k
-            r["carbs"] += c * k
+            per_day.setdefault(day, []).append({"kcal": kcal*k, "protein_g": p*k, "fat_g": f*k, "carbs_g": c*k})
+    for day, entries in per_day.items():
+        t = day_totals(entries)
+        rows[day].update(kcal=t["kcal"], protein=t["protein_g"], fat=t["fat_g"], carbs=t["carbs_g"])
     for w in await session.scalars(
         select(WaterIntake).where(WaterIntake.user_id == user.id, WaterIntake.day >= since, WaterIntake.day <= until)
     ):
@@ -74,7 +76,7 @@ async def daily_series(session: AsyncSession, user: User, since: date, until: da
         r = rows.get(done.astimezone(clock.tz()).date())
         if r:
             r["workouts"] += 1
-    return [{"date": d.isoformat(), **{k: round(v) if k != "water_ml" else v for k, v in r.items()}} for d, r in rows.items()]
+    return [{"date": d.isoformat(), **r, **({"food_logged": d in per_day} if include_logged else {})} for d, r in rows.items()]
 
 
 @router.get("/food-calendar")
@@ -87,13 +89,13 @@ async def food_calendar(month: str = Query(pattern=r"^\d{4}-(0[1-9]|1[0-2])$"), 
     if last < first or first < clock.today() - timedelta(days=400):
         return {"days": {}, "goal": None}
     t = targets(await session.get(Profile, user.id))
-    series = await daily_series(session, user, first, last)
-    return {"days": {r["date"]: r["kcal"] for r in series if r["kcal"] > 0}, "goal": t["calories"] if t else None}
+    series = await daily_series(session, user, first, last, include_logged=True)
+    return {"days": {r["date"]: r["kcal"] for r in series if r["food_logged"]}, "goal": t["calories"] if t else None}
 
 
 @router.get("/stats")
 async def stats(
-    days: int = Query(30, ge=7, le=365), tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)
+    days: int = Query(30, ge=7, le=366), tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)
 ):
     user = await get_or_create_user(tg, session)
     today = clock.today()
@@ -127,7 +129,7 @@ async def stats(
         ({**e, "points": list(e["points"].values())} for e in best.values()), key=lambda e: -len(e["points"])
     )[:12]
 
-    series = await daily_series(session, user, since, today)
+    series = await daily_series(session, user, since, today, include_logged=True)
     day_goals(t, profile, series)
     return {
         "days": series,

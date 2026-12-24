@@ -41,3 +41,10 @@ it('the first confirmed starting prescription does not disappear when there is n
   const rows=[{exercise_id:1,message:'Стартовый вес подтверждён',code:'initial_confirmed',next_target:null}]
   expect(fillTrainingTargets([[s,s,s]],[{exercise_id:1,planned_weights:[72.5,72.5,72.5]}],rows,new Set(),true)[0].map(x=>x.weight)).toEqual(['72.5','72.5','72.5'])
 })
+
+it('a hold without a comparable numeric target clears only an untouched adaptive suggestion',()=>{
+  const s={reps:'6',weight:'45',saved:false}
+  const out=fillTrainingTargets([[s,s]],[{exercise_id:18,planned_weights:[45,45]}],
+    [{exercise_id:18,message:'',code:'sleep_hold',next_target:null}],new Set(['0:1']),true)
+  expect(out[0].map(x=>x.weight)).toEqual(['','45'])
+})

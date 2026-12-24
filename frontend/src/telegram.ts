@@ -81,7 +81,7 @@ export function initTelegram() {
 
 /** Public reference data (products, programs) — works outside Telegram too. */
 export async function publicGet<T>(path: string): Promise<T> {
-  const res = await fetch(path)
+  const res = await fetch(path,{cache:'no-store'}) // do not reuse pre-upgrade responses that lacked Vary
   if (!res.ok) throw new Error(`${res.status}`)
   return res.json()
 }

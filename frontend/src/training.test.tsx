@@ -409,4 +409,3 @@ test('free user can view the current goal but refinement opens NEX poster and su
   expect(select).not.toHaveBeenCalled()
   expect(apiMock.mock.calls.some(([url])=>url==='/api/programs/generate/preview')).toBe(false)
 })
-

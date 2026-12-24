@@ -121,4 +121,3 @@ export function PrivacyCard({ consent, onHealth, onDeleted }: { consent: Consent
     </details>
   )
 }
-

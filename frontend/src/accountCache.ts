@@ -42,4 +42,3 @@ export function retireAccountStorage(owner:number|null):boolean{
   try{window.dispatchEvent(new Event('nextly-account-retired'))}catch{}
   return cleared
 }
-

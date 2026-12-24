@@ -54,4 +54,3 @@ def validate_init_data(init_data: str, bot_token: str, max_age: int = 86400) -> 
         raise InitDataError("invalid user id")
     pairs["user"]=user
     return pairs
-

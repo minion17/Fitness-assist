@@ -27,4 +27,3 @@ export function saveActive(a: ActiveWorkout | null,owner=accountOwner()) {
 }
 
 export const ACTIVE_EVENT = KEY
-

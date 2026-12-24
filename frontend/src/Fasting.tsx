@@ -132,4 +132,3 @@ function Setup({ plan, open, onOpen, onSave, onCancel }: { plan: Plan | null; op
     </section>
   )
 }
-

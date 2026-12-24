@@ -280,4 +280,3 @@ function WorkoutPlan({ plan: initial, all, profile, muscles, onBack, onSave }: {
     </Sheet>}
   </div>
 }
-

@@ -23,4 +23,3 @@ export function cached<T>(key:string,owner=accountOwner()):T|null{
 export function cache<T>(key:string,value:T,owner=accountOwner()):void{
   writePrivate('fa.cache.'+key,value,owner)
 }
-

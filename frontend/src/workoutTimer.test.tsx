@@ -164,4 +164,3 @@ test('rest remains visible once when switching exercise or opening list, and ide
  expect(screen.getByRole('timer').closest('.session-exercise-title')?.textContent).toContain('Планка')
  expect(document.querySelector('.session-progress [role=timer]')).toBeNull()
 })
-

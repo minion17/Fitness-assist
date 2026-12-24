@@ -26,4 +26,3 @@ export async function loadStats(days: number): Promise<Stats | null> {
 export function prefetchStats(): void {
   loadStats(calendarWindow(30).requestDays).catch(() => {})  // the default period of the tab
 }
-

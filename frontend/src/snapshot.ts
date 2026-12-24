@@ -1,24 +1,26 @@
-// The last data the server sent, kept on the phone: the next open shows it instantly while fresh data loads.
-import { tgUser } from './telegram'
-
-const KEY = 'fa.snapshot'
-
-export function saveSnapshot<T>(data: T): void {
-  try { localStorage.setItem(KEY, JSON.stringify({ user: tgUser?.id, at: Date.now(), data })) } catch { /* full or private mode */ }
+// The last data the server sent, kept only for the corresponding account.
+import {accountOwner,readPrivate,writePrivate,removePrivate} from './accountCache'
+const KEY='fa.snapshot'
+export function saveSnapshot<T>(data:T,owner=accountOwner()):void{
+  if(owner===null)return
+  if(data===null){removePrivate(KEY,owner);try{if(JSON.parse(localStorage.getItem(KEY)??'null')?.user===owner)localStorage.removeItem(KEY)}catch{};return}
+  writePrivate(KEY,{user:owner,at:Date.now(),data},owner)
+}
+export function loadSnapshot<T>(owner=accountOwner()):T|null{
+  if(owner===null)return null
+  const s=readPrivate<{user:number,data:T}|null>(KEY,null,owner)
+  if(s?.user===owner)return s.data
+  try{
+    const old=JSON.parse(localStorage.getItem(KEY)??'null')
+    if(old?.user===owner){saveSnapshot(old.data,owner);localStorage.removeItem(KEY);return old.data as T}
+  }catch{}
+  return null
+}
+export function cached<T>(key:string,owner=accountOwner()):T|null{
+  if(owner===null)return null
+  return readPrivate<T|null>('fa.cache.'+key,null,owner)
+}
+export function cache<T>(key:string,value:T,owner=accountOwner()):void{
+  writePrivate('fa.cache.'+key,value,owner)
 }
 
-/** Snapshot of this Telegram user, if any (another account on the same phone never sees it). */
-export function loadSnapshot<T>(): T | null {
-  try {
-    const s = JSON.parse(localStorage.getItem(KEY) ?? 'null')
-    return s && s.user === tgUser?.id && tgUser?.id ? (s.data as T) : null
-  } catch { return null }
-}
-
-/** Charts for Прогресс, by period, kept the same way. */
-export function cached<T>(key: string): T | null {
-  try { return JSON.parse(localStorage.getItem(`fa.cache.${tgUser?.id}.${key}`) ?? 'null') } catch { return null }
-}
-export function cache<T>(key: string, value: T): void {
-  try { localStorage.setItem(`fa.cache.${tgUser?.id}.${key}`, JSON.stringify(value)) } catch { /* ignore */ }
-}

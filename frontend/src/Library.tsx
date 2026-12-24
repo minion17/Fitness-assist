@@ -1,3 +1,4 @@
+import {accountOwner} from './accountCache'
 // Exercise library: ~880 exercises with photos, technique and the muscles they work. Browse by muscle (tap the body map),
 // equipment and kind; or "Собрать тренировку": pick muscles, get 4–6 fitting exercises, swap any, save as a program.
 import { useEffect, useMemo, useState } from 'react'
@@ -53,20 +54,26 @@ function byUsefulness(a: LibExercise, b: LibExercise) {
     || a.name.length - b.name.length
 }
 
-let cache: LibExercise[] | null = null
+const cache=new Map<number|'public',LibExercise[]>()
 /** All exercises: from the server (with the user's own), or the bundled files outside Telegram. */
 async function loadLibrary(canEdit: boolean): Promise<LibExercise[]> {
-  if (cache) return cache
+  const owner=accountOwner(),key=canEdit?owner:'public'
+  const hit=key===null?undefined:cache.get(key)
+  if(hit)return hit
   const list = canEdit ? await api<LibExercise[]>('/api/exercises') : await publicGet<LibExercise[]>('/api/exercises').catch(() => null)
-  if (list?.length) return (cache = list)
+  if(accountOwner()!==owner)return []
+  if(Array.isArray(list)&&list.length){if(key!==null)cache.set(key,list);return list}
   const [ours, lib] = await Promise.all([import('../../content/exercises/exercises.json'), import('../../content/exercises/translated_exercises.json')])
   type Raw = { name: string; equipment?: string[]; difficulty?: string; description?: string | null; is_bodyweight?: boolean
     primary_muscles?: string[]; secondary_muscles?: string[]; images?: string[]; category?: string | null; mechanic?: string | null }
-  return (cache = [...(ours.default as Raw[]), ...(lib.default as Raw[])].map((e, i) => ({
+  const bundled=[...(ours.default as Raw[]), ...(lib.default as Raw[])].map((e, i) => ({
     id: -100000 - i, name: e.name, equipment: e.equipment ?? [], difficulty: e.difficulty ?? 'beginner', description: e.description ?? null,
     is_bodyweight: Boolean(e.is_bodyweight), primary: e.primary_muscles ?? [], secondary: e.secondary_muscles ?? [], images: e.images ?? [],
     category: e.category ?? null, mechanic: e.mechanic ?? null,
-  })))
+  }))
+  if(accountOwner()!==owner)return []
+  if(key!==null)cache.set(key,bundled)
+  return bundled
 }
 
 /** Start and end photo in turn: the movement at a glance. */
@@ -132,7 +139,7 @@ export default function Library({ canEdit, profile, mode, onClose, onSaveWorkout
   onClose: () => void
   onSaveWorkout: (draft: ProgramDraft, names?: Map<number, string>) => Promise<void>
 }) {
-  const [all, setAll] = useState<LibExercise[] | null>(cache)
+  const [all, setAll] = useState<LibExercise[] | null>(()=>{const key=canEdit?accountOwner():'public';return key===null?null:cache.get(key)??null})
   const [error, setError] = useState('')
   const [q, setQ] = useState('')
   const [muscles, setMuscles] = useState<Muscle[]>([])
@@ -273,3 +280,4 @@ function WorkoutPlan({ plan: initial, all, profile, muscles, onBack, onSave }: {
     </Sheet>}
   </div>
 }
+

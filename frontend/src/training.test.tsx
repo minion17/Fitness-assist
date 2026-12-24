@@ -9,9 +9,9 @@ import * as device from './device'
 
 vi.mock('./trainingToday', () => ({ trainingToday: vi.fn(async () => null) }))
 
-vi.mock('./telegram', () => ({ api: vi.fn(), postJson: (b: unknown) => ({ method: 'POST', body: JSON.stringify(b) }), tg: undefined, tgUser: undefined }))
+vi.mock('./telegram', () => ({ api: vi.fn(), postJson: (b: unknown) => ({ method: 'POST', body: JSON.stringify(b) }), tg: undefined, tgUser: {id:802} }))
 const apiMock = vi.mocked(api)
-beforeEach(() => { apiMock.mockReset(); apiMock.mockResolvedValue(null); localStorage.removeItem('setly-active-workout') })
+beforeEach(() => { apiMock.mockReset(); apiMock.mockResolvedValue(null); localStorage.removeItem('setly-active-workout:802') })
 afterEach(cleanup)
 
 const program: Program = { id: 1, name: 'PPL', goal: 'Масса', level: 'intermediate', days_per_week: 3, description: null,
@@ -293,7 +293,7 @@ test('last planned set completes the workout once and opens the results automati
   expect(screen.getByText('Выполнено 2 из 2 подходов')).toBeTruthy()
   expect(screen.getByRole('group', { name: 'Оцени тренировку' })).toBeTruthy()
   expect(apiMock.mock.calls.filter(([u]) => u.endsWith('/complete'))).toHaveLength(1)
-  expect(localStorage.getItem('setly-active-workout')).toBeNull()
+  expect(localStorage.getItem('setly-active-workout:802')).toBeNull()
 })
 
 test('a skipped exercise: the last one done shows the finish button and the way back', async () => {
@@ -409,3 +409,4 @@ test('free user can view the current goal but refinement opens NEX poster and su
   expect(select).not.toHaveBeenCalled()
   expect(apiMock.mock.calls.some(([url])=>url==='/api/programs/generate/preview')).toBe(false)
 })
+

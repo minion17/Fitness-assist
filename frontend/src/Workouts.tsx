@@ -34,6 +34,7 @@ import WorkoutImport from './WorkoutImport'
 import { Chevron, Sheet } from './ui'
 import { plural } from './plural'
 import { Icon } from './icons'
+import {accountOwner} from './accountCache'
 import { loadActive, saveActive } from './activeWorkout'
 import { canFullscreen, isFullscreen, setFullscreen } from './device'
 import WorkoutOverview from './WorkoutOverview'
@@ -148,7 +149,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   async function openBuilder(p: Program | 'new') {
     try {
       const list = canEdit
-        ? (exerciseCache ??= await api<ExerciseOption[]>('/api/exercises?brief=1'))
+        ? await scopedExercisePicker(accountOwner())
         : await publicGet<ExerciseOption[]>('/api/exercises').catch(() => (programs ?? []).flatMap(program => program.days.flatMap(day => day.exercises.map(exercise => ({ id: exercise.exercise_id, name: exercise.name })))))
 
       const translatedCatalog = canEdit ? [] : (await import('../../content/exercises/translated_exercises.json')).default // demo only
@@ -196,7 +197,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
       return created
     }
     const created = await api<ExerciseOption>('/api/exercises', postJson({ name }))
-    exerciseCache = null
+    {const owner=accountOwner();if(owner!==null)exerciseCache.delete(owner)}
     if (!created) throw new Error('No account')
     setExercises(prev => [...prev.filter(e => e.id !== created.id), created])
     return created
@@ -457,7 +458,8 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
   onChanged: (xp: number) => void
   onRecord?: (text: string) => void
 }) {
-  const [kept] = useState(() => { const a = loadActive(); return a && a.programId === program.id && a.dayId === planned.id ? a : null })
+  const [owner]=useState(accountOwner)
+  const [kept] = useState(() => { const a = loadActive(owner); return a && a.programId === program.id && a.dayId === planned.id ? a : null })
   // exercises swapped for today only («стойка занята»): by their place in the day; the program stays as it is
   const [swapped, setSwapped] = useState<Record<number, PlannedExercise>>(kept?.swapped ?? {})
   const day = useMemo(() => ({ ...planned, exercises: planned.exercises.map((e, i) => swapped[i] ?? e) }), [planned, swapped])
@@ -689,7 +691,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
       const done = sets.flat().filter((x) => x.saved)
       const tonnage = sets.reduce((n, row, ei) => n + ((!usesWeight(day.exercises[ei]) || timedExercise(day.exercises[ei])) ? 0
         : row.filter((x) => x.saved).reduce((m, x) => m + Number(x.reps) * (Number(x.weight.replace(',', '.')) || 0), 0)), 0)
-      saveActive(null)
+      saveActive(null,owner)
       setSummary({ title: day.day_name, completedAt: new Date().toISOString(), plannedSets: sets.flat().length, exercises: day.exercises.map((exercise, ei) => {
         const done = sets[ei].filter(set => set.saved)
         const timed = timedExercise(exercise)
@@ -714,13 +716,13 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
 
   useEffect(() => { // kept on the phone as it goes; cleared on «Назад» and at the summary
     if (summary) {
-      const active = loadActive()
-      if (active?.programId===program.id && active.dayId===day.id) saveActive(null)
+      const active = loadActive(owner)
+      if (active?.programId===program.id && active.dayId===day.id) saveActive(null,owner)
       return
     }
     const workClock = timer?.phase === 'work' ? { exercise: timer.exercise, set: timer.set, start: timer.start, stoppedSeconds: timer.stoppedSeconds } : null
     const restClock = timer?.phase === 'rest' ? { end: timer.end, result: timer.result, ei: timer.ei, si: timer.si } : null
-    saveActive({ programId: program.id, dayId: day.id, title: day.day_name, logId, startedAt, cur, sets, records, rest, workClock, restClock, swapped })
+    saveActive({ programId: program.id, dayId: day.id, title: day.day_name, logId, startedAt, cur, sets, records, rest, workClock, restClock, swapped },owner)
   }, [program.id, day.id, day.day_name, logId, startedAt, cur, sets, records, rest, timer, summary, swapped])
 
   function exit() {
@@ -923,7 +925,15 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
 }
 
 /** The picker's exercise list, kept while the app is open: ~0,2 MB that doesn't change between openings. */
-let exerciseCache: ExerciseOption[] | null = null
+const exerciseCache=new Map<number,ExerciseOption[]>()
+async function scopedExercisePicker(owner:number|null){
+ const hit=owner===null?undefined:exerciseCache.get(owner)
+ if(hit)return hit
+ const rows=await api<ExerciseOption[]>('/api/exercises?brief=1')
+ if(accountOwner()!==owner||!Array.isArray(rows))return null
+ if(owner!==null)exerciseCache.set(owner,rows)
+ return rows
+}
 
 /** Before the start: about how long, how many sets, and which muscles work. */
 function WorkoutPreview({ day, onRecord }: { day: ProgramDay; onRecord?: () => void }) {

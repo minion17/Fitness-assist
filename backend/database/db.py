@@ -80,6 +80,7 @@ ADDED_COLUMNS = [
     "ALTER TABLE reminder_settings ALTER COLUMN checkin SET DEFAULT true",  # new users get the morning sleep question; existing choices stay
     "ALTER TABLE reminder_settings ADD COLUMN IF NOT EXISTS checkin_at VARCHAR(5) NOT NULL DEFAULT '09:00'",
     "ALTER TABLE daily_checkins ADD COLUMN IF NOT EXISTS quality SMALLINT",
+    "ALTER TABLE daily_checkins ADD COLUMN IF NOT EXISTS completed_at TIMESTAMPTZ",
     "ALTER TABLE workout_logs ADD COLUMN IF NOT EXISTS effort VARCHAR(5)",
     "ALTER TABLE profiles ADD COLUMN IF NOT EXISTS kcal_auto BOOLEAN NOT NULL DEFAULT true",
     "ALTER TABLE profiles ADD COLUMN IF NOT EXISTS kcal_auto_at DATE",

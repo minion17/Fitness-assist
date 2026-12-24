@@ -61,3 +61,13 @@ test('the movement plays through its phases once the pictures are loaded, and a 
     expect(shown()).toBe('a_3')
   } finally { vi.useRealTimers() }
 })
+
+test('a tap opens the photo on the whole screen; closing it leaves the exercise card open', () => {
+  const close = vi.fn()
+  render(<KettlebellExercise exercise={exercise} onClose={close} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Увеличить изображение' }))
+  expect(screen.getByRole('dialog', { name: /Фото: Приседания/ })).toBeTruthy()
+  fireEvent.keyDown(window, { key: 'Escape' })
+  expect(screen.queryByRole('dialog', { name: /Фото:/ })).toBeNull()
+  expect(close).not.toHaveBeenCalled()
+})

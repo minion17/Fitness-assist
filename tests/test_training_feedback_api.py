@@ -20,7 +20,7 @@ def test_feedback_reads_only_owned_program_day_and_recent_records():
             assert query.is_select
             params = query.compile().params
             if "telegram_id_1" in params:
-                return 7
+                return O(id=7,device_tz="UTC")
             assert params["owner_user_id_1"] == 7
             return None if params["id_1"] == 101 else O(items=[e])
         async def get(self, model, key):

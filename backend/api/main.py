@@ -631,7 +631,7 @@ async def verify_training_draft(body,user,session,tg):
         if body.training_intake is not None and body.training_intake!=intake:
             raise HTTPException(409,"Данные цели изменились: сформируй план заново")
         body.training_intake=intake
-        return {"origin":"verified_preview","rule_version":"2026-12-22","request":plan["training_request"],
+        return {"origin":"verified_preview","rule_version":"2026-12-24","request":plan["training_request"],
                 "experience":getattr(profile,"experience",None) or "beginner","session_minutes":body.training_request.session_minutes or profile.session_minutes or 45,
                 "quality":{k:v for k,v in plan["quality"].items() if k!="calendar_volume"}},plan["explanation"]
     if body.source_program_id:
@@ -642,7 +642,7 @@ async def verify_training_draft(body,user,session,tg):
         check_training_draft(body,expected)
         source=await session.get(Program,body.source_program_id)
         context=source.training_context or {}
-        return {"origin":"verified_review","rule_version":"2026-12-22","source_program_id":source.id,
+        return {"origin":"verified_review","rule_version":"2026-12-24","source_program_id":source.id,
                 "parent_origin":context.get("origin","legacy_unverified"),"experience":source.level,
                 **({"session_minutes":context["session_minutes"]} if context.get("session_minutes") else {}),
                 **({"request":context["request"]} if "request" in context else {})},source.description
@@ -810,9 +810,10 @@ async def preview_training_intent(body: TrainingPreviewIn, tg: dict = Depends(te
 
 @app.get("/api/programs/{program_id}/days/{day_id}/feedback")
 async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
-    user_id = await session.scalar(select(User.id).where(User.telegram_id == int(tg["id"])))
-    if user_id is None:
+    user = await session.scalar(select(User).where(User.telegram_id == int(tg["id"])))
+    if user is None:
         raise HTTPException(404, "День программы не найден")
+    user_id = user.id
     day = await session.scalar(
         select(ProgramDay).join(Program).where(ProgramDay.id == day_id, Program.id == program_id,
                                               Program.owner_user_id == user_id, Program.goal == ADAPTIVE_PROGRAM)
@@ -824,7 +825,7 @@ async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends
                                                           WorkoutLog.completed_at.is_not(None))
                                   .order_by(WorkoutLog.completed_at.desc(), WorkoutLog.id.desc())
                                   .limit(6).options(selectinload(WorkoutLog.sets)))).all()
-    clock.use_tz(tg.get("tz"))
+    clock.use_tz(tg.get("tz") if clock.valid(tg.get("tz")) else user.device_tz)
     now = clock.now()
     program = await session.get(Program,program_id)
     from backend.database.models import DailyCheckin

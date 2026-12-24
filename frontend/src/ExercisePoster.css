@@ -22,7 +22,7 @@
   background: var(--poster-glass); border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
   color: var(--accent-text); text-shadow: 0 0 10px var(--glow);
 }
-.exercise-poster .exercise-image-button span {
+.exercise-poster .exercise-zoom {
   font: 650 12px var(--font-display); border: 1px solid #ffffff32; background: #101118be;
 }
 .exercise-poster .exercise-plan-stats {
@@ -78,7 +78,4 @@
 }
 
 .exercise-poster .plan-recipe-close + .exercise-guide-body h2 { padding-right: 42px; }
-.exercise-poster .exercise-image-button:not(.is-zoomed):has(+ .exercise-positions) .exercise-guide-image {
-  height: min(44dvh, 70vw, 340px);
-}
 .exercise-poster .plan-recipe-scroll { overflow-anchor: none; }

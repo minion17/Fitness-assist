@@ -1,5 +1,6 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, expect, test } from 'vitest'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, expect, test, vi } from 'vitest'
+import ExerciseMotion from './ExerciseMotion'
 import KettlebellExercise from './KettlebellExercise'
 import { ExercisePlan, ExerciseSteps } from './ExercisePoster'
 
@@ -17,9 +18,8 @@ test('plan distinguishes reps from timed holds and displays units once', () => {
 
 test('missing photo leaves the exercise plan and instructions available', () => {
   render(<KettlebellExercise exercise={exercise} onClose={() => {}} />)
-  const image = screen.getByAltText(/Пример выполнения/)
-  fireEvent.error(image)
-  if (image.isConnected) fireEvent.error(image)
+  fireEvent.error(screen.getByAltText(/Пример выполнения/))
+  fireEvent.error(screen.getByAltText(/Пример выполнения/)) // the other position takes over until it fails too
   expect(screen.queryByAltText(/Пример выполнения/)).toBeNull()
   expect(screen.getByText('8–10')).toBeTruthy()
   expect(screen.getAllByRole('listitem').length).toBeGreaterThan(0)
@@ -32,15 +32,32 @@ test('empty instructions leave no blank section', () => {
 
 test('keeps the guide open when switching between exercise positions', () => {
   render(<KettlebellExercise exercise={exercise} onClose={() => {}} />)
-  const img = screen.getByAltText(/Пример выполнения/)
-  const first = screen.getByRole('button', { name: /Исходное положение/ })
-  const second = screen.getByRole('button', { name: /Конечное положение/ })
-  const start = img.getAttribute('src')
+  const shown = () => screen.getByAltText(/Пример выполнения/).getAttribute('src')
+  const first = screen.getByRole('button', { name: /Исходное/ })
+  const second = screen.getByRole('button', { name: /Конечное/ })
+  const start = shown()
   fireEvent.click(second)
   expect(second.getAttribute('aria-pressed')).toBe('true')
-  expect(img.getAttribute('src')).not.toBe(start)
+  expect(shown()).not.toBe(start)
   expect(screen.getByText('8–10')).toBeTruthy()
   fireEvent.click(first)
   expect(first.getAttribute('aria-pressed')).toBe('true')
-  expect(img.getAttribute('src')).toBe(start)
+  expect(shown()).toBe(start)
+})
+
+test('the movement plays through its phases once the pictures are loaded, and a tap on a phase stops it', () => {
+  vi.useFakeTimers()
+  try {
+    render(<ExerciseMotion name="Скручивания" frames={['a_1', 'a_2', 'a_3', 'a_2']} />)
+    const shown = () => screen.getByAltText(/Пример выполнения/).getAttribute('src')
+    act(() => { vi.advanceTimersByTime(5000) })
+    expect(shown()).toBe('a_1') // nothing flickers while a phase is still loading
+    document.querySelectorAll('.exercise-motion img').forEach((i) => fireEvent.load(i))
+    const seen = [shown()]
+    for (let i = 0; i < 4; i++) { act(() => { vi.advanceTimersByTime(950) }); seen.push(shown()) }
+    expect(seen).toEqual(['a_1', 'a_2', 'a_3', 'a_2', 'a_1'])
+    fireEvent.click(screen.getByRole('button', { name: 'Фаза 3' }))
+    act(() => { vi.advanceTimersByTime(5000) })
+    expect(shown()).toBe('a_3')
+  } finally { vi.useRealTimers() }
 })

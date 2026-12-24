@@ -2,7 +2,8 @@ import {accountOwner} from './accountCache'
 // Exercise library: ~880 exercises with photos, technique and the muscles they work. Browse by muscle (tap the body map),
 // equipment and kind; or "Собрать тренировку": pick muscles, get 4–6 fitting exercises, swap any, save as a program.
 import { useEffect, useMemo, useState } from 'react'
-import { getExerciseGuideImage } from './KettlebellExercise'
+import { exerciseMotion, getExerciseGuideImage } from './KettlebellExercise'
+import ExerciseMotion from './ExerciseMotion'
 import MuscleMap from './MuscleMap'
 import { ExerciseMuscles, ExerciseSteps } from './ExercisePoster'
 import { MUSCLES, MUSCLE_GROUPS, type Muscle } from './muscles'
@@ -76,29 +77,13 @@ async function loadLibrary(canEdit: boolean): Promise<LibExercise[]> {
   return bundled
 }
 
-/** Start and end photo in turn: the movement at a glance. */
-function Motion({ e }: { e: LibExercise }) {
-  const [frame, setFrame] = useState(0)
-  const two = Boolean(photo(e, 1))
-  useEffect(() => {
-    if (!two) return
-    const t = setInterval(() => setFrame((f) => 1 - f), 900)
-    return () => clearInterval(t)
-  }, [two])
-  const first = photo(e, 0)
-  if (!first) return null
-  return (
-    <div className="lib-motion">
-      <img src={first} alt={e.name} />
-      {two && <img src={photo(e, 1)!} alt="" aria-hidden="true" className={frame ? 'on' : ''} />}
-    </div>
-  )
-}
+/** The library's own two photos, or the pictures of our guide. */
+const motion = (e: LibExercise) => e.images.length ? { frames: e.images.slice(0, 2).map((_, n) => photo(e, n)!) } : exerciseMotion(e.name)
 
 export function ExerciseCard({ e, onClose, onAdd, onMuscle }: { e: LibExercise; onClose: () => void; onAdd?: () => void; onMuscle?: (m: Muscle) => void }) {
   return (
     <Sheet smooth className="exercise-poster" title={e.name} onClose={onClose}>
-      <Motion e={e} />
+      <ExerciseMotion name={e.name} {...motion(e)} />
       {(e.primary.length > 0 || e.secondary.length > 0) && <ExerciseMuscles primary={e.primary} secondary={e.secondary}>
         <div className="lib-tags">
           {[...e.primary, ...e.secondary].map(m => {

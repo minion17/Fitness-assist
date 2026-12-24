@@ -37,7 +37,7 @@ export function programPhoto(p:Program, sex:ProfileData['sex']='male') {
     'Модуль · Ягодицы':guide('glute_bridge_barbell.webp'),
     'Модуль · Ноги':guide('legpress.webp'),
     'Модуль · Плечи':guide('lateral_raise.webp'),
-    'Модуль · Бицепс и трицепс':guide('hammer_curl.webp'),
+    'Модуль · Бицепс и трицепс':guide('hammer_curl_2.webp'),
     'Модуль · Акцент на бицепс':guide('barbell_curl.webp'),
     'Модуль · Акцент на трицепс':guide('french_press.webp'),
   }

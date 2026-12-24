@@ -1,0 +1,7 @@
+.exercise-image-button { isolation: isolate; }
+.exercise-motion { position: relative; display: block; background: #17181b; width: 100%; aspect-ratio: 3 / 2; max-height: 44dvh; }
+.exercise-motion img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .3s ease-in-out; }
+.exercise-motion img.on { opacity: 1; z-index: 1; }
+.exercise-image-button.is-zoomed .exercise-motion { width: 160%; max-height: none; }
+.exercise-poster .exercise-positions .exercise-play { flex: 0 0 48px; font-size: 13px; letter-spacing: -1px; }
+@media (prefers-reduced-motion: reduce) { .exercise-motion img { transition: none; } }

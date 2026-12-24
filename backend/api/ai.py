@@ -1,13 +1,15 @@
 """AI features: meal from text/photo (draft → user confirms) and day/week summaries."""
 import base64
+import math
 from datetime import date, datetime, timedelta
 from typing import Literal
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 
+from backend.database.food_history import snapshot_product
 from backend.api.deps import get_or_create_user, telegram_user
 from backend.core import ai
 from backend.core.config import settings
@@ -135,12 +137,36 @@ def clamp(v, lo: float, hi: float) -> float:
         return lo
 
 
+def label_nutrients(raw: dict) -> dict | None:
+    """Reject missing / implausible values instead of filling with zero."""
+    values = {}
+    for key, high in (("kcal", 900), ("protein", 100), ("fat", 100), ("carbs", 100)):
+        v = raw.get(f"{key}_100g")
+        if not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(v) or not 0 <= v <= high:
+            return None
+        values[key] = round(v, 1)
+    if sum(values[k] for k in ("protein", "fat", "carbs")) > 100:
+        return None
+    return values
+
+
+def append_uncertainty(note: str, dropped: int) -> str:
+    if dropped:
+        return (note + " " if note else "") + f"Не удалось корректно прочитать КБЖУ для {dropped} позиций. Добавь их вручную."
+    return note
+
+
 def build_draft(raw: dict, products: dict[int, Product]) -> dict:
-    """Trust the catalog over the model: known products get DB values; unknown ones get clamped estimates."""
-    items = []
+    items, dropped = [], 0
     for it in raw.get("items") or []:
-        grams = clamp(it.get("grams"), 0, 3000)
-        if grams <= 0 or not str(it.get("name", "")).strip():
+        if not isinstance(it, dict):
+            dropped += 1
+            continue
+        grams = it.get("grams")
+        if not isinstance(grams, (int, float)) or isinstance(grams, bool) or not math.isfinite(grams) or not 0 < grams <= 3000 or not str(it.get("name", "")).strip():
+            continue
+        grams = round(grams, 1)
+        if grams <= 0:
             continue
         p = products.get(it.get("catalog_id")) if isinstance(it.get("catalog_id"), int) else None
         if p:
@@ -149,13 +175,17 @@ def build_draft(raw: dict, products: dict[int, Product]) -> dict:
                 "kcal_100g": p.kcal, "protein_100g": p.protein_g, "fat_100g": p.fat_g, "carbs_100g": p.carbs_g,
             })
         else:
+            values = label_nutrients(it)
+            if values is None:
+                dropped += 1
+                continue
             items.append({
                 "product_id": None, "name": str(it["name"]).strip()[:200], "grams": grams, "from_catalog": False,
-                "kcal_100g": clamp(it.get("kcal_100g"), 0, 900), "protein_100g": clamp(it.get("protein_100g"), 0, 100),
-                "fat_100g": clamp(it.get("fat_100g"), 0, 100), "carbs_100g": clamp(it.get("carbs_100g"), 0, 100),
+                **{f"{k}_100g": v for k, v in values.items()},
             })
     meal = raw.get("meal_type")
-    return {"meal_type": meal if meal in MealType.__args__ else None, "items": items, "note": (raw.get("note") or "").strip()}
+    return {"meal_type": meal if meal in MealType.__args__ else None, "items": items,
+            "note": append_uncertainty(str(raw.get("note") or "").strip(), dropped)}
 
 
 async def recognise(session: AsyncSession, user: User, kind: str, content: list[dict], text: str = "") -> dict:
@@ -201,6 +231,12 @@ class DraftItem(BaseModel):
     fat_100g: float = Field(ge=0, le=100)
     carbs_100g: float = Field(ge=0, le=100)
 
+    @model_validator(mode="after")
+    def macro_mass(self):
+        if self.product_id is None and self.protein_100g + self.fat_100g + self.carbs_100g > 100:
+            raise ValueError("Сумма БЖУ не может превышать 100 г")
+        return self
+
 
 class ConfirmIn(BaseModel):
     meal_type: MealType
@@ -227,7 +263,8 @@ async def save_draft(session: AsyncSession, user: User, meal_type: str, items: l
             product.kcal, product.protein_g = it.kcal_100g, it.protein_100g
             product.fat_g, product.carbs_g = it.fat_100g, it.carbs_100g
             await session.flush()
-        logs.append(FoodLog(user_id=user.id, product_id=product.id, amount_g=it.grams, meal_type=meal_type, snack_slot=slot))
+        logs.append(FoodLog(user_id=user.id, product_id=product.id, amount_g=it.grams, meal_type=meal_type, snack_slot=slot,
+                            nutrition_snapshot=snapshot_product(product)))
     session.add_all(logs)
     await session.commit()
     return logs
@@ -411,7 +448,9 @@ async def read_label(
         raise ai_errors(e)
     if not raw.get("found"):
         return {"found": False, "note": str(raw.get("note") or "Не удалось прочитать таблицу пищевой ценности — сними её ближе и ровнее.")}
-    out = {k: round(clamp(raw.get(f"{k}_100g", 0), 0, hi), 1) for k, hi in (("kcal", 900), ("protein", 100), ("fat", 100), ("carbs", 100))}
+    out = label_nutrients(raw)
+    if out is None:
+        return {"found": False, "note": "Не удалось прочитать все КБЖУ. Пересними таблицу или введи значения вручную."}
     net = clamp(raw.get("net_amount") or 0, 0, 5000)
     pieces = int(clamp(raw.get("pieces") or 0, 0, 100))
     return {"found": True, "name": str(raw.get("name") or "")[:200], "kcal": out["kcal"], "protein_g": out["protein"],
@@ -487,23 +526,27 @@ async def menu_dishes(session: AsyncSession, user: User, image: dict) -> dict:
         raw = await ai.call_tool(MENU_SYSTEM, [image, {"type": "text", "text": "Перепиши блюда с КБЖУ."}], MENU_TOOL, 3000)
     except ai.AIUnavailable as e:
         raise ai_errors(e)
-    items = []
+    items, dropped = [], 0
     for it in (raw.get("items") or [])[:40]:
+        if not isinstance(it, dict):
+            dropped += 1
+            continue
         name = str(it.get("name") or "").strip()[:200]
         if len(name) < 2:
             continue
-        macros = {k: clamp(it.get(f"{k}_100g"), 0, 100) for k in ("protein", "fat", "carbs")}
-        if sum(macros.values()) > 101:  # misread: physically impossible per 100 g
+        values = label_nutrients(it)
+        if values is None:
+            dropped += 1
             continue
         portion = it.get("portion_g")
         items.append({
-            "name": name, "kcal": clamp(it.get("kcal_100g"), 0, 900),
-            "protein_g": macros["protein"], "fat_g": macros["fat"], "carbs_g": macros["carbs"],
+            "name": name, "kcal": values["kcal"],
+            "protein_g": values["protein"], "fat_g": values["fat"], "carbs_g": values["carbs"],
             "portion_g": clamp(portion, 1, 3000) if isinstance(portion, (int, float)) and portion > 0 else None,
             "portion_name": (str(it.get("portion_name") or "").strip() or "порция")[:40],
-            "estimated": bool(it.get("estimated")),
+            "estimated": it.get("estimated") is not False,
         })
-    return {"venue": str(raw.get("venue") or "").strip()[:100], "items": items, "note": str(raw.get("note") or "")}
+    return {"venue": str(raw.get("venue") or "").strip()[:100], "items": items, "note": append_uncertainty(str(raw.get("note") or ""), dropped)}
 
 
 async def weekly_tip(session: AsyncSession, user: User) -> str | None:

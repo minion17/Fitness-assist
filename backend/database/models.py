@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from sqlalchemy import ARRAY, BigInteger, Boolean, Date, DateTime, Float, ForeignKey, Index, Integer, JSON, SmallInteger, String, Text, UniqueConstraint, func
+from sqlalchemy import ARRAY, BigInteger, Boolean, Date, DateTime, FetchedValue, Float, ForeignKey, Index, Integer, JSON, SmallInteger, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.database.db import Base
@@ -255,6 +255,9 @@ class FoodLog(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     product_id: Mapped[int] = mapped_column(ForeignKey("products.id"))
     amount_g: Mapped[float] = mapped_column(Float)
+    # Frozen per-100 g values and presentation fields at logging time.
+    nutrition_snapshot: Mapped[dict | None] = mapped_column(JSON(none_as_null=True), server_default=FetchedValue())
+    client_request_id: Mapped[str | None] = mapped_column(String(36))
     unit: Mapped[str | None] = mapped_column(String(12))  # how it was entered, for display: 2 "шт" = amount_g grams
     qty: Mapped[float | None] = mapped_column(Float)
     meal_type: Mapped[str] = mapped_column(String(20))  # breakfast | lunch | dinner | snack
@@ -262,6 +265,13 @@ class FoodLog(Base):
     snack_slot: Mapped[str | None] = mapped_column(String(5))
     logged_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
     product: Mapped[Product] = relationship()
+
+
+class FoodRequestCancellation(Base):
+    __tablename__ = "food_request_cancellations"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    request_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    cancelled_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
 
 
 class FavoriteProduct(Base):

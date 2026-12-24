@@ -13,7 +13,7 @@ HEADERS = {"User-Agent": "Nextly/1.0 (Telegram Mini App)"}  # OFF asks apps to i
 def _num(n: dict, key: str) -> float | None:
     v = n.get(key)
     try:
-        return float(v) if v is not None else None
+        return float(v) if v is not None and not isinstance(v, bool) else None
     except (TypeError, ValueError):
         return None
 
@@ -72,9 +72,9 @@ def parse(data: dict) -> dict | None:
     if kcal is None and (kj := _num(n, "energy_100g")) is not None:
         kcal = kj / 4.184
     macros = [_num(n, k) for k in ("proteins_100g", "fat_100g", "carbohydrates_100g")]
-    if not name or kcal is None:
-        return None
-    protein, fat, carbs = (m or 0.0 for m in macros)
+    if not name or kcal is None or any(m is None for m in macros):
+        return None  # absent is not zero; let the user transcribe the complete label
+    protein, fat, carbs = macros
     # crowd-sourced data: reject physically impossible values instead of storing them
     if not (0 <= kcal <= 900 and all(0 <= m <= 100 for m in (protein, fat, carbs)) and protein + fat + carbs <= 101):
         return None

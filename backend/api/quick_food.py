@@ -20,6 +20,7 @@ from backend.core import clock
 from backend.database.db import AsyncSession, get_session
 from backend.database.models import BarcodeMiss, FavoriteProduct, FoodLog, Product, ProductCheck, User, UserBarcode
 from backend.database.rewards import award_xp
+from backend.database.food_history import snapshot_of
 from backend.api.social import notify
 
 router = APIRouter(prefix="/api")
@@ -59,6 +60,40 @@ def product_out(p: Product) -> dict:
         "piece_g": p.piece_g, "piece_name": p.piece_name, "ml_g": ml_g, "tbsp_g": p.tbsp_g or (round(15 * ml_g, 1) if ml_g else None),
         "barcode": p.barcode, "unverified": bool(p.unverified),
     }
+
+
+def validate_counted(product: dict, grams: float, unit: str | None, qty: float | None) -> None:
+    """A counted label must mean the same thing as its stored grams."""
+    if unit is None and qty is None:
+        return
+    if not unit or qty is None:
+        raise HTTPException(422, "Укажи количество и единицу или только граммы")
+    units = {"г": 1.0}
+
+    def add(label, value):
+        if label and value and value > 0:
+            units.setdefault(label, value)
+
+    add(product["piece_name"] or "шт", product["piece_g"])
+    add(product["portion_name"] or "порция", product["portion_g"])
+    ml_g = product["ml_g"]
+    if ml_g:
+        add("мл", ml_g)
+        add("стакан", 250 * ml_g)
+    tbsp_g = product["tbsp_g"]
+    if tbsp_g:
+        add("ст. л.", tbsp_g)
+        add("ч. л.", int(tbsp_g / 3 * 10 + 0.5) / 10)
+    if unit not in units or abs(grams - units[unit] * qty) > 0.051:
+        raise HTTPException(422, "Количество не соответствует граммам. Обнови продукт или укажи вес в граммах.")
+
+
+def counted_for_current_product(log: FoodLog, product: Product) -> dict:
+    try:
+        validate_counted(product_out(product), log.amount_g, log.unit, log.qty)
+    except HTTPException:
+        return {"unit": None, "qty": None}
+    return {"unit": log.unit, "qty": log.qty}
 
 
 @router.get("/products/recent")
@@ -149,7 +184,7 @@ async def copy_meal(body: CopyIn, tg: dict = Depends(telegram_user), session: As
         raise HTTPException(422, "Можно повторить приём пищи только из последних 30 дней")
     start = local_start(body.from_day)
     src = (await session.scalars(
-        select(FoodLog).where(
+        select(FoodLog).options(selectinload(FoodLog.product)).where(
             FoodLog.user_id == user.id, FoodLog.meal_type == body.meal_type,
             FoodLog.logged_at >= start, FoodLog.logged_at < start + timedelta(days=1),
         ).order_by(FoodLog.logged_at)
@@ -159,6 +194,7 @@ async def copy_meal(body: CopyIn, tg: dict = Depends(telegram_user), session: As
     when, day = entry_time(body.to_day, body.meal_type, None)
     session.add_all(
         FoodLog(user_id=user.id, product_id=s.product_id, amount_g=s.amount_g, unit=s.unit, qty=s.qty, meal_type=s.meal_type,
+                nutrition_snapshot=snapshot_of(s, s.product),
                 **{**when, "snack_slot": s.snack_slot})
         for s in src
     )

@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import func, select
 
+from backend.database.food_history import nutrient_col, text_col
 from backend.api.daily import water_goal
 from backend.api.deps import get_or_create_user, telegram_user
 from backend.api.leagues import short
@@ -132,7 +133,7 @@ async def scores(session: AsyncSession, m: date, users: list[User], key: str | N
     else:  # from the food diary: diary, protein, norm, veggies, nosweets
         sums: dict[tuple[int, date], list[float]] = {}  # kcal, protein, fruit and veg g, sweets g
         for uid, at, g, kcal, protein, cat in await session.execute(
-                select(FoodLog.user_id, FoodLog.logged_at, FoodLog.amount_g, Product.kcal, Product.protein_g, Product.category)
+                select(FoodLog.user_id, FoodLog.logged_at, FoodLog.amount_g, nutrient_col("kcal"), nutrient_col("protein_g"), text_col("category"))
                 .join(Product, Product.id == FoodLog.product_id)
                 .where(FoodLog.user_id.in_(ids), FoodLog.logged_at >= a, FoodLog.logged_at < b)):
             s = sums.setdefault((uid, local(uid, at)), [0.0, 0.0, 0.0, 0.0])

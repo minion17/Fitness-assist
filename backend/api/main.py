@@ -6,6 +6,8 @@ from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Annotated, Literal
+from types import SimpleNamespace
+from uuid import UUID
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
@@ -56,7 +58,8 @@ from backend.api.teams import router as teams_router
 from backend.api.faq import router as faq_router
 from backend.api.intake import router as intake_router
 from backend.api.feedback import router as feedback_router
-from backend.api.quick_food import product_out, router as quick_food_router
+from backend.api.quick_food import product_out, validate_counted, router as quick_food_router
+from backend.database.food_history import amount_nutrients, day_totals, snapshot_of, snapshot_product
 from backend.api.quests import router as quests_router
 from backend.api.social import router as social_router
 from backend.api.speech import router as speech_router
@@ -67,7 +70,7 @@ from backend.database.db import AsyncSession, get_session, init_db
 from backend.database.models import (
     BodyMeasurement,
     Exercise,
-    FoodLog,
+    FoodLog, FoodRequestCancellation,
     Product,
     Outbox,
     Profile,
@@ -996,6 +999,8 @@ class FoodLogIn(BaseModel):
     meal_type: Literal["breakfast", "lunch", "dinner", "snack"]
     snack_slot: str | None = Field(default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")  # which snack of the day
     day: date | None = None  # a past day of the diary (a forgotten dinner); default today
+    client_request_id: UUID | None = None
+    copy_from_log_id: int | None = Field(default=None, gt=0)
 
 
 def snack_slot(meal_type: str, slot: str | None) -> str | None:
@@ -1025,31 +1030,69 @@ async def meal_xp(session: AsyncSession, user: User, day: date, meal_type: str) 
 
 
 def food_log_out(log: FoodLog) -> dict:
-    k = log.amount_g / 100  # product nutrition is per 100 g
-    p = log.product
+    snapshot = snapshot_of(log, log.product)
+    p = SimpleNamespace(id=log.product_id, **snapshot)
     return {
         "id": log.id, "meal_type": log.meal_type, "snack_slot": log.snack_slot, "amount_g": log.amount_g, "logged_at": log.logged_at.isoformat(),
-        "unit": log.unit, "qty": log.qty,
+        "unit": log.unit, "qty": log.qty, "client_request_id": log.client_request_id,
         "product": product_out(p),
-        "kcal": round(p.kcal * k), "protein_g": round(p.protein_g * k, 1),
-        "fat_g": round(p.fat_g * k, 1), "carbs_g": round(p.carbs_g * k, 1),
+        **{k: round(v, 4) for k, v in amount_nutrients(snapshot, log.amount_g).items()},
     }
+
+
+async def lock_food_request(session: AsyncSession, user_id: int, request_id: str):
+    """Serialize each request and cancellation, including DELETE before POST."""
+    await session.execute(select(func.pg_advisory_xact_lock(func.hashtextextended(
+        f"nextly-food-log:{user_id}:{request_id}", 0))))
+    # Retain no deleted nutrition, only the request UUID; bounded cleanup.
+    await session.execute(delete(FoodRequestCancellation).where(
+        FoodRequestCancellation.user_id == user_id,
+        FoodRequestCancellation.cancelled_at < func.now() - timedelta(days=60)))
+
+
+async def remember_food_cancel(session: AsyncSession, user_id: int, request_id: str):
+    await session.execute(insert(FoodRequestCancellation).values(user_id=user_id, request_id=request_id)
+        .on_conflict_do_update(index_elements=["user_id","request_id"], set_={"cancelled_at":func.now()}))
 
 
 @app.post("/api/food-logs")
 async def add_food_log(body: FoodLogIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     user = await get_or_create_user(tg, session)
+    request_id = str(body.client_request_id) if body.client_request_id else None
+    data = body.model_dump(exclude={"day", "client_request_id", "copy_from_log_id"})
+    if request_id:
+        await lock_food_request(session, user.id, request_id)
+        if await session.get(FoodRequestCancellation, (user.id, request_id)):
+            raise HTTPException(410, "Запись уже отменена")
+        existing = await session.scalar(select(FoodLog).options(selectinload(FoodLog.product)).where(
+            FoodLog.user_id == user.id, FoodLog.client_request_id == request_id))
+        if existing is not None:
+            if (any(getattr(existing, field) != value for field, value in data.items() if field != "snack_slot")
+                    or (body.snack_slot is not None and body.meal_type == "snack" and existing.snack_slot != body.snack_slot)
+                    or (body.day is not None and clock.local(existing.logged_at).date() != body.day)):
+                raise HTTPException(409, "Этот запрос уже использован для другой записи")
+            return {**food_log_out(existing), "xp_awarded": 0}
     product = await session.get(Product, body.product_id)
     if product is None or product.owner_user_id not in (None, user.id):
         raise HTTPException(404, "Продукт не найден")
+    snapshot = snapshot_product(product)
+    if body.copy_from_log_id is not None:
+        source = await session.scalar(select(FoodLog).where(FoodLog.id == body.copy_from_log_id,
+            FoodLog.user_id == user.id, FoodLog.product_id == body.product_id))
+        if source is None:
+            raise HTTPException(404, "Запись не найдена")
+        snapshot = snapshot_of(source, product)
+    validate_counted(product_out(SimpleNamespace(id=product.id, **snapshot)), body.amount_g, body.unit, body.qty)
     when, day = entry_time(body.day, body.meal_type, body.snack_slot)
-    log = FoodLog(user_id=user.id, **{**body.model_dump(exclude={"day"}), **when})
-    session.add(log)
+    values = {**data, **when, "user_id": user.id, "nutrition_snapshot": snapshot, "client_request_id":request_id}
+    row = FoodLog(**values, product=product)
+    session.add(row)
+    await session.flush()
+    # XP and the new diary row commit together while the request lock is held.
+    xp = await settle_meal_xp(session, user.id, day, row.meal_type, commit=False)
+    out = {**food_log_out(row), "xp_awarded": xp}
     await session.commit()
-    log = await session.scalar(select(FoodLog).options(selectinload(FoodLog.product)).where(FoodLog.id == log.id))
-    # One reward per meal type per day, so XP can't be farmed by logging many items.
-    xp = await meal_xp(session, user, day, log.meal_type)
-    return {**food_log_out(log), "xp_awarded": xp}
+    return out
 
 
 @app.get("/api/food-logs")
@@ -1067,9 +1110,32 @@ async def get_food_logs(
         .where(FoodLog.user_id == user.id, FoodLog.logged_at >= start, FoodLog.logged_at < start + timedelta(days=1))
         .order_by(FoodLog.logged_at, FoodLog.id)
     )
-    items = [food_log_out(log) for log in rows]
-    totals = {k: round(sum(i[k] for i in items), 1) for k in ("kcal", "protein_g", "fat_g", "carbs_g")}
+    logs = list(rows)
+    items = [food_log_out(log) for log in logs]
+    totals = day_totals([amount_nutrients(snapshot_of(log, log.product), log.amount_g) for log in logs])
     return {"date": day.isoformat(), "items": items, "totals": totals}
+
+
+async def remove_food_log(session: AsyncSession, user: User, log: FoodLog) -> dict:
+    day, meal = clock.local(log.logged_at).date(), log.meal_type
+    await session.delete(log)
+    await session.flush()
+    await settle_meal_xp(session, user.id, day, meal, commit=False)
+    await session.commit()
+    return {"ok": True}
+
+
+@app.delete("/api/food-logs/by-request/{client_request_id}")
+async def delete_food_log_by_request(client_request_id: UUID, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+    user = await get_or_create_user(tg, session)
+    request_id = str(client_request_id)
+    await lock_food_request(session, user.id, request_id)
+    await remember_food_cancel(session, user.id, request_id)
+    log = await session.scalar(select(FoodLog).where(FoodLog.user_id == user.id, FoodLog.client_request_id == request_id))
+    if log is not None:
+        return await remove_food_log(session,user,log)
+    await session.commit()
+    return {"ok":True}
 
 
 @app.delete("/api/food-logs/{log_id}")
@@ -1078,11 +1144,15 @@ async def delete_food_log(log_id: int, tg: dict = Depends(telegram_user), sessio
     log = await session.get(FoodLog, log_id)
     if log is None or log.user_id != user.id:
         raise HTTPException(404, "Запись не найдена")
-    day, meal = clock.local(log.logged_at).date(), log.meal_type
-    await session.delete(log)
-    await session.commit()
-    await settle_meal_xp(session, user.id, day, meal)  # the meal emptied: its XP goes back
-    return {"ok": True}
+    if log.client_request_id:
+        request_id=log.client_request_id
+        await lock_food_request(session,user.id,request_id)
+        await remember_food_cancel(session,user.id,request_id)
+        log=await session.get(FoodLog,log_id,populate_existing=True)
+        if log is None:
+            await session.commit()
+            return {"ok":True}
+    return await remove_food_log(session,user,log)
 
 
 class FoodLogPatch(BaseModel):
@@ -1100,7 +1170,10 @@ async def change_food_log(log_id: int, body: FoodLogPatch, tg: dict = Depends(te
     if log is None or log.user_id != user.id:
         raise HTTPException(404, "Запись не найдена")
     if body.amount_g is not None:
+        validate_counted(food_log_out(log)["product"], body.amount_g, body.unit, body.qty)
         log.amount_g, log.unit, log.qty = body.amount_g, body.unit, body.qty
+    elif body.unit is not None or body.qty is not None:
+        raise HTTPException(422, "Для изменения единицы укажи также вес")
     was = log.meal_type
     if body.meal_type and body.meal_type != log.meal_type:
         # a snack keeps to its day: the slot is the entry's own local time

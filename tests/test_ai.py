@@ -36,7 +36,7 @@ def test_ai_disabled_without_key(client, monkeypatch):
     assert client.get("/api/ai/status", headers=h).json() == {"enabled": False, "used_today": 0, "daily_limit": settings.ai_daily_limit}
 
 
-def test_meal_text_draft_trusts_catalog_and_clamps_estimates(client, seeded, fake_ai):
+def test_meal_text_draft_trusts_catalog_and_rejects_impossible_estimates(client, seeded, fake_ai):
     calls, replies = fake_ai
     h = new_user_headers()
     pid = client.get("/api/products/search", params={"q": "тестовый творог 5%"}).json()[0]["id"]
@@ -50,9 +50,9 @@ def test_meal_text_draft_trusts_catalog_and_clamps_estimates(client, seeded, fak
 
     assert "Тестовый творог 5%" in calls["tool"][0][0]["text"]  # catalog is sent to the model
     assert draft["meal_type"] == "lunch"
-    cottage, plov, unknown = draft["items"]  # zero-gram item dropped
+    cottage, unknown = draft["items"]  # impossible estimate and zero grams dropped
     assert (cottage["product_id"], cottage["kcal_100g"], cottage["from_catalog"]) == (pid, 121, True)  # DB beats the model
-    assert (plov["product_id"], plov["kcal_100g"]) == (None, 900)  # absurd estimate clamped
+    assert "Добавь их вручную" in draft["note"]
     assert unknown["product_id"] is None  # id not in catalog -> treated as unknown
 
 
@@ -71,7 +71,7 @@ def test_confirm_creates_private_products_and_xp(client, seeded, fake_ai):
     assert client.get("/api/products/search", params={"q": "плов домашний"}).json() == []
 
     day = client.get("/api/food-logs", headers=h).json()
-    assert [i["kcal"] for i in day["items"]] == [510, 510]  # 170 * 3; both entries point to the same product
+    assert [i["kcal"] for i in day["items"]] == [540, 510]  # historical values stay fixed
 
     stolen = {**item, "product_id": mine[0]["id"]}
     assert client.post("/api/ai/meal/confirm", headers=other, json={"meal_type": "lunch", "items": [stolen]}).status_code == 404
@@ -137,8 +137,7 @@ def test_label_photo_fills_product_form(client, fake_ai):
 
     replies["tool"] = {"found": True, "name": "x", "kcal_100g": 5000, "protein_100g": -3, "fat_100g": "?", "carbs_100g": 4, "note": ""}
     r = client.post("/api/ai/label", headers=h, files=jpg).json()
-    assert (r["kcal"], r["protein_g"], r["fat_g"]) == (900, 0, 0)  # model output is clamped
-    assert (r["package_g"], r["pieces"], r["liquid"]) == (None, None, False)  # older-shaped answer: no package
+    assert r["found"] is False and "вручную" in r["note"]
 
     replies["tool"] = {"found": False, "name": "", "kcal_100g": 0, "protein_100g": 0, "fat_100g": 0, "carbs_100g": 0, "note": "Таблицы не видно"}
     assert client.post("/api/ai/label", headers=h, files=jpg).json() == {"found": False, "note": "Таблицы не видно"}
@@ -150,7 +149,7 @@ def test_menu_photo_lists_dishes_clamped(client, fake_ai):
     h = new_user_headers()
     jpg = {"file": ("menu.jpg", b"\xff\xd8\xff fake jpeg", "image/jpeg")}
     replies["tool"] = {"venue": "Додо Пицца", "note": "", "items": [
-        {"name": "Пепперони 30 см", "portion_g": 610, "portion_name": "пицца", "kcal_100g": 260.1, "protein_100g": 10.6, "fat_100g": 8.3, "carbs_100g": 34},
+        {"name": "Пепперони 30 см", "portion_g": 610, "portion_name": "пицца", "kcal_100g": 260.1, "protein_100g": 10.6, "fat_100g": 8.3, "carbs_100g": 34, "estimated": False},
         {"name": "Морс", "portion_g": None, "portion_name": "", "kcal_100g": 40, "protein_100g": 0, "fat_100g": 0, "carbs_100g": 10},
         {"name": "Бред", "portion_g": -5, "portion_name": "шт", "kcal_100g": 100, "protein_100g": 90, "fat_100g": 90, "carbs_100g": 90},
         {"name": "", "portion_g": 100, "portion_name": "шт", "kcal_100g": 100, "protein_100g": 1, "fat_100g": 1, "carbs_100g": 1},

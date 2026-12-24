@@ -1,6 +1,7 @@
 """Tell the owner (ADMIN_IDS) about errors in the API, the bot and the Mini App, through the bot's outbox.
 The same error is reported at most once per QUIET minutes, so a broken screen doesn't flood the chat."""
 import logging
+from pathlib import Path
 import time
 import traceback
 
@@ -18,10 +19,10 @@ def admin_ids() -> list[int]:
 
 
 def describe(exc: BaseException) -> str:
-    """'ValueError: bad thing' + the last frames, short enough for one Telegram message."""
+    """Fixed exception class and source locations only; messages may contain SQL values or secrets."""
     frames = traceback.extract_tb(exc.__traceback__)[-3:]
-    where = "\n".join(f"  {f.filename.split('backend')[-1]}:{f.lineno} {f.name}" for f in frames)
-    return f"{type(exc).__name__}: {str(exc)[:300]}\n{where}"
+    where = "\n".join(f"  {Path(f.filename).name}:{f.lineno} {f.name}" for f in frames)
+    return f"{type(exc).__name__}\n{where}"
 
 
 async def report(where: str, text: str) -> bool:

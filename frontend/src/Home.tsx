@@ -208,7 +208,7 @@ export default function Home(props: {
   const supplementDevId = props.canEdit ? tgUser?.id : undefined
   const supplement = useHealthPreview(supplementDevId)
   const [supplementOpen, setSupplementOpen] = useState(false)
-  useEffect(()=>{if(!supplement.total)setSupplementOpen(false)},[supplement.total])
+  useEffect(()=>{if(supplement.ready&&!supplement.total)setSupplementOpen(false)},[supplement.ready,supplement.total])
   const displayedHabits = supplement.total > 0 && props.habits ? props.habits.filter(h=>!isSupplementHabitTitle(h.title)) : null
   const hDone = (displayedHabits?displayedHabits.filter(h=>h.done).length:realHabitsDone) + (supplement.habitDone ? 1 : 0)
   const hTotal = (displayedHabits?displayedHabits.length:realHabitsTotal) + (supplement.total > 0 ? 1 : 0)
@@ -259,7 +259,7 @@ export default function Home(props: {
       hint: trained ? 'Засчитана в процент дня.' : restDay ? 'Сегодня отдых, процент он не снижает.' : 'Появится в расчёте, когда закончишь тренировку.' },
   ]
   const openStreak = () => setStreakOpen(true)
-  if(supplementOpen&&supplement.total>0&&supplementDevId!==undefined)return <SupplementTodayPage devId={supplementDevId} onBack={()=>setSupplementOpen(false)}/>
+  if(supplementOpen&&supplementDevId!==undefined)return <SupplementTodayPage devId={supplementDevId} onBack={()=>setSupplementOpen(false)}/>
 
   return (
     <>

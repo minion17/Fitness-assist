@@ -7,13 +7,13 @@
 .food-add-heading>small,.food-add-kicker{display:block;color:var(--accent-text);font:800 10px/1.3 var(--font);letter-spacing:.11em}
 .food-add-heading em,.food-add-section-title em{color:var(--accent-text);font-style:italic}
 .food-add-sheet .sheet-grab .link{min-height:44px;color:var(--muted);font-weight:650;font-size:13px;padding:6px 0}
-.food-add-context{display:flex;align-items:center;justify-content:flex-start;gap:8px;min-width:0}
-.food-meal-select{display:flex;align-items:center;gap:6px;position:relative;color:var(--accent-text);min-height:44px;max-width:100%;padding-right:4px}
-.food-meal-select>.icon,.food-meal-select>.chev{pointer-events:none;flex:none}
-.food-meal-select select{appearance:none;-webkit-appearance:none;background:transparent;border:0;color:var(--accent-text);font:750 15px/1.3 var(--font);min-height:44px;min-width:90px;max-width:100%;padding:0 22px 0 3px;box-shadow:none;cursor:pointer}
-.food-meal-select select:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px;border-radius:8px}
-.food-meal-select select option{color:var(--text);background:var(--bg)}
-.food-meal-select>.chev{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:15px;height:15px}
+.food-add-context{position:relative;z-index:12;display:flex;align-items:center;justify-content:flex-start;gap:8px;min-width:0}
+.food-meal-select{position:relative;min-width:0;color:var(--accent-text)}
+.food-add-sheet .food-meal-trigger{display:flex;align-items:center;gap:8px;min-height:44px;border:0;background:transparent;color:var(--accent-text);padding:0 9px 0 0;font:750 15px/1.3 var(--font);border-radius:10px;box-shadow:none;white-space:nowrap}
+.food-meal-trigger>.icon,.food-meal-trigger>.chev{flex:none}
+.food-meal-trigger>.chev{width:15px;height:15px;transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.food-meal-trigger[aria-expanded=true]>.chev{transform:rotate(180deg)}
+.food-meal-trigger:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px}
 .food-add-body{flex:1 1 0!important;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;display:flex;flex-direction:column;gap:9px;scrollbar-width:thin;padding:2px 0 8px;scroll-padding-bottom:12px}
 .food-add-body>*{flex-shrink:0;min-width:0}
 .food-add-body .scroll-list{max-height:none;overflow:visible}
@@ -30,9 +30,17 @@
 .food-add-methods>button,.food-add-sheet .food-add-methods button.food-add-more{display:grid;place-items:center;width:44px;height:44px;min-width:44px;padding:0;border:0;border-radius:12px;background:transparent;box-shadow:none;color:var(--accent-text)}
 .food-add-methods button:active,.food-add-methods button[aria-expanded=true]{background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .food-add-methods>button svg,.food-add-methods .food-add-more .icon{color:var(--accent-text);flex-shrink:0}
-.food-add-sheet .food-add-context .food-add-tools{z-index:12}
-.food-add-sheet .food-add-actions{min-width:210px;max-width:calc(100vw - 42px);z-index:10;background:var(--surface-glass);border-color:var(--line);border-radius:13px}
-.food-add-sheet .food-add-actions button{min-height:44px;font-size:14px;width:100%;background:transparent}
+.food-add-sheet .food-add-context .food-add-tools{position:relative;flex:none}
+.food-add-popover{position:absolute;inset:auto auto auto 0;top:calc(100% + 5px);z-index:14;width:208px;max-width:calc(100vw - 40px);display:grid;gap:2px;padding:5px;border:1px solid color-mix(in srgb,var(--accent) 20%,var(--line));border-radius:16px;background:linear-gradient(140deg,color-mix(in srgb,var(--accent) 9%,transparent),transparent 72%),var(--food-sheet-bg);box-shadow:0 12px 30px rgba(0,0,0,.28);transform-origin:top left;opacity:0;transform:translateY(-7px) scale(.97);visibility:hidden;pointer-events:none;transition:opacity .17s ease,transform .22s cubic-bezier(.2,.8,.2,1),visibility 0s linear .22s}
+.food-add-tools .food-add-popover{left:auto;right:0;width:230px;transform-origin:top right}
+.food-add-popover[data-open=true]{opacity:1;transform:translateY(0) scale(1);visibility:visible;pointer-events:auto;transition-delay:0s}
+.food-add-sheet .food-add-popover button{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 10px;width:100%;border:0;border-radius:10px;background:transparent;box-shadow:none;color:var(--text);font:650 14px/1.25 var(--font);text-align:left;white-space:nowrap}
+.food-add-popover button>.icon{color:var(--accent-text);flex:none}
+.food-add-popover button>span{flex:1}
+.food-add-sheet .food-add-popover button[aria-pressed=true]{color:var(--accent-text);background:color-mix(in srgb,var(--accent) 11%,transparent);font-weight:800}
+.food-add-sheet .food-add-popover button:is(:hover,:focus-visible,:active){background:color-mix(in srgb,var(--accent) 8%,transparent);color:var(--accent-text)}
+.food-add-sheet .food-add-popover button:focus-visible{outline:1px solid var(--accent-text);outline-offset:-1px}
+@media(prefers-reduced-motion:reduce){.food-add-popover,.food-meal-trigger>.chev{transition:none}}
 .food-add-library{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border-bottom:1px solid var(--line)}
 .food-add-library button{position:relative;min-width:0;min-height:42px;padding:7px 3px;color:var(--muted);background:transparent;border:0;font:700 clamp(12px,3.5vw,15px)/1.2 var(--font);box-shadow:none}
 .food-add-library button[aria-pressed=true]{color:var(--accent-text)}

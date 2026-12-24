@@ -704,17 +704,21 @@ async function searchQuery(q: string, signal: AbortSignal): Promise<{ items: Pro
 type MealSetData = { id: number; name: string; items: { product_id: number; name: string; amount_g: number }[]; kcal: number; unavailable_count?:number }
 
 /** Search and add; the sheet stays open for the next product of the meal ("Готово" closes it). */
-function FoodAddActions({ onClose, children }: { onClose: () => void; children: ReactNode }) {
-  const menu = useRef<HTMLDivElement>(null)
-  useBack(onClose)
+function FoodAddPopupDismiss({ id, onBack, onOutside }: { id: string; onBack: () => void; onOutside: () => void }) {
+  useBack(onBack)
   useEffect(() => {
     const outside = (e: PointerEvent) => {
-      if (!menu.current?.contains(e.target as Node) && !(e.target as Element).closest?.('[aria-controls="food-add-actions"]')) onClose()
+      if (!(e.target instanceof Element) || e.target.closest(`[data-food-popup="${id}"]`)) return
+      onOutside()
     }
     document.addEventListener('pointerdown', outside)
     return () => document.removeEventListener('pointerdown', outside)
-  }, [onClose])
-  return <div ref={menu} className="food-add-actions" id="food-add-actions" role="group" aria-label="Способы добавления">{children}</div>
+  }, [id, onOutside])
+  return null
+}
+
+function FoodAddPopover({ id, label, open, children }: { id: string; label: string; open: boolean; children: ReactNode }) {
+  return <div className="food-add-popover" id={id} role="group" aria-label={label} aria-hidden={!open} inert={!open} data-open={open}>{children}</div>
 }
 
 function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, onClose, onAdd, aiEnabled = false, onAiText, onLogSet }: {
@@ -732,8 +736,15 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
   const [q, setQ] = useState('')
   const latestQuery = useRef(q)
   latestQuery.current = q
-  const [toolsOpen, setToolsOpen] = useState(false)
+  const [popup, setPopup] = useState<'meal' | 'tools' | null>(null)
+  const mealTrigger = useRef<HTMLButtonElement>(null)
   const toolsTrigger = useRef<HTMLButtonElement>(null)
+  const toolsOpen = popup === 'tools'
+  const mealOpen = popup === 'meal'
+  const closePopup = (restoreFocus = false) => {
+    if (restoreFocus) (popup === 'meal' ? mealTrigger : toolsTrigger).current?.focus()
+    setPopup(null)
+  }
   const [found, setFound] = useState<{ q: string; items: Product[] } | null>(null) // the server's answer, for the query it answered
   const [picked, setPicked] = useState<Product | null>(null)
   const [grams, setGrams] = useState('100') // the amount in `unit`
@@ -1095,22 +1106,26 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
   return (
     <Sheet title={dayTitle ? `Дописать · ${dayTitle}` : 'Добавить продукт'} heading={<span className="food-add-heading"><small aria-hidden="true">NEXTLY / ПИТАНИЕ</small><span>{dayTitle ? <>Дописать · <em>{dayTitle}</em></> : <>Добавить <em>продукт</em></>}</span></span>} smooth onClose={onClose} className="food-add-sheet">
       <div className="food-add-context">
-        <div className="food-meal-select">
-          <Icon name={MEAL_ICON[meal]} size={19}/>
-          <select aria-label="Приём пищи" value={meal} onChange={e=>setMeal(e.target.value as MealType)}>
-            {(Object.keys(MEALS) as MealType[]).map(m=><option key={m} value={m}>{MEALS[m]}</option>)}
-          </select>
-          <Chevron/>
+        {popup && <FoodAddPopupDismiss id={popup} onBack={() => closePopup(true)} onOutside={() => closePopup()}/>}
+        <div className="food-meal-select" data-food-popup="meal">
+          <button type="button" ref={mealTrigger} className="food-meal-trigger" aria-label={`Приём пищи: ${MEALS[meal]}`} aria-expanded={mealOpen} aria-controls="food-meal-options" onClick={() => setPopup(v => v === 'meal' ? null : 'meal')}>
+            <Icon name={MEAL_ICON[meal]} size={20}/><span>{MEALS[meal]}</span><Chevron/>
+          </button>
+          <FoodAddPopover id="food-meal-options" label="Выбрать приём пищи" open={mealOpen}>
+            {(Object.keys(MEALS) as MealType[]).map(m=><button type="button" key={m} aria-pressed={meal===m} onClick={() => { setMeal(m); closePopup(true) }}>
+              <Icon name={MEAL_ICON[m]} size={20}/><span>{MEALS[m]}</span>{meal === m && <Icon name="tick" size={19}/>}
+            </button>)}
+          </FoodAddPopover>
         </div>
         {!picked&&!recipe&&!custom&&!menuMode&&<div className="food-add-methods" role="group" aria-label="Быстрое добавление">
-          <button type="button" aria-label="Штрихкод" title="Штрихкод" disabled={scan === 'busy'} onClick={() => { setError(''); setScanner(true) }}><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><path d="M3 8V4h4m10 0h4v4m0 8v4h-4M7 20H3v-4M7 8v8m3-8v8m4-8v8m3-8v8"/></svg></button>
-          <div className="food-add-tools">
-            <button ref={toolsTrigger} type="button" className="icon-btn food-add-more" title="Ещё способы добавления" aria-label="Ещё способы добавления" aria-expanded={toolsOpen} aria-controls="food-add-actions" onClick={() => setToolsOpen(v => !v)}><Icon name="more" size={24}/></button>
-            {toolsOpen && <FoodAddActions onClose={() => { setToolsOpen(false); toolsTrigger.current?.focus() }}>
-              <button type="button" onClick={() => { setToolsOpen(false); setError(''); setCustom(true) }}>+ Свой продукт</button>
-              <button type="button" onClick={() => { setToolsOpen(false); setRecipe('new') }}>Рецепт</button>
-              {aiEnabled && <button type="button" onClick={() => { setToolsOpen(false); setMenuMode(true) }}>Меню ресторана</button>}
-            </FoodAddActions>}
+          <button type="button" aria-label="Штрихкод" title="Штрихкод" disabled={scan === 'busy'} onClick={() => { closePopup(); setError(''); setScanner(true) }}><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><path d="M3 8V4h4m10 0h4v4m0 8v4h-4M7 20H3v-4M7 8v8m3-8v8m4-8v8m3-8v8"/></svg></button>
+          <div className="food-add-tools" data-food-popup="tools">
+            <button ref={toolsTrigger} type="button" className="icon-btn food-add-more" title="Ещё способы добавления" aria-label="Ещё способы добавления" aria-expanded={toolsOpen} aria-controls="food-add-actions" onClick={() => setPopup(v => v === 'tools' ? null : 'tools')}><Icon name="more" size={24}/></button>
+            <FoodAddPopover id="food-add-actions" label="Способы добавления" open={toolsOpen}>
+              <button type="button" aria-label="+ Свой продукт" onClick={() => { closePopup(); setError(''); setCustom(true) }}><Icon name="plus" size={20}/><span>Свой продукт</span></button>
+              <button type="button" onClick={() => { closePopup(); setRecipe('new') }}><Icon name="book" size={20}/><span>Рецепт</span></button>
+              {aiEnabled && <button type="button" onClick={() => { closePopup(); setMenuMode(true) }}><Icon name="utensils" size={20}/><span>Меню ресторана</span></button>}
+            </FoodAddPopover>
           </div>
         </div>}
       </div>

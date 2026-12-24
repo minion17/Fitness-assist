@@ -2730,10 +2730,7 @@ body::before {
 .food-add-search-row > .input-wrap { flex: 1; min-width: 0; }
 .food-add-tools { position: relative; flex: none; }
 .food-add-sheet button.food-add-more, .food-add-sheet button.food-add-more:not(:disabled):hover { display: grid; place-items: center; width: 40px; min-height: 44px; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; color: var(--accent-text); }
-.food-add-actions { position: absolute; top: calc(100% + 6px); right: 0; z-index: 6; min-width: 220px; max-width: calc(100vw - 48px); padding: 6px; border: 1px solid var(--surface-border); border-radius: 14px; background: linear-gradient(color-mix(in srgb, var(--accent) 5%, transparent), transparent), var(--surface-glass); box-shadow: 0 8px 24px rgba(0,0,0,.2); display: grid; gap: 2px; animation: fade .15s ease-out; }
-.food-add-actions button { min-height: 40px; padding: 8px 10px; text-align: left; font-size: 13px; border-radius: 8px; }
-.food-add-actions button:hover, .food-add-actions button:focus-visible { color: var(--accent-text); background: color-mix(in srgb, var(--accent) 6%, transparent); }
-@media (prefers-reduced-motion: reduce) { .food-add-actions { animation: none; } }
+
 
 
 /* Quiet card edges follow the ambient colour without flattening the sections. */

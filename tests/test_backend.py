@@ -213,6 +213,11 @@ def test_workout_flow(client, seeded):
     last = client.get(f"/api/exercises/last?ids={ex_id},999999", headers=h).json()
     assert [x["weight_kg"] for x in last[str(ex_id)]["sets"]] == [62.5, 60] and "999999" not in last
     assert client.get(f"/api/exercises/last?ids={ex_id}", headers=other).json() == {}
+    # When resuming the second workout, the previous training must exclude its own sets.
+    previous = client.get("/api/exercises/last", params={"ids": str(ex_id), "exclude_log_id": w2["id"]}, headers=h).json()[str(ex_id)]
+    assert len(previous["sets"]) == 3
+    assert [x["weight_kg"] for x in previous["sets"]] == [60, 60, 60]
+    assert len(previous["history"]) == 1
 
     # undo a set saved by mistake: only yours, only while the workout goes on
     extra = client.post(f"/api/workout-logs/{w2['id']}/sets", headers=h, json={**s, "set_number": 3, "weight_kg": 100}).json()["id"]

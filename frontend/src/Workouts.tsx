@@ -558,9 +558,11 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
   }
 
   const [diary, setDiary] = useState<TrainingToday | null>(null) // today's sleep and protein from the diary
+  const currentLogId = logId === null ? null : real(logId)
+  const excludeLogId = currentLogId !== null && currentLogId > 0 ? currentLogId : null
   useEffect(() => {
     let stale = false
-    Promise.all([api<Last>(`/api/exercises/last?ids=${day.exercises.map((e) => e.exercise_id).join(',')}`), trainingToday()]).then(([r, today]) => {
+    Promise.all([api<Last>(`/api/exercises/last?ids=${day.exercises.map((e) => e.exercise_id).join(',')}${excludeLogId ? `&exclude_log_id=${excludeLogId}` : ''}`), trainingToday()]).then(([r, today]) => {
       if (stale || !r) return
       setLast(r)
       setDiary(today)
@@ -578,7 +580,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
       }))
     }).catch(() => {})  // hint only: the workout works without it
     return () => { stale = true }
-  }, [day, program.goal])
+  }, [day, program.goal, excludeLogId])
 
   const savedCount = sets.flat().filter((s) => s.saved).length
 

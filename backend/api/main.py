@@ -1596,7 +1596,8 @@ async def workout_log_detail(log_id: int, tg: dict = Depends(telegram_user), ses
 
 @app.get("/api/exercises/last")
 async def last_sets(
-    ids: str = Query(..., max_length=500), tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)
+    ids: str = Query(..., max_length=500), exclude_log_id: int | None = Query(None, ge=1),
+    tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)
 ):
     """For each exercise id: the sets from the latest workout where the user did it ("в прошлый раз 60 кг × 8"), how
     that workout felt, and the best set of each of the last 4 workouts (a plateau: the weight stopped growing)."""
@@ -1605,7 +1606,8 @@ async def last_sets(
     rows = await session.execute(
         select(WorkoutSet, WorkoutLog.id, WorkoutLog.started_at, WorkoutLog.effort)
         .join(WorkoutLog, WorkoutLog.id == WorkoutSet.workout_log_id)
-        .where(WorkoutLog.user_id == user.id, WorkoutSet.exercise_id.in_(wanted))
+        .where(WorkoutLog.user_id == user.id, WorkoutSet.exercise_id.in_(wanted),
+               *([WorkoutLog.id != exclude_log_id] if exclude_log_id is not None else []))
         .order_by(WorkoutLog.started_at.desc(), WorkoutSet.set_number)
     )
     out: dict[int, dict] = {}

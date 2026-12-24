@@ -89,7 +89,7 @@ test('a stopped timed set retains its measured seconds after a failed save and r
   ])
 })
 
-test.each([20000, -1000])('rest and pending rating restore even after rest expires (%i ms)', remaining => {
+test.each([20000, -1000])('rest and pending rating restore even after rest expires (%i ms)', async remaining => {
   const start = Date.now()
   vi.spyOn(Date, 'now').mockReturnValue(start)
   localStorage.setItem('setly-active-workout', JSON.stringify({
@@ -99,6 +99,7 @@ test.each([20000, -1000])('rest and pending rating restore even after rest expir
     restClock: { end: start + remaining, result: 'Подход 1 · 30 с', ei: 0, si: 0 },
   }))
   show()
+  await waitFor(()=>expect(apiMock.mock.calls.some(([url])=>url.startsWith('/api/exercises/last?')&&url.includes('exclude_log_id=99'))).toBe(true))
   expect(screen.getByRole('timer').textContent).toBe(remaining > 0 ? '00:20' : '00:00')
   expect(screen.getByRole('timer').closest('.session-exercise-title')).toBeTruthy()
   expect(document.querySelector('.session-progress [role=timer]')).toBeNull()

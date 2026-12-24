@@ -71,7 +71,6 @@ export default function PhotoViewer({ photo, card, at, label, onClose, children,
   }
 
   return <dialog className="photo-viewer" ref={dialog} aria-label={label} onCancel={(e) => { e.preventDefault(); e.stopPropagation(); onClose() }}
-    onKeyDown={(e) => { if (e.key === 'Escape') e.preventDefault() }} // useBack closes this layer; the browser would close the card's dialog too
     onClick={(e) => e.stopPropagation()} style={pull ? { backgroundColor: `rgb(8 9 11 / ${Math.max(.3, 1 - pull / 400)})` } : undefined}>
     <div className={held ? 'photo-viewer-stage held' : 'photo-viewer-stage'} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
       onWheel={(e) => { const [px, py] = fromCentre({ x: e.clientX, y: e.clientY }), k = Math.exp(-e.deltaY / 400); setZ((v) => settled(zoomAt(v, v.s * k, px, py))) }}>

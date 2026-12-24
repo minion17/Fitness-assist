@@ -52,6 +52,17 @@ describe('server-backed local test diary',()=>{
   expect((screen.getByLabelText('Результат') as HTMLInputElement).value).toBe('2,5');expect(server.read().labs).toHaveLength(0)
   const posted=vi.mocked(api).mock.calls.find(([p])=>p==='/api/health-diary/labs');expect((posted?.[1]?.headers as Record<string,string>)['X-Health-Consent']).toBe(server.read().consent_id)
  })
+ it('exports only on explicit click with the current consent token',async()=>{
+  server.seed({labs:[{id:'one',marker:'Тестовый показатель',day:'2020-03-01',value:1,unit:'ед.',reference:''}]})
+  const createDescriptor=Object.getOwnPropertyDescriptor(URL,'createObjectURL'),revokeDescriptor=Object.getOwnPropertyDescriptor(URL,'revokeObjectURL')
+  const make=vi.fn(()=> 'blob:test-health'),revoke=vi.fn(),click=vi.spyOn(HTMLAnchorElement.prototype,'click').mockImplementation(()=>{})
+  Object.defineProperty(URL,'createObjectURL',{configurable:true,value:make});Object.defineProperty(URL,'revokeObjectURL',{configurable:true,value:revoke})
+  try{
+   view();fireEvent.click(await screen.findByRole('button',{name:'Данные и конфиденциальность'}));expect(vi.mocked(api).mock.calls.some(([p])=>p.endsWith('/export'))).toBe(false)
+   fireEvent.click(screen.getByRole('button',{name:'Экспортировать записи'}));await waitFor(()=>expect(click).toHaveBeenCalledOnce());expect(make.mock.calls).toHaveLength(1)
+   const call=vi.mocked(api).mock.calls.find(([p])=>p.endsWith('/export'));expect((call?.[1]?.headers as Record<string,string>)['X-Health-Consent']).toBe(server.read().consent_id)
+  }finally{click.mockRestore();if(createDescriptor)Object.defineProperty(URL,'createObjectURL',createDescriptor);else delete (URL as any).createObjectURL;if(revokeDescriptor)Object.defineProperty(URL,'revokeObjectURL',revokeDescriptor);else delete (URL as any).revokeObjectURL}
+ })
  it('stores editable supplement schedule with optional time and revokes actual server data',async()=>{
   view();await consent();await lab('5','2020-03-01');fireEvent.click(screen.getByRole('button',{name:'БАДы'}));fireEvent.click(screen.getByRole('button',{name:'Добавить БАД'}))
   fireEvent.change(screen.getByLabelText('Название БАД'),{target:{value:'Добавка A'}});fireEvent.change(screen.getByLabelText('Дозировка за один приём'),{target:{value:'Тестовая порция'}})

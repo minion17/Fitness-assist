@@ -80,6 +80,7 @@ test('multi-add retry cannot duplicate a successful earlier item',async()=>{
 })
 test('failed edit leaves editor open with inline error',async()=>{
   const grams=vi.fn().mockRejectedValue(Error('reject'));setup({day:{...empty,items:[item]},onGrams:grams})
+  fireEvent.click(screen.getByRole('button',{name:/^Завтрак 150 ккал/}))
   fireEvent.click(screen.getByRole('button',{name:'Действия: '+rice.name}))
   fireEvent.click(screen.getByRole('button',{name:'Изменить количество'}))
   fireEvent.change(screen.getByRole('textbox',{name:'Граммы, '+rice.name}),{target:{value:'125,5'}})
@@ -146,6 +147,8 @@ test('offline past day renders pending foods but not incomplete totals as daily 
   enqueue({path:'/api/food-logs',kind:'food',local:pending.id,body:{client_request_id:pending.client_request_id},foodPreview:{date,item:pending}})
   const day=mergeProvisionalFood({...empty,date},pendingFoodEntries(date))
   setup({date,day,pastIncomplete:true,targets:{calories:2000,protein:100,fat:70,carbs:242}})
+  expect(screen.queryByText('Тест рис')).toBeNull()
+  fireEvent.click(screen.getByRole('button',{name:/^Завтрак 125,5 ккал/}))
   expect(screen.getByText('Тест рис')).toBeTruthy()
   expect(screen.getByText(/Полный дневник этого дня пока недоступен/)).toBeTruthy()
   const summary=document.querySelector('.nutrition-total')!

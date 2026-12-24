@@ -364,7 +364,13 @@ export default function Food({ day, date = today(), onDate, queued = 0, legacyQu
     } catch { setPlanError('Не получилось повторить рацион: нет связи') }
   }
   const [adding, setAdding] = useState<{ meal: MealType; slot?: string | null } | null>(intent === 'search' ? { meal: mealNow() } : null)
-  const [collapsed, setCollapsed] = useState<string[]>([])
+  const [mealDisclosure, setMealDisclosure] = useState<{date:string; keys:string[]}>({date,keys:[]})
+  const expandedMeals = mealDisclosure.date===date ? mealDisclosure.keys : []
+  const toggleMeal = (key:string) => setMealDisclosure(state=>{
+    const keys=state.date===date?state.keys:[]
+    return {date,keys:keys.includes(key)?keys.filter(k=>k!==key):[...keys,key]}
+  })
+  useEffect(()=>{setMealDisclosure({date,keys:[]})},[date])
   const [aiMode, setAiMode] = useState<'text' | 'photo' | null>(intent === 'search' ? null : intent)
   const [aiText, setAiText] = useState('')
   const t = day.totals
@@ -471,7 +477,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, legacyQu
       {planReady && !(editable && isToday && todayPlan) && <button className="card meal-plan-entry" onClick={() => setPlanning(todayPlan ? 'saved' : 'new')}><span className="meal-plan-icon" aria-hidden="true"><Icon name="leaf" size={22} /></span><span className="meal-plan-text"><strong>{todayPlan ? 'Весь рацион' : 'Подбор рациона'}</strong>{!todayPlan && <small>По твоим предпочтениям</small>}</span><span className="meal-plan-go"><Chevron /></span></button>}
       <section className="meal-diary">
       <h2>Приёмы пищи</h2>
-      {editable && day.items.length > 0 && <Tip id="row-menu" after={onDate ? 'days' : undefined}>Зажми продукт, чтобы изменить или перенести. Смахни влево для быстрых действий.</Tip>}
+      {editable && day.items.length > 0 && expandedMeals.length > 0 && <Tip id="row-menu" after={onDate ? 'days' : undefined}>Зажми продукт, чтобы изменить или перенести. Смахни влево для быстрых действий.</Tip>}
       {legacyQueued&&<p className="queued" role="status">Старые офлайн-записи сохранены отдельно: их аккаунт неизвестен, поэтому они не отправлены.</p>}
       {queued > 0 && <p className="queued" role="status">Ждут связи: {queued} — отправим автоматически</p>}
       {canEdit&&rejected.length>0&&<details className="card">
@@ -499,44 +505,51 @@ export default function Food({ day, date = today(), onDate, queued = 0, legacyQu
         const main = meal !== 'snack'
         // the plan's snack sits with the first snack of the day, or on its own below when none is written yet
         const planned = isToday && (main || key === firstSnack) ? todayPlan?.meals.find(p => p.meal === meal) : undefined
-        const shut = collapsed.includes(key)
+        const open = expandedMeals.includes(key)
+        const canExpand = items.length>0 || planned?.completed === true
+        const detailId = `meal-detail-${encodeURIComponent(key)}`
         const rows = planned?.completed ? items.filter((i) => i.product.name !== planned.name) : items // the ticked plan dish is already its row above
         const repeat = !pastIncomplete && main && items.length === 0 && before?.items.some((i) => i.meal_type === meal)
         return (
           <section className={items.length ? 'meal-group' : 'meal-group meal-empty'} key={key}>
             <div className="meal-head">
-              <button className="meal-toggle" aria-expanded={items.length ? !shut : undefined} disabled={!items.length}
-                onClick={() => setCollapsed((c) => (c.includes(key) ? c.filter((k) => k !== key) : [...c, key]))}>
+              <button className="meal-toggle" aria-expanded={canExpand ? open : undefined} aria-controls={canExpand?detailId:undefined} disabled={!canExpand}
+                onClick={() => toggleMeal(key)}>
                 <h2><Icon name={MEAL_ICON[meal]} size={20} />{title}</h2>
                 {items.length > 0 && <span className="meal-kcal">{r1(kcal)} ккал</span>}
-                {items.length > 0 && <span className="meal-chevron" aria-hidden="true"><Chevron /></span>}
+                {canExpand && <span className="meal-chevron" aria-hidden="true"><Chevron /></span>}
                 {!items.length && main && editable && targets && !pastIncomplete && <span className="meal-hint">≈ {Math.round(goals.calories * MEAL_SHARE[meal] / 50) * 50} ккал</span>}
               </button>
               {editable && <button className="link meal-add" aria-label={`Добавить продукт: ${title}`} onClick={() => setAdding({ meal, slot })}><span aria-hidden="true">+</span></button>}
             </div>
-            {planned && plannedBlock(planned, title)}
-            {rows.length > 0 && !shut && (
-              <div className="list">
-                {rows.map((i) => (
-                  <FoodRow key={i.id} item={i} canEdit={editable && i.id > 0} onDelete={onDelete} onGrams={onGrams} onMove={onMove} onCopyToday={isToday ? undefined : onCopyToday} />
-                ))}
-              </div>
-            )}
-            {editable && (items.length > 1 || repeat) && (
-              <div className="meal-actions">
-                {items.length > 1 && <button className="link" onClick={() => { setSaveError(''); setSaving({ meal, slot, name: `Мой ${MEALS[meal].toLowerCase()}` }) }}>☆ В наборы</button>}
-                {repeat && before && (
-                  <button className="link meal-repeat" disabled={copying!==null}
-                    onClick={()=>{if(copyLock.current)return;copyLock.current=true;setCopying(meal);setPlanError('');onCopy(before.date,meal).catch(()=>setPlanError('Не удалось скопировать приём пищи. Попробуй ещё раз')).finally(()=>{copyLock.current=false;setCopying(null)})}}>
-                    ↻ {isToday ? 'Как вчера' : 'Как накануне'} · {Math.round(before.items.filter((i) => i.meal_type === meal).reduce((a, i) => a + i.kcal, 0))} ккал
-                  </button>
-                )}
-              </div>
-            )}
+            {planned && !planned.completed && plannedBlock(planned, title)}
+            {canExpand && <div id={detailId} className="meal-disclosure-content" hidden={!open}>
+              {open && <>
+                {planned?.completed && plannedBlock(planned, title)}
+                {rows.length > 0 && <div className="list">
+                  {rows.map((i) => (
+                    <FoodRow key={i.id} item={i} canEdit={editable && i.id > 0} onDelete={onDelete} onGrams={onGrams} onMove={onMove} onCopyToday={isToday ? undefined : onCopyToday} />
+                  ))}
+                </div>}
+                {editable && items.length > 1 && <div className="meal-actions"><button className="link" onClick={() => { setSaveError(''); setSaving({ meal, slot, name: `Мой ${MEALS[meal].toLowerCase()}` }) }}>☆ В наборы</button></div>}
+              </>}
+            </div>}
+            {editable && repeat && before && <div className="meal-actions">
+              <button className="link meal-repeat" disabled={copying!==null}
+                onClick={()=>{if(copyLock.current)return;copyLock.current=true;setCopying(meal);setPlanError('');onCopy(before.date,meal).catch(()=>setPlanError('Не удалось скопировать приём пищи. Попробуй ещё раз')).finally(()=>{copyLock.current=false;setCopying(null)})}}>
+                ↻ {isToday ? 'Как вчера' : 'Как накануне'} · {Math.round(before.items.filter((i) => i.meal_type === meal).reduce((a, i) => a + i.kcal, 0))} ккал
+              </button>
+            </div>}
           </section>
         )
       })}
-      {plannedSnack && !firstSnack && <section className="meal-group meal-empty"><div className="meal-head"><h2><Icon name="apple" size={20} />Перекус</h2>{editable && <button className="link meal-add" aria-label="Добавить продукт: Перекус" onClick={() => setAdding({ meal: 'snack', slot: nowSlot() })}><span aria-hidden="true">+</span></button>}</div>{plannedBlock(plannedSnack, 'Перекус')}</section>}
+      {plannedSnack && !firstSnack && <section className="meal-group meal-empty">
+        <div className="meal-head">
+          {plannedSnack.completed ? <button className="meal-toggle" aria-expanded={expandedMeals.includes('planned-snack')} aria-controls="meal-detail-planned-snack" onClick={()=>toggleMeal('planned-snack')}><h2><Icon name="apple" size={20}/>Перекус</h2><span className="meal-chevron" aria-hidden="true"><Chevron/></span></button> : <h2><Icon name="apple" size={20} />Перекус</h2>}
+          {editable && <button className="link meal-add" aria-label="Добавить продукт: Перекус" onClick={() => setAdding({ meal: 'snack', slot: nowSlot() })}><span aria-hidden="true">+</span></button>}
+        </div>
+        {plannedSnack.completed ? <div id="meal-detail-planned-snack" className="meal-disclosure-content" hidden={!expandedMeals.includes('planned-snack')}>{expandedMeals.includes('planned-snack')&&plannedBlock(plannedSnack,'Перекус')}</div>:plannedBlock(plannedSnack,'Перекус')}
+      </section>}
       {editable && <button className="link meal-snack" onClick={() => setAdding({ meal: 'snack', slot: isToday ? nowSlot() : null })}>+ Перекус</button>}
       </section>
       {canEdit && isToday && <div className="nutrition-extras">

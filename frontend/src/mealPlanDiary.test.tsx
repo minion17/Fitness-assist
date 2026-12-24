@@ -150,6 +150,9 @@ test('a glyph-only meal tick records and cancels a planned meal', async () => {
   expect(tick.querySelector('svg')).toBeTruthy() // visible affordance even before eating
   expect(tick.getAttribute('aria-checked')).toBe('false')
   fireEvent.click(tick)
+  await screen.findByRole('button', { name: 'Обед', expanded: false })
+  expect(screen.queryByRole('checkbox', { name: 'Отменить: Рис с курицей' })).toBeNull()
+  fireEvent.click(screen.getByRole('button',{name:'Обед',expanded:false}))
   const done = await screen.findByRole('checkbox', { name: 'Отменить: Рис с курицей' })
   expect(done.getAttribute('aria-checked')).toBe('true')
   expect(done.classList.contains('is-done')).toBe(true)

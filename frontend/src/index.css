@@ -3468,22 +3468,50 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 .profile-goal-link .row-title > svg { flex:none;color:var(--accent-text); }
 .profile-goal-link:focus-visible { outline:2px solid var(--accent-text);outline-offset:2px; }
 
-/* Paired arcs behind the main panels, clipped independently of content and glows. */
-:is(.nutrition-summary,.workout-feature,.program-picks,.settings-share,.session-exercise,.intake-section:first-of-type),
-.screen[data-screen='progress'] > :is(.card.league,.week-card,.progress-weight,.progress-overview:first-of-type,.card:has(> .badges)) {
+/* Quiet context-specific linework: an ornament, never a data series. */
+.nutrition-summary,
+.workout-feature,
+.program-picks,
+.settings-share,
+.session-exercise,
+.intake-section:first-of-type,
+.screen[data-screen='progress'] .week-card,
+.screen[data-screen='progress'] .progress-weight,
+.screen[data-screen='progress'] .progress-overview,
+.screen[data-screen='progress'] .card.league,
+.screen[data-screen='progress'] .card:has(> .badges) {
   position: relative; isolation: isolate;
 }
-:is(.nutrition-summary,.workout-feature,.program-picks,.settings-share,.session-exercise,.intake-section:first-of-type)::after,
-.screen[data-screen='progress'] > :is(.card.league,.week-card,.progress-weight,.progress-overview:first-of-type,.card:has(> .badges))::after {
+.nutrition-summary::after,
+.workout-feature::after,
+.program-picks::after,
+.settings-share::after,
+.session-exercise::after,
+.intake-section:first-of-type::after,
+.screen[data-screen='progress'] .week-card::after,
+.screen[data-screen='progress'] .progress-weight::after,
+.screen[data-screen='progress'] .progress-overview::after,
+.screen[data-screen='progress'] .card.league::after,
+.screen[data-screen='progress'] .card:has(> .badges)::after {
   content: ''; position: absolute; inset: 0; border-radius: inherit;
   pointer-events: none; z-index: -1;
-  --arc-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 180' fill='none' stroke='white'%3E%3Cellipse cx='245' cy='72' rx='205' ry='66' transform='rotate(-25 245 72)'/%3E%3Cellipse cx='250' cy='76' rx='220' ry='73' transform='rotate(-26 250 76)' opacity='.7'/%3E%3C/svg%3E") var(--arc-place, right -45px top -35px) / min(90%,400px) auto no-repeat;
   background-color: var(--accent);
-  mask: var(--arc-mask); -webkit-mask: var(--arc-mask); opacity: .16;
+  --ornament-mask: var(--ornament-image) var(--ornament-place, right top) / var(--ornament-size, min(80%,340px)) auto no-repeat;
+  mask: var(--ornament-mask); -webkit-mask: var(--ornament-mask);
+  opacity: var(--ornament-opacity,.11);
 }
-.nutrition-summary { --arc-place: left -110px bottom -28px; }
-.week-card, .progress-weight { --arc-place: right -60px top -65px; }
-.workout-feature { --arc-place: right -65px top 0; }
+.nutrition-summary { --ornament-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 180%22 fill=%22none%22 stroke=%22white%22 stroke-width=%221%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M-30 123 C32 181 116 171 169 104 C222 36 183 -25 110 -26 M-39 140 C36 205 138 185 190 113 C247 34 202 -45 112 -43%22/%3E%3C/svg%3E"); --ornament-place: left -90px bottom -38px; --ornament-size: min(76%,340px); --ornament-opacity: 0.13; }
+.workout-feature { --ornament-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 180%22 fill=%22none%22 stroke=%22white%22 stroke-width=%221%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M20 175 C96 78 198 65 390 20 M105 182 C181 101 280 88 410 53%22/%3E%3C/svg%3E"); --ornament-place: right -52px top -14px; --ornament-size: min(84%,360px); --ornament-opacity: 0.12; }
+.program-picks { --ornament-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 180%22 fill=%22none%22 stroke=%22white%22 stroke-width=%221%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M78 175 L180 69 Q191 57 208 57 H413 M128 180 L205 103 Q217 91 233 91 H411%22/%3E%3C/svg%3E"); --ornament-place: right -60px top -18px; --ornament-size: min(78%,340px); --ornament-opacity: 0.11; }
+.settings-share { --ornament-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 180%22 fill=%22none%22 stroke=%22white%22 stroke-width=%221%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M130 178 C130 83 209 20 332 20 H410 M161 175 C161 105 232 47 332 47 H410%22/%3E%3C/svg%3E"); --ornament-place: right -60px bottom -52px; --ornament-size: min(74%,330px); --ornament-opacity: 0.11; }
+.session-exercise { --ornament-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 180%22 fill=%22none%22 stroke=%22white%22 stroke-width=%221%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M45 25 C112 24 179 82 252 82 S352 29 410 29 M235 103 C311 102 352 54 410 53%22/%3E%3C/svg%3E"); --ornament-place: right -46px top -20px; --ornament-size: min(74%,310px); --ornament-opacity: 0.10; }
+.intake-section:first-of-type { --ornament-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 180%22 fill=%22none%22 stroke=%22white%22 stroke-width=%221%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M140 130 C193 130 225 109 255 74 S328 17 410 16 M236 153 C284 126 316 73 410 58%22/%3E%3C/svg%3E"); --ornament-place: right -63px top -28px; --ornament-size: min(75%,330px); --ornament-opacity: 0.11; }
+.screen[data-screen='progress'] .week-card { --ornament-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 180%22 fill=%22none%22 stroke=%22white%22 stroke-width=%221%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M172 15 C244 -23 340 -19 402 28 M201 36 C259 3 348 4 407 47 M243 57 C298 31 360 35 407 64%22/%3E%3C/svg%3E"); --ornament-place: right -43px top -16px; --ornament-size: min(66%,300px); --ornament-opacity: 0.12; }
+.screen[data-screen='progress'] .progress-weight { --ornament-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 180%22 fill=%22none%22 stroke=%22white%22 stroke-width=%221%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M84 82 C154 102 198 93 251 46 S361 4 425 19 M187 112 C234 95 255 64 292 44 S368 28 424 40%22/%3E%3C/svg%3E"); --ornament-place: right -60px top -30px; --ornament-size: min(71%,330px); --ornament-opacity: 0.11; }
+.screen[data-screen='progress'] .progress-overview { --ornament-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 180%22 fill=%22none%22 stroke=%22white%22 stroke-width=%221%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M182 142 C214 89 255 44 308 40 S386 55 416 13 M248 156 C282 111 315 76 351 77 S393 52 416 40%22/%3E%3C/svg%3E"); --ornament-place: right -67px top -32px; --ornament-size: min(69%,320px); --ornament-opacity: 0.11; }
+.screen[data-screen='progress'] .card.league { --ornament-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 180%22 fill=%22none%22 stroke=%22white%22 stroke-width=%221%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M151 167 Q207 116 244 60 Q289 -2 413 -7 M197 179 Q255 125 285 77 Q327 19 413 17%22/%3E%3C/svg%3E"); --ornament-place: right -58px top -18px; --ornament-size: min(80%,350px); --ornament-opacity: 0.12; }
+.screen[data-screen='progress'] .card:has(> .badges) { --ornament-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 180%22 fill=%22none%22 stroke=%22white%22 stroke-width=%221%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M212 6 L273 43 L335 7 L396 44 L431 24 M253 54 L315 91 L376 55 L433 90%22/%3E%3C/svg%3E"); --ornament-place: right -75px top -12px; --ornament-size: min(66%,290px); --ornament-opacity: 0.10; }
+
 .screen[data-screen='progress'] .week-kcal { font-size: clamp(9px,2.8vw,11px); }
 
 /* Night message remains the same interactive streak bubble, with room for two lines. */
@@ -3506,3 +3534,12 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
   top: 50%;
 }
 .day-card-mascot .daily-progress-ring { align-self: center; }
+
+/* Diary disclosure maintains compact summary rows; logged details appear only on request. */
+.meal-disclosure-content[hidden]{display:none}
+.meal-disclosure-content:not([hidden]){display:grid;min-width:0;gap:6px;animation:fade .18s ease-out}
+.meal-diary .meal-toggle:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px;border-radius:8px}
+@media(prefers-reduced-motion:reduce){.meal-disclosure-content:not([hidden]){animation:none}}
+/* Quiet emphasis in the data readout: the curve and its numerical scale are unchanged. */
+.progress-weight .chart-read b{font:italic 850 clamp(21px,5.7vw,28px)/1.1 var(--font-display);letter-spacing:-.03em;color:var(--text)}
+.progress-weight .chart-read>span{font-size:12px}

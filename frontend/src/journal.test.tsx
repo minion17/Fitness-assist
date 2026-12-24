@@ -159,7 +159,8 @@ test('food: line actions — change grams, move, delete', async () => {
   const onGrams = vi.fn().mockResolvedValue(undefined)
   const onMove = vi.fn().mockResolvedValue(undefined)
   render(<Food day={day} canEdit onAdd={vi.fn()} onDelete={onDelete} onGrams={onGrams} onMove={onMove} />)
-  // meals are open: the line is visible right away; ⋯ (or a long press) opens its menu
+  // Explicitly unfold the meal; ⋯ (or a long press) opens its menu
+  fireEvent.click(screen.getByRole('button', { name: /^Обед 121 ккал/ }))
   fireEvent.click(screen.getByRole('button', { name: 'Действия: Творог 5%' }))
   fireEvent.click(screen.getByRole('button', { name: 'Изменить количество' }))
   fireEvent.change(screen.getByLabelText('Граммы, Творог 5%'), { target: { value: '150' } })
@@ -946,6 +947,7 @@ test('meal set poster: selected meal composition and totals, saving once with th
   apiMock.mockImplementation(async (path: string) => path === '/api/meal-sets' ? new Promise(resolve => { resolveSave=resolve }) : null)
   const onSaved=vi.fn()
   render(<Food day={day} canEdit onAdd={vi.fn()} onDelete={vi.fn()} onSaved={onSaved}/>)
+  fireEvent.click(screen.getByRole('button',{name:/^Завтрак 450 ккал/}))
   fireEvent.click(screen.getByRole('button',{name:'☆ В наборы'}))
   const dialog=screen.getByRole('dialog',{name:'Сохранить как набор'})
   const summary=within(dialog).getByRole('region',{name:'КБЖУ набора'})
@@ -961,4 +963,27 @@ test('meal set poster: selected meal composition and totals, saving once with th
   expect(apiMock).toHaveBeenCalledWith('/api/meal-sets',expect.objectContaining({body:JSON.stringify({name:'Гречка утром',from_day:'2026-12-23',meal_type:'breakfast',snack_slot:null})}))
   resolveSave({id:42})
   await waitFor(()=>expect(onSaved).toHaveBeenCalledWith('Набор сохранён'))
+})
+
+test('food diary: eaten meals are collapsed until tapped, independent by meal and reset on date change',()=>{
+ const product={id:501,name:'Демо-продукт',brand:null,category:null,kcal:100,protein_g:4,fat_g:1,carbs_g:20}
+ const item=(id:number,meal_type:FoodDay['items'][number]['meal_type'],name:string)=>({id,meal_type,amount_g:100,logged_at:'2026-12-24T05:00:00Z',kcal:100,protein_g:4,fat_g:1,carbs_g:20,product:{...product,name}})
+ const day:FoodDay={date:'2026-12-24',totals:{kcal:300,protein_g:12,fat_g:3,carbs_g:60},items:[item(1,'breakfast','А завтрак'),item(2,'breakfast','Б завтрак'),item(3,'lunch','В обед')]}
+ const props={canEdit:true,onAdd:vi.fn(),onDelete:vi.fn()}
+ const {rerender}=render(<Food {...props} day={day} date="2026-12-24"/>)
+ const breakfast=screen.getByRole('button',{name:/^Завтрак 200 ккал/}),lunch=screen.getByRole('button',{name:/^Обед 100 ккал/})
+ expect(breakfast.getAttribute('aria-expanded')).toBe('false')
+ expect(lunch.getAttribute('aria-expanded')).toBe('false')
+ expect(screen.queryByText('А завтрак')).toBeNull()
+ expect(screen.queryByRole('button',{name:'☆ В наборы'})).toBeNull()
+ fireEvent.click(breakfast);
+ expect(screen.getByText('А завтрак')).toBeTruthy()
+ expect(screen.queryByText('В обед')).toBeNull()
+ expect(screen.getByRole('button',{name:'☆ В наборы'})).toBeTruthy()
+ fireEvent.click(lunch);expect(screen.getByText('В обед')).toBeTruthy()
+ fireEvent.click(breakfast);expect(screen.queryByText('А завтрак')).toBeNull()
+ expect(screen.getByText('В обед')).toBeTruthy()
+ rerender(<Food {...props} day={{...day,date:'2026-12-23'}} date="2026-12-23"/>)
+ expect(screen.queryByText('В обед')).toBeNull()
+ expect(screen.getByRole('button',{name:/^Обед 100 ккал/}).getAttribute('aria-expanded')).toBe('false')
 })

@@ -21,7 +21,9 @@ test('bottom navigation opens all five sections', async () => {
 
   nav('Питание')
   expect(screen.getByRole('heading', { name: 'КБЖУ за сегодня' })).toBeTruthy()
-  expect(screen.getByText('Куриная грудка')).toBeTruthy() // demo diary outside Telegram
+  expect(screen.queryByText('Куриная грудка')).toBeNull()
+  fireEvent.click(screen.getByRole('button',{name:/^Обед.*ккал/}))
+  expect(screen.getByText('Куриная грудка')).toBeTruthy() // demo diary outside Telegram; opens on request
   expect(screen.getByText(/Демо-режим: чтобы вести дневник/)).toBeTruthy()
 
   nav('Тренировки')

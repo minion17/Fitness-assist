@@ -171,16 +171,26 @@ function sumKnown(items: (number | null)[]) {
   }
   return rub(sum)
 }
+/** Ingredient-weight ceiling for one adult serving (not cooked weight). */
+const plateLimit = (slot:Slot, plate=1) => Math.round(Math.min(slot==='snack'?650:1000,(slot==='snack'?500:850)*plate))
+function limitPlate(ingredients:Meal['ingredients'], limit:number):Meal['ingredients']{
+  const sum=ingredients.reduce((n,i)=>n+i.grams,0)
+  if(sum<=limit)return ingredients
+  const fixed=ingredients.filter(i=>FIXED.has(i.productId)).reduce((n,i)=>n+i.grams,0)
+  const scale=Math.max(0,(limit-fixed-ingredients.length)/(sum-fixed))
+  return ingredients.map(i=>({...i,grams:Math.max(1,Math.round(FIXED.has(i.productId)?i.grams:i.grams*scale))}))
+}
 function portion(r: Recipe, slot: number, calories: number, tags: string[], shop?: Shop, plate = 1): Meal {
   const kcal = (fixed: boolean) => r.ingredients.reduce((sum, i) => sum + (FIXED.has(i.product) === fixed ? INGREDIENTS[i.product].kcal * i.grams / 100 : 0), 0)
   const scale = Math.min(2.8, Math.max(.35, (calories - kcal(true)) / Math.max(1, kcal(false))))
-  const nutrition = emptyTotals()
-  const ingredients = r.ingredients.map(({ product: productId, grams: initial }) => {
+  const initialIngredients = r.ingredients.map(({ product: productId, grams: initial }) => {
     const p = INGREDIENTS[productId]
     const grams = Math.max(1, Math.round(FIXED.has(productId) ? initial : Math.min(initial * scale, Math.max(initial, (CAP[productId] ?? Infinity) * plate))))
-    for (const key of nutrientKeys) nutrition[key] += p[key] * grams / 100
     return { product: p.name, productId, grams }
   })
+  const ingredients=limitPlate(initialIngredients,plateLimit(slots[slot],plate))
+  const nutrition=emptyTotals()
+  for(const i of ingredients)for(const key of nutrientKeys)nutrition[key]+=INGREDIENTS[i.productId][key]*i.grams/100
   for (const key of nutrientKeys) nutrition[key] = Math.round(nutrition[key])
   return { id: r.id, name: r.name, instructions: r.instructions, meal: slots[slot], tags, ingredients, nutrition, minutes: r.minutes,
     portions: 1, costRub: sumKnown(ingredients.map(i => packCost(...toBuy(i.productId, i.grams), false, shop))) }
@@ -215,6 +225,7 @@ const BREAKFASTS: Record<CookingFrequency, number> = { daily: 3, batch: 2, varie
 function setup(input: PlanInput) {
   if (![1, 3, 7, 14].includes(input.days)) throw new Error('Выбери срок 1, 3, 7 или 14 дней.')
   if (!Number.isFinite(input.calories) || input.calories < 1200 || input.calories > 6000) throw new Error('Укажи ориентир от 1200 до 6000 ккал.')
+  if(input.dayFactors && (input.dayFactors.length!==input.days || input.dayFactors.some(v=>!Number.isFinite(v)||v<.9||v>1.1))) throw new Error('Проверь распределение калорий по дням.')
   if (input.budget != null && (!Number.isFinite(input.budget) || input.budget < 0)) throw new Error('Проверь недельный бюджет.')
   if (input.macros && macroKeys.some(k => !(Number.isFinite(input.macros![k]) && input.macros![k] > 0))) throw new Error('Проверь ориентиры БЖУ.')
   if (input.persons !== undefined && (!Number.isInteger(input.persons) || input.persons < 1)) throw new Error('Укажи число человек не меньше одного.')
@@ -262,23 +273,32 @@ function jitter(id: string, salt: string) {
   for (const c of `${salt}|${id}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619)
   return ((h >>> 0) % 10007) / 10007
 }
-const VARIETY = 1 // in score units: about the cost of a 15 % calorie miss, so it breaks ties but doesn't override the targets
+const VARIETY = .65 // tie-breaker, not a substitute for meeting nutritional targets
+const goalOf = (input: PlanInput): Nutrients => ({
+  kcal: input.calories, ...(input.macros ?? {
+    protein_g: input.calories * .20 / 4, fat_g: input.calories * .30 / 9, carbs_g: input.calories * .50 / 4 }),
+})
 function quality(input: PlanInput, meal: Meal, target: Nutrients, liked: Set<string>, uses: Map<string, number>) {
-  const kcalError = Math.abs(meal.nutrition.kcal - target.kcal) / Math.max(1, target.kcal)
-  let macroError = 0
-  for (const key of macroKeys) macroError += Math.abs(meal.nutrition[key] - target[key]) / Math.max(5, target[key])
-  // too little protein costs more than too much: it's the macro people fall short of
+  const full = goalOf(input)
+  // Normalize by the original day's target, not a nearly-zero remainder.
+  const share = Math.max(.10, target.kcal / full.kcal)
+  const err = (k: keyof Nutrients) => Math.abs(meal.nutrition[k] - target[k]) / Math.max(5, full[k] * share)
+  const short = Math.max(0, target.protein_g - meal.nutrition.protein_g) / Math.max(5, full.protein_g * share)
+  return err('kcal') * 5 + macroKeys.reduce((n,k)=>n+err(k)*2.1,0) + short * 1.5
+    + Math.min(7, uses.get(meal.id) ?? 0) * .85 - meal.tags.filter(t => liked.has(t)).length * .25
+    - (input.proteinSnacks && meal.tags.includes('proteinSnack') ? 3 : 0)
+}
+function legacyQuality(input: PlanInput, meal: Meal, target: Nutrients, liked: Set<string>, uses: Map<string, number>) {
+  const err = (k: keyof Nutrients) => Math.abs(meal.nutrition[k] - target[k]) / Math.max(5, target[k])
   const short = Math.max(0, target.protein_g - meal.nutrition.protein_g) / Math.max(5, target.protein_g)
-  return kcalError * 4 + macroError * .45 + short * 3.5 + (uses.get(meal.id) ?? 0) * 1.6 - meal.tags.filter(t => liked.has(t)).length * .55
+  return err('kcal') * 4 + macroKeys.reduce((n,k)=>n+err(k)*.45,0) + short * 3.5
+    + (uses.get(meal.id) ?? 0) * 1.6 - meal.tags.filter(t => liked.has(t)).length * .55
     - (input.proteinSnacks && meal.tags.includes('proteinSnack') ? 2 : 0)
 }
 type Ctx = { selected: readonly Slot[]; fr: number[]; notes: string[] }
 const selectedShare = (ctx: Ctx) => slots.reduce((sum, s, i) => sum + (ctx.selected.includes(s) ? ctx.fr[i] : 0), 0)
 function targetFor(input: PlanInput, ctx: Ctx, previous: Meal[], share: number) {
-  const total = totals(previous)
-  // The defaults are selection weights when no profile targets are available.
-  const goal = { kcal: input.calories, ...(input.macros ?? {
-    protein_g: input.calories * .20 / 4, fat_g: input.calories * .30 / 9, carbs_g: input.calories * .50 / 4 }) }
+  const total = totals(previous), goal = goalOf(input)
   for (const key of nutrientKeys) goal[key] = Math.max(1, (goal[key] * selectedShare(ctx) - total[key]) * share)
   return goal
 }
@@ -320,22 +340,27 @@ function compile(input: PlanInput, ctx: Ctx, days: Day[]): MealPlan {
     const off = days.reduce((sum, d) => sum + d.totals[k], 0) / want - 1
     if (Math.abs(off) > .15) warnings.push(`${MACRO_NAME[k]} в среднем на ${Math.round(Math.abs(off) * 100)}% ${off < 0 ? 'меньше' : 'больше'} ориентира.`)
   }
+  if (input.macros) {
+    const macroDays=days.filter(d=>macroKeys.some(k=>Math.abs(d.totals[k]-input.macros![k]*share*f(d))>input.macros![k]*share*f(d)*.25))
+    if(macroDays.length)warnings.push(`БЖУ по дням: в ${macroDays.length} из ${days.length} дней хотя бы один показатель отличается от ориентира более чем на 25%. Смотри фактические отклонения у каждого дня.`)
+  }
   return { days, shopping, warnings, budgetRub, basketCostRub, portionCostRub, persons: input.persons ?? 1, sharedMeals: input.sharedMeals ?? [] }
 }
 const factorOf = (input: PlanInput, dayIndex: number) => input.dayFactors?.[dayIndex] ?? 1
 /** A portion f times as big: what fills the plate grows, vegetables and herbs stay (see FIXED). */
-function scaleMeal(meal: Meal, f: number, shop?: Shop): Meal {
+function scaleMeal(meal: Meal, f: number, shop?: Shop, plate=1): Meal {
   if (Math.abs(f - 1) < 1e-6) return meal
-  const nutrition = emptyTotals()
-  const ingredients = meal.ingredients.map(i => {
+  const scaled = meal.ingredients.map(i => {
     const grams = FIXED.has(i.productId) ? i.grams : Math.max(1, Math.round(Math.min(i.grams * f, Math.max(i.grams, CAP[i.productId] ?? Infinity))))
-    for (const key of nutrientKeys) nutrition[key] += INGREDIENTS[i.productId][key] * grams / 100
     return { ...i, grams }
   })
+  const ingredients=limitPlate(scaled,plateLimit(meal.meal,plate))
+  const nutrition=emptyTotals()
+  for(const i of ingredients)for(const key of nutrientKeys)nutrition[key]+=INGREDIENTS[i.productId][key]*i.grams/100
   for (const key of nutrientKeys) nutrition[key] = Math.round(nutrition[key])
   return { ...meal, ingredients, nutrition, costRub: sumKnown(ingredients.map(i => packCost(...toBuy(i.productId, i.grams), false, shop))) }
 }
-const scaleDay = (day: Day, f: number, shop?: Shop): Day => { const meals = day.meals.map(m => scaleMeal(m, f, shop)); return { ...day, meals, totals: totals(meals) } }
+const scaleDay = (day: Day, f: number, shop?: Shop, plate=1): Day => { const meals = day.meals.map(m => scaleMeal(m, f, shop,plate)); return { ...day, meals, totals: totals(meals) } }
 /** Training days eat up to TRAINING times more; rest days give that energy back, never going below 90%.
  * `weekdays`: of each plan day, 0 = Mon; `training`: the training weekdays. */
 export const TRAINING = 1.1
@@ -350,7 +375,7 @@ export function trainingFactors(weekdays: number[], training: readonly number[])
 export function retime(input: PlanInput, plan: MealPlan, dayFactors: number[] | undefined): { input: PlanInput; plan: MealPlan } {
   const next: PlanInput = { ...input, dayFactors }
   const { selected, fr, notes } = setup(next)
-  const days = plan.days.map((d, i) => scaleDay(d, factorOf(next, i) / factorOf(input, i), next.shop))
+  const days = plan.days.map((d, i) => scaleDay(d, factorOf(next, i) / factorOf(input, i), next.shop,Math.max(1,input.calories/2600)))
   return { input: next, plan: compile(next, { selected, fr, notes }, days) }
 }
 function distinct(pool: Meal[], others: Meal[]) {
@@ -363,28 +388,129 @@ function portionsOf(input: PlanInput, slot: Slot): Pick<Meal, 'portions' | 'chil
   const persons = input.persons ?? 1, children = input.children ?? 0
   return children ? { portions: Math.round((persons - children + children * CHILD) * 10) / 10, children } : { portions: persons }
 }
+/** Actual vs intended for the meals the user chose, not a fictional whole day. */
+export function mealBalance(input: PlanInput, plan: MealPlan) {
+  const { selected, fr } = setup(input)
+  const share = selectedShare({selected,fr,notes:[]})
+  const goal = goalOf(input)
+  return plan.days.map(d => {
+    const target = Object.fromEntries(nutrientKeys.map(k => [k, goal[k] * share * factorOf(input,d.day-1)])) as Nutrients
+    const off = Object.fromEntries(nutrientKeys.map(k => [k, (d.totals[k]-target[k])/target[k]])) as Nutrients
+    return { day: d.day, target, actual: d.totals, off }
+  })
+}
+function balanceError(actual: Nutrients, target: Nutrients) {
+  return nutrientKeys.reduce((sum,k) => {
+    const d = Math.abs(actual[k] - target[k]) / Math.max(1,target[k])
+    return sum + (k === 'kcal' ? 6*(d*d+.08*d)+12*Math.max(0,d-.075)**2 : d*d+.08*d)
+  },0)
+}
+function recalculateMeal(meal:Meal, ingredients:Meal['ingredients'], shop?:Shop): Meal {
+  const nutrition = emptyTotals()
+  for (const i of ingredients) for (const k of nutrientKeys) nutrition[k] += INGREDIENTS[i.productId][k] * i.grams / 100
+  for (const k of nutrientKeys) nutrition[k] = Math.round(nutrition[k])
+  return {...meal,ingredients,nutrition,costRub:sumKnown(ingredients.map(i=>packCost(...toBuy(i.productId,i.grams),false,shop)))}
+}
+/** Refine quantities of existing recipe ingredients only. Fixed vegetables, cooking
+ * groups, and locked dishes remain intact; no ingredients are added or replaced. */
+function balancePortions(input:PlanInput, ctx:Ctx, plan:MealPlan, locked?:ReadonlyMap<string,string>, onlyGroup?:ReadonlySet<string>):MealPlan {
+  if (!input.macros || plan.basketCostRub===null) return plan
+  const days = plan.days.map(d=>({...d,meals:[...d.meals]}))
+  const goal = goalOf(input), share = selectedShare(ctx)
+  const targets = days.map((d,i)=>Object.fromEntries(nutrientKeys.map(k=>[k,goal[k]*share*factorOf(input,i)])) as Nutrients)
+  const groups = new Map<string,[number,number][]>()
+  for (const [d,day] of days.entries()) for (const [m,meal] of day.meals.entries()) {
+    const key = groupKey(input,ctx.selected,d,meal.meal) ?? `single:${d}:${m}`
+    if (!groups.has(key)) groups.set(key,[])
+    groups.get(key)!.push([d,m])
+  }
+  const weights:Weights = new Map()
+  days.flatMap(d=>d.meals).forEach(m=>addMeal(weights,m))
+  let cost=plan.basketCostRub
+  // Do not turn a feasible basket into an over-budget one.
+  const ceiling = plan.budgetRub == null ? cost*1.10 : Math.max(cost, Math.min(plan.budgetRub,cost*1.10))
+  const budgetPenalty=(price:number)=>plan.budgetRub==null?0:1*Math.max(0,price-plan.budgetRub)/Math.max(1,plan.budgetRub,cost)
+  const variables = [...groups.entries()].flatMap(([key,cells])=>{
+    if (onlyGroup&&!onlyGroup.has(key)) return []
+    if (cells.some(([d,m])=>locked?.has(`${d}:${days[d].meals[m].meal}`))) return []
+    const first = days[cells[0][0]].meals[cells[0][1]]
+    if (cells.some(([d,m])=>days[d].meals[m].id!==first.id)) return []
+    return first.ingredients.flatMap((item,i)=>{
+      if (FIXED.has(item.productId)||item.grams<5||INGREDIENTS[item.productId].kcal<55) return []
+      const base = cells.map(([d,m])=>days[d].meals[m].ingredients[i]?.grams)
+      if (base.some((g,j)=>!g||days[cells[j][0]].meals[cells[j][1]].ingredients[i].productId!==item.productId)) return []
+      // Preserve recipes whose batter/binding ingredient ratios matter.
+      if (['flour','riceFlour','buckwheatFlour','starch','egg','eggWhite','whey','soyProtein'].includes(item.productId)
+          || /тесто|сырник|олад|блин|запекан/i.test(first.name)) return []
+      return [{cells,i,base,productId:item.productId}]
+    })
+  })
+  for (const step of [.35,.2,.1]) for (const v of variables) {
+    const before = v.cells.map(([d,m])=>days[d].meals[m])
+    const affected = [...new Set(v.cells.map(([d])=>d))]
+    const oldError=affected.reduce((n,d)=>n+balanceError(days[d].totals,targets[d]),0)+budgetPenalty(cost)
+    const raw=toBuy(v.productId,1)[0], oldWeight=weights.get(raw)??0
+    const oldCost=packCost(raw,Math.round(oldWeight),true,input.shop)!
+    let best:{meals:Meal[];rawWeight:number;cost:number;updates:Map<number,Nutrients>;error:number}|undefined
+    for (const direction of [-1,1]) {
+      const proposed=before.map((meal,j)=>{
+        const i=meal.ingredients[v.i], base=v.base[j]!
+        const cap=Math.max(base, (CAP[v.productId]??base*1.7)*Math.max(1,input.calories/2600))
+        const g=Math.max(1,Math.round(Math.min(base*1.7,cap,Math.max(base*.50,i.grams+direction*Math.max(1,base*step)))))
+        return g===i.grams ? meal : recalculateMeal(meal,meal.ingredients.map((x,k)=>k===v.i?{...x,grams:g}:x),input.shop)
+      })
+      if(proposed.every((m,j)=>m===before[j]))continue
+      if(proposed.some((m,j)=> m.nutrition.kcal<before[j].nutrition.kcal*.75 || m.nutrition.kcal>before[j].nutrition.kcal*1.25 || m.ingredients.reduce((n,i)=>n+i.grams,0)>plateLimit(m.meal,Math.max(1,input.calories/2600))))continue
+      const newWeight=oldWeight+proposed.reduce((n,m,j)=>n+toBuy(v.productId,(m.ingredients[v.i].grams-before[j].ingredients[v.i].grams)*m.portions)[1],0)
+      const newCost=cost+(packCost(raw,Math.round(newWeight),true,input.shop)??Infinity)-oldCost
+      if(newCost>ceiling+1e-6)continue
+      const updates=new Map<number,Nutrients>()
+      for(const [j,[d]] of v.cells.entries()){
+        const t=updates.get(d)??{...days[d].totals}
+        for(const k of nutrientKeys)t[k]+=proposed[j].nutrition[k]-before[j].nutrition[k]
+        updates.set(d,t)
+      }
+      const error=affected.reduce((n,d)=>n+balanceError(updates.get(d)??days[d].totals,targets[d]),0)+budgetPenalty(newCost)
+      if(error<(best?.error??oldError)-1e-6)best={meals:proposed,rawWeight:newWeight,cost:newCost,updates,error}
+    }
+    if(!best)continue
+    for(const [j,[d,m]] of v.cells.entries())days[d].meals[m]=best.meals[j]
+    for(const[d,t]of best.updates)days[d].totals=t
+    weights.set(raw,best.rawWeight);cost=best.cost
+  }
+  const result=compile(input,ctx,days)
+  return result.basketCostRub!==null&&result.basketCostRub<=ceiling+.05 ? result : plan
+}
 /** `avoid`: dishes of the previous plan, so the next one (the same answers) brings new ones first. */
 /** `locked`: "dayIndex:slot" -> dish kept in its place (🔒 before «Перемешать»). */
 export function createMealPlan(input: PlanInput, avoid: readonly string[] = [], locked?: ReadonlyMap<string, string>): MealPlan {
   // Return the least expensive attempt with a warning if none fits.
+  const { selected,fr,notes } = setup(input)
+  const ctx={selected,fr,notes}
   let best: MealPlan | undefined
   for (const plan of attempts(input, avoid, locked)) {
-    if (plan.budgetRub === null || (plan.basketCostRub !== null && plan.basketCostRub <= plan.budgetRub)) return plan
+    if (plan.budgetRub === null || (plan.basketCostRub !== null && plan.basketCostRub <= plan.budgetRub)) return balancePortions(input,ctx,plan,locked)
     if (!best || (plan.basketCostRub ?? Infinity) < (best.basketCostRub ?? Infinity)) best = plan
   }
-  return best!
+  return balancePortions(input,ctx,best!,locked)
 }
 /** What a week costs for these answers, in rubles: the cheapest menu, the cheapest one that still keeps 90 % of the
  * protein target, and the menu with no budget. null when a price is unknown. */
 export function budgetRange(input: PlanInput): { cheapest: number; balanced: number; full: number } | null {
-  const week = { ...input, days: 7, budget: null }
+  const week = { ...input, days: 7, budget: null, dayFactors:undefined }
   const protein = (input.macros?.protein_g ?? input.calories * .20 / 4) * 7
   const plans = [...attempts(week, [])]
   if (plans.some(p => p.basketCostRub === null)) return null
   const cost = (p: MealPlan) => p.basketCostRub!
-  const share = plans[0].days.reduce((sum, d) => sum + d.totals.kcal, 0) / (input.calories * 7) // the selected meals' part of the day
-  const enough = plans.filter(p => p.days.reduce((sum, d) => sum + d.totals.protein_g, 0) >= protein * share * .9)
-  return { cheapest: Math.min(...plans.map(cost)), balanced: Math.min(...(enough.length ? enough : plans.slice(0, 1)).map(cost)), full: cost(plans[0]) }
+  const {selected,fr,notes}=setup(week),ctx={selected,fr,notes}
+  const share=selectedShare(ctx)
+  const cheapestRaw=plans.reduce((a,b)=>cost(a)<=cost(b)?a:b)
+  const cheapest=cost(balancePortions({...week,budget:0},ctx,{...cheapestRaw,budgetRub:0}))
+  const full=cost(balancePortions(week,ctx,plans[0]))
+  const enough=plans.filter(p=>p.days.reduce((sum,d)=>sum+d.totals.protein_g,0)>=protein*share*.9)
+  const balanced=Math.min(full, Math.min(...(enough.length?enough:plans.slice(0,1)).map(cost)))
+  return {cheapest, balanced:Math.max(cheapest,balanced), full:Math.max(full,cheapest)}
+
 }
 /** One plan per price weight. Price always counts a little: fewer half-used packs and a shorter list. Over budget, it counts more. */
 function* attempts(input: PlanInput, avoid: readonly string[], locked?: ReadonlyMap<string, string>): Generator<MealPlan> {
@@ -392,7 +518,7 @@ function* attempts(input: PlanInput, avoid: readonly string[], locked?: Readonly
   const ctx: Ctx = { selected, fr, notes }
   const breakfasts = BREAKFASTS[input.cookingMode ?? 'varied']
   const salt = `${input.calories}:${input.dietary ?? ''}:${input.days}:${avoid.join(',')}`
-  for (const priceWeight of [.15, .3, .5, .8, 1.2, 2, 4, 12]) {
+  for (const legacy of [false,true]) for (const priceWeight of [.15, .3, .5, .8, 1.2, 2, 4, 12]) {
     const weights: Weights = new Map()
     const uses = new Map<string, number>(avoid.map(id => [id, 1]))
     const assigned = new Map<string, string>() // cooking group -> its dish
@@ -429,7 +555,7 @@ function* attempts(input: PlanInput, avoid: readonly string[], locked?: Readonly
           const previousDay = days.at(-1)?.meals.some(previous => previous.id === m.id)
           // saving money must not cost protein: its shortfall weighs as much more as the price does
           const short = Math.max(0, target.protein_g - m.nutrition.protein_g) / Math.max(5, target.protein_g)
-          const score = quality(input, m, target, liked, uses) - (input.likedRecipeIds?.includes(m.id) ? 1 : 0) + (previousDay ? 2 : 0) + jitter(m.id, salt) * VARIETY + priceWeight * (costScore + short * PROTEIN_K)
+          const score = (legacy ? legacyQuality : quality)(input, m, target, liked, uses) - (input.likedRecipeIds?.includes(m.id) ? 1 : 0) + (previousDay ? legacy?2:1 : 0) + jitter(m.id, salt) * (legacy?1:VARIETY) + priceWeight * (costScore + short * PROTEIN_K)
           if (score < bestScore) { bestScore = score; bestMeal = m }
         }
         const repeat = Boolean(forced) && (!fixed || fixed === forced)
@@ -441,7 +567,7 @@ function* attempts(input: PlanInput, avoid: readonly string[], locked?: Readonly
         uses.set(bestMeal.id, (uses.get(bestMeal.id) ?? 0) + 1)
         addMeal(weights, bestMeal)
       }
-      days.push(scaleDay({ day, meals, totals: totals(meals) }, factorOf(input, day - 1), input.shop))
+      days.push(scaleDay({ day, meals, totals: totals(meals) }, factorOf(input, day - 1), input.shop,Math.max(1,input.calories/2600)))
     }
     yield compile(input, ctx, days)
   }
@@ -502,7 +628,6 @@ export function replacementOptions(input: PlanInput, plan: MealPlan, dayIndex: n
   const baseCost = sumKnown(Array.from(weights, ([id, g]) => packCost(id, g, true, input.shop)))
   const budget = input.budget == null ? Infinity : rub(input.budget * input.days / 7)
   return pool.flatMap(candidate => {
-    const candidateWeights = new Map(weights)
     let score = 0
     let ok = true
     const days = plan.days.map((current, d) => {
@@ -514,17 +639,21 @@ export function replacementOptions(input: PlanInput, plan: MealPlan, dayIndex: n
         const first = cells[0][0] === d && cells[0][1] === m
         const base: Meal = { ...replacement, ...portionsOf(input, old.meal), ...(first ? {} : { repeat: true }) }
         score += quality(input, base, targetFor(input, ctx, current.meals.filter((_, i) => !inGroup(d, i)), 1), liked, uses)
-        const meal = scaleMeal(base, factorOf(input, d), input.shop)
-        addMeal(candidateWeights, meal)
+        const meal = scaleMeal(base, factorOf(input, d), input.shop,Math.max(1,input.calories/2600))
         return meal
       })
       return { ...current, meals, totals: totals(meals) }
     })
     if (!ok) return []
-    const cost = sumKnown(Array.from(candidateWeights, ([id, g]) => packCost(id, g, true, input.shop)))
-    const excess = baseCost === null || cost === null ? Infinity : Math.max(0, cost - budget)
-    const next = compile(input, ctx, days)
-    return [{ meal: next.days[dayIndex].meals[mealIndex], plan: next, excess, score: score / cells.length - (input.likedRecipeIds?.includes(candidate.id) ? 1 : 0) }]
+    const next = balancePortions(input,ctx,compile(input,ctx,days),undefined,new Set([key??`single:${dayIndex}:${mealIndex}`]))
+    const affected=[...new Set(cells.map(([d])=>d))]
+    const goal=goalOf(input),share=selectedShare(ctx)
+    const residual=affected.reduce((n,d)=>{
+      const target=Object.fromEntries(nutrientKeys.map(k=>[k,goal[k]*share*factorOf(input,d)])) as Nutrients
+      return n+balanceError(next.days[d].totals,target)
+    },0)/affected.length
+    const excess = baseCost === null || next.basketCostRub === null ? Infinity : Math.max(0,next.basketCostRub-budget)
+    return [{ meal: next.days[dayIndex].meals[mealIndex], plan: next, excess, score: residual*12 + score / cells.length*.25 - (input.likedRecipeIds?.includes(candidate.id) ? .6 : 0) }]
   }).sort((a, b) => a.excess - b.excess || a.score - b.score).map(({ meal, plan }) => ({ meal, plan }))
 }
 

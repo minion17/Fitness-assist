@@ -5,7 +5,7 @@ from datetime import date, timedelta
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 
@@ -26,30 +26,80 @@ class SavedPlanIn(BaseModel):
     # the first day; a later one while the current plan still runs: the new plan waits its turn ("queued")
     start: date | None = None
 
-    @field_validator("input")
-    @classmethod
-    def validate_input(cls, value):
-        if not isinstance(value.get("allergies"), str):
-            raise ValueError("input.allergies must be a string")
-        return value
+NUTRIENTS = ("kcal", "protein_g", "fat_g", "carbs_g")
+SLOTS = ("breakfast", "lunch", "snack", "dinner")
 
-    @field_validator("plan")
-    @classmethod
-    def validate_plan(cls, value):
-        for key in ("days", "shopping", "warnings"):
-            if not isinstance(value.get(key), list):
-                raise ValueError(f"plan.{key} must be a list")
-        return value
 
-    @model_validator(mode="after")
-    def validate_size(self):
-        try:
-            encoded = json.dumps(self.model_dump(exclude={"start"}), ensure_ascii=False, allow_nan=False).encode("utf-8")
-        except (ValueError, UnicodeEncodeError, RecursionError):
-            raise ValueError("invalid JSON")
-        if len(encoded) > MAX_BYTES:
-            raise ValueError("saved plan exceeds 256 KiB")
-        return self
+def finite_number(value, *, minimum=0, maximum=None):
+    """JSON booleans and numeric strings are not measured quantities."""
+    try:
+        return type(value) in (int, float) and math.isfinite(value) and value >= minimum and (maximum is None or value <= maximum)
+    except OverflowError:
+        return False
+
+
+def plausible_meal(grams, nutrition):
+    # Reject only gross impossible values, without inventing nutrient precision:
+    # grams represent mixed raw/cooked ingredients and macros are rounded.
+    return (finite_number(grams, minimum=1e-6, maximum=5000)
+            and all(finite_number(nutrition.get(k), maximum=10000) for k in NUTRIENTS)
+            and sum(nutrition[k] for k in NUTRIENTS[1:]) <= grams + 3
+            and nutrition["kcal"] <= 10 * grams + 5)
+
+
+def validate_snapshot(body: SavedPlanIn) -> dict:
+    """Reject malformed snapshots before saving, not when logging a meal later.
+
+    Validation here (rather than in a Pydantic field error that echoes user input)
+    also keeps JSON NaN/Infinity out of the error response itself.
+    Legacy clients can omit optional metadata such as day totals or product IDs.
+    A historical empty snapshot is accepted for compatibility but contains no meals to log.
+    """
+    payload = body.model_dump(exclude={"start"})
+    try:
+        encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False).encode("utf-8")
+    except (ValueError, UnicodeEncodeError, RecursionError, OverflowError):
+        raise HTTPException(422, "Некорректные данные рациона")
+    if len(encoded) > MAX_BYTES:
+        raise HTTPException(422, "Рацион слишком большой")
+    plan = body.plan
+    invalid = HTTPException(422, "В рационе не хватает корректных данных для записи")
+    if not isinstance(body.input.get("allergies"), str) or any(not isinstance(plan.get(k), list) for k in ("days", "shopping", "warnings")):
+        raise invalid
+    for day in plan["days"]:
+        if not isinstance(day, dict) or not isinstance(day.get("meals"), list) or not day["meals"]:
+            raise invalid
+        sums = dict.fromkeys(NUTRIENTS, 0)
+        seen = set()
+        for meal in day["meals"]:
+            if not isinstance(meal, dict):
+                raise invalid
+            name, slot, ingredients, nutrition = (meal.get(k) for k in ("name", "meal", "ingredients", "nutrition"))
+            if not isinstance(name, str) or not name.strip() or len(name) > 200 or slot not in SLOTS or slot in seen:
+                raise invalid
+            seen.add(slot)
+            if not isinstance(ingredients, list) or not ingredients or any(not isinstance(i, dict) or not finite_number(i.get("grams"), minimum=1e-6, maximum=5000) for i in ingredients):
+                raise invalid
+            if not isinstance(nutrition, dict) or not plausible_meal(sum(i["grams"] for i in ingredients), nutrition):
+                raise invalid
+            for k in NUTRIENTS:
+                sums[k] += nutrition[k]
+            if "portions" in meal and not finite_number(meal["portions"], minimum=1e-6):
+                raise invalid
+            if meal.get("costRub") is not None and not finite_number(meal["costRub"]):
+                raise invalid
+        if "totals" in day and (not isinstance(day["totals"], dict) or any(not finite_number(day["totals"].get(k)) or abs(day["totals"][k] - sums[k]) > 1e-5 for k in NUTRIENTS)):
+            raise invalid
+    for item in plan["shopping"]:
+        if not isinstance(item, dict) or not finite_number(item.get("grams")):
+            raise invalid
+        for key in ("packs", "packGrams", "costRub"):
+            if key in item and not (key == "costRub" and item[key] is None) and not finite_number(item[key]):
+                raise invalid
+    for key in ("budgetRub", "basketCostRub", "portionCostRub"):
+        if plan.get(key) is not None and not finite_number(plan[key]):
+            raise invalid
+    return payload
 
 
 def promote(payload: dict, today: date) -> dict | None:
@@ -77,6 +127,7 @@ async def get_saved_plan(tg: dict = Depends(telegram_user), session: AsyncSessio
 
 @router.put("")
 async def put_saved_plan(body: SavedPlanIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+    payload = validate_snapshot(body)
     user = await get_or_create_user(tg, session)
     # Serialize consent changes and plan writes on the same user row.
     user = await session.scalar(select(User).where(User.id == user.id).with_for_update().execution_options(populate_existing=True))
@@ -88,7 +139,6 @@ async def put_saved_plan(body: SavedPlanIn, tg: dict = Depends(telegram_user), s
     today = clock.today()
     if body.start and not today - timedelta(days=1) <= body.start <= today + timedelta(days=14):
         raise HTTPException(422, "Начало рациона — от вчера до двух недель вперёд")
-    payload = body.model_dump(exclude={"start"})
     previous = await session.get(SavedMealPlan, user.id)
     running = previous and (end := plan_end_day(previous.payload)) is not None and end >= today
     if body.start and body.start > today and running:
@@ -183,13 +233,14 @@ async def confirm_plan_meal(meal_index: int, body: MealConfirmation, tg: dict = 
         try:
             name = meal["name"]
             slot = meal["meal"]
-            grams = sum(float(item["grams"]) for item in meal["ingredients"]) * body.portion
+            base_grams = sum(float(item["grams"]) for item in meal["ingredients"])
+            grams = base_grams * body.portion
             nutrition = {k: float(meal["nutrition"][k]) * body.portion for k in ("kcal", "protein_g", "fat_g", "carbs_g")}
-            if not isinstance(name, str) or not name.strip() or len(name) > 200 or slot not in ("breakfast", "lunch", "snack", "dinner") or not math.isfinite(grams) or not 0 < grams <= 5000 or any(not math.isfinite(v) or v < 0 or v > 10000 for v in nutrition.values()):
+            if not isinstance(name, str) or not name.strip() or len(name) > 200 or slot not in ("breakfast", "lunch", "snack", "dinner") or not plausible_meal(grams, nutrition):
                 raise ValueError()
         except (TypeError, KeyError, ValueError, OverflowError):
             raise HTTPException(422, "В блюде не хватает корректных данных для записи")
-        product = Product(name=name, owner_user_id=user.id, category="Блюда из рациона", portion_g=grams, portion_name="порция", **{k: v * 100 / grams for k, v in nutrition.items()})
+        product = Product(name=name, owner_user_id=user.id, category="Блюда из рациона", portion_g=base_grams, portion_name="порция", **{k: v * 100 / grams for k, v in nutrition.items()})
         session.add(product); await session.flush()
         entry = FoodLog(user_id=user.id, product_id=product.id, amount_g=grams, unit="порция", qty=round(body.portion, 2), meal_type=slot,
                         snack_slot="16:00" if slot == "snack" else None)

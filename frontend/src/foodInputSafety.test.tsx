@@ -128,3 +128,17 @@ test('fractional energy values are shown without rounding each record before the
   expect(document.querySelector('.nutrition-total strong')?.textContent).toBe('302,5')
   expect(screen.queryByText('302.22 ккал')).toBeNull()
 })
+test('offline past day renders pending foods but not incomplete totals as daily progress',async()=>{
+  const {enqueue,pendingFoodEntries}=await import('./offline')
+  const {mergeProvisionalFood}=await import('./foodRequest')
+  const date='2026-12-23'
+  const pending={...item,id:-8,client_request_id:'pending-uuid',kcal:125.5}
+  enqueue({path:'/api/food-logs',kind:'food',local:pending.id,body:{client_request_id:pending.client_request_id},foodPreview:{date,item:pending}})
+  const day=mergeProvisionalFood({...empty,date},pendingFoodEntries(date))
+  setup({date,day,pastIncomplete:true,targets:{calories:2000,protein:100,fat:70,carbs:242}})
+  expect(screen.getByText('Тест рис')).toBeTruthy()
+  expect(screen.getByText(/Полный дневник этого дня пока недоступен/)).toBeTruthy()
+  const summary=document.querySelector('.nutrition-total')!
+  expect(summary.textContent).toBe('125,5 ккал')
+  expect(summary.closest('.nutrition-summary')?.textContent).not.toContain('/ 2000')
+})

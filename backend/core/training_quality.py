@@ -237,7 +237,7 @@ def calendar_quality(plan,config,today):
     from backend.core.training_schedule import upcoming_dates
     dates=upcoming_dates(config,today,len(plan["days"])*4)
     calendar_limitations(plan,[d.isoformat() for d in dates])
-    start=dates[0]
+    start=today
     volume=[]
     for week in range(2):
         first=start+timedelta(days=7*week)

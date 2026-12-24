@@ -3,6 +3,7 @@ import re
 
 ADAPTIVE_PROGRAM = "nextly_adaptive_v1"
 ADVICE = {
+    "sleep_hold":"В утренней записи указано меньше 6 часов сна. Сегодня не прибавляем по журналу; ориентируйся на фактическое усилие и технику.",
     "initial_confirmed":"Стартовый вес уже задан в программе. Проверь его по фактическому усилию; сохраняй технику и запас повторов.",
     "maintain":"Цель — поддерживать форму. Если нагрузка посильная, сохраняй её; обязательная прибавка не нужна.",
     "baseline": "Сопоставимых записей пока нет. Подбери посильный стартовый вариант, запиши повторы, вес и ощущения.",
@@ -29,7 +30,7 @@ def comparison_gap(schedule):
 
 
 def decide(reps, count, history, now, *, load_step_kg=None, bodyweight_progression=False, band_assisted=False,
-           requires_external_load=False,max_gap_days=7,skill_stage=None,allow_increase=True,confirmed_starter=False):
+           requires_external_load=False,max_gap_days=7,skill_stage=None,allow_increase=True,confirmed_starter=False,suppress_increase=False):
     target = re.fullmatch(r"\s*(\d{1,2})(?:\s*[-–—]\s*(\d{1,2}))?\s*", reps)
     if not target or not 1 <= count <= 50:
         return None
@@ -48,6 +49,9 @@ def decide(reps, count, history, now, *, load_step_kg=None, bodyweight_progressi
 
     setup_required=band_assisted or skill_stage in {"wall","incline"}
     def result(code):
+        # Explicit same-day check-in is a conservative product guard, not a medical estimate.
+        if suppress_increase and code in {"ready","more_reps","bodyweight","less_assistance","skill_progression"}:
+            code="sleep_hold"
         if skill_stage in {"wall","incline"}:
             geometry="расстояние стоп от стены" if skill_stage=="wall" else "высоту опоры"
             skill_messages={

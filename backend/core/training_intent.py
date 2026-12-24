@@ -222,7 +222,7 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
     elif priority == "streetlifting":
         anchors[0].extend(ids)
         anchors[-1].extend(ids)
-    week = {"days":basic_days(profile, goal, priority, count, anchor_by_source, anchors)}
+    week = {"days":basic_days(profile, goal, priority, count, anchor_by_source, anchors, session_minutes=minutes, benchmarks=benchmarks)}
     level = level_for(profile)
     exposures = {}
     all_anchor_ids = {anchor_by_source[sid].id for sid in ids}
@@ -267,7 +267,9 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
                     planned_weights=[recent_kg]*sets
                     reps="2-3"
                 else:
-                    reps="2-4"  # bodyweight familiarization; never infer a max from a short weighted set
+                    high=max(1,recent_reps-2)
+                    low=max(1,high-1)
+                    reps=f"{low}-{high}" if low!=high else str(high)  # bodyweight familiarization
             elif sid in {PUSHUPS, PULLUPS, DIPS} and recent_reps:
                 high = max(1, min(15, recent_reps - 2))
                 low = max(1, high - (2 if light else 1))

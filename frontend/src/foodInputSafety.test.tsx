@@ -142,3 +142,14 @@ test('offline past day renders pending foods but not incomplete totals as daily 
   expect(summary.textContent).toBe('125,5 ккал')
   expect(summary.closest('.nutrition-summary')?.textContent).not.toContain('/ 2000')
 })
+
+test('rejected archive is clearly not a diary total, and the user may remove its note',async()=>{
+  const dismiss=vi.fn().mockReturnValue(true)
+  setup({rejected:[{key:'test',name:'Гречка',grams:150,date:'2026-12-24',status:422,reason:'Продукт недоступен',rejectedAt:1,action:'add'}],onDismissRejected:dismiss})
+  fireEvent.click(screen.getByText('Не удалось записать: 1'))
+  expect(screen.getByText('Гречка · 150 г · 24.12.2026')).toBeTruthy()
+  expect(screen.getByText('Продукт недоступен')).toBeTruthy()
+  expect(screen.getByText(/не входят в КБЖУ/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button',{name:'Убрать из списка: Гречка'}))
+  expect(dismiss).toHaveBeenCalledWith('test')
+})

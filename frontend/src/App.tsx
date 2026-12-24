@@ -341,7 +341,7 @@ function NextlyApp() {
   const [boot] = useState(() => { const b = loadSnapshot<Bootstrap>(owner); return b && fresh(b) })
   const kcalRef = useRef<number | null>(null) // last known kcal, to notice the moment the norm is reached
   // the bot's buttons open the app on a tab: ?open=workout (today's workout), ?open=food (the diary)
-  const [tab, setTab] = useState<Tab>(() => ({ workout: 'workouts', food: 'food', fasting: 'food', plan: 'food', renew: 'food', month: 'progress', coach: 'profile' } as Record<string, Tab>)[new URLSearchParams(window.location.search).get('open') ?? ''] ?? 'home')
+  const [tab, setTab] = useState<Tab>(() => ({ workout: 'workouts', food: 'food', fasting: 'food', plan: 'food', renew: 'food', month: 'progress', progress: 'progress', readiness: 'workouts', coach: 'profile' } as Record<string, Tab>)[new URLSearchParams(window.location.search).get('open') ?? ''] ?? 'home')
   const [synced, setSynced] = useState('Демо-режим')
   // the first load failed: 'saved' — the numbers are from the last visit; 'demo' — nothing saved on this phone, an example
   const [offline, setOffline] = useState<'saved' | 'demo' | null>(null)

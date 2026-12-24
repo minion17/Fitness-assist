@@ -107,11 +107,15 @@ async def muscles_readiness(tg: dict = Depends(telegram_user), session: AsyncSes
     """How rested each muscle trained in the last 4 days is: 0 — just worked, 1 — ready. From its last workout: the
     sets it got there (main 1, helper ½) set how long it needs, 48 or 72 hours. Untrained muscles are not listed: ready."""
     user = await get_or_create_user(tg, session)
+    return {"muscles": await readiness(session, user.id)}
+
+
+async def readiness(session: AsyncSession, user_id: int) -> dict[str, dict]:
     now = clock.now()
     rows = await session.execute(
         select(WorkoutLog.id, WorkoutLog.started_at, Exercise.primary_muscles, Exercise.secondary_muscles)
         .join(WorkoutSet, WorkoutSet.workout_log_id == WorkoutLog.id).join(Exercise, Exercise.id == WorkoutSet.exercise_id)
-        .where(WorkoutLog.user_id == user.id, WorkoutLog.started_at >= now - timedelta(days=4))
+        .where(WorkoutLog.user_id == user_id, WorkoutLog.started_at >= now - timedelta(days=4))
         .order_by(WorkoutLog.started_at.desc()))
     last: dict[str, tuple[int, object, float]] = {}  # muscle -> (its latest workout, when, sets there)
     for log_id, at, primary, secondary in rows:
@@ -127,7 +131,7 @@ async def muscles_readiness(tg: dict = Depends(telegram_user), session: AsyncSes
         passed = (now - at).total_seconds() / 3600
         if passed < need:
             out[m] = {"ready": round(passed / need, 2), "hours_left": max(1, round(need - passed)), "sets": round(sets, 1)}
-    return {"muscles": dict(sorted(out.items(), key=lambda x: x[1]["ready"]))}
+    return dict(sorted(out.items(), key=lambda x: x[1]["ready"]))
 
 
 @router.get("/training/today")

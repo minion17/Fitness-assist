@@ -66,6 +66,7 @@ HELP = (
     f"🍽 Еду записывай прямо здесь: напиши, например {EXAMPLE}, скажи голосом 🎙 или пришли фото тарелки 📸. Посчитаю и запишу.\n\n"
     "Вода: «500 мл». Вес: «вес 76,4». Поправить: «убери хлеб» или «риса было 200».\n\n"
     "Если что-то непонятно про еду или тренировки, просто спроси меня, например «чем заменить гречку?».\n\n"
+    "Как идут дела: /progress — неделя и месяц, /streak — серия дней, /workout — тренировка и какие мышцы она нагружает.\n\n"
     "Можно позвать тренера к дневнику, отправить список покупок в семейный чат и соревноваться с друзьями. "
     "Команды в меню слева от поля ввода, остальное в приложении (кнопка «Nextly»)."
 )
@@ -895,9 +896,13 @@ async def workout_cmd(message: Message) -> None:
         lines += [f"• {html.escape(i.exercise.name)} — {i.sets} × {html.escape(i.reps)}" for i in day.items[:8]]
         if len(day.items) > 8:
             lines.append(f"• и ещё {len(day.items) - 8}")
+        from backend.bot.progress import muscle_lines
+        if about := await muscle_lines(session, user, day):
+            lines += ["", *about]
         lines.append(f"\nВсего {sets} {plural(sets, 'подход', 'подхода', 'подходов')}. Таймер отдыха и веса с прошлого раза — в приложении.")
     await message.answer("\n".join(lines), parse_mode="HTML",
-                         reply_markup=kb([app_button("Начать тренировку" if not trained else "Открыть тренировки", "open=workout")]))
+                         reply_markup=kb([app_button("Начать тренировку" if not trained else "Открыть тренировки", "open=workout")],
+                                         [app_button("Готовность мышц", "open=readiness")]))
 
 
 # ---- Tour ----

@@ -221,7 +221,7 @@ export default function Home(props: {
     ...(trained ? [{ label: 'Тренировка', value: 1 }] : []),
   ]
   const progress = Math.round((parts.reduce((n, p) => n + p.value, 0) / parts.length) * 100)
-  const [streakOpen, setStreakOpen] = useState(false)
+  const [streakOpen, setStreakOpen] = useState(() => new URLSearchParams(window.location.search).get('open') === 'streak') // the bot's «Моя серия»
   // The demo habit participates in the screen's preview ring only. Do not write
   // local milestone state or trigger a real celebration because of mock health records.
   const realParts = parts.filter(p=>p.label!=='Привычки').concat(realHabitsTotal?[{label:'Привычки',value:realHabitsDone/realHabitsTotal}]:[])

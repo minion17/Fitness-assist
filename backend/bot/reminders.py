@@ -75,6 +75,7 @@ async def eaten_today(session, user: User, start: datetime, until: datetime | No
 
 async def weekly_summary(session, user: User, today, look: dict) -> tuple[str, str, Render, Buttons]:
     from backend.api.ai import weekly_tip
+    from backend.core.nutrition import day_goals
     from backend.api.stats import daily_series, targets
 
     days = await daily_series(session, user, today - timedelta(days=6), today)
@@ -88,7 +89,8 @@ async def weekly_summary(session, user: User, today, look: dict) -> tuple[str, s
     ))
     delta = round(weights[-1] - weights[0], 1) if len(weights) > 1 else None
     logged = [d for d in days if d["kcal"] > 0]
-    in_norm = sum(1 for d in logged if goal and abs(d["kcal"] - goal["calories"]) <= 0.1 * goal["calories"])
+    day_goals(goal, await session.get(Profile, user.id), days)  # a training day has its own norm, as on the app's «Прогресс»
+    in_norm = sum(1 for d in logged if goal and abs(d["kcal"] - d["goal"]) <= 0.1 * d["goal"])
     water = [d["water_ml"] for d in days if d["water_ml"] > 0]
     workouts = sum(d["workouts"] for d in days)
     lines = ["📊 Итоги недели", "", f"✅ {in_norm} из 7 дней в норме"]
@@ -98,6 +100,10 @@ async def weekly_summary(session, user: User, today, look: dict) -> tuple[str, s
     ticks = await session.scalar(select(func.count()).where(HabitCheck.user_id == user.id, HabitCheck.day > today - timedelta(days=7)))
     if ticks:
         lines.append(f"🧩 Привычки: отмечены {ticks} {'раза' if ticks % 10 in (2, 3, 4) and ticks % 100 not in (12, 13, 14) else 'раз'}")
+    from backend.bot.progress import sleep_line
+
+    if sleep := await sleep_line(session, user, today - timedelta(days=6), today):
+        lines.append(sleep)
     text = "\n".join(lines)
     from backend.api.findings import week_finding
 
@@ -105,7 +111,7 @@ async def weekly_summary(session, user: User, today, look: dict) -> tuple[str, s
         text += f"\n\n🔎 {found}"
     from backend.api.energy import plateau
 
-    buttons: list = [("📸 Неделя в историю", "app:open=story")]
+    buttons: list = [("📊 Открыть прогресс", "app:open=progress"), ("📸 Неделя в историю", "app:open=story")]
     stuck = await plateau(session, user, await session.get(Profile, user.id))
     if stuck["plateau"]:  # more useful than a general tip this week
         text += "\n\n⚖️ Вес стоит две недели.\n" + "\n".join(stuck["plateau_tips"][:2])
@@ -432,7 +438,7 @@ async def candidates(session, user: User, cfg: ReminderSettings, now: datetime) 
             week = [today - timedelta(days=i) in days and is_active(days[today - timedelta(days=i)]) for i in range(6, -1, -1)]
             out.append((f"{today}:streak", f"🔥 {n} {cards.plural_days(n)} подряд — Некс в тебя верит. Не обрывай серию: хватит одной записи еды, воды или тренировки."
                         f" До конца дня {24 - now.hour} ч.",
-                        Render(cards.streak, n, week, **look), None))
+                        Render(cards.streak, n, week, **look), [("🔥 Моя серия", "app:open=streak")]))
     if getattr(cfg, "workout", True) and due(cfg.workout_at or "17:30", now):
         p = await session.get(Profile, user.id)
         from backend.core.training_schedule import training_due
@@ -440,7 +446,11 @@ async def candidates(session, user: User, cfg: ReminderSettings, now: datetime) 
             trained = await session.scalar(select(WorkoutLog.id).where(
                 WorkoutLog.user_id == user.id, WorkoutLog.started_at >= local_start(today)).limit(1))
             if not trained:
-                out.append((f"{today}:workout", "🏋️ Некс зовёт на тренировку: сегодня твой день по плану.",
+                from backend.bot.chat import next_workout
+                from backend.bot.progress import muscle_lines
+                day = await next_workout(session, user, p) if p else None
+                about = await muscle_lines(session, user, day) if day else []
+                out.append((f"{today}:workout", "\n".join(["🏋️ Некс зовёт на тренировку: сегодня твой день по плану.", *about]),
                             await workout_card(session, user, p, today) if p else NO_CARD, [("💪 Начать тренировку", "app:open=workout")]))
     if getattr(cfg, "checkin", False) and due(cfg.checkin_at or "09:00", now) and \
             not await session.get(DailyCheckin, (user.id, today)):

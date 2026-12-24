@@ -959,7 +959,7 @@ def test_weekly_summary_on_sunday(client, seeded, monkeypatch):
         assert "в среднем" in weekly[0][0]
     assert len(weekly) == 1 and weekly[0][0].endswith("Совет: больше белка на ужин.")
     assert weekly[0][1]()[:4] == b"\x89PNG"
-    assert buttons == [[("📸 Неделя в историю", "app:open=story")]]
+    assert buttons == [[("📊 Открыть прогресс", "app:open=progress"), ("📸 Неделя в историю", "app:open=story")]]
     assert not any("Итоги недели" in t for t, _ in client.portal.call(run, sunday))  # once
     off = client.get("/api/reminders", headers=h).json() | {"weekly": False}
     assert client.put("/api/reminders", headers=h, json=off).json()["weekly"] is False

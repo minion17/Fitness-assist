@@ -26,7 +26,7 @@ from sqlalchemy.dialects.postgresql import insert
 from backend.api.account import delete_account
 from backend.api.habits import tick_from_bot
 from backend.api.social import USERNAME_FILE, befriend, name
-from backend.bot import admin, cards, chat, daycard, groups, icons, moved, outbox, profile, reminders, stickers, tidy
+from backend.bot import admin, cards, chat, daycard, groups, icons, moved, outbox, profile, progress, reminders, stickers, tidy
 from backend.core import alerts, speech
 from backend.database.db import SessionLocal
 from backend.database.models import ReminderSent, User
@@ -41,6 +41,7 @@ WELCOME = (  # the card above already says what the bot does: the caption only g
 )
 UNFINISHED = "Привет, {name}! 👋\n\nАнкета не закончена. Две минуты, и будут готовы твои ориентиры по питанию и тренировкам."
 COMMANDS = [("today", "Сегодня: калории, вода, тренировка"), ("eat", "Что поесть сейчас"), ("workout", "Тренировка на сегодня"),
+            ("progress", "Прогресс за неделю и месяц"), ("streak", "Серия дней"),
             ("water", "+250 мл воды"), ("fast", "Интервальное голодание"), ("month", "Челлендж месяца"), ("group", "Рейтинг в чате друзей"), ("weight", "Записать вес"), ("faq", "Частые вопросы"), ("stickers", "Стикеры с Нексом"), ("help", "Что я умею")]
 
 
@@ -290,6 +291,7 @@ async def main() -> None:
     dp.include_router(groups.router)  # group chats only
     dp.include_router(router)
     dp.include_router(chat.owner)
+    dp.include_router(progress.router)
     dp.include_router(chat.router)  # last: it takes any other text as food
     # Optional proxy for networks where api.telegram.org is blocked (http:// or socks5://).
     session = AiohttpSession(proxy=settings.bot_proxy) if settings.bot_proxy else None

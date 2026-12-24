@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { haptic } from './haptics'
 import { api, postJson } from './telegram'
 import { isLocalSleepDev, SleepDiaryEditor } from './SleepDiary'
+import { Chevron } from './ui'
 
 type State = { date?: string; complete?: boolean; completed_at?: string | null; sleep: number | null; quality: number | null; energy: number | null; insight: string | null }
 const QUESTIONS = [
@@ -63,8 +64,9 @@ export default function Checkin() {
   }
   const step = !complete && current && morning ? QUESTIONS.findIndex(q => !current[q.field]) : -1
   const question = QUESTIONS[step]
+  const compact = dev && !question && !complete
   return (
-    <section className="card checkin" aria-label="Утренний вопрос">
+    <section className={`card checkin${compact?' sleep-entry-compact':''}`} aria-label="Утренний вопрос">
       {question ? <>
         <div className="checkin-head">
           <div>
@@ -86,9 +88,12 @@ export default function Checkin() {
       </> : complete ? <>
         <div className="checkin-head"><div><div className="checkin-kicker">ВОССТАНОВЛЕНИЕ</div><h2>Сон <em>записан</em></h2></div><MorningSky sunrise={false}/></div>
         {current?.insight&&<p>{current.insight}</p>}
-      </> : dev ? <div className="checkin-head"><div><div className="checkin-kicker">ВОССТАНОВЛЕНИЕ</div><h2>Мой <em>сон</em></h2></div><MorningSky sunrise={false}/></div> : null}
+      </> : compact && show ? <button type="button" className="checkin-head sleep-entry-button" aria-label="Открыть дневник сна" onClick={()=>setDetailOpen(true)}>
+        <span className="sleep-entry-copy"><span className="checkin-kicker">ВОССТАНОВЛЕНИЕ</span><span className="sleep-entry-title">Мой <em>сон</em></span></span>
+        <MorningSky sunrise={false}/><Chevron dir="right"/>
+      </button> : null}
       {error&&<p role="alert" className="sub">Не удалось сохранить. Попробуй ещё раз.</p>}
-      {dev && show && <button type="button" className="link sleep-details-link" onClick={()=>setDetailOpen(true)}>{complete?'Уточнить запись →':question?'Записать сон подробнее →':'Открыть дневник сна →'}</button>}
+      {dev && show && !compact && <button type="button" className="link sleep-details-link" onClick={()=>setDetailOpen(true)}>{complete?'Уточнить запись →':'Записать сон подробнее →'}</button>}
       {detailOpen && <SleepDiaryEditor onClose={()=>setDetailOpen(false)} onSaved={refresh}/>}
     </section>
   )

@@ -39,3 +39,13 @@
 .sleep-editor-page .sleep-form-choice>div{gap:8px;}
 .sleep-editor-page .sleep-form-choice button{min-height:44px;}
 .sleep-editor-page .sleep-form input,.sleep-editor-page .sleep-form select{min-height:48px;}
+
+/* Compact home recovery card: one full-width interactive poster, not a second CTA row. */
+.card.checkin.sleep-entry-compact {padding:0;gap:0;}
+.sleep-entry-button {width:100%;padding:12px 15px;text-align:left;color:var(--text);border-radius:inherit;gap:8px;min-height:74px;}
+.sleep-entry-copy {flex:1;min-width:0;display:block;}
+.sleep-entry-title {display:block;margin-top:5px;font:800 clamp(22px,6vw,30px)/1.08 var(--font-display);letter-spacing:-.045em;}
+.sleep-entry-title em {color:var(--accent-text);font-style:italic;}
+.sleep-entry-button .checkin-sky {width:min(28%,106px);}
+.sleep-entry-button .chev {color:var(--accent-text);flex:none;}
+.sleep-entry-button:focus-visible {outline:2px solid var(--accent-text);outline-offset:-3px;}

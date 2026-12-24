@@ -2,12 +2,12 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import Checkin from './Checkin'
 
-const { api, postJson } = vi.hoisted(() => ({
-  api: vi.fn(), postJson: vi.fn((body: unknown) => body),
+const { api, postJson, dev } = vi.hoisted(() => ({
+  api: vi.fn(), postJson: vi.fn((body: unknown) => body), dev: { user: undefined as {id:number}|undefined },
 }))
-vi.mock('./telegram', () => ({ api, postJson, tgUser: undefined }))
+vi.mock('./telegram', () => ({ api, postJson, get tgUser(){return dev.user} }))
 vi.mock('./haptics', () => ({ haptic: vi.fn() }))
-afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.clearAllMocks(); vi.useRealTimers() })
+afterEach(() => { dev.user=undefined; cleanup(); vi.restoreAllMocks(); vi.clearAllMocks(); vi.useRealTimers() })
 
 it('shows poster-styled duration choices and preserves the selected sleep values', async () => {
   vi.spyOn(Date.prototype, 'getHours').mockReturnValue(9)
@@ -56,4 +56,18 @@ it('does not re-open old completed rows and starts a fresh prompt on the next mo
   act(()=>{vi.advanceTimersByTime(17*60*60*1000)})
   await act(async()=>{await Promise.resolve()})
   expect(screen.getByRole('heading',{name:'Как спалось?'})).toBeTruthy()
+})
+
+
+it('opens the sleep diary from a single compact recovery card without a second text link',async()=>{
+  dev.user={id:-986};vi.spyOn(Date.prototype,'getHours').mockReturnValue(15)
+  api.mockResolvedValueOnce({sleep:null,quality:null,energy:null,insight:null}).mockResolvedValueOnce({detailed_enabled:true,days:[]})
+  render(<Checkin/>)
+  const entry=await screen.findByRole('button',{name:'Открыть дневник сна'})
+  expect(entry.textContent).toContain('Мой сон')
+  expect(entry.textContent).not.toContain('Открыть дневник сна')
+  expect(entry.querySelector('.chev')).toBeTruthy()
+  expect(screen.getAllByRole('button')).toHaveLength(1)
+  fireEvent.click(entry)
+  expect(await screen.findByRole('dialog',{name:'Дневник сна'})).toBeTruthy()
 })

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ExerciseMuscles, ExerciseNote, ExercisePlan, ExerciseSteps } from './ExercisePoster'
-import { MUSCLES_BY_NAME } from './exerciseMuscles'
+import { exerciseMuscles } from './exerciseMuscles'
 import './MealDay.css'
 import type { PlannedExercise } from './types'
 import exerciseIndex from 'virtual:exercise-index'
@@ -186,7 +186,7 @@ export default function KettlebellExercise({ exercise, onClose }: { exercise: Pl
       <div className="plan-recipe-body exercise-guide-body">
         <h2 id="exercise-guide-title">{name}</h2>
         <ExercisePlan exercise={exercise} />
-        {guide.muscles && <ExerciseMuscles primary={MUSCLES_BY_NAME.get(name.toLocaleLowerCase('ru-RU')) ?? []}>
+        {guide.muscles && <ExerciseMuscles {...exerciseMuscles(name)}>
           <p>{guide.muscles}</p>
         </ExerciseMuscles>}
         <ExerciseSteps text={steps} />

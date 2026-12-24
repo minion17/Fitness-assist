@@ -20,7 +20,7 @@ import Library from './Library'
 import { api, postJson, publicGet, tg } from './telegram'
 import { lastLabel, nextDay, formatTrainingDate, type Effort, type Last, type Program, type ProgramDay, type PlannedExercise, type WorkoutLog } from './types'
 import Empty from './Empty'
-import { MUSCLES_BY_NAME } from './exerciseMuscles'
+import { dayMuscles } from './exerciseMuscles'
 import { ExercisePlan, ExerciseNote } from './ExercisePoster'
 import exerciseCatalog from '../../content/exercises/exercises.json'
 import KettlebellExercise, { getExerciseGuideImage, hasExerciseGuide } from './KettlebellExercise'
@@ -362,7 +362,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
       {extraView && <Sheet smooth title={extraView === 'readiness' ? 'Готовность мышц' : extraView === 'days' ? 'Дни программы' : extraView === 'program-info' ? 'О программе' : extraView === 'schedule' ? 'График тренировок' : 'История тренировок'} onClose={() => setExtraView(null)}>
       {extraView === 'program-info' && <ProgramPassport program={program} title={programLabel(program)} onSchedule={canEdit&&program.is_personal&&program.cycle&&!finishedCycle?()=>setExtraView('schedule'):undefined}/>}
       {extraView === 'schedule' && <ScheduleEditor key={program.id} program={program} onSaved={updated=>onProgramsChange?.((programs??[]).map(p=>p.id===updated.id?updated:p))}/>}
-      {extraView === 'readiness' && canEdit && <MuscleReadiness upcoming={[...new Set(next.exercises.flatMap((e) => MUSCLES_BY_NAME.get(e.name.toLocaleLowerCase('ru-RU')) ?? []))]} />}
+      {extraView === 'readiness' && canEdit && <MuscleReadiness upcoming={dayMuscles(next).primary} />}
 
       {extraView === 'days' && canEdit && !finishedCycle && program.days.length > 1 && (
         <section className="card">
@@ -887,8 +887,7 @@ let exerciseCache: ExerciseOption[] | null = null
 
 /** Before the start: about how long, how many sets, and which muscles work. */
 function WorkoutPreview({ day, onRecord }: { day: ProgramDay; onRecord?: () => void }) {
-  const primary = [...new Set(day.exercises.flatMap((e) => MUSCLES_BY_NAME.get(e.name.toLocaleLowerCase('ru-RU')) ?? []))]
-  return <WorkoutOverview day={day} primary={primary} onRecord={onRecord} />
+  return <WorkoutOverview day={day} {...dayMuscles(day)} onRecord={onRecord} />
 }
 
 /** "Как ощущения?" after a workout: next time an easy one goes up sooner, a hard one keeps the weight. */

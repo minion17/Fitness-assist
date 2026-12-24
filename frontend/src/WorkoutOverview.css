@@ -80,12 +80,19 @@
 .workout-info-list > div + div { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 8px; }
 .workout-info-list dt { font-size: 12px; color: var(--muted); line-height: 1.3; }
 .workout-info-list dd { margin: 3px 0 0; font: 650 14px/1.3 var(--font-display); overflow-wrap: anywhere; }
-.workout-info-list > div:nth-child(n+3) {
+.workout-info-list > div:nth-last-child(-n+2) {
   display: flex; align-items: baseline; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap;
 }
-.workout-info-list > div:nth-child(n+3) dd {
+.workout-info-list > div:nth-last-child(-n+2) dd {
   margin: 0; color: var(--accent-text); font: italic 800 16px/1.2 var(--font-display); text-shadow: 0 0 10px var(--glow);
 }
+.workout-shares h3 { margin: 0 0 4px; font: 780 17px/1.2 var(--font-display); letter-spacing: -.025em; }
+.workout-shares ul { list-style: none; margin: 0 0 8px; padding: 0; }
+.workout-shares li { display: grid; grid-template-columns: minmax(0, 1fr) 42% 40px; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font: 600 14px/1.3 var(--font-display); }
+.workout-shares i { height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--text) 9%, transparent); overflow: hidden; }
+.workout-shares i b { display: block; height: 100%; border-radius: 5px; background: var(--accent); }
+.workout-shares i b.helper { background: color-mix(in srgb, var(--accent) 42%, var(--card)); }
+.workout-shares em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
 .workout-info-sheet .sub { margin: 0; font-size: 13px; line-height: 1.5; }
 .workout-info-notes { display: grid; gap: 10px; font-size: 13px; line-height: 1.5; }
 .workout-info-notes p { position: relative; margin: 0; padding-left: 12px; color: var(--muted); }

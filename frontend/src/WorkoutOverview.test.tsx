@@ -32,3 +32,12 @@ test('unspecified muscles and rest are not fabricated',()=>{
  expect(screen.getByText('Не указан')).toBeTruthy()
  expect(screen.getByText('Не указаны для этих упражнений')).toBeTruthy()
 })
+test('main muscles always get a bar, extra helpers go to a line of text',()=>{
+ const shares=['quadriceps','calves','glutes','lower back','triceps','biceps','abdominals'].map((muscle,i)=>({muscle,percent:22-2*i}))
+ render(<WorkoutOverview day={day} primary={['quadriceps','abdominals']} secondary={['calves']} shares={shares} unknown={1} />)
+ fireEvent.click(screen.getByRole('button',{name:`О тренировке: ${day.day_name}`}))
+ const names=[...document.querySelectorAll('.workout-shares li span')].map(e=>e.textContent)
+ expect(names).toEqual(['Квадрицепс','Пресс','Икры','Ягодицы','Поясница','Трицепс'])
+ expect(screen.getByText('Ещё помогают (12%): бицепс.')).toBeTruthy()
+ expect(screen.getByText(/Без учёта 1 упражнения/)).toBeTruthy()
+})

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { defineConfig, type Plugin } from 'vite'
 
 // The 873 library exercises without their long descriptions (1,4 MB → ~80 KB): name → [source_id, main muscles, muscle
-// groups]. The workouts screen needs only these; a description loads with the full catalog when its guide opens.
+// groups, bodyweight, helper muscles]. The workouts screen needs only these; a description loads with the full catalog when its guide opens.
 const exerciseIndex = (): Plugin => ({
   name: 'exercise-index',
   resolveId: (id) => (id === 'virtual:exercise-index' ? '\0exercise-index' : null),
@@ -11,8 +11,8 @@ const exerciseIndex = (): Plugin => ({
     if (id !== '\0exercise-index') return null
     const file = new URL('../content/exercises/translated_exercises.json', import.meta.url)
     this.addWatchFile(file.pathname)
-    const list = JSON.parse(readFileSync(file, 'utf8')) as { name: string; source_id: string; primary_muscles?: string[]; muscle_groups?: string[]; is_bodyweight?: boolean }[]
-    return `export default ${JSON.stringify(Object.fromEntries(list.map((e) => [e.name, [e.source_id, e.primary_muscles ?? [], e.muscle_groups ?? [], Boolean(e.is_bodyweight)]])))}`
+    const list = JSON.parse(readFileSync(file, 'utf8')) as { name: string; source_id: string; primary_muscles?: string[]; secondary_muscles?: string[]; muscle_groups?: string[]; is_bodyweight?: boolean }[]
+    return `export default ${JSON.stringify(Object.fromEntries(list.map((e) => [e.name, [e.source_id, e.primary_muscles ?? [], e.muscle_groups ?? [], Boolean(e.is_bodyweight), e.secondary_muscles ?? []]])))}`
   },
 })
 

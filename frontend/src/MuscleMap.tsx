@@ -18,7 +18,7 @@ export default function MuscleMap({ primary = [], secondary = [], heat, onPick, 
       const v = heat[m] ?? 0
       return v > 0 ? (v < 0.4 ? '#4cc78a' : v < 0.8 ? '#e4b94d' : '#ed6354') : undefined
     }
-    return primary.includes(m) ? (mini ? 'var(--accent)' : '#ed6354') : secondary.includes(m) ? (mini ? 'color-mix(in srgb, var(--accent) 45%, transparent)' : '#e4b94d') : undefined
+    return primary.includes(m) ? (mini ? 'var(--accent)' : '#ed6354') : secondary.includes(m) ? (mini ? 'color-mix(in srgb, var(--accent) 42%, var(--card))' : '#e4b94d') : undefined
   }
   const label = heat ? 'Нагрузка на мышцы за неделю'
     : `Мышцы: ${[...primary, ...secondary].map((m) => MUSCLES[m as Muscle] ?? m).join(', ') || 'не указаны'}`

@@ -48,7 +48,7 @@ describe('анкета подбора рациона', () => {
     build()
     expect(screen.getByRole('button', { name: 'Открыть день 1' })).toBeTruthy()
     expect(screen.getByText('Список продуктов')).toBeTruthy()
-    expect(screen.getByText(/Цены примерные, средние по рынку.*в дискаунтерах/i)).toBeTruthy()
+    expect(screen.getByText(/Смета по справочным ценам.*без онлайн-проверки/i)).toBeTruthy()
   })
 
   it('загружает и сохраняет ответы в аккаунте', async () => {
@@ -421,7 +421,7 @@ it('в дне есть план готовки, ингредиент можно 
     fireEvent.click(screen.getByRole('button', { name: `Открыть день ${day}` }))
     const cooking = screen.getByRole('region', { name: 'План готовки' })
     expect(cooking.textContent).toMatch(/на \d приём/)
-    expect(cooking.textContent).toMatch(/в контейнер/)
+    expect(cooking.textContent).toMatch(/по контейнер|в контейнер/)
     // a dish with something to swap
     for (const link of screen.getAllByRole('button', { name: /^Открыть / })) {
       fireEvent.click(link)
@@ -446,10 +446,10 @@ it('магазин выбирается на шаге бюджета и меня
   for (let i = 0; i < 8 && !screen.queryByRole('radiogroup', { name: 'Где покупаешь продукты' }); i++) next()
   const before = screen.getByRole('status').textContent
   fireEvent.click(screen.getByRole('radio', { name: 'ВкусВилл' }))
-  expect(screen.getByText(/по ценам «ВкусВилла»/)).toBeTruthy()
+  expect(screen.getByText(/по справочным ценам «ВкусВилла»/)).toBeTruthy()
   expect(screen.getByRole('status').textContent).not.toBe(before)
   build()
-  expect(screen.getByText(/по сайту сети «ВкусВилл».*остальные — средние по рынку/)).toBeTruthy()
+  expect(screen.getByText(/по справочным ценам сети «ВкусВилл».*по остальным — ориентир из общей базы/)).toBeTruthy()
 })
 
 it('вкусы колодой: вправо — хочу, влево — не моё, «Назад» отменяет; только блюда своего типа питания', () => {

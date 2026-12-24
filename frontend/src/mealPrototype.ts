@@ -425,7 +425,7 @@ function recalculateMeal(meal:Meal, ingredients:Meal['ingredients'], shop?:Shop)
 /** Refine quantities of existing recipe ingredients only. Fixed vegetables, cooking
  * groups, and locked dishes remain intact; no ingredients are added or replaced. */
 function balancePortions(input:PlanInput, ctx:Ctx, plan:MealPlan, locked?:ReadonlyMap<string,string>, onlyGroup?:ReadonlySet<string>):MealPlan {
-  if (!input.macros || plan.basketCostRub===null) return plan
+  if (plan.basketCostRub===null) return plan
   const days = plan.days.map(d=>({...d,meals:[...d.meals]}))
   const goal = goalOf(input), share = selectedShare(ctx)
   const targets = days.map((_d,i)=>Object.fromEntries(nutrientKeys.map(k=>[k,goal[k]*share*factorOf(input,i)])) as Nutrients)

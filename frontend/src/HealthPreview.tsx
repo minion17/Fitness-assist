@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { useBack } from './back'
 import { Icon } from './icons'
-import { Chevron } from './ui'
+import { Chevron, Sheet } from './ui'
 import { Mascot } from './Mascot'
 import './HealthPreview.css'
 
@@ -44,7 +44,6 @@ function LabForm({ onAdd, onCancel }: { onAdd: (lab: Lab) => void; onCancel: () 
   const parsed = Number(value.trim().replace(',', '.'))
   const valid = !!marker.trim() && !!value.trim() && /^[-+]?\d+(?:[.,]\d+)?$/.test(value.trim()) && Number.isFinite(parsed) && Math.abs(parsed) < 1e12 && !!unit.trim() && day > '1900-01-01' && day <= today()
   return <form className="health-form" onSubmit={e => { e.preventDefault(); if (valid) onAdd({ id: id(), marker: marker.trim(), day, value: parsed, unit: unit.trim(), reference: reference.trim() }) }}>
-    <h2>Новая запись</h2>
     <label>Название показателя<input required maxLength={80} value={marker} onChange={e => setMarker(e.target.value)} placeholder="Показатель A (пример)" /></label>
     <label>Дата анализа<input required type="date" value={day} max={today()} min="1900-01-02" onChange={e => setDay(e.target.value)} /></label>
     <div className="health-form-grid"><label>Результат<input required inputMode="decimal" maxLength={24} value={value} onChange={e => setValue(e.target.value)} placeholder="0,0" /></label>
@@ -61,7 +60,6 @@ function SupplementForm({ onAdd, onCancel }: { onAdd: (supplement: Supplement) =
   const [time, setTime] = useState(now)
   const valid = !!name.trim() && !!dose.trim() && day > '1900-01-01' && day <= today() && /^([01]\d|2[0-3]):[0-5]\d$/.test(time) && (day < today() || time <= now())
   return <form className="health-form" onSubmit={e => { e.preventDefault(); if (valid) onAdd({ id: id(), name: name.trim(), dose: dose.trim(), day, time }) }}>
-    <h2>Запись о приёме</h2>
     <label>Название БАД<input required maxLength={80} value={name} onChange={e => setName(e.target.value)} placeholder="Добавка (пример)" /></label>
     <label>Количество / дозировка<input required maxLength={80} value={dose} onChange={e => setDose(e.target.value)} placeholder="Внеси вручную" /></label>
     <div className="health-form-grid"><label>Дата<input required type="date" value={day} max={today()} min="1900-01-02" onChange={e => setDay(e.target.value)} /></label>
@@ -97,7 +95,7 @@ function HistoryGraph({ rows }: { rows: Lab[] }) {
       </svg>
       <div className="health-chart-dates"><span>{formatDay(points[0].day)}</span><span>{formatDay(latest.day)}</span></div>
     </> : <p className="sub">Добавь ещё одну запись с тем же показателем и единицей измерения, чтобы увидеть динамику.</p>}
-    <p className="sub">Сравнение только записей с одинаковым названием и единицей измерения. Без медицинской оценки.</p>
+    <p className="sub">Только одинаковые единицы измерения.</p>
   </section>
 }
 
@@ -114,6 +112,7 @@ function HealthDiary({ onBack, devId }: { onBack: () => void; devId: number }) {
   const [accepted, setAccepted] = useState(false)
   const [part, setPart] = useState<Part>('labs')
   const [adding, setAdding] = useState(false)
+  const [privacyOpen, setPrivacyOpen] = useState(false)
   const [pending, setPending] = useState<PendingDeletion | null>(null)
   const [storageError, setStorageError] = useState(false)
   const save = (next: Diary) => {
@@ -124,10 +123,10 @@ function HealthDiary({ onBack, devId }: { onBack: () => void; devId: number }) {
     } catch { setStorageError(true) }
     setData(next)
   }
-  useBack(() => pending ? setPending(null) : adding ? setAdding(false) : onBack())
+  useBack(() => pending ? setPending(null) : adding ? setAdding(false) : privacyOpen ? setPrivacyOpen(false) : onBack())
   const deleteSelected = () => {
     if (!pending) return
-    if (pending === 'revoke') { save(empty()); setAccepted(false); setAdding(false) }
+    if (pending === 'revoke') { save(empty()); setAccepted(false); setAdding(false); setPrivacyOpen(false) }
     else if (pending === 'all') save({ ...data, labs: [], supplements: [] })
     else if (pending.kind === 'labs') save({ ...data, labs: data.labs.filter(x => x.id !== pending.id) })
     else save({ ...data, supplements: data.supplements.filter(x => x.id !== pending.id) })
@@ -135,40 +134,40 @@ function HealthDiary({ onBack, devId }: { onBack: () => void; devId: number }) {
   }
   return <div className="health-preview">
     <div className="health-top"><span>NEXTLY / ЛИЧНОЕ</span><button className="link" onClick={onBack}><Chevron dir="left"/> Профиль</button></div>
-    <section className="card health-poster"><div className="health-poster-copy"><span className="health-kicker">ЛИЧНЫЙ ДНЕВНИК</span><h1>Моё <em>здоровье</em></h1><p>Анализы и записи о приёме БАДов. История и динамика в одном месте.</p></div><Mascot emotion="happy" decorative /></section>
-    <p className="health-preview-note"><Icon name="lock" size={17}/><span><b>Демо для разработчиков.</b> Только вымышленные данные. Записи остаются в этой вкладке браузера, на сервер не отправляются.</span></p>
+    <section className="card health-poster"><div className="health-poster-copy"><h1>Моё <em>здоровье</em></h1><p>Анализы и приём БАДов</p></div><Mascot emotion="happy" decorative /></section>
+    {data.consent && <p className="health-preview-note"><Icon name="lock" size={15}/><span>Демо · только вымышленные данные</span></p>}
     {storageError && <p role="alert" className="health-preview-note">Хранилище браузера недоступно. Изменения действуют на экране, сохранение после закрытия не гарантировано.</p>}
     {!data.consent ? <section className="card health-consent">
-      <span className="health-kicker">КОНФИДЕНЦИАЛЬНОСТЬ</span><h2>Твой личный <em>дневник</em></h2>
-      <p>В этой демоверсии можно проверить ручной ввод, график и историю. Это не юридическое согласие на обработку медицинских данных.</p>
-      <p>Не вводи настоящие анализы и другие сведения о здоровье. Доступ тренеру, загрузка документов и передача данных отключены.</p>
-      <label className="health-checkbox"><input type="checkbox" checked={accepted} onChange={e => setAccepted(e.target.checked)}/><span>Понимаю, что это тест, и внесу только вымышленные записи.</span></label>
+      <h2>Личный <em>дневник</em> <Icon name="lock" size={20}/></h2>
+      <p>Тестовый режим: записи остаются в этой вкладке. Передача тренеру и на сервер отключена. Это не юридическое согласие.</p>
+      <label className="health-checkbox"><input type="checkbox" checked={accepted} onChange={e => setAccepted(e.target.checked)}/><span>Внесу только вымышленные данные.</span></label>
       <button className="btn" disabled={!accepted} onClick={() => save({ ...empty(), consent: true })}>Открыть демо</button>
     </section> : <>
       <div className="health-tabs" role="group" aria-label="Раздел здоровья">
         <button type="button" aria-pressed={part === 'labs'} onClick={() => { setPart('labs'); setAdding(false); setPending(null) }}><Icon name="progress"/> Анализы</button>
         <button type="button" aria-pressed={part === 'supplements'} onClick={() => { setPart('supplements'); setAdding(false); setPending(null) }}><Icon name="list"/> БАДы</button>
       </div>
-      <div className="health-overview"><span>Сохранено записей</span><strong>{part === 'labs' ? data.labs.length : data.supplements.length}</strong></div>
-      {!adding && <button className="btn health-add" onClick={() => setAdding(true)}><Icon name="plus"/>{part === 'labs' ? 'Добавить анализ' : 'Записать приём'}</button>}
-      {adding && (part === 'labs' ? <LabForm onCancel={() => setAdding(false)} onAdd={lab => { save({ ...data, labs: [...data.labs, lab] }); setAdding(false) }}/>
-        : <SupplementForm onCancel={() => setAdding(false)} onAdd={supplement => { save({ ...data, supplements: [...data.supplements, supplement] }); setAdding(false) }}/>)}
+      <button className="btn health-add" onClick={() => setAdding(true)}><Icon name="plus"/>{part === 'labs' ? 'Добавить анализ' : 'Записать приём'}</button>
+      {adding && <Sheet title={part === 'labs' ? 'Добавить анализ' : 'Записать приём'} onClose={()=>setAdding(false)} className="health-editor">
+        {part === 'labs' ? <LabForm onCancel={() => setAdding(false)} onAdd={lab => { save({ ...data, labs: [...data.labs, lab] }); setAdding(false) }}/>
+        : <SupplementForm onCancel={() => setAdding(false)} onAdd={supplement => { save({ ...data, supplements: [...data.supplements, supplement] }); setAdding(false) }}/>}
+      </Sheet>}
       {part === 'labs' && <HistoryGraph rows={data.labs}/>}
-      <section className="health-history" aria-label="История записей"><h2>История <em>записей</em></h2>
+      <section className="health-history" aria-label="История записей"><div className="health-history-head"><h2>История <em>записей</em></h2><strong>{part === 'labs' ? data.labs.length : data.supplements.length}</strong></div>
         {part === 'labs' ? (data.labs.length ? [...data.labs].reverse().sort((a, b) => b.day.localeCompare(a.day)).map(lab => <article className="card health-record" key={lab.id}>
           <div className="health-record-top"><span>{formatDay(lab.day)}</span><button className="link" onClick={() => setPending({ kind: 'labs', id: lab.id })} aria-label={`Удалить анализ ${lab.marker}`}>Удалить</button></div>
           <h3>{lab.marker}</h3><div className="health-value"><b>{formatNum(lab.value)}</b><span>{lab.unit}</span></div>
           {lab.reference && <p className="sub">Референс из бланка: {lab.reference}</p>}
-        </article>) : <div className="card health-empty"><Icon name="progress" size={30}/><h3>Пока нет анализов</h3><p>Добавь первый вымышленный показатель и дату, чтобы проверить историю.</p></div>)
+        </article>) : <div className="card health-empty"><Icon name="progress" size={30}/><h3>Пока нет анализов</h3></div>)
           : (data.supplements.length ? [...data.supplements].reverse().sort((a, b) => (b.day + b.time).localeCompare(a.day + a.time)).map(s => <article className="card health-record" key={s.id}>
             <div className="health-record-top"><span>{formatDay(s.day)} · {s.time}</span><button className="link" onClick={() => setPending({ kind: 'supplements', id: s.id })} aria-label={`Удалить запись ${s.name}`}>Удалить</button></div>
             <h3>{s.name}</h3><p>{s.dose}</p>
-          </article>) : <div className="card health-empty"><Icon name="list" size={30}/><h3>Пока нет записей приёма</h3><p>Запиши вымышленное название, количество и время. Дневник не предлагает дозировки.</p></div>)}
+          </article>) : <div className="card health-empty"><Icon name="list" size={30}/><h3>Пока нет записей приёма</h3></div>)}
       </section>
-      <section className="health-privacy" aria-label="Управление демо-данными"><span className="health-kicker"><Icon name="lock" size={15}/> ПРИВАТНО</span>
-        <p>Доступ другим людям не предоставляется. Демо не ставит диагнозы и не рекомендует лечение или дозировки.</p>
+      <button className="health-privacy-toggle" onClick={()=>setPrivacyOpen(!privacyOpen)} aria-expanded={privacyOpen}><Icon name="lock" size={17}/> Данные и конфиденциальность <Chevron dir="right"/></button>
+      {privacyOpen && <section className="health-privacy" aria-label="Управление демо-данными"><p>Записи только в этой вкладке. Передача отключена; диагнозы и рекомендации не предоставляются.</p>
         <div className="health-privacy-buttons"><button className="link" disabled={!data.labs.length && !data.supplements.length} onClick={() => setPending('all')}>Очистить записи</button><button className="link" onClick={() => setPending('revoke')}>Отозвать тестовое согласие</button></div>
-      </section>
+      </section>}
       {pending && <Confirm description={pending === 'revoke' ? 'Отозвать тестовое согласие и удалить все демо-записи в этой вкладке?' : pending === 'all' ? 'Удалить все демо-записи анализов и приёмов БАДов?' : 'Удалить выбранную демо-запись?'} onConfirm={deleteSelected} onCancel={() => setPending(null)}/>}
     </>}
   </div>

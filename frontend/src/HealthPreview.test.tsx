@@ -59,6 +59,8 @@ describe('local health preview', () => {
     expect(screen.getByRole('alertdialog')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Отмена' }))
     expect(screen.getByText('Тестовая порция')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Отозвать тестовое согласие' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Данные и конфиденциальность' }))
     fireEvent.click(screen.getByRole('button', { name: 'Отозвать тестовое согласие' }))
     fireEvent.click(screen.getByRole('alertdialog').querySelector('button.health-delete')!)
     expect(screen.getByRole('button', { name: 'Открыть демо' })).toBeTruthy()

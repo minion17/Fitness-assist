@@ -283,11 +283,12 @@ let planCache: TodayPlan | null | undefined // undefined: not loaded yet in this
 /** Tests start each case without the previous one's plan. */
 export const resetPlanCache = () => { planCache = undefined }
 
-export default function Food({ day, date = today(), onDate, queued = 0, legacyQueued=false, targets, canEdit, healthConsent = false, profile = null, onAdd, onDelete, onGrams = async () => {}, onMove, onCopyToday, aiEnabled = false, onAiDone = async () => {}, intent = null, onCopy = async () => {}, onLogSet, onSaved, onLogBatch, onPlanLogged = async () => {} }: {
+export default function Food({ day, date = today(), onDate, queued = 0, legacyQueued=false,pastIncomplete=false, targets, canEdit, healthConsent = false, profile = null, onAdd, onDelete, onGrams = async () => {}, onMove, onCopyToday, aiEnabled = false, onAiDone = async () => {}, intent = null, onCopy = async () => {}, onLogSet, onSaved, onLogBatch, onPlanLogged = async () => {} }: {
   day: FoodDay
   date?: string // the day on screen, YYYY-MM-DD
   queued?: number // entries logged offline, waiting for the network
   legacyQueued?: boolean
+  pastIncomplete?: boolean
   onDate?: (iso: string) => void
   targets?: Targets
   canEdit: boolean
@@ -429,24 +430,25 @@ export default function Food({ day, date = today(), onDate, queued = 0, legacyQu
           if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(e.clientY - s0.y)) go(dx > 0 ? -1 : 1) // swipe right = the day before
         }}>
         <div className="card-head nutrition-summary-head">
-          <div className="nutrition-summary-title"><h2><em>КБЖУ</em> {isToday ? 'за сегодня' : `· ${dayLabel(date)}`}</h2><span className="nutrition-total"><strong>{r1(t.kcal)}</strong> / {goals.calories.toLocaleString('ru-RU')} ккал</span></div>
+          <div className="nutrition-summary-title"><h2><em>КБЖУ</em> {pastIncomplete?'локальные записи':isToday?'за сегодня':`· ${dayLabel(date)}`}</h2><span className="nutrition-total"><strong>{r1(t.kcal)}</strong>{!pastIncomplete&&<> / {goals.calories.toLocaleString('ru-RU')}</>} ккал</span></div>
         </div>
         <div className="ring-wrap">
-          <Ring value={t.kcal} goal={goals.calories} />
+          {!pastIncomplete&&<Ring value={t.kcal} goal={goals.calories} />}
           <div className="macros">
             {MACROS.map((m) => (
               <div key={m.key}>
-                <div className={t[m.key] > goals[m.goal] * 1.1 && m.key !== 'protein_g' ? 'macro-row warn' : 'macro-row'}><span>{m.label}</span><span>{Math.round(t[m.key])} / {goals[m.goal]} г</span></div>
-                <Bar value={t[m.key]} goal={goals[m.goal]} color={m.color} warnOver={m.key !== 'protein_g'} />
+                <div className={!pastIncomplete&&t[m.key] > goals[m.goal] * 1.1 && m.key !== 'protein_g' ? 'macro-row warn' : 'macro-row'}><span>{m.label}</span><span>{r1(t[m.key])}{!pastIncomplete&&<> / {goals[m.goal]}</>} г</span></div>
+                {!pastIncomplete&&<Bar value={t[m.key]} goal={goals[m.goal]} color={m.color} warnOver={m.key !== 'protein_g'} />}
               </div>
             ))}
           </div>
         </div>
-        {!targets && <span className="sub">Это средняя норма. Заполни анкету, и посчитаем твою.</span>}
+        {!targets&&!pastIncomplete&& <span className="sub">Это средняя норма. Заполни анкету, и посчитаем твою.</span>}
         {isToday && targets?.day && targets.carbs_shift ? <span className="sub day-kind">{targets.day === 'training'
           ? `День тренировки: углеводов +${targets.carbs_shift} г — топливо для нагрузки.`
           : `День отдыха: углеводов ${targets.carbs_shift} г — за неделю норма та же.`}</span> : null}
       </section>
+      {pastIncomplete&&<p className="queued" role="status">Полный дневник этого дня пока недоступен. Показаны только записи, сохранённые на устройстве.</p>}
       {editable && onDate && <Tip id="days">Свайп вбок листает дни, дата сверху открывает календарь.</Tip>}
       {canEdit && !editable && <p className="sub">Дописать можно только последние {BACKFILL_DAYS} дней — этот день только для просмотра.</p>}
       {editable && (isToday
@@ -484,7 +486,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, legacyQu
         const planned = isToday && (main || key === firstSnack) ? todayPlan?.meals.find(p => p.meal === meal) : undefined
         const shut = collapsed.includes(key)
         const rows = planned?.completed ? items.filter((i) => i.product.name !== planned.name) : items // the ticked plan dish is already its row above
-        const repeat = main && items.length === 0 && before?.items.some((i) => i.meal_type === meal)
+        const repeat = !pastIncomplete && main && items.length === 0 && before?.items.some((i) => i.meal_type === meal)
         return (
           <section className={items.length ? 'meal-group' : 'meal-group meal-empty'} key={key}>
             <div className="meal-head">
@@ -493,7 +495,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, legacyQu
                 <h2><Icon name={MEAL_ICON[meal]} size={20} />{title}</h2>
                 {items.length > 0 && <span className="meal-kcal">{r1(kcal)} ккал</span>}
                 {items.length > 0 && <span className="meal-chevron" aria-hidden="true"><Chevron /></span>}
-                {!items.length && main && editable && targets && <span className="meal-hint">≈ {Math.round(goals.calories * MEAL_SHARE[meal] / 50) * 50} ккал</span>}
+                {!items.length && main && editable && targets && !pastIncomplete && <span className="meal-hint">≈ {Math.round(goals.calories * MEAL_SHARE[meal] / 50) * 50} ккал</span>}
               </button>
               {editable && <button className="link meal-add" aria-label={`Добавить продукт: ${title}`} onClick={() => setAdding({ meal, slot })}><span aria-hidden="true">+</span></button>}
             </div>
@@ -591,7 +593,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, legacyQu
           }}>{savingBusy ? 'Сохраняем…' : 'Сохранить'}</button>
         </Sheet>
       )}
-      {adding && <AddFood meal={adding.meal} slot={adding.slot} dayTitle={isToday ? null : dayLabel(date)} kcalLeft={targets ? goals.calories - t.kcal : undefined} onClose={() => setAdding(null)} onAdd={onAdd} aiEnabled={aiEnabled && isToday} onLogSet={onLogSet}
+      {adding && <AddFood meal={adding.meal} slot={adding.slot} dayTitle={isToday ? null : dayLabel(date)} kcalLeft={targets&&!pastIncomplete?goals.calories-t.kcal:undefined} onClose={() => setAdding(null)} onAdd={onAdd} aiEnabled={aiEnabled && isToday} onLogSet={onLogSet}
         onAiText={(text) => { setAdding(null); setAiText(text); setAiMode('text') }} />}
     </>
   )

@@ -377,7 +377,8 @@ function NextlyApp() {
   const [foodIntent, setFoodIntent] = useState<FoodIntent | null>(null)
   const [foodDate, setFoodDate] = useState('') // a past day open in the diary; '' = today
   const foodDateRef=useRef(foodDate);foodDateRef.current=foodDate
-  const [pastDay, setPastDay] = useState<FoodDay | null>(null)
+  const [pastDay,setPastDay]=useState<FoodDay|null>(null)
+  const [pastUnavailable,setPastUnavailable]=useState(false)
   const [reward, setReward] = useState(false)
   const [loading, setLoading] = useState(!boot) // no data yet (first open, nothing kept on the phone)
   const [quests, setQuests] = useState<QuestWeek | null>(boot?.quests ?? null)
@@ -516,19 +517,25 @@ function NextlyApp() {
     bulkRequests.current.set(key,task)
     return task
   }
-  const loadPast = useCallback(async (d: string) => { const r = await api<FoodDay>(`/api/food-logs?day=${d}`); if (r&&foodDateRef.current===d) setPastDay(withOptimistic(r,d)) }, [withOptimistic])
-  useEffect(() => {
-    if (!foodDate) return
-    let stale = false
-    api<FoodDay>(`/api/food-logs?day=${foodDate}`).then((r) => { if (r && !stale) setPastDay(withOptimistic(r, foodDate)) }).catch(() => {})
-    return () => { stale = true }
-  }, [foodDate, withOptimistic])
+  const loadPast=useCallback(async(d:string)=>{
+    try{
+      const r=await api<FoodDay>(`/api/food-logs?day=${d}`)
+      if(!r)throw new Error('No response')
+      if(foodDateRef.current===d){setPastDay(withOptimistic(r,d));setPastUnavailable(false)}
+    }catch{if(foodDateRef.current===d)setPastUnavailable(true)}
+  },[withOptimistic])
+  useEffect(()=>{
+    if(!foodDate)return
+    setPastDay(withOptimistic({date:foodDate,items:[],totals:{kcal:0,protein_g:0,fat_g:0,carbs_g:0}},foodDate))
+    setPastUnavailable(true)
+    void loadPast(foodDate)
+  },[foodDate,withOptimistic,loadPast])
   async function refreshFood() {
     await refreshJournal()
     if (foodDate) await loadPast(foodDate)
   }
   function openDay(d: string) {
-    setPastDay(null)
+    setPastDay(null);setPastUnavailable(d!==localDay())
     const next=d===localDay()?'':d;foodDateRef.current=next;setFoodDate(next)
   }
 
@@ -699,7 +706,7 @@ function NextlyApp() {
       const removed=new Set<string>()
       const n=await flush(async(path,init)=>{
         const r=await api<FoodItem>(path,init)
-        if(path==='/api/food-logs'&&r?.product){const body=JSON.parse(String(init.body));confirmed.push({date:body.day??localDay(),item:r})}
+        if(path==='/api/food-logs'){if(!r?.id)throw new Error('Нет подтверждения записи');if(r.product){const body=JSON.parse(String(init.body));confirmed.push({date:body.day??localDay(),item:r})}}
         if(path.startsWith('/api/food-logs/by-request/')&&init.method==='DELETE')removed.add(path.split('/').at(-1)!)
         return r
       }).finally(()=>{busy=false})
@@ -933,7 +940,7 @@ function NextlyApp() {
             ]} /></>} />
         )}
         {tab === 'food' && <Food day={foodDate ? pastDay ?? { date: foodDate, items: [], totals: { kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0 } } : foodDay}
-          date={foodDate || localDay()} onDate={openDay} queued={queued} legacyQueued={canEdit&&hasUnownedQueue()} onMove={moveFood} onCopyToday={copyToToday} targets={me?.targets} canEdit={canEdit} healthConsent={consent?.health} profile={me} onAdd={addFood} onDelete={deleteFood} onGrams={changeGrams} aiEnabled={aiEnabled} onAiDone={aiMealDone} intent={foodIntent} onCopy={copyMeal} onLogSet={logSet} onSaved={flash} onLogBatch={logBatch} onPlanLogged={refreshJournal} />}
+          date={foodDate || localDay()} onDate={openDay} queued={queued} legacyQueued={canEdit&&hasUnownedQueue()} pastIncomplete={!!foodDate&&pastUnavailable} onMove={moveFood} onCopyToday={copyToToday} targets={me?.targets} canEdit={canEdit} healthConsent={consent?.health} profile={me} onAdd={addFood} onDelete={deleteFood} onGrams={changeGrams} aiEnabled={aiEnabled} onAiDone={aiMealDone} intent={foodIntent} onCopy={copyMeal} onLogSet={logSet} onSaved={flash} onLogBatch={logBatch} onPlanLogged={refreshJournal} />}
         {tab === 'workouts' && (
           <Suspense fallback={<Skeletons rows={3} />}>
           <Workouts programs={programs} logs={logs} programId={programId} onSelectProgram={selectProgram} recommended={recommended}

@@ -32,6 +32,14 @@ def overflow(p): return p.evaluate('Math.max(0,document.documentElement.scrollWi
 def tab(p,label):
     p.get_by_role('navigation',name='Основная навигация').get_by_role('button',name=label,exact=True).click(timeout=15000)
     p.wait_for_function("label=>document.querySelector('.nav button[aria-current=page]')?.getAttribute('aria-label')===label && document.querySelector('.screen')",arg=label,timeout=40000)
+    expected={
+        'Главная':p.get_by_role('region',name='Прогресс дня'),
+        'Питание':p.get_by_role('heading',name='КБЖУ за сегодня'),
+        'Тренировки':p.get_by_role('button',name='Программы'),
+        'Прогресс':p.get_by_role('heading',name='Прогресс',exact=True),
+        'Профиль':p.get_by_text('Уровень 1',exact=True),
+    }
+    expected[label].first.wait_for(timeout=40000)
     p.wait_for_timeout(120)
 def shell(p,entry): p.wait_for_function("async entry=>{const r=await(await caches.open('nextly-shell-v2')).match('/');return r&&(await r.text()).includes(entry)}",arg=entry,timeout=90000)
 try:

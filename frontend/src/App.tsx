@@ -874,7 +874,7 @@ function NextlyApp() {
     // keeps immutable files for offline use; compile the large meal catalogue on demand.
     if (!mobileWarmAllowed()) return
     const load = () => { if (mobileWarmAllowed()) void import('./Workouts').catch(() => {}) }
-    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number; cancelIdleCallback?: (id: number) => void }
+    const w = window as unknown as { requestIdleCallback?: (cb: () => void) => number; cancelIdleCallback?: (id: number) => void }
     const id = w.requestIdleCallback ? w.requestIdleCallback(load) : window.setTimeout(load, 1500)
     return () => { if (w.requestIdleCallback) w.cancelIdleCallback?.(id); else clearTimeout(id) }
   }, [])

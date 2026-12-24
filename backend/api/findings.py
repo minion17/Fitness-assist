@@ -4,6 +4,7 @@ from datetime import date, timedelta
 
 from sqlalchemy import select
 
+from backend.database.food_history import nutrient_col
 from backend.core import clock
 from backend.core.clock import local_start
 from backend.database.models import FoodLog, Product
@@ -44,7 +45,7 @@ def protein_gap(days: list[dict], goal: dict | None) -> str | None:
 async def late_eating(session, user, today: date) -> str | None:
     """Evenings after LATE_HOUR that carried over a third of the day's calories, 3+ of the last 7 days."""
     rows = await session.execute(
-        select(FoodLog.logged_at, FoodLog.amount_g, Product.kcal).join(Product, Product.id == FoodLog.product_id)
+        select(FoodLog.logged_at, FoodLog.amount_g, nutrient_col("kcal")).join(Product, Product.id == FoodLog.product_id)
         .where(FoodLog.user_id == user.id, FoodLog.logged_at >= local_start(today - timedelta(days=6))))
     total: dict[date, float] = {}
     late: dict[date, float] = {}

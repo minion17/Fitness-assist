@@ -20,6 +20,7 @@ from fastapi import HTTPException
 from sqlalchemy import delete, select
 from sqlalchemy.orm import selectinload
 
+from backend.database.food_history import nutrient_col
 from backend.api.ai import DraftItem, recognise, save_draft
 from backend.api.daily import GLASS_ML, WaterIn, add_water, local_start, water_goal
 from backend.api.deps import get_or_create_user
@@ -232,7 +233,7 @@ def draft_items(draft: dict) -> list[DraftItem]:
 
 
 async def day_kcal(session, user: User) -> float:
-    rows = await session.execute(select(FoodLog.amount_g, Product.kcal).join(Product, Product.id == FoodLog.product_id)
+    rows = await session.execute(select(FoodLog.amount_g, nutrient_col("kcal")).join(Product, Product.id == FoodLog.product_id)
                                  .where(FoodLog.user_id == user.id, FoodLog.logged_at >= local_start(clock.today())))
     return sum(a * k / 100 for a, k in rows.all())
 
@@ -336,6 +337,9 @@ async def log_food(message: Message, text: str = "", image: dict | None = None, 
                 draft = None  # AI unavailable or out of quota: the catalog's picks are still a good answer
             if draft is not None:
                 items, note = draft_items(draft), draft["note"]
+        if not items:
+            await message.answer(f"Не получилось определить продукты с корректным КБЖУ. {note or f'Напиши с граммами, например {EXAMPLE}.'}")
+            return
         if heard:  # a voice message: what it was heard as, so a mishearing is seen at once and not taken for a wrong product
             note = f"Услышал: «{text}»" + (f". {note}" if note else "")
             if not items:

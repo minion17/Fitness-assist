@@ -32,6 +32,35 @@ async def init_db() -> None:
         # create_all doesn't add columns to existing tables; idempotent column additions go here.
         for ddl in ADDED_COLUMNS:
             await conn.execute(text(ddl))
+        # Freeze linked values once; original historical values cannot be reconstructed.
+        from backend.database.food_history import SNAPSHOT_FIELDS
+        fields = ", ".join(f"'{field}', p.{field}" for field in SNAPSHOT_FIELDS)
+        snapshot = f"json_build_object({fields})"
+        await conn.execute(text(f"""
+            UPDATE food_logs AS f SET nutrition_snapshot = {snapshot}
+            FROM products AS p WHERE f.product_id = p.id AND f.nutrition_snapshot IS NULL
+        """))
+        await conn.execute(text(f"""
+            CREATE OR REPLACE FUNCTION nextly_capture_food_snapshot() RETURNS trigger AS $$
+            BEGIN
+                IF NEW.nutrition_snapshot IS NULL THEN
+                    SELECT {snapshot} INTO NEW.nutrition_snapshot FROM products p WHERE p.id = NEW.product_id;
+                END IF;
+                RETURN NEW;
+            END;
+            $$ LANGUAGE plpgsql
+        """))
+        await conn.execute(text("""
+            DO $$ BEGIN
+                IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'nextly_capture_food_snapshot'
+                               AND tgrelid = 'food_logs'::regclass) THEN
+                    CREATE TRIGGER nextly_capture_food_snapshot BEFORE INSERT ON food_logs
+                    FOR EACH ROW EXECUTE FUNCTION nextly_capture_food_snapshot();
+                END IF;
+            END $$;
+        """))
+        # Request cancellation retains only random UUIDs for longer than the 30-day backfill.
+        await conn.execute(text("DELETE FROM food_request_cancellations WHERE cancelled_at < now() - interval '60 days'"))
     # Speeds product search 5-15x on a big catalog. pg_trgm ships with PostgreSQL; if it isn't there, search still works.
     try:
         async with engine.begin() as conn:
@@ -72,6 +101,9 @@ ADDED_COLUMNS = [
     "CREATE INDEX IF NOT EXISTS ix_products_owner_user_id ON products (owner_user_id)",
     "CREATE INDEX IF NOT EXISTS ix_food_logs_product_id ON food_logs (product_id)",  # search ranks by how often it's eaten
     "ALTER TABLE food_logs ADD COLUMN IF NOT EXISTS snack_slot VARCHAR(5)",
+    "ALTER TABLE food_logs ADD COLUMN IF NOT EXISTS nutrition_snapshot JSON",
+    "ALTER TABLE food_logs ADD COLUMN IF NOT EXISTS client_request_id VARCHAR(36)",
+    "CREATE UNIQUE INDEX IF NOT EXISTS uq_food_logs_client_request ON food_logs (user_id, client_request_id) WHERE client_request_id IS NOT NULL",
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS theme VARCHAR(8)",
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS streak_freezes INTEGER NOT NULL DEFAULT 0",
     "ALTER TABLE reminder_settings ADD COLUMN IF NOT EXISTS weekly BOOLEAN NOT NULL DEFAULT true",

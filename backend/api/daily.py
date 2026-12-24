@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 
+from backend.database.food_history import nutrient_col
 from backend.api.deps import get_or_create_user, telegram_user
 from backend.core import body_facts, clock
 from backend.core.nutrition import daily_targets, day_goals
@@ -77,7 +78,7 @@ async def active_days(session: AsyncSession, user: User, since: date) -> dict[da
         return days.setdefault(d, {"kcal": 0.0, "water_ml": 0, "workouts": 0})
 
     rows = await session.execute(
-        select(FoodLog.logged_at, FoodLog.amount_g, Product.kcal)
+        select(FoodLog.logged_at, FoodLog.amount_g, nutrient_col("kcal"))
         .join(Product, Product.id == FoodLog.product_id)
         .where(FoodLog.user_id == user.id, FoodLog.logged_at >= start)
     )
@@ -370,7 +371,7 @@ async def checkin_insight(session: AsyncSession, user) -> str | None:
     if len(good) < 4 or len(bad) < 4:
         return None
     kcal: dict = {}
-    for at, g, k in await session.execute(select(FoodLog.logged_at, FoodLog.amount_g, Product.kcal).join(Product, Product.id == FoodLog.product_id)
+    for at, g, k in await session.execute(select(FoodLog.logged_at, FoodLog.amount_g, nutrient_col("kcal")).join(Product, Product.id == FoodLog.product_id)
                                           .where(FoodLog.user_id == user.id, FoodLog.logged_at >= local_start(since))):
         d = clock.local(at).date()
         kcal[d] = kcal.get(d, 0) + g * k / 100

@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from PIL import Image
 from sqlalchemy import func, select
 
+from backend.database.food_history import nutrient_col
 from backend.api.deps import get_or_create_user, telegram_user
 from backend.core import clock
 from backend.core.nutrition import daily_targets
@@ -135,7 +136,7 @@ async def training_today(tg: dict = Depends(telegram_user), session: AsyncSessio
     the protein eaten so far against the norm, for «добери белок после тренировки»."""
     user = await get_or_create_user(tg, session)
     c = await session.get(DailyCheckin, (user.id, clock.today()))
-    eaten = await session.scalar(select(func.sum(FoodLog.amount_g * Product.protein_g / 100)).join(Product, Product.id == FoodLog.product_id)
+    eaten = await session.scalar(select(func.sum(FoodLog.amount_g * nutrient_col("protein_g") / 100)).join(Product, Product.id == FoodLog.product_id)
                                  .where(FoodLog.user_id == user.id, FoodLog.logged_at >= clock.local_start(clock.today())))
     p = await session.get(Profile, user.id)
     target = p and daily_targets(p.sex, p.birth_year, p.height_cm, p.weight_kg, p.activity, p.goal, p.kcal_override)["protein"]

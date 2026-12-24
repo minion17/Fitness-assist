@@ -174,7 +174,7 @@ def test_food_diary_totals_and_xp(client, seeded):
 
     day = client.get("/api/food-logs", headers=h).json()
     assert len(day["items"]) == 2
-    assert day["totals"]["kcal"] == 242 + 60  # 121 * 0.5 = 60.5 -> 60
+    assert day["totals"]["kcal"] == 302.5
 
     assert client.post("/api/food-logs", headers=h, json={"product_id": 10**9, "amount_g": 100, "meal_type": "lunch"}).status_code == 404
     assert client.post("/api/food-logs", headers=h, json={"product_id": pid, "amount_g": 0, "meal_type": "lunch"}).status_code == 422
@@ -458,10 +458,10 @@ def test_off_parse():
     ok = {"status": 1, "product": {"product_name": "Milk", "product_name_ru": "Молоко 3,2%", "brands": "Простоквашино, ПепсиКо",
           "nutriments": {"energy-kcal_100g": 59, "proteins_100g": 2.9, "fat_100g": 3.2, "carbohydrates_100g": 4.7}}}
     assert parse(ok) == {"name": "Молоко 3,2%", "brand": "Простоквашино", "kcal": 59, "protein_g": 2.9, "fat_g": 3.2, "carbs_g": 4.7}
-    kj = {"status": 1, "product": {"product_name": "Сок", "nutriments": {"energy_100g": 188}}}
-    assert parse(kj)["kcal"] == 45 and parse(kj)["protein_g"] == 0  # kJ converted, missing macros = 0
+    kj = {"status": 1, "product": {"product_name": "Сок", "nutriments": {"energy_100g": 188, "proteins_100g": 0, "fat_100g": 0, "carbohydrates_100g": 11}}}
+    assert parse(kj)["kcal"] == 45 and parse(kj)["protein_g"] == 0  # kJ converted, explicit zero retained
     quoted = {"status": 1, "product": {"product_name": "Сок &quot;яблоко вишня&quot;", "brands": "Сады &amp; Ко",
-              "nutriments": {"energy-kcal_100g": 45}}}
+              "nutriments": {"energy-kcal_100g": 45, "proteins_100g": 0, "fat_100g": 0, "carbohydrates_100g": 11}}}
     assert (parse(quoted)["name"], parse(quoted)["brand"]) == ('Сок "яблоко вишня"', "Сады & Ко")
     assert parse({"status": 0}) is None
     assert parse({"status": 1, "product": {"product_name": "Без КБЖУ", "nutriments": {}}}) is None
@@ -1296,7 +1296,7 @@ def test_change_grams_of_a_diary_entry(client, seeded):
     assert client.patch(f"/api/food-logs/{log['id']}", headers=other, json={"amount_g": 50}).status_code == 404
     assert client.patch(f"/api/food-logs/{log['id']}", headers=h, json={"amount_g": 0}).status_code == 422
     r = client.patch(f"/api/food-logs/{log['id']}", headers=h, json={"amount_g": 250}).json()
-    assert r["amount_g"] == 250 and r["kcal"] == round(log["kcal"] * 2.5)
+    assert r["amount_g"] == 250 and r["kcal"] == round(log["kcal"] * 2.5, 4)
 
 
 def test_open_food_facts_bulk_sync(client, seeded, tmp_path, monkeypatch):

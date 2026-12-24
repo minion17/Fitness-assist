@@ -827,6 +827,8 @@ async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends
     clock.use_tz(tg.get("tz"))
     now = clock.now()
     program = await session.get(Program,program_id)
+    from backend.database.models import DailyCheckin
+    checkin=await session.get(DailyCheckin,(user_id,now.date()))
     gap=comparison_gap(program.training_schedule if program else None)
     out = []
     for item in day.items:
@@ -847,7 +849,8 @@ async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends
                 load_step_kg=getattr(item, "load_step_kg", None), band_assisted=band,
                 requires_external_load=not item.exercise.is_bodyweight and not band,max_gap_days=gap,
                 bodyweight_progression=item.exercise.source_id in {"Pushups", "Incline_Push-Up", "NEXTLY_Wall_Pushup", "Pullups", "Parallel_Bar_Dip"},
-                skill_stage={WALL:"wall",INCLINE:"incline"}.get(item.exercise.source_id),allow_increase=progression_allowed(program),confirmed_starter=confirmed_starter):
+                skill_stage={WALL:"wall",INCLINE:"incline"}.get(item.exercise.source_id),allow_increase=progression_allowed(program),confirmed_starter=confirmed_starter,
+                suppress_increase=bool(checkin and checkin.sleep==1)):
             out.append({"exercise_id": item.exercise_id, **advice})
     return out
 

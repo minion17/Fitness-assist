@@ -15,6 +15,7 @@ def test_feedback_reads_only_owned_program_day_and_recent_records():
             O(exercise_id=99, set_number=i, reps=10, duration_seconds=None, weight_kg=0, effort="easy") for i in (1, 2)
         ])
     class ReadOnly:
+        sleep=None
         async def scalar(self, query):
             assert query.is_select
             params = query.compile().params
@@ -23,6 +24,9 @@ def test_feedback_reads_only_owned_program_day_and_recent_records():
             assert params["owner_user_id_1"] == 7
             return None if params["id_1"] == 101 else O(items=[e])
         async def get(self, model, key):
+            if model.__name__=="DailyCheckin":
+                assert key==(7,clock.now().date())
+                return O(sleep=self.sleep) if self.sleep is not None else None
             assert model.__name__=="Program" and key==21
             return O(training_schedule={"kind":"weekly"})
         async def scalars(self, query):
@@ -36,4 +40,7 @@ def test_feedback_reads_only_owned_program_day_and_recent_records():
         result = client.get("/api/programs/21/days/100/feedback")
         assert result.status_code == 200, result.text
         assert result.json()[0]["code"] == "bodyweight"
+        ReadOnly.sleep=1
+        held=client.get("/api/programs/21/days/100/feedback").json()[0]
+        assert held["code"]=="sleep_hold" and held["next_target"]=={"weight_kg":0,"reps":[10,10]}
         assert client.get("/api/programs/21/days/101/feedback").status_code == 404

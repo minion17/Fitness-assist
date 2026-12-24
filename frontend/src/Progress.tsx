@@ -118,7 +118,7 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
           {canEdit && <button onClick={()=>{setStreakOpen(true);setPartsOpen(false)}}>Ударные дни</button>}
         </div>}
       </div>
-      {canEdit && part !== 'awards' && (
+      {canEdit && part !== 'awards' && part !== 'sleep' && (
         <div className="progress-picker" role="group" aria-label="Период">
           <button className="progress-picker-current" aria-expanded={periodOpen} aria-controls="progress-period-menu" onClick={() => { setPeriodOpen(!periodOpen); setPartsOpen(false) }}>
             {PERIODS.find(([n]) => n === days)?.[1]} <Chevron dir="right" />
@@ -130,7 +130,7 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
       )}
       </div>
       {error && <Offline text={error} />}
-      {canEdit && part !== 'awards' && (new Date().getDate() <= 7 || new Date().getDate() >= 24) && <button className="card month-wrap-entry" onClick={() => setWrapOpen(true)}>
+      {canEdit && part !== 'awards' && part !== 'sleep' && (new Date().getDate() <= 7 || new Date().getDate() >= 24) && <button className="card month-wrap-entry" onClick={() => setWrapOpen(true)}>
         <span aria-hidden="true"><Icon name="sparkles" size={22} /></span><span><b>{new Date().getDate() <= 7 ? `Итоги: ${wrapMonth()}` : `Твой ${wrapMonth()}`}</b></span><Chevron dir="right" />
       </button>}
       {wrapOpen && <MonthWrap onClose={() => setWrapOpen(false)} />}

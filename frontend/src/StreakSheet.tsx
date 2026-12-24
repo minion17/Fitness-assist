@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { api } from './telegram'
 import { Icon } from './icons'
-import { NexSpot } from './NexNote'
+import { Mascot } from './Mascot'
 import { plural } from './plural'
 import { Sheet, Skeletons } from './ui'
 
@@ -44,7 +44,7 @@ function Body({ d }: { d: StreakInfo }) {
       : 'Любая запись сегодня запускает серию: еда, вода, тренировка или привычка.'
   return <>
     <div className="streak-hero">
-      <NexSpot emotion={d.streak >= 7 ? 'celebrate' : d.streak > 0 ? 'happy' : 'encouraging'} size={84} />
+      <Mascot emotion={d.streak >= 7 ? 'celebrate' : d.streak > 0 ? 'happy' : 'encouraging'} />
       <div>
         <div className="streak-big"><span><Icon name="flame" size={30} />{d.streak}</span> {plural(d.streak, 'день', 'дня', 'дней')} подряд</div>
         <p className="sub">{status}</p>

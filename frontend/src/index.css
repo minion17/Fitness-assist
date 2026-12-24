@@ -3084,6 +3084,8 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 }
 .streak-hero, .streak-big, .streak-big span, .streak-week, .streak-legend, .streak-legend span { display: flex; align-items: center; }
 .streak-hero { gap: 12px; }
+.streak-hero .day-mascot { flex: none; width: 96px; height: 96px; }
+.streak-hero .mascot-art { width: 112px; height: 112px; left: 50%; top: 50%; }
 .streak-hero .sub { margin: 4px 0 0; line-height: 1.45; }
 .streak-big { flex-wrap: wrap; gap: 0 9px; font: 750 19px/1.2 var(--font-display); }
 .streak-big span { font-size: 44px; font-style: italic; line-height: 1.1; color: var(--accent-text); text-shadow: 0 0 16px var(--series-glow); }

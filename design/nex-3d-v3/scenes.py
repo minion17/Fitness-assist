@@ -203,8 +203,8 @@ def anim_sleep(N):
     N.frame_camera(-.08, 1.62, 4.0); pillow(); Z = [text('z', .52, VIOLET) for _ in range(3)]
     def step(t, fr):
         br = wave(t, 1, -.25)
-        N.pose(fr, roll=-68 + .8 * br, x=.95, z=.92 + .012 * br, squash=-.022 * br, crest=10 + 5 * wave(t, 1, -.35),
-               armL=(60 + 4 * br, 45, 1.1), armR=(35 + 5 * br, 40, 1.1), footL=(0, -8), footR=(.03, 8 + 5 * wave(t, 1, .1)))
+        N.pose(fr, roll=-68 + 2.2 * br, x=.95, z=.912 + .012 * br, squash=-.045 * br, crest=10 + 13 * wave(t, 1, -.37),
+               armL=(30, -35, .75), armR=(35 + 12 * wave(t, 1, -.30), 40, 1.1), footL=(0, -8 + 5 * wave(t, 1, .05)), footR=(.03, 8 + 10 * wave(t, 1, .1)))
         N.look('sleep', frame=fr)
         for k, o in enumerate(Z):
             u = (t + k / 3) % 1; size = (.42 + .75 * u) * min(1, u / .12, (1 - u) / .15)

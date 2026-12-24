@@ -417,7 +417,7 @@ function balancePortions(input:PlanInput, ctx:Ctx, plan:MealPlan, locked?:Readon
   if (!input.macros || plan.basketCostRub===null) return plan
   const days = plan.days.map(d=>({...d,meals:[...d.meals]}))
   const goal = goalOf(input), share = selectedShare(ctx)
-  const targets = days.map((d,i)=>Object.fromEntries(nutrientKeys.map(k=>[k,goal[k]*share*factorOf(input,i)])) as Nutrients)
+  const targets = days.map((_d,i)=>Object.fromEntries(nutrientKeys.map(k=>[k,goal[k]*share*factorOf(input,i)])) as Nutrients)
   const groups = new Map<string,[number,number][]>()
   for (const [d,day] of days.entries()) for (const [m,meal] of day.meals.entries()) {
     const key = groupKey(input,ctx.selected,d,meal.meal) ?? `single:${d}:${m}`

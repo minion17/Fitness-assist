@@ -2155,7 +2155,10 @@ def test_local_catalog(client, seeded):
     items = client.get("/api/products/local", headers=h).json()
     by_id = {i["id"]: i for i in items}
     assert by_id[pid]["mine"] and by_id[own["id"]]["mine"] and items[0]["id"] == pid  # what I eat first
-    assert len(items) > 2 and all(i["brand"] is None or i["mine"] for i in items)  # the rest: common plain products
+    from backend.api.quick_food import curated_offline_pairs
+    curated = set(curated_offline_pairs())
+    assert len(items) > 2 and all(i["brand"] is None or i["mine"] or (i["name"], i["brand"]) in curated
+                                  for i in items)  # public plain + explicitly curated reference rows
     other = client.get("/api/products/local", headers=new_user_headers()).json()
     assert own["id"] not in {i["id"] for i in other}  # private products stay private
 

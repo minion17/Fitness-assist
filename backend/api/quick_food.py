@@ -3,12 +3,15 @@ from datetime import date, timedelta
 from typing import Literal
 
 import logging
+import json
+from functools import lru_cache
+from pathlib import Path
 import re
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, distinct, func, select
+from sqlalchemy import delete, distinct, func, select, tuple_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import selectinload
@@ -53,12 +56,21 @@ def inferred_liquid_density(p: Product) -> float | None:
 
 def product_out(p: Product) -> dict:
     ml_g = inferred_liquid_density(p)
+    reference = curated_offline_records().get((p.name, p.brand or ""), {}) if getattr(p, "owner_user_id", False) is None else {}
+    if reference and (p.category != reference["category"] or any(
+        getattr(p, field) != reference[field] for field in ("kcal", "protein_g", "fat_g", "carbs_g")
+    )):
+        reference = {}  # never label a mismatching or user-specific product as manufacturer-verified
+    nutrition_basis_ml = reference.get("source_basis_ml")
+    density_approximate = bool(reference.get("density_approximate")) or (ml_g is not None and p.ml_g is None)
     return {
         "id": p.id, "name": p.name, "brand": p.brand, "category": p.category,
         "kcal": p.kcal, "protein_g": p.protein_g, "fat_g": p.fat_g, "carbs_g": p.carbs_g,
         "portion_g": p.portion_g, "portion_name": p.portion_name,
         "piece_g": p.piece_g, "piece_name": p.piece_name, "ml_g": ml_g, "tbsp_g": p.tbsp_g or (round(15 * ml_g, 1) if ml_g else None),
         "barcode": p.barcode, "unverified": bool(p.unverified),
+        **({"nutrition_basis_ml": nutrition_basis_ml} if nutrition_basis_ml else {}),
+        **({"density_approximate": True} if density_approximate else {}),
     }
 
 
@@ -118,6 +130,19 @@ LOCAL_CATALOG = 500  # the most eaten plain products: kept on the phone so searc
 LOCAL_MINE = 300
 
 
+@lru_cache(maxsize=1)
+def curated_offline_records() -> dict[tuple[str, str], dict]:
+    """New curated reference foods are kept available on a cold offline install."""
+    root = Path(__file__).resolve().parents[2] / "content" / "products"
+    return {(row["name"], row.get("brand") or ""): row
+            for filename in ("sr28_expansion.json", "label_expansion_20261224.json")
+            for row in json.loads((root / filename).read_text(encoding="utf-8"))}
+
+
+def curated_offline_pairs() -> list[tuple[str, str]]:
+    return list(curated_offline_records())
+
+
 @router.get("/products/local")
 async def local_catalog(tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     """What the app keeps on the phone for instant search: what this user eats (and their own products) + the common
@@ -130,8 +155,11 @@ async def local_catalog(tg: dict = Depends(telegram_user), session: AsyncSession
     popular = (select(Product.id).outerjoin(FoodLog, FoodLog.product_id == Product.id)
                .where(Product.owner_user_id.is_(None), Product.brand.is_(None))
                .group_by(Product.id).order_by(eaten.desc(), func.length(Product.name)).limit(LOCAL_CATALOG))
-    ids = list(dict.fromkeys([*mine_ids, *own, *await session.scalars(popular)]))
-    rows = {p.id: p for p in await session.scalars(select(Product).where(Product.id.in_(ids or [0])))}
+    curated_ids = list(await session.scalars(select(Product.id).where(
+        Product.owner_user_id.is_(None), tuple_(Product.name, func.coalesce(Product.brand, "")).in_(curated_offline_pairs()))))
+    ids = list(dict.fromkeys([*mine_ids, *own, *curated_ids, *await session.scalars(popular)]))
+    rows = {p.id: p for p in await session.scalars(select(Product).where(Product.id.in_(ids or [0]),
+        (Product.owner_user_id.is_(None)) | (Product.owner_user_id == user.id)))}
     mine = set(mine_ids) | set(own)
     return [{**product_out(rows[i]), "mine": i in mine} for i in ids if i in rows]
 

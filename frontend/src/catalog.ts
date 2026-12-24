@@ -1,70 +1,101 @@
-// Products kept on the phone: search answers from the first letter (the server search follows and has the last word),
-// and an added product shows in the diary at once, before the server confirms.
-import { api } from './telegram'
+// Instant on-device product search; the server remains the final authority.
+import { api, tgUser } from './telegram'
 import type { Product } from './types'
+import terms from './catalogSearchTerms.json'
 
-const KEY = 'setly-catalog'
 const MAX_AGE = 24 * 3600e3
 type Local = Product & { mine?: boolean }
 type Store = { at: number; items: Local[] }
-
 let mem: Store | null = null
+let memKey: string | null = null
+const accountKey = () => Number.isSafeInteger(tgUser?.id) && tgUser?.id !== 0 ? `setly-catalog-v2:${tgUser?.id}` : null
+
+/** Products seen this session, enough to draw an entry before the server replies. */
+const remembered = new Map<number, Product>()
+export const known = { get(id: number) { store(); return remembered.get(id) }, get size() { store(); return remembered.size } }
 function store(): Store {
-  if (!mem) {
-    try { mem = JSON.parse(localStorage.getItem(KEY) || 'null') } catch { /* broken or blocked */ }
+  const key = accountKey()
+  if (key !== memKey || !mem) {
+    remembered.clear()
+    memKey = key
+    mem = null
+    if (key) {
+      try {
+        const candidate = JSON.parse(localStorage.getItem(key) || 'null')
+        if (candidate && typeof candidate.at === 'number' && Array.isArray(candidate.items)) mem = candidate
+      } catch { /* broken or blocked */ }
+    }
+    // Never use the legacy unscoped cache: ownership of its records is unknown.
     mem ??= { at: 0, items: [] }
   }
   return mem
 }
 function save(s: Store) {
+  const key = accountKey()
+  if (!key) return
+  store()
   mem = s
-  try { localStorage.setItem(KEY, JSON.stringify(s)) } catch { /* full or private mode: memory only */ }
+  try { localStorage.setItem(key, JSON.stringify(s)) } catch { /* full or private mode: memory only */ }
 }
-
-/** Products the app has seen this session (search results, recent, picked): enough to draw an entry before the server answers. */
-export const known = new Map<number, Product>()
 export function remember(p: Product) {
-  known.set(p.id, p)
+  store()
+  if (accountKey()) remembered.set(p.id, p)
 }
-
-/** After logging: the product is "mine" now and comes first in local search. */
 export function eaten(p: Product) {
+  if (!accountKey()) return
   remember(p)
   const s = store()
   save({ ...s, items: [{ ...p, mine: true }, ...s.items.filter((i) => i.id !== p.id)] })
 }
-
-/** Refresh once a day, in the background after startup. */
 export async function syncCatalog(force = false) {
-  if (!force && Date.now() - store().at < MAX_AGE) return
+  const key = accountKey()
+  if (!key || (!force && Date.now() - store().at < MAX_AGE)) return
   const items = await api<Local[]>('/api/products/local')
-  if (items) save({ at: Date.now(), items })
+  if (items && key === accountKey()) save({ at: Date.now(), items })
 }
 
-const norm = (s: string) => s.toLocaleLowerCase('ru-RU').replaceAll('ё', 'е').replace(/[^a-zа-я0-9%.,]+/g, ' ').trim()
-
-/** A typed word matches a name word from its start; a longer one also with a changed ending ("яйца" → "яйцо"). */
-export function wordHit(word: string, names: string[]) {
-  const stem = word.length >= 4 ? word.slice(0, -1) : word
-  return names.some((n) => n.startsWith(word) || n.startsWith(stem))
+const norm = (s: string) => s.toLocaleLowerCase('ru-RU').replaceAll('ё', 'е').replace(/[‐‑–—]/g, '-').trim()
+const identity = new Map<string, string[]>(terms.identity.flatMap(group => group.map(word => [word, group] as [string, string[]])))
+const exact = (word: string) => identity.has(word) || /^\d+(?:[.,]\d+)?%?$/.test(word)
+const stem = (word: string) => {
+  if (exact(word) || !/^[а-я]+$/.test(word)) return word
+  const ending = terms.endings.find(e => word.endsWith(e) && word.length - e.length >= 3)
+  return ending ? word.slice(0, -ending.length) : word
 }
+const variants = (word: string): string[] => {
+  if (/^\d+[.,]\d+%?$/.test(word)) return [...new Set([word, word.replace(',', '.'), word.replace('.', ',')])]
+  const mapped = (terms.english as Record<string, string>)[word]
+  const synonyms = terms.synonyms as Record<string, string[]>
+  return [...new Set([word, ...(identity.get(word) ?? []), ...(synonyms[word] ?? []), ...(mapped ? [mapped, ...(synonyms[mapped] ?? [])] : [])])]
+}
+const escape = (word: string) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const queryWords = (text: string) => norm(text).replace(/\bcottage\s+cheese\b/g, 'творог').match(/без добавленного сахара|без сахара|[a-zа-я]+(?:-[a-zа-я0-9]+)*|\d+(?:[.,]\d+)?%?/g) ?? []
+const boundary = '[^0-9a-zа-я]'
+const hit = (q: string, name: string, whole = false, start = false) => {
+  const body = escape(q)
+  return new RegExp(`${start ? '^' : `(^|${boundary})`}${body}${whole || exact(q) ? `(${boundary}|$)` : ''}`).test(name)
+}
+const matches = (word: string, name: string) => variants(word).some(v => hit(stem(v), name))
+export function wordHit(word: string, names: string[]) { return matches(norm(word), norm(names.join(' '))) }
+const supplementsOnly = (words: string[], p: Product) => !(words.length === 1 && ['коллаген','collagen','креатин','creatine'].includes(words[0])) || p.category === 'Спортивное питание'
 
 export function localSearch(text: string, limit = 12): Product[] {
-  const words = norm(text).split(' ').filter(Boolean)
+  const words = queryWords(text)
   if (!words.length || words.join('').length < 2) return []
   const hits: { p: Local; rank: number }[] = []
+  const first = variants(words[0]!)
   for (const p of store().items) {
-    const names = norm(p.name).split(' ')
-    if (!words.every((w) => wordHit(w, names))) continue
-    hits.push({ p, rank: (names[0].startsWith(words[0]) ? 0 : 4) + (p.mine ? 0 : 2) + (p.brand ? 1 : 0) }) // the word first, then what was eaten
+    const title = norm(p.name)
+    const name = norm(`${p.name} ${p.brand ?? ''}`)
+    if (!supplementsOnly(words, p) || !words.every(w => matches(w, name))) continue
+    const tier = first.some(v => hit(v, title, true, true)) ? 0 : first.some(v => hit(v, name, true)) ? 4 : first.some(v => hit(stem(v), title, false, true)) ? 8 : 12
+    hits.push({ p, rank: tier + (p.mine ? 0 : 2) + (p.brand ? 1 : 0) })
   }
   hits.sort((a, b) => a.rank - b.rank || a.p.name.length - b.p.name.length)
-  return hits.slice(0, limit).map((h) => h.p)
+  return hits.slice(0, limit).map(h => h.p)
 }
-
-/** Does a product still fit what's typed? For the previous query's results kept on screen while the new one loads. */
 export function fits(p: Product, text: string): boolean {
-  const words = norm(text).split(' ').filter(Boolean)
-  const names = norm(`${p.name} ${p.brand ?? ''}`).split(' ')
-  return words.length > 0 && words.every((w) => wordHit(w, names))
+  const words = queryWords(text)
+  const name = norm(`${p.name} ${p.brand ?? ''}`)
+  return words.length > 0 && supplementsOnly(words, p) && words.every(w => matches(w, name))
 }

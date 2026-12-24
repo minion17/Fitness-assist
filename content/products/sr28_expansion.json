@@ -1,0 +1,1922 @@
+[
+  {
+    "name": "Гречка сухая (обжаренная ядрица)",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 346.0,
+    "protein_g": 11.73,
+    "fat_g": 2.71,
+    "carbs_g": 74.95,
+    "source": "USDA SR28",
+    "source_id": "20009",
+    "source_name": "BUCKWHEAT GROATS,RSTD,DRY",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 346.0,
+      "protein_g": 11.73,
+      "fat_g": 2.71,
+      "carbs_g": 74.95
+    }
+  },
+  {
+    "name": "Гречка варёная (обжаренная ядрица, USDA)",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 92.0,
+    "protein_g": 3.38,
+    "fat_g": 0.62,
+    "carbs_g": 19.94,
+    "source": "USDA SR28",
+    "source_id": "20010",
+    "source_name": "BUCKWHEAT GROATS,RSTD,CKD",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 92.0,
+      "protein_g": 3.38,
+      "fat_g": 0.62,
+      "carbs_g": 19.94
+    }
+  },
+  {
+    "name": "Перловка сухая",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 352.0,
+    "protein_g": 9.91,
+    "fat_g": 1.16,
+    "carbs_g": 77.72,
+    "source": "USDA SR28",
+    "source_id": "20005",
+    "source_name": "BARLEY,PEARLED,RAW",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 352.0,
+      "protein_g": 9.91,
+      "fat_g": 1.16,
+      "carbs_g": 77.72
+    }
+  },
+  {
+    "name": "Перловка варёная (USDA)",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 123.0,
+    "protein_g": 2.26,
+    "fat_g": 0.44,
+    "carbs_g": 28.22,
+    "source": "USDA SR28",
+    "source_id": "20006",
+    "source_name": "BARLEY,PEARLED,COOKED",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 123.0,
+      "protein_g": 2.26,
+      "fat_g": 0.44,
+      "carbs_g": 28.22
+    }
+  },
+  {
+    "name": "Макароны сухие",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 371.0,
+    "protein_g": 13.04,
+    "fat_g": 1.51,
+    "carbs_g": 74.67,
+    "source": "USDA SR28",
+    "source_id": "20420",
+    "source_name": "PASTA,DRY,UNENR",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 371.0,
+      "protein_g": 13.04,
+      "fat_g": 1.51,
+      "carbs_g": 74.67
+    }
+  },
+  {
+    "name": "Макароны варёные без соли (USDA)",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 158.0,
+    "protein_g": 5.8,
+    "fat_g": 0.93,
+    "carbs_g": 30.86,
+    "source": "USDA SR28",
+    "source_id": "20421",
+    "source_name": "PASTA,CKD,UNENR,WO/ ADDED SALT",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 158.0,
+      "protein_g": 5.8,
+      "fat_g": 0.93,
+      "carbs_g": 30.86
+    }
+  },
+  {
+    "name": "Макароны цельнозерновые сухие",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 352.0,
+    "protein_g": 13.87,
+    "fat_g": 2.93,
+    "carbs_g": 73.37,
+    "source": "USDA SR28",
+    "source_id": "20124",
+    "source_name": "PASTA,WHOLE-WHEAT,DRY",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 352.0,
+      "protein_g": 13.87,
+      "fat_g": 2.93,
+      "carbs_g": 73.37
+    }
+  },
+  {
+    "name": "Макароны цельнозерновые варёные (USDA)",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 149.0,
+    "protein_g": 5.99,
+    "fat_g": 1.71,
+    "carbs_g": 30.07,
+    "source": "USDA SR28",
+    "source_id": "20125",
+    "source_name": "PASTA,WHOLE-WHEAT,CKD",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 149.0,
+      "protein_g": 5.99,
+      "fat_g": 1.71,
+      "carbs_g": 30.07
+    }
+  },
+  {
+    "name": "Макароны кукурузные без глютена сухие",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 357.0,
+    "protein_g": 7.46,
+    "fat_g": 2.08,
+    "carbs_g": 79.26,
+    "source": "USDA SR28",
+    "source_id": "20091",
+    "source_name": "PASTA,GLUTEN-FREE,CORN,DRY",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 357.0,
+      "protein_g": 7.46,
+      "fat_g": 2.08,
+      "carbs_g": 79.26
+    }
+  },
+  {
+    "name": "Макароны кукурузные без глютена варёные",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 126.0,
+    "protein_g": 2.63,
+    "fat_g": 0.73,
+    "carbs_g": 27.91,
+    "source": "USDA SR28",
+    "source_id": "20092",
+    "source_name": "PASTA,GLUTEN-FREE,CORN,CKD",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 126.0,
+      "protein_g": 2.63,
+      "fat_g": 0.73,
+      "carbs_g": 27.91
+    }
+  },
+  {
+    "name": "Макароны свежие сырые",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 288.0,
+    "protein_g": 11.31,
+    "fat_g": 2.3,
+    "carbs_g": 54.73,
+    "source": "USDA SR28",
+    "source_id": "20093",
+    "source_name": "PASTA,FRESH-REFRIGERATED,PLN,AS PURCHASED",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 288.0,
+      "protein_g": 11.31,
+      "fat_g": 2.3,
+      "carbs_g": 54.73
+    }
+  },
+  {
+    "name": "Макароны свежие варёные",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 131.0,
+    "protein_g": 5.15,
+    "fat_g": 1.05,
+    "carbs_g": 24.93,
+    "source": "USDA SR28",
+    "source_id": "20094",
+    "source_name": "PASTA,FRESH-REFRIGERATED,PLN,CKD",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 131.0,
+      "protein_g": 5.15,
+      "fat_g": 1.05,
+      "carbs_g": 24.93
+    }
+  },
+  {
+    "name": "Макароны свежие со шпинатом сырые",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 289.0,
+    "protein_g": 11.26,
+    "fat_g": 2.1,
+    "carbs_g": 55.72,
+    "source": "USDA SR28",
+    "source_id": "20095",
+    "source_name": "PASTA,FRESH-REFRIGERATED,SPINACH,AS PURCHASED",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 289.0,
+      "protein_g": 11.26,
+      "fat_g": 2.1,
+      "carbs_g": 55.72
+    }
+  },
+  {
+    "name": "Макароны свежие со шпинатом варёные",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 130.0,
+    "protein_g": 5.06,
+    "fat_g": 0.94,
+    "carbs_g": 25.04,
+    "source": "USDA SR28",
+    "source_id": "20096",
+    "source_name": "PASTA,FRESH-REFRIGERATED,SPINACH,CKD",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 130.0,
+      "protein_g": 5.06,
+      "fat_g": 0.94,
+      "carbs_g": 25.04
+    }
+  },
+  {
+    "name": "Рис бурый длиннозёрный сухой",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 367.0,
+    "protein_g": 7.54,
+    "fat_g": 3.2,
+    "carbs_g": 76.25,
+    "source": "USDA SR28",
+    "source_id": "20036",
+    "source_name": "RICE,BROWN,LONG-GRAIN,RAW",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 367.0,
+      "protein_g": 7.54,
+      "fat_g": 3.2,
+      "carbs_g": 76.25
+    }
+  },
+  {
+    "name": "Рис бурый длиннозёрный варёный",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 123.0,
+    "protein_g": 2.74,
+    "fat_g": 0.97,
+    "carbs_g": 25.58,
+    "source": "USDA SR28",
+    "source_id": "20037",
+    "source_name": "RICE,BROWN,LONG-GRAIN,CKD",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 123.0,
+      "protein_g": 2.74,
+      "fat_g": 0.97,
+      "carbs_g": 25.58
+    }
+  },
+  {
+    "name": "Рис белый длиннозёрный сухой",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 365.0,
+    "protein_g": 7.13,
+    "fat_g": 0.66,
+    "carbs_g": 79.95,
+    "source": "USDA SR28",
+    "source_id": "20444",
+    "source_name": "RICE,WHITE,LONG-GRAIN,REG,RAW,UNENR",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 365.0,
+      "protein_g": 7.13,
+      "fat_g": 0.66,
+      "carbs_g": 79.95
+    }
+  },
+  {
+    "name": "Рис белый длиннозёрный варёный",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 130.0,
+    "protein_g": 2.69,
+    "fat_g": 0.28,
+    "carbs_g": 28.17,
+    "source": "USDA SR28",
+    "source_id": "20445",
+    "source_name": "RICE,WHITE,LONG-GRAIN,REG,UNENR,CKD WO/ SALT",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 130.0,
+      "protein_g": 2.69,
+      "fat_g": 0.28,
+      "carbs_g": 28.17
+    }
+  },
+  {
+    "name": "Рис пропаренный сухой",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 374.0,
+    "protein_g": 7.51,
+    "fat_g": 1.03,
+    "carbs_g": 80.89,
+    "source": "USDA SR28",
+    "source_id": "20446",
+    "source_name": "RICE,WHITE,LONG-GRAIN,PARBLD,UNENR,DRY",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 374.0,
+      "protein_g": 7.51,
+      "fat_g": 1.03,
+      "carbs_g": 80.89
+    }
+  },
+  {
+    "name": "Рис пропаренный варёный",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 123.0,
+    "protein_g": 2.91,
+    "fat_g": 0.37,
+    "carbs_g": 26.05,
+    "source": "USDA SR28",
+    "source_id": "20447",
+    "source_name": "RICE,WHITE,LONG-GRAIN,PARBLD,UNENR,CKD",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 123.0,
+      "protein_g": 2.91,
+      "fat_g": 0.37,
+      "carbs_g": 26.05
+    }
+  },
+  {
+    "name": "Рис белый среднезёрный сухой",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 360.0,
+    "protein_g": 6.61,
+    "fat_g": 0.58,
+    "carbs_g": 79.34,
+    "source": "USDA SR28",
+    "source_id": "20450",
+    "source_name": "RICE,WHITE,MEDIUM-GRAIN,RAW,UNENR",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 360.0,
+      "protein_g": 6.61,
+      "fat_g": 0.58,
+      "carbs_g": 79.34
+    }
+  },
+  {
+    "name": "Рис белый среднезёрный варёный",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 130.0,
+    "protein_g": 2.38,
+    "fat_g": 0.21,
+    "carbs_g": 28.59,
+    "source": "USDA SR28",
+    "source_id": "20451",
+    "source_name": "RICE,WHITE,MEDIUM-GRAIN,CKD,UNENR",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 130.0,
+      "protein_g": 2.38,
+      "fat_g": 0.21,
+      "carbs_g": 28.59
+    }
+  },
+  {
+    "name": "Рис белый круглозёрный сухой",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 358.0,
+    "protein_g": 6.5,
+    "fat_g": 0.52,
+    "carbs_g": 79.15,
+    "source": "USDA SR28",
+    "source_id": "20452",
+    "source_name": "RICE,WHITE,SHORT-GRAIN,RAW,UNENR",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 358.0,
+      "protein_g": 6.5,
+      "fat_g": 0.52,
+      "carbs_g": 79.15
+    }
+  },
+  {
+    "name": "Рис белый круглозёрный варёный",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 130.0,
+    "protein_g": 2.36,
+    "fat_g": 0.19,
+    "carbs_g": 28.73,
+    "source": "USDA SR28",
+    "source_id": "20453",
+    "source_name": "RICE,WHITE,SHORT-GRAIN,CKD,UNENR",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 130.0,
+      "protein_g": 2.36,
+      "fat_g": 0.19,
+      "carbs_g": 28.73
+    }
+  },
+  {
+    "name": "Рис клейкий сухой",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 370.0,
+    "protein_g": 6.81,
+    "fat_g": 0.55,
+    "carbs_g": 81.68,
+    "source": "USDA SR28",
+    "source_id": "20054",
+    "source_name": "RICE,WHITE,GLUTINOUS,UNENR,UNCKD",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 370.0,
+      "protein_g": 6.81,
+      "fat_g": 0.55,
+      "carbs_g": 81.68
+    }
+  },
+  {
+    "name": "Рис клейкий варёный",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 97.0,
+    "protein_g": 2.02,
+    "fat_g": 0.19,
+    "carbs_g": 21.09,
+    "source": "USDA SR28",
+    "source_id": "20055",
+    "source_name": "RICE,WHITE,GLUTINOUS,UNENR,CKD",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 97.0,
+      "protein_g": 2.02,
+      "fat_g": 0.19,
+      "carbs_g": 21.09
+    }
+  },
+  {
+    "name": "Рис дикий сухой",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 357.0,
+    "protein_g": 14.73,
+    "fat_g": 1.08,
+    "carbs_g": 74.9,
+    "source": "USDA SR28",
+    "source_id": "20088",
+    "source_name": "WILD RICE,RAW",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 357.0,
+      "protein_g": 14.73,
+      "fat_g": 1.08,
+      "carbs_g": 74.9
+    }
+  },
+  {
+    "name": "Рис дикий варёный",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 101.0,
+    "protein_g": 3.99,
+    "fat_g": 0.34,
+    "carbs_g": 21.34,
+    "source": "USDA SR28",
+    "source_id": "20089",
+    "source_name": "WILD RICE,COOKED",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 101.0,
+      "protein_g": 3.99,
+      "fat_g": 0.34,
+      "carbs_g": 21.34
+    }
+  },
+  {
+    "name": "Киноа сухая",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 368.0,
+    "protein_g": 14.12,
+    "fat_g": 6.07,
+    "carbs_g": 64.16,
+    "source": "USDA SR28",
+    "source_id": "20035",
+    "source_name": "QUINOA,UNCKD",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 368.0,
+      "protein_g": 14.12,
+      "fat_g": 6.07,
+      "carbs_g": 64.16
+    }
+  },
+  {
+    "name": "Киноа варёная (USDA)",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 120.0,
+    "protein_g": 4.4,
+    "fat_g": 1.92,
+    "carbs_g": 21.3,
+    "source": "USDA SR28",
+    "source_id": "20137",
+    "source_name": "QUINOA,CKD",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 120.0,
+      "protein_g": 4.4,
+      "fat_g": 1.92,
+      "carbs_g": 21.3
+    }
+  },
+  {
+    "name": "Булгур сухой",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 342.0,
+    "protein_g": 12.29,
+    "fat_g": 1.33,
+    "carbs_g": 75.87,
+    "source": "USDA SR28",
+    "source_id": "20012",
+    "source_name": "BULGUR,DRY",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 342.0,
+      "protein_g": 12.29,
+      "fat_g": 1.33,
+      "carbs_g": 75.87
+    }
+  },
+  {
+    "name": "Булгур варёный (USDA)",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 83.0,
+    "protein_g": 3.08,
+    "fat_g": 0.24,
+    "carbs_g": 18.58,
+    "source": "USDA SR28",
+    "source_id": "20013",
+    "source_name": "BULGUR,COOKED",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 83.0,
+      "protein_g": 3.08,
+      "fat_g": 0.24,
+      "carbs_g": 18.58
+    }
+  },
+  {
+    "name": "Кускус сухой",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 376.0,
+    "protein_g": 12.76,
+    "fat_g": 0.64,
+    "carbs_g": 77.43,
+    "source": "USDA SR28",
+    "source_id": "20028",
+    "source_name": "COUSCOUS,DRY",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 376.0,
+      "protein_g": 12.76,
+      "fat_g": 0.64,
+      "carbs_g": 77.43
+    }
+  },
+  {
+    "name": "Кускус варёный (USDA)",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 112.0,
+    "protein_g": 3.79,
+    "fat_g": 0.16,
+    "carbs_g": 23.22,
+    "source": "USDA SR28",
+    "source_id": "20029",
+    "source_name": "COUSCOUS,COOKED",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 112.0,
+      "protein_g": 3.79,
+      "fat_g": 0.16,
+      "carbs_g": 23.22
+    }
+  },
+  {
+    "name": "Пшено сухое",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 378.0,
+    "protein_g": 11.02,
+    "fat_g": 4.22,
+    "carbs_g": 72.85,
+    "source": "USDA SR28",
+    "source_id": "20031",
+    "source_name": "MILLET,RAW",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 378.0,
+      "protein_g": 11.02,
+      "fat_g": 4.22,
+      "carbs_g": 72.85
+    }
+  },
+  {
+    "name": "Пшено варёное (USDA)",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 119.0,
+    "protein_g": 3.51,
+    "fat_g": 1.0,
+    "carbs_g": 23.67,
+    "source": "USDA SR28",
+    "source_id": "20032",
+    "source_name": "MILLET,COOKED",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 119.0,
+      "protein_g": 3.51,
+      "fat_g": 1.0,
+      "carbs_g": 23.67
+    }
+  },
+  {
+    "name": "Амарант зерно сухое",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 371.0,
+    "protein_g": 13.56,
+    "fat_g": 7.02,
+    "carbs_g": 65.25,
+    "source": "USDA SR28",
+    "source_id": "20001",
+    "source_name": "AMARANTH GRAIN,UNCKD",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 371.0,
+      "protein_g": 13.56,
+      "fat_g": 7.02,
+      "carbs_g": 65.25
+    }
+  },
+  {
+    "name": "Амарант зерно варёное",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 102.0,
+    "protein_g": 3.8,
+    "fat_g": 1.58,
+    "carbs_g": 18.69,
+    "source": "USDA SR28",
+    "source_id": "20002",
+    "source_name": "AMARANTH GRAIN,CKD",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 102.0,
+      "protein_g": 3.8,
+      "fat_g": 1.58,
+      "carbs_g": 18.69
+    }
+  },
+  {
+    "name": "Полба сухая",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 338.0,
+    "protein_g": 14.57,
+    "fat_g": 2.43,
+    "carbs_g": 70.19,
+    "source": "USDA SR28",
+    "source_id": "20140",
+    "source_name": "SPELT,UNCKD",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 338.0,
+      "protein_g": 14.57,
+      "fat_g": 2.43,
+      "carbs_g": 70.19
+    }
+  },
+  {
+    "name": "Полба варёная",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 127.0,
+    "protein_g": 5.5,
+    "fat_g": 0.85,
+    "carbs_g": 26.44,
+    "source": "USDA SR28",
+    "source_id": "20141",
+    "source_name": "SPELT,CKD",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 127.0,
+      "protein_g": 5.5,
+      "fat_g": 0.85,
+      "carbs_g": 26.44
+    }
+  },
+  {
+    "name": "Фунчоза сухая (маш)",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 351.0,
+    "protein_g": 0.16,
+    "fat_g": 0.06,
+    "carbs_g": 86.09,
+    "source": "USDA SR28",
+    "source_id": "16082",
+    "source_name": "NOODLES,CHINESE,CELLOPHANE OR LONG RICE (MUNG BNS),DEHYD",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 351.0,
+      "protein_g": 0.16,
+      "fat_g": 0.06,
+      "carbs_g": 86.09
+    }
+  },
+  {
+    "name": "Кукурузная мука цельнозерновая жёлтая",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 362.0,
+    "protein_g": 8.12,
+    "fat_g": 3.59,
+    "carbs_g": 76.89,
+    "source": "USDA SR28",
+    "source_id": "20020",
+    "source_name": "CORNMEAL,WHOLE-GRAIN,YEL",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 362.0,
+      "protein_g": 8.12,
+      "fat_g": 3.59,
+      "carbs_g": 76.89
+    }
+  },
+  {
+    "name": "Гречка необжаренная сухая",
+    "category": "Крупы и гарниры",
+    "brand": null,
+    "kcal": 343.0,
+    "protein_g": 13.25,
+    "fat_g": 3.4,
+    "carbs_g": 71.5,
+    "source": "USDA SR28",
+    "source_id": "20008",
+    "source_name": "BUCKWHEAT",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 343.0,
+      "protein_g": 13.25,
+      "fat_g": 3.4,
+      "carbs_g": 71.5
+    }
+  },
+  {
+    "name": "Фасоль чёрная сухая",
+    "category": "Бобовые",
+    "brand": null,
+    "kcal": 341.0,
+    "protein_g": 21.6,
+    "fat_g": 1.42,
+    "carbs_g": 62.36,
+    "source": "USDA SR28",
+    "source_id": "16014",
+    "source_name": "BEANS,BLACK,MATURE SEEDS,RAW",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 341.0,
+      "protein_g": 21.6,
+      "fat_g": 1.42,
+      "carbs_g": 62.36
+    }
+  },
+  {
+    "name": "Фасоль чёрная варёная без соли",
+    "category": "Бобовые",
+    "brand": null,
+    "kcal": 132.0,
+    "protein_g": 8.86,
+    "fat_g": 0.54,
+    "carbs_g": 23.71,
+    "source": "USDA SR28",
+    "source_id": "16015",
+    "source_name": "BEANS,BLACK,MATURE SEEDS,CKD,BLD,WO/SALT",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 132.0,
+      "protein_g": 8.86,
+      "fat_g": 0.54,
+      "carbs_g": 23.71
+    }
+  },
+  {
+    "name": "Фасоль чёрная Turtle сухая",
+    "category": "Бобовые",
+    "brand": null,
+    "kcal": 339.0,
+    "protein_g": 21.25,
+    "fat_g": 0.9,
+    "carbs_g": 63.25,
+    "source": "USDA SR28",
+    "source_id": "16016",
+    "source_name": "BEANS,BLACK TURTLE,MATURE SEEDS,RAW",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 339.0,
+      "protein_g": 21.25,
+      "fat_g": 0.9,
+      "carbs_g": 63.25
+    }
+  },
+  {
+    "name": "Фасоль чёрная Turtle варёная без соли",
+    "category": "Бобовые",
+    "brand": null,
+    "kcal": 130.0,
+    "protein_g": 8.18,
+    "fat_g": 0.35,
+    "carbs_g": 24.35,
+    "source": "USDA SR28",
+    "source_id": "16017",
+    "source_name": "BEANS,BLACK TURTLE,MATURE SEEDS,CKD,BLD,WO/ SALT",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 130.0,
+      "protein_g": 8.18,
+      "fat_g": 0.35,
+      "carbs_g": 24.35
+    }
+  },
+  {
+    "name": "Фасоль чёрная Turtle консервированная",
+    "category": "Бобовые",
+    "brand": null,
+    "kcal": 91.0,
+    "protein_g": 6.03,
+    "fat_g": 0.29,
+    "carbs_g": 16.55,
+    "source": "USDA SR28",
+    "source_id": "16018",
+    "source_name": "BEANS,BLACK TURTLE,MATURE SEEDS,CND",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 91.0,
+      "protein_g": 6.03,
+      "fat_g": 0.29,
+      "carbs_g": 16.55
+    }
+  },
+  {
+    "name": "Нут сухой",
+    "category": "Бобовые",
+    "brand": null,
+    "kcal": 378.0,
+    "protein_g": 20.47,
+    "fat_g": 6.04,
+    "carbs_g": 62.95,
+    "source": "USDA SR28",
+    "source_id": "16056",
+    "source_name": "CHICKPEAS (GARBANZO BNS,BENGAL GM),MATURE SEEDS,RAW",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 378.0,
+      "protein_g": 20.47,
+      "fat_g": 6.04,
+      "carbs_g": 62.95
+    }
+  },
+  {
+    "name": "Нут варёный без соли",
+    "category": "Бобовые",
+    "brand": null,
+    "kcal": 164.0,
+    "protein_g": 8.86,
+    "fat_g": 2.59,
+    "carbs_g": 27.42,
+    "source": "USDA SR28",
+    "source_id": "16057",
+    "source_name": "CHICKPEAS ,MATURE SEEDS,CKD,BLD,WO/SALT",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 164.0,
+      "protein_g": 8.86,
+      "fat_g": 2.59,
+      "carbs_g": 27.42
+    }
+  },
+  {
+    "name": "Нут консервированный с жидкостью",
+    "category": "Бобовые",
+    "brand": null,
+    "kcal": 88.0,
+    "protein_g": 4.92,
+    "fat_g": 1.95,
+    "carbs_g": 13.49,
+    "source": "USDA SR28",
+    "source_id": "16058",
+    "source_name": "CHICKPEAS (GARBANZO BNS,BENGAL GRAM),MATURE SDS,CND,SOL&LIQ",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 88.0,
+      "protein_g": 4.92,
+      "fat_g": 1.95,
+      "carbs_g": 13.49
+    }
+  },
+  {
+    "name": "Нут консервированный без жидкости",
+    "category": "Бобовые",
+    "brand": null,
+    "kcal": 139.0,
+    "protein_g": 7.05,
+    "fat_g": 2.77,
+    "carbs_g": 22.53,
+    "source": "USDA SR28",
+    "source_id": "16358",
+    "source_name": "CHICKPEAS,MAT SEEDS,CND,DRND SOL",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 139.0,
+      "protein_g": 7.05,
+      "fat_g": 2.77,
+      "carbs_g": 22.53
+    }
+  },
+  {
+    "name": "Чечевица сухая (USDA)",
+    "category": "Бобовые",
+    "brand": null,
+    "kcal": 352.0,
+    "protein_g": 24.63,
+    "fat_g": 1.06,
+    "carbs_g": 63.35,
+    "source": "USDA SR28",
+    "source_id": "16069",
+    "source_name": "LENTILS,RAW",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 352.0,
+      "protein_g": 24.63,
+      "fat_g": 1.06,
+      "carbs_g": 63.35
+    }
+  },
+  {
+    "name": "Чечевица варёная без соли",
+    "category": "Бобовые",
+    "brand": null,
+    "kcal": 116.0,
+    "protein_g": 9.02,
+    "fat_g": 0.38,
+    "carbs_g": 20.13,
+    "source": "USDA SR28",
+    "source_id": "16070",
+    "source_name": "LENTILS,MATURE SEEDS,CKD,BLD,WO/SALT",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 116.0,
+      "protein_g": 9.02,
+      "fat_g": 0.38,
+      "carbs_g": 20.13
+    }
+  },
+  {
+    "name": "Чечевица красная сухая",
+    "category": "Бобовые",
+    "brand": null,
+    "kcal": 358.0,
+    "protein_g": 23.91,
+    "fat_g": 2.17,
+    "carbs_g": 63.1,
+    "source": "USDA SR28",
+    "source_id": "16144",
+    "source_name": "LENTILS,PINK OR RED,RAW",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 358.0,
+      "protein_g": 23.91,
+      "fat_g": 2.17,
+      "carbs_g": 63.1
+    }
+  },
+  {
+    "name": "Фасоль kidney сухая (разные сорта)",
+    "category": "Бобовые",
+    "brand": null,
+    "kcal": 333.0,
+    "protein_g": 23.58,
+    "fat_g": 0.83,
+    "carbs_g": 60.01,
+    "source": "USDA SR28",
+    "source_id": "16027",
+    "source_name": "BEANS,KIDNEY,ALL TYPES,MATURE SEEDS,RAW",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 333.0,
+      "protein_g": 23.58,
+      "fat_g": 0.83,
+      "carbs_g": 60.01
+    }
+  },
+  {
+    "name": "Фасоль kidney варёная без соли (разные сорта)",
+    "category": "Бобовые",
+    "brand": null,
+    "kcal": 127.0,
+    "protein_g": 8.67,
+    "fat_g": 0.5,
+    "carbs_g": 22.8,
+    "source": "USDA SR28",
+    "source_id": "16028",
+    "source_name": "BEANS,KIDNEY,ALL TYPES,MATURE SEEDS,CKD,BLD,WO/SALT",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 127.0,
+      "protein_g": 8.67,
+      "fat_g": 0.5,
+      "carbs_g": 22.8
+    }
+  },
+  {
+    "name": "Фасоль kidney консервированная (разные сорта)",
+    "category": "Бобовые",
+    "brand": null,
+    "kcal": 84.0,
+    "protein_g": 5.22,
+    "fat_g": 0.6,
+    "carbs_g": 14.5,
+    "source": "USDA SR28",
+    "source_id": "16029",
+    "source_name": "BEANS,KIDNEY,ALL TYPES,MATURE SEEDS,CND",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 84.0,
+      "protein_g": 5.22,
+      "fat_g": 0.6,
+      "carbs_g": 14.5
+    }
+  },
+  {
+    "name": "Фасоль красная сухая",
+    "category": "Бобовые",
+    "brand": null,
+    "kcal": 337.0,
+    "protein_g": 22.53,
+    "fat_g": 1.06,
+    "carbs_g": 61.29,
+    "source": "USDA SR28",
+    "source_id": "16032",
+    "source_name": "BEANS,KIDNEY,RED,MATURE SEEDS,RAW",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 337.0,
+      "protein_g": 22.53,
+      "fat_g": 1.06,
+      "carbs_g": 61.29
+    }
+  },
+  {
+    "name": "Фасоль красная варёная без соли",
+    "category": "Бобовые",
+    "brand": null,
+    "kcal": 127.0,
+    "protein_g": 8.67,
+    "fat_g": 0.5,
+    "carbs_g": 22.8,
+    "source": "USDA SR28",
+    "source_id": "16033",
+    "source_name": "BEANS,KIDNEY,RED,MATURE SEEDS,CKD,BLD,WO/SALT",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 127.0,
+      "protein_g": 8.67,
+      "fat_g": 0.5,
+      "carbs_g": 22.8
+    }
+  },
+  {
+    "name": "Фасоль красная консервированная без жидкости",
+    "category": "Бобовые",
+    "brand": null,
+    "kcal": 124.0,
+    "protein_g": 7.98,
+    "fat_g": 1.05,
+    "carbs_g": 21.49,
+    "source": "USDA SR28",
+    "source_id": "16145",
+    "source_name": "BEANS,KIDNEY,RED,MATURE SEEDS,CND,DRND SOL",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 124.0,
+      "protein_g": 7.98,
+      "fat_g": 1.05,
+      "carbs_g": 21.49
+    }
+  },
+  {
+    "name": "Маш сухой",
+    "category": "Бобовые",
+    "brand": null,
+    "kcal": 347.0,
+    "protein_g": 23.86,
+    "fat_g": 1.15,
+    "carbs_g": 62.62,
+    "source": "USDA SR28",
+    "source_id": "16080",
+    "source_name": "MUNG BNS,MATURE SEEDS,RAW",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 347.0,
+      "protein_g": 23.86,
+      "fat_g": 1.15,
+      "carbs_g": 62.62
+    }
+  },
+  {
+    "name": "Маш варёный без соли",
+    "category": "Бобовые",
+    "brand": null,
+    "kcal": 105.0,
+    "protein_g": 7.02,
+    "fat_g": 0.38,
+    "carbs_g": 19.15,
+    "source": "USDA SR28",
+    "source_id": "16081",
+    "source_name": "MUNG BNS,MATURE SEEDS,CKD,BLD,WO/SALT",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 105.0,
+      "protein_g": 7.02,
+      "fat_g": 0.38,
+      "carbs_g": 19.15
+    }
+  },
+  {
+    "name": "Маш пророщенный сырой",
+    "category": "Бобовые",
+    "brand": null,
+    "kcal": 30.0,
+    "protein_g": 3.04,
+    "fat_g": 0.18,
+    "carbs_g": 5.94,
+    "source": "USDA SR28",
+    "source_id": "11043",
+    "source_name": "MUNG BNS,MATURE SEEDS,SPROUTED,RAW",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 30.0,
+      "protein_g": 3.04,
+      "fat_g": 0.18,
+      "carbs_g": 5.94
+    }
+  },
+  {
+    "name": "Соевые бобы сухие",
+    "category": "Бобовые",
+    "brand": null,
+    "kcal": 446.0,
+    "protein_g": 36.49,
+    "fat_g": 19.94,
+    "carbs_g": 30.16,
+    "source": "USDA SR28",
+    "source_id": "16108",
+    "source_name": "SOYBEANS,MATURE SEEDS,RAW",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 446.0,
+      "protein_g": 36.49,
+      "fat_g": 19.94,
+      "carbs_g": 30.16
+    }
+  },
+  {
+    "name": "Соевые бобы варёные без соли",
+    "category": "Бобовые",
+    "brand": null,
+    "kcal": 172.0,
+    "protein_g": 18.21,
+    "fat_g": 8.97,
+    "carbs_g": 8.36,
+    "source": "USDA SR28",
+    "source_id": "16109",
+    "source_name": "SOYBEANS,MATURE CKD,BLD,WO/SALT",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 172.0,
+      "protein_g": 18.21,
+      "fat_g": 8.97,
+      "carbs_g": 8.36
+    }
+  },
+  {
+    "name": "Горох колотый варёный без соли",
+    "category": "Бобовые",
+    "brand": null,
+    "kcal": 118.0,
+    "protein_g": 8.34,
+    "fat_g": 0.39,
+    "carbs_g": 21.1,
+    "source": "USDA SR28",
+    "source_id": "16086",
+    "source_name": "PEAS,SPLIT,MATURE SEEDS,CKD,BLD,WO/SALT",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 118.0,
+      "protein_g": 8.34,
+      "fat_g": 0.39,
+      "carbs_g": 21.1
+    }
+  },
+  {
+    "name": "Эдамаме замороженные",
+    "category": "Бобовые",
+    "brand": null,
+    "kcal": 109.0,
+    "protein_g": 11.22,
+    "fat_g": 4.73,
+    "carbs_g": 7.61,
+    "source": "USDA SR28",
+    "source_id": "11211",
+    "source_name": "EDAMAME,FRZ,UNPREP",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 109.0,
+      "protein_g": 11.22,
+      "fat_g": 4.73,
+      "carbs_g": 7.61
+    }
+  },
+  {
+    "name": "Эдамаме приготовленные",
+    "category": "Бобовые",
+    "brand": null,
+    "kcal": 121.0,
+    "protein_g": 11.91,
+    "fat_g": 5.2,
+    "carbs_g": 8.91,
+    "source": "USDA SR28",
+    "source_id": "11212",
+    "source_name": "EDAMAME,FRZ,PREP",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 121.0,
+      "protein_g": 11.91,
+      "fat_g": 5.2,
+      "carbs_g": 8.91
+    }
+  },
+  {
+    "name": "Тофу твёрдый (сульфат кальция)",
+    "category": "Бобовые",
+    "brand": null,
+    "kcal": 144.0,
+    "protein_g": 17.27,
+    "fat_g": 8.72,
+    "carbs_g": 2.78,
+    "source": "USDA SR28",
+    "source_id": "16426",
+    "source_name": "TOFU,RAW,FIRM,PREP W/CA SULFATE",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 144.0,
+      "protein_g": 17.27,
+      "fat_g": 8.72,
+      "carbs_g": 2.78
+    }
+  },
+  {
+    "name": "Тофу мягкий (нигари)",
+    "category": "Бобовые",
+    "brand": null,
+    "kcal": 61.0,
+    "protein_g": 7.17,
+    "fat_g": 3.69,
+    "carbs_g": 1.18,
+    "source": "USDA SR28",
+    "source_id": "16127",
+    "source_name": "TOFU,SOFT,PREP W/CA SULFATE&MAGNESIUM CHLORIDE (NIGARI)",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 61.0,
+      "protein_g": 7.17,
+      "fat_g": 3.69,
+      "carbs_g": 1.18
+    }
+  },
+  {
+    "name": "Тофу жареный",
+    "category": "Бобовые",
+    "brand": null,
+    "kcal": 270.0,
+    "protein_g": 18.82,
+    "fat_g": 20.18,
+    "carbs_g": 8.86,
+    "source": "USDA SR28",
+    "source_id": "16129",
+    "source_name": "TOFU,FRIED",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 270.0,
+      "protein_g": 18.82,
+      "fat_g": 20.18,
+      "carbs_g": 8.86
+    }
+  },
+  {
+    "name": "Сосиски куриные (тип frankfurter)",
+    "category": "Колбасы",
+    "brand": null,
+    "kcal": 223.0,
+    "protein_g": 15.51,
+    "fat_g": 16.19,
+    "carbs_g": 2.74,
+    "source": "USDA SR28",
+    "source_id": "07024",
+    "source_name": "FRANKFURTER,CHICKEN",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 223.0,
+      "protein_g": 15.51,
+      "fat_g": 16.19,
+      "carbs_g": 2.74
+    }
+  },
+  {
+    "name": "Сосиски из индейки",
+    "category": "Колбасы",
+    "brand": null,
+    "kcal": 223.0,
+    "protein_g": 12.23,
+    "fat_g": 17.29,
+    "carbs_g": 3.81,
+    "source": "USDA SR28",
+    "source_id": "07025",
+    "source_name": "FRANKFURTER,TURKEY",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 223.0,
+      "protein_g": 12.23,
+      "fat_g": 17.29,
+      "carbs_g": 3.81
+    }
+  },
+  {
+    "name": "Сосиски свиные",
+    "category": "Колбасы",
+    "brand": null,
+    "kcal": 269.0,
+    "protein_g": 12.81,
+    "fat_g": 23.68,
+    "carbs_g": 0.28,
+    "source": "USDA SR28",
+    "source_id": "07939",
+    "source_name": "FRANKFURTER,PORK",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 269.0,
+      "protein_g": 12.81,
+      "fat_g": 23.68,
+      "carbs_g": 0.28
+    }
+  },
+  {
+    "name": "Сосиски говяжьи без разогрева",
+    "category": "Колбасы",
+    "brand": null,
+    "kcal": 315.0,
+    "protein_g": 11.69,
+    "fat_g": 28.1,
+    "carbs_g": 2.97,
+    "source": "USDA SR28",
+    "source_id": "07022",
+    "source_name": "FRANKFURTER,BF,UNHTD",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 315.0,
+      "protein_g": 11.69,
+      "fat_g": 28.1,
+      "carbs_g": 2.97
+    }
+  },
+  {
+    "name": "Сосиски говяжьи разогретые",
+    "category": "Колбасы",
+    "brand": null,
+    "kcal": 322.0,
+    "protein_g": 11.69,
+    "fat_g": 29.36,
+    "carbs_g": 2.66,
+    "source": "USDA SR28",
+    "source_id": "07945",
+    "source_name": "FRANKFURTER  BF  HTD",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 322.0,
+      "protein_g": 11.69,
+      "fat_g": 29.36,
+      "carbs_g": 2.66
+    }
+  },
+  {
+    "name": "Колбаса из индейки (тип bologna)",
+    "category": "Колбасы",
+    "brand": null,
+    "kcal": 209.0,
+    "protein_g": 11.42,
+    "fat_g": 16.05,
+    "carbs_g": 4.68,
+    "source": "USDA SR28",
+    "source_id": "07011",
+    "source_name": "BOLOGNA  TURKEY",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 209.0,
+      "protein_g": 11.42,
+      "fat_g": 16.05,
+      "carbs_g": 4.68
+    }
+  },
+  {
+    "name": "Колбаса говяжье-свиная (тип bologna)",
+    "category": "Колбасы",
+    "brand": null,
+    "kcal": 308.0,
+    "protein_g": 15.2,
+    "fat_g": 24.59,
+    "carbs_g": 5.49,
+    "source": "USDA SR28",
+    "source_id": "07008",
+    "source_name": "BOLOGNA,BF & PORK",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 308.0,
+      "protein_g": 15.2,
+      "fat_g": 24.59,
+      "carbs_g": 5.49
+    }
+  },
+  {
+    "name": "Колбаса свиная (тип bologna)",
+    "category": "Колбасы",
+    "brand": null,
+    "kcal": 247.0,
+    "protein_g": 15.3,
+    "fat_g": 19.87,
+    "carbs_g": 0.73,
+    "source": "USDA SR28",
+    "source_id": "07010",
+    "source_name": "BOLOGNA,PORK",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 247.0,
+      "protein_g": 15.3,
+      "fat_g": 19.87,
+      "carbs_g": 0.73
+    }
+  },
+  {
+    "name": "Салями свиная сухая",
+    "category": "Колбасы",
+    "brand": null,
+    "kcal": 407.0,
+    "protein_g": 22.58,
+    "fat_g": 33.72,
+    "carbs_g": 1.6,
+    "source": "USDA SR28",
+    "source_id": "07071",
+    "source_name": "SALAMI,DRY OR HARD,PORK",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 407.0,
+      "protein_g": 22.58,
+      "fat_g": 33.72,
+      "carbs_g": 1.6
+    }
+  },
+  {
+    "name": "Салями свино-говяжья сухая",
+    "category": "Колбасы",
+    "brand": null,
+    "kcal": 378.0,
+    "protein_g": 21.07,
+    "fat_g": 31.65,
+    "carbs_g": 0.72,
+    "source": "USDA SR28",
+    "source_id": "07072",
+    "source_name": "SALAMI,DRY OR HARD,PORK,BF",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 378.0,
+      "protein_g": 21.07,
+      "fat_g": 31.65,
+      "carbs_g": 0.72
+    }
+  },
+  {
+    "name": "Салями из индейки варёная",
+    "category": "Колбасы",
+    "brand": null,
+    "kcal": 172.0,
+    "protein_g": 19.2,
+    "fat_g": 9.21,
+    "carbs_g": 1.55,
+    "source": "USDA SR28",
+    "source_id": "07070",
+    "source_name": "SALAMI,COOKED,TURKEY",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 172.0,
+      "protein_g": 19.2,
+      "fat_g": 9.21,
+      "carbs_g": 1.55
+    }
+  },
+  {
+    "name": "Колбаса ливерная свиная",
+    "category": "Колбасы",
+    "brand": null,
+    "kcal": 326.0,
+    "protein_g": 14.1,
+    "fat_g": 28.5,
+    "carbs_g": 2.2,
+    "source": "USDA SR28",
+    "source_id": "07041",
+    "source_name": "LIVER SAUSAGE,LIVERWURST,PORK",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 326.0,
+      "protein_g": 14.1,
+      "fat_g": 28.5,
+      "carbs_g": 2.2
+    }
+  },
+  {
+    "name": "Колбаса итальянская свиная приготовленная",
+    "category": "Колбасы",
+    "brand": null,
+    "kcal": 344.0,
+    "protein_g": 19.12,
+    "fat_g": 27.31,
+    "carbs_g": 4.27,
+    "source": "USDA SR28",
+    "source_id": "07089",
+    "source_name": "SAUSAGE,ITALIAN,PORK,CKD",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 344.0,
+      "protein_g": 19.12,
+      "fat_g": 27.31,
+      "carbs_g": 4.27
+    }
+  },
+  {
+    "name": "Колбаски копчёные свино-говяжьи",
+    "category": "Колбасы",
+    "brand": null,
+    "kcal": 320.0,
+    "protein_g": 12.0,
+    "fat_g": 28.73,
+    "carbs_g": 2.42,
+    "source": "USDA SR28",
+    "source_id": "07075",
+    "source_name": "SAUSAGE,SMOKED LINK SAUSAGE,PORK & BF",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 320.0,
+      "protein_g": 12.0,
+      "fat_g": 28.73,
+      "carbs_g": 2.42
+    }
+  },
+  {
+    "name": "Попкорн без масла и соли",
+    "category": "Снеки",
+    "brand": null,
+    "kcal": 382.0,
+    "protein_g": 12.0,
+    "fat_g": 4.2,
+    "carbs_g": 77.9,
+    "source": "USDA SR28",
+    "source_id": "19806",
+    "source_name": "SNACKS,POPCORN,AIR-POPPED (UNSALTED)",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 382.0,
+      "protein_g": 12.0,
+      "fat_g": 4.2,
+      "carbs_g": 77.9
+    }
+  },
+  {
+    "name": "Попкорн карамельный без арахиса",
+    "category": "Снеки",
+    "brand": null,
+    "kcal": 431.0,
+    "protein_g": 3.8,
+    "fat_g": 12.8,
+    "carbs_g": 79.1,
+    "source": "USDA SR28",
+    "source_id": "19039",
+    "source_name": "POPCORN,CARAMEL-COATED,WO/PNUTS",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 431.0,
+      "protein_g": 3.8,
+      "fat_g": 12.8,
+      "carbs_g": 79.1
+    }
+  },
+  {
+    "name": "Попкорн с маслом и солью",
+    "category": "Снеки",
+    "brand": null,
+    "kcal": 500.0,
+    "protein_g": 9.0,
+    "fat_g": 28.1,
+    "carbs_g": 57.2,
+    "source": "USDA SR28",
+    "source_id": "19807",
+    "source_name": "SNACKS,POPCORN,OIL-POPPED,WHITE POPCORN,SALT ADDED",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 500.0,
+      "protein_g": 9.0,
+      "fat_g": 28.1,
+      "carbs_g": 57.2
+    }
+  },
+  {
+    "name": "Попкорн со вкусом сыра",
+    "category": "Снеки",
+    "brand": null,
+    "kcal": 526.0,
+    "protein_g": 9.3,
+    "fat_g": 33.2,
+    "carbs_g": 51.6,
+    "source": "USDA SR28",
+    "source_id": "19040",
+    "source_name": "POPCORN,CHEESE-FLAVOR",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 526.0,
+      "protein_g": 9.3,
+      "fat_g": 33.2,
+      "carbs_g": 51.6
+    }
+  },
+  {
+    "name": "Чипсы картофельные барбекю",
+    "category": "Снеки",
+    "brand": null,
+    "kcal": 487.0,
+    "protein_g": 6.51,
+    "fat_g": 31.06,
+    "carbs_g": 55.92,
+    "source": "USDA SR28",
+    "source_id": "19042",
+    "source_name": "POTATO CHIPS,BARBECUE-FLAVOR",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 487.0,
+      "protein_g": 6.51,
+      "fat_g": 31.06,
+      "carbs_g": 55.92
+    }
+  },
+  {
+    "name": "Чипсы картофельные сметана и лук",
+    "category": "Снеки",
+    "brand": null,
+    "kcal": 531.0,
+    "protein_g": 8.1,
+    "fat_g": 33.9,
+    "carbs_g": 51.5,
+    "source": "USDA SR28",
+    "source_id": "19043",
+    "source_name": "POTATO CHIPS,SOUR-CREAM-AND-ONION-FLAVOR",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 531.0,
+      "protein_g": 8.1,
+      "fat_g": 33.9,
+      "carbs_g": 51.5
+    }
+  },
+  {
+    "name": "Чипсы картофельные солёные",
+    "category": "Снеки",
+    "brand": null,
+    "kcal": 532.0,
+    "protein_g": 6.39,
+    "fat_g": 33.98,
+    "carbs_g": 53.83,
+    "source": "USDA SR28",
+    "source_id": "19411",
+    "source_name": "POTATO CHIPS,PLAIN,SALTED",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 532.0,
+      "protein_g": 6.39,
+      "fat_g": 33.98,
+      "carbs_g": 53.83
+    }
+  },
+  {
+    "name": "Чипсы картофельные без соли",
+    "category": "Снеки",
+    "brand": null,
+    "kcal": 536.0,
+    "protein_g": 7.0,
+    "fat_g": 34.6,
+    "carbs_g": 52.9,
+    "source": "USDA SR28",
+    "source_id": "19811",
+    "source_name": "POTATO CHIPS,PLN,UNSALTED",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 536.0,
+      "protein_g": 7.0,
+      "fat_g": 34.6,
+      "carbs_g": 52.9
+    }
+  },
+  {
+    "name": "Чипсы кукурузные тортилья",
+    "category": "Снеки",
+    "brand": null,
+    "kcal": 472.0,
+    "protein_g": 7.1,
+    "fat_g": 20.68,
+    "carbs_g": 67.78,
+    "source": "USDA SR28",
+    "source_id": "19056",
+    "source_name": "TORTILLA CHIPS,PLAIN",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 472.0,
+      "protein_g": 7.1,
+      "fat_g": 20.68,
+      "carbs_g": 67.78
+    }
+  },
+  {
+    "name": "Хлебцы рисовые без соли",
+    "category": "Снеки",
+    "brand": null,
+    "kcal": 387.0,
+    "protein_g": 8.2,
+    "fat_g": 2.8,
+    "carbs_g": 81.5,
+    "source": "USDA SR28",
+    "source_id": "19816",
+    "source_name": "RICE CAKES,BROWN RICE,PLN,UNSALTED",
+    "source_url": "https://fdc.nal.usda.gov/fdc-datasets/SR-Legacy-Archive/sr28abbr.zip",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 387.0,
+      "protein_g": 8.2,
+      "fat_g": 2.8,
+      "carbs_g": 81.5
+    }
+  }
+]

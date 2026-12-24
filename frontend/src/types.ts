@@ -6,6 +6,8 @@ export type Product = Macros & {
   portion_g?: number | null; portion_name?: string | null // typical serving, e.g. 610 g «пицца»
   piece_g?: number | null; piece_name?: string | null; ml_g?: number | null; tbsp_g?: number | null // other units, in grams
   barcode?: string | null
+  nutrition_basis_ml?: number | null // original label basis, when catalogue provenance is available
+  density_approximate?: boolean // mass conversion is estimated, not measured
   unverified?: boolean // added by one user from the package, not yet checked by others
 }
 

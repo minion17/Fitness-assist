@@ -1277,6 +1277,7 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
             )}
             <button className="link food-picked-back" onClick={() => setPicked(null)}><Chevron dir="left"/>Другой</button>
           </div>
+          {picked.nutrition_basis_ml != null && <p className="sub food-quantity-hint">Данные с этикетки на {picked.nutrition_basis_ml} мл.{picked.density_approximate ? ' Пересчёт в граммы приблизительный.' : ''}</p>}
           {thanks && <p className="sub pos">{thanks}</p>}
           {picked.unverified && !thanks && (
             <div className="unverified-note">

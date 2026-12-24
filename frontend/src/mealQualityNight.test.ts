@@ -97,4 +97,8 @@ test('120-plan night audit — same frozen workload, nutrient tails, whole baske
   expect(s.errors+s.allergens+s.groupErrors+s.warningsMissing).toBe(0)
   expect(s.understatedBasket).toBe(0)
   expect(s.wholeOverBudget).toBeLessThan(59)
+  expect(s.protein_g).toBeLessThan(79)
+  expect(s.kcal).toBeLessThanOrEqual(6)
+  expect(s.protein_g+s.fat_g+s.carbs_g).toBeLessThan(93)
+  expect(s.consecutive/s.consecutiveEligible).toBeLessThan(137/1928)
 },300000)

@@ -27,7 +27,7 @@ export function todayPlan(diary: Diary, day: string) {
 }
 
 const PATH='/api/health-diary', EVENT='nextly-health-diary-changed'
-const GENERIC_ERROR='Не удалось подтвердить сохранение. Проверь связь и актуальные записи.'
+const GENERIC_ERROR='Не удалось подтвердить загрузку или сохранение. Проверь связь и актуальные записи.'
 type Snapshot={owner:number;data:Diary}
 
 /** Account and request generations fence stale async UI results. Other mounted
@@ -60,7 +60,7 @@ export function useHealthPreview(devId:number|undefined, full=false) {
       return true
     }catch(e){
       if(life===lifecycle.current&&seq===requests.current&&currentOwner.current===devId){
-        if(!preserveError||clear||e instanceof ApiError&&[401,403,404].includes(e.status))setSnapshot(null)
+        if(clear||e instanceof ApiError&&[401,403,404].includes(e.status))setSnapshot(null)
         setFailed(true)
       }
       return false
@@ -115,19 +115,20 @@ export function useHealthPreview(devId:number|undefined, full=false) {
     if(!canHealthPreview(devId)||!data.consent||!data.consent_id||writing.current)return false
     const life=lifecycle.current,seq=requests.current
     try{
-      const result=await api<Diary>(`${PATH}/export`,{cache:'no-store',headers:{'X-Health-Consent':data.consent_id}})
+      const result=await api<Omit<Diary,'consent_id'>>(`${PATH}/export`,{cache:'no-store',headers:{'X-Health-Consent':data.consent_id}})
       if(!result||life!==lifecycle.current||seq!==requests.current||currentOwner.current!==devId||!canHealthPreview(devId))return false
       const blob=new Blob([JSON.stringify(result,null,2)],{type:'application/json'})
       const url=URL.createObjectURL(blob)
-      const link=document.createElement('a');link.href=url;link.download='nextly-health-diary.json';link.click()
-      window.setTimeout(()=>URL.revokeObjectURL(url),0)
+      const link=document.createElement('a');link.href=url;link.download='nextly-health-diary.json';link.hidden=true
+      document.body.append(link);link.click();link.remove()
+      const release=URL.revokeObjectURL.bind(URL);window.setTimeout(()=>release(url),1000)
       return true
     }catch{if(life===lifecycle.current&&currentOwner.current===devId)setFailed(true);return false}
   }
   const day=data.day
   return {
     data,day,loading:enabled&&(loading||!snapshot&&!failed),failed,busy,ready:enabled&&snapshot?.owner===devId,error:GENERIC_ERROR,
-    refresh:()=>sync(true),
+    refresh:()=>sync(),
     grant:()=>mutate('/consent','POST',{accepted:true,version:CONSENT_VERSION}),
     revoke:()=>mutate('/consent','DELETE'), clear:()=>mutate('/records','DELETE'),
     addLab:(lab:Lab)=>mutate('/labs','POST',lab), deleteLab:(id:string)=>mutate(`/labs/${encodeURIComponent(id)}`,'DELETE'),

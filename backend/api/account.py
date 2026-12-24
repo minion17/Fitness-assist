@@ -10,7 +10,7 @@ from backend.api.deps import get_or_create_user, telegram_user
 from backend.core import clock
 from backend.core.config import settings
 from backend.database.db import AsyncSession, get_session
-from backend.database.models import ClientIntake, MealPreferences, Profile, SavedMealPlan, User
+from backend.database.models import ClientIntake, FoodLog, MealPreferences, Profile, Program, SavedMealPlan, User, WorkoutLog
 
 router = APIRouter(prefix="/api")
 
@@ -38,9 +38,21 @@ async def consent(body: ConsentIn, tg: dict = Depends(telegram_user), session: A
 
 async def delete_account(session: AsyncSession, telegram_id: int) -> bool:
     """Everything of the user goes with the row (ON DELETE CASCADE); backups age out in 14 days. False if none."""
-    gone = await session.scalar(delete(User).where(User.telegram_id == telegram_id).returning(User.id))
+    uid = await session.scalar(select(User.id).where(User.telegram_id == telegram_id).with_for_update())
+    if uid is None:
+        await session.commit()
+        _photos.pop(telegram_id, None)
+        return False
+    # Personal exercises and foods have restrictive references from program exercises, workout sets and
+    # diary items. Cascading from the user alone can delete those catalog rows before their own references.
+    # Delete the owner's dependent objects first; never delete shared or other accounts' records.
+    await session.execute(delete(WorkoutLog).where(WorkoutLog.user_id == uid))
+    await session.execute(delete(Program).where(Program.owner_user_id == uid))
+    await session.execute(delete(FoodLog).where(FoodLog.user_id == uid))
+    await session.execute(delete(User).where(User.id == uid))
     await session.commit()
-    return gone is not None
+    _photos.pop(telegram_id, None)
+    return True
 
 
 @router.delete("/account", status_code=204)

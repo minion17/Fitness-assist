@@ -99,7 +99,12 @@ def test_private_objects_are_never_visible_or_mutable_by_another_account(client,
     assert client.delete(f"/api/food-logs/{item}",headers=b).status_code==404
     assert client.get("/api/food-logs",headers=b).json()["items"]==[]
     assert client.get("/api/food-logs",headers=a).json()["items"][0]["id"]==item
+    assert client.put("/api/profile",headers=b,json=PROFILE).status_code==200
+    product_b=client.post("/api/products",headers=b,json={"name":"Keep B","kcal":100,"protein_g":10,"fat_g":0,"carbs_g":15}).json()["id"]
+    item_b=client.post("/api/food-logs",headers=b,json={"product_id":product_b,"amount_g":100,"meal_type":"lunch"}).json()["id"]
     assert client.delete("/api/account",headers=a).status_code==204
+    assert client.get("/api/profile",headers=b).json() is not None
+    assert client.get("/api/food-logs",headers=b).json()["items"][0]["id"]==item_b
     assert client.get("/api/profile",headers=a).json() is None
     assert client.get("/api/workout-logs",headers=a).json()==[]
     assert client.get("/api/measurements",headers=a).json()==[]

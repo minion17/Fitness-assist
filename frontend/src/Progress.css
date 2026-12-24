@@ -170,3 +170,9 @@
 .progress-calendar .period-cell.today:not(.picked){color:var(--text);font-weight:750}
 .progress-calendar .period-cell.picked{background:color-mix(in srgb,var(--accent) 12%,transparent)}
 @media(max-width:350px){.progress-calendar .period-grid{gap:2px}.progress-calendar .period-cell{font-size:11px;min-height:52px;padding-inline:1px}.progress-calendar .period-cell:has(svg){min-height:76px}}
+
+/* Keep figures neutral; reserve the theme accent for headings, icons, charts and calendar marks. */
+.screen[data-screen='progress'] :is(.progress-summary .tile-stat .stat,.plan-adherence b,.energy .energy-main b,.energy-metrics strong,.body-metric>strong:not(.body-metric-empty),.body-history-count,.body-history-weight,.chart-read b) {
+  color:var(--text); text-shadow:0 0 9px color-mix(in srgb,var(--text) 19%,transparent);
+}
+.screen[data-screen='progress'] .progress-summary .tile-stat:first-child .stat { color:var(--text); }

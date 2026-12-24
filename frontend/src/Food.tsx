@@ -17,6 +17,7 @@ import Calendar from './Calendar'
 import { eaten, fits, localSearch, remember } from './catalog'
 import { api, ApiError, postJson, putJson, publicGet, tg } from './telegram'
 import {accountOwner,readPrivate,writePrivate} from './accountCache'
+import type {RejectedFood} from './offline'
 import { MEALS, mealNow, type FoodDay, type FoodItem, type MealType, type Product } from './types'
 import { emojiSrc, foodIcon } from './foodIcon'
 import { FeedbackForm } from './Feedback'
@@ -283,12 +284,14 @@ let planCache: TodayPlan | null | undefined // undefined: not loaded yet in this
 /** Tests start each case without the previous one's plan. */
 export const resetPlanCache = () => { planCache = undefined }
 
-export default function Food({ day, date = today(), onDate, queued = 0, legacyQueued=false,pastIncomplete=false, targets, canEdit, healthConsent = false, profile = null, onAdd, onDelete, onGrams = async () => {}, onMove, onCopyToday, aiEnabled = false, onAiDone = async () => {}, intent = null, onCopy = async () => {}, onLogSet, onSaved, onLogBatch, onPlanLogged = async () => {} }: {
+export default function Food({ day, date = today(), onDate, queued = 0, legacyQueued=false,pastIncomplete=false,rejected=[],onDismissRejected, targets, canEdit, healthConsent = false, profile = null, onAdd, onDelete, onGrams = async () => {}, onMove, onCopyToday, aiEnabled = false, onAiDone = async () => {}, intent = null, onCopy = async () => {}, onLogSet, onSaved, onLogBatch, onPlanLogged = async () => {} }: {
   day: FoodDay
   date?: string // the day on screen, YYYY-MM-DD
   queued?: number // entries logged offline, waiting for the network
   legacyQueued?: boolean
   pastIncomplete?: boolean
+  rejected?: RejectedFood[]
+  onDismissRejected?: (key:string)=>boolean
   onDate?: (iso: string) => void
   targets?: Targets
   canEdit: boolean
@@ -314,6 +317,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, legacyQu
   const isToday = date === today()
   const editable = canEdit && date <= today() && date >= shiftDay(today(), -BACKFILL_DAYS) // older days: read only
   const [saving, setSaving] = useState<{ meal: MealType; slot?: string | null; name: string } | null>(null)
+  const [rejectedError,setRejectedError]=useState(false)
   const [saveError, setSaveError] = useState('')
   const [savingBusy,setSavingBusy]=useState(false)
   const saveLock=useRef(false)
@@ -470,6 +474,17 @@ export default function Food({ day, date = today(), onDate, queued = 0, legacyQu
       {editable && day.items.length > 0 && <Tip id="row-menu" after={onDate ? 'days' : undefined}>Зажми продукт, чтобы изменить или перенести. Смахни влево для быстрых действий.</Tip>}
       {legacyQueued&&<p className="queued" role="status">Старые офлайн-записи сохранены отдельно: их аккаунт неизвестен, поэтому они не отправлены.</p>}
       {queued > 0 && <p className="queued" role="status">Ждут связи: {queued} — отправим автоматически</p>}
+      {canEdit&&rejected.length>0&&<details className="card">
+        <summary className="queued">{rejected.some(r=>r.action==='undo')?'Не удалось обработать':'Не удалось записать'}: {rejected.length}</summary>
+        <p className="sub">Отклонённые добавления не входят в КБЖУ. Проверь причину и дневник, прежде чем записывать заново. Неудачная отмена не удаляет запись с сервера.</p>
+        {rejected.map(r=><div key={r.key} className="card">
+          <strong>{r.name}{r.grams!==null?' · '+r.grams.toLocaleString('ru-RU')+' г':''}{r.date?' · '+r.date.split('-').reverse().join('.'):''}</strong>
+          <p className="sub">{r.reason}</p>
+          {r.action==='undo'&&<p className="sub">Не удалось отменить запись.</p>}
+          <button type="button" className="btn btn-ghost" aria-label={'Убрать из списка: '+r.name} onClick={()=>setRejectedError(!onDismissRejected?.(r.key))}>Убрать из списка</button>
+        </div>)}
+        {rejectedError&&<p role="alert" className="queued">Не удалось убрать запись из списка. Попробуй ещё раз.</p>}
+      </details>}
       {isToday && todayPlan?.upcoming && <p className="sub plan-day-label">Рацион начнётся: {planDay(todayPlan.upcoming)}.</p>}
       {isToday && todayPlan?.finished && todayPlan.next_start && <p className="sub plan-day-label">Новый рацион начнётся: {planDay(todayPlan.next_start)}.</p>}
       {isToday && todayPlan?.finished && !todayPlan.next_start && editable && <div className="plan-finished">

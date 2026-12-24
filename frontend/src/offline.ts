@@ -10,6 +10,7 @@ import type {FoodItem} from './types'
 const KEY = 'setly-offline-queue'
 const OLD_FOOD_KEY = 'setly-food-queue' // owner unknown: do not replay automatically
 const IDS = 'setly-offline-ids'
+const REJECTED_FOOD = 'setly-offline-rejected-food'
 const KEEP_IDS_MS = 3 * 24 * 3600_000
 
 export type Job = {
@@ -21,10 +22,11 @@ export type Job = {
   kind?: 'food' | 'water' | 'habit' | 'workout'
   queueKey?: string
   foodPreview?: {date:string;item:FoodItem}
+  foodInfo?: {date:string;grams:number} // metadata for an offline undo, not part of its request
 }
 
 /** Worth retrying later: no connection, the server or the tunnel down, or the Telegram sign-in went stale while
- * offline (fixed by reopening). Any other answer is final — a refused record is dropped, not retried forever. */
+ * offline (fixed by reopening). Any other answer is final — food refusals are kept separately for the user to review, not retried forever. */
 export const unreachable = (e: unknown) => !(e instanceof ApiError) || [401, 429, 502, 503, 504].includes(e.status)
 
 function write(base:string,value:unknown,keep:boolean,owner=accountOwner()){
@@ -45,14 +47,45 @@ const save=(q:Job[],owner=accountOwner())=>{
   return true
 }
 export const CHANGED='setly-offline-queue'
+export type RejectedFood = {key:string;name:string;date:string|null;grams:number|null;status:number;reason:string;rejectedAt:number;action:'add'|'undo'}
+export function rejectedFood(owner=accountOwner()):RejectedFood[]{
+  const rows=readPrivate<RejectedFood[]>(REJECTED_FOOD,[],owner)
+  return Array.isArray(rows)?rows:[]
+}
+function saveRejected(rows:RejectedFood[],owner=accountOwner()){
+  if(!write(REJECTED_FOOD,rows,rows.length>0,owner))return false
+  try{window.dispatchEvent(new Event(CHANGED))}catch{/* tests */}
+  return true
+}
+export function dismissRejectedFood(key:string){
+  const owner=accountOwner()
+  // An archive write can succeed even if saving the reduced queue failed (e.g. power loss).
+  // Do not remove the marker until the matching queued job has been removed.
+  const q=pending(owner)
+  if(q.some(j=>j.queueKey===key)&&!save(q.filter(j=>j.queueKey!==key),owner))return false
+  return saveRejected(rejectedFood(owner).filter(j=>j.key!==key),owner)
+}
+function archiveFood(job:Job,e:ApiError,owner:number){
+  const key=job.queueKey!,rows=rejectedFood(owner)
+  if(rows.some(r=>r.key===key))return true
+  const body=job.body,preview=job.foodPreview,amount=Number(body?.amount_g??preview?.item.amount_g??job.foodInfo?.grams)
+  const isUndo=job.method==='DELETE'
+  const row:RejectedFood={key,name:job.name||preview?.item.product.name||(isUndo?'Отмена записи':'Продукт'),
+    date:typeof body?.day==='string'?body.day:preview?.date??job.foodInfo?.date??null,grams:Number.isFinite(amount)&&amount>0?amount:null,
+    status:e.status,reason:e.message.slice(0,300)||'Сервер отклонил запись',rejectedAt:Date.now(),action:isUndo?'undo':'add'}
+  // Never evict an unseen refusal or delete the only copy when local storage is full.
+  return saveRejected([...rows,row],owner)
+}
 const queueKey=()=>globalThis.crypto?.randomUUID?.()??String(localId())
 export function enqueue(job:Job,owner=accountOwner()){return save([...pending(owner),{...job,queueKey:queueKey()}],owner)}
 export function pendingFoodUndoIds():Set<string>{
-  return new Set(pending().filter(j=>j.method==='DELETE'&&j.path.startsWith('/api/food-logs/by-request/')).map(j=>j.path.split('/').at(-1)!))
+  const rejected=new Set(rejectedFood().map(j=>j.key))
+  return new Set(pending().filter(j=>!rejected.has(j.queueKey??'')&&j.method==='DELETE'&&j.path.startsWith('/api/food-logs/by-request/')).map(j=>j.path.split('/').at(-1)!))
 }
 export function pendingFoodEntries(day:string):FoodItem[]{
   const undone=pendingFoodUndoIds()
-  return pending().flatMap(j=>j.foodPreview?.date===day&&!undone.has(String(j.body?.client_request_id))?[j.foodPreview.item]:[])
+  const rejected=new Set(rejectedFood().map(j=>j.key))
+  return pending().flatMap(j=>j.foodPreview?.date===day&&!undone.has(String(j.body?.client_request_id))&&!rejected.has(j.queueKey??'')?[j.foodPreview.item]:[])
 }
 
 let counter = 0
@@ -97,6 +130,10 @@ async function flushJobs(send:(path:string,init:RequestInit)=>Promise<unknown>,o
   while(accountOwner()===owner){
     const job=pending(owner)[0]
     if(!job)break
+    if(rejectedFood(owner).some(r=>r.key===job.queueKey)){
+      if(!save(pending(owner).filter(j=>j.queueKey!==job.queueKey),owner))break
+      continue
+    }
     const path=job.path.split('/').map(s=>/^-\d+$/.test(s)?String(ids[s]?.[0]??s):s).join('/')
     if(!/\/-\d+(\/|$)/.test(path)){
       try{
@@ -104,7 +141,16 @@ async function flushJobs(send:(path:string,init:RequestInit)=>Promise<unknown>,o
         sent++
         const id=(r as {id?:unknown}|null)?.id
         if(job.local&&typeof id==='number')ids[job.local]=[id,Date.now()]
-      }catch(e){if(unreachable(e))break}
+      }catch(e){
+        if(unreachable(e))break
+        if(e instanceof ApiError&&job.kind==='food'){
+          const uuid=job.body?.client_request_id
+          const isPost=job.path==='/api/food-logs'&&(job.method??'POST')==='POST'
+          const isUndo=job.method==='DELETE'&&job.path.startsWith('/api/food-logs/by-request/')
+          const cancelled=isPost&&typeof uuid==='string'&&(e.status===410||pending(owner).some(j=>j.method==='DELETE'&&j.path==='/api/food-logs/by-request/'+uuid))
+          if((isPost||isUndo)&&!cancelled&&!archiveFood(job,e,owner))break
+        }
+      }
     }
     // Read again: another event may have queued or cancelled an entry while send awaited.
     if(!save(pending(owner).filter(j=>j.queueKey!==job.queueKey),owner))break

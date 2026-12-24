@@ -4,8 +4,9 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { demoAchievements, demoFoodDay, demoMeasurements, profile } from './demo'
 const demoPrograms = () => import('./demoPrograms').then((m) => m.demoPrograms)
 import AiSummary from './AiSummary'
-import { CHANGED, enqueue, flush, pending, pendingFoodEntries, pendingFoodUndoIds, hasUnownedQueue, unreachable } from './offline'
+import { CHANGED, enqueue, flush, pending, pendingFoodEntries, pendingFoodUndoIds, hasUnownedQueue, rejectedFood, dismissRejectedFood, unreachable } from './offline'
 import {makeFoodRequest,mergeProvisionalFood} from './foodRequest'
+import {accountOwner} from './accountCache'
 import { confirmClosing, keepAwake } from './device'
 import HomeScreenOffer from './HomeScreenOffer'
 import MascotSettings, { Mascot } from './Mascot'
@@ -359,6 +360,7 @@ function NextlyApp() {
   const [invites, setInvites] = useState<Invites | null>(null) // friends' calls not answered yet
   const [progressView, setProgressView] = useState<'friends' | undefined>(undefined)
   const usualFor = useRef<number | null>(null) // food entries count the bootstrap brought «Как обычно» for
+  const [,refreshRejected]=useState(0)
   const [queued, setQueued] = useState(() => pending().length) // food logged offline, not sent yet
   const [dir, setDir] = useState(0) // the next screen slides in from the side of its tab
   const [xpFloat, setXpFloat] = useState<{ id: number; n: number } | null>(null)
@@ -566,12 +568,12 @@ function NextlyApp() {
     const undo=async()=>{
       const stillQueued=pending().some(j=>j.body?.client_request_id===body.client_request_id)
       if(stillQueued){
-        if(!enqueue({path:dropPath,method:'DELETE',kind:'food'}))throw new Error('Не удалось сохранить отмену офлайн')
+        if(!enqueue({path:dropPath,method:'DELETE',kind:'food',name:name||p?.name,foodInfo:{date,grams}}))throw new Error('Не удалось сохранить отмену офлайн')
         setQueued(pending().length);remove();return
       }
       try{await api(dropPath,{method:'DELETE'})}catch(e){
         if(!unreachable(e))throw e
-        if(!enqueue({path:dropPath,method:'DELETE',kind:'food'}))throw new Error('Не удалось сохранить отмену офлайн')
+        if(!enqueue({path:dropPath,method:'DELETE',kind:'food',name:name||p?.name,foodInfo:{date,grams}}))throw new Error('Не удалось сохранить отмену офлайн')
         setQueued(pending().length)
       }
       remove()
@@ -701,6 +703,8 @@ function NextlyApp() {
     const send = async () => {
       if (busy || !pending().length) return
       busy = true
+      const owner=accountOwner()
+      const beforeRejected=new Set(rejectedFood(owner).map(r=>r.key))
       const before=pending().map(j=>j.queueKey).join('|')
       const confirmed: {date:string;item:FoodItem}[]=[]
       const removed=new Set<string>()
@@ -710,8 +714,10 @@ function NextlyApp() {
         if(path.startsWith('/api/food-logs/by-request/')&&init.method==='DELETE')removed.add(path.split('/').at(-1)!)
         return r
       }).finally(()=>{busy=false})
+      if(accountOwner()!==owner)return
       setQueued(pending().length)
-      if(before!==pending().map(j=>j.queueKey).join('|')||n){
+      const refused=rejectedFood(owner).filter(r=>!beforeRejected.has(r.key)).length
+      if(before!==pending().map(j=>j.queueKey).join('|')||n||refused){
         const reconcile=(d:FoodDay)=>{
           const day=d.date||localDay()
           const hidden=new Set([...removed,...pendingFoodUndoIds()])
@@ -721,11 +727,12 @@ function NextlyApp() {
         }
         setFoodDay(reconcile);setPastDay(d=>d&&reconcile(d))
         await refreshJournal().catch(()=>{});if(foodDateRef.current)await loadPast(foodDateRef.current).catch(()=>{})
-        if(n)flash(`Отправлено записей: ${n}`)
+        if(refused)flash(`Не удалось обработать записей питания: ${refused}. Причины в Питании`)
+        else if(n)flash(`Отправлено записей: ${n}`)
       }
     }
     send()
-    const count = () => setQueued(pending().length)
+    const count = () => {setQueued(pending().length);refreshRejected(n=>n+1)}
     window.addEventListener(CHANGED, count)
     window.addEventListener('online', send)
     const timer = setInterval(send, 30_000)
@@ -940,7 +947,7 @@ function NextlyApp() {
             ]} /></>} />
         )}
         {tab === 'food' && <Food day={foodDate ? pastDay ?? { date: foodDate, items: [], totals: { kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0 } } : foodDay}
-          date={foodDate || localDay()} onDate={openDay} queued={queued} legacyQueued={canEdit&&hasUnownedQueue()} pastIncomplete={!!foodDate&&pastUnavailable} onMove={moveFood} onCopyToday={copyToToday} targets={me?.targets} canEdit={canEdit} healthConsent={consent?.health} profile={me} onAdd={addFood} onDelete={deleteFood} onGrams={changeGrams} aiEnabled={aiEnabled} onAiDone={aiMealDone} intent={foodIntent} onCopy={copyMeal} onLogSet={logSet} onSaved={flash} onLogBatch={logBatch} onPlanLogged={refreshJournal} />}
+          date={foodDate || localDay()} onDate={openDay} queued={queued} legacyQueued={canEdit&&hasUnownedQueue()} pastIncomplete={!!foodDate&&pastUnavailable} rejected={canEdit?rejectedFood():[]} onDismissRejected={dismissRejectedFood} onMove={moveFood} onCopyToday={copyToToday} targets={me?.targets} canEdit={canEdit} healthConsent={consent?.health} profile={me} onAdd={addFood} onDelete={deleteFood} onGrams={changeGrams} aiEnabled={aiEnabled} onAiDone={aiMealDone} intent={foodIntent} onCopy={copyMeal} onLogSet={logSet} onSaved={flash} onLogBatch={logBatch} onPlanLogged={refreshJournal} />}
         {tab === 'workouts' && (
           <Suspense fallback={<Skeletons rows={3} />}>
           <Workouts programs={programs} logs={logs} programId={programId} onSelectProgram={selectProgram} recommended={recommended}

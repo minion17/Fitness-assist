@@ -1,6 +1,6 @@
 import { beforeEach, expect, test, vi } from 'vitest'
 import { ApiError } from './telegram'
-import { cancel, enqueue, flush, localId, pending, real, unreachable, waitingOn, hasUnownedQueue } from './offline'
+import { cancel, enqueue, flush, localId, pending, real, unreachable, waitingOn, hasUnownedQueue, rejectedFood, dismissRejectedFood, pendingFoodEntries } from './offline'
 
 const owner=vi.hoisted(()=>({id:101 as number|null}))
 vi.mock('./telegram',async orig=>{const actual=await orig<typeof import('./telegram')>();return {...actual,get tgUser(){return owner.id===null?undefined:{id:owner.id}}}})
@@ -102,4 +102,27 @@ test('food undo queued during an in-flight replay stays behind that exact POST',
   const run=flush(async(path)=>{paths.push(path);if(path==='/api/food-logs')await gate;return {id:25}})
   enqueue({path:'/api/food-logs/by-request/demo-uuid',method:'DELETE',kind:'food'})
   release();await run;expect(paths).toEqual(['/api/food-logs','/api/food-logs/by-request/demo-uuid'])
+})
+
+test.each([404,409,422])('terminal food refusal %s stays in the account archive, not the queue or totals',async status=>{
+  const date='2026-12-24'
+  const job={...food(1),name:'Гречка',body:{product_id:7,amount_g:150,day:date,client_request_id:'demo'}}
+  enqueue(job)
+  const send=vi.fn().mockRejectedValue(new ApiError(status,'{"detail":"Продукт недоступен"}'))
+  expect(await flush(send)).toBe(0)
+  expect(pending()).toEqual([])
+  expect(rejectedFood()).toEqual([expect.objectContaining({name:'Гречка',grams:150,date,status,reason:'Продукт недоступен'})])
+  expect(pendingFoodEntries(date)).toEqual([])
+  await flush(send);expect(send).toHaveBeenCalledTimes(1)
+  owner.id=102;expect(rejectedFood()).toEqual([])
+  owner.id=null;expect(rejectedFood()).toEqual([])
+  owner.id=101;const [reject]=rejectedFood()
+  expect(dismissRejectedFood(reject.key)).toBe(true)
+  expect(rejectedFood()).toEqual([])
+})
+test('cancelled UUID replay 410 does not create an error archive',async()=>{
+  enqueue({...food(1),body:{client_request_id:'cancelled'}})
+  enqueue({path:'/api/food-logs/by-request/cancelled',method:'DELETE',kind:'food'})
+  await flush(async(path)=>{if(path==='/api/food-logs')throw new ApiError(410,'{"detail":"Отменено"}')})
+  expect(rejectedFood()).toEqual([]);expect(pending()).toEqual([])
 })

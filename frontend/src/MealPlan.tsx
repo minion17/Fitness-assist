@@ -465,7 +465,7 @@ function GoalPicker({ goal, onGoal }: { goal: string; onGoal: (g: string) => voi
 /** Per person per week: quick picks, the slider fine-tunes. */
 const BUDGET_PRESETS = [{ label: 'Экономно', per: 2000 }, { label: 'Средне', per: 3500 }, { label: 'Свободно', per: 5500 }]
 
-type Range = { cheapest: number; balanced: number; full: number }
+type Range = NonNullable<ReturnType<typeof budgetRange>>
 const up = (n: number) => Math.ceil(n / 100) * 100
 
 function BudgetStep({ range, shop, onShop, persons, budget, currentSpend, limits, onBudget, onCurrent }: {

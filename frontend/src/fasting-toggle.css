@@ -32,3 +32,50 @@
   flex: none;
   color: var(--muted);
 }
+
+/* A quiet poster for the eating-window settings, with the safety gate always visible. */
+.card.fasting.fasting-setup,.card.fasting.fasting-status{gap:13px;border:1px solid color-mix(in srgb,var(--accent) 23%,var(--line));border-radius:20px;background:radial-gradient(ellipse at 2% 0%,color-mix(in srgb,var(--accent) 11%,transparent),transparent 65%),var(--card);padding:clamp(13px,3.8vw,18px)}
+.fasting-setup .fasting-toggle{font:800 clamp(18px,5.1vw,24px)/1.16 var(--font-display);letter-spacing:-.03em;min-height:44px;gap:8px}
+.fasting-toggle>span{flex:1;min-width:0}
+.fasting-toggle>span em{color:var(--accent-text);font-style:italic}
+.fasting-toggle>.icon,.fasting-entry-icon,.fasting-window-arrow{color:var(--accent-text);flex:none}
+.fasting-entry-icon{display:grid;place-items:center;width:39px;height:39px;border-radius:12px;background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.card.fasting-entry{border-color:color-mix(in srgb,var(--accent) 18%,var(--line))}
+.fasting-entry-text strong{font:750 16px/1.3 var(--font-display)}
+.fasting-section-label{font:750 12px/1.2 var(--font);color:var(--muted);letter-spacing:.025em;margin-bottom:-6px}
+.fasting-setup .fasting-protocols{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.fasting-setup .fasting-protocol{position:relative;min-width:0;min-height:77px;justify-content:center;padding:11px 3px 8px;gap:5px;border:1px solid var(--line);border-radius:13px;background:transparent;box-shadow:none}
+.fasting-setup .fasting-protocol b{font:italic 850 clamp(18px,5.15vw,24px)/1 var(--font-display);letter-spacing:-.04em;color:var(--text);white-space:nowrap;font-variant-numeric:tabular-nums}
+.fasting-protocol b>span{color:var(--muted);font-style:normal;padding-inline:1px}
+.fasting-setup .fasting-protocol small{font-size:11px;color:var(--muted);white-space:normal}
+.fasting-setup .fasting-protocol[aria-checked=true]{border-color:color-mix(in srgb,var(--accent) 65%,var(--line));background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.fasting-setup .fasting-protocol[aria-checked=true] b>span,.fasting-setup .fasting-protocol[aria-checked=true] small{color:var(--accent-text)}
+.fasting-protocol-mark{position:absolute;inset:5px 5px auto auto;display:grid;place-items:center;width:13px;height:13px;border-radius:50%;border:1px solid var(--line)}
+.fasting-protocol[aria-checked=true] .fasting-protocol-mark{background:var(--accent);border:0;color:var(--primary-fg)}
+.fasting-setup .fasting-protocol:focus-visible,.fasting-toggle:focus-visible,.fasting-info summary:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px}
+.fasting-setup .fasting-row{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);align-items:center;gap:9px}
+.fasting-setup .time-field,.fasting-setup .fasting-to{min-width:0;min-height:64px;display:grid;align-content:center;gap:4px;padding:8px 11px;background:color-mix(in srgb,var(--accent) 5%,var(--card-2));border-radius:13px;border:1px solid var(--line)}
+.fasting-setup .time-field>span,.fasting-setup .fasting-to>span{font-size:11px;color:var(--muted)}
+.fasting-setup .time-field input{padding:0;width:100%;min-width:0;min-height:32px;background:transparent;border:0;box-shadow:none;font:italic 800 clamp(20px,5.6vw,27px)/1.2 var(--font-display);color:var(--text)}
+.fasting-setup .fasting-to>b{font:italic 850 clamp(22px,6.1vw,29px)/1.1 var(--font-display);color:var(--accent-text);letter-spacing:-.03em}
+.fasting-to>small{font-size:10px;color:var(--muted)}
+.fasting-window-arrow{display:grid;place-items:center}
+.fasting-setup .fasting-check{font:600 13px/1.4 var(--font);align-items:center;gap:8px;min-height:36px}
+.fasting-setup .fasting-check input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--accent)}
+.fasting-reminder{padding:7px 0;border-bottom:1px solid var(--line)}
+.fasting-reminder>.icon{flex:none;color:var(--accent-text)}
+.fasting-reminder>span{flex:1;min-width:0}
+.fasting-info{min-width:0;color:var(--muted)}
+.fasting-info summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;list-style:none;color:var(--accent-text);font-weight:700;font-size:13px;cursor:pointer}
+.fasting-info summary::-webkit-details-marker{display:none}
+.fasting-info[open] .chev{transform:rotate(180deg)}
+.fasting-info .fasting-facts{padding:5px 0 5px 17px}
+.fasting-setup .fasting-warn{padding:12px;gap:9px;border:1px solid color-mix(in srgb,var(--warn) 21%,var(--line));background:color-mix(in srgb,var(--warn) 5%,var(--card-2));color:var(--text);font-size:13px;line-height:1.45}
+.fasting-warn>b{display:flex;align-items:center;gap:7px;font-size:14px}
+.fasting-warn>b>.icon{color:var(--warn);flex:none}
+.fasting-warn p{margin:0}
+.fasting-warn .fasting-check{padding-top:7px;border-top:1px solid var(--line)}
+.fasting-setup>.btn{min-height:48px;border-radius:14px;font-weight:800}
+.fasting-setup .fasting-actions button{min-height:40px}
+.fasting-status .fasting-big{font:italic 850 clamp(25px,7vw,34px)/1.15 var(--font-display);letter-spacing:-.03em;color:var(--text)}
+@media(max-width:390px){.fasting-setup .fasting-protocols{grid-template-columns:repeat(2,minmax(0,1fr))}.fasting-setup .fasting-protocol{min-height:66px}.fasting-setup .fasting-row{gap:6px}.fasting-setup .time-field,.fasting-setup .fasting-to{padding:7px 8px}}

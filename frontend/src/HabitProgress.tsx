@@ -81,7 +81,7 @@ export default function HabitProgress({days,range}:{days:number;range?:{start:st
       <div className="habit-history-hero-heading"><span className="habit-history-kicker">Твой ритм</span><Icon name="tick" size={24} /></div>
       <h2>Маленькие шаги <em>каждый день</em></h2>
       <div className="habit-history-period">
-        <div><b>{data.percent === null ? '—' : `${data.percent}%`}</b><small>выполнение за период</small></div>
+        <div><b>{data.percent === null ? '—' : <>{data.percent}<span className="habit-percent-sign">%</span></>}</b><small>выполнение за период</small></div>
         {data.eligible > 0 ? <div><strong>{data.completed} из {data.eligible}</strong><small>Дней с известным расписанием: {data.eligible_calendar_days}</small></div> : <p className="sub">Появится после первого завершённого дня с известным расписанием.</p>}
         {data.eligible > 0 && <Bar value={data.completed} goal={data.eligible} />}
       </div>
@@ -90,7 +90,7 @@ export default function HabitProgress({days,range}:{days:number;range?:{start:st
         <div><b>{activeDays}<span> / {data.dates.length}</span></b><small>дней с отметками</small></div>
       </div>
       {todayPercent !== null && <div className="habit-history-today">
-        <span>Сегодня</span><b>{data.today_done} из {data.today_total} · {todayPercent}%</b>
+        <span>Сегодня</span><b>{data.today_done} из {data.today_total} · <span className="habit-today-percent">{todayPercent}%</span></b>
         <Bar value={data.today_done} goal={data.today_total} />
       </div>}
     </section>

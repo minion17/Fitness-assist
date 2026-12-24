@@ -158,3 +158,15 @@
 .body-history-confirm button{min-height:40px}
 .body-history-more{display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;font-size:14px;color:var(--accent-text)}
 @media(max-width:350px){.energy-metrics>div{padding-inline:6px}.energy-metrics strong{font-size:15px}.body-history-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 13px}.body-metric>strong{font-size:23px}}
+
+/* Calendar periods are comfortable buttons, not tiny labels. */
+.screen[data-screen='progress'] .progress-calendar{padding-block:clamp(17px,4.7vw,22px);gap:12px}
+.progress-calendar .period-grid{gap:3px}
+.progress-calendar .period-cell{min-height:56px;justify-content:center;gap:5px;padding:8px 2px;border-radius:11px;font-size:clamp(11px,3.2vw,13px)}
+.progress-calendar .period-cell:has(svg){min-height:80px;padding-block:6px}
+.progress-calendar .period-cell svg{height:auto;max-width:100%;width:36px}
+.screen[data-screen='progress'] .progress-calendar .week-kcal{font-size:clamp(11px,3vw,13px);line-height:1.2}
+.progress-calendar .period-cell:focus-visible{outline:2px solid var(--accent-text);outline-offset:-2px}
+.progress-calendar .period-cell.today:not(.picked){color:var(--text);font-weight:750}
+.progress-calendar .period-cell.picked{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+@media(max-width:350px){.progress-calendar .period-grid{gap:2px}.progress-calendar .period-cell{font-size:11px;min-height:52px;padding-inline:1px}.progress-calendar .period-cell:has(svg){min-height:76px}}

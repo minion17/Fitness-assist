@@ -13,7 +13,7 @@ it('renders actual marks, known-schedule percentage, today ratio and legacy arch
   api.mockResolvedValue({dates,habits:[row,{...row,id:2,title:'Старая привычка',archived:true,streak:null,checked_dates:[dates[0]],known_from:null,eligible_dates:[],eligible:0,completed:0,percent:null}], today_done:1,today_total:1,eligible:2,completed:1,eligible_calendar_days:2,percent:50})
   render(<HabitProgress days={7}/>)
   expect(await screen.findByText('Чтение')).toBeTruthy()
-  expect(screen.getByText('1 из 1 · 100%')).toBeTruthy()
+  expect(document.querySelector('.habit-history-today b')?.textContent).toBe('1 из 1 · 100%')
   expect(screen.getByText('Дней с известным расписанием: 2')).toBeTruthy()
   expect(screen.getAllByText('50%').length).toBeGreaterThan(0)
   expect(screen.getByLabelText(/20 декабря 2026 г.: выполнено/)).toBeTruthy()
@@ -39,7 +39,7 @@ it('does not invent historical percentage when only the current day is known',as
   render(<HabitProgress days={7}/>)
   expect(await screen.findByText(/Появится после первого завершённого дня/)).toBeTruthy()
   expect(screen.getByText(/Ранее — только отметки/)).toBeTruthy()
-  expect(screen.getByText('1 из 1 · 100%')).toBeTruthy()
+  expect(document.querySelector('.habit-history-today b')?.textContent).toBe('1 из 1 · 100%')
   expect(screen.queryByText('0%')).toBeNull()
 })
 

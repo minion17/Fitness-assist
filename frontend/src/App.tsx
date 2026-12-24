@@ -852,7 +852,7 @@ function NextlyApp() {
             water={water} aiEnabled={aiEnabled} canEdit={canEdit} tTip={me?.t_tip}
             onFood={(i) => { go('food'); setFoodIntent(i) }} onNutrition={() => go('food')} onWorkouts={() => go('workouts')} onWater={changeWater}
             quests={canEdit && quests && <Quests week={quests} />}
-            onHabits={canEdit ? () => { setHabitsOpen(true); window.scrollTo(0, 0) } : undefined} habitsDone={[habits.filter((h) => h.done).length, habits.length]}
+            onHabits={canEdit ? () => { setHabitsOpen(true); window.scrollTo(0, 0) } : undefined} habitsDone={[habits.filter((h) => h.done).length, habits.length]} habits={habits}
             weight={canEdit && <QuickWeight measurements={measurements} onSave={saveMeasurement} goal={me?.target_weight_kg} />}
             repeat={canEdit && !usual ? repeatOffer() : null}
             usual={canEdit && usual ? { meal: MEALS[usual.meal_type], title: usual.title, kcal: usual.kcal, run: () => logUsual(usual).catch(() => flash('Не записалось. Попробуй ещё раз')) } : null}

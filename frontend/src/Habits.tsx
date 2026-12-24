@@ -1,6 +1,8 @@
 // Home: the user's own daily checks (sleep, steps, no sweets...). One tap ticks today; a tick keeps the streak.
 import { useEffect, useState } from 'react'
-import { api, postJson } from './telegram'
+import { api, postJson, tgUser } from './telegram'
+import { isSupplementHabitTitle, useHealthPreview } from './healthPreviewState'
+import './SupplementToday.css'
 import { enqueue, unreachable } from './offline'
 import { Chevron } from './ui'
 import { Icon } from './icons'
@@ -18,8 +20,11 @@ const MAX = 8
 
 export default function Habits({ habits, onChange, onQueued, onBack }: { onBack: () => void; habits: Habit[]; onChange: (list: Habit[]) => void; onQueued?: () => void }) {
   const [editing, setEditing] = useState(false)
-  useBack(() => editing && habits.length ? setEditing(false) : onBack())
-  const showEditor = editing || !habits.length
+  const supplement=useHealthPreview(tgUser?.id)
+  const hasSupplement=supplement.total>0
+  const visibleHabits=hasSupplement?habits.filter(h=>!isSupplementHabitTitle(h.title)):habits
+  useBack(() => editing && (visibleHabits.length || hasSupplement) ? setEditing(false) : onBack())
+  const showEditor = editing || (!visibleHabits.length && !hasSupplement)
   const [title, setTitle] = useState('')
   const [error, setError] = useState('')
   const [removed, setRemoved] = useState<Habit | null>(null) // just removed: «Вернуть» for a few seconds
@@ -52,11 +57,15 @@ export default function Habits({ habits, onChange, onQueued, onBack }: { onBack:
     })
   }
 
-  const add = async (emoji: string, t: string) => { if (await send('/api/habits', postJson({ emoji, title: t }))) setTitle('') }
+  const add = async (emoji: string, t: string) => {
+    if(hasSupplement&&isSupplementHabitTitle(t)){setError('БАДы уже отслеживаются автоматически');return}
+    if (await send('/api/habits', postJson({ emoji, title: t }))) setTitle('')
+  }
   const has = (t: string) => habits.some((h) => h.title.toLowerCase() === t.toLowerCase())
-  const done = habits.filter((h) => h.done).length
+  const done = visibleHabits.filter((h) => h.done).length + (supplement.habitDone?1:0)
+  const total = visibleHabits.length + (hasSupplement?1:0)
 
-  const complete = habits.length > 0 && done === habits.length
+  const complete = total > 0 && done === total
   const message = showEditor ? 'Выбери то, что хочется делать каждый день. Начни с одной привычки. У тебя получится!'
     : complete ? 'Все привычки на сегодня выполнены. Отличная работа!'
     : done ? 'Уже есть первый успех! Продолжай в своём темпе.'
@@ -73,18 +82,22 @@ export default function Habits({ habits, onChange, onQueued, onBack }: { onBack:
           </div>
           <Mascot emotion={complete ? 'celebrate' : done ? 'happy' : 'encouraging'} />
         </div>
-        {habits.length > 0 && <div className="habits-progress">
-          <span>Сегодня</span><b>{done} из {habits.length}</b>
-          <div aria-hidden="true">{habits.map((h, i) => <i key={h.id} className={i < done ? 'lit' : undefined} />)}</div>
+        {total > 0 && <div className="habits-progress">
+          <span>Сегодня</span><b>{done} из {total}</b>
+          <div aria-hidden="true">{Array.from({length:total},(_,i)=><i key={i} className={i < done ? 'lit' : undefined}/>)}</div>
         </div>}
       </section>
       <div className="card-head">
         <h2>{showEditor ? 'Выбери привычки' : 'На сегодня'}</h2>
-        {habits.length > 0 && <button className="link habits-edit-toggle" onClick={() => { setEditing(!editing); setError('') }}>{editing ? 'Готово' : 'Изменить'}</button>}
+        {total > 0 && <button className="link habits-edit-toggle" onClick={() => { setEditing(!editing); setError('') }}>{editing ? 'Готово' : 'Изменить'}</button>}
       </div>
       {!showEditor && (
         <div className="habit-today" role="group" aria-label="Привычки на сегодня">
-          {habits.map((h) => (
+          {hasSupplement&&<div className="habit-task supplement-habit" data-done={supplement.habitDone} role="status" aria-label={`БАДы (демо): ${supplement.habitDone?'выполнено':'не выполнено'}, ${supplement.done} из ${supplement.total} приёмов`}>
+            <span className="habit-symbol" aria-hidden="true">💊</span><span className="habit-title">БАДы <small>Автоматически по отметкам на главной · демо</small></span>
+            <span className="supplement-habit-progress">{supplement.done}/{supplement.total}</span><span className="habit-tick" aria-hidden="true">{supplement.habitDone&&<Icon name="tick" size={18}/>}</span>
+          </div>}
+          {visibleHabits.map((h) => (
             <button key={h.id} type="button" className="habit-task" aria-pressed={h.done} onClick={() => tick(h)}>
               <span className="habit-symbol" aria-hidden="true">{h.emoji}</span>
               <span className="habit-title">{h.title}</span>
@@ -97,9 +110,9 @@ export default function Habits({ habits, onChange, onQueued, onBack }: { onBack:
 
       {showEditor && (
         <div className="card habit-edit">
-          {habits.length > 0 && <p className="sub">Выбери время напоминания для каждой привычки. Если уже поставишь галочку, сообщение не придёт.</p>}
+          {visibleHabits.length > 0 && <p className="sub">Выбери время напоминания для каждой привычки. Если уже поставишь галочку, сообщение не придёт.</p>}
           {removed && <p className="sub habit-removed" role="status">Убрали «{removed.title}» · <button className="link" onClick={async () => { if (await send(`/api/habits/${removed.id}/restore`, { method: 'POST' })) setRemoved(null) }}>Вернуть</button></p>}
-          {habits.map((h) => (
+          {visibleHabits.map((h) => (
             <div key={h.id} className="habit-line">
               <span aria-hidden="true">{h.emoji}</span><span className="habit-line-title">{h.title}</span>
               <input type="time" className="habit-time" aria-label={`Напоминание: ${h.title}`} value={h.remind_at ?? ''}
@@ -110,14 +123,15 @@ export default function Habits({ habits, onChange, onQueued, onBack }: { onBack:
           {habits.length < MAX && (
             <>
               <div className="habit-chips">
-                {PRESETS.filter((p) => !has(p.title)).map((p) => (
+                {PRESETS.filter((p) => !has(p.title)&&!(hasSupplement&&isSupplementHabitTitle(p.title))).map((p) => (
                   <button key={p.title} className="habit-chip" onClick={() => add(p.emoji, p.title)}>+ {p.emoji} {p.title}</button>
                 ))}
               </div>
               <form className="habit-new" onSubmit={(e) => { e.preventDefault(); if (title.trim()) add('✅', title.trim()) }}>
                 <div className="input-wrap"><input aria-label="Своя привычка" placeholder="Своя привычка" maxLength={40} value={title} onChange={(e) => setTitle(e.target.value)} /></div>
-                <button className="btn btn-side" disabled={!title.trim()}>Добавить</button>
+                <button className="btn btn-side" disabled={!title.trim()||(hasSupplement&&isSupplementHabitTitle(title))}>Добавить</button>
               </form>
+              {hasSupplement&&isSupplementHabitTitle(title)&&<p className="sub" role="status">БАДы уже отслеживаются автоматически</p>}
             </>
           )}
         </div>

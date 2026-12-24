@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import HealthPreview from './HealthPreview'
 
@@ -61,7 +61,7 @@ describe('local health preview', () => {
     fireEvent.click(screen.getByRole('button',{name:'Утро'}))
     fireEvent.click(screen.getByRole('button',{name:'Вечер'}))
     fireEvent.click(screen.getByRole('button', { name: 'Сохранить' }))
-    expect(screen.getByText(/Тестовая порция/)).toBeTruthy()
+    expect(within(screen.getByRole('button',{name:'Изменить БАД Добавка A'})).getByText(/Тестовая порция/)).toBeTruthy()
     expect(screen.getByLabelText('Утро: 1')).toBeTruthy()
     expect(screen.getByLabelText('Вечер: 1')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Изменить БАД Добавка A' }))
@@ -76,7 +76,7 @@ describe('local health preview', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Убрать из списка' }))
     expect(screen.getByRole('alertdialog')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Отмена' }))
-    expect(screen.getByText(/Тестовая порция/)).toBeTruthy()
+    expect(within(screen.getByRole('button',{name:'Изменить БАД Добавка A'})).getByText(/Тестовая порция/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Отозвать тестовое согласие' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Данные и конфиденциальность' }))
     fireEvent.click(screen.getByRole('button', { name: 'Отозвать тестовое согласие' }))

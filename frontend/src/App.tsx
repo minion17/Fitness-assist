@@ -9,6 +9,8 @@ import {makeFoodRequest,mergeProvisionalFood} from './foodRequest'
 import {accountOwner} from './accountCache'
 import { confirmClosing, keepAwake } from './device'
 import HomeScreenOffer from './HomeScreenOffer'
+import UpdateNotice from './UpdateNotice'
+import { mobileWarmAllowed } from './mobilePerf'
 import MascotSettings, { Mascot } from './Mascot'
 import { avatarChoice, readAvatarPick, readMascotSkin } from './mascotSkins'
 import BodyFigure from './BodyFigure'
@@ -865,11 +867,13 @@ function NextlyApp() {
     })
   }
   useEffect(() => {
-    // the other tabs' code loads while the phone is idle: the first switch to them doesn't wait for the network
-    const load = () => { import('./Workouts'); import('./MealPlan'); import('./MealDay'); import('./mealCatalog') }
-    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number }
+    // Warm only the most-used lazy screen on a good link. The service worker
+    // keeps immutable files for offline use; compile the large meal catalogue on demand.
+    if (!mobileWarmAllowed()) return
+    const load = () => { if (mobileWarmAllowed()) void import('./Workouts').catch(() => {}) }
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number; cancelIdleCallback?: (id: number) => void }
     const id = w.requestIdleCallback ? w.requestIdleCallback(load) : window.setTimeout(load, 1500)
-    return () => { if (!w.requestIdleCallback) clearTimeout(id) }
+    return () => { if (w.requestIdleCallback) w.cancelIdleCallback?.(id); else clearTimeout(id) }
   }, [])
 
   async function saveProfile(p: ProfileData) {
@@ -945,6 +949,7 @@ function NextlyApp() {
           <Habits habits={habits} onChange={habitsChanged} onQueued={() => setQueued(pending().length)} onBack={() => setHabitsOpen(false)} />
         )}
         {tab === 'home' && faqOpen && <Faq onBack={() => { setFaqOpen(false); window.scrollTo(0, 0) }} />}
+        {tab === 'home' && !faqOpen && !(habitsOpen && canEdit) && <UpdateNotice />}
         {tab === 'home' && !faqOpen && !(habitsOpen && canEdit) && (
           <Home onFaq={() => { setFaqOpen(true); window.scrollTo(0, 0) }} loading={loading} name={name} level={xp.level} boostUntil={boostUntil} streak={week.streak} targets={me?.targets} day={foodDay} program={program} trainingDays={me?.training_days} yesterday={week.days.length > 1 ? week.days[week.days.length - 2] : null} logs={logs}
             water={water} aiEnabled={aiEnabled} canEdit={canEdit} tTip={me?.t_tip}

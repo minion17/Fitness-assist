@@ -8,8 +8,8 @@ export default class CrashScreen extends Component<{ children: ReactNode }, { br
 
   static getDerivedStateFromError() { return { broken: true } }
 
-  componentDidCatch(error: Error, info: { componentStack?: string | null }) {
-    reportCrash(error.message, `${error.stack ?? ''}\n${info.componentStack ?? ''}`, 'экран')
+  componentDidCatch(error: Error) {
+    reportCrash(error, 'render')
   }
 
   render() {
@@ -18,7 +18,7 @@ export default class CrashScreen extends Component<{ children: ReactNode }, { br
       <div className="crash">
         <NexSpot emotion="sad" size={120} />
         <h1>Что-то сломалось</h1>
-        <p className="sub">Мы уже получили сообщение об ошибке. Записи сохранены. Открой приложение заново.</p>
+        <p className="sub">Попробуй открыть приложение заново. Уже записанные и синхронизированные данные не должны пропасть.</p>
         <button className="btn" onClick={() => location.reload()}>Перезапустить</button>
       </div>
     )

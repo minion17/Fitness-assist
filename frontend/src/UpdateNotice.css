@@ -1,0 +1,4 @@
+.app-update-notice { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:4px 12px; color:var(--text); font-size:12px; padding:6px 12px; background:var(--panel-gradient); border:1px solid var(--line); border-radius:12px }
+.app-update-notice > div { display:flex; flex-wrap:wrap; gap:4px; margin-left:auto }
+.app-update-notice .link { min-height:40px; padding:4px 10px; white-space:nowrap; font-size:12px; font-weight:750 }
+.app-update-notice .link:first-child { color:var(--muted) }

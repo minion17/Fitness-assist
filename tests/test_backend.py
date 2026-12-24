@@ -1384,7 +1384,8 @@ def test_errors_reach_the_owner_once(client, seeded, monkeypatch):
 
     h = new_user_headers()
     assert client.post("/api/client-error", json={"message": "x"}).status_code == 401  # only real users
-    client.post("/api/client-error", headers=h, json={"message": "TypeError: undefined is not a function", "where": "питание"})
+    client.post("/api/client-error", headers=h, json={"message": "TypeError: private value B12", "where": "питание", "stack": "signed token=SECRET", "build": "assets/index-abcdefgh.js"})
+    client.post("/api/client-error", headers=h, json={"message": "TypeError: a different private value", "where": "питание", "stack": "lab result SECRET"})
 
     async def sent():
         async with SessionLocal() as s:
@@ -1394,8 +1395,11 @@ def test_errors_reach_the_owner_once(client, seeded, monkeypatch):
             return rows
     rows = client.portal.call(sent)
     assert [r.kind for r in rows] == ["alert", "alert"]  # the API error once (not twice) + the app crash
-    assert "ValueError: сломалось" in rows[0].text and "test-boom" in rows[0].text
-    assert "приложение питание" in rows[1].text
+    assert "ValueError" in rows[0].text and "test-boom" in rows[0].text
+    assert "сломалось" not in rows[0].text and str(admin) not in rows[0].text
+    assert "приложение питание" in rows[1].text and "TypeError" in rows[1].text
+    assert "assets/index-abcdefgh.js" in rows[1].text
+    assert "private" not in rows[1].text and "SECRET" not in rows[1].text and "B12" not in rows[1].text
 
 
 def test_daily_backup_with_pg_dump(client, seeded, tmp_path, monkeypatch):

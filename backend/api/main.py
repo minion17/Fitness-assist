@@ -108,8 +108,11 @@ app = FastAPI(title="Nextly API", lifespan=lifespan)
 @app.exception_handler(Exception)
 async def unexpected_error(request: Request, exc: Exception):
     """Anything not handled: the user gets a plain 500, the owner gets a message from the bot."""
-    log.exception("Unhandled error on %s %s", request.method, request.url.path)
-    await alerts.report(f"API {request.method} {request.url.path}", alerts.describe(exc))
+    # Route templates (not ids/queries) + source locations (not exception body).
+    route = getattr(request.scope.get("route"), "path", None) or "unknown"
+    detail = alerts.describe(exc)
+    log.error("Unhandled error on %s %s: %s", request.method, route, detail)
+    await alerts.report(f"API {request.method} {route}", detail)
     return JSONResponse({"detail": "Ошибка на сервере. Мы уже знаем и разбираемся."}, status_code=500)
 
 
@@ -117,12 +120,20 @@ class ClientError(BaseModel):
     message: str = Field(max_length=500)
     where: str = Field(default="", max_length=120)
     stack: str = Field(default="", max_length=1500)
+    build: str = Field(default="", max_length=80)
 
 
 @app.post("/api/client-error")
 async def client_error(body: ClientError, tg: dict = Depends(telegram_user)):
     """A crash in the Mini App on someone's phone (only from real Telegram users, so it can't be spammed anonymously)."""
-    await alerts.report(f"приложение {body.where or ''}".strip(), f"{body.message}\n{body.stack[:800]}".strip())
+    # Accept legacy bodies but never forward raw JS exceptions, stacks or URLs.
+    kinds = {"TypeError", "ReferenceError", "SyntaxError", "RangeError", "URIError", "EvalError", "Error", "ResourceError", "UnknownError"}
+    candidate = body.message.split(":", 1)[0].strip()
+    kind = candidate if candidate in kinds else "UnknownError"
+    contexts = {"render": "экран", "promise": "promise", "resource": "ресурс", "window": "окно", "экран": "экран", "питание": "питание"}
+    where = contexts.get(body.where, "неизвестно")
+    build = body.build if re.fullmatch(r"assets/index-[A-Za-z0-9_-]{8}\.js", body.build, flags=re.ASCII) else ""
+    await alerts.report(f"приложение {where}", f"{kind}\nСборка: {build}" if build else kind)
     return {"ok": True}
 @app.middleware("http")
 async def timing(request, call_next):
@@ -131,7 +142,8 @@ async def timing(request, call_next):
     response = await call_next(request)
     ms = (time.perf_counter() - started) * 1000
     if ms > SLOW_MS and request.url.path.startswith("/api/"):
-        log.info("slow %s %s %.0f ms", request.method, request.url.path, ms)
+        route = getattr(request.scope.get("route"), "path", None) or "unknown"
+        log.info("slow %s %s %.0f ms", request.method, route, ms)
     return response
 
 

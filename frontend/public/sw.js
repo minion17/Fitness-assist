@@ -14,6 +14,14 @@ const assetPath = p => typeof p === 'string' && /^assets\/[\w.-]+$/.test(p)
 const entryPath = p => assetPath(p) && p.endsWith('.js')
 const htmlResponse = r => r.ok && /text\/html/i.test(r.headers.get('content-type') || '')
 const publicResponse = r => r.ok && !r.redirected && !/text\/html/i.test(r.headers.get('content-type') || '')
+// Cache the static HTML body, not the navigation Response (which can retain a deep-link query URL).
+function anonymousHtml(html, response) {
+  const headers = { 'content-type': 'text/html; charset=utf-8' }
+  for (const name of ['content-security-policy', 'referrer-policy', 'x-content-type-options']) {
+    const value = response.headers.get(name); if (value) headers[name] = value
+  }
+  return new Response(html, { headers })
+}
 function htmlBuild(html) {
   const match = html.match(/<script\b[^>]*\btype=["']module["'][^>]*\bsrc=["']\/(assets\/[\w.-]+\.js)["'][^>]*>/i)
     || html.match(/<script\b[^>]*\bsrc=["']\/(assets\/[\w.-]+\.js)["'][^>]*\btype=["']module["'][^>]*>/i)
@@ -55,7 +63,8 @@ async function cachePublicScript(path) {
 /** Never overwrite the offline HTML with a partially available new build. */
 async function stageShell(response) {
   if (!htmlResponse(response)) return
-  const entry = htmlBuild(await response.clone().text())
+  const html = await response.text()
+  const entry = htmlBuild(html)
   if (!entry) return
   latestSeen = entry
   const shell = await caches.open(SHELL)
@@ -71,7 +80,7 @@ async function stageShell(response) {
     }
     await Promise.all(['/telegram-web-app.js', '/favicon.svg'].map(cachePublicScript))
     if (latestSeen !== entry || (await getManifest()).entry !== entry) return
-    if (latestSeen === entry) await shell.put(PAGE, response)
+    if (latestSeen === entry) await shell.put(PAGE, anonymousHtml(html, response))
   })().catch(() => { /* quota/network failure: retain previous complete shell */ })
   stages.set(entry, stage)
   try { await stage } finally { stages.delete(entry) }
@@ -93,7 +102,8 @@ async function fetchPage(req) {
   } catch {
     const response = await caches.open(SHELL).then(c => c.match(PAGE)) || await caches.open(LEGACY).then(c => c.match(PAGE))
     // Legacy worker could accidentally have kept a non-app page under '/'.
-    return { response: response && htmlResponse(response) && htmlBuild(await response.clone().text()) ? response : Response.error(), preload: Promise.resolve() }
+    const html = response && htmlResponse(response) ? await response.text() : ''
+    return { response: htmlBuild(html) ? anonymousHtml(html, response) : Response.error(), preload: Promise.resolve() }
   }
 }
 async function hashed(req) {
@@ -132,6 +142,8 @@ self.addEventListener('fetch', e => {
     e.waitUntil(task.then(r => r.preload).catch(() => {}))
     return
   }
+  // Public immutable resources have no query string; never keep signed or arbitrary URL variants.
+  if (url.search) return
   if (assetPath(url.pathname.slice(1))) { e.respondWith(hashed(req).catch(() => Response.error())); return }
   if (!url.pathname.startsWith('/emoji/') && !url.pathname.startsWith('/images/') && !['/telegram-web-app.js', '/favicon.svg'].includes(url.pathname)) return
   const media = publicMedia(req)

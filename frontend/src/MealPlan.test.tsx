@@ -338,9 +338,9 @@ it('бюджет подсказывает, на что хватит суммы',
   for (let i = 0; i < 8 && !screen.queryByRole('slider', { name: 'Желаемый бюджет' }); i++) next()
   expect(screen.getByRole('status').textContent).toMatch(/без лимита выходит ≈/)
   fireEvent.click(screen.getByRole('button', { name: /Сбалансированно/ }))
-  expect(screen.getByRole('status').textContent).toMatch(/Норма белка есть|Хватит на любое меню/)
+  expect(screen.getByRole('status').textContent).toMatch(/Найдены варианты близко|Бюджет покрывает|белок может быть ниже/)
   fireEvent.change(screen.getByRole('slider', { name: 'Желаемый бюджет' }), { target: { value: '300' } })
-  expect(screen.getByRole('status').textContent).toMatch(/Дешевле ≈ .* не собрать/)
+  expect(screen.getByRole('status').textContent).toMatch(/В проверенных вариантах минимум ≈/)
 })
 
 it('в семье можно указать детей, их число не больше остальных', () => {

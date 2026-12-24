@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ABSENT, ALLERGY_CHIPS, budgetRange, CHILD, cookedFor, createMealPlan, whyDish, forWhom, DISLIKE_CHIPS, rebuildDay, replaceMeal, reshuffle, replacementOptions, retime, SNACK_FROM, swapIngredient, swapOptions, tagsOf, trainingFactors, type MealPlan } from './mealPrototype'
+import { ABSENT, ALLERGY_CHIPS, budgetRange, CHILD, cookedFor, cookingAmounts, createMealPlan, whyDish, forWhom, DISLIKE_CHIPS, rebuildDay, replaceMeal, reshuffle, replacementOptions, retime, SNACK_FROM, swapIngredient, swapOptions, tagsOf, trainingFactors, type MealPlan } from './mealPrototype'
 import { BUY, INGREDIENTS, packOf, RECIPES, toBuy } from './mealCatalog'
 
 describe('подбор блюд', () => {
@@ -489,4 +489,26 @@ it('замена ингредиента в повторной порции из�
   const next=swapIngredient(input,plan,1,m,from,to)
   expect(next.days[1].meals[m].ingredients.some(i=>i.productId===to)).toBe(true)
   expect(next.days[0].meals.find(m=>m.meal==='dinner')!.ingredients.some(i=>i.productId===to)).toBe(true)
+})
+
+
+it('количество на всю готовку считает фактические разные порции взрослых и детей',()=>{
+  const input={days:3,calories:2000,allergies:'',disliked:'',liked:'',cookingMode:'daily' as const,persons:3,children:1,sharedMeals:['dinner'] as const}
+  const plan=createMealPlan(input,[],new Map([['0:dinner','chicken-rice']]))
+  const i=plan.days[0].meals.findIndex(m=>m.meal==='dinner'),j=plan.days[1].meals.findIndex(m=>m.meal==='lunch')
+  const a=cookingAmounts(plan,0,i,input),b=cookingAmounts(plan,1,j,input)
+  expect(a).toEqual(b)
+  expect(a.meals).toBe(2)
+  expect(a.portions).toBe(3.6)
+  for(const item of a.ingredients){const total=[plan.days[0].meals[i],plan.days[1].meals[j]].reduce((sum,m)=>sum+m.ingredients.filter(x=>x.productId===item.productId).reduce((n,x)=>n+x.grams*m.portions,0),0)
+    expect(item.grams).toBe(Math.ceil(total-1e-9))}
+})
+
+it('автоматическое увеличение рациона не раздувает вес концентрированных добавок и масла',()=>{
+  const input={days:1,calories:5000,allergies:'',disliked:'',liked:'',dietary:'vegan' as const}
+  const plan=createMealPlan(input,[],new Map([['0:snack','soy-protein-shake'],['0:breakfast','oats-soy-protein']]))
+  const portions=plan.days[0].meals.flatMap(m=>m.ingredients)
+  expect(portions.filter(i=>i.productId==='soyProtein').length).toBe(2)
+  expect(portions.filter(i=>i.productId==='soyProtein').every(i=>i.grams<=35)).toBe(true)
+  expect(portions.filter(i=>i.productId==='oil').every(i=>i.grams<=25)).toBe(true)
 })

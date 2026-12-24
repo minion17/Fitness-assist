@@ -1,6 +1,7 @@
 import { Icon } from './icons'
 import { useEffect, useRef, useState } from 'react'
-import { forWhom, whyDish, type MealPlan, type PlanInput } from './mealPrototype'
+import { forWhom, whyDish, type MealPlan, type PlanInput, type cookingAmounts } from './mealPrototype'
+import { ingredientWeightState } from './mealCatalog'
 import './MealDay.css'
 import { useBack } from './back'
 import { Chevron } from './ui'
@@ -11,12 +12,15 @@ type Meal = Day['meals'][number]
 export const labels = { breakfast: 'Завтрак', lunch: 'Обед', snack: 'Перекус', dinner: 'Ужин' }
 type Option = { meal: Meal; plan: MealPlan }
 
-export function RecipeCard({ meal, batch = false, error, onClose, options, onPick, swaps, onSwap }: {
+type CookingAmounts=ReturnType<typeof cookingAmounts>
+
+export function RecipeCard({ meal, batch = false, error, onClose, options, onPick, swaps, onSwap, cookingAmounts }: {
   meal: Meal; batch?: boolean; error?: string; onClose: () => void
   options?: () => Option[] // other dishes for this meal, best first: shown on «Заменить блюдо»
   onPick?: (plan: MealPlan) => void
   swaps?: (productId: string) => { id: string; name: string }[] // what an ingredient can be swapped for
   onSwap?: (from: string, to: string) => void
+  cookingAmounts?:CookingAmounts
 }) {
   const [swapping, setSwapping] = useState<string | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -44,7 +48,7 @@ export function RecipeCard({ meal, batch = false, error, onClose, options, onPic
       <DishPhoto className="plan-recipe-cover" id={meal.id} name={meal.name} alt={`Пример блюда: ${meal.name}`} />
       <div className="plan-recipe-body">
         <span className="plan-slot">{labels[meal.meal]}{forWhom(meal) && ` · ${forWhom(meal)}`}{meal.minutes ? ` · ${meal.minutes} мин` : ''}</span>
-        {meal.repeat && <p className="sub">{meal.meal === 'lunch' && !batch ? 'Это вчерашний ужин: его готовили на 2 порции.' : 'Приготовлено заранее, вместе с партией.'}</p>}
+        {meal.repeat && <p className="sub">{meal.meal === 'lunch' && !batch ? 'Это блюдо из вчерашней готовки.' : 'Приготовлено заранее, вместе с партией.'}</p>}
         <h2 id="plan-recipe-title">{meal.name}</h2>
         <dl className="plan-nutrients" aria-label="КБЖУ одной порции">
           {[[meal.nutrition.kcal, 'ккал'], [meal.nutrition.protein_g, 'белки, г'], [meal.nutrition.fat_g, 'жиры, г'], [meal.nutrition.carbs_g, 'углеводы, г']].map(([value, label]) =>
@@ -54,12 +58,17 @@ export function RecipeCard({ meal, batch = false, error, onClose, options, onPic
           {meal.ingredients.map(i => {
             const alternatives = swaps && onSwap ? swaps(i.productId) : []
             return <div key={i.productId ?? i.product} className="ingredient-row">
-              <span>{i.product}</span><span>{i.grams} г{alternatives.length > 0 && <button className="link ingredient-swap" aria-expanded={swapping === i.productId}
+              <span>{i.product}{ingredientWeightState(i.productId)&&<small className="ingredient-weight-state">{ingredientWeightState(i.productId)}</small>}</span><span>{i.grams} г{alternatives.length > 0 && <button className="link ingredient-swap" aria-expanded={swapping === i.productId}
                 aria-label={`Заменить: ${i.product}`} onClick={() => setSwapping(swapping === i.productId ? null : i.productId)}>заменить</button>}</span>
               {swapping === i.productId && <span className="ingredient-swaps" role="group" aria-label={`Чем заменить: ${i.product}`}>
                 {alternatives.map(a => <button key={a.id} className="chip" onClick={() => { onSwap!(i.productId, a.id); setSwapping(null) }}>{a.name}</button>)}</span>}
             </div>
           })}
+          {cookingAmounts&&(cookingAmounts.portions>1||cookingAmounts.meals>1)&&<details className="recipe-batch-amounts">
+            <summary>На всю готовку · {cookingAmounts.portions.toLocaleString('ru-RU')} взр. порц.</summary>
+            <p className="sub">Сумма по {cookingAmounts.meals} {cookingAmounts.meals===1?'приёму':'приёмам'} пищи с учётом числа людей и детских порций.</p>
+            {cookingAmounts.ingredients.map(i=><div className="ingredient-row" key={i.productId}><span>{i.product}{ingredientWeightState(i.productId)&&<small className="ingredient-weight-state">{ingredientWeightState(i.productId)}</small>}</span><span>{i.grams} г</span></div>)}
+          </details>}
           {meal.swaps?.map(w => <p key={w.from} className="sub">Вместо «{w.from}» — «{w.to}». Если готовится по-другому, время смотри на упаковке.</p>)}
         </section>
         <section className="meal-result-steps"><h3>Как приготовить</h3><ol>{steps.map((text, i) => <li key={i}>{text}</li>)}</ol></section>
@@ -82,13 +91,14 @@ export function RecipeCard({ meal, batch = false, error, onClose, options, onPic
 /** A dish cooked today and how many meals it makes (today's and the portions kept for later ones). */
 export type Cook = { name: string; minutes?: number; meals: number }
 
-export default function MealDay({ day, batch, error, options, onPick, onBack, onClearError, onRebuild, cooking = [], swaps, onSwap, input = null, locked, onLock }: {
+export default function MealDay({ day, batch, error, options, onPick, onBack, onClearError, onRebuild, cooking = [], swaps, onSwap, input = null, locked, onLock, amounts }: {
   day: Day; batch: boolean; error: string; options: (index: number) => Option[]; onPick: (plan: MealPlan) => void; onBack: () => void; onClearError: () => void
   onRebuild?: () => void // every dish of the day swapped at once
   cooking?: Cook[]
   swaps?: (productId: string) => { id: string; name: string }[]
   onSwap?: (index: number, from: string, to: string) => void
   input?: PlanInput | null // for «почему это блюдо»
+  amounts?: (index:number)=>CookingAmounts
   locked?: (slot: Meal['meal']) => boolean; onLock?: (slot: Meal['meal']) => void // 🔒: «Перемешать» keeps the dish
 }) {
   useBack(onBack)
@@ -118,7 +128,7 @@ export default function MealDay({ day, batch, error, options, onPick, onBack, on
     {onRebuild && <p className="sub">Все блюда дня заменятся другими. Если ужин был на 2 порции или из партии, он поменяется и в соседних днях.</p>}
     {active !== null && <RecipeCard meal={day.meals[active]} batch={batch} error={error}
       onClose={() => { setActive(null); onClearError() }} options={() => options(active)} onPick={onPick}
-      swaps={swaps} onSwap={onSwap && ((from, to) => onSwap(active, from, to))} />}
+      cookingAmounts={amounts?.(active)} swaps={swaps} onSwap={onSwap && ((from, to) => onSwap(active, from, to))} />}
   </div>
 }
 
@@ -132,6 +142,6 @@ function CookingPlan({ cooking }: { cooking: Cook[] }) {
     <h2>Готовка сегодня</h2>
     <ol>{order.map((c, i) => <li key={c.name}><strong>{c.name}</strong>
       <small>{c.minutes ? `${c.minutes} мин · ` : ''}{c.meals > 1 ? `на ${c.meals} ${c.meals < 5 ? 'приёма' : 'приёмов'} пищи` : 'на сейчас'}{i === 0 && order.length > 1 ? ' · начни с него, остальное — пока готовится' : ''}</small></li>)}</ol>
-    {kept > 0 && <p className="sub">Отложи {kept} {kept === 1 ? 'порцию в контейнер' : kept < 5 ? 'порции в контейнеры' : 'порций в контейнеры'}, когда остынет.{far ? ' Что съешь позже чем через 3 дня — в морозилку.' : ''}</p>}
+    {kept > 0 && <p className="sub">Разложи по контейнерам на {kept} {kept === 1 ? 'следующий приём пищи' : kept < 5 ? 'следующих приёма пищи' : 'следующих приёмов пищи'}, когда остынет.{far ? ' Что съешь позже чем через 3 дня — в морозилку.' : ''}</p>}
   </section>
 }

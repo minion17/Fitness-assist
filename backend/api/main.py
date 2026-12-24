@@ -37,6 +37,7 @@ from backend.core.programs import recommend, training_level, EQUIPMENT as QUESTI
 from backend.api.ai import router as ai_router
 from backend.api.daily import router as daily_router
 from backend.api.sleep_diary import router as sleep_diary_router
+from backend.api.health_diary import router as health_diary_router
 from backend.api.monthly import router as monthly_router
 from backend.api.wrap import router as wrap_router
 from backend.api.fasting import router as fasting_router
@@ -1692,6 +1693,7 @@ app.include_router(intake_router)
 app.include_router(feedback_router)
 app.include_router(daily_router)
 app.include_router(sleep_diary_router)
+app.include_router(health_diary_router)
 app.include_router(wrap_router)
 app.include_router(monthly_router)
 app.include_router(fasting_router)

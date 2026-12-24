@@ -789,3 +789,15 @@ class Feedback(Base):
     text: Mapped[str] = mapped_column(Text)
     product_id: Mapped[int | None] = mapped_column(ForeignKey("products.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class HealthDiaryRecord(Base):
+    """Local synthetic diary, isolated by owner. Never include in trainer/report queries."""
+    __tablename__ = 'health_diary_records'
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'), primary_key=True)
+    consent_version: Mapped[str] = mapped_column(String(32))
+    consent_id: Mapped[str] = mapped_column(String(36))
+    consent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    labs: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)
+    supplements: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)
+    intakes: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)

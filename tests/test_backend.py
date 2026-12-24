@@ -2401,8 +2401,33 @@ def test_bot_splits_food_text():
     assert WEIGHT.match(spoken("Вес, 76,4 кг.")) and spoken("Гречка 150 г и курица 200 г.") == "Гречка 150 г, курица 200 г"
     assert spoken("Кофе, 2 яйца.") == "Кофе, 2 яйца"  # a list stays a list
     assert split_food("гречка 150, 2 яйца") == [("гречка", 150, "g", None), ("яйца", None, None, 2)]
+    assert split_food("омлет из 2 яиц, кофе") == [("омлет", 120, "g", None), ("кофе", None, None, None)]  # the bot's own example
+    assert split_food("съел тарелку борща и кусок хлеба") == [("борща", None, None, None), ("хлеба", None, None, None)]
+    assert split_food("на завтрак два яйца и чашка кофе") == [("яйца", None, None, 2), ("кофе", 200, "ml", None)]
+    assert split_food("2 столовые ложки мёда") == [("меда", 30, "g", None)]
+    assert split_food("кофе с молоком и банан", keep=("кофе с молоком",)) == [("кофе с молоком", None, None, None), ("банан", None, None, None)]
     assert unpack(pack([1, 35, 36, 123456789])) == [1, 35, 36, 123456789]
     assert [guess_meal(h) for h in (8, 13, 17, 20, 2)] == ["breakfast", "lunch", "snack", "dinner", "snack"]
+
+
+def test_bot_logs_its_own_example_without_ai(client, seeded):
+    """«омлет из 2 яиц, кофе» from the lunch reminder, on a server with no AI key."""
+    import random
+
+    from backend.bot import chat
+
+    tg_id = random.randint(3 * 10**9, 4 * 10**9)
+    h = {"Authorization": f"tma {make_init_data({**USER, 'id': tg_id})}"}
+    client.put("/api/profile", headers=h, json=PROFILE)
+    for name, kcal in (("Омлет", 154), ("Кофе", 2), ("Рис сухой", 350), ("Рис варёный", 130)):
+        r = client.post("/api/products", headers=h, json={"name": name, "kcal": kcal, "protein_g": 1, "fat_g": 0, "carbs_g": 1})
+        assert r.status_code == 200, r.text
+    log: list = []
+    client.portal.call(chat.any_text, FakeMsg(tg_id, "омлет из 2 яиц, кофе", log))
+    assert "записал ✓" in log[-1][0] and "обычной порции" in log[-1][0]
+    client.portal.call(chat.any_text, FakeMsg(tg_id, "рис 150", log))
+    got = [(i["product"]["name"], i["amount_g"]) for i in client.get("/api/food-logs", headers=h).json()["items"]]
+    assert sorted(got) == [("Кофе", 200), ("Омлет", 120), ("Рис варёный", 150)]  # boiled rice, not the dry one
 
 
 def test_bot_chat_food_water_weight_today(client, seeded, monkeypatch):

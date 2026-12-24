@@ -159,13 +159,59 @@ SPLIT = re.compile(r"\s*(?:,(?=\s)|(?<!\d),|,(?!\d)|;|\n|\s+и\s+|\s+с\s+|\s+с
 AMOUNT = re.compile(r"(\d+(?:[.,]\d+)?)\s*(кг|килограмм\w*|г|гр|грамм\w*|g|мл|ml|л|литр\w*)(?![а-яa-z])\.?", re.I)
 COUNT = re.compile(r"(?:^|\s)(\d+(?:[.,]\d+)?)\s*(?:шт\w*\.?)?(?:\s|$)", re.I)
 
+PLAIN_SPLIT = re.compile(SPLIT.pattern.replace(r"|\s+с\s+|\s+со\s+", ""), re.I)  # keeps «кофе с молоком» in one piece
+LEAD = re.compile(r"^(?:(?:я|мы|ещ[её]|сегодня|сейчас|потом|утром|дн[её]м|вечером|на\s+(?:завтрак|обед|ужин|перекус)|(?:съ|по)?ел[аи]?|(?:вы)?пил[аи]?|был[аои]?)\b[\s:—-]*)+", re.I)
+NUMBERS = {"пол": .5, "половина": .5, "половину": .5, "полтора": 1.5, "полторы": 1.5, "один": 1, "одна": 1, "одно": 1, "одну": 1, "пара": 2, "пару": 2,
+           "два": 2, "две": 2, "двух": 2, "три": 3, "трех": 3, "четыре": 4, "четырех": 4, "пять": 5, "пяти": 5, "шесть": 6}
+NUMBER = re.compile(rf"\b({'|'.join(sorted(NUMBERS, key=len, reverse=True))})\b", re.I)
+EGGS = re.compile(r"\s+из\s+(\d+)\s*(?:-?х\s+)?яиц\w*", re.I)  # «омлет из 2 яиц»
+EGG_DISH_G = 60  # an egg with its share of milk
+# «чашка кофе», «кусок хлеба»: amount and unit; None = pieces or usual portions of that food
+MEASURES = {"тарелк": None, "порци": None, "миск": None, "кусо": None, "куск": None, "ломт": None, "чашк": (200, "ml"), "чашеч": (200, "ml"), "кружк": (300, "ml"),
+            "стакан": (200, "ml"), "бокал": (150, "ml"), "бутыл": (500, "ml"), "столов": (15, "g"), "чайн": (5, "g"), "ложк": (15, "g"), "горст": (30, "g")}
+MEASURE = re.compile(rf"(?:^|\s)({'|'.join(MEASURES)})[а-яё]*(?:\s+лож[а-яё]+)?(?=\s)", re.I)
+# shortcut: usual portions in grams by the start of the dish's name, for a phrase without grams and no AI to estimate it
+USUAL = {"кофе": 200, "капуч": 250, "латте": 300, "американо": 200, "эспресс": 40, "какао": 250, "чай": 250, "сок": 200, "морс": 200, "компот": 200, "молок": 200,
+         "кефир": 250, "ряженк": 250, "смузи": 300, "кола": 330, "пиво": 500, "вино": 150, "омлет": 120, "яичниц": 110, "глазунь": 110, "каш": 250, "овсян": 250, "гречк": 200,
+         "рис": 200, "макарон": 200, "паст": 200, "пюре": 200, "картоф": 200, "картош": 200, "плов": 250, "булгур": 200, "суп": 300, "борщ": 300, "щи": 300, "солянк": 300, "окрошк": 300,
+         "салат": 200, "винегрет": 200, "оливье": 200, "пельмен": 250, "вареник": 250, "пицц": 150, "шаурм": 350, "бургер": 250, "куриц": 150, "курин": 150, "индейк": 150,
+         "говядин": 150, "свинин": 150, "рыб": 150, "лосос": 150, "творог": 180, "йогурт": 150, "сырник": 150, "сырок": 45, "сыр": 30, "колбас": 40, "ветчин": 40, "хлеб": 30, "сливоч": 10, "масло": 10, "сметан": 20,
+         "медов": 100, "мед": 15, "варень": 20, "сахар": 5, "шоколад": 25, "печенье": 30, "печень": 150, "орех": 30, "миндал": 30, "мороженое": 80, "торт": 100}
+FORMS = {"чая": "чай", "чаю": "чай", "яиц": "яйцо", "масло": "сливочное масло", "маслом": "сливочное масло", "масла": "сливочное масло"}  # too short or irregular for the search's stems
+COOKED = re.compile(r"рис|гречк|греч|макарон|паст|спагетти|булгур|кускус|перлов|пшен|овсян|каш|киноа|чечевиц")  # eaten boiled, weighed boiled
 
-def split_food(text: str) -> list[tuple[str, float | None, str | None, float | None]]:
-    """"гречка 150 г, 2 яйца" -> [(name, amount, unit, count)]: unit "g" or "ml", count = pieces."""
+
+def dry(name: str, p: dict) -> bool:
+    """The catalog's dry groats for someone who ate the boiled dish: 3 times the calories."""
+    return bool(COOKED.match(norm(name))) and p["kcal"] > 250 and "сух" not in norm(name)
+
+
+def same_dish(a: str, b: str) -> bool:
+    return [stem(w) for w in norm(a).split()] == [stem(w) for w in norm(b).split()]
+
+
+def usual_grams(name: str) -> float | None:
+    return next((g for k, g in USUAL.items() if norm(name).startswith(k)), None)
+
+
+def split_food(text: str, keep: tuple[str, ...] = ()) -> list[tuple[str, float | None, str | None, float | None]]:
+    """"гречка 150 г, 2 яйца" -> [(name, amount, unit, count)]: unit "g" or "ml", count = pieces.
+    `keep`: dishes whose own «с» doesn't split them («кофе с молоком»)."""
     out = []
-    for part in SPLIT.split(text.strip()):
+    for part in (q for p in PLAIN_SPLIT.split(text.strip()) for q in ([p] if any(k in norm(p) for k in keep) else SPLIT.split(p))):
+        part = LEAD.sub("", part)
+        part = NUMBER.sub(lambda x: f"{NUMBERS[x[1].lower()]:g}", part.replace("ё", "е"))
         amount = unit = count = None
+        if eggs := EGGS.search(part):
+            part = f"{part[:eggs.start()]}{part[eggs.end():]} {EGG_DISH_G * int(eggs[1])} г"
         m = AMOUNT.search(part)
+        if not m and (cup := MEASURE.search(part)):
+            size = MEASURES[next(k for k in MEASURES if cup[1].lower().startswith(k))]
+            part = part[:cup.start()] + " " + part[cup.end():]
+            if size:
+                c = COUNT.search(part)
+                part = COUNT.sub(" ", part, count=1) + f" {size[0] * (float(c[1].replace(',', '.')) if c else 1):g} {'мл' if size[1] == 'ml' else 'г'}"
+                m = AMOUNT.search(part)
         if m:
             amount = float(m[1].replace(",", "."))
             u = m[2].lower()
@@ -187,6 +233,7 @@ def split_food(text: str) -> list[tuple[str, float | None, str | None, float | N
                 part = part[:c.start()] + " " + part[c.end():]
         name = re.sub(r"[^\w\s%-]", " ", part).strip()
         name = re.sub(r"\s+", " ", name)
+        name = FORMS.get(name.lower(), name)
         if len(name) >= 2:
             out.append((name, amount, unit, count))
         elif amount is not None and out and out[-1][1] is None and out[-1][3] is None:
@@ -194,37 +241,51 @@ def split_food(text: str) -> list[tuple[str, float | None, str | None, float | N
     return out
 
 
-async def find_local(session, tg: dict, text: str) -> tuple[list[DraftItem] | None, bool]:
+async def find_local(session, tg: dict, text: str) -> tuple[list[DraftItem] | None, bool, bool]:
     """The catalog alone (no AI, free and instant) when every part is a known product with an amount we can work out.
     `sure`: every pick is the product's exact name or one this user has eaten before; otherwise the AI picks better
-    ("рис" is boiled rice, not the first rice in the catalog), and these picks are only the fallback."""
+    ("рис" is boiled rice, not the first rice in the catalog), and these picks are only the fallback.
+    `guessed`: some portion is a usual one, not the user's number."""
     from backend.api.main import search_products
 
-    parts = split_food(text)
+    dishes = []  # «омлет с сыром» is one dish of the catalog, «гречка с котлетой» are two
+    for name, *_ in split_food(text, keep=("",)):
+        if re.search(r"\s(?:с|со)\s", name) and any(same_dish(p["name"], name) for p in await search_products(
+                q=name[:100], quiet=True, tg=tg, session=session)):
+            dishes.append(norm(name))
+    parts = split_food(text, keep=tuple(dishes))
     if not parts or len(parts) > 12:
-        return None, False
+        return None, False, False
     user = await get_or_create_user(tg, session)
     eaten = set(await session.scalars(select(FoodLog.product_id).where(FoodLog.user_id == user.id).distinct()))
-    items, sure = [], True
+    items, sure, guessed = [], True, False
     for name, amount, unit, count in parts:
         found = await search_products(q=name[:100], quiet=True, tg=tg, session=session)  # their own products and history first
         mine = [p for p in found if p.get("id")]
         first = stem(norm(name).split()[0])[:4]
-        p = next((p for p in mine if any(w.startswith(first) for w in norm(p["name"]).split())), None)
+        named = [p for p in mine if any(w.startswith(first) for w in norm(p["name"]).split())]
+        # «масло» is butter before «Тосты с маслом», «рис» is boiled rice before «Рис с овощами»; otherwise the search's order
+        p = min((p for p in named if not dry(name, p)), default=None, key=lambda p: (
+            not norm(p["name"]).startswith(first), bool(COOKED.match(norm(name))) and "варен" not in norm(p["name"]), " с " in p["name"] and " с " not in name))
         if p is None:
-            return None, False
+            return None, False, False
         sure = sure and (p["id"] in eaten or norm(p["name"]) == norm(name))
+        usual = usual_grams(name)
         if amount is not None:
             grams = amount * (p["ml_g"] or 1) if unit == "ml" else amount
+        elif count is None and usual and p["piece_g"] and p["piece_g"] * 2 <= usual:
+            grams, sure, guessed = usual, False, True  # «пельмени» is a plate of them, not one
         elif p["piece_g"]:
             grams = p["piece_g"] * (count or 1)
         elif p["portion_g"]:
             grams = p["portion_g"] * (count or 1)
+        elif usual:
+            grams, sure, guessed = usual * (count or 1), False, True  # "сыр" without grams: the AI estimates better, this is for when it can't
         else:
-            return None, False  # "сыр" without grams: let the AI estimate a portion
+            return None, False, False
         items.append(DraftItem(product_id=p["id"], name=p["name"][:200], grams=round(min(3000, max(1, grams)), 1),
                                kcal_100g=p["kcal"], protein_100g=p["protein_g"], fat_100g=p["fat_g"], carbs_100g=p["carbs_g"]))
-    return items, sure
+    return items, sure, guessed
 
 
 def draft_items(draft: dict) -> list[DraftItem]:
@@ -315,7 +376,7 @@ async def log_food(message: Message, text: str = "", image: dict | None = None, 
         meal = asked or (card[1] if card else guess_meal(clock.now().hour))
         if card and card[1] != meal:
             card = None  # "Записать ужин" while a lunch card is open: a new card
-        items, sure = (None, False) if image else await find_local(session, tgd(message.from_user), text)
+        items, sure, guessed = (None, False, False) if image else await find_local(session, tgd(message.from_user), text)
         note = ""
         if not sure and (image or items is None or Settings().anthropic_api_key):
             content = [image, {"type": "text", "text": "Что на фото и сколько примерно грамм?" + (f" Подпись: {text}" if text else "")}] \
@@ -333,7 +394,9 @@ async def log_food(message: Message, text: str = "", image: dict | None = None, 
                     return
                 draft = None  # AI unavailable or out of quota: the catalog's picks are still a good answer
             if draft is not None:
-                items, note = draft_items(draft), draft["note"]
+                items, note, guessed = draft_items(draft), draft["note"], False
+        if guessed:
+            note = "Граммы взял по обычной порции. Не так? Напиши, например «кофе было 300»"
         if heard:  # a voice message: what it was heard as, so a mishearing is seen at once and not taken for a wrong product
             note = f"Услышал: «{text}»" + (f". {note}" if note else "")
             if not items:

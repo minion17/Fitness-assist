@@ -16,6 +16,10 @@ import { StreakSheet } from './StreakSheet'
 import { nextDay, type FoodDay, type Program, type WorkoutLog } from './types'
 import { Icon, type IconName } from './icons'
 import { haptic } from './haptics'
+import { tgUser } from './telegram'
+import { SupplementTodayPage } from './SupplementToday'
+import type { Habit } from './Habits'
+import { isSupplementHabitTitle, useHealthPreview } from './healthPreviewState'
 
 export type Water = { ml: number; goal_ml: number }
 export type WeekDay = { date: string; kcal: number; water_ml: number; workouts: number; goal?: number } // goal: that day's norm
@@ -179,6 +183,7 @@ export default function Home(props: {
   onFaq?: () => void
   onHabits?: () => void
   habitsDone?: [number, number] // done, total: they count in the day's ring
+  habits?: Habit[] // allows local-only derived habit to replace a legacy manual duplicate
   weight?: React.ReactNode // quick weigh-in, below the day's main cards
   repeat?: { title: string; kcal: number; run: () => void } | null
   usual?: { meal: string; title: string; kcal: number; run: () => void } | null // "Как обычно": the usual meal in one tap
@@ -197,7 +202,14 @@ export default function Home(props: {
   const foodProgress = foodRatio < 0.9 ? foodRatio : foodRatio <= 1.1 ? 1 : Math.max(0, 2.1 - foodRatio)
   const waterProgress = water.goal_ml > 0 ? Math.min(1, Math.max(0, water.ml / water.goal_ml)) : 0
   // the day's ring: food (in the norm = full; over it costs), water, habits (if any), a workout done today (rest days don't cost)
-  const [hDone, hTotal] = props.habitsDone ?? [0, 0]
+  const [realHabitsDone, realHabitsTotal] = props.habitsDone ?? [0, 0]
+  const supplementDevId = props.canEdit ? tgUser?.id : undefined
+  const supplement = useHealthPreview(supplementDevId)
+  const [supplementOpen, setSupplementOpen] = useState(false)
+  useEffect(()=>{if(!supplement.total)setSupplementOpen(false)},[supplement.total])
+  const displayedHabits = supplement.total > 0 && props.habits ? props.habits.filter(h=>!isSupplementHabitTitle(h.title)) : null
+  const hDone = (displayedHabits?displayedHabits.filter(h=>h.done).length:realHabitsDone) + (supplement.habitDone ? 1 : 0)
+  const hTotal = (displayedHabits?displayedHabits.length:realHabitsTotal) + (supplement.total > 0 ? 1 : 0)
   const [todayIso] = useState(() => new Date().toLocaleDateString('sv-SE'))
   const trained = props.logs.some((l) => l.completed_at && new Date(l.completed_at).toLocaleDateString('sv-SE') === todayIso)
   const parts = [
@@ -208,7 +220,11 @@ export default function Home(props: {
   ]
   const progress = Math.round((parts.reduce((n, p) => n + p.value, 0) / parts.length) * 100)
   const [streakOpen, setStreakOpen] = useState(false)
-  const [moment, closeMoment] = useMoment(progress, props.streak, !!props.loading, todayIso)
+  // The demo habit participates in the screen's preview ring only. Do not write
+  // local milestone state or trigger a real celebration because of mock health records.
+  const realParts = parts.filter(p=>p.label!=='Привычки').concat(realHabitsTotal?[{label:'Привычки',value:realHabitsDone/realHabitsTotal}]:[])
+  const realProgress = Math.round(realParts.reduce((n,p)=>n+p.value,0)/realParts.length*100)
+  const [moment, closeMoment] = useMoment(realProgress, props.streak, !!props.loading, todayIso)
   const shownProgress = Math.round(useCountUp(props.loading ? 0 : progress))
   const shownKcal = useCountUp(day.totals.kcal)
   const shownWater = useCountUp(water.ml)
@@ -236,11 +252,12 @@ export default function Home(props: {
         : foodRatio > 1.1 ? `Перебор на ${fmt(Math.round(day.totals.kcal - goal * 1.1))} ккал. Завтра вернёмся в свой ритм.` : 'Калории в норме.' },
     { label: 'Вода', pct: Math.round(waterProgress * 100), text: `${liters(water.ml)} из ${liters(water.goal_ml)} л`,
       hint: waterProgress < 1 ? `Ещё ${liters(Math.ceil((water.goal_ml - water.ml) / 50) * 50)} л, это около ${Math.ceil((water.goal_ml - water.ml) / portion)} порц. по ${portion} мл.` : 'Норма воды выполнена.' },
-    ...(hTotal ? [{ label: 'Привычки', pct: Math.round((hDone / hTotal) * 100), text: `${hDone} из ${hTotal}`, hint: hDone < hTotal ? 'Отметь выполненные в разделе «Мои привычки».' : 'Все привычки на сегодня отмечены.' }] : []),
+    ...(hTotal ? [{ label: 'Привычки', pct: Math.round((hDone / hTotal) * 100), text: `${hDone} из ${hTotal}`, hint: hDone < hTotal ? (supplement.total>0&&!supplement.habitDone ? 'БАДы отмечай по приёмам на главной. Остальные привычки — в разделе «Мои привычки».' : 'Отметь выполненные в разделе «Мои привычки».') : 'Все привычки на сегодня отмечены.' }] : []),
     { label: 'Тренировка', pct: trained ? 100 : null, text: trained ? 'выполнена' : restDay ? 'день отдыха' : next ? next.day_name : 'не выбрана',
       hint: trained ? 'Засчитана в процент дня.' : restDay ? 'Сегодня отдых, процент он не снижает.' : 'Появится в расчёте, когда закончишь тренировку.' },
   ]
   const openStreak = () => setStreakOpen(true)
+  if(supplementOpen&&supplement.total>0&&supplementDevId!==undefined)return <SupplementTodayPage devId={supplementDevId} onBack={()=>setSupplementOpen(false)}/>
 
   return (
     <>
@@ -290,6 +307,7 @@ export default function Home(props: {
         </DayMenuRow>
         <DayPanel open={waterOpen}><WaterCard water={water} canEdit={props.canEdit} onWater={props.onWater} onPortion={choosePortion} /></DayPanel>
         <DayMenuRow label="Тренировки" icon="dumbbell" value={props.loading ? '…' : trained ? 'Выполнено' : restDay ? 'День отдыха' : next ? next.day_name : 'Выбрать программу'} onClick={props.onWorkouts} />
+        {supplement.total > 0 && <DayMenuRow label="БАДы" icon="heart" value={<b>{supplement.done} / {supplement.total}</b>} ratio={supplement.done / supplement.total} onClick={()=>setSupplementOpen(true)} />}
         {props.onHabits && <DayMenuRow label="Привычки" icon="check" value={hTotal ? <b>{hDone} / {hTotal}</b> : 'Добавить'} ratio={hTotal ? hDone / hTotal : undefined} onClick={props.onHabits} />}
       </section>
 

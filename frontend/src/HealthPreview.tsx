@@ -5,42 +5,17 @@ import { Icon, type IconName } from './icons'
 import { Chevron, Sheet } from './ui'
 import { Mascot } from './Mascot'
 import './HealthPreview.css'
+import SupplementToday from './SupplementToday'
+import { SLOTS, type Lab, type Slot, type SupplementPlan, type LegacySupplement, type Diary, isPlan, canHealthPreview, emptyHealth, updateHealth, useHealthPreview } from './healthPreviewState'
 
-type Lab = { id: string; marker: string; day: string; value: number; unit: string; reference: string }
-const SLOTS = [ ['morning','Утро','sunrise'], ['day','День','sun'], ['evening','Вечер','moon'], ['night','Ночь','star'] ] as const
-type Slot = typeof SLOTS[number][0]
-type SupplementPlan = { id: string; name: string; dose: string; slots: Slot[] }
-type LegacySupplement = { id: string; name: string; dose: string; day: string; time: string }
-type Supplement = SupplementPlan | LegacySupplement
-function isPlan(s: Supplement): s is SupplementPlan { return 'slots' in s && Array.isArray(s.slots) }
-function validSupplement(x: Supplement): boolean {
-  return typeof x?.id === 'string' && typeof x.name === 'string' && typeof x.dose === 'string' && (isPlan(x) ? x.slots.length>0 && x.slots.every(slot=>SLOTS.some(([key])=>key===slot)) : typeof x.day==='string'&&typeof x.time==='string')
-}
-type Diary = { consent: boolean; labs: Lab[]; supplements: Supplement[] }
 type Part = 'labs' | 'supplements'
 type PendingDeletion = { id: string; kind: Part } | 'all' | 'revoke'
 
-const empty = (): Diary => ({ consent: false, labs: [], supplements: [] })
 const today = () => new Date().toLocaleDateString('sv-SE')
 const formatDay = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' })
 const formatNum = (n: number) => n.toLocaleString('ru-RU', { maximumFractionDigits: 8 })
 const id = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`
-const key = (devId: number) => `nextly-health-preview-v1:${devId}`
 const labKey = (lab: Pick<Lab, 'marker' | 'unit'>) => JSON.stringify([lab.marker.trim().toLocaleLowerCase('ru-RU'), lab.unit.trim()])
-const canPreview = (devId: number) => Number.isInteger(devId) && devId >= -1000 && devId <= -1 && ['127.0.0.1', 'localhost', '[::1]'].includes(window.location.hostname)
-const read = (devId: number): Diary => {
-  try {
-    const stored = JSON.parse(sessionStorage.getItem(key(devId)) ?? 'null')
-    if (stored?.consent === true && Array.isArray(stored.labs) && Array.isArray(stored.supplements)) {
-      return {
-        consent: true,
-        labs: stored.labs.filter((x: Lab) => typeof x?.id === 'string' && typeof x.marker === 'string' && typeof x.unit === 'string' && typeof x.reference === 'string' && typeof x.day === 'string' && Number.isFinite(x.value)),
-        supplements: stored.supplements.filter(validSupplement),
-      }
-    }
-  } catch { /* preview also works in private mode */ }
-  return empty()
-}
 
 function LabForm({ onAdd, onCancel }: { onAdd: (lab: Lab) => void; onCancel: () => void }) {
   const [marker, setMarker] = useState('')
@@ -125,31 +100,29 @@ function Confirm({ description, onConfirm, onCancel }: { description: string; on
 }
 
 function HealthDiary({ onBack, devId }: { onBack: () => void; devId: number }) {
-  const [data, setData] = useState(() => read(devId))
+  const { data, total } = useHealthPreview(devId)
   const [accepted, setAccepted] = useState(false)
   const [part, setPart] = useState<Part>('labs')
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState<SupplementPlan | null>(null)
   const [legacyOpen, setLegacyOpen] = useState(false)
+  const [intakesOpen, setIntakesOpen] = useState(false)
   const [privacyOpen, setPrivacyOpen] = useState(false)
   const [pending, setPending] = useState<PendingDeletion | null>(null)
   const [storageError, setStorageError] = useState(false)
-  const save = (next: Diary) => {
-    try {
-      if (next.consent) sessionStorage.setItem(key(devId), JSON.stringify(next))
-      else sessionStorage.removeItem(key(devId))
-      setStorageError(false)
-    } catch { setStorageError(true) }
-    setData(next)
+  const save = (change: (current: Diary) => Diary) => {
+    const ok = updateHealth(devId,change)
+    setStorageError(!ok)
+    return ok
   }
   const closeForm = () => { setAdding(false); setEditing(null) }
   useBack(() => pending ? setPending(null) : adding ? closeForm() : privacyOpen ? setPrivacyOpen(false) : onBack())
   const deleteSelected = () => {
     if (!pending) return
-    if (pending === 'revoke') { save(empty()); setAccepted(false); closeForm(); setPrivacyOpen(false) }
-    else if (pending === 'all') save({ ...data, labs: [], supplements: [] })
-    else if (pending.kind === 'labs') save({ ...data, labs: data.labs.filter(x => x.id !== pending.id) })
-    else save({ ...data, supplements: data.supplements.filter(x => x.id !== pending.id) })
+    if (pending === 'revoke') { save(()=>emptyHealth()); setAccepted(false); closeForm(); setPrivacyOpen(false) }
+    else if (pending === 'all') save(current=>({ ...current, labs: [], supplements: [], intakes: [] }))
+    else if (pending.kind === 'labs') save(current=>({ ...current, labs: current.labs.filter(x => x.id !== pending.id) }))
+    else save(current=>({ ...current, supplements: current.supplements.filter(x => x.id !== pending.id) }))
     setPending(null)
   }
   const plans=data.supplements.filter(isPlan)
@@ -158,12 +131,12 @@ function HealthDiary({ onBack, devId }: { onBack: () => void; devId: number }) {
     <div className="health-top"><span>NEXTLY / ЛИЧНОЕ</span><button className="link" onClick={onBack}><Chevron dir="left"/> Профиль</button></div>
     <section className="card health-poster"><div className="health-poster-copy"><h1>Моё <em>здоровье</em></h1><p>Анализы и мои БАДы</p></div><Mascot emotion="happy" decorative /></section>
     {data.consent && <p className="health-preview-note"><Icon name="lock" size={15}/><span>Демо · только вымышленные данные</span></p>}
-    {storageError && <p role="alert" className="health-preview-note">Хранилище браузера недоступно. Изменения действуют на экране, сохранение после закрытия не гарантировано.</p>}
+    {storageError && <p role="alert" className="health-preview-note">Хранилище браузера недоступно. Изменения не были сохранены.</p>}
     {!data.consent ? <section className="card health-consent">
       <h2>Личный <em>дневник</em> <Icon name="lock" size={20}/></h2>
       <p>Тестовый режим: записи остаются в этой вкладке. Передача тренеру и на сервер отключена. Это не юридическое согласие.</p>
       <label className="health-checkbox"><input type="checkbox" checked={accepted} onChange={e => setAccepted(e.target.checked)}/><span>Внесу только вымышленные данные.</span></label>
-      <button className="btn" disabled={!accepted} onClick={() => save({ ...empty(), consent: true })}>Открыть демо</button>
+      <button className="btn" disabled={!accepted} onClick={() => save(()=>({ ...emptyHealth(), consent: true }))}>Открыть демо</button>
     </section> : <>
       <div className="health-tabs" role="group" aria-label="Раздел здоровья">
         <button type="button" aria-pressed={part === 'labs'} onClick={() => { setPart('labs'); closeForm(); setPending(null) }}><Icon name="progress"/> Анализы</button>
@@ -172,10 +145,11 @@ function HealthDiary({ onBack, devId }: { onBack: () => void; devId: number }) {
       {part==='supplements'&&<SupplementSchedule plans={plans}/>}
       <button className="btn health-add" onClick={() => {setEditing(null);setAdding(true)}}><Icon name="plus"/>{part === 'labs' ? 'Добавить анализ' : 'Добавить БАД'}</button>
       {adding && <Sheet title={part === 'labs' ? 'Добавить анализ' : editing ? 'Изменить БАД' : 'Добавить БАД'} onClose={closeForm} className={`health-editor${part==='supplements'?' supplement-editor':''}`}>
-        {part === 'labs' ? <LabForm onCancel={() => setAdding(false)} onAdd={lab => { save({ ...data, labs: [...data.labs, lab] }); setAdding(false) }}/>
-        : <SupplementForm initial={editing??undefined} onCancel={closeForm} onAdd={supplement => { save({ ...data, supplements: editing ? data.supplements.map(s=>s.id===editing.id?supplement:s) : [...data.supplements, supplement] }); closeForm() }} onRemove={editing?()=>{setPending({kind:'supplements',id:editing.id});closeForm()}:undefined}/>}
+        {part === 'labs' ? <LabForm onCancel={() => setAdding(false)} onAdd={lab => { if(save(current=>({ ...current, labs: [...current.labs, lab] })))setAdding(false) }}/>
+        : <SupplementForm initial={editing??undefined} onCancel={closeForm} onAdd={supplement => { if(save(current=>({ ...current, supplements: editing ? current.supplements.map(s=>s.id===editing.id?supplement:s) : [...current.supplements, supplement] })))closeForm() }} onRemove={editing?()=>{setPending({kind:'supplements',id:editing.id});closeForm()}:undefined}/>}
       </Sheet>}
       {part === 'labs' && <HistoryGraph rows={data.labs}/>}
+      {part === 'supplements' && total > 0 && <section className="card supplement-today-profile"><SupplementToday devId={devId}/></section>}
       <section className="health-history" aria-label={part==='labs'?'История записей':'Текущие БАДы'}><div className="health-history-head"><h2>{part==='labs'?<>История <em>записей</em></>:<>Мои <em>БАДы</em></>}</h2>{part==='labs'&&<strong>{data.labs.length}</strong>}</div>
         {part === 'labs' ? (data.labs.length ? [...data.labs].reverse().sort((a, b) => b.day.localeCompare(a.day)).map(lab => <article className="card health-record" key={lab.id}>
           <div className="health-record-top"><span>{formatDay(lab.day)}</span><button className="link" onClick={() => setPending({ kind: 'labs', id: lab.id })} aria-label={`Удалить анализ ${lab.marker}`}>Удалить</button></div>
@@ -183,12 +157,13 @@ function HealthDiary({ onBack, devId }: { onBack: () => void; devId: number }) {
           {lab.reference && <p className="sub">Референс из бланка: {lab.reference}</p>}
         </article>) : <div className="card health-empty"><Icon name="progress" size={30}/><h3>Пока нет анализов</h3></div>)
           : (plans.length ? plans.map(s=><button type="button" className="card health-record supplement-plan" key={s.id} aria-label={`Изменить БАД ${s.name}`} onClick={()=>{setEditing(s);setAdding(true)}}><span className="supplement-plan-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="8" width="16" height="8" rx="4" transform="rotate(-38 12 12)" stroke="currentColor" strokeWidth="1.8"/><path d="m10 8 5 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg></span><div className="supplement-plan-copy"><h3>{s.name}</h3><p>{s.dose} <small>за приём</small></p><div className="supplement-timing">{SLOTS.filter(([key])=>s.slots.includes(key)).map(([key,label,icon])=><span key={key} data-slot={key}><Icon name={icon as IconName} size={15}/>{label}</span>)}</div></div><Chevron dir="right"/></button>) : <p className="supplement-list-empty sub">Пока нет добавленных БАДов</p>)}
+        {part==='supplements' && data.intakes.length>0 && <><button className="health-privacy-toggle" aria-expanded={intakesOpen} onClick={()=>setIntakesOpen(!intakesOpen)}>История отметок · {data.intakes.length}<Chevron dir="right"/></button>{intakesOpen&&[...data.intakes].sort((a,b)=>b.at.localeCompare(a.at)).map(i=><article key={JSON.stringify([i.planId,i.day,i.slot])} className="card health-record"><div className="health-record-top"><span>{formatDay(i.day)} · {SLOTS.find(([k])=>k===i.slot)?.[1]}</span><span>Отмечено</span></div><h3>{i.name}</h3><p>{i.dose}</p></article>)}</>}
         {part==='supplements' && legacy.length>0 && <><button className="health-privacy-toggle" aria-expanded={legacyOpen} onClick={()=>setLegacyOpen(!legacyOpen)}>Ранее записанные приёмы · {legacy.length}<Chevron dir="right"/></button>{legacyOpen&&legacy.map(s=><article key={s.id} className="card health-record"><div className="health-record-top"><span>{formatDay(s.day)} · {s.time}</span><button className="link" onClick={()=>setPending({kind:'supplements',id:s.id})} aria-label={`Удалить запись ${s.name}`}>Удалить</button></div><h3>{s.name}</h3><p>{s.dose}</p></article>)}</>}
 
       </section>
       <button className="health-privacy-toggle" onClick={()=>setPrivacyOpen(!privacyOpen)} aria-expanded={privacyOpen}><Icon name="lock" size={17}/> Данные и конфиденциальность <Chevron dir="right"/></button>
       {privacyOpen && <section className="health-privacy" aria-label="Управление демо-данными"><p>Записи только в этой вкладке. Передача отключена; диагнозы и рекомендации не предоставляются.</p>
-        <div className="health-privacy-buttons"><button className="link" disabled={!data.labs.length && !data.supplements.length} onClick={() => setPending('all')}>Очистить записи</button><button className="link" onClick={() => setPending('revoke')}>Отозвать тестовое согласие</button></div>
+        <div className="health-privacy-buttons"><button className="link" disabled={!data.labs.length && !data.supplements.length && !data.intakes.length} onClick={() => setPending('all')}>Очистить записи</button><button className="link" onClick={() => setPending('revoke')}>Отозвать тестовое согласие</button></div>
       </section>}
       {pending && <Confirm description={pending === 'revoke' ? 'Отозвать тестовое согласие и удалить все демо-записи в этой вкладке?' : pending === 'all' ? 'Удалить все демо-записи анализов и БАДов?' : 'Удалить выбранную демо-запись?'} onConfirm={deleteSelected} onCancel={() => setPending(null)}/>}
     </>}
@@ -196,6 +171,6 @@ function HealthDiary({ onBack, devId }: { onBack: () => void; devId: number }) {
 }
 
 export default function HealthPreview({ onBack, devId }: { onBack: () => void; devId: number }) {
-  if (!canPreview(devId)) return <section className="card"><h1>Моё здоровье</h1><p>Демо доступно только в локальном тестовом аккаунте.</p><button className="btn" onClick={onBack}>Назад</button></section>
+  if (!canHealthPreview(devId)) return <section className="card"><h1>Моё здоровье</h1><p>Демо доступно только в локальном тестовом аккаунте.</p><button className="btn" onClick={onBack}>Назад</button></section>
   return <HealthDiary key={devId} devId={devId} onBack={onBack}/>
 }

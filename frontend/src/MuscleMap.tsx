@@ -1,5 +1,6 @@
 // Body map, front and back: main muscles bright, helpers pale; a tap on a zone picks that muscle (the library filter).
-import { useId } from 'react'
+import { useContext, useId } from 'react'
+import { BodySex } from './bodyShape'
 import { FIGURE, type Side } from './muscleFigure'
 import { MUSCLES, type Muscle } from './muscles'
 import './MuscleMap.css'
@@ -13,6 +14,7 @@ export default function MuscleMap({ primary = [], secondary = [], heat, onPick, 
   mini?: boolean // the small card figure: accent colour
 }) {
   const id = useId()
+  const figure = FIGURE[useContext(BodySex)]
   const fill = (m: Muscle) => {
     if (heat) {
       const v = heat[m] ?? 0
@@ -23,10 +25,10 @@ export default function MuscleMap({ primary = [], secondary = [], heat, onPick, 
   const label = heat ? 'Нагрузка на мышцы за неделю'
     : `Мышцы: ${[...primary, ...secondary].map((m) => MUSCLES[m as Muscle] ?? m).join(', ') || 'не указаны'}`
   const view = (side: Side) => (
-    <svg viewBox={FIGURE[side].box} className="muscle-view" aria-hidden={!onPick}>
-      <g className="muscle-base">{[FIGURE[side].outline, ...FIGURE[side].head].map((d) => <path key={d} d={d} />)}</g>
-      <g className="muscle-rest">{FIGURE[side].rest.map((d) => <path key={d} d={d} />)}</g>
-      {(Object.entries(FIGURE[side].zones) as [Muscle, string[]][]).map(([m, paths]) => (
+    <svg viewBox={figure[side].box} className="muscle-view" aria-hidden={!onPick}>
+      <g className="muscle-base">{[figure[side].outline, ...figure[side].head].map((d) => <path key={d} d={d} />)}</g>
+      <g className="muscle-rest">{figure[side].rest.map((d) => <path key={d} d={d} />)}</g>
+      {(Object.entries(figure[side].zones) as [Muscle, string[]][]).map(([m, paths]) => (
         <g key={m} className={`muscle-zone${onPick ? ' pick' : ''}${fill(m) ? ' on' : ''}`} style={{ fill: fill(m) }}
           onClick={onPick ? () => onPick(m) : undefined} role={onPick ? 'button' : undefined} aria-label={onPick ? MUSCLES[m] : undefined}>
           {paths.map((d) => <path key={d} d={d} />)}

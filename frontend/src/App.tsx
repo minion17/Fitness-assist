@@ -10,7 +10,7 @@ import HomeScreenOffer from './HomeScreenOffer'
 import MascotSettings, { Mascot } from './Mascot'
 import { avatarChoice, readAvatarPick, readMascotSkin } from './mascotSkins'
 import BodyFigure from './BodyFigure'
-import { targetAvatar } from './bodyShape'
+import { BodySex, targetAvatar } from './bodyShape'
 import { known, syncCatalog } from './catalog'
 import Body, { QuickWeight, type MeasurementInput } from './Body'
 import Food from './Food'
@@ -870,13 +870,13 @@ function NextlyApp() {
           date={foodDate || localDay()} onDate={openDay} queued={queued} onMove={moveFood} onCopyToday={copyToToday} targets={me?.targets} canEdit={canEdit} healthConsent={consent?.health} profile={me} onAdd={addFood} onDelete={deleteFood} onGrams={changeGrams} aiEnabled={aiEnabled} onAiDone={aiMealDone} intent={foodIntent} onCopy={copyMeal} onLogSet={logSet} onSaved={flash} onLogBatch={logBatch} onPlanLogged={refreshJournal} />}
         {tab === 'workouts' && (
           <Suspense fallback={<Skeletons rows={3} />}>
-          <Workouts programs={programs} logs={logs} programId={programId} onSelectProgram={selectProgram} recommended={recommended}
+          <BodySex value={me?.sex ?? 'male'}><Workouts programs={programs} logs={logs} programId={programId} onSelectProgram={selectProgram} recommended={recommended}
             canEdit={canEdit} profile={me} onChanged={workoutChanged} onProgramsChange={setPrograms} onRecord={(t) => { celebrate(t); refreshJournal().catch(() => {}) }}
             openAdaptiveOnEntry={openAdaptiveFromProfile}
             openProgramsOnEntry={openProgramsFromProfile}
             onAdaptiveEntryClose={returnToProfile=>{setOpenAdaptiveFromProfile(null);if(returnToProfile)go('profile')}}
             onTrainingIntake={training_intake => { setMe(p => p ? {...p, training_intake} : p) }}
-            onMinimize={() => go('home')} />
+            onMinimize={() => go('home')} /></BodySex>
           </Suspense>
         )}
         {tab === 'progress' && (

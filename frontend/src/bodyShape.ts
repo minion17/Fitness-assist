@@ -1,5 +1,10 @@
-// Body avatars of the questionnaire: levels and their pictures.
+// Body avatars of the questionnaire: levels and their pictures. Whose body the muscle maps draw.
+import { createContext } from 'react'
+
 export type Sex = 'male' | 'female'
+
+/** The sex from the profile, for every muscle map below (App.tsx provides it). */
+export const BodySex = createContext<Sex>('male')
 
 export const NOW_LEVELS = 8
 

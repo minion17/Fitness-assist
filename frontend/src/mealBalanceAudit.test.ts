@@ -15,7 +15,7 @@ const nutrients = ['kcal', 'protein_g', 'fat_g', 'carbs_g'] as const
 
 describe('deterministic meal balance stress audit', () => {
   it('audits all 120 combinations for target, budget and reconstruction invariants', () => {
-    const summary = { plans: 0, days: 0, kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0, budgeted: 0, budgetExceeded: 0, warningsMissing: 0, errors: 0 }
+    const summary = { plans: 0, days: 0, kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0, budgeted: 0, budgetExceeded: 0, warningsMissing: 0, errors: 0, nonRepeat: 0, consecutive: 0, consecutiveEligible: 0 }
     for (const dietary of diets) for (const [i, profile] of profiles.entries()) for (const cookingMode of modes) for (const budget of [null, 4000]) {
       const days = [3, 7, 14][i % 3]
       const input: PlanInput = { ...profile, days, dietary, cookingMode, budget, allergies: i % 2 ? 'арахис' : '', disliked: i % 2 ? 'гречка' : '', liked: '', persons: (cookingMode === 'varied' ? 1 : 2), sharedMeals: ['dinner'], dayFactors: trainingFactors(Array.from({ length: days }, (_, k) => k % 7), [0,2,4]) }
@@ -24,6 +24,7 @@ describe('deterministic meal balance stress audit', () => {
       if (plan.basketCostRub != null && plan.budgetRub != null && plan.basketCostRub > plan.budgetRub) { summary.budgetExceeded++; if (!plan.warnings.some(w => w.includes('превышает бюджет'))) summary.warningsMissing++ }
       const groups = dietary === 'omnivore' ? [] : dietary === 'pescatarian' ? ['meat'] : dietary === 'vegetarian' ? ['meat','fish','shellfish'] : ['meat','fish','shellfish','dairy','egg','honey']
       const weights = new Map<string, number>(), balances=mealBalance(input,plan)
+      let previous = new Map<string,string>()
       for (const [index,d] of plan.days.entries()) {
         summary.days++
         for (const k of nutrients) {
@@ -32,6 +33,10 @@ describe('deterministic meal balance stress audit', () => {
           if (d.totals[k] !== d.meals.reduce((sum,m)=>sum+m.nutrition[k],0)) summary.errors++
         }
         for(const m of d.meals) {
+          if (!m.repeat) {
+            summary.nonRepeat++
+            if (previous.has(m.meal)) { summary.consecutiveEligible++; if(previous.get(m.meal)===m.id) summary.consecutive++ }
+          }
           if(m.tags.some(t=>groups.includes(t) || (i%2===1 && ['buckwheat','nuts'].includes(t)))) summary.errors++
           if(m.ingredients.reduce((n,x)=>n+x.grams,0)>1000 || (m.meal==='snack' && m.ingredients.reduce((n,x)=>n+x.grams,0)>650)) summary.errors++
           for(const k of nutrients) {
@@ -39,6 +44,7 @@ describe('deterministic meal balance stress audit', () => {
           }
           for(const x of m.ingredients) { const [id,g]=toBuy(x.productId,x.grams*m.portions); weights.set(id,(weights.get(id)??0)+g) }
         }
+        previous = new Map(d.meals.map(m => [m.meal,m.id]))
       }
       if(plan.shopping.some(x=>x.grams!==Math.round(weights.get(x.productId)??0)||x.packs!==Math.ceil(x.grams/x.packGrams))) summary.errors++
     }
@@ -50,5 +56,6 @@ describe('deterministic meal balance stress audit', () => {
     expect(summary.kcal).toBeLessThan(41)
     expect(summary.protein_g + summary.fat_g + summary.carbs_g).toBeLessThan(230)
     expect(summary.budgetExceeded).toBeLessThanOrEqual(36)
+    expect(summary.consecutive / summary.consecutiveEligible).toBeLessThan(.15)
   },120000)
 })

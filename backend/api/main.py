@@ -19,7 +19,7 @@ from sqlalchemy.orm import selectinload
 
 from backend.core import dev_auth
 from backend.core.config import settings
-from backend.core.search import alternatives, first_words, fuzzy_match, has_word, norm, starts_with_word, typo_pool, word_start
+from backend.core.search import alternatives, first_words, fuzzy_allowed, fuzzy_match, has_word, norm, query_words, starts_with_word, typo_pool, word_start
 from backend.core.gamification import MIN_WORKOUT_MINUTES, MIN_WORKOUT_SETS, level_progress
 from backend.core.nutrition import daily_targets
 from backend.core.weight_goal import set_weight_goal
@@ -356,6 +356,9 @@ async def search_products(
     user = await get_or_create_user(tg, session) if tg else None
     if user:
         owner = owner | (Product.owner_user_id == user.id)
+    words = query_words(q)
+    if len(words) == 1 and words[0] in ("коллаген", "collagen", "креатин", "creatine"):
+        owner = owner & (Product.category == "Спортивное питание")
     groups = alternatives(q)
     if not groups:
         return []
@@ -376,8 +379,7 @@ async def search_products(
                   Product.eaten_count.desc(), func.length(Product.name), Product.name)
         .limit(40)
     ))
-    if len(rows) < 3:  # maybe a typo: compare with products that have a similar word (same first letter, similar length)
-        words = norm(q).split()
+    if not rows and fuzzy_allowed(q):  # last resort only; never append unrelated results to a successful match
         seen = {p.id for p in rows}
         indexed=database.trgm and (database.trgm_cyrillic or not re.search(r"[а-яё]",words[0],re.I))
         if indexed:  # the index finds words that look alike; Python then checks every word and the first letter

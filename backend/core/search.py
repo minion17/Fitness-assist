@@ -13,9 +13,9 @@ SYNONYMS = {
     "томат": ["помидор"], "томаты": ["помидор"], "помидорка": ["помидор"], "помидорки": ["помидор"],
     "огурчик": ["огурец"], "огурчики": ["огурец"], "морковка": ["морковь"], "капустка": ["капуста"],
     "лучок": ["лук"], "чесночок": ["чеснок"], "зелень": ["укроп", "петрушка"],
-    "яблочко": ["яблоко"], "мандаринка": ["мандарин"], "клубничка": ["клубника"], "вишенка": ["вишня"], "бананчик": ["банан"],
+    "яблочко": ["яблоко"], "мандаринка": ["мандарин"], "клубничка": ["клубника"], "клубника": ["клубничный", "клубничная"], "вишенка": ["вишня"], "бананчик": ["банан"],
     "минералка": ["минеральная"], "минералочка": ["минеральная"], "газировка": ["лимонад", "кола"],
-    "кола": ["кока-кола"], "пепси": ["кола"], "энергос": ["энергетик"], "энергетос": ["энергетик"],
+    "энергос": ["энергетик"], "энергетос": ["энергетик"],
     "пивас": ["пиво"], "пивко": ["пиво"], "винишко": ["вино"], "водочка": ["водка"], "кофеек": ["кофе"],
     "капучинка": ["капучино"], "чаек": ["чай"], "морсик": ["морс"], "компотик": ["компот"],
     "черный": ["ржаной", "бородинский", "дарницкий"], "белый": ["пшеничный", "батон"], "хлебушек": ["хлеб"], "булка": ["батон", "булочка"],
@@ -46,7 +46,7 @@ ENGLISH = {
     "cottage": "творог", "kefir": "кефир", "water": "вода", "juice": "сок", "sugar": "сахар", "honey": "мед", "nuts": "орех",
     "chocolate": "шоколад", "cookies": "печенье", "salad": "салат", "soup": "суп", "beer": "пиво", "wine": "вино",
     "tomato": "помидор", "cucumber": "огурец", "carrot": "морковь", "orange": "апельсин", "avocado": "авокадо",
-    "protein": "протеин", "turkey": "индейка", "shrimp": "креветки", "pizza": "пицца", "burger": "бургер",
+    "protein": "протеин", "collagen": "коллаген", "creatine": "креатин", "turkey": "индейка", "shrimp": "креветки", "pizza": "пицца", "burger": "бургер",
 }
 
 EN = "qwertyuiop[]asdfghjkl;'zxcvbnm,.`"
@@ -58,11 +58,49 @@ LETTERS = dict(zip("abcdefghijklmnopqrstuvyz", "абкдефгхийклмноп
 LETTER = "0-9a-zа-я"
 
 
+# Exact identity must never be stemmed: cola is not sausage, brands and preparation are constraints.
+IDENTITY_GROUPS = (
+    ("кола", "cola", "кока-кола", "coca-cola", "кока кола", "coca cola"),
+    ("пепси", "pepsi"),
+    ("heinz", "хайнц", "хейнц"),
+    ("activia", "активиа", "активия"),
+    ("alpro", "альпро", "алпро"),
+    ("maxler", "макслер", "макселер"),
+    ("bombbar", "бомббар", "бомбар"),
+    ("zero", "зеро", "без сахара"),
+    ("сухой", "сухая", "сухое", "сухие", "сухую", "сухого", "сухих"),
+    ("вареный", "вареная", "вареное", "вареные", "вареную", "отварной", "отварная", "отварное", "отварные", "готовый", "готовая", "готовое", "готовые"),
+    ("кус-кус", "кускус"),
+    ("без добавленного сахара",),
+    ("коллаген", "collagen"),
+    ("креатин", "creatine"),
+)
+IDENTITY = {word: group for group in IDENTITY_GROUPS for word in group}
+EXACT = set(IDENTITY)
+
+
+def query_words(q: str) -> list[str]:
+    q = re.sub(r"\bcottage\s+cheese\b", "творог", norm(q))
+    q = re.sub(r"[‐‑–—]", "-", q)
+    return re.findall(r"без добавленного сахара|без сахара|[a-zа-я]+(?:-[a-zа-я0-9]+)*|\d+(?:[.,]\d+)?%?", q)
+
+
+def exact_variant(w: str) -> bool:
+    return w in EXACT or bool(re.fullmatch(r"\d+(?:[.,]\d+)?%?", w))
+
+
+def fuzzy_allowed(q: str) -> bool:
+    words = query_words(q)
+    return len(words) == 1 and len(words[0]) >= 4 and not exact_variant(words[0])
+
+
 def norm(q: str) -> str:
     return q.lower().replace("ё", "е")
 
 
 def stem(w: str) -> str:
+    if exact_variant(w) or not re.fullmatch(r"[а-я]+", w):
+        return w
     for e in ENDINGS:
         if w.endswith(e) and len(w) - len(e) >= 3:
             return w[: -len(e)]
@@ -82,6 +120,10 @@ def translit(w: str) -> str:
 
 def variants(word: str) -> list[str]:
     """The word as typed, its everyday synonyms, and for Latin input the wrong layout and a transliteration."""
+    if re.fullmatch(r"\d+[.,]\d+%?", word):
+        return list(dict.fromkeys([word, word.replace(",", "."), word.replace(".", ",")]))
+    if word in IDENTITY:
+        return list(dict.fromkeys([word, *IDENTITY[word]]))
     key = word if word in SYNONYMS or len(word) < 5 else max(SYNONYMS, key=lambda k: similar(word, k))
     if similar(word, key) < 0.85:
         key = word
@@ -95,17 +137,17 @@ def variants(word: str) -> list[str]:
 
 def alternatives(q: str) -> list[list[str]]:
     """Per query word, the stems any of which must start a word of the product ("картошка" → картошк | картофел)."""
-    return [list(dict.fromkeys(stem(v) for v in variants(w))) for w in norm(q).split()]
+    return [list(dict.fromkeys(stem(v) for v in variants(w))) for w in query_words(q)]
 
 
 def first_words(q: str) -> list[str]:
     """The first query word with its synonyms, whole: ranks "Картофель" above "Пирожное картошка"."""
-    return [v for w in norm(q).split()[:1] for v in variants(w)]
+    return [v for w in query_words(q)[:1] for v in variants(w)]
 
 
 def word_start(column, stem_: str):
     """`column` has a word starting with `stem_` ("огур" matches "Огурцы", not "йогурт")."""
-    return column.op("~")(rf"(^|[^{LETTER}])" + re.escape(stem_))
+    return has_word(column, stem_) if exact_variant(stem_) else column.op("~")(rf"(^|[^{LETTER}])" + re.escape(stem_))
 
 
 def starts_with_word(column, word: str):
@@ -129,7 +171,7 @@ def similar(a: str, b: str) -> float:
     return SequenceMatcher(None, a.translate(SOUNDS), b.translate(SOUNDS)).ratio()
 
 
-def fuzzy_match(words: list[str], text: str, cutoff: float = 0.75) -> float:
+def fuzzy_match(words: list[str], text: str, cutoff: float = 0.80) -> float:
     """How well every query word matches some word of `text`, a typo allowed ("гричка" ~ "гречка"); 0 if one doesn't."""
     names = re.findall(rf"[{LETTER}]+", text)
     total = 0.0

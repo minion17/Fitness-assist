@@ -26,6 +26,11 @@ export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, decorat
   const [failedLoop, setFailedLoop] = useState('')
   const preferStill = useStillWhenHidden()
   useEffect(() => {
+    const retry = () => setFailedLoop('')
+    window.addEventListener('online', retry)
+    return () => window.removeEventListener('online', retry)
+  }, [])
+  useEffect(() => {
     if (!hello) return
     const t = setTimeout(() => setHello(false), HELLO_MS)
     return () => clearTimeout(t)

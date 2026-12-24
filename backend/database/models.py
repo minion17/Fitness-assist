@@ -274,6 +274,16 @@ class FoodRequestCancellation(Base):
     cancelled_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
 
 
+class FoodBulkRequest(Base):
+    """Immutable receipt: one user/UUID across the bulk diary endpoints, retained until account deletion."""
+    __tablename__ = "food_bulk_requests"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    request_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    fingerprint: Mapped[str] = mapped_column(String(64))
+    receipt: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class FavoriteProduct(Base):
     __tablename__ = "favorite_products"
 

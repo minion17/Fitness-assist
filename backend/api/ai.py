@@ -10,6 +10,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 
 from backend.database.food_history import snapshot_product
+from backend.database.food_bulk import BulkFoodIn, begin_bulk, commit_bulk
 from backend.api.deps import get_or_create_user, telegram_user
 from backend.core import ai
 from backend.core.config import settings
@@ -27,7 +28,6 @@ from backend.database.models import (
     User,
     WorkoutLog,
 )
-from backend.database.rewards import settle_meal_xp
 
 router = APIRouter(prefix="/api/ai")
 
@@ -238,14 +238,18 @@ class DraftItem(BaseModel):
         return self
 
 
-class ConfirmIn(BaseModel):
+class ConfirmIn(BulkFoodIn):
     meal_type: MealType
     items: list[DraftItem] = Field(min_length=1, max_length=30)
+    day: date | None = None
+    snack_slot: str | None = Field(default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
 
 
-async def save_draft(session: AsyncSession, user: User, meal_type: str, items: list[DraftItem]) -> list[FoodLog]:
+async def save_draft(session: AsyncSession, user: User, meal_type: str, items: list[DraftItem], *,
+                     when: dict | None = None, commit: bool = True) -> list[FoodLog]:
     """Write a (possibly edited) draft to the diary; unknown products become the user's own. Shared with the bot."""
-    slot = clock.now().strftime("%H:%M") if meal_type == "snack" else None  # one snack per recognised meal
+    if when is None:  # bot: one snack per recognised meal
+        when = {"snack_slot": clock.now().strftime("%H:%M") if meal_type == "snack" else None}
     logs = []
     for it in items:
         if it.product_id is not None:
@@ -263,21 +267,25 @@ async def save_draft(session: AsyncSession, user: User, meal_type: str, items: l
             product.kcal, product.protein_g = it.kcal_100g, it.protein_100g
             product.fat_g, product.carbs_g = it.fat_100g, it.carbs_100g
             await session.flush()
-        logs.append(FoodLog(user_id=user.id, product_id=product.id, amount_g=it.grams, meal_type=meal_type, snack_slot=slot,
-                            nutrition_snapshot=snapshot_product(product)))
+        logs.append(FoodLog(user_id=user.id, product_id=product.id, amount_g=it.grams, meal_type=meal_type,
+                            nutrition_snapshot=snapshot_product(product), **when))
     session.add_all(logs)
-    await session.commit()
+    if commit:
+        await session.commit()
     return logs
 
 
 @router.post("/meal/confirm")
 async def confirm_meal(body: ConfirmIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     """Write the (possibly edited) draft to the diary. Unknown products become the user's own products."""
+    from backend.api.main import entry_time
     user = await get_or_create_user(tg, session)
-    logs = await save_draft(session, user, body.meal_type, body.items)
-    # same key as the manual diary, so XP stays once per meal type per day
-    xp = await settle_meal_xp(session, user.id, clock.today(), body.meal_type)
-    return {"added": len(logs), "xp_awarded": xp}
+    key, replay = await begin_bulk(session, user.id, "ai", body)
+    if replay is not None:
+        return replay
+    when, day = entry_time(body.day, body.meal_type, body.snack_slot)
+    logs = await save_draft(session, user, body.meal_type, body.items, when=when, commit=False)
+    return await commit_bulk(session, user.id, key, logs, day, body.meal_type, "added")
 
 
 # ---- Summaries ----

@@ -2126,23 +2126,22 @@ body:has(.award-overlay) .nav-inner { backdrop-filter: none; -webkit-backdrop-fi
 .checkin-row button:is(:active, :focus-visible) { color: var(--accent-text); border-color: currentColor; box-shadow: 0 0 12px var(--glow); }
 /* Duration numbers borrow the visual language of the daily progress poster. */
 .checkin .checkin-durations button {
-  min-height: 49px; display: flex; align-items: baseline; justify-content: center; align-content: center;
-  flex-wrap: wrap; gap: 3px; padding: 12px 3px; border-radius: 12px;
+  min-height: 46px; display: flex; align-items: center; justify-content: center;
+  gap: 4px; padding: 9px 3px; border-radius: 12px;
   background: linear-gradient(155deg, color-mix(in srgb, var(--accent) 12%, var(--ring-track)), transparent 82%);
   border-color: color-mix(in srgb, var(--accent) 30%, var(--line));
 }
-.checkin-duration-number {
-  color: var(--accent-text); font: italic 850 clamp(19px, 4.2vw, 26px)/1 var(--font-display);
-  letter-spacing: -.05em; font-variant-numeric: tabular-nums; text-shadow: 0 0 10px var(--glow); white-space: nowrap;
+.checkin-duration-number, .checkin-duration-unit {
+  color: #f5f6fa; font: italic 750 clamp(15px, 3.4vw, 19px)/1.1 var(--font-display);
+  letter-spacing: -.025em; font-variant-numeric: tabular-nums; text-shadow: 0 0 9px #ffffff35; white-space: nowrap;
 }
-.checkin-duration-unit { font-size: 12px; font-weight: 650; color: var(--muted); }
+[data-theme='light'] :is(.checkin-duration-number, .checkin-duration-unit) { color: var(--text); text-shadow: none; }
 .checkin .checkin-durations button:is(:active, :focus-visible) {
   border-color: var(--accent-text); background: color-mix(in srgb, var(--accent) 22%, var(--card));
 }
 @media (max-width: 360px) {
   .checkin .checkin-durations button { gap: 2px; padding-inline: 1px; }
-  .checkin-duration-number { font-size: 18px; }
-  .checkin-duration-unit { font-size: 11px; }
+  .checkin-duration-number, .checkin-duration-unit { font-size: 15px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .checkin-star { animation: morning-star 3s ease-in-out infinite alternate; }

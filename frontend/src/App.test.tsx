@@ -107,7 +107,7 @@ test('home water tracker, food shortcut and theme picker work in demo mode', asy
 })
 
 
-test('guests can view all 18 PNG awards inside the app and open their details', async () => {
+test('guests can view all 18 lightweight awards with PNG fallback and open original details', async () => {
   window.scrollTo = () => {}
   sessionStorage.setItem('setly-progress-part', 'awards') // old selection must no longer open awards
   render(<App />)
@@ -121,11 +121,15 @@ test('guests can view all 18 PNG awards inside the app and open their details', 
   expect(screen.queryByRole('group', {name:'Что смотреть'})).toBeNull()
   const awards = await screen.findAllByRole('button', { name: /^Открыть достижение:/ })
   expect(awards).toHaveLength(18)
-  const paths = awards.map(button => button.querySelector('img')?.getAttribute('src'))
-  expect(new Set(paths).size).toBe(18)
-  expect(paths.every(path => path?.startsWith('/images/achievements/individual/') && path.endsWith('.png'))).toBe(true)
+  const thumbnails = awards.map(button => button.querySelector('source[type="image/webp"]')?.getAttribute('srcset'))
+  expect(new Set(thumbnails).size).toBe(18)
+  expect(thumbnails.every(path => path?.startsWith('/images/achievements/thumb/') && path.endsWith('.webp'))).toBe(true)
+  const originals = awards.map(button => button.querySelector('img')?.getAttribute('src'))
+  expect(new Set(originals).size).toBe(18)
+  expect(originals.every(path => path?.startsWith('/images/achievements/individual/') && path.endsWith('.png'))).toBe(true)
   fireEvent.click(screen.getByRole('button', { name: 'Открыть достижение: Железная воля' }))
   const dialog = screen.getByRole('dialog')
+  expect(dialog.querySelector('source[type="image/webp"]')).toBeNull()
   expect(dialog.querySelector('img')?.getAttribute('src')).toBe('/images/achievements/individual/iron_will_1.png')
   expect(screen.queryByText('+25 XP')).toBeNull()
   sessionStorage.removeItem('setly-progress-part')

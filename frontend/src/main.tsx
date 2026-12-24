@@ -7,8 +7,10 @@ import './index.css'
 import App from './App.tsx'
 import CrashScreen from './CrashScreen'
 import { watchCrashes } from './crash'
+import { keepOneWindow } from './singleWindow'
 
 watchCrashes()
+keepOneWindow()
 
 // opens without a connection next time: the page and its files are kept on the phone (public/sw.js)
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

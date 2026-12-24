@@ -74,6 +74,13 @@ async def settle_meal_xp(session: AsyncSession, user_id: int, day, meal_type: st
     from backend.core import clock
     from backend.database.models import FoodLog, Product
 
+    # A row and its reward may be committed together. Distinct in-flight writes
+    # must not each calculate from only their own uncommitted row; under PostgreSQL
+    # READ COMMITTED, a fresh SELECT after this lock sees the predecessor's commit.
+    # One lock per user (not per meal) also avoids opposite lock ordering on moves.
+    # It is separate from row/request locks and held until the caller commits.
+    await session.execute(select(func.pg_advisory_xact_lock(func.hashtextextended(
+        f"nextly-meal-xp:{user_id}", 0))))
     key = f"meal:{day}:{meal_type}"
     start = clock.local_start(day)
     kcal = await session.scalar(select(func.coalesce(func.sum(FoodLog.amount_g * nutrient_col("kcal") / 100), 0))

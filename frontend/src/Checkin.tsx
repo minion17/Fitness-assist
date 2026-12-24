@@ -5,6 +5,8 @@ import { haptic } from './haptics'
 import { api, postJson } from './telegram'
 import { isLocalSleepDev, SleepDiaryEditor } from './SleepDiary'
 import { Chevron } from './ui'
+import {accountOwner} from './accountCache'
+import {WINDOW_MS,promptEligible,startPromptWindow,getPromptWindow,type PromptWindow} from './sleepPromptWindow'
 
 type State = { date?: string; complete?: boolean; completed_at?: string | null; sleep: number | null; quality: number | null; energy: number | null; insight: string | null }
 const QUESTIONS = [
@@ -35,26 +37,43 @@ export default function Checkin() {
   const [now, setNow] = useState(Date.now)
   const [s, setS] = useState<State | null>(null)
   const [detailOpen, setDetailOpen] = useState(false)
+  const [windowState,setWindowState]=useState<{owner:number|null;value:PromptWindow}|null>(null)
   const [busy, setBusy] = useState(false)
   const [error,setError] = useState(false)
   const dev = isLocalSleepDev()
-  const date = new Date(now), day = date.toLocaleDateString('sv-SE'), hour = date.getHours()
-  const morning = hour >= 5 && hour < 12
+  const date = new Date(now), day = date.toLocaleDateString('sv-SE')
+  const eligible=promptEligible(now)
+  const owner=accountOwner()
+  const promptEnd=windowState?.owner===owner&&windowState.value.day===day?windowState.value.endsAt:0
   const current=s&&(!s.date||s.date===day)?s:null
   const complete=!!current&&(current.complete===true||Boolean(current.sleep&&current.quality&&current.energy))
-  const deadline=complete&&current?.completed_at?Date.parse(current.completed_at)+5*60_000:0
+  const deadline=complete&&current?.completed_at?Date.parse(current.completed_at)+WINDOW_MS:0
   const grace=complete&&Number.isFinite(deadline)&&deadline>now
-  const show=complete?grace:!!current&&(morning||dev)
+  const windowActive=promptEnd>now
+  const startedInMorning=windowActive&&new Date(promptEnd-WINDOW_MS).getHours()<12
+  const show=complete?grace:!!current&&windowActive
+  const shouldFetch=eligible||windowActive
   const refresh = () => api<State>('/api/checkin').then(r => r && setS(r)).catch(() => {})
-  useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),30_000);return()=>clearInterval(timer)},[])
-  useEffect(()=>{if(!grace)return;const t=setTimeout(()=>setNow(Date.now()),Math.max(0,deadline-Date.now()));return()=>clearTimeout(t)},[deadline,grace])
+  useEffect(()=>{
+    const start=()=>{const at=Date.now(),localDay=new Date(at).toLocaleDateString('sv-SE');if(document.visibilityState==='hidden')return;const value=promptEligible(at)?startPromptWindow(localDay,at,owner):getPromptWindow(localDay,owner);setWindowState(value?{owner,value}:null)}
+    start();document.addEventListener('visibilitychange',start);window.addEventListener('focus',start)
+    return()=>{document.removeEventListener('visibilitychange',start);window.removeEventListener('focus',start)}
+  },[day,eligible,owner])
+  useEffect(()=>{
+    const sync=()=>setNow(Date.now())
+    const timer=setInterval(sync,30_000)
+    document.addEventListener('visibilitychange',sync);window.addEventListener('focus',sync)
+    return()=>{clearInterval(timer);document.removeEventListener('visibilitychange',sync);window.removeEventListener('focus',sync)}
+  },[])
+  const nextDeadline=complete?deadline:promptEnd
+  useEffect(()=>{if(!Number.isFinite(nextDeadline)||nextDeadline<=now)return;const t=setTimeout(()=>setNow(Date.now()),Math.max(0,nextDeadline-Date.now()));return()=>clearTimeout(t)},[nextDeadline,now])
   useEffect(() => {
-    if(!morning&&!dev)return
+    if(!shouldFetch)return
     let live=true
     setS(null);setBusy(false);setError(false)
     api<State>('/api/checkin').then((r) => {if(live&&r)setS(r)}).catch(() => {})
     return()=>{live=false}
-  }, [day,morning,dev])
+  }, [day,shouldFetch,owner])
   if (!show && !detailOpen) return null
 
   const send = async (body: Partial<State>) => {
@@ -62,11 +81,11 @@ export default function Checkin() {
     haptic('select');setBusy(true);setError(false)
     try{ const r=await api<State>('/api/checkin', postJson(body));if(r)setS(r);else setError(true) }catch{setError(true)}finally{setBusy(false)}
   }
-  const step = !complete && current && morning ? QUESTIONS.findIndex(q => !current[q.field]) : -1
+  const step = !complete && current && startedInMorning ? QUESTIONS.findIndex(q => !current[q.field]) : -1
   const question = QUESTIONS[step]
   const compact = dev && !question && !complete
-  return (
-    <section className={`card checkin${compact?' sleep-entry-compact':''}`} aria-label="Утренний вопрос">
+  return <>
+    {show&&<section className={`card checkin${compact?' sleep-entry-compact':''}`} aria-label="Утренний вопрос">
       {question ? <>
         <div className="checkin-head">
           <div>
@@ -94,7 +113,7 @@ export default function Checkin() {
       </button> : null}
       {error&&<p role="alert" className="sub">Не удалось сохранить. Попробуй ещё раз.</p>}
       {dev && show && !compact && <button type="button" className="link sleep-details-link" onClick={()=>setDetailOpen(true)}>{complete?'Уточнить запись →':'Записать сон подробнее →'}</button>}
-      {detailOpen && <SleepDiaryEditor onClose={()=>setDetailOpen(false)} onSaved={refresh}/>}
-    </section>
-  )
+    </section>}
+    {detailOpen && <SleepDiaryEditor onClose={()=>setDetailOpen(false)} onSaved={refresh}/>}
+  </>
 }

@@ -26,6 +26,7 @@ import Faq from './Faq'
 import Habits, { type Habit } from './Habits'
 import HealthPreview from './HealthPreview'
 import { isLocalSleepDev } from './SleepDiary'
+import { markAppSleepPrompt } from './sleepPromptWindow'
 import { animate, morph, tabSwitch } from './motion'
 import Consent, { PrivacyCard, type ConsentState } from './Consent'
 import FeedbackCard from './Feedback'
@@ -347,6 +348,12 @@ function NextlyApp() {
   const [openAdaptiveFromProfile, setOpenAdaptiveFromProfile] = useState<'profile'|'onboarding'|null>(null)
   const [profileResult, setProfileResult] = useState<{ profile: ProfileData; recommendation: Recommendation | null } | null>(null)
   const [canEdit, setCanEdit] = useState(Boolean(boot))
+  // The morning window begins at app opening, even if a deep link opens another tab.
+  useEffect(()=>{
+    const mark=()=>{if(tg?.initData)markAppSleepPrompt()}
+    mark();document.addEventListener('visibilitychange',mark);window.addEventListener('focus',mark)
+    return()=>{document.removeEventListener('visibilitychange',mark);window.removeEventListener('focus',mark)}
+  },[])
   const [foodDay, setFoodDay] = useState<FoodDay>(()=>boot?mergeProvisionalFood(boot.food_day,pendingFoodEntries(localDay()),pendingFoodUndoIds()):demoFoodDay)
   const [programs, setPrograms] = useState<Program[] | null>(boot?.programs ?? null)
   const [logs, setLogs] = useState<WorkoutLog[]>(boot?.workout_logs ?? [])

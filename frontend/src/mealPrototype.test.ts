@@ -304,8 +304,11 @@ it('вилка бюджета: самое дешёвое меню ≤ меню �
 
 it('детям в общих блюдах — порция меньше, и корзина дешевле', () => {
   const family = { days: 7, calories: 2000, allergies: '', disliked: '', liked: '', persons: 3, sharedMeals: ['lunch', 'dinner'] as const, cookingMode: 'varied' as const }
-  const adults = createMealPlan(family)
-  const withKid = createMealPlan({ ...family, children: 1 })
+  // Compare identical recipes: independently optimized baskets need not have the same menu.
+  const draft = createMealPlan(family)
+  const locks = new Map(draft.days.flatMap((d,i)=>d.meals.map(m=>[`${i}:${m.meal}`,m.id] as const)))
+  const adults = createMealPlan(family, [], locks)
+  const withKid = createMealPlan({ ...family, children: 1 }, [], locks)
   const dinner = withKid.days[0].meals.find(m => m.meal === 'dinner')!
   expect(dinner.portions).toBe(2 + CHILD)
   expect(forWhom(dinner)).toBe('на 2 взр. и 1 реб.')
@@ -383,7 +386,13 @@ it('цены другой сети: свои, где есть, остально�
   const input = { days: 7, calories: 2000, allergies: '', disliked: '', liked: '' }
   const magnit = createMealPlan(input)
   const vv = createMealPlan({ ...input, shop: 'vkusvill' })
-  expect(vv.basketCostRub!).toBeGreaterThan(magnit.basketCostRub!)
+  // A different shop can choose cheaper recipes; assert actual pack prices, not a predicted price ordering.
+  for (const [plan,shop] of [[magnit, undefined], [vv, 'vkusvill']] as const) {
+    for (const item of plan.shopping) {
+      const [grams, price] = packOf(item.productId, shop)
+      expect(item.costRub).toBe(Math.round(Math.ceil(item.grams / grams) * price))
+    }
+  }
   expect(budgetRange({ ...input, shop: 'auchan' })!.full).not.toBe(budgetRange(input)!.full)
 })
 

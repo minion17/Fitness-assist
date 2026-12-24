@@ -43,6 +43,7 @@ test('120-plan night audit — same frozen workload, nutrient tails, whole baske
   const recipes=new Set<string>(), diversity:number[]=[], masses:number[]=[]
   const errors = Object.fromEntries(nutrients.map(k=>[k,[]])) as unknown as Record<typeof nutrients[number],number[]>
   const worst: {caseNumber:number; days: number; off:number; plan:MealPlan}[]=[]
+  const calorieMisses: {caseNumber:number; day:number; diet:string; mode:string; budget:number|null; kcal:number; target:number; offsetPct:number; dishes:string[]}[]=[]
   const priorByProfile = new Map<number,MealPlan>()
   for(const [caseNumber,{input,cycle,profile}] of cases.entries()){
     let plan:MealPlan
@@ -65,6 +66,7 @@ test('120-plan night audit — same frozen workload, nutrient tails, whole baske
     const balance=mealBalance(input,plan)
     for(const [i,d] of plan.days.entries()){
       s.days++
+      if(Math.abs(balance[i].off.kcal)>.10) calorieMisses.push({caseNumber,day:i+1,diet:input.dietary!,mode:input.cookingMode!,budget:plan.budgetRub,kcal:d.totals.kcal,target:round(balance[i].target.kcal),offsetPct:round(balance[i].off.kcal*100),dishes:d.meals.map(m=>m.id)})
       for(const k of nutrients){const off=Math.abs(balance[i].off[k]);errors[k].push(off);if(off>(k==='kcal'?.1:.25))s[k]++
         if(d.totals[k]!==d.meals.reduce((sum,m)=>sum+m.nutrition[k],0))s.errors++}
       for(const m of d.meals){
@@ -90,7 +92,7 @@ test('120-plan night audit — same frozen workload, nutrient tails, whole baske
     const off=balance.reduce((sum,b)=>sum+nutrients.reduce((t,k)=>t+Math.abs(b.off[k]),0),0)/balance.length
     worst.push({caseNumber,days:plan.days.length,off,plan})
   }
-  console.log(JSON.stringify({nightMealQuality:s, distinctRecipes:recipes.size, medianDiversity:round(median(diversity)), massMedianP95Max:percentiles(masses), deviationMedianP95Max:Object.fromEntries(nutrients.map(k=>[k,percentiles(errors[k].map(n=>n*100))])),worst:worst.sort((a,b)=>b.off-a.off).slice(0,5).map(({caseNumber,days,off,plan})=>({caseNumber, days, off:round(off), basket:plan.basketCostRub,budget:plan.budgetRub,totals:plan.days.map(d=>d.totals)}))}))
+  console.log(JSON.stringify({nightMealQuality:s, calorieMisses, distinctRecipes:recipes.size, medianDiversity:round(median(diversity)), massMedianP95Max:percentiles(masses), deviationMedianP95Max:Object.fromEntries(nutrients.map(k=>[k,percentiles(errors[k].map(n=>n*100))])),worst:worst.sort((a,b)=>b.off-a.off).slice(0,5).map(({caseNumber,days,off,plan})=>({caseNumber, days, off:round(off), basket:plan.basketCostRub,budget:plan.budgetRub,totals:plan.days.map(d=>d.totals)}))}))
   expect(s.failures).toBe(0)
   expect(s.plans).toBe(120)
   expect(s.days).toBe(822)
@@ -98,7 +100,7 @@ test('120-plan night audit — same frozen workload, nutrient tails, whole baske
   expect(s.understatedBasket).toBe(0)
   expect(s.wholeOverBudget).toBeLessThan(59)
   expect(s.protein_g).toBeLessThan(79)
-  expect(s.kcal).toBeLessThanOrEqual(6)
+  expect(s.kcal).toBeLessThanOrEqual(2)
   expect(s.protein_g+s.fat_g+s.carbs_g).toBeLessThan(93)
   expect(s.consecutive/s.consecutiveEligible).toBeLessThan(137/1928)
 },300000)

@@ -285,7 +285,7 @@ function quality(input: PlanInput, meal: Meal, target: Nutrients, liked: Set<str
   const err = (k: keyof Nutrients) => Math.abs(meal.nutrition[k] - target[k]) / Math.max(5, full[k] * share)
   const short = Math.max(0, target.protein_g - meal.nutrition.protein_g) / Math.max(5, full.protein_g * share)
   return err('kcal') * 5 + macroKeys.reduce((n,k)=>n+err(k)*2.1,0) + short * 1.5
-    + Math.min(7, uses.get(meal.id) ?? 0) * .85 - meal.tags.filter(t => liked.has(t)).length * .25
+    + Math.min(7, uses.get(meal.id) ?? 0) * 2.4 - meal.tags.filter(t => liked.has(t)).length * .25
     - (input.proteinSnacks && meal.tags.includes('proteinSnack') ? 3 : 0)
 }
 function legacyQuality(input: PlanInput, meal: Meal, target: Nutrients, liked: Set<string>, uses: Map<string, number>) {
@@ -555,7 +555,7 @@ function* attempts(input: PlanInput, avoid: readonly string[], locked?: Readonly
           const previousDay = days.at(-1)?.meals.some(previous => previous.id === m.id)
           // saving money must not cost protein: its shortfall weighs as much more as the price does
           const short = Math.max(0, target.protein_g - m.nutrition.protein_g) / Math.max(5, target.protein_g)
-          const score = (legacy ? legacyQuality : quality)(input, m, target, liked, uses) - (input.likedRecipeIds?.includes(m.id) ? 1 : 0) + (previousDay ? legacy?2:1 : 0) + jitter(m.id, salt) * (legacy?1:VARIETY) + priceWeight * (costScore + short * PROTEIN_K)
+          const score = (legacy ? legacyQuality : quality)(input, m, target, liked, uses) - (input.likedRecipeIds?.includes(m.id) ? 1 : 0) + (previousDay ? legacy?2:3.5 : 0) + jitter(m.id, salt) * (legacy?1:VARIETY) + priceWeight * (costScore + short * PROTEIN_K)
           if (score < bestScore) { bestScore = score; bestMeal = m }
         }
         const repeat = Boolean(forced) && (!fixed || fixed === forced)
@@ -653,7 +653,7 @@ export function replacementOptions(input: PlanInput, plan: MealPlan, dayIndex: n
       return n+balanceError(next.days[d].totals,target)
     },0)/affected.length
     const excess = baseCost === null || next.basketCostRub === null ? Infinity : Math.max(0,next.basketCostRub-budget)
-    return [{ meal: next.days[dayIndex].meals[mealIndex], plan: next, excess, score: residual*12 + score / cells.length*.25 - (input.likedRecipeIds?.includes(candidate.id) ? .6 : 0) }]
+    return [{ meal: next.days[dayIndex].meals[mealIndex], plan: next, excess, score: residual*12 + score / cells.length*.25 + (uses.get(candidate.id) ?? 0)*.7 - (input.likedRecipeIds?.includes(candidate.id) ? .6 : 0) }]
   }).sort((a, b) => a.excess - b.excess || a.score - b.score).map(({ meal, plan }) => ({ meal, plan }))
 }
 

@@ -66,13 +66,23 @@ function SupplementForm({ initial, onAdd, onCancel, onRemove }: { initial?: Supp
   const [slots, setSlots] = useState<Slot[]>(initial?.slots ?? [])
   const valid = !!name.trim() && !!dose.trim() && slots.length > 0
   const toggle = (slot: Slot) => setSlots(s=>s.includes(slot)?s.filter(k=>k!==slot):[...s,slot])
-  return <form className="health-form" onSubmit={e => { e.preventDefault(); if (valid) onAdd({ id: initial?.id ?? id(), name: name.trim(), dose: dose.trim(), slots: SLOTS.map(([k])=>k).filter(k=>slots.includes(k)) }) }}>
-    <label>Название БАД<input required maxLength={80} value={name} onChange={e => setName(e.target.value)} placeholder="Название" /></label>
-    <label>Дозировка за один приём<input required maxLength={80} value={dose} onChange={e => setDose(e.target.value)} placeholder="Введи своё количество" /></label>
-    <div className="supplement-slots" role="group" aria-label="Время приёма"><span>Время приёма</span><div className="supplement-slots-grid">{SLOTS.map(([key,label,icon])=><button type="button" key={key} aria-pressed={slots.includes(key)} onClick={()=>toggle(key)}><Icon name={icon as IconName} size={20}/>{label}</button>)}</div><small className="sub">Можно выбрать несколько вариантов</small></div>
+  return <form className="health-form supplement-form" onSubmit={e => { e.preventDefault(); if (valid) onAdd({ id: initial?.id ?? id(), name: name.trim(), dose: dose.trim(), slots: SLOTS.map(([k])=>k).filter(k=>slots.includes(k)) }) }}>
+    <div className="supplement-form-identity"><span className="supplement-form-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><rect x="10" y="17" width="28" height="16" rx="8" transform="rotate(-38 24 25)" stroke="currentColor" strokeWidth="2.6"/><path d="m20 16 8 12" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"/><circle cx="8" cy="10" r="2" fill="currentColor"/><path d="M37 5v8M33 9h8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg></span><div><span className="health-kicker">МОЙ РЕЖИМ</span><h3>{name.trim()||'Новый БАД'}</h3></div></div>
+    <div className="supplement-fields"><label>Название БАД<input required maxLength={80} value={name} onChange={e => setName(e.target.value)} placeholder="Название" /></label>
+    <label>Дозировка за один приём<input className="supplement-dose-input" required maxLength={80} value={dose} onChange={e => setDose(e.target.value)} placeholder="Введи своё количество" /></label></div>
+    <div className="supplement-slots" role="group" aria-label="Время приёма"><div className="supplement-slot-heading"><h3>Время <em>приёма</em></h3>{slots.length>0&&<span>{slots.length} из 4</span>}</div><div className="supplement-slots-grid">{SLOTS.map(([key,label,icon])=><button type="button" key={key} data-slot={key} aria-pressed={slots.includes(key)} onClick={()=>toggle(key)}><span className="slot-icon"><Icon name={icon as IconName} size={22}/></span><span>{label}</span><i className="slot-tick" aria-hidden="true">{slots.includes(key)&&<Icon name="tick" size={13}/>}</i></button>)}</div><small className="sub">Можно выбрать несколько вариантов</small></div>
     <div className="health-form-actions"><button type="button" className="health-secondary" onClick={onCancel}>Отмена</button><button className="btn" type="submit" disabled={!valid}>Сохранить</button></div>
     {onRemove&&<button type="button" className="link supplement-remove" onClick={onRemove}>Убрать из списка</button>}
   </form>
+}
+
+function SupplementSchedule({ plans }: { plans: SupplementPlan[] }) {
+  const count=plans.length
+  return <section className="card supplement-schedule" aria-label="Схема приёма БАДов">
+    <div className="supplement-schedule-head"><div><span className="health-kicker">В ТЕЧЕНИЕ ДНЯ</span><h2>Мой <em>режим</em></h2></div><div className="supplement-schedule-total"><b>{count}</b><small>в списке</small></div></div>
+    <div className="supplement-schedule-grid">{SLOTS.map(([key,label,icon])=>{const n=plans.filter(s=>s.slots.includes(key)).length;return <div key={key} data-slot={key} data-active={n>0} aria-label={`${label}: ${n}`}><span className="schedule-orb"><Icon name={icon as IconName} size={25}/></span><b>{count?n:'—'}</b><span>{label}</span></div>})}</div>
+    {!count&&<p className="sub supplement-schedule-empty">Добавь БАД и выбери время приёма</p>}
+  </section>
 }
 
 function HistoryGraph({ rows }: { rows: Lab[] }) {
@@ -159,19 +169,20 @@ function HealthDiary({ onBack, devId }: { onBack: () => void; devId: number }) {
         <button type="button" aria-pressed={part === 'labs'} onClick={() => { setPart('labs'); closeForm(); setPending(null) }}><Icon name="progress"/> Анализы</button>
         <button type="button" aria-pressed={part === 'supplements'} onClick={() => { setPart('supplements'); closeForm(); setPending(null) }}><Icon name="list"/> БАДы</button>
       </div>
+      {part==='supplements'&&<SupplementSchedule plans={plans}/>}
       <button className="btn health-add" onClick={() => {setEditing(null);setAdding(true)}}><Icon name="plus"/>{part === 'labs' ? 'Добавить анализ' : 'Добавить БАД'}</button>
-      {adding && <Sheet title={part === 'labs' ? 'Добавить анализ' : editing ? 'Изменить БАД' : 'Добавить БАД'} onClose={closeForm} className="health-editor">
+      {adding && <Sheet title={part === 'labs' ? 'Добавить анализ' : editing ? 'Изменить БАД' : 'Добавить БАД'} onClose={closeForm} className={`health-editor${part==='supplements'?' supplement-editor':''}`}>
         {part === 'labs' ? <LabForm onCancel={() => setAdding(false)} onAdd={lab => { save({ ...data, labs: [...data.labs, lab] }); setAdding(false) }}/>
         : <SupplementForm initial={editing??undefined} onCancel={closeForm} onAdd={supplement => { save({ ...data, supplements: editing ? data.supplements.map(s=>s.id===editing.id?supplement:s) : [...data.supplements, supplement] }); closeForm() }} onRemove={editing?()=>{setPending({kind:'supplements',id:editing.id});closeForm()}:undefined}/>}
       </Sheet>}
       {part === 'labs' && <HistoryGraph rows={data.labs}/>}
-      <section className="health-history" aria-label={part==='labs'?'История записей':'Текущие БАДы'}><div className="health-history-head"><h2>{part==='labs'?<>История <em>записей</em></>:<>Мои <em>БАДы</em></>}</h2><strong>{part === 'labs' ? data.labs.length : plans.length}</strong></div>
+      <section className="health-history" aria-label={part==='labs'?'История записей':'Текущие БАДы'}><div className="health-history-head"><h2>{part==='labs'?<>История <em>записей</em></>:<>Мои <em>БАДы</em></>}</h2>{part==='labs'&&<strong>{data.labs.length}</strong>}</div>
         {part === 'labs' ? (data.labs.length ? [...data.labs].reverse().sort((a, b) => b.day.localeCompare(a.day)).map(lab => <article className="card health-record" key={lab.id}>
           <div className="health-record-top"><span>{formatDay(lab.day)}</span><button className="link" onClick={() => setPending({ kind: 'labs', id: lab.id })} aria-label={`Удалить анализ ${lab.marker}`}>Удалить</button></div>
           <h3>{lab.marker}</h3><div className="health-value"><b>{formatNum(lab.value)}</b><span>{lab.unit}</span></div>
           {lab.reference && <p className="sub">Референс из бланка: {lab.reference}</p>}
         </article>) : <div className="card health-empty"><Icon name="progress" size={30}/><h3>Пока нет анализов</h3></div>)
-          : (plans.length ? plans.map(s=><button type="button" className="card health-record supplement-plan" key={s.id} aria-label={`Изменить БАД ${s.name}`} onClick={()=>{setEditing(s);setAdding(true)}}><div className="supplement-plan-copy"><h3>{s.name}</h3><p>{s.dose} <small>за приём</small></p><div className="supplement-timing">{SLOTS.filter(([key])=>s.slots.includes(key)).map(([key,label,icon])=><span key={key}><Icon name={icon as IconName} size={15}/>{label}</span>)}</div></div><Chevron dir="right"/></button>) : <div className="card health-empty"><Icon name="list" size={30}/><h3>Пока нет добавленных БАДов</h3></div>)}
+          : (plans.length ? plans.map(s=><button type="button" className="card health-record supplement-plan" key={s.id} aria-label={`Изменить БАД ${s.name}`} onClick={()=>{setEditing(s);setAdding(true)}}><span className="supplement-plan-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="8" width="16" height="8" rx="4" transform="rotate(-38 12 12)" stroke="currentColor" strokeWidth="1.8"/><path d="m10 8 5 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg></span><div className="supplement-plan-copy"><h3>{s.name}</h3><p>{s.dose} <small>за приём</small></p><div className="supplement-timing">{SLOTS.filter(([key])=>s.slots.includes(key)).map(([key,label,icon])=><span key={key} data-slot={key}><Icon name={icon as IconName} size={15}/>{label}</span>)}</div></div><Chevron dir="right"/></button>) : <p className="supplement-list-empty sub">Пока нет добавленных БАДов</p>)}
         {part==='supplements' && legacy.length>0 && <><button className="health-privacy-toggle" aria-expanded={legacyOpen} onClick={()=>setLegacyOpen(!legacyOpen)}>Ранее записанные приёмы · {legacy.length}<Chevron dir="right"/></button>{legacyOpen&&legacy.map(s=><article key={s.id} className="card health-record"><div className="health-record-top"><span>{formatDay(s.day)} · {s.time}</span><button className="link" onClick={()=>setPending({kind:'supplements',id:s.id})} aria-label={`Удалить запись ${s.name}`}>Удалить</button></div><h3>{s.name}</h3><p>{s.dose}</p></article>)}</>}
 
       </section>

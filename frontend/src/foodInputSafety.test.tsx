@@ -89,7 +89,7 @@ test('failed edit leaves editor open with inline error',async()=>{
   expect(screen.getByRole('textbox',{name:'Граммы, '+rice.name})).toBeTruthy()
 })
 test('custom product requires nonblank nutrition',async()=>{
-  setup();open();fireEvent.click(screen.getByRole('button',{name:'Свой продукт'}))
+  setup();open();fireEvent.click(screen.getByRole('button',{name:'Ещё способы добавления'}));fireEvent.click(screen.getByRole('button',{name:'+ Свой продукт'}))
   fireEvent.change(screen.getByLabelText('Название'),{target:{value:'Тест продукт'}})
   for(const name of ['Ккал','Белки, г','Жиры, г','Углеводы, г'])fireEvent.change(screen.getByLabelText(name),{target:{value:' '}})
   fireEvent.click(screen.getByRole('button',{name:'Сохранить продукт'}))
@@ -123,7 +123,7 @@ test('offline favorites and recent own scoped state reload separately from anoth
   expect(screen.queryByText('Чужой продукт')).toBeNull()
 })
 test('manual drink accepts a nutrition label in milliliters without barcode',async()=>{
-  setup();open();fireEvent.click(screen.getByRole('button',{name:'Свой продукт'}))
+  setup();open();fireEvent.click(screen.getByRole('button',{name:'Ещё способы добавления'}));fireEvent.click(screen.getByRole('button',{name:'+ Свой продукт'}))
   fireEvent.change(screen.getByLabelText('Название'),{target:{value:'Тест напиток'}})
   for(const [name,value] of [['Ккал','32'],['Белки, г','0'],['Жиры, г','0'],['Углеводы, г','8']])fireEvent.change(screen.getByLabelText(name),{target:{value}})
   fireEvent.click(screen.getByRole('checkbox',{name:/Напиток/}))

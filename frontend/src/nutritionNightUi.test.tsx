@@ -26,13 +26,19 @@ test.each(cases)('UI: $q preserves requested amount and units', async ({p,q,name
   await waitFor(()=>expect(add).toHaveBeenCalledWith(...(counted?[p.id,g,'breakfast',null,counted]:[p.id,g,'breakfast',null])),{timeout:15000})
 },30000)
 
-test('food poster: direct manual entry options and clear search are discoverable', async () => {
+test('food poster: compact meal selector and extra actions remain discoverable', async () => {
   vi.mocked(api).mockImplementation(async path => path === '/api/products/recent' || path === '/api/favorites' ? [] as never : null)
   render(<Food day={{date:'', items:[],totals:{kcal:0,protein_g:0,fat_g:0,carbs_g:0}}} canEdit onAdd={vi.fn()} onDelete={vi.fn()} />)
   fireEvent.click(screen.getByRole('button',{name:'Добавить продукт: Завтрак'}))
   const dialog=screen.getByRole('dialog',{name:'Добавить продукт'})
   expect(within(dialog).getByRole('button',{name:'Штрихкод'})).toBeTruthy()
-  expect(within(dialog).getByRole('button',{name:'Свой продукт'})).toBeTruthy()
+  expect(within(dialog).getByRole('combobox',{name:'Приём пищи'})).toHaveProperty('value','breakfast')
+  expect(within(dialog).queryByRole('button',{name:'Свой продукт'})).toBeNull()
+  fireEvent.click(within(dialog).getByRole('button',{name:'Ещё способы добавления'}))
+  expect(within(dialog).getByRole('button',{name:'+ Свой продукт'})).toBeTruthy()
+  expect(within(dialog).queryByRole('button',{name:'▥ Сканировать штрихкод'})).toBeNull()
+  fireEvent.keyDown(window,{key:'Escape'})
+  expect(within(dialog).queryByRole('group',{name:'Способы добавления'})).toBeNull()
   const search=within(dialog).getByRole('textbox',{name:'Поиск продукта'}) as HTMLInputElement
   fireEvent.change(search,{target:{value:'гречка'}})
   fireEvent.click(within(dialog).getByRole('button',{name:'Очистить поиск'}))
@@ -73,4 +79,19 @@ test('food poster: recent products refresh without closing the sheet after addin
   await waitFor(()=>expect(screen.queryByText('Обычно на завтрак')).toBeNull())
   expect(undo).toHaveBeenCalledOnce()
   expect(screen.getByRole('dialog',{name:'Добавить продукт'})).toBeTruthy()
+})
+
+test('food poster: the compact selector routes a quick add to its chosen meal', async()=>{
+ const product={...base,id:18092,name:'Тестовый хлеб',kcal:250}
+ vi.mocked(api).mockImplementation(async path => path.startsWith('/api/products/search')?[product] as never:path === '/api/products/recent' || path === '/api/favorites' ? [] as never : null)
+ const add=vi.fn().mockResolvedValue(undefined)
+ render(<Food day={{date:'',items:[],totals:{kcal:0,protein_g:0,fat_g:0,carbs_g:0}}} canEdit onAdd={add} onDelete={vi.fn()}/>)
+ fireEvent.click(screen.getByRole('button',{name:'Добавить продукт: Завтрак'}))
+ const dialog=screen.getByRole('dialog',{name:'Добавить продукт'})
+ fireEvent.change(within(dialog).getByRole('combobox',{name:'Приём пищи'}),{target:{value:'dinner'}})
+ fireEvent.change(within(dialog).getByRole('textbox',{name:'Поиск продукта'}),{target:{value:'тестовый хлеб 100 г'}})
+ fireEvent.click(await within(dialog).findByRole('button',{name:'Добавить 100 г: Тестовый хлеб'}))
+ await waitFor(()=>expect(add).toHaveBeenCalledWith(product.id,100,'dinner',null))
+ expect(within(dialog).queryByText(/окно остаётся открытым/)).toBeNull()
+ expect(within(dialog).getByRole('button',{name:'Готово'})).toBeTruthy()
 })

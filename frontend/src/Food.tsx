@@ -1095,12 +1095,24 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
   return (
     <Sheet title={dayTitle ? `Дописать · ${dayTitle}` : 'Добавить продукт'} heading={<span className="food-add-heading"><small aria-hidden="true">NEXTLY / ПИТАНИЕ</small><span>{dayTitle ? <>Дописать · <em>{dayTitle}</em></> : <>Добавить <em>продукт</em></>}</span></span>} smooth onClose={onClose} className="food-add-sheet">
       <div className="food-add-context">
-        <span className="food-add-kicker">ПРИЁМ ПИЩИ</span>
-      <div className="food-add-meals" role="group" aria-label="Приём пищи">
-        {(Object.keys(MEALS) as MealType[]).map((m) => (
-          <button type="button" key={m} aria-pressed={meal === m} onClick={() => setMeal(m)}><Icon name={MEAL_ICON[m]} size={18}/>{MEALS[m]}</button>
-        ))}
-      </div>
+        <div className="food-meal-select">
+          <Icon name={MEAL_ICON[meal]} size={19}/>
+          <select aria-label="Приём пищи" value={meal} onChange={e=>setMeal(e.target.value as MealType)}>
+            {(Object.keys(MEALS) as MealType[]).map(m=><option key={m} value={m}>{MEALS[m]}</option>)}
+          </select>
+          <Chevron/>
+        </div>
+        {!picked&&!recipe&&!custom&&!menuMode&&<div className="food-add-methods" role="group" aria-label="Быстрое добавление">
+          <button type="button" aria-label="Штрихкод" title="Штрихкод" disabled={scan === 'busy'} onClick={() => { setError(''); setScanner(true) }}><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><path d="M3 8V4h4m10 0h4v4m0 8v4h-4M7 20H3v-4M7 8v8m3-8v8m4-8v8m3-8v8"/></svg></button>
+          <div className="food-add-tools">
+            <button ref={toolsTrigger} type="button" className="icon-btn food-add-more" title="Ещё способы добавления" aria-label="Ещё способы добавления" aria-expanded={toolsOpen} aria-controls="food-add-actions" onClick={() => setToolsOpen(v => !v)}><Icon name="more" size={24}/></button>
+            {toolsOpen && <FoodAddActions onClose={() => { setToolsOpen(false); toolsTrigger.current?.focus() }}>
+              <button type="button" onClick={() => { setToolsOpen(false); setError(''); setCustom(true) }}>+ Свой продукт</button>
+              <button type="button" onClick={() => { setToolsOpen(false); setRecipe('new') }}>Рецепт</button>
+              {aiEnabled && <button type="button" onClick={() => { setToolsOpen(false); setMenuMode(true) }}>Меню ресторана</button>}
+            </FoodAddActions>}
+          </div>
+        </div>}
       </div>
       <div className="food-add-body" ref={addBody}>
       {recipe && !picked ? (
@@ -1133,24 +1145,6 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
               {canRecord && tg?.initData && <button type="button" className={`mic${voice === 'off' ? '' : ` on ${voice}`}`} aria-label={voice === 'rec' ? 'Остановить запись' : 'Сказать голосом'} aria-pressed={voice === 'rec'} disabled={voice === 'busy'} onClick={listen}><Icon name="mic" /></button>}
             </div>
           </div>
-          <div className="food-add-methods" role="group" aria-label="Быстрое добавление">
-            <button type="button" disabled={scan === 'busy'} onClick={() => { setError(''); setScanner(true) }}><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><path d="M3 8V4h4m10 0h4v4m0 8v4h-4M7 20H3v-4M7 8v8m3-8v8m4-8v8m3-8v8"/></svg>Штрихкод</button>
-            <button type="button" onClick={() => { setError(''); setCustom(true) }}><Icon name="plus" size={20}/>Свой продукт</button>
-            <div className="food-add-tools">
-              <button ref={toolsTrigger} type="button" className="icon-btn food-add-more" aria-label="Ещё способы добавления" aria-expanded={toolsOpen} aria-controls="food-add-actions" onClick={() => setToolsOpen(v => !v)}><Icon name="more" size={22} />Ещё</button>
-              {toolsOpen && <FoodAddActions onClose={() => { setToolsOpen(false); toolsTrigger.current?.focus() }}>
-                <button type="button" disabled={scan === 'busy'} onClick={() => { setToolsOpen(false); setError(''); setScanner(true) }}>{scan === 'busy' ? 'Ищем товар…' : '▥ Сканировать штрихкод'}</button>
-                <button type="button" onClick={() => { setToolsOpen(false); setCustom(true) }}>+ Свой продукт</button>
-                <button type="button" onClick={() => { setToolsOpen(false); setRecipe('new') }}>Рецепт</button>
-                {aiEnabled && <button type="button" onClick={() => { setToolsOpen(false); setMenuMode(true) }}>Меню ресторана</button>}
-              </FoodAddActions>}
-            </div>
-          </div>
-          {q.trim().length < 2 && queries.length > 0 && (
-            <div className="query-chips" role="group" aria-label="Недавние запросы">
-              {queries.map((x) => <button type="button" key={x} className="habit-chip" onClick={() => setQ(x)}>{x}</button>)}
-            </div>
-          )}
           {scan === 'manual' && (
             <div className="code-row">
               <div className="input-wrap">
@@ -1162,7 +1156,6 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
           )}
           {q.trim().length < 2 && recent && favorites && (
             <>
-              {recent.length > 0 && <Tip id="quick-add">«+» добавляет сразу, окно остаётся открытым.</Tip>}
               <div className="food-add-library" role="group" aria-label="Список продуктов">
                 <button type="button" aria-pressed={list === 'recent'} onClick={() => setList('recent')}>Недавние</button>
                 <button type="button" aria-pressed={list === 'favorites'} onClick={() => setList('favorites')}>Избранное</button>
@@ -1171,7 +1164,7 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
               {list === 'mine' ? (
                 <div className="list scroll-list">
                   {sets === null || recipes === null ? <p className="sub">Загружаем…</p> : sets.length + recipes.length === 0 ? (
-                    <p className="sub">Наборы — то, что ты обычно ешь вместе. В дневнике под приёмом пищи нажми «☆ В наборы». Рецепт — своё блюдо из продуктов: открой «⋯» рядом с поиском.</p>
+                    <p className="sub">Сохрани приём пищи в наборы или создай рецепт через «⋯».</p>
                   ) : null}
                   {sets?.map((s) => (
                     <div className="row" key={`s${s.id}`}>
@@ -1219,7 +1212,7 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
                           <span className="food-icon" aria-hidden="true"><FoodEmoji e={foodIcon(p.name, p.category)} /></span>
                           <button className="row-main row-btn-plain" onClick={() => pick(p)}>
                             <div className="row-title">{p.name}</div>
-                            <div className="row-sub">{amount} · {kcal!=null?`${r1(kcal)} ккал`:validProduct(p)?badAmount:badNutrition}{kcalLeft!==undefined&&kcal!==null&&<> · {leftAfter(kcal)}</>}</div>
+                            <div className="row-sub">{amount} · {kcal!=null?`${r1(kcal)} ккал`:validProduct(p)?badAmount:badNutrition}</div>
                           </button>
                           {plusButton(p, amount,!valid)}
                         </div>
@@ -1228,6 +1221,12 @@ function AddFood({ meal: initialMeal, slot = null, dayTitle = null, kcalLeft, on
                   })}
                 </div>
               )}
+              {list==='recent'&&queries.length>0&&<details className="food-query-history">
+                <summary>Недавние запросы <Chevron/></summary>
+                <div className="query-chips" role="group" aria-label="Недавние запросы">
+                  {queries.map(x=><button type="button" key={x} className="habit-chip" onClick={()=>setQ(x)}>{x}</button>)}
+                </div>
+              </details>}
             </>
           )}
           {parts.length > 1 && (

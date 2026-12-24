@@ -5,7 +5,7 @@ import TasteDeck from './TasteDeck'
 import { plural } from './plural'
 import { api, postJson, putJson } from './telegram'
 import { calculateTargets, type Goal, type ProfileData } from './profile'
-import { ALLERGY_CHIPS, budgetRange, CHILD, cookedFor, createMealPlan, DISLIKE_CHIPS, lockedDishes, rebuildDay, reshuffle, replacementOptions, retime, swapIngredient, swapOptions, tagsOf, trainingFactors, type PlanInput, type MealPlan as GeneratedPlan } from './mealPrototype'
+import { ALLERGY_CHIPS, budgetRange, CHILD, cookedFor, createMealPlan, DISLIKE_CHIPS, lockedDishes, mealBalance, rebuildDay, reshuffle, replacementOptions, retime, swapIngredient, swapOptions, tagsOf, trainingFactors, type PlanInput, type MealPlan as GeneratedPlan } from './mealPrototype'
 import MealRange from './MealRange'
 import PlanShopping from './PlanShopping'
 import './MealOverview.css'
@@ -85,6 +85,10 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
   const [noAllergies, setNoAllergies] = useState(false)
   const [plan, setPlan] = useState<GeneratedPlan | null>(null)
   const [planInput, setPlanInput] = useState<PlanInput | null>(null)
+  const balances = useMemo(() => {
+    if(!plan||!planInput)return []
+    try { return mealBalance(planInput,plan) } catch { return [] }
+  },[plan,planInput])
   const [savedPlan, setSavedPlan] = useState<Saved | null>(null)
   const [quick, setQuick] = useState(false)
   const [kitchen, setKitchen] = useState<Appliance[]>(ALL_KITCHEN)
@@ -401,7 +405,7 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
         </div>
         {variantNote ? <p className="sub plan-variant-note" role="status">{variantNote}{previous && <> <button className="link" onClick={undo}>Вернуть как было</button></>}</p>
           : !locks.size && <p className="sub">Понравилось блюдо — открой день и нажми замок: «Перемешать» его оставит, остальное подберёт заново.</p>}
-        {planInput?.dayFactors?.some(f => f > 1) && <p className="sub">В дни тренировок порции на {Math.round((Math.max(...planInput.dayFactors) - 1) * 100)}% больше, в остальные — чуть меньше: за неделю выходит та же норма.</p>}
+        {planInput?.dayFactors?.some(f => f > 1) && <p className="sub">В дни тренировок порции на {Math.round((Math.max(...planInput.dayFactors) - 1) * 100)}% больше, в остальные — чуть меньше: ориентир за полную неделю остаётся тем же; фактическое КБЖУ зависит от блюд.</p>}
         {snack && <p className="sub">Добавили перекус: при {planInput?.calories} ккал три тарелки вышли бы слишком большими.</p>}
         {diet === 'vegan' && <p className="sub">Белок в растительном меню — из тофу, нута, чечевицы, маша, орехов и соевого протеина. Если протеин не нужен, напиши «протеин» в «Что не ешь».</p>}
         {plan.warnings.map(w => <p className="sub" key={w}>{w}</p>)}
@@ -410,11 +414,19 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
           // the dish that's new this day: with cooking for several days lunch repeats, and every row would show the same photo
           const before = plan.days[index - 1]?.meals.map(m => m.id) ?? []
           const featured = [day.meals.find(m => m.meal === 'lunch'), ...day.meals].find(m => m && !before.includes(m.id)) ?? day.meals.find(m => m.meal === 'lunch') ?? day.meals[0]
+          const balance=balances[index]
+          const deviations=balance?([
+            ['kcal','ккал',.10],['protein_g','Б',.25],['fat_g','Ж',.25],['carbs_g','У',.25],
+          ] as const).filter(([k,_,threshold])=>(k==='kcal'||!!planInput?.macros)&&Math.abs(balance.off[k])>threshold)
+            .map(([k,label])=>`${label} ${balance.off[k]>0?'+':''}${Math.round(balance.off[k]*100)}%`):[]
+
           return <button key={day.day} className="plan-day-link" aria-label={`Открыть день ${day.day}`} onClick={() => setDayIndex(index)}>
             {featured && <DishPhoto id={featured.id} name={featured.name} />}
             <span className="plan-day-copy"><strong>День {day.day}{(planInput?.dayFactors?.[index] ?? 1) > 1 && <span className="plan-day-tag"> · тренировка</span>}</strong>
               {day.meals.map(m => <small key={m.meal}>{labels[m.meal]}: {m.name}</small>)}
               <span>Б {day.totals.protein_g} · Ж {day.totals.fat_g} · У {day.totals.carbs_g} г</span>
+              {balance&&<span className="plan-day-target">Ориентир: {Math.round(balance.target.kcal)} ккал{planInput?.macros&&` · Б ${Math.round(balance.target.protein_g)} / Ж ${Math.round(balance.target.fat_g)} / У ${Math.round(balance.target.carbs_g)} г`}</span>}
+              {deviations.length>0&&<span className="plan-day-deviation">Отклонение: {deviations.join(' · ')}</span>}
             </span>
             <span className="plan-day-energy">≈ {day.totals.kcal}<small>ккал</small></span>
             <span className="plan-arrow" aria-hidden="true"><Chevron dir="right" /></span>

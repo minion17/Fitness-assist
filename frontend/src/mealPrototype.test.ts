@@ -390,7 +390,7 @@ it('цены другой сети: свои, где есть, остально�
   for (const [plan,shop] of [[magnit, undefined], [vv, 'vkusvill']] as const) {
     for (const item of plan.shopping) {
       const [grams, price] = packOf(item.productId, shop)
-      expect(item.costRub).toBe(Math.round(Math.ceil(item.grams / grams) * price))
+      expect(item.costRub).toBeCloseTo(Math.ceil(item.grams / grams) * price, 8)
     }
   }
   expect(budgetRange({ ...input, shop: 'auchan' })!.full).not.toBe(budgetRange(input)!.full)

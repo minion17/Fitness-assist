@@ -17,3 +17,22 @@ On the checked-in 120-plan/816-day fixture: calorie misses >10% 1, protein/fat/c
 On the new 120-plan/822-day fixture: 90 budgets; calorie misses 1, P/F/C 79/0/14; 26 displayed over budget but 59 actual whole-package baskets exceeded their budgets; all 120 basket totals underrepresented whole packages. 208 distinct non-repeat recipes, median per-plan unique share .68, 137/1928 consecutive same-slot repeats (excluding intentional batch repeats), adult ingredient mass median/P95/max 463/775/999 g. No reported math, tagged-allergen, cooking-group or warning errors. Four separate regressions reproduced failures on the base: explicit snack target −48%, basket/household consumed cost mismatch, lock on repeat broke shared dinner/lunch group, ingredient swap in repeated portion failed to modify original cooking.
 
 An intermediate verified stage with correct whole-pack estimates, factor-aware choice and stronger protein tail weighting had 25/90 budgets exceeding, no understated basket, 5 calorie misses, P/F/C 42/8/21, 195 distinct recipes, median unique share .64, 163/1928 consecutive repeat; 467/801/999 g ingredient mass. This is not the final candidate and includes a measured variety/other-macro tradeoff. The first four regression tests passed after the core bug fixes; final tests will be rerun after reconstruction from the tool history because the initial ephemeral computer lost its tmpfs.
+
+## Final deterministic 822-day comparison (candidate)
+
+| Metric | Base | Candidate |
+|---|---:|---:|
+| Calories >10% | 1 | 4 |
+| Protein >25% | 79 | 53 |
+| Fat >25% | 0 | 4 |
+| Carbs >25% | 14 | 19 |
+| Actual whole-package budgets exceeded (of 90) | 59 | 26 |
+| Understated baskets (of 120) | 120 | 0 |
+| Consecutive same-slot repeats (of 1928, excluding batch repeats) | 137 | 106 |
+| Distinct non-repeat recipes | 208 | 202 |
+| Median plan unique share | .68 | .67 |
+| Adult ingredient mass median/P95/max (g) | 463/775/999 | 460/801/1000 |
+
+Candidate passed all frozen-workload assertions: 120 plans, 822 days, 12 modified menus, no generation, arithmetic, allergen-tag, cooking-group or required-warning errors. Residual daily deviation P95/max: energy 2.50%/12.53%, protein 27.27%/50%, fat 15.97%/35.69%, carbs 21.95%/34.7%. Budget excess is estimated using the existing source data; price inventory is not live. Correct cash accounting and better consecutive variety do not constitute across-the-board macro improvement: some calories/fat/carbs tails and absolute variety regressed. High-protein, restrictive, low-budget combinations remain an explicit follow-up, not a nutritional guarantee. The next iteration should explore a bounded multiobjective search over recipe substitutions and package reuse rather than simply raising grams or dropping constraints. No new prices or nutrient figures were invented.
+
+A final tail-penalty experiment (six passes, stronger energy and macro tail loss) improved the initial candidate’s 6/58/5/19 misses to 4/53/4/19, budget count unchanged, while two additional distinct recipes appeared and one fewer consecutive repeat. It remains a tradeoff: fat/carbs and calorie tails are slightly worse than the actual base on this harder fixture.

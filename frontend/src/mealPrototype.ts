@@ -413,7 +413,7 @@ function balanceError(actual: Nutrients, target: Nutrients) {
     const d = Math.abs(actual[k] - target[k]) / Math.max(1,target[k])
     const tail=Math.max(0,d-(k==='kcal'?.075:.20))
     const short = k==='protein_g' && actual[k]<target[k] ? 1.35 : 1
-    return sum + (k === 'kcal' ? 6*(d*d+.08*d)+12*tail**2 : short*(d*d+.08*d+5*tail**2))
+    return sum + (k === 'kcal' ? 8*(d*d+.08*d)+80*tail**2 : short*(d*d+.08*d+12*tail**2))
   },0)
 }
 function recalculateMeal(meal:Meal, ingredients:Meal['ingredients'], shop?:Shop): Meal {
@@ -457,7 +457,7 @@ function balancePortions(input:PlanInput, ctx:Ctx, plan:MealPlan, locked?:Readon
       return [{cells,i,base,productId:item.productId}]
     })
   })
-  for (const [pass,step] of [.35,.20,.10,.10,.05].entries()) for (const v of (pass%2?[...variables].reverse():variables)) {
+  for (const [pass,step] of [.35,.20,.10,.10,.05,.05].entries()) for (const v of (pass%2?[...variables].reverse():variables)) {
     const before = v.cells.map(([d,m])=>days[d].meals[m])
     const affected = [...new Set(v.cells.map(([d])=>d))]
     const oldError=affected.reduce((n,d)=>n+balanceError(days[d].totals,targets[d]),0)+budgetPenalty(cost)

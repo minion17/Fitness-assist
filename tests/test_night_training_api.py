@@ -33,6 +33,12 @@ def test_verified_persona_api_and_next_cycle(client,seeded,case):
         activity="moderate",equipment=case.get("profile_equipment",[]),sessions_per_week=count,
         session_minutes=90,training_intake=intent)
     with patch("backend.core.clock.now",return_value=NOW):
+        if case["label"]=="capacity-new":
+            # The public API permits exact benchmarks only for the chosen specialty.
+            # General goals take the existing coarse questionnaire capacities.
+            assert client.put("/api/profile",headers=user,json=profile).status_code==422
+            intent={"priority":"none","benchmarks":{}}
+            profile.update(training_intake=intent,pullups="6_10",pushups="10_20")
         req("PUT","/api/profile",json=profile)
         request={**intent,"goal":case["goal"],"equipment":case["equipment"],"cycle_weeks":rounds,
             "schedule":schedule,"session_minutes":case["minutes"]}

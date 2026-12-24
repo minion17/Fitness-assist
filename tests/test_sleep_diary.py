@@ -27,3 +27,15 @@ def test_history_user_isolation_and_detail_disabled_for_regular_user(client):
     assert not a['detailed_enabled']
     now = datetime.now(timezone.utc)
     assert client.post('/api/sleep/diary', headers=h, json={'attempt_at':(now-timedelta(hours=8)).isoformat(),'wake_at':now.isoformat()}).status_code == 404
+
+
+def test_quick_completion_timestamp_is_set_once(client):
+    h = new_user_headers()
+    r = client.post('/api/checkin', headers=h, json={'sleep':3}).json()
+    assert r['complete'] is False and r['completed_at'] is None
+    r = client.post('/api/checkin', headers=h, json={'quality':2,'energy':3}).json()
+    assert r['complete'] is True and r['completed_at']
+    stamp = r['completed_at']
+    r2 = client.post('/api/checkin', headers=h, json={'quality':3}).json()
+    assert r2['quality'] == 3 and r2['completed_at'] == stamp
+    assert client.get('/api/checkin', headers=h).json()['completed_at'] == stamp

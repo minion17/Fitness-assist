@@ -8,6 +8,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Mapped, mapped_column
 
 from backend.api.deps import get_or_create_user, telegram_user
+from backend.api.daily import write_checkin
 from backend.core import clock
 from backend.core.config import settings
 from backend.database.db import Base, AsyncSession, get_session
@@ -109,7 +110,6 @@ async def save_diary(body: DiaryIn, tg: dict = Depends(telegram_user), session: 
     await session.execute(insert(SleepDiary).values(user_id=user.id, day=day, **fields).on_conflict_do_update(index_elements=['user_id', 'day'], set_=fields))
     mins = estimated_minutes(body.attempt_at, body.wake_at, body.latency_min, body.awake_min)
     quick = {k: v for k, v in {'sleep': sleep_band(mins) if mins is not None else None, 'quality': body.quality, 'energy': body.energy}.items() if v is not None}
-    if quick:
-        await session.execute(insert(DailyCheckin).values(user_id=user.id, day=day, **quick).on_conflict_do_update(index_elements=['user_id', 'day'], set_=quick))
+    await write_checkin(session, user, day, quick, detailed=True)
     await session.commit()
     return {'date': day.isoformat(), 'duration_min': mins}

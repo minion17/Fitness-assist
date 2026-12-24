@@ -5,7 +5,7 @@ import { haptic } from './haptics'
 import { api, postJson } from './telegram'
 import { isLocalSleepDev, SleepDiaryEditor } from './SleepDiary'
 
-type State = { sleep: number | null; quality: number | null; energy: number | null; insight: string | null }
+type State = { date?: string; complete?: boolean; completed_at?: string | null; sleep: number | null; quality: number | null; energy: number | null; insight: string | null }
 const QUESTIONS = [
   { field: 'sleep', title: 'Как', accent: 'спалось?', choices: ['<6 ч', '6–7 ч', '7–8 ч', '8+ ч'] },
   { field: 'quality', title: 'Каким был', accent: 'сон?', choices: ['Плохой', 'Нормальный', 'Крепкий'] },
@@ -31,30 +31,41 @@ function MorningSky({ sunrise }: { sunrise: boolean }) {
 }
 
 export default function Checkin() {
-  const [hour] = useState(() => new Date().getHours())
+  const [now, setNow] = useState(Date.now)
   const [s, setS] = useState<State | null>(null)
-  const [closed, setClosed] = useState(false)
   const [detailOpen, setDetailOpen] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error,setError] = useState(false)
   const dev = isLocalSleepDev()
-  const refresh = () => api<State>('/api/checkin').then(r => r && setS(r)).catch(() => {})
+  const date = new Date(now), day = date.toLocaleDateString('sv-SE'), hour = date.getHours()
   const morning = hour >= 5 && hour < 12
+  const current=s&&(!s.date||s.date===day)?s:null
+  const complete=!!current&&(current.complete===true||Boolean(current.sleep&&current.quality&&current.energy))
+  const deadline=complete&&current?.completed_at?Date.parse(current.completed_at)+5*60_000:0
+  const grace=complete&&Number.isFinite(deadline)&&deadline>now
+  const show=complete?grace:!!current&&(morning||dev)
+  const refresh = () => api<State>('/api/checkin').then(r => r && setS(r)).catch(() => {})
+  useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),30_000);return()=>clearInterval(timer)},[])
+  useEffect(()=>{if(!grace)return;const t=setTimeout(()=>setNow(Date.now()),Math.max(0,deadline-Date.now()));return()=>clearTimeout(t)},[deadline,grace])
   useEffect(() => {
-    if (morning || dev) api<State>('/api/checkin').then((r) => r && setS(r)).catch(() => {})
-  }, [morning, dev])
-  const quickVisible = morning && s && !closed && !(s.sleep && s.quality && s.energy && !s.insight)
-  if (!quickVisible && !dev) return null
+    if(!morning&&!dev)return
+    let live=true
+    setS(null);setBusy(false);setError(false)
+    api<State>('/api/checkin').then((r) => {if(live&&r)setS(r)}).catch(() => {})
+    return()=>{live=false}
+  }, [day,morning,dev])
+  if (!show && !detailOpen) return null
 
-  const send = (body: Partial<State>) => {
-    haptic('select')
-    if (!s) return
-    setS({ ...s, ...body })
-    api<State>('/api/checkin', postJson(body)).then((r) => r && setS(r)).catch(() => {})
+  const send = async (body: Partial<State>) => {
+    if(!current||busy)return
+    haptic('select');setBusy(true);setError(false)
+    try{ const r=await api<State>('/api/checkin', postJson(body));if(r)setS(r);else setError(true) }catch{setError(true)}finally{setBusy(false)}
   }
-  const step = quickVisible && s ? QUESTIONS.findIndex(q => !s[q.field]) : -1
+  const step = !complete && current && morning ? QUESTIONS.findIndex(q => !current[q.field]) : -1
   const question = QUESTIONS[step]
   return (
     <section className="card checkin" aria-label="Утренний вопрос">
-      {quickVisible && question ? <>
+      {question ? <>
         <div className="checkin-head">
           <div>
             <div className="checkin-kicker">Утро <span>{step + 1} / {QUESTIONS.length}</span>
@@ -67,16 +78,17 @@ export default function Checkin() {
         </div>
         <div className={`checkin-row${question.field === 'sleep' ? ' checkin-durations' : ''}`} key={question.field}>
           {question.choices.map((label, i) => (
-            <button key={label} type="button" onClick={() => send({ [question.field]: i + 1 })}>
+            <button key={label} type="button" disabled={busy} onClick={() => send({ [question.field]: i + 1 })}>
               {question.field === 'sleep' ? <><span className="checkin-duration-number">{label.split(' ')[0]}</span>{' '}<span className="checkin-duration-unit">ч</span></> : label}
             </button>
           ))}
         </div>
-      </> : quickVisible && s?.insight ? <>
-        <div className="card-head"><h2>Наблюдение</h2><button className="link" aria-label="Скрыть" onClick={() => setClosed(true)}>✕</button></div>
-        <p>{s?.insight}</p>
+      </> : complete ? <>
+        <div className="checkin-head"><div><div className="checkin-kicker">ВОССТАНОВЛЕНИЕ</div><h2>Сон <em>записан</em></h2></div><MorningSky sunrise={false}/></div>
+        {current?.insight&&<p>{current.insight}</p>}
       </> : dev ? <div className="checkin-head"><div><div className="checkin-kicker">ВОССТАНОВЛЕНИЕ</div><h2>Мой <em>сон</em></h2></div><MorningSky sunrise={false}/></div> : null}
-      {dev && <button type="button" className="link sleep-details-link" onClick={()=>setDetailOpen(true)}>{quickVisible ? 'Записать сон подробнее →' : 'Открыть дневник сна →'}</button>}
+      {error&&<p role="alert" className="sub">Не удалось сохранить. Попробуй ещё раз.</p>}
+      {dev && show && <button type="button" className="link sleep-details-link" onClick={()=>setDetailOpen(true)}>{complete?'Уточнить запись →':question?'Записать сон подробнее →':'Открыть дневник сна →'}</button>}
       {detailOpen && <SleepDiaryEditor onClose={()=>setDetailOpen(false)} onSaved={refresh}/>}
     </section>
   )

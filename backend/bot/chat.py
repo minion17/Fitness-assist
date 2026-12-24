@@ -1204,7 +1204,7 @@ async def menu_photo(message: Message, image: dict) -> None:
 # ---- Morning check-in: sleep and energy ----
 
 SLEEP_BTN = (("<6 ч", 1), ("6–7", 2), ("7–8", 3), ("8+", 4))
-QUALITY_BTN = (("😣 плохой", 1), ("😐 так себе", 2), ("😴 крепкий", 3))
+QUALITY_BTN = (("😣 плохой", 1), ("😐 нормальный", 2), ("😴 крепкий", 3))
 ENERGY_BTN = (("😩 мало сил", 1), ("🙂 норм", 2), ("💪 бодро", 3))
 
 

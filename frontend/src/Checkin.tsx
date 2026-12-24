@@ -7,7 +7,7 @@ import { api, postJson } from './telegram'
 type State = { sleep: number | null; quality: number | null; energy: number | null; insight: string | null }
 const QUESTIONS = [
   { field: 'sleep', title: 'Как', accent: 'спалось?', choices: ['<6 ч', '6–7 ч', '7–8 ч', '8+ ч'] },
-  { field: 'quality', title: 'Каким был', accent: 'сон?', choices: ['Плохой', 'Так себе', 'Крепкий'] },
+  { field: 'quality', title: 'Каким был', accent: 'сон?', choices: ['Плохой', 'Нормальный', 'Крепкий'] },
   { field: 'energy', title: 'Сколько', accent: 'сил?', choices: ['Мало', 'Нормально', 'Много'] },
 ] as const
 
@@ -59,9 +59,11 @@ export default function Checkin() {
           </div>
           <MorningSky sunrise={question.field === 'energy'} />
         </div>
-        <div className="checkin-row" key={question.field}>
+        <div className={`checkin-row${question.field === 'sleep' ? ' checkin-durations' : ''}`} key={question.field}>
           {question.choices.map((label, i) => (
-            <button key={label} type="button" onClick={() => send({ [question.field]: i + 1 })}>{label}</button>
+            <button key={label} type="button" onClick={() => send({ [question.field]: i + 1 })}>
+              {question.field === 'sleep' ? <><span className="checkin-duration-number">{label.split(' ')[0]}</span>{' '}<span className="checkin-duration-unit">ч</span></> : label}
+            </button>
           ))}
         </div>
       </> : <>

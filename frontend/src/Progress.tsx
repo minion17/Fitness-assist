@@ -1,5 +1,8 @@
 import { nutritionPercent } from './nutritionProgress'
 import './Progress.css'
+import SleepProgress from './SleepDiary'
+import HabitProgress from './HabitProgress'
+import { StreakSheet } from './StreakSheet'
 import { Icon } from './icons'
 import { forecast, forecastText } from './pace'
 import { Offline } from './NexNote'
@@ -24,8 +27,8 @@ export type Achievement = { title_selected?: boolean; holder_percent?: number | 
 const PERIODS = [[7, 'Неделя'], [30, 'Месяц'], [90, '3 месяца']] as const
 const fmt = (n: number, d = 0) => n.toLocaleString('ru-RU', { maximumFractionDigits: d })
 
-type Part = 'food' | 'body' | 'training' | 'awards'
-const PARTS: [Part, string][] = [['food', 'Питание'], ['body', 'Тело'], ['training', 'Тренировки'], ['awards', 'Награды']]
+type Part = 'food' | 'body' | 'training' | 'sleep' | 'habits' | 'awards'
+const PARTS: [Part, string][] = [['food', 'Питание'], ['body', 'Тело'], ['training', 'Тренировки'], ['sleep','Сон'], ['habits','Привычки'], ['awards', 'Награды']]
 
 export default function Progress({ canEdit, achievements, freezes, body, top, bodyTop, weightGoal, onShowcase, onTitle, start }: {
   canEdit: boolean; achievements: Achievement[]; freezes: number; body: React.ReactNode
@@ -38,7 +41,8 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
 }) {
   // one part at a time: the screen had grown to ten blocks in a row
   const [wrapOpen, setWrapOpen] = useState(false)
-  const [part, setPart] = useState<Part>(() => { try { return (sessionStorage.getItem('setly-progress-part') as Part) || 'food' } catch { return 'food' } })
+  const [streakOpen,setStreakOpen]=useState(false)
+  const [part, setPart] = useState<Part>(() => { try { const saved=sessionStorage.getItem('setly-progress-part') as Part; return PARTS.some(([p])=>p===saved) && (canEdit||!['sleep','habits'].includes(saved)) ? saved : 'food' } catch { return 'food' } })
   const choosePart = (p: Part) => { setPart(p); try { sessionStorage.setItem('setly-progress-part', p) } catch { /* private mode */ } }
   const [selectedAward, setSelectedAward] = useState<Achievement | null>(null)
   const [saving, setSaving] = useState(false)
@@ -110,7 +114,8 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
           {PARTS.find(([p]) => p === part)?.[1]} <Chevron dir="right" />
         </button>
         {partsOpen && <div className="progress-picker-options" id="progress-parts-menu">
-          {PARTS.filter(([p]) => p !== part).map(([p, label]) => <button key={p} onClick={() => { choosePart(p); setPartsOpen(false) }}>{label}</button>)}
+          {PARTS.filter(([p]) => p !== part && (canEdit || (p!=='sleep'&&p!=='habits'))).map(([p, label]) => <button key={p} onClick={() => { choosePart(p); setPartsOpen(false) }}>{label}</button>)}
+          {canEdit && <button onClick={()=>{setStreakOpen(true);setPartsOpen(false)}}>Ударные дни</button>}
         </div>}
       </div>
       {canEdit && part !== 'awards' && (
@@ -129,11 +134,14 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
         <span aria-hidden="true"><Icon name="sparkles" size={22} /></span><span><b>{new Date().getDate() <= 7 ? `Итоги: ${wrapMonth()}` : `Твой ${wrapMonth()}`}</b></span><Chevron dir="right" />
       </button>}
       {wrapOpen && <MonthWrap onClose={() => setWrapOpen(false)} />}
-      {found.length > 0 && part !== 'awards' && <section className="card insights-card">
+      {streakOpen && <StreakSheet onClose={()=>setStreakOpen(false)}/>}
+      {found.length > 0 && ['food','body','training'].includes(part) && <section className="card insights-card">
         <h2>Замечено</h2>
         <ul>{found.map(f => <li key={f}>{f}</li>)}</ul>
       </section>}
 
+      {canEdit && part === 'sleep' && <SleepProgress days={days}/>}
+      {canEdit && part === 'habits' && <HabitProgress days={days}/>}
       {part === 'food' && <>
         {top}
         {!s && <Skeletons rows={2} tall />}

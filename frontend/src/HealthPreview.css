@@ -1,0 +1,55 @@
+/* Private health diary concept in the same poster style as the profile. */
+.health-preview { display: flex; flex-direction: column; gap: 15px; min-width: 0; }
+.health-preview h1, .health-preview h2, .health-preview h3, .health-preview p { margin: 0; }
+.health-preview h2 { font-size: clamp(19px, 5.2vw, 24px); font-weight: 850; letter-spacing: -.035em; }
+.health-preview h2 em, .health-preview h1 em { color: var(--accent-text); font-style: italic; }
+.health-preview p { line-height: 1.5; overflow-wrap: anywhere; }
+.health-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.health-top > span, .health-kicker { color:var(--accent-text); font-size:11px; letter-spacing:.13em; font-weight:800; }
+.health-top .link, .health-kicker { display:inline-flex; align-items:center; gap:5px; }
+.health-poster.card { display:grid; grid-template-columns:minmax(0, 1fr) minmax(65px, 31%); align-items:center; padding:18px 14px; gap:2px; overflow:hidden; background: radial-gradient(ellipse at 88% 45%, var(--glow), transparent 66%),var(--panel-gradient), var(--card); }
+.health-poster h1 { font-family:var(--font-display); font-size:clamp(26px,7vw,40px); line-height:1.04; letter-spacing:-.055em; font-weight:900; margin:8px 0; }
+.health-poster p { font-size:13px; color:var(--muted); }
+.health-poster .day-mascot { display:block; width:100%; max-width:126px; min-width:0; align-self:center; justify-self:end; pointer-events:none; }
+.health-poster .mascot-art { width:100%; height:auto; aspect-ratio:1; }
+.health-preview-note { display:flex; align-items:flex-start; gap:9px; color:var(--muted); font-size:12px; line-height:1.46; padding:4px 1px; }
+.health-preview-note > .icon { color:var(--accent-text); flex:none; margin-top:2px; }
+.health-preview-note b { color:var(--text); }
+.health-consent p, .health-privacy p, .health-empty p { color:var(--muted); font-size:14px; }
+.health-checkbox { display:flex; gap:10px; align-items:flex-start; line-height:1.45; font-size:14px; font-weight:600; }
+.health-checkbox input { flex:none; width:19px; height:19px; margin:2px 0; accent-color:var(--accent); }
+.health-preview .btn:disabled, .health-preview .link:disabled { opacity:.48; cursor:default; }
+.health-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.health-tabs button { display:flex; gap:8px; align-items:center; justify-content:center; min-height:45px; border-radius:15px; background:var(--card-2); padding:9px 6px; border:1px solid var(--line); font-weight:750; }
+.health-tabs button[aria-pressed=true] { color:var(--accent-text); border-color:color-mix(in srgb,var(--accent) 48%,transparent); background:color-mix(in srgb,var(--accent) 10%,var(--card)); box-shadow:0 0 14px var(--glow); }
+.health-overview { display:flex; align-items:baseline; justify-content:space-between; color:var(--muted); font-size:14px; padding:0 3px; }
+.health-overview strong, .health-value b { font-family:var(--font-display); font-style:italic; color:var(--accent-text); font-weight:900; font-size:29px; font-variant-numeric:tabular-nums; letter-spacing:-.04em; }
+.health-add.btn { display:flex; align-items:center; gap:8px; justify-content:center; padding:13px; }
+.health-form { display:flex; flex-direction:column; gap:13px; border-block:1px solid var(--line); padding:14px 0; }
+.health-form label, .health-dynamics label { display:flex; flex-direction:column; gap:6px; min-width:0; font-weight:650; font-size:13px; }
+.health-form label small { color:var(--muted); font-weight:450; font-size:11px; }
+.health-form input, .health-dynamics select { width:100%; box-sizing:border-box; min-width:0; padding:12px 10px; min-height:45px; background:var(--card-2); border-radius:12px; border:1px solid var(--line); color:var(--text); font:inherit; }
+.health-form input:focus-visible, .health-dynamics select:focus-visible, .health-preview button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.health-form-grid, .health-form-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; align-items:end; }
+.health-secondary, .health-delete { min-height:48px; border-radius:16px; font-weight:700; background:var(--card-2); padding:12px 9px; }
+.health-delete { color:#fff; background:#aa3e51; }
+.health-value { display:flex; gap:7px; flex-wrap:wrap; align-items:baseline; overflow-wrap:anywhere; }
+.health-value b { font-size:clamp(25px, 7vw, 34px); max-width:100%; }
+.health-value > small { color:var(--muted); margin-left:auto; font-size:12px; }
+.health-value > span { font-weight:600; color:var(--muted); font-size:13px; max-width:100%; }
+.health-dynamics svg { display:block; width:100%; }
+.health-chart-dates { display:flex; justify-content:space-between; gap:5px; font-size:11px; color:var(--muted); }
+.health-dynamics .sub { font-size:12px; }
+.health-history { display:flex; flex-direction:column; gap:10px; min-width:0; }
+.health-record.card { padding:14px; gap:6px; min-width:0; }
+.health-record-top { display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:12px; color:var(--muted); }
+.health-record h3 { overflow-wrap:anywhere; font-size:17px; font-weight:750; }
+.health-record p { overflow-wrap:anywhere; }
+.health-empty.card { align-items:center; text-align:center; padding:22px 14px; gap:8px; }
+.health-empty > .icon { color:var(--accent-text); }
+.health-empty h3 { font-size:16px; }
+.health-privacy { display:flex; flex-direction:column; gap:8px; padding:10px 2px 2px; }
+.health-privacy-buttons { display:flex; flex-wrap:wrap; gap:14px; justify-content:space-between; }
+.health-confirm-backdrop { position:fixed; z-index:100; inset:0; display:grid; place-items:center; padding:18px; background:#0009; }
+.health-confirm.card { width:min(100%,390px); background:var(--bg); border:1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); box-shadow:0 10px 60px #0008; }
+@media (max-width:360px) { .health-poster.card { padding:14px 11px; grid-template-columns:minmax(0,1fr) 72px; } .health-top > span { letter-spacing:.05em; font-size:10px; } .health-form input { padding-inline:8px; } }

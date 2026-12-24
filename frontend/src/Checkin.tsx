@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { haptic } from './haptics'
 import { api, postJson } from './telegram'
+import { isLocalSleepDev, SleepDiaryEditor } from './SleepDiary'
 
 type State = { sleep: number | null; quality: number | null; energy: number | null; insight: string | null }
 const QUESTIONS = [
@@ -33,22 +34,27 @@ export default function Checkin() {
   const [hour] = useState(() => new Date().getHours())
   const [s, setS] = useState<State | null>(null)
   const [closed, setClosed] = useState(false)
+  const [detailOpen, setDetailOpen] = useState(false)
+  const dev = isLocalSleepDev()
+  const refresh = () => api<State>('/api/checkin').then(r => r && setS(r)).catch(() => {})
   const morning = hour >= 5 && hour < 12
   useEffect(() => {
-    if (morning) api<State>('/api/checkin').then((r) => r && setS(r)).catch(() => {})
-  }, [morning])
-  if (!morning || !s || closed || (s.sleep && s.quality && s.energy && !s.insight)) return null
+    if (morning || dev) api<State>('/api/checkin').then((r) => r && setS(r)).catch(() => {})
+  }, [morning, dev])
+  const quickVisible = morning && s && !closed && !(s.sleep && s.quality && s.energy && !s.insight)
+  if (!quickVisible && !dev) return null
 
   const send = (body: Partial<State>) => {
     haptic('select')
+    if (!s) return
     setS({ ...s, ...body })
     api<State>('/api/checkin', postJson(body)).then((r) => r && setS(r)).catch(() => {})
   }
-  const step = QUESTIONS.findIndex(q => !s[q.field])
+  const step = quickVisible && s ? QUESTIONS.findIndex(q => !s[q.field]) : -1
   const question = QUESTIONS[step]
   return (
     <section className="card checkin" aria-label="Утренний вопрос">
-      {question ? <>
+      {quickVisible && question ? <>
         <div className="checkin-head">
           <div>
             <div className="checkin-kicker">Утро <span>{step + 1} / {QUESTIONS.length}</span>
@@ -66,10 +72,12 @@ export default function Checkin() {
             </button>
           ))}
         </div>
-      </> : <>
+      </> : quickVisible && s?.insight ? <>
         <div className="card-head"><h2>Наблюдение</h2><button className="link" aria-label="Скрыть" onClick={() => setClosed(true)}>✕</button></div>
-        <p>{s.insight}</p>
-      </>}
+        <p>{s?.insight}</p>
+      </> : dev ? <div className="checkin-head"><div><div className="checkin-kicker">ВОССТАНОВЛЕНИЕ</div><h2>Мой <em>сон</em></h2></div><MorningSky sunrise={false}/></div> : null}
+      {dev && <button type="button" className="link sleep-details-link" onClick={()=>setDetailOpen(true)}>{quickVisible ? 'Записать сон подробнее →' : 'Открыть дневник сна →'}</button>}
+      {detailOpen && <SleepDiaryEditor onClose={()=>setDetailOpen(false)} onSaved={refresh}/>}
     </section>
   )
 }

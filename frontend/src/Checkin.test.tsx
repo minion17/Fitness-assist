@@ -5,7 +5,7 @@ import Checkin from './Checkin'
 const { api, postJson } = vi.hoisted(() => ({
   api: vi.fn(), postJson: vi.fn((body: unknown) => body),
 }))
-vi.mock('./telegram', () => ({ api, postJson }))
+vi.mock('./telegram', () => ({ api, postJson, tgUser: undefined }))
 vi.mock('./haptics', () => ({ haptic: vi.fn() }))
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.clearAllMocks() })
 

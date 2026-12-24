@@ -22,6 +22,8 @@ import FirstSteps from './FirstSteps'
 import Quests, { type QuestWeek } from './Quests'
 import Faq from './Faq'
 import Habits, { type Habit } from './Habits'
+import HealthPreview from './HealthPreview'
+import { isLocalSleepDev } from './SleepDiary'
 import { animate, morph, tabSwitch } from './motion'
 import Consent, { PrivacyCard, type ConsentState } from './Consent'
 import FeedbackCard from './Feedback'
@@ -242,6 +244,9 @@ function Profile({ synced, progress, data, onEdit, onGoal, activeGoal, top, shar
     : profile
   const [settings, setSettings] = useState(false) // reminders, look, data: a screen of their own, not the profile's tail
   const [mascotSettings, setMascotSettings] = useState(false)
+  const [healthOpen,setHealthOpen]=useState(false)
+  const localHealth=canEdit && isLocalSleepDev()
+  if (healthOpen && localHealth && tgUser) return <HealthPreview devId={tgUser.id} onBack={()=>setHealthOpen(false)}/>
   if (mascotSettings) return <MascotSettings onClose={() => setMascotSettings(false)} />
   if (settings) return (
     <>
@@ -310,6 +315,7 @@ function Profile({ synced, progress, data, onEdit, onGoal, activeGoal, top, shar
           углеводы {data.targets.carbs} г — это норма в «Питании» на сегодня.</p>}
       </>}
       </section>
+      {localHealth && <button className="card profile-settings-entry" onClick={()=>setHealthOpen(true)}><span aria-hidden="true" className="health-entry-mark">✚</span><span><b>Моё здоровье</b><small className="sub">Анализы и БАДы · тестовый дневник</small></span><Chevron dir="right"/></button>}
       <button className="card profile-settings-entry" onClick={() => morph(() => setSettings(true))}>
         <Icon name="settings" size={23} />
         <span><b>Настройки</b><small className="sub">{share ? 'Тренер, отчёт врачу, напоминания, NEX, оформление и данные' : 'Напоминания, NEX, оформление, данные и конфиденциальность'}</small></span><Chevron dir="right" />

@@ -113,7 +113,8 @@ export async function submitBulkFood(path:string,body:Record<string,unknown>,nam
     if(!save([...pending(owner),job],owner))throw new Error('Не удалось сохранить блюдо на устройстве. Проверь свободное место.')
   }
   const id=bulkId(owner,job),requestId=String(job.body?.client_request_id)
-  if(postingBulk.has(id)||activeFlush.has(owner))return {queued:true,requestId}
+  // Do not copy a source meal before earlier offline additions have reached the server.
+  if(pending(owner)[0]?.queueKey!==job.queueKey||postingBulk.has(id)||activeFlush.has(owner))return {queued:true,requestId}
   postingBulk.add(id)
   try{
     const r=await send(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(job.body)})

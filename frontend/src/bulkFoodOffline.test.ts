@@ -1,6 +1,6 @@
 import { beforeEach, expect, test, vi } from 'vitest'
 import { ApiError } from './telegram'
-import { flush, pending, pendingFoodEntries, rejectedFood, submitBulkFood, submitBulkUndo } from './offline'
+import { enqueue, flush, pending, pendingFoodEntries, rejectedFood, submitBulkFood, submitBulkUndo } from './offline'
 const owner=vi.hoisted(()=>({id:101 as number|null}))
 vi.mock('./telegram',async orig=>{const actual=await orig<typeof import('./telegram')>();return {...actual,get tgUser(){return owner.id===null?undefined:{id:owner.id}}}})
 beforeEach(()=>{localStorage.clear();owner.id=101})
@@ -56,4 +56,13 @@ test('bulk undo records durable cancel, removes pending add and replays one DELE
  expect(send).toHaveBeenCalledWith(`/api/food-logs/bulk-by-request/${requestId}`,{method:'DELETE'});expect(pending()).toEqual([])
  expect(await submitBulkUndo(requestId,day,send)).toEqual({queued:false})
  expect((await submitBulkFood(path,body,'Блюдо',async()=>receipt)).requestId).not.toBe(requestId)
+})
+
+test('copy waits for older source meal entries to sync in FIFO order',async()=>{
+ const copy='/api/food-logs/copy', copyBody={meal_type:'breakfast',from_day:'2026-12-23',to_day:day}
+ expect(enqueue({path:'/api/food-logs',body:{product_id:7,amount_g:150,day:'2026-12-23',meal_type:'breakfast'},kind:'food'})).toBe(true)
+ const send=vi.fn(async(p:string)=>p===copy?{copied:1,ids:[501],xp_awarded:0}:{id:500,xp_awarded:10})
+ expect(await submitBulkFood(copy,copyBody,'Копия завтрака',send)).toEqual({queued:true,requestId:uuid})
+ expect(send).not.toHaveBeenCalled();expect(await flush(send)).toBe(2)
+ expect(send.mock.calls.map(([p])=>p)).toEqual(['/api/food-logs',copy]);expect(pending()).toEqual([])
 })

@@ -21,6 +21,19 @@ ROLE_OPTIONS = {
     "triceps": ("Triceps_Pushdown", "Cable_One_Arm_Tricep_Extension", "Lying_Dumbbell_Tricep_Extension", "Lying_Triceps_Press", "Kettlebell_Overhead_Triceps_Extension"),
     "calves": ("Seated_Calf_Raise", "Dumbbell_Seated_One-Leg_Calf_Raise", "Standing_Barbell_Calf_Raise"),
 }
+# Reviewed general-plan additions; keep specialist assistance unchanged.
+GENERAL_ADDITIONS = {
+    "knee": ("Split_Squat_with_Dumbbells", "Bodyweight_Walking_Lunge"),
+    "press": ("Alternating_Floor_Press",),
+    "row": ("Bent_Over_Two-Dumbbell_Row_With_Palms_In", "Two-Arm_Kettlebell_Row"),
+    "vertical_press": ("Kettlebell_Seated_Press",),
+    "biceps": ("Barbell_Curl", "Hammer_Curls"),
+    "triceps": ("Band_Skull_Crusher",),
+    "calves": ("Calf_Raises_-_With_Bands", "Barbell_Seated_Calf_Raise"),
+}
+# These are movement assignments, not random equipment substitutions.
+GENERAL_OPTIONS = {role: opts + GENERAL_ADDITIONS.get(role, ()) for role, opts in ROLE_OPTIONS.items()}
+
 ROLE_TEXT = {
     "knee": "Основная работа ног с разгибанием колена",
     "hip": "Задняя цепь и разгибание бедра",
@@ -126,6 +139,32 @@ def bodyweight_capacity(profile,benchmarks=None):
             out[sid]=0 if b.get("mode") in {"band","wall","incline"} else b["reps"]
     return out
 
+def general_slots(level, goal, count, n, short):
+    """Stable within a block: retain main patterns and allocate complementary slots.
+    With scarce time or novice calibration, repeat a simpler movement base.
+    """
+    base=["knee","press","row","hip","vertical_pull","vertical_press","core"]
+    if count==4:
+        if n%2==0:
+            return "Верх тела", (["press","row","vertical_pull","triceps","vertical_press","core","biceps"]
+                if n==0 else ["row","press","vertical_press","biceps","vertical_pull","core","triceps"]) if level!="beginner" and not short else UPPER[:]
+        return "Низ тела", (["knee","hip","calves","hamstrings","core","glutes"]
+                if n==1 else ["knee","hip","hamstrings","core","calves","glutes"]) if level!="beginner" and not short else LOWER[:]
+    if short:
+        return "Всё тело", base if n%2==0 else ["hip","row","press","knee","vertical_pull","vertical_press","core"]
+    if level=="beginner":
+        return "Всё тело",base
+    slots=(
+        ["knee","press","row","hip","vertical_pull","triceps","calves","core","vertical_press","biceps"],
+        ["hip","row","press","knee","vertical_press","biceps","core","vertical_pull","calves","triceps"],
+        ["press","knee","row","hip","calves","core","vertical_pull","vertical_press","biceps","triceps"]
+    )
+    if goal in {"maintain","lose_fat"}:
+        # No compulsory extra isolation work for a retention-oriented plan.
+        return "Всё тело", [r for r in slots[n] if r not in {"biceps","triceps","calves"}]+["calves","biceps","triceps"]
+    return "Всё тело",slots[n][:]
+
+
 def basic_days(profile, goal, priority, count, source_map, anchors, *, session_minutes=None, benchmarks=None):
     level=level_for(profile)
     ability=bodyweight_capacity(profile,benchmarks)
@@ -151,10 +190,8 @@ def basic_days(profile, goal, priority, count, source_map, anchors, *, session_m
         if priority in SPECIALTIES:
             name,roles=specialty_slots(priority,count)[n]
             roles=list(roles)
-        elif general and count==4:
-            name="Верх тела" if n%2==0 else "Низ тела"
-            roles=(["press","row","vertical_pull","vertical_press","core"] if n%2==0 else
-                   ["knee","hip","hamstrings","core","calves"])
+        elif general:
+            name,roles=general_slots(level,goal,count,n,short_general)
         elif priority=="streetlifting":
             name="Силовая"
             roles=["knee","hip","core","row"]
@@ -180,24 +217,21 @@ def basic_days(profile, goal, priority, count, source_map, anchors, *, session_m
                     roles.insert(min(4,len(roles)),role)
         focus_roles={r for focus in getattr(profile,"focus",None) or [] for r in FOCUS_ROLES.get(focus,())}
         prepared_growth=general and level=="advanced" and goal=="gain_muscle" and (session_minutes or getattr(profile,"session_minutes",None) or 45)>=60
-        if prepared_growth:
-            # Reserve dedicated small-muscle work across the rotation, not every
-            # muscle in every session. Lower the other set counts to fit the cap.
-            extras=(['triceps','calves'] if n==0 else ['biceps'] if n==count-1 else ['calves','core']) if count!=4 else (['triceps'] if n==0 else ['biceps'] if n==2 else ['calves'])
-            for role in extras:
-                if role not in roles: roles.insert(min(5,len(roles)),role)
-        # Preserve primary patterns, but reserve room for a requested accent
-        # before optional slots are trimmed by the time/volume gate.
+        # Give each selectable accent a fair early slot, while keeping both
+        # horizontal and lower-body patterns across the rotation.
         if general and focus_roles and not short_general:
             preferred=[r for r in roles if r in focus_roles]
+            if preferred:
+                offset=n%len(preferred)
+                preferred=preferred[offset:]+preferred[:offset]
             other=[r for r in roles if r not in focus_roles]
-            pivot=min(3,len(other))
-            roles=other[:pivot]+preferred+other[pivot:]
+            pivot=min(2,len(other))
+            roles=other[:pivot]+preferred[:1]+other[pivot:4]+preferred[1:]+other[4:]
         items=[]; used=set()
         for role in roles:
             if role in occupied:
                 continue
-            opts=ROLE_OPTIONS[role]
+            opts=GENERAL_OPTIONS[role] if general else ROLE_OPTIONS[role]
             if priority=="deadlift":
                 if role=="row":opts=SUPPORTED_ROWS if anchor_ids else SUPPORTED_ROWS+("Bent_Over_Barbell_Row",)
                 if role=="hip":opts=LOW_FATIGUE_HIP
@@ -209,7 +243,7 @@ def basic_days(profile, goal, priority, count, source_map, anchors, *, session_m
             # weekly random replacements. Prefer an alternative in the same
             # role/resistance type; the first exposure remains the familiar base.
             variation_index=n//2 if count==4 else n
-            if general and level=="advanced" and not short_general and variation_index%2 and role in {"knee","press","row","hip","vertical_pull","vertical_press"}:
+            if general and level=="advanced" and not short_general and variation_index%2 and role in {"knee","hip","vertical_pull","vertical_press"}:
                 possible=[sid for sid in opts if (e:=source_map.get(sid)) is not None and permitted(sid,e)]
                 if possible:
                     first=source_map[possible[0]]
@@ -229,13 +263,13 @@ def basic_days(profile, goal, priority, count, source_map, anchors, *, session_m
                     sets=2
                 if general and not short_general and level!="beginner":
                     main=role in {"knee","hip","press","row","vertical_pull","vertical_press"}
-                    if prepared_growth and main:
-                        sets=3 if len(items)<2 else 2
+                    if goal=="gain_muscle" and main:
+                        sets=3 if len(items)<(2 if prepared_growth else 1) else 2
                     if goal=="lose_fat":
                         # Preserve the major movements in a deficit; more sets are not a calorie prescription.
                         sets=2
-                    elif goal=="recompose" and role in {"vertical_pull","vertical_press"}:
-                        sets=2
+                    elif goal=="recompose":
+                        sets=3 if main and len(items)==0 and level=="advanced" else 2
                     if focus_roles:
                         if role in focus_roles and goal in {"gain_muscle","recompose"}:
                             sets=3 if level=="advanced" else max(2,sets)
@@ -270,7 +304,7 @@ def basic_days(profile, goal, priority, count, source_map, anchors, *, session_m
                         note="Посильный жим от стены. Оставляй 3–4 повтора в запасе; не считай его заменой целевому движению."
                     if role=="row" and sid in SUPPORTED_ROWS:
                         note="Тяга с опорой или сидя: работа спины без дополнительной тяжёлой тяги в наклоне."
-                if sid in {"Standing_Leg_Curl","Dumbbell_Seated_One-Leg_Calf_Raise","One-Arm_Dumbbell_Row","Cable_One_Arm_Tricep_Extension","Single_Leg_Glute_Bridge","Glute_Kickback","Dead_Bug","Kettlebell_One-Legged_Deadlift","One-Arm_Kettlebell_Row","One-Arm_Kettlebell_Floor_Press"}:
+                if sid in {"Alternating_Floor_Press","Split_Squat_with_Dumbbells","Bodyweight_Walking_Lunge","Standing_Leg_Curl","Dumbbell_Seated_One-Leg_Calf_Raise","One-Arm_Dumbbell_Row","Cable_One_Arm_Tricep_Extension","Single_Leg_Glute_Bridge","Glute_Kickback","Dead_Bug","Kettlebell_One-Legged_Deadlift","One-Arm_Kettlebell_Row","One-Arm_Kettlebell_Floor_Press"}:
                     note+=" На каждую сторону."
                 items.append(dict(exercise_id=e.id,source_id=sid,name=e.name,sets=sets,reps=reps,unit=unit,rest_seconds=rest,
                     role=ROLE_TEXT[role],notes=note,priority=False))

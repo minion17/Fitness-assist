@@ -10,13 +10,13 @@ from math import ceil, isfinite
 import re
 from types import SimpleNamespace as Obj
 
-from backend.core.adaptive_roles import ROLE_OPTIONS, ANCHOR_ROLES, AXIAL_ACCESSORIES
+from backend.core.adaptive_roles import ROLE_OPTIONS, GENERAL_OPTIONS, FOCUS_ROLES, ANCHOR_ROLES, AXIAL_ACCESSORIES
 from backend.core.programs import estimate_day_minutes
 
 BARBELL = {"Barbell_Bench_Press_-_Medium_Grip","Barbell_Squat","Barbell_Deadlift"}
 BENCHMARK = {"Barbell_Bench_Press_-_Medium_Grip":"bench","Barbell_Squat":"squat",
              "Barbell_Deadlift":"deadlift","Pullups":"pullups","Parallel_Bar_Dip":"dips"}
-ROLE_BY_SOURCE = {sid:role for role,choices in ROLE_OPTIONS.items() for sid in choices}
+ROLE_BY_SOURCE = {sid:role for role,choices in GENERAL_OPTIONS.items() for sid in choices}
 ROLE_BY_SOURCE.update(ANCHOR_ROLES)
 # Glute bridge covers hip extension rather than replacing an unrelated exercise.
 for sid in ("Butt_Lift_Bridge","Single_Leg_Glute_Bridge","Glute_Kickback","Hip_Lift_with_Band","Barbell_Glute_Bridge"):
@@ -210,6 +210,31 @@ def audit_plan(plan,catalog,*,have,level,minutes,count,required_anchors=(),bench
     return {"status":status,"errors":errors,"limitations":limitations,
             "sets_per_rotation":dict(roles),"calibration_exercises":len(calibration)}
 
+
+def focus_dose_limits(plan, baseline, focus):
+    """Compare direct planned role sets with an otherwise identical no-focus plan.
+    A role is not a complete physiological muscle-volume estimate.
+    """
+    def counts(p):
+        totals=Counter()
+        for day in p["days"]:
+            for item in day["exercises"]:
+                sid=item["source_id"]
+                role="glutes" if sid in ROLE_OPTIONS["glutes"] else ROLE_BY_SOURCE.get(sid)
+                if role:totals[role]+=item["sets"]
+        return totals
+    actual, original=counts(plan),counts(baseline)
+    names={'arms':'руки','chest':'грудь','belly':'корпус','glutes':'ягодицы','legs':'ноги','back':'спина'}
+    limitations=[]
+    for f in dict.fromkeys(focus):
+        roles=FOCUS_ROLES.get(f,())
+        if not roles:continue
+        present=[r for r in roles if actual[r]]
+        before=sum(original[r] for r in roles)
+        after=sum(actual[r] for r in roles)
+        if len(present)<len(roles) or after<=before:
+            limitations.append({'code':'focus_limit','message':f'Акцент «{names[f]}»: {after} прямых подходов выбранных ролей за круг против {before} без акцента. Дополнительная доза или все выбранные роли не помещаются; общая базовая работа сохраняется. Уточни инвентарь, время или число акцентов.'})
+    return limitations
 
 def calendar_limitations(plan,dates):
     """A warning when two adjacent scheduled days both load the same major region.

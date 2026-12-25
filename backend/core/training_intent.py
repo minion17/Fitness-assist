@@ -231,12 +231,18 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
                           required_anchors=ids,benchmarks=benchmarks,capabilities=bodyweight_capacity(profile,benchmarks))
         if report["errors"]:
             raise IntentError("План не прошёл проверку: "+report["errors"][0]["message"])
-        if priority=='none':
-            from backend.core.adaptive_roles import FOCUS_ROLES
-            missing_focus=[f for f in (getattr(profile,'focus',None) or []) if FOCUS_ROLES.get(f) and not any(report['sets_per_rotation'].get(role) for role in FOCUS_ROLES[f])]
-            if missing_focus:
-                names={'arms':'руки','chest':'грудь','belly':'корпус','glutes':'ягодицы','legs':'ноги','back':'спина'}
-                report['limitations'].append({'code':'focus_limit','message':'Акцент не помещается в подтверждённые условия: '+', '.join(names.get(f,f) for f in missing_focus)+'. Уточни инвентарь или время.'})
+        if priority=='none' and getattr(profile,'focus',None):
+            from copy import copy
+            from backend.core.training_quality import focus_dose_limits
+            base_profile=copy(profile)
+            base_profile.focus=[]
+            baseline=build_preview(base_profile,exercises,goal=goal,priority=priority,equipment=equipment,
+                cycle_weeks=cycle_weeks,barbell_step_kg=barbell_step_kg,benchmarks=benchmarks,
+                session_count=session_count,session_minutes=session_minutes,machine_access=machine_access,
+                equipment_steps=equipment_steps)
+            focus_limits=focus_dose_limits(plan,baseline,profile.focus)
+            if focus_limits:
+                report['limitations'].extend(focus_limits)
                 report['status']='limited'
         if load_limitations:
             report["limitations"].extend(load_limitations)

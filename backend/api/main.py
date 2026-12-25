@@ -36,6 +36,7 @@ from backend.core.training_completion import plan_completion, completion_rows
 from backend.core.training_phases import phase_for, phase_plan, apply_phase, model_items, snapshot_items, phases_of, comparable_prescription
 from backend.core.training_quality import calendar_quality
 from backend.core.training_feedback import comparison_gap, progression_allowed, progression_hold, recent_workload
+from backend.core.streetlift_records import STREETLIFT_IDS, streetlift_record, streetlift_metric, valid_mass
 from backend.core.training_intent import ASSISTED, PULLUPS, WALL, INCLINE, PUSHUPS, DIPS, BENCHMARK_KEYS, IntentError, build_preview, adaptive_minutes
 from backend.core.programs import recommend, training_level, EQUIPMENT as QUESTIONNAIRE_EQUIPMENT
 from backend.api.ai import router as ai_router
@@ -1462,6 +1463,13 @@ async def own_workout(log_id: int, user: User, session: AsyncSession, *, lock: b
     return w
 
 
+async def workout_bodyweight(session, user_id, day):
+    """A same-day diary entry, not current profile weight or historical interpolation."""
+    weight = await session.scalar(select(BodyMeasurement.weight_kg).where(
+        BodyMeasurement.user_id==user_id, BodyMeasurement.measured_on==day))
+    return {"bodyweight_kg":float(weight),"bodyweight_measured_on":day} if valid_mass(weight,30,300) else {}
+
+
 @app.post("/api/workout-logs")
 async def start_workout(body: WorkoutLogIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     user = await get_or_create_user(tg, session)
@@ -1489,7 +1497,9 @@ async def start_workout(body: WorkoutLogIn, tg: dict = Depends(telegram_user), s
                 raise HTTPException(422,"Этот круг ещё не назначен")
             items=(await session.scalars(select(ProgramExercise).where(ProgramExercise.program_day_id==body.program_day_id).order_by(ProgramExercise.position).options(selectinload(ProgramExercise.exercise)))).all()
             snapshot=apply_phase(model_items(items),phase_for(phases_of(program),planned_round))
-    w = WorkoutLog(user_id=user.id, **payload, client_request_id=request_id, request_fingerprint=fingerprint, planned_round=planned_round,plan_snapshot=snapshot,started_at=clock.client_time(body.started_at))
+    started=clock.client_time(body.started_at)
+    body_mass=await workout_bodyweight(session,user.id,clock.local(started).date())
+    w = WorkoutLog(user_id=user.id, **payload, client_request_id=request_id, request_fingerprint=fingerprint, planned_round=planned_round,plan_snapshot=snapshot,started_at=started,**body_mass)
     session.add(w)
     await session.commit()
     return {"id": w.id, "title": w.title}
@@ -1531,7 +1541,7 @@ async def log_set(
         existing=await session.scalar(select(WorkoutSet.id).where(WorkoutSet.workout_log_id==w.id, WorkoutSet.planned_item_id==item.id, WorkoutSet.set_number==body.set_number))
         if existing is not None:
             raise HTTPException(409,"Этот плановый подход уже записан")
-    record = None if exercise.source_id in {ASSISTED,WALL,INCLINE} else await personal_record(session, user, body)  # no PR between differing positions
+    record = None if exercise.source_id in {ASSISTED,WALL,INCLINE} else await personal_record(session, user, body, exercise=exercise, workout=w)  # no PR between differing positions
     ws = WorkoutSet(workout_log_id=w.id, **data, client_request_id=request_id)
     session.add(ws)
     await session.commit()
@@ -1587,6 +1597,22 @@ async def todays_record(session: AsyncSession, user: User, exercise_id: int) -> 
     if exercise and exercise.source_id in {ASSISTED,WALL,INCLINE}:
         return False
     today = clock.local_start(clock.today())
+    if exercise and exercise.source_id in STREETLIFT_IDS:
+        # Replay actual rows in chronological order with the same metric as the
+        # live record event; a second set on the same day can establish a PR.
+        history=(await session.execute(select(WorkoutSet.reps,WorkoutSet.duration_seconds,
+            WorkoutSet.weight_kg,WorkoutSet.assistance,WorkoutLog.bodyweight_kg,WorkoutLog.started_at)
+            .join(WorkoutLog,WorkoutLog.id==WorkoutSet.workout_log_id)
+            .where(WorkoutLog.user_id==user.id,WorkoutSet.exercise_id==exercise_id,WorkoutLog.started_at<=clock.now())
+            .order_by(WorkoutLog.started_at,WorkoutLog.id,WorkoutSet.id))).all()
+        best={}
+        for reps,duration,added,assistance,bw,at in history:
+            metric=streetlift_metric(dict(reps=reps,duration_seconds=duration,weight_kg=added,assistance=assistance,bodyweight_kg=bw))
+            if metric is None:continue
+            key,value=metric
+            if at>=today and key in best and value>best[key]:return True
+            best[key]=max(value,best.get(key,0))
+        return False
     rows = list(await session.execute(
         select(WorkoutSet.reps, WorkoutSet.duration_seconds, WorkoutSet.weight_kg, WorkoutLog.started_at >= today)
         .join(WorkoutLog, WorkoutLog.id == WorkoutSet.workout_log_id)
@@ -1605,9 +1631,22 @@ def e1rm(weight: float, reps: int) -> float:
     return weight if reps==1 else weight * (1 + reps / 30)
 
 
-async def personal_record(session: AsyncSession, user: User, body: "WorkoutSetIn") -> dict | None:
+async def personal_record(session: AsyncSession, user: User, body: "WorkoutSetIn", *, exercise, workout) -> dict | None:
     """Is this set better than every earlier set of the exercise? Weighted: by estimated 1RM (reps ≤ 15 only, beyond
     that the formula lies); bodyweight: by reps; timed: by seconds. The very first time is not a record yet."""
+    if exercise.source_id in STREETLIFT_IDS:
+        # Do not award a current-day PR for an offline replay of an older day.
+        # Comparison only with earlier sessions (or earlier sets in this workout).
+        if clock.local(workout.started_at).date()!=clock.today():
+            return None
+        rows=(await session.execute(select(WorkoutSet.reps,WorkoutSet.duration_seconds,WorkoutSet.weight_kg,
+            WorkoutSet.assistance,WorkoutLog.bodyweight_kg)
+            .join(WorkoutLog,WorkoutLog.id==WorkoutSet.workout_log_id)
+            .where(WorkoutLog.user_id==user.id,WorkoutSet.exercise_id==body.exercise_id,
+                   or_(WorkoutLog.started_at<workout.started_at,
+                       and_(WorkoutLog.started_at==workout.started_at,WorkoutLog.id<=workout.id))))).all()
+        history=[dict(reps=r,duration_seconds=d,weight_kg=w,assistance=a,bodyweight_kg=bw) for r,d,w,a,bw in rows]
+        return streetlift_record({**body.model_dump(),"bodyweight_kg":workout.bodyweight_kg},history)
     rows = list(await session.execute(
         select(WorkoutSet.reps, WorkoutSet.duration_seconds, WorkoutSet.weight_kg)
         .join(WorkoutLog, WorkoutLog.id == WorkoutSet.workout_log_id)
@@ -1742,7 +1781,8 @@ async def past_workout(body: PastWorkoutIn, tg: dict = Depends(telegram_user), s
             if item is None or s.set_number>item.sets or (item.unit=='seconds')!=(s.duration_seconds is not None) or slot in slots:
                 raise HTTPException(422,"Подход не соответствует назначению")
             slots.add(slot)
-    w = WorkoutLog(user_id=user.id, program_day_id=body.program_day_id, title=body.title, started_at=started, completed_at=completed, after=True,planned_round=planned_round,plan_snapshot=snapshot)
+    body_mass=await workout_bodyweight(session,user.id,body.day)
+    w = WorkoutLog(user_id=user.id, program_day_id=body.program_day_id, title=body.title, started_at=started, completed_at=completed, after=True,planned_round=planned_round,plan_snapshot=snapshot,**body_mass)
     w.sets = [WorkoutSet(**s.model_dump(exclude={"client_request_id"})) for s in body.sets]
     session.add(w)
     await session.commit()
@@ -1809,7 +1849,9 @@ async def workout_log_detail(log_id: int, tg: dict = Depends(telegram_user), ses
         select(WorkoutSet, Exercise.name).join(Exercise, Exercise.id == WorkoutSet.exercise_id)
         .where(WorkoutSet.workout_log_id == workout.id).order_by(WorkoutSet.id)
     )).all()
-    return {"sets": [{"id": item.id, "name": name, "set_number": item.set_number,
+    return {"bodyweight_kg":workout.bodyweight_kg,
+            "bodyweight_measured_on":workout.bodyweight_measured_on.isoformat() if workout.bodyweight_measured_on else None,
+            "sets": [{"id": item.id, "name": name, "set_number": item.set_number,
                       "reps": item.reps, "duration_seconds": item.duration_seconds,
                       "weight_kg": item.weight_kg, "assistance": item.assistance, "effort":item.effort,
                       "planned_item_id":item.planned_item_id} for item, name in rows]}

@@ -96,6 +96,8 @@ ADDED_COLUMNS = [
     "ALTER TABLE workout_logs ADD COLUMN IF NOT EXISTS request_fingerprint VARCHAR(64)",
     "ALTER TABLE workout_logs ADD COLUMN IF NOT EXISTS planned_round INTEGER",
     "ALTER TABLE workout_logs ADD COLUMN IF NOT EXISTS plan_snapshot JSON",
+    "ALTER TABLE workout_logs ADD COLUMN IF NOT EXISTS bodyweight_kg DOUBLE PRECISION",
+    "ALTER TABLE workout_logs ADD COLUMN IF NOT EXISTS bodyweight_measured_on DATE",
     "ALTER TABLE workout_sets ADD COLUMN IF NOT EXISTS client_request_id VARCHAR(36)",
     "ALTER TABLE workout_sets ADD COLUMN IF NOT EXISTS planned_item_id INTEGER",
     "CREATE UNIQUE INDEX IF NOT EXISTS uq_workout_logs_client_request ON workout_logs (user_id, client_request_id)",

@@ -420,6 +420,9 @@ class WorkoutLog(Base):
     request_fingerprint: Mapped[str | None] = mapped_column(String(64))
     planned_round: Mapped[int | None] = mapped_column(Integer)
     plan_snapshot: Mapped[list[dict] | None] = mapped_column(JSON(none_as_null=True))
+    # Immutable, explicitly logged same-day body measurement. Unknown for old/imported logs.
+    bodyweight_kg: Mapped[float | None] = mapped_column(Float)
+    bodyweight_measured_on: Mapped[date | None] = mapped_column(Date)
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     effort: Mapped[str | None] = mapped_column(String(5))  # how it felt: easy / ok / hard

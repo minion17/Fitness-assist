@@ -1,3 +1,4 @@
+import { recordLabel, type WorkoutRecord } from './workoutRecord'
 import './WorkoutSession.css'
 import './programPassport.css'
 import './workoutStarter.css'
@@ -643,7 +644,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
     try {
       const id = await ensureLog()
       const local = localId()
-      const sent = await sendOrQueue<{ id: number; record: { kind: string } | null }>({ path: `/api/workout-logs/${id}/sets`, local, kind: 'workout',
+      const sent = await sendOrQueue<{ id: number; record: WorkoutRecord | null }>({ path: `/api/workout-logs/${id}/sets`, local, kind: 'workout',
         name: day.exercises[ei].name, body: { client_request_id:requestId, ...(planned.exercises[ei].planned_item_id ? {planned_item_id:planned.exercises[ei].planned_item_id} : {}), exercise_id: day.exercises[ei].exercise_id, set_number: si + 1, ...(timed ? { duration_seconds: reps } : { reps }), weight_kg: weight, ...(setup && s.assistance?.trim() ? {assistance: s.assistance.trim()} : {}) } }, send)
       const r = sent.queued ? null : sent.value
       setOffline(sent.queued)
@@ -654,7 +655,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
       setTimer({ phase: 'rest', end: time + rest * 1000, result: `Подход ${si + 1} · ${reps} ${timed ? 'с' : 'повт.'}`, ei, si })
       if (setup && s.assistance?.trim()) setSets(prev => prev.map((row, i) => i !== ei ? row : row.map((x, j) => j > si && !x.saved && x.assistance === undefined ? { ...x, assistance: s.assistance } : x)))
       if (weight) setSets(prev => prev.map((row, i) => i !== ei ? row : row.map((x, j) => j > si && !x.saved && x.weight === '' ? { ...x, weight: s.weight } : x)))
-      if (r?.record) { onRecord?.(`Личный рекорд: ${day.exercises[ei].name}`); setRecords((x) => x.includes(day.exercises[ei].name) ? x : [...x, day.exercises[ei].name]) }
+      if (r?.record) { const label=recordLabel(day.exercises[ei].name,r.record); onRecord?.(`Личный рекорд: ${label}`); setRecords((x) => x.includes(label) ? x : [...x, label]) }
       const nextName = day.exercises[ei + 1]?.name ?? day.exercises[ei].name
       if (rest >= 10) startRest(rest, nextName)
       haptic('save'); sound('click')

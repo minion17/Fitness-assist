@@ -255,8 +255,9 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
                 <button key={e.id} className="chip" aria-pressed={e.id === exercise.id} onClick={() => setEx(e.id)}>{e.name}</button>
               ))}
             </div>
+            {exercise.load_mode==='added' && exercise.points.some(p=>p.kg>0) && <p className="sub">На графике дополнительный вес, а не суммарная нагрузка. {exercise.points.at(-1)?.total_kg!=null?`Последняя запись: ${fmt(exercise.points.at(-1)!.total_kg!,1)} кг суммарно × ${exercise.points.at(-1)!.reps} повт.`:'Для суммарной нагрузки нужен замер веса тела в день тренировки.'}</p>}
             {exercise.points.some((p) => p.kg > 0)
-              ? <LineChart key={`exercise-${exercise.id}-${days}-${selected?.start??'all'}`} points={exercise.points.map((p) => ({ date: p.date, value: p.kg }))} color="var(--accent)" unit="кг" height={140} />
+              ? <LineChart key={`exercise-${exercise.id}-${days}-${selected?.start??'all'}`} points={exercise.points.map((p) => ({ date: p.date, value: p.kg }))} color="var(--accent)" unit={exercise.load_mode==='added'?'кг доп.':'кг'} height={140} />
               : <p className="sub">Упражнение с собственным весом: лучший подход — {Math.max(...exercise.points.map((p) => p.reps))} повт.</p>}
           </section>
         ) : <Empty nex="workout-done" title="Пока нет тренировок за период" text="После первой тренировки здесь появятся рабочие веса и нагрузка на мышцы." />}

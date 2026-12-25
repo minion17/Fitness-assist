@@ -9,7 +9,7 @@ export type Stats = {
   days: Day[]
   goal: { calories: number; protein: number; fat: number; carbs: number; water_ml: number } | null
   weight: { date: string; kg: number }[]
-  exercises: { id: number; name: string; points: { date: string; kg: number; reps: number }[] }[]
+  exercises: { id: number; name: string; load_mode?: "added"; points: { date: string; kg: number; reps: number; bodyweight_kg?:number|null; total_kg?:number|null }[] }[]
   plan?: { start: string; days: number; planned: number; done: number; away: number; percent: number } | null // the meal plan kept so far
 }
 

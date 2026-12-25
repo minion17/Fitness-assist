@@ -1,0 +1,4 @@
+# V4 records: weighted bodyweight training
+Goal: avoid false weighted pull-up/dip PR when body mass changes, preserve exact history.
+Design: record nullable same-day measured body mass with workout on creation, never reconstruct legacy records or read future/private records; distinguish unweighted repetition PR from weighted same-reps total load record (body mass + external weight, not a physiological 1RM). Compare only exact canonical exercise and repetition count; keep other exercise records unchanged. Use same metric for record XP reversal. Show added weight versus measured total mass in progress; unknown body mass remains unknown. No required weigh-in or automatic medical advice.
+Steps: pure metric red/green; API same-day snapshot/ownership/backfill/XP red/green; output UI labeling; actual PostgreSQL tests; source documentation; integrate with other v4 branches. User asked to continue without additional approvals for reversible implementation.

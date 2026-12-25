@@ -12,6 +12,7 @@ from backend.api.deps import get_or_create_user, telegram_user
 from backend.api.saved_meal_plan import adherence
 from backend.core.nutrition import cycle, daily_targets, day_goals
 from backend.core.gamification import EVOLUTIONS, level_progress
+from backend.core.streetlift_records import STREETLIFT_IDS, valid_mass
 from backend.core import clock
 from backend.database.db import AsyncSession, get_session
 from backend.database.rewards import award_xp, sync_evolution
@@ -111,7 +112,8 @@ async def stats(
 
     # best working set per exercise per workout day: heaviest weight, then most reps
     sets = await session.execute(
-        select(Exercise.id, Exercise.name, WorkoutLog.started_at, WorkoutSet.weight_kg, WorkoutSet.reps)
+        select(Exercise.id, Exercise.name, WorkoutLog.started_at, WorkoutSet.weight_kg, WorkoutSet.reps,
+               Exercise.source_id,WorkoutLog.bodyweight_kg)
         .join(WorkoutLog, WorkoutLog.id == WorkoutSet.workout_log_id)
         .join(Exercise, Exercise.id == WorkoutSet.exercise_id)
         .where(WorkoutLog.user_id == user.id, WorkoutLog.started_at >= local_start(since), WorkoutSet.reps.is_not(None),
@@ -119,12 +121,17 @@ async def stats(
         .order_by(WorkoutLog.started_at)
     )
     best: dict[int, dict] = {}
-    for ex_id, name, at, kg, reps in sets:
-        e = best.setdefault(ex_id, {"id": ex_id, "name": name, "points": {}})
+    for ex_id, name, at, kg, reps, source_id, bw in sets:
+        added=source_id in STREETLIFT_IDS
+        e = best.setdefault(ex_id, {"id": ex_id, "name": name, "points": {},**({"load_mode":"added"} if added else {})})
         d = at.astimezone(clock.tz()).date().isoformat()
         cur = e["points"].get(d)
         if cur is None or (kg, reps) > (cur["kg"], cur["reps"]):
-            e["points"][d] = {"date": d, "kg": kg, "reps": reps}
+            point={"date": d, "kg": kg, "reps": reps}
+            if added:
+                point.update(bodyweight_kg=bw if valid_mass(bw,30,300) else None,
+                             total_kg=round(bw+kg,1) if valid_mass(bw,30,300) else None)
+            e["points"][d] = point
     exercises = sorted(
         ({**e, "points": list(e["points"].values())} for e in best.values()), key=lambda e: -len(e["points"])
     )[:12]

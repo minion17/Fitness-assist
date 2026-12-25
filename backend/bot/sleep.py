@@ -1,4 +1,4 @@
-"""Sleep in the chat: /sleep or the «Сон» button shows the week's nights, «спал 7 часов» or «лёг в 23:30, встал в 7:10» writes last night down."""
+"""Sleep in the chat: /sleep or «Сон» under «Сегодня» shows the week's nights, «спал 7 часов» or «лёг в 23:30, встал в 7:10» writes last night down."""
 import asyncio
 import re
 from datetime import timedelta

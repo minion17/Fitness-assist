@@ -50,7 +50,7 @@ DAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
 BTN_FOOD, BTN_WATER, BTN_TODAY, BTN_WORKOUT, BTN_HABITS, BTN_SLEEP, BTN_SUPPS = (
     "🥘 Еда", "💧 +250 мл", "📊 Сегодня", "💪🏻 Тренировка", "✅ Привычки", "😴 Сон", "💊 БАДы")
 KEYBOARD = ReplyKeyboardMarkup(
-    keyboard=[[KeyboardButton(text=BTN_FOOD), KeyboardButton(text=BTN_WATER), KeyboardButton(text=BTN_SLEEP), KeyboardButton(text=BTN_SUPPS)],
+    keyboard=[[KeyboardButton(text=BTN_FOOD), KeyboardButton(text=BTN_WATER), KeyboardButton(text=BTN_SUPPS)],  # sleep, once a day, is under «Сегодня»
               [KeyboardButton(text=BTN_TODAY), KeyboardButton(text=BTN_WORKOUT), KeyboardButton(text=BTN_HABITS)]],
     resize_keyboard=True, is_persistent=True, input_field_placeholder="Например: гречка 150 г, курица 120 г",
 )
@@ -791,6 +791,7 @@ async def today_cmd(message: Message) -> None:
     markup = kb(
         *[[InlineKeyboardButton(text=label, callback_data=data[3:])] for label, data in picks or []],
         [InlineKeyboardButton(text="🍽 Что поесть", callback_data="eat"), InlineKeyboardButton(text="💧 +250 мл", callback_data="w:250")],
+        [InlineKeyboardButton(text="😴 Сон", callback_data="td:d:z")],
         [app_button("Открыть дневник", "open=food")])
     try:
         png = await asyncio.to_thread(posters.today, **card)

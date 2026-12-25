@@ -237,3 +237,16 @@ def test_posters_draw_extremes():
                 p.sleep([(d + timedelta(days=i), None) for i in range(7)]), p.sleep([(d + timedelta(days=i), 4) for i in range(7)]),
                 p.supplements([("Перед сном", 0, 1)]), p.streak(1365, [True] * 7, 1365, True), p.done()):
         assert jpg[:3] == b"\xff\xd8\xff" and len(jpg) < 300_000
+
+
+def test_sleep_lives_under_today(client, seeded):
+    from backend.bot import chat, todo
+
+    assert not any("Сон" in b.text for row in chat.KEYBOARD.keyboard for b in row)
+    assert "😴 Сон" in chat.labels(chat.BTN_SLEEP)  # a keyboard sent earlier still works
+    tg_id, _ = someone(client)
+    log: list = []
+    client.portal.call(chat.today_cmd, FakeMsg(tg_id, "/today", log))
+    sleep = next(b for b in buttons_of(log[-1][1]) if "Сон" in b.text)
+    client.portal.call(todo.tick, FakeCall(tg_id, sleep.callback_data, log))
+    assert "Сколько спал сегодня" in log[-1][0]

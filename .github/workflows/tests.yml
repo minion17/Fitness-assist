@@ -20,6 +20,7 @@ jobs:
           --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       DATABASE_URL: postgresql+asyncpg://fitness:fitness@localhost:5432/fitness_test
+      HEALTH_KEY: dGVzdC1rZXktdGVzdC1rZXktdGVzdC1rZXktMTIzNDU=  # the test key from tests/conftest.py
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

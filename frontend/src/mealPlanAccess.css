@@ -3,13 +3,14 @@
 .meal-access-top .link{min-height:44px;color:var(--muted);font:650 13px var(--font)}
 .meal-access-hero{position:relative;isolation:isolate;overflow:hidden;min-height:191px;border-radius:22px;padding:17px 15px;display:grid;align-items:center;color:#fff;background:#15191f url('/images/meal-planning.jpg') center/cover no-repeat}
 .meal-access-hero::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(13,17,21,.96),rgba(14,17,22,.86) 56%,rgba(16,19,24,.5))}
-.meal-access-hero-copy{display:grid;gap:9px;width:66%;min-width:0;z-index:1}
+.meal-access-hero-copy{display:grid;gap:9px;width:62%;min-width:0;z-index:1}
 .meal-access-hero-copy>span{display:flex;align-items:center;flex-wrap:wrap;gap:6px;color:var(--accent);font:800 9px/1.4 var(--font);letter-spacing:.1em}
 .meal-access-hero-copy>span b{background:var(--accent);color:var(--primary-fg);padding:3px 6px;border-radius:6px;font-size:9px}
 .meal-access-hero h1{font:850 clamp(31px,8.5vw,41px)/1.01 var(--font-display);letter-spacing:-.05em;margin:0;color:#fff}
 .meal-access-hero h1 em{display:block;color:var(--accent);font-style:italic}
 .meal-access-hero p{font:600 13px/1.4 var(--font);margin:0;color:#e0e3e7}
 .meal-access-nex,.meal-pro-nex{position:absolute;right:4%;top:50%;transform:translateY(-50%);width:min(35%,140px);aspect-ratio:1;pointer-events:none}
+.meal-access-nex{right:1%}
 .meal-access-nex .day-mascot,.meal-pro-nex .day-mascot{width:100%;height:100%;max-width:none}
 .meal-access-nex .mascot-art,.meal-pro-nex .mascot-art{width:100%;height:100%;left:50%;top:50%}
 .meal-access-benefits{display:grid;gap:0;min-width:0}

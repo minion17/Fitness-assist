@@ -22,7 +22,7 @@ function Intro({onBack, onStart, checking, error, repeat}:{onBack:()=>void;onSta
     <div className="meal-access-top"><span>NEXTLY / ПИТАНИЕ</span><button className="link" onClick={onBack}>Назад</button></div>
     <header className="meal-access-hero">
       <div className="meal-access-hero-copy"><span>ПЕРСОНАЛЬНОЕ ПИТАНИЕ <b>PRO</b></span><h1>Твой <em>рацион</em></h1><p>«Подберу блюда под твою цель, бюджет и привычки. Осталось ответить на несколько вопросов.»</p></div>
-      <div className="meal-access-nex"><Mascot decorative emotion="encouraging"/></div>
+      <div className="meal-access-nex"><Mascot decorative emotion="eating"/></div>
     </header>
     <section className="meal-access-benefits" aria-label="Что ты получишь">
       <h2>Что тебя <em>ждёт</em></h2>

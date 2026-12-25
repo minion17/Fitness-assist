@@ -7,7 +7,7 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent; ROOT = HERE.parents[1]
 # mood in the app: (scene, the frame for the still picture, ms the loop rests at its end); every loop runs at 30 fps
 MOODS = {'idle': ('idle', 0, 0), 'happy': ('hello', 24, 2200), 'celebrate': ('party', 22, 0), 'encouraging': ('gym', 56, 500),
-         'calm': ('calm', 42, 0), 'sad': ('sad', 28, 0), 'rest': ('sleep', 20, 0), 'workout-done': ('winner', 20, 0)}
+         'calm': ('calm', 42, 0), 'eating': ('eat', 27, 0), 'sad': ('sad', 28, 0), 'rest': ('sleep', 20, 0), 'workout-done': ('winner', 20, 0)}
 SKINS = ('white', 'lime', 'black')
 
 

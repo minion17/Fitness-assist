@@ -168,6 +168,43 @@ def anim_idle(N):
     return 144, step
 
 
+def bowl():
+    white, grain = mat('bowl', hexc('F2F4FA'), .22, coat=.8), mat('grain', hexc('E2A24E'), .6)
+    parts = [cyl('bowl', .20, .30, white, r2=.42, bevel=.03), cyl('stripe', .335, .05, mat('stripe', hexc(ORANGE), .35), r2=.365, bevel=.01)]
+    parts[1].location.z = .06
+    def dot(loc, r, m, q=1):
+        v, f = ball(loc, (r, r, r * q), n=16); parts.append(obj('food', v, f, m))
+    dot((0, 0, .10), .37, grain, .42)
+    red, leaf, yolk = mat('tomato', hexc('FF4B2E'), .2, coat=.8), mat('leaf', hexc('5FC22F'), .45), mat('yolk', hexc('FFC21A'), .3)
+    for x, y, r, m, q in ((-.20, -.16, .11, red, 1), (.02, -.27, .10, red, 1), (.20, -.12, .13, yolk, .7), (-.22, .10, .14, leaf, .7), (.02, .05, .15, leaf, .7), (.20, .14, .11, leaf, .8)): dot((x, y, .22), r, m, q)
+    return group('Bowl', parts)
+
+
+def fork():
+    """The tip is the origin, the handle runs down -Z; a cherry tomato sits on the tines"""
+    steel = mat('steel', (.62, .64, .72), .2, .9)
+    parts = [cyl('handle', .032, .66, steel, bevel=.012), cyl('neck', .085, .07, steel, bevel=.02)]; parts[0].location.z = -.55; parts[1].location.z = -.24
+    for x in (-.055, 0, .055):
+        t = cyl('tine', .016, .22, steel, bevel=.006); t.location = (x, 0, -.11); parts.append(t)
+    v, f = ball((0, 0, .02), (.12,) * 3, n=16); bite = obj('bite', v, f, mat('bite', hexc('FF4B2E'), .2, coat=.8))
+    g = group('Fork', parts); bite.parent = g
+    return g, bite
+
+
+def anim_eat(N):
+    """A bowl at the belly, a fork in the other hand: takes a bite, chews, goes for the next one."""
+    N.frame_camera(.08, 1.36, 3.55); dish = bowl(); tool, bite = fork()
+    def step(t, fr):
+        up = ease(t, (0, 0), (.10, 0), (.32, 1), (.42, 1), (.60, .35), (.85, .35), (1, 0)); chew = max(0, math.sin(2 * math.pi * 5 * (t - .42) / .5)) if .42 < t < .92 else 0
+        N.pose(fr, squash=.05 * chew - .015 * up, lean=-2.5 * up, nod=4 - 6 * up, yaw=5, crest=6 * chew - 3 * up, armL=(38, 66, 1.3), armR=(56 + 12 * up, 62, 1.25))
+        N.look('open' if t < .34 or t > .94 else 'happy', frame=fr)
+        put(dish, (-.34, -1.02, .66), (.10, 0, 0), 1.05, fr)
+        tip = Vector((-.12, -1.12, .92)).lerp(Vector((.16, -1.02, 1.12)), up); hand = N.hand('R', 1.35)
+        put(tool, tip, (tip - hand).to_track_quat('Z', 'Y').to_euler(), 1.05, fr)
+        put(bite, (0, 0, 0), scale=1 if .08 < t < .40 else .001, frame=fr)
+    return 72, step
+
+
 def anim_calm(N):
     N.frame_camera(0, 1.52, 3.75); S = [sparkle((LIME, SKY)[i % 2], .13) for i in range(6)]
     ring = cyl('shadow', .62, .03, mat('halo', hexc(VIOLET), .6, emit=.35, alpha=.55), bevel=.01)

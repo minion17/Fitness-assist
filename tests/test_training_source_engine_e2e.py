@@ -46,6 +46,13 @@ def test_preview_save_log_prescribe_and_finish_without_rewriting_history(client,
                 "exercise_id": bench, "set_number": i, "reps": n, "weight_kg": weight,
             })["id"]
             read("POST", f"/api/workout-logs/{log}/sets/{s}/effort", json={"effort": effort})
+        # The cycle tracks all planned set slots, not just the anchor lift.
+        planned=next(d for d in p["days"] if d["id"]==day)
+        for item in planned["exercises"]:
+            if item["exercise_id"]==bench: continue
+            for i in range(1,item["sets"]+1):
+                result={"duration_seconds":20} if item["unit"]=="seconds" else {"reps":8}
+                read("POST",f"/api/workout-logs/{log}/sets",json={"exercise_id":item["exercise_id"],"planned_item_id":item["planned_item_id"],"set_number":i,**result})
         read("POST", f"/api/workout-logs/{log}/complete")
 
         async def move():
@@ -76,7 +83,9 @@ def test_preview_save_log_prescribe_and_finish_without_rewriting_history(client,
     exercise_day(b, 1, max(1,b_low-1), 42.5, b_count, "hard")
     def target(day):
         return next(f for f in read("GET", f"/api/programs/{pid}/days/{day}/feedback") if f["exercise_id"] == bench)
-    assert target(a)["next_target"] == {"weight_kg": 52.5, "reps": [a_low]*a_count}
+    # The hard recent exposure on B vetoes an increase on A, even if A was easy.
+    assert target(a)["code"] == "recent_hard_hold"
+    assert target(a)["next_target"] == {"weight_kg": 50, "reps": [a_high]*a_count}
     assert target(b)["next_target"] == {"weight_kg": 40, "reps": [b_low]*b_count}
     assert client.get(f"/api/programs/{pid}/days/{a}/feedback",headers=other).status_code == 404
 
@@ -84,7 +93,7 @@ def test_preview_save_log_prescribe_and_finish_without_rewriting_history(client,
     for day, offset, n, weight, count in [(a, 12, 7, 50, 3), (b, 11, 8, 42.5, 2), (a, 10, 7, 50, 3), (b, 9, 8, 42.5, 2)]:
         exercise_day(day, offset, n, weight, count)
     assert cycle() == {"weeks": 4, "completed_rounds": 4, "next_day_id": None, "completed_by_day": {str(a):4, str(b):4}}
-    assert all(s["weight_kg"] == 50 for s in read("GET", f"/api/workout-logs/{old}")["sets"])
+    assert all(s["weight_kg"] == 50 for s in read("GET", f"/api/workout-logs/{old}")["sets"][:a_count])
 
 
 def test_intake_survives_old_client_and_new_plan_replaces_only_preference(client, seeded):
@@ -207,7 +216,8 @@ def test_shift_schedule_preview_save_and_missed_slots(client, seeded):
     req("POST",f"/api/workout-logs/{log}/sets",json={"exercise_id":day["exercises"][0]["exercise_id"],"reps":8,"set_number":1})
     req("POST",f"/api/workout-logs/{log}/complete")
     after=next(row for row in req("GET","/api/programs") if row["id"]==p["id"])
-    assert after["cycle"]["next_day_id"]==p["days"][1]["id"]
+    assert after["cycle"]["next_day_id"]==p["days"][0]["id"]
+    assert after["cycle"]["partial_sessions"]==1
     assert after["schedule"]["next_date"]==(Date.fromisoformat(anchor)+timedelta(days=4)).isoformat()
     moved_anchor=(Date.fromisoformat(anchor)+timedelta(days=3)).isoformat()
     moved=req("PUT",f"/api/programs/{p['id']}/schedule",json={"kind":"2_2","anchor":moved_anchor})
@@ -226,7 +236,7 @@ def test_shift_schedule_preview_save_and_missed_slots(client, seeded):
 def test_rotating_schedule_controls_bot_not_old_weekdays(client, seeded):
     from datetime import datetime, timezone
     from sqlalchemy import select
-    from backend.database.models import User, Profile
+    from backend.database.models import User, Profile, Program
     from backend.core.training_schedule import training_due
     from backend.bot.chat import next_workout, today_text
     from unittest.mock import patch
@@ -248,6 +258,9 @@ def test_rotating_schedule_controls_bot_not_old_weekdays(client, seeded):
         async with SessionLocal() as session:
             user=await session.scalar(select(User).where(User.program_id==p["id"]))
             profile=await session.get(Profile,user.id)
+            program=await session.get(Program,p["id"])
+            program.training_assignment_state={"since":"2026-12-21","started_on":"2026-12-21","events":[]}
+            await session.commit()
             assert not await training_due(session,user,profile,datetime(2026,12,22,9,tzinfo=timezone.utc))
             assert await training_due(session,user,profile,datetime(2026,12,25,9,tzinfo=timezone.utc))
             assert (await next_workout(session,user,profile)).id == p["days"][0]["id"]

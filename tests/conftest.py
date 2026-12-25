@@ -31,6 +31,14 @@ def make_init_data(user: dict, token: str = TOKEN, auth_date: int | None = None)
 USER = {"id": 777000111, "first_name": "Егор", "username": "egor", "language_code": "ru"}
 
 
+@pytest.fixture(autouse=True)
+def own_timezone():
+    """A user's timezone set by one test must not move «today» in the next: after 21:00 UTC the two days differ."""
+    from backend.core import clock
+
+    clock.use_tz(None)
+
+
 @pytest.fixture(scope="session")
 def client():
     from backend.api.main import app

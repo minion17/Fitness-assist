@@ -12,22 +12,43 @@ const NAMES = { bench:'Жим лёжа', squat:'Присед', deadlift:'Ста�
 type Movement = keyof typeof NAMES
 type Mode = 'bodyweight' | 'weighted' | 'band' | 'wall' | 'incline'
 type Benchmark = { reps?: number; weight_kg?: number; mode?: Mode }
+export const LOAD_ACTIVITIES = [
+  ['running','Тяжёлый бег, раз в неделю','Бег'],
+  ['combat','Тяжёлые единоборства, раз в неделю','Единоборства'],
+  ['physical_work','Тяжёлая физическая работа, смен в неделю','Физ. работа'],
+  ['other','Другой тяжёлый спорт, раз в неделю','Другой спорт'],
+] as const
+type Activity = (typeof LOAD_ACTIVITIES)[number][0]
+export type AthleteLoad = {
+  hard_sessions?: Partial<Record<Activity,number>>
+  recent_strength_days?: number | null
+  recent_working_sets?: number | null
+}
 export type TrainingIntake = {
   priority: (typeof PRIORITIES)[number][0]
   benchmarks: Partial<Record<Movement, Benchmark>>
   target_reps?: number | null
   target_weight_kg?: number | null
+  athlete_load?: AthleteLoad | null
 }
 export const EMPTY_FOCUS: TrainingIntake = { priority:'none', benchmarks:{} }
 const has = (key: string): key is Movement => Object.hasOwn(NAMES, key)
 function movements(priority: TrainingIntake['priority']): Movement[] {
-  if (priority === 'powerlifting') return ['squat','bench','deadlift']
+  if (priority === 'none' || priority === 'powerlifting') return ['squat','bench','deadlift']
   if (priority === 'streetlifting') return ['pullups','dips']
   if (priority === 'first_pullup') return ['pullups']
   return has(priority) ? [priority] : []
 }
 function barbell(m: Movement) { return m === 'bench' || m === 'squat' || m === 'deadlift' }
 export function checkTrainingFocus(v: TrainingIntake): string | null {
+  const load=v.athlete_load
+  const valid=(n:number|null|undefined,max:number)=>n==null || (Number.isInteger(n)&&n>=0&&n<=max)
+  if(load && (!valid(load.recent_strength_days,7)||!valid(load.recent_working_sets,200)||
+      Object.values(load.hard_sessions??{}).some(n=>!valid(n,7)) ||
+      (load.recent_strength_days===0 && (load.recent_working_sets??0)>0) ||
+      (load.recent_working_sets===0 && (load.recent_strength_days??0)>0))) {
+    return 'Проверь силовые занятия, рабочие подходы и тяжёлые занятия за неделю'
+  }
   for (const m of movements(v.priority)) {
     const b = v.benchmarks[m]
     if (!b || (b.reps == null && b.weight_kg == null)) continue
@@ -37,7 +58,7 @@ export function checkTrainingFocus(v: TrainingIntake): string | null {
       return `${NAMES[m]}: укажи результат целиком или оставь поля пустыми`
     }
   }
-  const kgGoal = has(v.priority) && barbell(v.priority)
+  const kgGoal = has(v.priority) && (barbell(v.priority) || (['pullups','dips'].includes(v.priority)&&v.benchmarks[v.priority]?.mode==='weighted'))
   if ((v.target_reps != null || v.target_weight_kg != null) &&
       (!v.target_reps || !Number.isInteger(v.target_reps) || v.target_reps > 30 || v.target_reps < 1 ||
        (kgGoal && (!v.target_weight_kg || v.target_weight_kg <= 0 || v.target_weight_kg > 500)))) {
@@ -46,7 +67,12 @@ export function checkTrainingFocus(v: TrainingIntake): string | null {
   return null
 }
 export function trainingPayload(v: TrainingIntake): TrainingIntake {
-  return { ...v, benchmarks:Object.fromEntries(movements(v.priority).flatMap(m => {
+  const {athlete_load:load,...rest}=v
+  const hard_sessions=Object.fromEntries(Object.entries(load?.hard_sessions??{}).filter(([,n])=>n!=null))
+  const hasLoad=Object.keys(hard_sessions).length>0 || load?.recent_strength_days!=null || load?.recent_working_sets!=null
+  return { ...rest, ...(hasLoad?{athlete_load:{hard_sessions,
+      ...(load?.recent_strength_days!=null?{recent_strength_days:load.recent_strength_days}:{}),
+      ...(load?.recent_working_sets!=null?{recent_working_sets:load.recent_working_sets}:{})}}:{}), benchmarks:Object.fromEntries(movements(v.priority).flatMap(m => {
     const b = v.benchmarks[m]
     return b?.reps == null ? [] : [[m, b]]
   })) }
@@ -55,20 +81,15 @@ const numeric = (v: string) => v === '' ? undefined : Number(v)
 
 export default function TrainingFocusFields({value, onChange}: {value:TrainingIntake; onChange:(v:TrainingIntake)=>void}) {
   const ms = movements(value.priority)
-  const kgTarget = has(value.priority) && barbell(value.priority)
+  const kgTarget = has(value.priority) && (barbell(value.priority) || (['pullups','dips'].includes(value.priority)&&value.benchmarks[value.priority]?.mode==='weighted'))
   const hasTarget = kgTarget || ['pushups','pullups','dips'].includes(value.priority)
   const update = (m: Movement, changes: Benchmark) => onChange({
-    ...value, benchmarks:{...value.benchmarks, [m]:{...value.benchmarks[m], ...changes}},
+    ...value, ...(changes.mode && changes.mode!=='weighted' && m===value.priority ? {target_weight_kg:undefined} : {}), benchmarks:{...value.benchmarks, [m]:{...value.benchmarks[m], ...changes}},
   })
-  return <>
-    <label>Силовой приоритет<select value={value.priority} onChange={e => {
-      const priority = e.target.value as TrainingIntake['priority']
-      onChange({priority, benchmarks:Object.fromEntries(movements(priority).map(m=>[m,value.benchmarks[m]]))})
-    }}>
-      {PRIORITIES.map(([id,label]) => <option key={id} value={id}>{label}</option>)}
-    </select></label>
-    {ms.length > 0 && <p className="sub">Укажи недавний рабочий подход, если помнишь. Если не знаешь — оставь пустым: проверять максимум не нужно.</p>}
-    {ms.map(m => {
+  const general=value.priority==='none'
+  const load=value.athlete_load??{}
+  const updateLoad=(change:Partial<AthleteLoad>)=>onChange({...value,athlete_load:{...load,...change}})
+  const fields=ms.map(m => {
       const b = value.benchmarks[m]
       const mode = b?.mode ?? 'bodyweight'
       return <fieldset key={m} className="field"><legend>{NAMES[m]}</legend>
@@ -85,11 +106,33 @@ export default function TrainingFocusFields({value, onChange}: {value:TrainingIn
         </label>}
         <label>{NAMES[m]}: текущие повторы<input type="number" min={barbell(m)?1:0} max="100" value={b?.reps ?? ''} onChange={e=>update(m,{reps:numeric(e.target.value)})} /></label>
       </fieldset>
-    })}
+    })
+  return <>
+    <label>Силовой приоритет<select value={value.priority} onChange={e => {
+      const priority = e.target.value as TrainingIntake['priority']
+      onChange({priority, athlete_load:value.athlete_load, benchmarks:Object.fromEntries(movements(priority).map(m=>[m,value.benchmarks[m]]))})
+    }}>
+      {PRIORITIES.map(([id,label]) => <option key={id} value={id}>{label}</option>)}
+    </select></label>
+    {general ? <details><summary>Рабочие веса (необязательно)</summary><p className="sub">Если знаешь недавние рабочие результаты, укажи их. Не нужно проходить максимальный тест.</p>{fields}</details> : <>{ms.length>0&&<p className="sub">Укажи недавний рабочий подход, если помнишь. Если не знаешь — оставь пустым: проверять максимум не нужно.</p>}{fields}</>}
+    <details><summary>Другой спорт и текущая нагрузка</summary>
+      <p className="sub">Необязательно. Укажи обычную активную неделю. Только действительно тяжёлые занятия и смены вне будущего силового плана; прогулки и лёгкую разминку не считай. Не знаешь — оставь пустым.</p>
+      {LOAD_ACTIVITIES.map(([id,label])=><label key={id}>{label}<input type="number" min="0" max="7" step="1"
+        value={load.hard_sessions?.[id]??''} onChange={e=>{
+          const n=numeric(e.target.value),hard_sessions={...load.hard_sessions}
+          if(n==null)delete hard_sessions[id];else hard_sessions[id]=n
+          updateLoad({hard_sessions})
+        }}/></label>)}
+      <p className="sub">Недавние силовые тренировки, которые заменит новый план. Считай рабочие подходы по всем упражнениям, без разминки.</p>
+      <label>Силовые занятия, раз в неделю<input type="number" min="0" max="7" step="1" value={load.recent_strength_days??''}
+        onChange={e=>updateLoad({recent_strength_days:numeric(e.target.value)})}/></label>
+      <label>Рабочие подходы за неделю<input type="number" min="0" max="200" step="1" value={load.recent_working_sets??''}
+        onChange={e=>updateLoad({recent_working_sets:numeric(e.target.value)})}/></label>
+    </details>
     {hasTarget && <details><summary>Задать измеримую цель</summary>
-      {kgTarget && <label>Целевой вес штанги, кг<input type="number" min="1" max="500" step="any" value={value.target_weight_kg ?? ''} onChange={e=>onChange({...value,target_weight_kg:numeric(e.target.value)})} /></label>}
+      {kgTarget && <label>{has(value.priority)&&barbell(value.priority)?'Целевой вес штанги, кг':'Целевой дополнительный вес, кг'}<input type="number" min="1" max="500" step="any" value={value.target_weight_kg ?? ''} onChange={e=>onChange({...value,target_weight_kg:numeric(e.target.value)})} /></label>}
       <label>Сколько повторов в подходе<input type="number" min="1" max="30" value={value.target_reps ?? ''} onChange={e=>onChange({...value,target_reps:numeric(e.target.value)})} /></label>
-      <p className="sub">Цель не используется как стартовая нагрузка. Цель по отжиманиям — строгие от пола; подтягивания и брусья — с собственным весом.</p>
+      <p className="sub">Цель не используется как стартовая нагрузка. Цель по отжиманиям — строгие от пола; для подтягиваний и брусьев с отягощением укажи дополнительный вес.</p>
     </details>}
   </>
 }

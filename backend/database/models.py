@@ -224,6 +224,7 @@ class Program(Base):
     days_per_week: Mapped[int] = mapped_column(Integer)
     cycle_weeks: Mapped[int | None] = mapped_column(Integer)
     training_schedule: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
+    training_assignment_state: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))  # calendar-only deferrals; never workout records
     strength_target: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
     training_context: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))  # immutable generation provenance for personal adaptive plans
     description: Mapped[str | None] = mapped_column(Text)
@@ -436,11 +437,19 @@ class ReminderSent(Base):
 
 class WorkoutLog(Base):
     __tablename__ = "workout_logs"
+    __table_args__ = (UniqueConstraint("user_id", "client_request_id", name="uq_workout_logs_client_request"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     program_day_id: Mapped[int | None] = mapped_column(ForeignKey("program_days.id", ondelete="SET NULL"))
     title: Mapped[str] = mapped_column(String(200))
+    client_request_id: Mapped[str | None] = mapped_column(String(36))
+    request_fingerprint: Mapped[str | None] = mapped_column(String(64))
+    planned_round: Mapped[int | None] = mapped_column(Integer)
+    plan_snapshot: Mapped[list[dict] | None] = mapped_column(JSON(none_as_null=True))
+    # Immutable, explicitly logged same-day body measurement. Unknown for old/imported logs.
+    bodyweight_kg: Mapped[float | None] = mapped_column(Float)
+    bodyweight_measured_on: Mapped[date | None] = mapped_column(Date)
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     effort: Mapped[str | None] = mapped_column(String(5))  # how it felt: easy / ok / hard
@@ -449,13 +458,25 @@ class WorkoutLog(Base):
     sets: Mapped[list["WorkoutSet"]] = relationship(cascade="all, delete-orphan", order_by="WorkoutSet.id")
 
 
+class WorkoutSetCancellation(Base):
+    """A deleted/withdrawn request must not reappear on a delayed offline retry."""
+    __tablename__ = "workout_set_cancellations"
+    workout_log_id: Mapped[int] = mapped_column(ForeignKey("workout_logs.id",ondelete="CASCADE"),primary_key=True)
+    request_id: Mapped[str] = mapped_column(String(36),primary_key=True)
+
+
 class WorkoutSet(Base):
     __tablename__ = "workout_sets"
+    __table_args__ = (UniqueConstraint("workout_log_id", "client_request_id", name="uq_workout_sets_client_request"),
+                      UniqueConstraint("workout_log_id", "planned_item_id", "set_number", name="uq_workout_sets_plan_slot"))
 
     id: Mapped[int] = mapped_column(primary_key=True)
     workout_log_id: Mapped[int] = mapped_column(ForeignKey("workout_logs.id", ondelete="CASCADE"), index=True)
     exercise_id: Mapped[int] = mapped_column(ForeignKey("exercises.id"))
     set_number: Mapped[int] = mapped_column(Integer)
+    client_request_id: Mapped[str | None] = mapped_column(String(36))
+    # Historical assignment identifier, deliberately survives edits to the original template.
+    planned_item_id: Mapped[int | None] = mapped_column(Integer)
     reps: Mapped[int | None] = mapped_column(Integer)
     duration_seconds: Mapped[int | None] = mapped_column(Integer)
     weight_kg: Mapped[float] = mapped_column(Float, default=0)

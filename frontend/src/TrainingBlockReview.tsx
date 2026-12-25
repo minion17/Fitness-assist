@@ -4,12 +4,12 @@ import { ProOffer, useProAccess } from './ProAccess'
 import type { ProgramDraft } from './ProgramBuilder'
 import type { TrainingIntake } from './TrainingFocusFields'
 
-type Snapshot={weight_kg:number;total_reps:number;assistance:string|null}
-type Review={completed:boolean;goal_reached:boolean;next_date?:string;next_intake?:TrainingIntake;draft:ProgramDraft|null;days:{name:string;exercises:{
+type Snapshot={weight_kg:number|null;total_reps:number;assistance:string|null;bodyweight_kg?:number|null;sets?:{number:number;weight_kg:number;reps:number}[]}
+type Review={completed:boolean;goal_reached:boolean;review_required?:string;next_date?:string;next_intake?:TrainingIntake;draft:ProgramDraft|null;days:{name:string;exercises:{
   exercise_id:number;name:string;first:Snapshot|null;last:Snapshot|null;trend:string;code:string;message:string
 }[]}[]}
 const number=(n:number)=>n.toLocaleString('ru-RU')
-const label=(s:Snapshot)=>s.assistance ? s.assistance+' · '+s.total_reps+' повт.' : number(s.weight_kg)+' кг · '+s.total_reps+' повт.'
+const label=(s:Snapshot)=>s.assistance ? s.assistance+' · '+s.total_reps+' повт.' : (s.weight_kg==null ? (s.sets??[]).map(x=>number(x.weight_kg)+' кг × '+x.reps).join(' / ') : number(s.weight_kg)+' кг · '+s.total_reps+' повт.')+(s.bodyweight_kg!=null?' · масса тела '+number(s.bodyweight_kg)+' кг':'')
 const trend:Record<string,string>={more_weight:'Больше вес при не меньшем числе повторов',more_reps:'Больше повторов с тем же весом',stable:'Сопоставимые результаты без изменений',fewer_reps:'Меньше повторов при том же весе',less_weight:'Меньше вес при не большем числе повторов',not_comparable:'Недостаточно сопоставимых данных'}
 
 export default function TrainingBlockReview({programId,onSave,onNewGoal,proGated=false}:{programId:number;onSave:(draft:ProgramDraft)=>Promise<void>;onNewGoal:(intake?:TrainingIntake)=>void;proGated?:boolean}){
@@ -51,10 +51,11 @@ export default function TrainingBlockReview({programId,onSave,onNewGoal,proGated
             <p className="sub">{item.first&&item.last?label(item.first)+' → '+label(item.last):'Нет пары полных сопоставимых записей'}</p>
             <small>{trend[item.trend]??item.trend}</small>
             <p className="sub">{item.message}</p>
-            {next&&<p>Следующий блок: {next.sets} × {next.reps}{weights?.every(w=>w!=null)&&weights.length?' · '+number(weights[0]!)+' кг':' · вес подбери по самочувствию'}</p>}
+            {next&&<p>Следующий блок: {next.sets} × {next.reps}{weights?.every(w=>w!=null)&&weights.length?' · '+(new Set(weights).size===1?number(weights[0]!):weights.map(w=>number(w!)).join(' / '))+' кг':' · вес подбери по самочувствию'}</p>}
           </div></div>
         })}
       </details>)}
+      {result.review_required&&<p className="sub" role="status">{result.review_required}</p>}
       {result.draft && <><p className="sub">Сохраним отдельную программу с прежним графиком. История и результаты этого блока останутся.</p>
         {result.next_date && <p className="sub">Следующее занятие: {result.next_date.slice(8,10)}.{result.next_date.slice(5,7)}</p>}
         <button className="btn" disabled={saving||gate.checking} onClick={()=>proGated?void gate.check(()=>void save()):void save()}>{saving?'Сохраняем…':'Начать следующий блок'}</button></>}

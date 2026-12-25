@@ -103,3 +103,65 @@ def test_short_sleep_does_not_change_setup_or_fabricate_a_target():
         held=decide("8-10",2,rows,NOW,suppress_increase=True,**kw)
         assert held["code"]=="sleep_hold" and held["next_target"] is None
         assert decide("8-10",2,[log(1,weight=0)],NOW,suppress_increase=True,**kw)["code"] in {"support_unknown","assistance_unknown"}
+
+
+def test_explicit_last_set_effort_enables_progression_without_faking_earlier_ratings():
+    rows = [log(1, weight=80), log(4, weight=80)]
+    for event in rows:
+        event['sets'][0]['effort'] = None
+    assert decide('8-10', 2, rows, NOW, load_step_kg=2.5)['next_target'] == {'weight_kg': 82.5, 'reps': [8, 8]}
+    rows[0]['sets'][0]['effort'] = 'ok'
+    assert decide('8-10', 2, rows, NOW, load_step_kg=2.5)['code'] == 'hold'
+    rows[0]['sets'][0]['effort'] = 'hard'
+    assert decide('8-10', 2, rows, NOW, load_step_kg=2.5)['code'] == 'hard'
+    rows[0]['sets'][0]['effort'] = 'easy'
+    rows[0]['sets'][1]['effort'] = None
+    assert decide('8-10', 2, rows, NOW, load_step_kg=2.5)['code'] == 'hold'
+
+
+def mixed(days, weights, reps=(10,10), efforts=("easy","easy")):
+    event=log(days,reps=reps)
+    for s,w,e in zip(event['sets'],weights,efforts):
+        s['weight']=w;s['effort']=e
+    return event
+
+
+def test_mixed_load_slots_progress_only_matching_explicit_easy_slots():
+    rows=[mixed(1,(80,70)),mixed(4,(80,65))]
+    result=decide('8-10',2,rows,NOW,load_step_kg=2.5)
+    assert result['code']=='ready'
+    assert result['next_target']=={'weights_kg':[82.5,70], 'reps':[8,10]}
+
+
+def test_mixed_load_final_rating_does_not_infer_first_slot_easy():
+    rows=[mixed(1,(80,70),efforts=(None,'easy')),mixed(4,(80,70),efforts=(None,'easy'))]
+    assert decide('8-10',2,rows,NOW,load_step_kg=2.5)['next_target']=={'weights_kg':[80,72.5], 'reps':[10,8]}
+
+
+def test_mixed_load_cross_day_hold_and_hard_guard():
+    rows=[mixed(1,(80,70)),mixed(4,(80,70))]
+    for hold in ('phase_hold','recent_hard_hold','weekly_recovery_hold'):
+        r=decide('8-10',2,rows,NOW,load_step_kg=2.5,hold_reason=hold)
+        assert r['code']==hold and r['next_target']=={'weights_kg':[80,70], 'reps':[10,10]}
+    rows[0]['sets'][0]['effort']='hard'
+    r=decide('8-10',2,rows,NOW,load_step_kg=2.5)
+    assert r['code']=='hard' and r['next_target'] is None
+
+
+def test_weighted_bodyweight_unknown_load_does_not_increase():
+    rows=[log(1,weight=20),log(4,weight=20)]
+    r=decide('8-10',2,rows,NOW,load_step_kg=2.5,bodyweight_progression=True)
+    assert r['code']=='bodyweight_unknown' and r['next_target'] is None
+
+
+def test_weighted_bodyweight_requires_matching_session_mass_for_increase():
+    rows=[dict(log(1,weight=20),bodyweight_kg=80),dict(log(4,weight=20),bodyweight_kg=80)]
+    assert decide('8-10',2,rows,NOW,load_step_kg=2,bodyweight_progression=True,weighted_bodyweight_comparable=True)['next_target']=={'weight_kg':22,'reps':[8,8]}
+    rows[0]['bodyweight_kg']=85
+    result=decide('8-10',2,rows,NOW,load_step_kg=2,bodyweight_progression=True,weighted_bodyweight_comparable=True)
+    assert result['code']=='bodyweight_unknown' and result['next_target'] is None
+
+
+def test_weighted_pushups_with_body_mass_still_not_equivalent_to_total_load():
+    rows=[dict(log(1,weight=20),bodyweight_kg=80),dict(log(4,weight=20),bodyweight_kg=80)]
+    assert decide('8-10',2,rows,NOW,load_step_kg=2,bodyweight_progression=True)['code']=='bodyweight_unknown'

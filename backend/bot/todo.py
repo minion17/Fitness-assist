@@ -16,7 +16,7 @@ from backend.api.stats import today_targets
 from backend.bot import posters, supplements
 from backend.bot.cards import liters, num, plural_days
 from backend.core import clock
-from backend.core.training_schedule import training_due
+from backend.core.training_schedule import active_assignment, training_due
 from backend.database.db import SessionLocal
 from backend.database.models import DailyCheckin, FastingPlan, Profile, ReminderSettings, User, WaterIntake, WorkoutLog
 
@@ -38,11 +38,13 @@ async def state(session, user: User, p: Profile) -> dict:
     meals, t = await eaten_today(session, user, local_start(today))
     trained = await session.scalar(select(WorkoutLog.id).where(WorkoutLog.user_id == user.id, WorkoutLog.completed_at.is_not(None),
                                                                WorkoutLog.started_at >= local_start(today)).limit(1))
+    plan = await active_assignment(session, user, clock.now())  # a personal plan: another workout logged today doesn't close its own
     night = await session.get(DailyCheckin, (user.id, today))
     return {
         "meals": meals, "t": t, "goal": await today_targets(session, user, p),
         "ml": await session.scalar(select(WaterIntake.ml).where(WaterIntake.user_id == user.id, WaterIntake.day == today)) or 0,
         "water_goal": water_goal(p), "trained": bool(trained),
+        "plan_done": plan["performed_today"] if plan else bool(trained), "missed": bool(plan) and plan["status"] == "missed",
         "workout": None if trained or not await training_due(session, user, p, clock.now()) else await next_workout(session, user, p),
         "sleep": night.sleep if night else None, "habits": await habit_list(session, user), "supps": await supplements.today(session, user.id),
     }
@@ -56,7 +58,7 @@ def tiles(st: dict, streak: int) -> list[tuple[str, str, str]]:
     """The six small tiles of the day's poster. Someone without supplements or habits sees no empty «0 из 0»."""
     done = lambda xs: f"{sum(x['done'] for x in xs)} из {len(xs)}"  # noqa: E731
     out = [("drop", f"{liters(st['ml'])} л", f"из {liters(st['water_goal'])} л"),
-           ("dumbbell", "Сделана" if st["trained"] else "Сегодня" if st["workout"] else "Отдых", "тренировка"),
+           ("dumbbell", "Сделана" if st["plan_done"] else "Записана" if st["trained"] else "Сегодня" if st["workout"] else "Отдых", "тренировка"),
            ("moon", SLEEP_SHORT.get(st["sleep"], "—"), "сон")]
     if st["habits"]:
         out.append(("check", done(st["habits"]), "привычки"))
@@ -76,7 +78,7 @@ async def left(session, user: User, cfg, p: Profile, now: datetime, evening: boo
 
     if cfg.workout and st["workout"]:
         name = st["workout"].day_name
-        add("workout", "dumbbell", "Тренировка", name, 0, f"🏋️ Тренировка по плану: {name}")
+        add("workout", "dumbbell", "Тренировка", name, 0, f"🏋️ Тренировка по плану: {name}" + (" (прошлая пропущена, можно перенести в приложении)" if st["missed"] else ""))
         buttons.append(("💪 Начать тренировку", "app:open=workout"))
     if cfg.meals:
         fast = await session.get(FastingPlan, user.id)

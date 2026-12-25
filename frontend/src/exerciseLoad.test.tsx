@@ -41,3 +41,23 @@ test('explicitly prescribed added load on strict pullups and dips is not discard
   expect(exerciseLoad({name:"Отжимания на брусьях", source_id:"Parallel_Bar_Dip", is_bodyweight:true, planned_weights:[20]})).toBe("additional")
   expect(exerciseLoad({name:"Подтягивания прямым хватом", source_id:"Pullups", is_bodyweight:true, planned_weights:[0]})).toBe("bodyweight")
 })
+
+test('stock weighted work keeps canonical movement history without inventing a kg value', () => {
+  expect(exerciseLoad({name:"Подтягивания прямым хватом", source_id:"Pullups", is_bodyweight:true, notes:"Дополнительный вес: оставь 2 повтора в запасе."})).toBe("additional")
+  expect(exerciseLoad({name:"Отжимания на брусьях", source_id:"Parallel_Bar_Dip", is_bodyweight:true, notes:"Дополнительный вес: только знакомый рабочий вес."})).toBe("additional")
+  expect(exerciseLoad({name:"Отжимания на брусьях", source_id:"Parallel_Bar_Dip", is_bodyweight:true, notes:"Без веса"})).toBe("bodyweight")
+})
+
+test('past stock weighted workout requires explicit actual load instead of saving an invented zero', async () => {
+  const weighted: Program = {...program,days:[{...program.days[0],exercises:[{exercise_id:3,name:"Отжимания на брусьях",source_id:"Parallel_Bar_Dip",is_bodyweight:true,notes:"Дополнительный вес: знакомый рабочий груз",sets:1,reps:"4",rest_seconds:180}]}]}
+  render(<PastWorkout program={weighted} dayId={2} onDone={()=>{}} onClose={()=>{}}/>)
+  const field=screen.getByLabelText("Отжимания на брусьях, подход 1: вес")
+  expect((field as HTMLInputElement).value).toBe("")
+  fireEvent.click(screen.getByRole("button",{name:/Сохранить/}))
+  expect(screen.getByRole("alert").textContent).toContain("дополнительный вес")
+  expect(api).not.toHaveBeenCalled()
+  fireEvent.change(field,{target:{value:"12.5"}})
+  fireEvent.click(screen.getByRole("button",{name:/Сохранить/}))
+  await waitFor(()=>expect(api).toHaveBeenCalled())
+  expect(JSON.parse(vi.mocked(api).mock.calls[0][1]!.body as string).sets[0]).toMatchObject({exercise_id:3,weight_kg:12.5,reps:4})
+})

@@ -173,3 +173,35 @@ test('start screen shows a reviewed suggestion for a completed questionnaire wit
  expect(screen.getByRole('heading',{name:p.name})).toBeTruthy()
  expect(select).not.toHaveBeenCalled()
 })
+
+test('passport shows actual different set prescriptions across phases, not repeated template',async()=>{
+ const p:Program={...makeProgram(4,'Фазы','advanced'),goal:'nextly_adaptive_v1',is_personal:true,cycle:{weeks:4,completed_rounds:0,next_day_id:41,completed_by_day:{41:0}},days:[{id:41,day_name:'Силовая',day_order:1,planned_round:1,exercises:[{exercise_id:7,name:'Жим лёжа',sets:2,reps:'6-8',rest_seconds:180,notes:null}]}]}
+ const withSets=(sets:number)=>p.days.map(d=>({...d,exercises:d.exercises.map(e=>({...e,sets}))}))
+ p.phase_prescriptions=[{from_round:1,to_round:1,kind:'calibrate',label:'Калибровка',description:'Старт',set_delta:-1,days:withSets(2)},{from_round:2,to_round:3,kind:'build',label:'Рабочая фаза',description:'Работа',set_delta:0,days:withSets(3)},{from_round:4,to_round:4,kind:'review',label:'Облегчённый круг',description:'Проверка',set_delta:-1,days:withSets(2)}]
+ render(<Workouts programs={[p]} logs={[]} programId={p.id} onSelectProgram={vi.fn()} canEdit={false} onChanged={()=>{}} />)
+ fireEvent.click(screen.getByRole('button',{name:'О программе'}))
+ const dialog=screen.getByRole('dialog',{name:'О программе'})
+ const round1=within(dialog).getByLabelText('Круг 1').closest('details')!,round2=within(dialog).getByLabelText('Круг 2').closest('details')!
+ expect(within(round1).getByText('Калибровка')).toBeTruthy();expect(within(round2).getByText('Рабочая фаза')).toBeTruthy()
+ const openDay=(r:Element)=>{const day=r.querySelector('.passport-day') as HTMLDetailsElement;day.open=true;fireEvent(day,new Event('toggle'))}
+ openDay(round1);openDay(round2)
+ expect(await within(round1).findByText(/2 × 6[–-]8/)).toBeTruthy()
+ expect(await within(round2).findByText(/3 × 6[–-]8/)).toBeTruthy()
+})
+
+test('streetlifting stock picker exposes prerequisite before selection and keeps it outside starter suggestions',async()=>{
+ const {demoPrograms}=await import('./demoPrograms')
+ const p=demoPrograms.find(p=>p.name==='Стритлифтинг · силовой блок')!
+ const select=vi.fn()
+ render(<Workouts programs={[p]} logs={[]} programId={null} onSelectProgram={select} canEdit={false} onChanged={()=>{}}/>)
+ expect(screen.queryByRole('region',{name:'С чего начать'})).toBeNull()
+ fireEvent.click(screen.getByRole('button',{name:'Программы'}))
+ fireEvent.click(screen.getByRole('button',{name:'Для опытных'}))
+ fireEvent.click(screen.getByRole('button',{name:'Посмотреть тренировки'}))
+ expect(screen.getByText(/не менее 10 строгих подтягиваний/)).toBeTruthy()
+ expect(screen.getByText(/пояс для отягощений/)).toBeTruthy()
+ expect(screen.getAllByText(/доп. вес вручную/)).toHaveLength(4)
+ expect(select).not.toHaveBeenCalled()
+ fireEvent.click(screen.getByRole('button',{name:'Выбрать программу'}))
+ expect(select).toHaveBeenCalledWith(p.id)
+})

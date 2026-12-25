@@ -31,3 +31,14 @@ it('does not create the old goal when reached early',async()=>{
   expect(next).toHaveBeenCalledWith(achieved)
   expect(save).not.toHaveBeenCalled()
 })
+
+it('renders all actual and recommended mixed slots rather than the first weight or an average',async()=>{
+  const snap={weight_kg:null,total_reps:16,assistance:null,sets:[{number:1,weight_kg:60,reps:8},{number:2,weight_kg:50,reps:8}]}
+  const mixed={...preview,days:[{name:'A',exercises:[{...preview.days[0].exercises[0],first:snap,last:snap}]}],draft:{...draft,days:[{name:'A',exercises:[{...draft.days[0].exercises[0],planned_weights:[62.5,52.5]}]}]}}
+  vi.mocked(api).mockResolvedValue(mixed)
+  render(<TrainingBlockReview programId={2} onSave={vi.fn()} onNewGoal={vi.fn()}/>)
+  fireEvent.click(screen.getByRole('button',{name:'Посмотреть итоги блока'}))
+  await screen.findByText('Жим')
+  expect(screen.getByText(/60 кг × 8.*50 кг × 8/)).toBeTruthy()
+  expect(screen.getByText(/62,5 \/ 52,5 кг/)).toBeTruthy()
+})

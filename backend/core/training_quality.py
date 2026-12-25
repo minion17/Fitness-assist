@@ -10,13 +10,13 @@ from math import ceil, isfinite
 import re
 from types import SimpleNamespace as Obj
 
-from backend.core.adaptive_roles import ROLE_OPTIONS, ANCHOR_ROLES, AXIAL_ACCESSORIES
+from backend.core.adaptive_roles import ROLE_OPTIONS, GENERAL_OPTIONS, FOCUS_ROLES, ANCHOR_ROLES, AXIAL_ACCESSORIES
 from backend.core.programs import estimate_day_minutes
 
 BARBELL = {"Barbell_Bench_Press_-_Medium_Grip","Barbell_Squat","Barbell_Deadlift"}
 BENCHMARK = {"Barbell_Bench_Press_-_Medium_Grip":"bench","Barbell_Squat":"squat",
              "Barbell_Deadlift":"deadlift","Pullups":"pullups","Parallel_Bar_Dip":"dips"}
-ROLE_BY_SOURCE = {sid:role for role,choices in ROLE_OPTIONS.items() for sid in choices}
+ROLE_BY_SOURCE = {sid:role for role,choices in GENERAL_OPTIONS.items() for sid in choices}
 ROLE_BY_SOURCE.update(ANCHOR_ROLES)
 # Glute bridge covers hip extension rather than replacing an unrelated exercise.
 for sid in ("Butt_Lift_Bridge","Single_Leg_Glute_Bridge","Glute_Kickback","Hip_Lift_with_Band","Barbell_Glute_Bridge"):
@@ -211,6 +211,31 @@ def audit_plan(plan,catalog,*,have,level,minutes,count,required_anchors=(),bench
             "sets_per_rotation":dict(roles),"calibration_exercises":len(calibration)}
 
 
+def focus_dose_limits(plan, baseline, focus):
+    """Compare direct planned role sets with an otherwise identical no-focus plan.
+    A role is not a complete physiological muscle-volume estimate.
+    """
+    def counts(p):
+        totals=Counter()
+        for day in p["days"]:
+            for item in day["exercises"]:
+                sid=item["source_id"]
+                role="glutes" if sid in ROLE_OPTIONS["glutes"] else ROLE_BY_SOURCE.get(sid)
+                if role:totals[role]+=item["sets"]
+        return totals
+    actual, original=counts(plan),counts(baseline)
+    names={'arms':'руки','chest':'грудь','belly':'корпус','glutes':'ягодицы','legs':'ноги','back':'спина'}
+    limitations=[]
+    for f in dict.fromkeys(focus):
+        roles=FOCUS_ROLES.get(f,())
+        if not roles:continue
+        present=[r for r in roles if actual[r]]
+        before=sum(original[r] for r in roles)
+        after=sum(actual[r] for r in roles)
+        if len(present)<len(roles) or after<=before:
+            limitations.append({'code':'focus_limit','message':f'Акцент «{names[f]}»: {after} прямых подходов выбранных ролей за круг против {before} без акцента. Дополнительная доза или все выбранные роли не помещаются; общая базовая работа сохраняется. Уточни инвентарь, время или число акцентов.'})
+    return limitations
+
 def calendar_limitations(plan,dates):
     """A warning when two adjacent scheduled days both load the same major region.
     We don't infer weekly volume from rotating calendar slots or force a schedule.
@@ -228,27 +253,55 @@ def calendar_limitations(plan,dates):
             break
 
 
-def calendar_quality(plan,config,today):
-    """Projected movement-role sets in two distinct seven-day windows.
+def calendar_quality(plan,config,today,*,catalog=None):
+    """Project the entire finite block in consecutive seven-day windows.
 
-    A day is counted only where the selected schedule actually places it.
-    Seven-on/seven-off is not averaged into a fictional weekly muscle dose.
+    The first window starts on the requested date, not necessarily Monday.
+    Rest weeks have zero sessions; never invent sessions beyond the last slot.
+    Forecast assumes each slot is completed on schedule; actual records differ.
     """
     from backend.core.training_schedule import upcoming_dates
-    dates=upcoming_dates(config,today,len(plan["days"])*4)
+    from backend.core.training_phases import apply_phase, phase_for
+    days=plan["days"]
+    if not days:
+        return
+    dates=upcoming_dates(config,today,len(days)*plan["cycle_weeks"])
     calendar_limitations(plan,[d.isoformat() for d in dates])
-    start=today
     volume=[]
-    for week in range(2):
-        first=start+timedelta(days=7*week)
+    weeks=(dates[-1]-today).days//7+1
+    for week in range(weeks):
+        first=today+timedelta(days=7*week)
         last=first+timedelta(days=6)
-        roles=Counter();sessions=0
+        roles=Counter();sessions=0;total=0;rounds=set();phases=set()
+        primary=Counter();secondary=Counter();unclassified=0
         for index,day in enumerate(dates):
             if first<=day<=last:
                 sessions+=1
-                for e in plan["days"][index%len(plan["days"])]["exercises"]:
+                template=days[index%len(days)]
+                number=template.get("forecast_round",index//len(days)+1)
+                phase=phase_for(plan.get("phase_plan",[]),number)
+                rounds.add(number)
+                label=template.get("forecast_phase_label") or (phase["label"] if phase else None)
+                if label:
+                    phases.add(label)
+                for e in apply_phase(template["exercises"],phase):
+                    total+=e["sets"]
                     role=ROLE_BY_SOURCE.get(e["source_id"])
                     if role:
                         roles[role]+=e["sets"]
-        volume.append({"from":first.isoformat(),"to":last.isoformat(),"sessions":sessions,"sets_by_role":dict(roles)})
+                    if catalog is not None:
+                        info=catalog.get(e["exercise_id"])
+                        main=set(getattr(info,"primary_muscles",None) or [])
+                        assisting=set(getattr(info,"secondary_muscles",None) or [])-main
+                        if not main:
+                            unclassified+=e["sets"]
+                        for muscle in sorted(main):
+                            primary[muscle]+=e["sets"]
+                        for muscle in sorted(assisting):
+                            secondary[muscle]+=e["sets"]
+        volume.append({"from":first.isoformat(),"to":last.isoformat(),"sessions":sessions,
+                       "sets_by_role":dict(roles),"total_working_sets":total,
+                       "rounds":sorted(rounds),"phase_labels":sorted(phases),
+                       **({"primary_sets":dict(primary),"secondary_sets":dict(secondary),
+                           "unclassified_sets":unclassified} if catalog is not None else {})})
     plan["quality"]["calendar_volume"]=volume

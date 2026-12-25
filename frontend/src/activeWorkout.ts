@@ -3,8 +3,8 @@ import {accountOwner,readPrivate,writePrivate,removePrivate} from './accountCach
 // The workout in progress, kept on the phone: leave it to log food and come back to the same set, timer and records.
 // Saved sets are on the server already; this keeps what is only on screen (inputs, current exercise, rest).
 export type ActiveWorkout = {
-  programId: number; dayId: number; title: string; logId: number | null; startedAt: number; cur: number
-  sets: { reps: string; weight: string; assistance?: string; saved: boolean; id?: number }[][]
+  programId: number; dayId: number; title: string; logId: number | null; sessionRequestId?: string; startedAt: number; cur: number
+  sets: { reps: string; weight: string; assistance?: string; saved: boolean; id?: number; requestId?:string }[][]
   records: string[]; rest: { until: number; total: number; next: string } | null
   workClock?: { exercise: number; set: number; start: number; stoppedSeconds?: number } | null
   restClock?: { end: number; result: string; ei: number; si: number } | null // the «Отдых» clock over the set table

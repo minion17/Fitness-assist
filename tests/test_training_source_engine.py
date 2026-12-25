@@ -51,7 +51,11 @@ def test_barbell_step_and_lighter_dose_only_where_relevant():
     first, second = [next(x for x in d["exercises"] if x["priority"]) for d in plan["days"]]
     assert first["load_step_kg"] == second["load_step_kg"] == 2.5
     assert (first["sets"], second["sets"]) == (3, 2)
-    assert all(not i.get("load_step_kg") for d in plan["days"] for i in d["exercises"] if not i["priority"])
+    gear={getattr(e,'source_id',None):set(e.equipment or []) for e in catalog()}
+    # The confirmed barbell increment is also useful for barbell accessories;
+    # no other resistance gets an invented step.
+    assert all(i.get('load_step_kg')==2.5 if 'Штанга' in gear[i['source_id']] else not i.get('load_step_kg')
+               for d in plan['days'] for i in d['exercises'] if not i['priority'])
 
 
 def test_gym_bench_keeps_foundations_instead_of_obscure_or_redundant_accessories():

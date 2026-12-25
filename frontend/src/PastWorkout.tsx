@@ -1,7 +1,7 @@
 // A workout written in afterwards (no phone in the gym): a day of the program, today or yesterday, when and how long, and
 // its sets prefilled from the plan. The server keeps it for progress and the coach; XP is half (backend past_workout).
 import { useState } from 'react'
-import { usesWeight, weightLabel } from './exerciseLoad'
+import { explicitAddedLoad, usesWeight, weightLabel } from './exerciseLoad'
 import { haptic } from './haptics'
 import { plural } from './plural'
 import { api, postJson } from './telegram'
@@ -32,13 +32,16 @@ export default function PastWorkout({ program, dayId, onDone, onClose }: { progr
   const band = (ei: number) => day.exercises[ei].source_id === "Band_Assisted_Pull-Up"
   const skill = (ei:number) => ['NEXTLY_Wall_Pushup','Incline_Push-Up'].includes(day.exercises[ei].source_id ?? '')
   const setup = (ei:number) => band(ei)||skill(ei)
-  const sets = rows.flatMap((r, ei) => r.filter((x) => num(x.reps) > 0).map((x, si) => ({
-    exercise_id: day.exercises[ei].exercise_id, set_number: si + 1, weight_kg: !band(ei) && usesWeight(day.exercises[ei]) ? num(x.weight) : 0,
+  const sets = rows.flatMap((r, ei) => r.flatMap((x, si) => num(x.reps)>0 ? [{
+    exercise_id: day.exercises[ei].exercise_id, ...(day.exercises[ei].planned_item_id?{planned_item_id:day.exercises[ei].planned_item_id}:{}),set_number: si + 1, weight_kg: !band(ei) && usesWeight(day.exercises[ei]) ? num(x.weight) : 0,
     ...(setup(ei) && x.assistance?.trim() ? {assistance:x.assistance.trim()} : {}),
     ...(timed(ei) ? { duration_seconds: Math.round(num(x.reps)) } : { reps: Math.round(num(x.reps)) }),
-  })))
+  }] : []))
 
   async function save() {
+    if (rows.some((r,ei)=>explicitAddedLoad(day.exercises[ei]) && r.some(x=>num(x.reps)>0 && (!x.weight.trim() || !Number.isFinite(Number(x.weight.replace(',', '.'))) || Number(x.weight.replace(',', '.'))>500)))) {
+      setError('Укажи фактический дополнительный вес: 0 кг, если без груза');return
+    }
     if (program.goal==='nextly_adaptive_v1' && rows.some((r,ei)=>usesWeight(day.exercises[ei]) && !setup(ei) && r.some(x=>num(x.reps)>0 && !x.weight.trim()))) {
       setError('Укажи фактический рабочий вес или убери подход без записи');return
     }
@@ -48,7 +51,7 @@ export default function PastWorkout({ program, dayId, onDone, onClose }: { progr
     setBusy(true); setError('')
     try {
       const date = new Date(); if (yesterday) date.setDate(date.getDate() - 1)
-      const r = await api<Result>('/api/workout-logs/past', postJson({ program_day_id: day.id, title: `${day.day_name} · ${program.name}`,
+      const r = await api<Result>('/api/workout-logs/past', postJson({ program_day_id: day.id, ...(day.planned_round?{planned_round:day.planned_round}:{}), title: `${day.day_name} · ${program.name}`,
         day: iso(date), start, minutes: Math.round(num(minutes)), sets }))
       if (r) { haptic('success'); setResult(r); onDone(r.xp_awarded) }
     } catch (e) { setError(e instanceof Error && e.message ? e.message : 'Не сохранилось. Попробуй ещё раз') }

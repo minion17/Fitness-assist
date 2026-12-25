@@ -1,8 +1,14 @@
 """Derive next-session targets from comparable completed sessions without changing the journal."""
 import re
+from math import isfinite
+from datetime import timedelta
 
 ADAPTIVE_PROGRAM = "nextly_adaptive_v1"
 ADVICE = {
+    "bodyweight_unknown":"Дополнительный вес записан, но масса тела на момент тренировок неизвестна. Не повышаем нагрузку автоматически; уточни условия и рабочие повторы.",
+    "phase_hold":"Сейчас облегчённая или калибровочная фаза. Не повышаем вес и повторы по журналу; сохрани запас.",
+    "weekly_recovery_hold":"За последние 7 дней есть два тяжёлых занятия с этим движением. Без прибавки; проверь, не стоит ли временно уменьшить объём.",
+    "recent_hard_hold":"За последние 48 часов это движение уже было тяжёлым в другой тренировке. Сегодня без автоматической прибавки; уточни усилие.",
     "sleep_hold":"В утренней записи указано меньше 6 часов сна. Сегодня не прибавляем по журналу; ориентируйся на фактическое усилие и технику.",
     "initial_confirmed":"Стартовый вес уже задан в программе. Проверь его по фактическому усилию; сохраняй технику и запас повторов.",
     "maintain":"Цель — поддерживать форму. Если нагрузка посильная, сохраняй её; обязательная прибавка не нужна.",
@@ -29,8 +35,44 @@ def comparison_gap(schedule):
     return {"2_2":11,"7_7":18}.get((schedule or {}).get("kind"),10)
 
 
-def decide(reps, count, history, now, *, load_step_kg=None, bodyweight_progression=False, band_assisted=False,
-           requires_external_load=False,max_gap_days=7,skill_stage=None,allow_increase=True,confirmed_starter=False,suppress_increase=False):
+def recent_workload(exercise_id, now, rows):
+    """Only logged repetition sets; separate rolling 7-day windows.
+
+    This is journal coverage, not a measurement of effective muscle stimulus.
+    Duplicate set identities are counted once. Unlogged activity is unknown.
+    """
+    sets=[set(),set()]
+    sessions=[set(),set()]
+    for row in rows:
+        age=now-row['at']
+        if row['exercise_id']!=exercise_id or not timedelta(0)<=age<timedelta(days=14):
+            continue
+        window=int(age>=timedelta(days=7))
+        sets[window].add((row['log_id'],row.get('planned_item_id'),row['number']))
+        sessions[window].add(row['log_id'])
+    return dict(recent_sets=len(sets[0]),previous_sets=len(sets[1]),
+                recent_sessions=len(sessions[0]),previous_sessions=len(sessions[1]))
+
+
+def progression_hold(exercise_id, now, recent, phase=None):
+    # Conservative no-increase guard, not a universal recovery rule.
+    hard=[e for e in recent if e['exercise_id']==exercise_id and e['effort']=='hard'
+          and timedelta(0)<=now-e['at']<timedelta(days=7)]
+    if len({e['at'].astimezone(now.tzinfo).date() for e in hard})>=2:
+        return 'weekly_recovery_hold'
+    if any(now-e['at']<=timedelta(hours=48) for e in hard):
+        return 'recent_hard_hold'
+    if phase and phase.get('kind') in {'calibrate','review'}:
+        return 'phase_hold'
+    return None
+
+
+def valid_bodyweight(value):
+    return isinstance(value,(int,float)) and not isinstance(value,bool) and isfinite(value) and 20<=value<=350
+
+
+def decide(reps, count, history, now, *, load_step_kg=None, bodyweight_progression=False, weighted_bodyweight_comparable=False, band_assisted=False,
+           requires_external_load=False,max_gap_days=7,skill_stage=None,allow_increase=True,confirmed_starter=False,suppress_increase=False,hold_reason=None):
     target = re.fullmatch(r"\s*(\d{1,2})(?:\s*[-–—]\s*(\d{1,2}))?\s*", reps)
     if not target or not 1 <= count <= 50:
         return None
@@ -45,13 +87,23 @@ def decide(reps, count, history, now, *, load_step_kg=None, bodyweight_progressi
                 and all(s["duration"] is None and s["reps"] and s["reps"] > 0 for s in sets))
 
     def ready(event):
-        return valid(event) and all(s["reps"] >= high and s["effort"] == "easy" for s in event["sets"])
+        # A rating on the final working set is an explicit, low-friction
+        # observation. Earlier unrated sets remain unknown (never copied).
+        # All prescribed reps must be complete; any known non-easy set vetoes an increase.
+        if not valid(event):
+            return False
+        ordered = sorted(event["sets"], key=lambda s: s["number"])
+        return (ordered[-1].get("effort") == "easy"
+                and all(s["reps"] >= high and s.get("effort") in (None, "easy") for s in ordered))
 
     setup_required=band_assisted or skill_stage in {"wall","incline"}
     def result(code):
         # Explicit same-day check-in is a conservative product guard, not a medical estimate.
-        if suppress_increase and code in {"ready","more_reps","bodyweight","less_assistance","skill_progression"}:
-            code="sleep_hold"
+        if code in {"ready","more_reps","bodyweight","less_assistance","skill_progression"}:
+            if suppress_increase:
+                code="sleep_hold"
+            elif hold_reason in {"phase_hold","recent_hard_hold","weekly_recovery_hold"}:
+                code=hold_reason
         if skill_stage in {"wall","incline"}:
             geometry="расстояние стоп от стены" if skill_stage=="wall" else "высоту опоры"
             skill_messages={
@@ -80,7 +132,7 @@ def decide(reps, count, history, now, *, load_step_kg=None, bodyweight_progressi
             return {"code": code, "message": band_messages.get(code) or ADVICE[code], "next_target": None}
         message = ADVICE[code]
         next_target = None
-        if code not in ("baseline", "initial_confirmed", "return", "insufficient", "calibration"):
+        if code not in ("baseline", "initial_confirmed", "return", "insufficient", "calibration", "bodyweight_unknown"):
             ordered = sorted(history[0]["sets"], key=lambda s: s["number"])
             kg_set = {s["weight"] for s in ordered}
             kg = next(iter(kg_set)) if len(kg_set) == 1 else None
@@ -130,6 +182,10 @@ def decide(reps, count, history, now, *, load_step_kg=None, bodyweight_progressi
     sets = last["sets"]
     if requires_external_load and any(not isinstance(s.get("weight"),(int,float)) or s["weight"]<=0 for s in sets):
         return result("calibration")
+    # Journal weight for weighted bodyweight movements is external load only.
+    # Current profile weight cannot reconstruct session-time body mass; a change
+    # in external load alone is not evidence of the same total loading.
+    weighted_bodyweight=bodyweight_progression and any(isinstance(s.get("weight"),(int,float)) and s["weight"]>0 for s in sets)
     def setup(event):
         if not valid(event) or any(s.get("weight") != 0 or not (s.get("assistance") or "").strip() for s in event["sets"]):
             return None
@@ -142,10 +198,51 @@ def decide(reps, count, history, now, *, load_step_kg=None, bodyweight_progressi
     def hard(event):
         return any(s.get("effort")=="hard" for s in event["sets"])
     prev=history[1] if len(history)>1 and close(last,history[1]) and valid(history[1]) else None
+    if weighted_bodyweight and (not weighted_bodyweight_comparable or not valid_bodyweight(last.get("bodyweight_kg")) or not prev or
+            not valid_bodyweight(prev.get("bodyweight_kg")) or last["bodyweight_kg"]!=prev["bodyweight_kg"]):
+        # Never infer session mass from the live profile. Even an equal system
+        # load with different body mass is not sufficient for prescribing more
+        # external weight. The record view can describe the observed system load.
+        if hard(last):
+            code="recovery" if prev and hard(prev) else "hard"
+            return {"code":code,"message":ADVICE[code],"next_target":None}
+        return result("bodyweight_unknown")
     if prev and hard(last) and hard(prev) and (not setup_required or setup(last)==setup(prev)):
         return result("recovery")
     if hard(last):
         return result("hard")
+    def ordered_weights(event):
+        return [s.get("weight") for s in sorted(event["sets"],key=lambda s:s["number"])]
+    weights=ordered_weights(last)
+    prev_weights=ordered_weights(prev) if prev else []
+    mixed=not setup_required and (len(set(weights))>1 or len(set(prev_weights))>1)
+    if mixed:
+        # A different weight in each working slot is a valid observation, not
+        # a session-average load. Require explicit effort on each changed slot;
+        # the final-set-only shortcut is reserved for uniform loading.
+        if not all(isinstance(w,(int,float)) and isfinite(w) and 0<w<=500 for w in weights):
+            return result("calibration" if requires_external_load else "insufficient")
+        latest=sorted(sets,key=lambda s:s["number"])
+        if any(s["reps"]<low for s in latest):
+            return result("below_range")
+        reps=[min(high,s["reps"]) for s in latest]
+        next_weights=list(weights)
+        code="hold" if allow_increase else "maintain"
+        prior=sorted(prev["sets"],key=lambda s:s["number"]) if prev else []
+        if allow_increase and not suppress_increase and hold_reason not in {"phase_hold","recent_hard_hold","weekly_recovery_hold"}:
+            for i,s in enumerate(latest):
+                if s.get("effort")!="easy":
+                    continue
+                if s["reps"]<high:
+                    reps[i]+=1;code="more_reps" if code!="ready" else code
+                elif (prior and not hard(prev) and prior[i]["reps"]>=high and prior[i].get("effort")=="easy" and
+                      prev_weights[i]==weights[i] and load_step_kg is not None and
+                      0.5<=load_step_kg<=min(5,weights[i]*0.1) and weights[i]+load_step_kg<=500):
+                    next_weights[i]=round(weights[i]+load_step_kg,3);reps[i]=low;code="ready"
+        elif allow_increase:
+            code="sleep_hold" if suppress_increase else hold_reason
+        message=ADVICE[code] if code!="ready" else "Прибавляем только в подходах, где дважды записаны одинаковый вес, верхняя граница повторов и лёгкое усилие. Остальные веса сохраняем."
+        return {"code":code,"message":message,"next_target":{"weights_kg":next_weights,"reps":reps}}
     if not allow_increase and all(x["reps"]>=low for x in sets):
         return result("maintain")
     if allow_increase and len(history)>=3 and prev and valid(history[2]) and close(prev,history[2]):

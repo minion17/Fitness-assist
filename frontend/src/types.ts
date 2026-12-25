@@ -18,18 +18,23 @@ export type FoodItem = Macros & { id: number; client_request_id?: string | null;
 export type FoodDay = { date: string; items: FoodItem[]; totals: Macros }
 
 export type PlannedExercise = {
-  exercise_id: number; name: string; source_id?: string | null; is_bodyweight?: boolean; sets: number; reps: string; rest_seconds: number; notes: string | null; unit?: 'reps' | 'seconds'; superset?: number | null; planned_weights?: (number | null)[] | null
+  planned_item_id?: number; exercise_id: number; name: string; source_id?: string | null; is_bodyweight?: boolean; sets: number; reps: string; rest_seconds: number; notes: string | null; unit?: 'reps' | 'seconds'; superset?: number | null; planned_weights?: (number | null)[] | null
 }
-export type ProgramDay = { id: number; day_name: string; day_order: number; estimated_minutes?: number; exercises: PlannedExercise[] }
+export type TrainingDurationHistory = { sample_count:number; last_minutes:number; median_minutes?:number; min_minutes?:number; max_minutes?:number }
+export type ProgramDay = { id: number; day_name: string; day_order: number; estimated_minutes?: number; duration_history?:TrainingDurationHistory; planned_round?:number; phase_label?:string; exercises: PlannedExercise[] }
+export type TrainingPhase = {from_round:number;to_round:number;kind:string;label:string;description:string;set_delta:number}
 export type TrainingSchedule = {kind:'weekly'; weekdays:number[]} | {kind:'flexible';sessions:number;anchor?:string}
   | {kind:'2_2';anchor:string} | {kind:'7_7';anchor:string;sessions:number}
 export const scheduleLabel = (kind: TrainingSchedule['kind']) => ({weekly:'По дням недели',flexible:'Свободный график','2_2':'2/2','7_7':'Вахта 7/7'}[kind])
 export const formatTrainingDate = (iso: string) => iso.slice(8,10)+'.'+iso.slice(5,7)
+export type AssignmentEvent={action:'skipped'|'rescheduled';from:string;to:string;day_id:number;round:number;recorded_on:string}
+export type TrainingAssignmentView={status:'due'|'missed'|'upcoming'|'completed'; due_date:string|null;next_date:string|null;day_id:number|null;round:number|null;events:AssignmentEvent[];performed_today?:boolean}
 export type Program = {
   id: number; name: string; goal: string; level: string; days_per_week: number; description: string | null; is_personal?: boolean
   days: ProgramDay[]
-  schedule?: (TrainingSchedule & {next_date:string | null}) | null
-  cycle?: { weeks: number; completed_rounds: number; next_day_id: number | null; completed_by_day?: Record<number,number> } | null
+  phase_prescriptions?: (TrainingPhase & {days:ProgramDay[]})[]
+  schedule?: (TrainingSchedule & {next_date:string | null;assignment?:TrainingAssignmentView}) | null
+  cycle?: { weeks: number; completed_rounds: number; next_day_id: number | null; completed_by_day?: Record<number,number>; partial_sessions?:number; substituted_sessions?:number } | null
   strength_target?: { exercise_id: number; weight_kg: number; reps: number; reached: boolean } | null
   training_context?: { origin:string; request?:Partial<import("./ProgramBuilder").VerifiedTrainingRequest> & Pick<import("./ProgramBuilder").VerifiedTrainingRequest,"goal"|"priority"|"equipment">; session_minutes?:number; quality?:{status:string;limitations:{code:string;message:string}[];sets_per_rotation:Record<string,number>}; source_program_id?:number }
 }

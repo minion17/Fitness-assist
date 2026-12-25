@@ -3530,3 +3530,12 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 
 /* an empty circle until ticked: a grey tick reads as a consent already given */
 .consent-check input:not(:checked) + .consent-mark svg { visibility: hidden; }
+
+.training-assignment { display: grid; gap: 6px; padding: 12px 0 4px; }
+.training-assignment p { margin: 0; }
+.training-assignment > p:first-child { font-weight: 650; }
+/* each 44 px tall without the shared invisible tap area: stacked links would steal each other's taps */
+.assignment-actions { display: flex; flex-direction: column; align-items: flex-start; }
+.assignment-actions .link { min-height: 44px; text-align: left; }
+.assignment-actions .link::after { content: none; }
+.assignment-actions .link + .link { color: var(--muted); }

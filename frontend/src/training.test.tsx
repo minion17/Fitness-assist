@@ -28,8 +28,11 @@ test('an exercise is swapped for today when the rack is taken; its sets go to th
   fireEvent.click(screen.getByRole('button', { name: 'Заменить упражнение' }))
   fireEvent.click(await screen.findByRole('button', { name: /Жим гантелей лежа/ }))
   expect(screen.getByText('На сегодня вместо «Жим штанги лежа»')).toBeTruthy()
-  // the new exercise's own history fills the set
-  await waitFor(() => expect((screen.getByLabelText('Жим гантелей лежа, подход 1, вес') as HTMLInputElement).value).toBe('26.5')) // 24 × 10 hit the top of 6-8: a bit heavier
+  // The previous result remains visible, but incomplete history cannot prefill a new prescription.
+  await waitFor(() => expect(apiMock.mock.calls.some(([u]) => u.startsWith('/api/exercises/last') && u.endsWith('=8'))).toBe(true))
+  const newWeight=screen.getByLabelText('Жим гантелей лежа, подход 1, вес') as HTMLInputElement
+  expect(newWeight.value).toBe('')
+  fireEvent.change(newWeight,{target:{value:'24'}})
   fireEvent.click(screen.getByRole('button', { name: 'Сохранить подход 1' }))
   await waitFor(() => expect(apiMock.mock.calls.some(([u]) => u === '/api/workout-logs/99/sets')).toBe(true))
   const body = JSON.parse(apiMock.mock.calls.find(([u]) => u === '/api/workout-logs/99/sets')![1]!.body as string)
@@ -103,8 +106,13 @@ test('effort is asked only after the workout, with warm-up, sleep and protein ke
       : url.endsWith('/complete') ? { ok: true, xp_awarded: 0 } : { ok: true })
   render(<Workouts programs={[program]} logs={[]} programId={1} onSelectProgram={() => {}} canEdit onChanged={() => {}} />)
   fireEvent.click(screen.getByRole('button', { name: 'Начать тренировку' }))
-  expect(await screen.findByText(/спал меньше 6 часов — сегодня без прибавки/)).toBeTruthy()
-  expect((screen.getByLabelText('Жим штанги лежа, подход 1, вес') as HTMLInputElement).value).toBe('80') // not 82,5
+  expect(await screen.findByText(/спал меньше 6 часов — вес не подставляем автоматически/)).toBeTruthy()
+  const weight=screen.getByLabelText('Жим штанги лежа, подход 1, вес') as HTMLInputElement
+  expect(weight.value).toBe('')
+  fireEvent.click(screen.getByRole('button', { name: 'Сохранить подход 1' }))
+  expect(await screen.findByText('Укажи фактический рабочий вес в кг, прежде чем сохранять подход')).toBeTruthy()
+  expect(apiMock.mock.calls.some(([u])=>u.endsWith('/sets'))).toBe(false)
+  fireEvent.change(weight,{target:{value:'80'}})
   expect(screen.getByText('Разминка перед рабочим весом: 40 кг × 8, 55 кг × 5, 67,5 кг × 2')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Сохранить подход 1' }))
   await screen.findByRole('group', { name: 'Управление отдыхом' })
@@ -408,4 +416,21 @@ test('free user can view the current goal but refinement opens NEX poster and su
   expect(screen.queryByRole('radio',{name:'Поддерживать форму'})).toBeNull()
   expect(select).not.toHaveBeenCalled()
   expect(apiMock.mock.calls.some(([url])=>url==='/api/programs/generate/preview')).toBe(false)
+})
+
+test('adaptive workout summary rates the actual last working set, not the whole workout', async () => {
+  vi.mocked(trainingToday).mockResolvedValue(null)
+  const plan:Program = {...program,goal:'nextly_adaptive_v1',is_personal:true,days:[{...program.days[0],exercises:[{...program.days[0].exercises[0],planned_weights:[80,80]}]}]}
+  let id=70
+  apiMock.mockImplementation(async (url:string) => url.startsWith('/api/exercises/last') ? {} : url.endsWith('/feedback') ? []
+    : url==='/api/workout-logs' ? {id:99} : url.endsWith('/sets') ? {id:++id,record:null} : url.endsWith('/complete') ? {ok:true,xp_awarded:0} : {ok:true})
+  render(<Workouts programs={[plan]} logs={[]} programId={1} onSelectProgram={()=>{}} canEdit onChanged={()=>{}} />)
+  fireEvent.click(screen.getByRole('button',{name:'Начать тренировку'}))
+  fireEvent.click(screen.getByRole('button',{name:'Сохранить подход 1'}))
+  await waitFor(()=>expect(apiMock.mock.calls.filter(([u])=>u.endsWith('/sets'))).toHaveLength(1))
+  fireEvent.click(screen.getByRole('button',{name:'Сохранить подход 2'}))
+  const rating=await screen.findByRole('group',{name:'Жим штанги лежа, подход 2: усилие'})
+  fireEvent.click(within(rating).getByRole('button',{name:'Легко'}))
+  await waitFor(()=>expect(apiMock).toHaveBeenCalledWith('/api/workout-logs/99/sets/72/effort',expect.objectContaining({body:JSON.stringify({effort:'easy'})})))
+  expect(apiMock.mock.calls.some(([u])=>u==='/api/workout-logs/99/sets/71/effort')).toBe(false)
 })

@@ -59,7 +59,7 @@ def test_adaptive_reminder_poster_uses_actual_calendar_and_app_estimate(client,s
     from datetime import date,datetime,timezone
     from sqlalchemy import select
     from backend.database.db import SessionLocal
-    from backend.database.models import User,Profile
+    from backend.database.models import User,Profile,Program
     from backend.bot.reminders import workout_card
     from backend.core.training_schedule import training_due
     from unittest.mock import patch
@@ -79,19 +79,32 @@ def test_adaptive_reminder_poster_uses_actual_calendar_and_app_estimate(client,s
         async with SessionLocal() as session:
             user=await session.scalar(select(User).where(User.program_id==saved["id"]))
             profile=await session.get(Profile,user.id)
+            program=await session.get(Program,saved["id"])
+            program.training_assignment_state={"since":"2026-12-21","started_on":"2026-12-21","events":[]}
+            await session.commit()
             with patch("backend.core.clock.now",return_value=datetime(2026,12,21,9,tzinfo=timezone.utc)):
                 assert await training_due(session,user,profile,datetime(2026,12,21,9,tzinfo=timezone.utc))
                 card=await workout_card(session,user,profile,date(2026,12,21))
                 assert card.args[1]==3 and card.args[2]==saved["days"][0]["estimated_minutes"]
                 assert card.args[4]==saved["days"][0]["day_name"]
                 assert card().startswith(b"\xff\xd8")
+            from backend.bot import chat,todo
+            monday=(await session.scalars(select(Program).where(Program.id==saved["id"]))).one()
+            monday.training_assignment_state={"since":"2026-12-21","started_on":"2026-12-21","events":[]}
+            for day,missed in ((21,False),(22,True)):  # Monday's workout not done: the bot says so on Tuesday and never claims it is done
+                with patch("backend.core.clock.now",return_value=datetime(2026,12,day,9,tzinfo=timezone.utc)):
+                    st=await todo.state(session,user,profile)
+                    assert (st["missed"],st["plan_done"])==(missed,False)
+                    text,_=await chat.today_text(session,user,profile)
+                    assert ("Прошлая тренировка пропущена" in text)==missed and "Тренировка сделана" not in text
+                    assert ("Прошлая тренировка пропущена" in (await chat.day_greeting(session,user,profile,"Егор"))[0])==missed
             assert not await training_due(session,user,profile,datetime(2026,12,28,9,tzinfo=timezone.utc))
             card=await workout_card(session,user,profile,date(2026,12,28))
             assert card.args[1]==0
     client.portal.call(check)
 
 
-def test_maintenance_context_survives_profile_change_and_controls_feedback(client,seeded):
+def test_maintenance_context_survives_profile_change_and_requires_new_review(client,seeded):
     from datetime import timedelta
     from backend.core import clock
     from backend.database.db import SessionLocal
@@ -121,11 +134,14 @@ def test_maintenance_context_survives_profile_change_and_controls_feedback(clien
                 await session.execute(update(WorkoutLog).where(WorkoutLog.id==log).values(started_at=ended-timedelta(minutes=20),completed_at=ended))
                 await session.commit()
         client.portal.call(move)
-    req("PUT","/api/profile",json=_profile(goal="muscle_gain",experience="advanced",sessions_per_week=2))
+    req("PUT","/api/profile",json=_profile(goal="muscle_gain",experience="advanced",sessions_per_week=2,equipment=['bodyweight']))
     feedback=req("GET",f"/api/programs/{saved['id']}/days/{day['id']}/feedback")
     result=next(x for x in feedback if x["exercise_id"]==item["exercise_id"])
-    assert result["code"]=="maintain"
-    assert result["next_target"]["reps"]==[high]*item["sets"]
+    assert result["code"]=="review_required"
+    assert result["next_target"] is None
+    assert "изменились" in result["message"]
+    restored=next(p for p in req("GET","/api/programs") if p["id"]==saved["id"])
+    assert restored["training_context"]==saved["training_context"]
 
 def test_switch_from_gym_to_home_preserves_history_and_activates_only_confirmed_plan(client,seeded):
     h=new_user_headers()

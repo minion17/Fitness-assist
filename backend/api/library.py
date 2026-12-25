@@ -22,6 +22,9 @@ from backend.database.models import (
     FoodLog,
     Product,
     Profile,
+    Program,
+    ProgramDay,
+    ProgramExercise,
     WorkoutLog,
     WorkoutSet,
 )
@@ -101,13 +104,29 @@ async def muscles_week(tg: dict = Depends(telegram_user), session: AsyncSession 
 
 
 @router.get("/exercises/{exercise_id}/alternatives")
-async def exercise_alternatives(exercise_id: int, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+async def exercise_alternatives(exercise_id: int, program_day_id: int | None = None, planned_item_id: int | None = None, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     """What to do instead when the rack or the machine is taken: the same main muscle, other equipment first, then the
     same kind of movement (compound / isolation). Six at most."""
     user = await get_or_create_user(tg, session)
     e = await session.get(Exercise, exercise_id)
     if e is None or e.owner_user_id not in (None, user.id):
         raise HTTPException(404, "Упражнение не найдено")
+    if program_day_id is not None or planned_item_id is not None:
+        from backend.core.training_substitutions import compatible_substitutes
+        from backend.core.training_feedback import ADAPTIVE_PROGRAM
+        program = await session.scalar(select(Program).join(ProgramDay).where(ProgramDay.id==program_day_id,
+            Program.owner_user_id==user.id,Program.goal==ADAPTIVE_PROGRAM))
+        item=await session.get(ProgramExercise,planned_item_id) if planned_item_id is not None else None
+        if program is None or item is None or item.program_day_id!=program_day_id or item.exercise_id!=exercise_id:
+            raise HTTPException(404,"Назначение не найдено")
+        profile=await session.get(Profile,user.id)
+        context=program.training_context or {}
+        request=context.get('request') or {}
+        if profile is not None and context.get('profile_equipment') is not None and sorted(profile.equipment or [])!=context['profile_equipment']:
+            return []
+        rows=(await session.scalars(select(Exercise).where(Exercise.owner_user_id.is_(None),Exercise.id!=exercise_id))).all()
+        best=compatible_substitutes(e,rows,profile,request,timed=item.unit=='seconds')
+        return [{"id":x.id,"name":x.name,"source_id":x.source_id,"equipment":x.equipment or [],"is_bodyweight":x.is_bodyweight} for x in best]
     if not e.primary_muscles:
         return []
     rows = await session.scalars(select(Exercise).where(

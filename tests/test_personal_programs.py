@@ -146,7 +146,7 @@ def test_generated_program_fits_the_person(client, seeded):
     assert made.status_code == 200, made.text
     p = made.json()
     assert p['is_personal'] and len(p['days']) == 4 and [d['day_name'] for d in p['days']] == ['Верх тела A', 'Низ тела A', 'Верх тела B', 'Низ тела B']
-    assert all(2 <= len(d['exercises']) <= 5 for d in p['days'])  # audited role plan, not quota
+    assert all(len(d['exercises']) >= 2 and 0 < d['estimated_minutes'] <= 60 for d in p['days'])  # audited role plan and real time budget, not arbitrary exercise quota
     owned = {e['id']: e for e in client.get('/api/exercises', headers=h).json()}
     gear = {'Штанга', 'Гантели', 'Гантель', 'Скамья', 'Турник', 'Собственный вес', 'Коврик'}
     assert all(set(owned[e['exercise_id']]['equipment']) <= gear for d in p['days'] for e in d['exercises'])

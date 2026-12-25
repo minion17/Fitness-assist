@@ -1,0 +1,2188 @@
+{
+  "general_stats": {
+    "attempted": 1080,
+    "generated": 1080,
+    "has_limitations": 196,
+    "has_calibration": 980,
+    "all_days_exactly_equal": 270,
+    "at_least_one_duplicate_day": 735,
+    "experienced_gain_generated": 75,
+    "experienced_gain_no_vertical_press": 44,
+    "experienced_gain_no_calves": 51,
+    "experienced_gain_no_direct_arm_roles": 51
+  },
+  "broad_gear_stats": {
+    "none": {
+      "attempted": 180,
+      "generated": 180,
+      "all_days_exactly_equal": 48
+    },
+    "dumbbells": {
+      "attempted": 180,
+      "generated": 180,
+      "all_days_exactly_equal": 48
+    },
+    "kettlebell": {
+      "attempted": 180,
+      "generated": 180,
+      "all_days_exactly_equal": 42
+    },
+    "bodyweight_gear": {
+      "attempted": 180,
+      "generated": 180,
+      "all_days_exactly_equal": 42
+    },
+    "barbell": {
+      "attempted": 180,
+      "generated": 180,
+      "all_days_exactly_equal": 48
+    },
+    "gym": {
+      "attempted": 180,
+      "generated": 180,
+      "all_days_exactly_equal": 42
+    }
+  },
+  "general_block_reasons": {},
+  "paired_comparisons": {
+    "3_goals_comparable": 270,
+    "3_goals_identical": 162,
+    "level_pairs_comparable": 360,
+    "intermediate_advanced_identical": 162,
+    "cycle_lengths_compared": 1080,
+    "base_rotation_lengths_identical": 1080,
+    "complete_phase_plan_lengths_compared": 1080,
+    "phase_dose_varies": 1080
+  },
+  "specialty_stats": {
+    "attempted": 405,
+    "generated": 383,
+    "calibration": 272,
+    "limitations": 25,
+    "blocked": 22,
+    "known_weights_without_step": 126
+  },
+  "specialties": {
+    "bench": {
+      "attempted": 45,
+      "generated": 45
+    },
+    "squat": {
+      "attempted": 45,
+      "generated": 45
+    },
+    "deadlift": {
+      "attempted": 45,
+      "generated": 45
+    },
+    "powerlifting": {
+      "attempted": 45,
+      "blocked": 13,
+      "generated": 32
+    },
+    "first_pullup": {
+      "attempted": 45,
+      "generated": 45
+    },
+    "pullups": {
+      "attempted": 45,
+      "generated": 45
+    },
+    "pushups": {
+      "attempted": 45,
+      "generated": 45
+    },
+    "dips": {
+      "attempted": 45,
+      "generated": 45
+    },
+    "streetlifting": {
+      "attempted": 45,
+      "blocked": 9,
+      "generated": 36
+    }
+  },
+  "specialty_block_reasons": [
+    [
+      "powerlifting",
+      "На основные движения троеборья с полноценным отдыхом не хватает выбранной длительности",
+      13
+    ],
+    [
+      "streetlifting",
+      "План не помещается в это время с выбранным приоритетом",
+      9
+    ]
+  ],
+  "input_sensitivity_identical": {
+    "birth_year": true,
+    "sex": true,
+    "weight_kg": true,
+    "height_cm": true,
+    "sleep_hours": true,
+    "stress": true,
+    "activity": true,
+    "squats": true
+  },
+  "schedule_examples": {
+    "weekly": {
+      "8_rounds_sessions": 24,
+      "start": "2026-12-21",
+      "finish": "2027-02-12",
+      "elapsed_days_inclusive": 54
+    },
+    "2_2": {
+      "8_rounds_sessions": 16,
+      "start": "2026-12-21",
+      "finish": "2027-02-19",
+      "elapsed_days_inclusive": 61
+    },
+    "7_7": {
+      "8_rounds_sessions": 24,
+      "start": "2026-12-21",
+      "finish": "2027-04-04",
+      "elapsed_days_inclusive": 105
+    }
+  },
+  "feedback": {
+    "dumbbell_no_step": {
+      "code": "ready",
+      "message": "Дважды выполнил все повторы с запасом. Если есть небольшой шаг веса, можешь рассмотреть прибавку. Вес не меняли.",
+      "next_target": {
+        "weight_kg": 20,
+        "reps": [
+          12,
+          12,
+          12
+        ]
+      }
+    },
+    "small_barbell_step": {
+      "code": "ready",
+      "message": "Два сопоставимых занятия с запасом. Следующая цель: 21 кг и 8 повторов.",
+      "next_target": {
+        "weight_kg": 21,
+        "reps": [
+          8,
+          8,
+          8
+        ]
+      }
+    },
+    "bodyweight": {
+      "code": "bodyweight",
+      "message": "Две тренировки с запасом. Предлагаем 13 повторов без дополнительного веса.",
+      "next_target": {
+        "weight_kg": 0,
+        "reps": [
+          13,
+          13,
+          13
+        ]
+      }
+    },
+    "long_gap": {
+      "code": "hold",
+      "message": "Верхняя граница достигнута. Повтори нагрузку: пока нет двух сопоставимых лёгких занятий.",
+      "next_target": {
+        "weight_kg": 20,
+        "reps": [
+          12,
+          12,
+          12
+        ]
+      }
+    },
+    "three_stalled": {
+      "code": "review_stall",
+      "message": "Три сопоставимых занятия без роста повторов при том же весе. Если цель — прогресс, проверь отдых, технику и объём; для поддержания это нормально.",
+      "next_target": {
+        "weight_kg": 20,
+        "reps": [
+          10,
+          10,
+          10
+        ]
+      }
+    },
+    "repeated_hard_no_step": {
+      "code": "recovery",
+      "message": "Два сопоставимых тяжёлых занятия подряд. Не повышай нагрузку; снизь её или число подходов и оцени восстановление.",
+      "next_target": null
+    },
+    "unequal_working_weights": {
+      "code": "hold",
+      "message": "Верхняя граница достигнута. Повтори нагрузку: пока нет двух сопоставимых лёгких занятий.",
+      "next_target": null
+    },
+    "12_month_history_new_day_only": {
+      "code": "calibration",
+      "message": "Рабочий вес ещё не подтверждён: запиши фактически выполненные повторы, вес и усилие. Не считай пустой вес нулевой нагрузкой.",
+      "next_target": null
+    },
+    "short_sleep_blocks": {
+      "code": "sleep_hold",
+      "message": "В утренней записи указано меньше 6 часов сна. Сегодня не прибавляем по журналу; ориентируйся на фактическое усилие и технику.",
+      "next_target": {
+        "weight_kg": 20,
+        "reps": [
+          12,
+          12,
+          12
+        ]
+      }
+    },
+    "ui_easy_no_set_effort": {
+      "code": "hold",
+      "message": "Верхняя граница достигнута. Повтори нагрузку: пока нет двух сопоставимых лёгких занятий.",
+      "next_target": {
+        "weight_kg": 80,
+        "reps": [
+          8,
+          8,
+          8
+        ]
+      }
+    },
+    "direct_api_easy_per_set": {
+      "code": "ready",
+      "message": "Два сопоставимых занятия с запасом. Следующая цель: 82.5 кг и 6 повторов.",
+      "next_target": {
+        "weight_kg": 82.5,
+        "reps": [
+          6,
+          6,
+          6
+        ]
+      }
+    },
+    "explicit_last_working_set_rating": {
+      "code": "ready",
+      "message": "Два сопоставимых занятия с запасом. Следующая цель: 82.5 кг и 6 повторов.",
+      "next_target": {
+        "weight_kg": 82.5,
+        "reps": [
+          6,
+          6,
+          6
+        ]
+      }
+    }
+  },
+  "cycle_credit_any_set": {
+    "weeks": 4,
+    "completed_rounds": 0,
+    "next_day_id": 1,
+    "completed_by_day": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+    },
+    "partial_sessions": 12
+  },
+  "next_block_same_exercise_order": true,
+  "examples": {
+    "advanced_fullbody": {
+      "days": [
+        {
+          "name": "Всё тело A",
+          "estimate": 48,
+          "exercises": [
+            {
+              "id": "Barbell_Squat",
+              "sets": 3,
+              "reps": "6-8",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Barbell_Bench_Press_-_Medium_Grip",
+              "sets": 3,
+              "reps": "6-8",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Bent_Over_Barbell_Row",
+              "sets": 2,
+              "reps": "6-8",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Stiff-Legged_Barbell_Deadlift",
+              "sets": 2,
+              "reps": "6-8",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Standing_Barbell_Calf_Raise",
+              "sets": 2,
+              "reps": "8-12",
+              "rest": 90,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Lying_Triceps_Press",
+              "sets": 2,
+              "reps": "8-12",
+              "rest": 90,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Barbell_Shoulder_Press",
+              "sets": 2,
+              "reps": "6-8",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            }
+          ]
+        },
+        {
+          "name": "Всё тело B",
+          "estimate": 51,
+          "exercises": [
+            {
+              "id": "Barbell_Squat",
+              "sets": 3,
+              "reps": "10-12",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Barbell_Bench_Press_-_Medium_Grip",
+              "sets": 3,
+              "reps": "10-12",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Bent_Over_Barbell_Row",
+              "sets": 2,
+              "reps": "10-12",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Stiff-Legged_Barbell_Deadlift",
+              "sets": 2,
+              "reps": "10-12",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Standing_Barbell_Calf_Raise",
+              "sets": 2,
+              "reps": "8-12",
+              "rest": 90,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Barbell_Shoulder_Press",
+              "sets": 2,
+              "reps": "10-12",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Dead_Bug",
+              "sets": 2,
+              "reps": "6-10",
+              "rest": 90,
+              "step": null,
+              "weights": null,
+              "calibration": null,
+              "priority": false
+            }
+          ]
+        },
+        {
+          "name": "Всё тело C",
+          "estimate": 46,
+          "exercises": [
+            {
+              "id": "Barbell_Squat",
+              "sets": 3,
+              "reps": "8-10",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Barbell_Bench_Press_-_Medium_Grip",
+              "sets": 3,
+              "reps": "8-10",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Bent_Over_Barbell_Row",
+              "sets": 2,
+              "reps": "8-10",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Stiff-Legged_Barbell_Deadlift",
+              "sets": 2,
+              "reps": "8-10",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Barbell_Shoulder_Press",
+              "sets": 2,
+              "reps": "8-10",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Dead_Bug",
+              "sets": 2,
+              "reps": "6-10",
+              "rest": 90,
+              "step": null,
+              "weights": null,
+              "calibration": null,
+              "priority": false
+            }
+          ]
+        }
+      ],
+      "quality": {
+        "status": "calibration",
+        "limitations": [],
+        "sets_per_rotation": {
+          "knee": 9,
+          "press": 9,
+          "row": 6,
+          "hip": 6,
+          "calves": 4,
+          "triceps": 2,
+          "vertical_press": 6,
+          "core": 4
+        },
+        "calibration_exercises": 7,
+        "repairs": 0
+      },
+      "cycle_weeks": 8
+    },
+    "advanced_gym_fullbody": {
+      "days": [
+        {
+          "name": "Всё тело A",
+          "estimate": 36,
+          "exercises": [
+            {
+              "id": "Leg_Press",
+              "sets": 3,
+              "reps": "6-8",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Leverage_Chest_Press",
+              "sets": 3,
+              "reps": "6-8",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Seated_Cable_Rows",
+              "sets": 2,
+              "reps": "6-8",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Stiff-Legged_Dumbbell_Deadlift",
+              "sets": 2,
+              "reps": "6-8",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Close-Grip_Front_Lat_Pulldown",
+              "sets": 2,
+              "reps": "6-8",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Seated_Calf_Raise",
+              "sets": 2,
+              "reps": "8-12",
+              "rest": 90,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Triceps_Pushdown",
+              "sets": 2,
+              "reps": "8-12",
+              "rest": 90,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            }
+          ]
+        },
+        {
+          "name": "Всё тело B",
+          "estimate": 45,
+          "exercises": [
+            {
+              "id": "Barbell_Squat",
+              "sets": 3,
+              "reps": "10-12",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Cable_Chest_Press",
+              "sets": 3,
+              "reps": "10-12",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Leverage_Iso_Row",
+              "sets": 2,
+              "reps": "10-12",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Stiff-Legged_Barbell_Deadlift",
+              "sets": 2,
+              "reps": "10-12",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Wide-Grip_Lat_Pulldown",
+              "sets": 2,
+              "reps": "10-12",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Seated_Calf_Raise",
+              "sets": 2,
+              "reps": "8-12",
+              "rest": 90,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Cable_Shoulder_Press",
+              "sets": 2,
+              "reps": "10-12",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            }
+          ]
+        },
+        {
+          "name": "Всё тело C",
+          "estimate": 38,
+          "exercises": [
+            {
+              "id": "Leg_Press",
+              "sets": 3,
+              "reps": "8-10",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Leverage_Chest_Press",
+              "sets": 3,
+              "reps": "8-10",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Seated_Cable_Rows",
+              "sets": 2,
+              "reps": "8-10",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Stiff-Legged_Dumbbell_Deadlift",
+              "sets": 2,
+              "reps": "8-10",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Close-Grip_Front_Lat_Pulldown",
+              "sets": 2,
+              "reps": "8-10",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Dumbbell_Bicep_Curl",
+              "sets": 2,
+              "reps": "8-12",
+              "rest": 90,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Leverage_Shoulder_Press",
+              "sets": 2,
+              "reps": "8-10",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            }
+          ]
+        }
+      ],
+      "quality": {
+        "status": "calibration",
+        "limitations": [],
+        "sets_per_rotation": {
+          "knee": 9,
+          "press": 9,
+          "row": 6,
+          "hip": 6,
+          "vertical_pull": 6,
+          "calves": 4,
+          "triceps": 2,
+          "vertical_press": 4,
+          "biceps": 2
+        },
+        "calibration_exercises": 15,
+        "repairs": 0
+      },
+      "cycle_weeks": 8
+    },
+    "advanced_powerlifting": {
+      "days": [
+        {
+          "name": "Присед · силовой день",
+          "estimate": 26,
+          "exercises": [
+            {
+              "id": "Barbell_Squat",
+              "sets": 3,
+              "reps": "4-6",
+              "rest": 180,
+              "step": 2.5,
+              "weights": [
+                130.0,
+                130.0,
+                130.0
+              ],
+              "calibration": null,
+              "priority": true
+            },
+            {
+              "id": "Lying_Leg_Curls",
+              "sets": 2,
+              "reps": "8-12",
+              "rest": 90,
+              "step": null,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Plank",
+              "sets": 2,
+              "reps": "20-30 сек",
+              "rest": 90,
+              "step": null,
+              "weights": null,
+              "calibration": null,
+              "priority": false
+            }
+          ]
+        },
+        {
+          "name": "Жим · силовой день",
+          "estimate": 26,
+          "exercises": [
+            {
+              "id": "Barbell_Bench_Press_-_Medium_Grip",
+              "sets": 3,
+              "reps": "4-6",
+              "rest": 180,
+              "step": 2.5,
+              "weights": [
+                105.0,
+                105.0,
+                105.0
+              ],
+              "calibration": null,
+              "priority": true
+            },
+            {
+              "id": "Bent_Over_Barbell_Row",
+              "sets": 2,
+              "reps": "8-12",
+              "rest": 90,
+              "step": 2.5,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Close-Grip_Barbell_Bench_Press",
+              "sets": 2,
+              "reps": "8-12",
+              "rest": 90,
+              "step": 2.5,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            }
+          ]
+        },
+        {
+          "name": "Становая + техника приседа",
+          "estimate": 34,
+          "exercises": [
+            {
+              "id": "Barbell_Deadlift",
+              "sets": 3,
+              "reps": "4-6",
+              "rest": 180,
+              "step": 2.5,
+              "weights": [
+                167.5,
+                167.5,
+                167.5
+              ],
+              "calibration": null,
+              "priority": true
+            },
+            {
+              "id": "Barbell_Squat",
+              "sets": 2,
+              "reps": "5-6",
+              "rest": 180,
+              "step": 2.5,
+              "weights": [
+                100.0,
+                100.0
+              ],
+              "calibration": null,
+              "priority": true
+            },
+            {
+              "id": "Dead_Bug",
+              "sets": 2,
+              "reps": "8-12",
+              "rest": 90,
+              "step": null,
+              "weights": null,
+              "calibration": null,
+              "priority": false
+            }
+          ]
+        },
+        {
+          "name": "Жим · объём",
+          "estimate": 27,
+          "exercises": [
+            {
+              "id": "Barbell_Bench_Press_-_Medium_Grip",
+              "sets": 3,
+              "reps": "6-8",
+              "rest": 180,
+              "step": 2.5,
+              "weights": [
+                90.0,
+                90.0,
+                90.0
+              ],
+              "calibration": null,
+              "priority": true
+            },
+            {
+              "id": "Bent_Over_Barbell_Row",
+              "sets": 2,
+              "reps": "8-12",
+              "rest": 90,
+              "step": 2.5,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            },
+            {
+              "id": "Close-Grip_Barbell_Bench_Press",
+              "sets": 2,
+              "reps": "8-12",
+              "rest": 90,
+              "step": 2.5,
+              "weights": null,
+              "calibration": "external_load",
+              "priority": false
+            }
+          ]
+        }
+      ],
+      "quality": {
+        "status": "calibration",
+        "limitations": [],
+        "sets_per_rotation": {
+          "knee": 5,
+          "hamstrings": 2,
+          "core": 4,
+          "press": 10,
+          "row": 4,
+          "hip": 3
+        },
+        "calibration_exercises": 3,
+        "repairs": 0
+      },
+      "cycle_weeks": 12
+    },
+    "streetlifting": {
+      "days": [
+        {
+          "name": "Силовая A",
+          "estimate": 40,
+          "exercises": [
+            {
+              "id": "Pullups",
+              "sets": 3,
+              "reps": "3-8",
+              "rest": 180,
+              "step": null,
+              "weights": [
+                15,
+                15,
+                15
+              ],
+              "calibration": null,
+              "priority": true
+            },
+            {
+              "id": "Parallel_Bar_Dip",
+              "sets": 3,
+              "reps": "3-8",
+              "rest": 180,
+              "step": null,
+              "weights": [
+                20,
+                20,
+                20
+              ],
+              "calibration": null,
+              "priority": true
+            },
+            {
+              "id": "Bodyweight_Squat",
+              "sets": 3,
+              "reps": "8-12",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": null,
+              "priority": false
+            },
+            {
+              "id": "Butt_Lift_Bridge",
+              "sets": 3,
+              "reps": "8-12",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": null,
+              "priority": false
+            },
+            {
+              "id": "Dead_Bug",
+              "sets": 2,
+              "reps": "6-10",
+              "rest": 90,
+              "step": null,
+              "weights": null,
+              "calibration": null,
+              "priority": false
+            }
+          ]
+        },
+        {
+          "name": "Силовая B",
+          "estimate": 23,
+          "exercises": [
+            {
+              "id": "Bodyweight_Squat",
+              "sets": 3,
+              "reps": "8-12",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": null,
+              "priority": false
+            },
+            {
+              "id": "Butt_Lift_Bridge",
+              "sets": 3,
+              "reps": "8-12",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": null,
+              "priority": false
+            },
+            {
+              "id": "Dead_Bug",
+              "sets": 2,
+              "reps": "6-10",
+              "rest": 90,
+              "step": null,
+              "weights": null,
+              "calibration": null,
+              "priority": false
+            }
+          ]
+        },
+        {
+          "name": "Силовая C",
+          "estimate": 30,
+          "exercises": [
+            {
+              "id": "Pullups",
+              "sets": 2,
+              "reps": "3-5",
+              "rest": 120,
+              "step": null,
+              "weights": [
+                15,
+                15
+              ],
+              "calibration": null,
+              "priority": true
+            },
+            {
+              "id": "Parallel_Bar_Dip",
+              "sets": 2,
+              "reps": "3-5",
+              "rest": 120,
+              "step": null,
+              "weights": [
+                20,
+                20
+              ],
+              "calibration": null,
+              "priority": true
+            },
+            {
+              "id": "Bodyweight_Squat",
+              "sets": 3,
+              "reps": "8-12",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": null,
+              "priority": false
+            },
+            {
+              "id": "Butt_Lift_Bridge",
+              "sets": 3,
+              "reps": "8-12",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": null,
+              "priority": false
+            },
+            {
+              "id": "Dead_Bug",
+              "sets": 2,
+              "reps": "6-10",
+              "rest": 90,
+              "step": null,
+              "weights": null,
+              "calibration": null,
+              "priority": false
+            }
+          ]
+        }
+      ],
+      "quality": {
+        "status": "ready_to_review",
+        "limitations": [],
+        "sets_per_rotation": {
+          "vertical_pull": 5,
+          "press": 5,
+          "knee": 9,
+          "hip": 9,
+          "core": 6
+        },
+        "calibration_exercises": 0,
+        "repairs": 0
+      },
+      "cycle_weeks": 12
+    },
+    "home_beginner": {
+      "days": [
+        {
+          "name": "Всё тело A",
+          "estimate": 20,
+          "exercises": [
+            {
+              "id": "Bodyweight_Squat",
+              "sets": 2,
+              "reps": "8-12",
+              "rest": 90,
+              "step": null,
+              "weights": null,
+              "calibration": null,
+              "priority": false
+            },
+            {
+              "id": "NEXTLY_Wall_Pushup",
+              "sets": 2,
+              "reps": "5-10",
+              "rest": 90,
+              "step": null,
+              "weights": null,
+              "calibration": "bodyweight_skill",
+              "priority": false
+            },
+            {
+              "id": "Butt_Lift_Bridge",
+              "sets": 2,
+              "reps": "8-12",
+              "rest": 90,
+              "step": null,
+              "weights": null,
+              "calibration": null,
+              "priority": false
+            },
+            {
+              "id": "Dead_Bug",
+              "sets": 2,
+              "reps": "6-10",
+              "rest": 90,
+              "step": null,
+              "weights": null,
+              "calibration": null,
+              "priority": false
+            }
+          ]
+        },
+        {
+          "name": "Всё тело B",
+          "estimate": 20,
+          "exercises": [
+            {
+              "id": "Butt_Lift_Bridge",
+              "sets": 2,
+              "reps": "8-12",
+              "rest": 90,
+              "step": null,
+              "weights": null,
+              "calibration": null,
+              "priority": false
+            },
+            {
+              "id": "NEXTLY_Wall_Pushup",
+              "sets": 2,
+              "reps": "5-10",
+              "rest": 90,
+              "step": null,
+              "weights": null,
+              "calibration": "bodyweight_skill",
+              "priority": false
+            },
+            {
+              "id": "Bodyweight_Squat",
+              "sets": 2,
+              "reps": "8-12",
+              "rest": 90,
+              "step": null,
+              "weights": null,
+              "calibration": null,
+              "priority": false
+            },
+            {
+              "id": "Dead_Bug",
+              "sets": 2,
+              "reps": "6-10",
+              "rest": 90,
+              "step": null,
+              "weights": null,
+              "calibration": null,
+              "priority": false
+            }
+          ]
+        },
+        {
+          "name": "Всё тело C",
+          "estimate": 20,
+          "exercises": [
+            {
+              "id": "Bodyweight_Squat",
+              "sets": 2,
+              "reps": "8-12",
+              "rest": 90,
+              "step": null,
+              "weights": null,
+              "calibration": null,
+              "priority": false
+            },
+            {
+              "id": "NEXTLY_Wall_Pushup",
+              "sets": 2,
+              "reps": "5-10",
+              "rest": 90,
+              "step": null,
+              "weights": null,
+              "calibration": "bodyweight_skill",
+              "priority": false
+            },
+            {
+              "id": "Butt_Lift_Bridge",
+              "sets": 2,
+              "reps": "8-12",
+              "rest": 90,
+              "step": null,
+              "weights": null,
+              "calibration": null,
+              "priority": false
+            },
+            {
+              "id": "Dead_Bug",
+              "sets": 2,
+              "reps": "6-10",
+              "rest": 90,
+              "step": null,
+              "weights": null,
+              "calibration": null,
+              "priority": false
+            }
+          ]
+        }
+      ],
+      "quality": {
+        "status": "limited",
+        "limitations": [
+          {
+            "code": "missing_pull",
+            "message": "Не хватает полноценной тяги для спины. Уточни доступ к резинке, турнику или тренажёру."
+          }
+        ],
+        "sets_per_rotation": {
+          "knee": 6,
+          "press": 6,
+          "hip": 6,
+          "core": 6
+        },
+        "calibration_exercises": 1,
+        "repairs": 0
+      },
+      "cycle_weeks": 8
+    },
+    "advanced_home_no_gear": {
+      "days": [
+        {
+          "name": "Всё тело A",
+          "estimate": 27,
+          "exercises": [
+            {
+              "id": "Bodyweight_Squat",
+              "sets": 3,
+              "reps": "8-12",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": null,
+              "priority": false
+            },
+            {
+              "id": "Pushups",
+              "sets": 3,
+              "reps": "8-12",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": null,
+              "priority": false
+            },
+            {
+              "id": "Butt_Lift_Bridge",
+              "sets": 2,
+              "reps": "8-12",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": null,
+              "priority": false
+            },
+            {
+              "id": "Dead_Bug",
+              "sets": 2,
+              "reps": "6-10",
+              "rest": 90,
+              "step": null,
+              "weights": null,
+              "calibration": null,
+              "priority": false
+            }
+          ]
+        },
+        {
+          "name": "Всё тело B",
+          "estimate": 28,
+          "exercises": [
+            {
+              "id": "Bodyweight_Squat",
+              "sets": 3,
+              "reps": "8-12",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": null,
+              "priority": false
+            },
+            {
+              "id": "NEXTLY_Wall_Pushup",
+              "sets": 3,
+              "reps": "5-10",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": "bodyweight_skill",
+              "priority": false
+            },
+            {
+              "id": "Single_Leg_Glute_Bridge",
+              "sets": 2,
+              "reps": "8-12",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": null,
+              "priority": false
+            },
+            {
+              "id": "Dead_Bug",
+              "sets": 2,
+              "reps": "6-10",
+              "rest": 90,
+              "step": null,
+              "weights": null,
+              "calibration": null,
+              "priority": false
+            }
+          ]
+        },
+        {
+          "name": "Всё тело C",
+          "estimate": 27,
+          "exercises": [
+            {
+              "id": "Bodyweight_Squat",
+              "sets": 3,
+              "reps": "8-12",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": null,
+              "priority": false
+            },
+            {
+              "id": "Pushups",
+              "sets": 3,
+              "reps": "8-12",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": null,
+              "priority": false
+            },
+            {
+              "id": "Butt_Lift_Bridge",
+              "sets": 2,
+              "reps": "8-12",
+              "rest": 120,
+              "step": null,
+              "weights": null,
+              "calibration": null,
+              "priority": false
+            },
+            {
+              "id": "Dead_Bug",
+              "sets": 2,
+              "reps": "6-10",
+              "rest": 90,
+              "step": null,
+              "weights": null,
+              "calibration": null,
+              "priority": false
+            }
+          ]
+        }
+      ],
+      "quality": {
+        "status": "limited",
+        "limitations": [
+          {
+            "code": "missing_pull",
+            "message": "Не хватает полноценной тяги для спины. Уточни доступ к резинке, турнику или тренажёру."
+          }
+        ],
+        "sets_per_rotation": {
+          "knee": 9,
+          "press": 9,
+          "hip": 6,
+          "core": 6
+        },
+        "calibration_exercises": 1,
+        "repairs": 0
+      },
+      "cycle_weeks": 8
+    }
+  },
+  "focus_checks": {
+    "none": {
+      "roles": {
+        "knee": 9,
+        "press": 9,
+        "row": 6,
+        "hip": 6,
+        "vertical_pull": 6,
+        "calves": 4,
+        "triceps": 2,
+        "vertical_press": 4,
+        "biceps": 2
+      },
+      "limitations": [],
+      "same_as_no_focus": true,
+      "estimated": 36,
+      "first_day": [
+        "Leg_Press",
+        "Leverage_Chest_Press",
+        "Seated_Cable_Rows",
+        "Stiff-Legged_Dumbbell_Deadlift",
+        "Close-Grip_Front_Lat_Pulldown",
+        "Seated_Calf_Raise",
+        "Triceps_Pushdown"
+      ]
+    },
+    "arms": {
+      "roles": {
+        "knee": 6,
+        "press": 6,
+        "row": 6,
+        "triceps": 9,
+        "biceps": 9,
+        "hip": 6,
+        "calves": 4,
+        "vertical_pull": 2
+      },
+      "limitations": [],
+      "same_as_no_focus": false,
+      "estimated": 36,
+      "first_day": [
+        "Leg_Press",
+        "Leverage_Chest_Press",
+        "Seated_Cable_Rows",
+        "Triceps_Pushdown",
+        "Dumbbell_Bicep_Curl",
+        "Stiff-Legged_Dumbbell_Deadlift",
+        "Seated_Calf_Raise"
+      ]
+    },
+    "legs": {
+      "roles": {
+        "knee": 6,
+        "press": 6,
+        "row": 6,
+        "calves": 9,
+        "hamstrings": 9,
+        "hip": 6,
+        "triceps": 2,
+        "vertical_pull": 2,
+        "biceps": 2
+      },
+      "limitations": [],
+      "same_as_no_focus": false,
+      "estimated": 36,
+      "first_day": [
+        "Leg_Press",
+        "Leverage_Chest_Press",
+        "Seated_Cable_Rows",
+        "Seated_Calf_Raise",
+        "Seated_Leg_Curl",
+        "Stiff-Legged_Dumbbell_Deadlift",
+        "Triceps_Pushdown"
+      ]
+    },
+    "glutes": {
+      "roles": {
+        "knee": 6,
+        "press": 6,
+        "row": 6,
+        "hip": 15,
+        "calves": 4,
+        "triceps": 2,
+        "vertical_pull": 4,
+        "biceps": 2
+      },
+      "limitations": [
+        {
+          "code": "focus_limit",
+          "message": "Акцент не помещается в подтверждённые условия: ягодицы. Уточни инвентарь или время."
+        }
+      ],
+      "same_as_no_focus": false,
+      "estimated": 33,
+      "first_day": [
+        "Leg_Press",
+        "Leverage_Chest_Press",
+        "Seated_Cable_Rows",
+        "Butt_Lift_Bridge",
+        "Stiff-Legged_Dumbbell_Deadlift",
+        "Seated_Calf_Raise",
+        "Triceps_Pushdown"
+      ]
+    },
+    "chest": {
+      "roles": {
+        "knee": 6,
+        "row": 6,
+        "hip": 6,
+        "press": 9,
+        "vertical_pull": 6,
+        "calves": 4,
+        "triceps": 2,
+        "vertical_press": 4,
+        "biceps": 2
+      },
+      "limitations": [],
+      "same_as_no_focus": false,
+      "estimated": 34,
+      "first_day": [
+        "Leg_Press",
+        "Seated_Cable_Rows",
+        "Stiff-Legged_Dumbbell_Deadlift",
+        "Leverage_Chest_Press",
+        "Close-Grip_Front_Lat_Pulldown",
+        "Seated_Calf_Raise",
+        "Triceps_Pushdown"
+      ]
+    },
+    "back": {
+      "roles": {
+        "knee": 6,
+        "press": 6,
+        "hip": 6,
+        "row": 9,
+        "vertical_pull": 9,
+        "calves": 4,
+        "triceps": 2,
+        "vertical_press": 4,
+        "biceps": 2
+      },
+      "limitations": [],
+      "same_as_no_focus": false,
+      "estimated": 36,
+      "first_day": [
+        "Leg_Press",
+        "Leverage_Chest_Press",
+        "Stiff-Legged_Dumbbell_Deadlift",
+        "Seated_Cable_Rows",
+        "Close-Grip_Front_Lat_Pulldown",
+        "Seated_Calf_Raise",
+        "Triceps_Pushdown"
+      ]
+    },
+    "belly": {
+      "roles": {
+        "knee": 6,
+        "press": 6,
+        "row": 6,
+        "core": 9,
+        "hip": 6,
+        "vertical_pull": 6,
+        "calves": 4,
+        "biceps": 2
+      },
+      "limitations": [],
+      "same_as_no_focus": false,
+      "estimated": 35,
+      "first_day": [
+        "Leg_Press",
+        "Leverage_Chest_Press",
+        "Seated_Cable_Rows",
+        "Dead_Bug",
+        "Stiff-Legged_Dumbbell_Deadlift",
+        "Close-Grip_Front_Lat_Pulldown",
+        "Seated_Calf_Raise"
+      ]
+    },
+    "arms,legs,glutes,chest,back,belly": {
+      "roles": {
+        "knee": 6,
+        "hip": 15,
+        "vertical_press": 6,
+        "press": 9,
+        "row": 9
+      },
+      "limitations": [
+        {
+          "code": "focus_limit",
+          "message": "Акцент не помещается в подтверждённые условия: руки, ноги, ягодицы, корпус. Уточни инвентарь или время."
+        }
+      ],
+      "same_as_no_focus": false,
+      "estimated": 35,
+      "first_day": [
+        "Leg_Press",
+        "Stiff-Legged_Dumbbell_Deadlift",
+        "Leverage_Shoulder_Press",
+        "Leverage_Chest_Press",
+        "Seated_Cable_Rows",
+        "Butt_Lift_Bridge"
+      ]
+    }
+  },
+  "accelerated_12_cycle_unrated_replay": {
+    "sessions": 36,
+    "artificial_observed_sets_per_session_for_one_exercise": 3,
+    "counts": {
+      "calibration": 3,
+      "hold": 33
+    },
+    "targets": [
+      {
+        "session": 1,
+        "slot": 0,
+        "date": "2026-12-21",
+        "code": "calibration",
+        "target": null
+      },
+      {
+        "session": 2,
+        "slot": 1,
+        "date": "2026-12-23",
+        "code": "calibration",
+        "target": null
+      },
+      {
+        "session": 3,
+        "slot": 2,
+        "date": "2026-12-25",
+        "code": "calibration",
+        "target": null
+      },
+      {
+        "session": 4,
+        "slot": 0,
+        "date": "2026-12-28",
+        "code": "hold",
+        "target": {
+          "weight_kg": 60,
+          "reps": [
+            12,
+            12,
+            12
+          ]
+        }
+      },
+      {
+        "session": 5,
+        "slot": 1,
+        "date": "2026-12-30",
+        "code": "hold",
+        "target": {
+          "weight_kg": 60,
+          "reps": [
+            12,
+            12,
+            12
+          ]
+        }
+      },
+      {
+        "session": 6,
+        "slot": 2,
+        "date": "2027-01-01",
+        "code": "hold",
+        "target": {
+          "weight_kg": 60,
+          "reps": [
+            12,
+            12,
+            12
+          ]
+        }
+      },
+      {
+        "session": 7,
+        "slot": 0,
+        "date": "2027-01-04",
+        "code": "hold",
+        "target": {
+          "weight_kg": 60,
+          "reps": [
+            12,
+            12,
+            12
+          ]
+        }
+      },
+      {
+        "session": 8,
+        "slot": 1,
+        "date": "2027-01-06",
+        "code": "hold",
+        "target": {
+          "weight_kg": 60,
+          "reps": [
+            12,
+            12,
+            12
+          ]
+        }
+      },
+      {
+        "session": 9,
+        "slot": 2,
+        "date": "2027-01-08",
+        "code": "hold",
+        "target": {
+          "weight_kg": 60,
+          "reps": [
+            12,
+            12,
+            12
+          ]
+        }
+      },
+      {
+        "session": 10,
+        "slot": 0,
+        "date": "2027-01-11",
+        "code": "hold",
+        "target": {
+          "weight_kg": 60,
+          "reps": [
+            12,
+            12,
+            12
+          ]
+        }
+      },
+      {
+        "session": 11,
+        "slot": 1,
+        "date": "2027-01-13",
+        "code": "hold",
+        "target": {
+          "weight_kg": 60,
+          "reps": [
+            12,
+            12,
+            12
+          ]
+        }
+      },
+      {
+        "session": 12,
+        "slot": 2,
+        "date": "2027-01-15",
+        "code": "hold",
+        "target": {
+          "weight_kg": 60,
+          "reps": [
+            12,
+            12,
+            12
+          ]
+        }
+      },
+      {
+        "session": 13,
+        "slot": 0,
+        "date": "2027-01-18",
+        "code": "hold",
+        "target": {
+          "weight_kg": 60,
+          "reps": [
+            12,
+            12,
+            12
+          ]
+        }
+      },
+      {
+        "session": 14,
+        "slot": 1,
+        "date": "2027-01-20",
+        "code": "hold",
+        "target": {
+          "weight_kg": 60,
+          "reps": [
+            12,
+            12,
+            12
+          ]
+        }
+      },
+      {
+        "session": 15,
+        "slot": 2,
+        "date": "2027-01-22",
+        "code": "hold",
+        "target": {
+          "weight_kg": 60,
+          "reps": [
+            12,
+            12,
+            12
+          ]
+        }
+      },
+      {
+        "session": 16,
+        "slot": 0,
+        "date": "2027-01-25",
+        "code": "hold",
+        "target": {
+          "weight_kg": 60,
+          "reps": [
+            12,
+            12,
+            12
+          ]
+        }
+      },
+      {
+        "session": 17,
+        "slot": 1,
+        "date": "2027-01-27",
+        "code": "hold",
+        "target": {
+          "weight_kg": 60,
+          "reps": [
+            12,
+            12,
+            12
+          ]
+        }
+      },
+      {
+        "session": 18,
+        "slot": 2,
+        "date": "2027-01-29",
+        "code": "hold",
+        "target": {
+          "weight_kg": 60,
+          "reps": [
+            12,
+            12,
+            12
+          ]
+        }
+      },
+      {
+        "session": 19,
+        "slot": 0,
+        "date": "2027-02-01",
+        "code": "hold",
+        "target": {
+          "weight_kg": 60,
+          "reps": [
+            12,
+            12,
+            12
+          ]
+        }
+      },
+      {
+        "session": 20,
+        "slot": 1,
+        "date": "2027-02-03",
+        "code": "hold",
+        "target": {
+          "weight_kg": 60,
+          "reps": [
+            12,
+            12,
+            12
+          ]
+        }
+      },
+      {
+        "session": 21,
+        "slot": 2,
+        "date": "2027-02-05",
+        "code": "hold",
+        "target": {
+          "weight_kg": 60,
+          "reps": [
+            12,
+            12,
+            12
+          ]
+        }
+      },
+      {
+        "session": 22,
+        "slot": 0,
+        "date": "2027-02-08",
+        "code": "hold",
+        "target": {
+          "weight_kg": 60,
+          "reps": [
+            12,
+            12,
+            12
+          ]
+        }
+      },
+      {
+        "session": 23,
+        "slot": 1,
+        "date": "2027-02-10",
+        "code": "hold",
+        "target": {
+          "weight_kg": 60,
+          "reps": [
+            12,
+            12,
+            12
+          ]
+        }
+      },
+      {
+        "session": 24,
+        "slot": 2,
+        "date": "2027-02-12",
+        "code": "hold",
+        "target": {
+          "weight_kg": 60,
+          "reps": [
+            12,
+            12,
+            12
+          ]
+        }
+      },
+      {
+        "session": 25,
+        "slot": 0,
+        "date": "2027-02-15",
+        "code": "hold",
+        "target": {
+          "weight_kg": 60,
+          "reps": [
+            12,
+            12,
+            12
+          ]
+        }
+      },
+      {
+        "session": 26,
+        "slot": 1,
+        "date": "2027-02-17",
+        "code": "hold",
+        "target": {
+          "weight_kg": 60,
+          "reps": [
+            12,
+            12,
+            12
+          ]
+        }
+      },
+      {
+        "session": 27,
+        "slot": 2,
+        "date": "2027-02-19",
+        "code": "hold",
+        "target": {
+          "weight_kg": 60,
+          "reps": [
+            12,
+            12,
+            12
+          ]
+        }
+      },
+      {
+        "session": 28,
+        "slot": 0,
+        "date": "2027-02-22",
+        "code": "hold",
+        "target": {
+          "weight_kg": 60,
+          "reps": [
+            12,
+            12,
+            12
+          ]
+        }
+      },
+      {
+        "session": 29,
+        "slot": 1,
+        "date": "2027-02-24",
+        "code": "hold",
+        "target": {
+          "weight_kg": 60,
+          "reps": [
+            12,
+            12,
+            12
+          ]
+        }
+      },
+      {
+        "session": 30,
+        "slot": 2,
+        "date": "2027-02-26",
+        "code": "hold",
+        "target": {
+          "weight_kg": 60,
+          "reps": [
+            12,
+            12,
+            12
+          ]
+        }
+      },
+      {
+        "session": 31,
+        "slot": 0,
+        "date": "2027-03-01",
+        "code": "hold",
+        "target": {
+          "weight_kg": 60,
+          "reps": [
+            12,
+            12,
+            12
+          ]
+        }
+      },
+      {
+        "session": 32,
+        "slot": 1,
+        "date": "2027-03-03",
+        "code": "hold",
+        "target": {
+          "weight_kg": 60,
+          "reps": [
+            12,
+            12,
+            12
+          ]
+        }
+      },
+      {
+        "session": 33,
+        "slot": 2,
+        "date": "2027-03-05",
+        "code": "hold",
+        "target": {
+          "weight_kg": 60,
+          "reps": [
+            12,
+            12,
+            12
+          ]
+        }
+      },
+      {
+        "session": 34,
+        "slot": 0,
+        "date": "2027-03-08",
+        "code": "hold",
+        "target": {
+          "weight_kg": 60,
+          "reps": [
+            12,
+            12,
+            12
+          ]
+        }
+      },
+      {
+        "session": 35,
+        "slot": 1,
+        "date": "2027-03-10",
+        "code": "hold",
+        "target": {
+          "weight_kg": 60,
+          "reps": [
+            12,
+            12,
+            12
+          ]
+        }
+      },
+      {
+        "session": 36,
+        "slot": 2,
+        "date": "2027-03-12",
+        "code": "hold",
+        "target": {
+          "weight_kg": 60,
+          "reps": [
+            12,
+            12,
+            12
+          ]
+        }
+      }
+    ],
+    "explanation": "Unrated records are intentionally held; no automatic progression without evidence."
+  },
+  "catalog_static_templates": {
+    "count": 23,
+    "levels": {
+      "beginner": 14,
+      "intermediate": 6,
+      "advanced": 3
+    },
+    "names": [
+      "Full Body для новичков",
+      "Тяни-Толкай-Ноги (PPL)",
+      "Домашняя тренировка (без инвентаря)",
+      "Гиря · всё тело",
+      "Тренажёрный зал · всё тело",
+      "Дом · без оборудования",
+      "Турник · первые подтягивания",
+      "Гиря · разминка",
+      "Гиря · круговая для начинающих",
+      "Гиря · интервальная круговая",
+      "Гиря · завершение тренировки",
+      "Гиря · хват и кисти",
+      "Гиря · динамика и техника",
+      "Верх / низ · 4 дня",
+      "Модуль · Ягодицы",
+      "Модуль · Ноги",
+      "Модуль · Плечи",
+      "Модуль · Бицепс и трицепс",
+      "Модуль · Акцент на бицепс",
+      "Модуль · Акцент на трицепс",
+      "Гантели · продвинутый Full Body",
+      "Гантели · продвинутый верх / низ",
+      "Троеборье · продвинутый силовой блок"
+    ]
+  }
+}

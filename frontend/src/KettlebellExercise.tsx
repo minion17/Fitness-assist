@@ -8,8 +8,10 @@ import exerciseCatalog from '../../content/exercises/exercises.json'
 import { useBack } from './back'
 import ExerciseMotion from './ExerciseMotion'
 import { STORYBOARD } from './exerciseStoryboard'
+import { libraryPhotos, libraryThumb } from './exerciseCards'
 
 type Guide = { image?: string; startImage?: string; endImage?: string; endLabel?: string; muscles: string; steps: string }
+const catalogFrames = (id: string) => { const [startImage, endImage = startImage] = libraryPhotos(id); return { image: libraryThumb(id), startImage, endImage } }
 const GUIDE: Record<string, Guide> = {
   "Отжимания от стены": { muscles:"Грудь, плечи, трицепс", steps:"Ладони на уровне груди на устойчивой стене. Сохраняя корпус прямым, медленно согни руки и вернись. Начни с комфортной дистанции." },
   'Жим штанги лежа': { image: 'barbell_bench', endImage: 'barbell_bench_position2.webp', endLabel: 'Нижнее', muscles: 'Грудь, трицепсы, плечи', steps: 'Ляг на устойчивую скамью, упри стопы в пол. Контролируемо опусти штангу к груди и выжми вверх.' },
@@ -63,7 +65,7 @@ const GUIDE: Record<string, Guide> = {
   'Жим гантелей лёжа нейтральным хватом': { image: 'db_bench_neutral.jpg', endImage: 'db_bench_neutral_position2.webp', endLabel: 'Нижнее', muscles: 'Грудь, трицепсы, плечи', steps: 'Ляг на скамью, поверни ладони друг к другу. Опусти гантели к груди и выжми вверх, сохраняя нейтральный хват.' },
   'Приседания с гантелями': { image: 'db_squat.jpg', startImage: 'db_squat_position2.webp', muscles: 'Квадрицепсы, ягодицы, мышцы корпуса', steps: 'Держи гантели по бокам. Присядь, сохраняя устойчивость стоп и нейтральное положение спины, затем встань.' },
   'Сплит-приседания с гантелями': { image: 'db_split_squat.jpg', startImage: 'db_split_squat_position2.webp', muscles: 'Квадрицепсы, ягодицы', steps: 'Поставь одну ногу впереди другой и держи гантели по бокам. Опустись вниз и вернись, затем смени сторону.' },
-  'Тяга штанги на прямых ногах': { image: 'barbell_rdl', muscles: 'Задняя поверхность бедра, ягодицы, спина', steps: 'Слегка согни колени, отведи таз назад и веди штангу вдоль ног. Вернись за счёт разгибания таза.' },
+  'Тяга штанги на прямых ногах': { ...catalogFrames('Stiff-Legged_Barbell_Deadlift'), muscles: 'Задняя поверхность бедра, ягодицы, спина', steps: 'Слегка согни колени, отведи таз назад и веди штангу вдоль ног. Вернись за счёт разгибания таза.' },
   'Отжимание с переходом в боковую планку': { image: 'pushup_side_plank', muscles: 'Грудь, плечи, трицепсы, мышцы корпуса', steps: 'Выполни отжимание, затем поверни корпус в боковую планку, подняв верхнюю руку. Вернись и чередуй стороны.' },
   'Тяга гантелей на прямых ногах': { image: 'db_rdl', muscles: 'Задняя поверхность бедра, ягодицы, спина', steps: 'Держи гантели близко к ногам, слегка согни колени и отведи таз назад. Выпрямись, возвращая таз вперёд.' },
   'Сгибание рук с гантелями на наклонной скамье': { image: 'incline_db_curl', muscles: 'Бицепсы', steps: 'Сядь на наклонную скамью, опустив руки с гантелями. Согни локти, затем медленно выпрями руки.' },
@@ -114,7 +116,6 @@ const KETTLEBELL_IMAGES: Record<string, string> = {
 
 const catalogGuides = new Map<string, Guide>()
 // library photos come through the server's cached proxy instead of 183 MB of files in the repo
-const catalogFrames = (id: string) => ({ image: `/api/exercise-image/${id}/0.webp`, endImage: `/api/exercise-image/${id}/1.webp` })
 const guideSrc = (file: string) => file.startsWith('/') ? file : `/images/workout-guide/${file}`
 for (const [name, [sourceId, , groups]] of Object.entries(exerciseIndex)) {
   const frames = sourceId === 'Kettlebell_Halo_With_Overhead_Extension' 

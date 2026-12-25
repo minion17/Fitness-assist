@@ -4,6 +4,7 @@ import {accountOwner} from './accountCache'
 import { useEffect, useMemo, useState } from 'react'
 import { exerciseMotion, getExerciseGuideImage } from './KettlebellExercise'
 import ExerciseMotion from './ExerciseMotion'
+import { libraryPhotos, libraryThumb } from './exerciseCards'
 import MuscleMap from './MuscleMap'
 import { ExerciseMuscles, ExerciseSteps } from './ExercisePoster'
 import { MUSCLES, MUSCLE_GROUPS, type Muscle } from './muscles'
@@ -40,8 +41,8 @@ const doable = (e: LibExercise, gear: string[]) => {
 }
 const PAGE = 40
 
-const photo = (e: LibExercise, n = 0): string | null =>
-  e.images[n] ? `/api/exercise-image/${encodeURIComponent(e.images[n].split('/')[0])}/${n}.webp` : n === 0 ? getExerciseGuideImage(e.name) : null
+const libraryId = (e: LibExercise) => e.images[0]?.split('/')[0]
+const photo = (e: LibExercise): string | null => getExerciseGuideImage(e.name) ?? (libraryId(e) ? libraryThumb(libraryId(e)) : null)
 
 const usesNoGear = (e: LibExercise) => e.is_bodyweight || e.equipment.every((x) => ['Собственный вес', 'Коврик', 'Оборудование не указано'].includes(x))
 
@@ -77,8 +78,11 @@ async function loadLibrary(canEdit: boolean): Promise<LibExercise[]> {
   return bundled
 }
 
-/** The library's own two photos, or the pictures of our guide. */
-const motion = (e: LibExercise) => e.images.length ? { frames: e.images.slice(0, 2).map((_, n) => photo(e, n)!) } : exerciseMotion(e.name)
+/** The same pictures as in a workout; for an exercise without a guide, the library's own. */
+const motion = (e: LibExercise) => {
+  const guide = exerciseMotion(e.name)
+  return guide.frames.length || !libraryId(e) ? guide : { frames: libraryPhotos(libraryId(e)).slice(0, e.images.length) }
+}
 
 export function ExerciseCard({ e, onClose, onAdd, onMuscle }: { e: LibExercise; onClose: () => void; onAdd?: () => void; onMuscle?: (m: Muscle) => void }) {
   return (

@@ -1,8 +1,9 @@
 /// <reference types="node" />
-import { existsSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import exerciseCatalog from '../../content/exercises/exercises.json'
 import translatedCatalog from '../../content/exercises/translated_exercises.json'
+import { libraryPhotos } from './exerciseCards'
 import { exerciseMotion, getExerciseGuideImage, hasExerciseGuide } from './KettlebellExercise'
 
 test('каждое упражнение из обоих каталогов имеет локальную иллюстрацию и карточку техники', () => {
@@ -28,4 +29,10 @@ test('every picture of every movement is in the build, and nearly all exercises 
   expect(all.flatMap((e) => e.frames).filter((f) => !f.startsWith('/api/') && !existsSync(`public${f}`))).toEqual([])
   const still = all.filter((e) => new Set(e.frames).size < 2).map((e) => e.name)
   expect(still).toEqual(['Планка', 'Махи гирей со сменой рук', 'Удержание гири одной рукой у бедра', 'Отжимания от стены']) // two holds, and two waiting for pictures
+})
+
+test('the list of library cards and the files in the build are the same, and every card belongs to an exercise', () => {
+  const ids = [...new Set([...exerciseCatalog, ...translatedCatalog].flatMap((e) => ('source_id' in e && e.source_id) || []))]
+  const listed = ids.flatMap(libraryPhotos).filter((f) => !f.startsWith('/api/')).map((f) => f.split('/').pop()!)
+  expect(listed.sort()).toEqual(readdirSync('public/images/workout-guide/cards').sort())
 })

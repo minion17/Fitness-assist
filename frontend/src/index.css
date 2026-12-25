@@ -1699,8 +1699,8 @@ details[open] > :not(summary) { animation: fade .22s ease-out; }
 .profile-group { margin: 14px 4px 0; font-size: 15px; font-weight: 600; color: var(--muted); }
 .session-title { font-size: 20px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .taste-tile span { -webkit-line-clamp: 3; }
-/* exercise photos come through the server: a soft shimmer until they arrive */
-.lib-row-main img { background-image: linear-gradient(90deg, var(--card-2) 0%, color-mix(in srgb, var(--text) 8%, var(--card-2)) 50%, var(--card-2) 100%); background-size: 200% 100%; animation: shimmer 1.2s ease-in-out infinite; }
+/* exercise photos come through the server: a soft tone until they arrive (a shimmer kept running behind every loaded photo) */
+.lib-row-main img { background-image: linear-gradient(90deg, var(--card-2) 0%, color-mix(in srgb, var(--text) 8%, var(--card-2)) 50%, var(--card-2) 100%); }
 /* Progress: the parts are the main switch (accent pills); the period under them is a small secondary control */
 .progress-parts button { padding: 10px 2px; border-radius: 14px; font-weight: 600; font-size: 14px; }
 .progress-parts button[aria-selected='true'] { background: var(--accent); color: #111; border-color: var(--accent); }
@@ -1953,6 +1953,8 @@ button.badge-item { width: 100%; color: var(--text); border: 0; font: inherit; c
     backdrop-filter: blur(var(--surface-blur)) saturate(145%);
   }
 }
+/* phones: blurring what scrolls under the bar costs a quarter of every frame */
+@media (pointer: coarse) { .nav-inner { background: var(--surface-glass); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 .nav-inner { border-radius: 28px; }
 .nav button { flex: 1 1 0; border-radius: 20px; }
 .nav button[aria-current='page'] {
@@ -2695,10 +2697,8 @@ body::before {
   background: radial-gradient(ellipse at 12% 8%, var(--ambient-a), transparent 58%),
     radial-gradient(ellipse at 92% 43%, var(--ambient-b), transparent 56%),
     radial-gradient(ellipse at 30% 100%, var(--ambient-c), transparent 58%);
-  transform-origin: center; animation: ambient-shift 28s ease-in-out infinite alternate;
+  transform: translateZ(0); /* its own still layer. It used to drift: a phone then redrew the whole screen 60 times a second */
 }
-@keyframes ambient-shift { from { transform: translate3d(-1%, -1%, 0) scale(1); } to { transform: translate3d(2%, 1.5%, 0) scale(1.05); } }
-@media (prefers-reduced-motion: reduce) { body::before { animation: none; transform: none; } }
 
 /* Food search and quick adds: highlight the glyphs, never a rectangular hover surface. */
 .food-tools button.food-search:is(:hover, :focus, :focus-visible, :active):not(:disabled) { background: none; box-shadow: none; outline: 0; transform: none; }
@@ -2871,7 +2871,7 @@ body::before {
 }
 
 /* A single entrance for all tabs, including blocks mounted after a loading state. */
-.screen > * { animation-duration: .32s; }
+.screen > * { animation-duration: .22s; }
 .screen > :nth-child(n+2) { animation-delay: .025s; }
 .screen > :nth-child(n+4) { animation-delay: .05s; }
 /* Centering never depends on transform: hover cannot move the button out from under the pointer. */

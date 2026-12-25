@@ -57,3 +57,23 @@ def test_feedback_reads_only_owned_program_day_and_recent_records():
         assert held["workload"]=={"recent_sets":1,"previous_sets":0,"recent_sessions":1,"previous_sessions":0,"planned_sets":2}
         ReadOnly.recent=[]
         assert client.get("/api/programs/21/days/101/feedback").status_code == 404
+
+
+def test_feedback_api_returns_corresponding_mixed_working_slot_targets():
+    now=clock.now()
+    item=O(id=12,exercise_id=99,exercise=O(source_id='Barbell_Bench_Press',equipment=['Штанга'],is_bodyweight=False),reps='8-10',sets=2,unit='reps',superset=None,load_step_kg=2.5)
+    def log(days,weights):
+        return O(completed_at=now-timedelta(days=days),effort=None,sets=[O(exercise_id=99,planned_item_id=12,set_number=i,reps=10,duration_seconds=None,weight_kg=w,effort='easy') for i,w in enumerate(weights,1)])
+    class ReadOnly:
+        async def scalar(self,query):
+            return O(id=7,device_tz='UTC') if 'telegram_id_1' in query.compile().params else O(items=[item])
+        async def get(self,model,key):
+            return O(training_schedule={'kind':'weekly'}) if model.__name__=='Program' else None
+        async def scalars(self,query):
+            return O(all=lambda:[log(1,[80,70]),log(3,[80,65])])
+        async def execute(self,query):
+            return O(all=lambda:[])
+    with patch.dict(app.dependency_overrides,{telegram_user:lambda:{'id':836},get_session:lambda:ReadOnly()}):
+        response=TestClient(app).get('/api/programs/21/days/100/feedback')
+        assert response.status_code==200,response.text
+        assert response.json()[0]['next_target']=={'weights_kg':[82.5,70],'reps':[8,10]}

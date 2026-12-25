@@ -929,7 +929,7 @@ async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends
         workload={**recent_workload(item.exercise_id,now,actual),'planned_sets':planned_count}
         def recorded_prescription(log):
             return next((x for x in (getattr(log,'plan_snapshot',None) or []) if x['planned_item_id']==getattr(item,'id',None)),base)
-        events = [dict(at=log.completed_at, prescribed_count=recorded_prescription(log)['sets'],prescribed_reps=recorded_prescription(log)['reps'],sets=[
+        events = [dict(at=log.completed_at, bodyweight_kg=getattr(log,"bodyweight_kg",None), prescribed_count=recorded_prescription(log)['sets'],prescribed_reps=recorded_prescription(log)['reps'],sets=[
             dict(number=x.set_number, reps=x.reps, duration=x.duration_seconds, weight=x.weight_kg, assistance=getattr(x, "assistance", None),
                  effort="hard" if log.effort == "hard" else x.effort)
             for x in log.sets if x.exercise_id == item.exercise_id and (getattr(x,"planned_item_id",None) is None or getattr(x,"planned_item_id",None)==getattr(item,"id",None))
@@ -947,7 +947,7 @@ async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends
             kg=next(iter(weights)) if comparable else None
             match=re.fullmatch(r'\s*(\d+)(?:\s*[-–—]\s*(\d+))?\s*',planned_reps)
             target=None
-            if match and kg is not None and 0<=kg<=500 and (kg>0 or item.exercise.is_bodyweight) and not band and hold_reason not in {'recent_hard_hold','weekly_recovery_hold'} and all(x['reps']>=int(match[1]) for x in observed):
+            if match and kg is not None and 0<=kg<=500 and (kg>0 or item.exercise.is_bodyweight) and not (item.exercise.is_bodyweight and kg>0) and not band and hold_reason not in {'recent_hard_hold','weekly_recovery_hold'} and all(x['reps']>=int(match[1]) for x in observed):
                 target={'weight_kg':kg,'reps':[int(match[1])]*planned_count}
             out.append({'exercise_id':item.exercise_id,'code':'phase_transition','message':'Изменилось назначение подходов или повторений. Начни новую фазу без автоматической прибавки; уточни усилие.','next_target':target,'workload':workload})
             continue
@@ -956,6 +956,7 @@ async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends
                 load_step_kg=getattr(item, "load_step_kg", None), band_assisted=band,
                 requires_external_load=not item.exercise.is_bodyweight and not band,max_gap_days=gap,
                 bodyweight_progression=item.exercise.source_id in {"Pushups", "Incline_Push-Up", "NEXTLY_Wall_Pushup", "Pullups", "Parallel_Bar_Dip"},
+                weighted_bodyweight_comparable=item.exercise.source_id in {"Pullups","Parallel_Bar_Dip"},
                 skill_stage={WALL:"wall",INCLINE:"incline"}.get(item.exercise.source_id),allow_increase=progression_allowed(program),confirmed_starter=confirmed_starter,
                 suppress_increase=bool(checkin and checkin.sleep==1),hold_reason=hold_reason):
             out.append({"exercise_id": item.exercise_id, **advice,"workload":workload})
@@ -999,7 +1000,7 @@ async def program_block_review(program_id: int, tg: dict = Depends(telegram_user
                   "superset": i.superset, "load_step_kg": i.load_step_kg, "notes": i.notes} for i in day.items]
         data["days"].append({"id": day.id, "name": day.day_name, "exercises": items})
         by_day[day.id] = [
-            {"exercise_id": item["exercise_id"], "at": log.completed_at, "sets": [
+            {"exercise_id": item["exercise_id"], "at": log.completed_at, "bodyweight_kg":getattr(log,"bodyweight_kg",None), "sets": [
                 {"number": x.set_number, "reps": x.reps, "duration": x.duration_seconds, "weight": x.weight_kg,
                  "assistance": x.assistance, "effort": "hard" if log.effort == "hard" else x.effort}
                 for x in log.sets if x.exercise_id == item["exercise_id"] and (x.planned_item_id is None or x.planned_item_id==item["planned_item_id"])]}

@@ -12,8 +12,8 @@ export function fillTrainingTargets<T extends EditableSet>(
     const exercise = exercises[i]
     const row = byExercise.get(exercise.exercise_id)
     const target = row?.next_target
-    const reset = useAdaptiveStarter && !target && ['return','hard','below_range','insufficient','calibration','recovery','sleep_hold','phase_transition','review_required'].includes(row?.code ?? '')
-    if (!reset && (!target || target.reps.length !== sets.length)) return sets
+    const reset = useAdaptiveStarter && !target && ['return','hard','below_range','insufficient','calibration','recovery','sleep_hold','phase_transition','review_required','bodyweight_unknown'].includes(row?.code ?? '')
+    if (!reset && (!target || target.reps.length !== sets.length || (target.weights_kg && target.weights_kg.length !== sets.length))) return sets
     return sets.map((s,j) => {
       const starter = exercise.planned_weights?.[j]
       const mayReplace = !s.saved && !changed.has(`${i}:${j}`) && (useAdaptiveStarter
@@ -22,7 +22,9 @@ export function fillTrainingTargets<T extends EditableSet>(
       if (!mayReplace) return s
       if (reset) return starter == null ? s : {...s, weight:''}
       if (!target) return s
-      return {...s, reps:String(target.reps[j]), weight:target.weight_kg ? String(target.weight_kg) : ''}
+      const weight=target.weights_kg?.[j] ?? target.weight_kg
+      if (typeof weight!=='number' || !Number.isFinite(weight) || weight<0 || weight>500) return s
+      return {...s, reps:String(target.reps[j]), weight:weight ? String(weight) : ''}
     })
   })
 }

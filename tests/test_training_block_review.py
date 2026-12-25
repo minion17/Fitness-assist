@@ -86,3 +86,30 @@ def test_default_weekly_calendar_block_keeps_comparable_seven_day_intervals():
     r=build_block_review(p,{1:[dict(exercise_id=40,**event(d,k)) for d,k in [(14,60),(7,60)]]},
                          NOW,decide_stub,completed=True,reached=False)
     assert r["draft"]["days"][0]["exercises"][0]["planned_weights"]==[62.5]*3
+
+
+def test_mixed_snapshot_trend_preserves_corresponding_slot_not_average():
+    from backend.core.training_feedback import decide
+    earlier=event(4,50); later=event(1,60)
+    for e,weights in [(earlier,[60,55,50]),(later,[65,55,50])]:
+        for s,w in zip(e['sets'],weights):s['weight']=w
+    out=review_item(item(),[earlier,later],NOW,decide)
+    assert out['trend']=='more_weight'
+    assert out['last']['sets']==[{'number':1,'weight_kg':65,'reps':8},{'number':2,'weight_kg':55,'reps':8},{'number':3,'weight_kg':50,'reps':8}]
+    assert out['draft']['planned_weights']==[65,57.5,52.5]
+    later['sets'][1]['weight']=50
+    assert review_item(item(),[earlier,later],NOW,decide)['trend']=='not_comparable'
+
+
+def test_weighted_pullup_unknown_session_bodyweight_is_not_comparable():
+    from backend.core.training_feedback import decide
+    x=item(); x.update(source_id='Pullups',equipment=[],is_bodyweight=True)
+    out=review_item(x,[event(4,15),event(1,20)],NOW,decide)
+    assert out['trend']=='not_comparable' and out['draft']['planned_weights'] is None
+
+
+def test_weighted_pullups_compare_observed_combined_mass_but_do_not_progress_on_changed_mass():
+    from backend.core.training_feedback import decide
+    x=item(); x.update(source_id='Pullups',equipment=[],is_bodyweight=True)
+    out=review_item(x,[dict(event(4,20),bodyweight_kg=80),dict(event(1,15),bodyweight_kg=85)],NOW,decide)
+    assert out['trend']=='stable' and out['draft']['planned_weights'] is None

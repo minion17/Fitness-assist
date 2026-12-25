@@ -48,3 +48,10 @@ it('a hold without a comparable numeric target clears only an untouched adaptive
     [{exercise_id:18,message:'',code:'sleep_hold',next_target:null}],new Set(['0:1']),true)
   expect(out[0].map(x=>x.weight)).toEqual(['','45'])
 })
+
+it('uses matching per-slot weights without overwriting saved or edited slots',()=>{
+  const s={reps:'8',weight:'',saved:false}
+  const out=fillTrainingTargets([[s,s,{...s,saved:true}]], [{exercise_id:18}],
+    [{exercise_id:18,message:'',code:'ready',next_target:{weights_kg:[82.5,70,60],reps:[8,10,10]}}],new Set(['0:1']))
+  expect(out[0].map(x=>x.weight)).toEqual(['82.5','',''])
+})

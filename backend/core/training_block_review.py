@@ -1,6 +1,6 @@
 """Explain a completed block using logged sets; never mutate the source program."""
 from math import isfinite
-from backend.core.training_feedback import comparison_gap
+from backend.core.training_feedback import comparison_gap, valid_bodyweight
 
 BAND = "Band_Assisted_Pull-Up"
 SKILL_STAGES={"NEXTLY_Wall_Pushup":"wall","Incline_Push-Up":"incline"}
@@ -12,33 +12,47 @@ def _snapshot(item, event):
     if (len(sets) != item["sets"] or sorted(s["number"] for s in sets) != list(range(1,item["sets"]+1))
             or any(s["duration"] is not None or not isinstance(s["reps"], int) or s["reps"] <= 0 for s in sets)):
         return None
-    weights = {s["weight"] for s in sets}
-    if len(weights) != 1:
+    ordered=sorted(sets,key=lambda s:s["number"])
+    weights=[s["weight"] for s in ordered]
+    if any(not isinstance(kg,(int,float)) or not isfinite(kg) or not 0<=kg<=500 for kg in weights):
         return None
-    kg = next(iter(weights))
-    if not isinstance(kg, (int,float)) or not isfinite(kg) or not 0 <= kg <= 500:
-        return None
-    labels = {" ".join((s.get("assistance") or "").casefold().split()) for s in sets}
-    if item.get("source_id") == BAND or item.get("source_id") in SKILL_STAGES:
-        if kg != 0 or len(labels) != 1 or not next(iter(labels)):
+    labels={" ".join((s.get("assistance") or "").casefold().split()) for s in sets}
+    if item.get("source_id")==BAND or item.get("source_id") in SKILL_STAGES:
+        if any(weights) or len(labels)!=1 or not next(iter(labels)):
             return None
-    elif labels != {""} or (kg == 0 and not (item.get("is_bodyweight") or item.get("source_id") in BODYWEIGHT_PROGRESS)):
+    elif labels!={""} or (0 in weights and not (item.get("is_bodyweight") or item.get("source_id") in BODYWEIGHT_PROGRESS)):
         return None
-    return {"at": event["at"].isoformat(), "weight_kg": kg, "total_reps": sum(s["reps"] for s in sets),
-            "assistance": next(iter(labels)) or None}
+    # External weights on bodyweight exercises are not total loading. Preserve
+    # the journal, but do not claim comparable strength without session mass.
+    weighted_bodyweight=item.get("source_id") in BODYWEIGHT_PROGRESS and any(weights)
+    mass=event.get("bodyweight_kg") if valid_bodyweight(event.get("bodyweight_kg")) else None
+    return {"at":event["at"].isoformat(),"weight_kg":weights[0] if len(set(weights))==1 else None,
+            "total_reps":sum(s["reps"] for s in sets),"assistance":next(iter(labels)) or None,
+            "sets":[{"number":s["number"],"weight_kg":s["weight"],"reps":s["reps"]} for s in ordered],
+            "bodyweight_unknown":weighted_bodyweight and (mass is None or item.get("source_id") not in {"Pullups","Parallel_Bar_Dip"}),
+            "bodyweight_kg":mass if item.get("source_id") in {"Pullups","Parallel_Bar_Dip"} else None}
 
 
 def _trend(first,last):
-    if not first or not last or first["assistance"] != last["assistance"]:
+    if (not first or not last or first["assistance"]!=last["assistance"] or
+        first.get("bodyweight_unknown") or last.get("bodyweight_unknown") or len(first["sets"])!=len(last["sets"])):
         return "not_comparable"
-    a,b=first,last
-    if b["weight_kg"] > a["weight_kg"] and b["total_reps"] >= a["total_reps"]:
-        return "more_weight"
-    if b["weight_kg"] == a["weight_kg"]:
-        return "more_reps" if b["total_reps"]>a["total_reps"] else "fewer_reps" if b["total_reps"]<a["total_reps"] else "stable"
-    if b["weight_kg"] < a["weight_kg"] and b["total_reps"] <= a["total_reps"]:
-        return "less_weight"
-    return "not_comparable"  # a different trade-off, not a strength test
+    # Require every corresponding slot to agree in direction, rather than
+    # masking a weaker slot with a stronger one or inventing an average load.
+    pairs=list(zip(first["sets"],last["sets"]))
+    # If either snapshot is a weighted bodyweight exercise, both must have
+    # measured session mass, even when the other used no added weight.
+    body_a,body_b=first.get("bodyweight_kg"),last.get("bodyweight_kg")
+    if (body_a is None)!=(body_b is None):return "not_comparable"
+    delta_mass=(body_b-body_a) if body_a is not None else 0
+    dw=[b["weight_kg"]-a["weight_kg"]+delta_mass for a,b in pairs]
+    dr=[b["reps"]-a["reps"] for a,b in pairs]
+    if all(x>=0 for x in dw+dr) and any(x>0 for x in dw):return "more_weight"
+    if all(x<=0 for x in dw+dr) and any(x<0 for x in dw):return "less_weight"
+    if not any(dw):
+        if all(x>=0 for x in dr):return "more_reps" if any(dr) else "stable"
+        if all(x<=0 for x in dr):return "fewer_reps"
+    return "not_comparable"
 
 
 def review_item(item, events, now, decide, *, max_gap_days=7, allow_increase=True):
@@ -71,6 +85,8 @@ def review_item(item, events, now, decide, *, max_gap_days=7, allow_increase=Tru
         return done("baseline","Записей нет. Подбери посильную стартовую нагрузку.")
     if not last:
         return done("insufficient","Последняя запись неполная или неоднозначная. Вес не переносим.")
+    if last.get("bodyweight_unknown"):
+        return done("bodyweight_unknown","Дополнительный вес записан, но масса тела на момент записи неизвестна. Сравнение силы и перенос веса не выполняем.")
     if (now.date()-date_of(distinct[0])).days>=max_gap_days:
         return done("return","Последняя запись давняя. Используй её как ориентир, начни с посильной нагрузки без автоматической прибавки.")
     prev=distinct[1] if len(distinct)>1 and (date_of(distinct[0])-date_of(distinct[1])).days<max_gap_days else None
@@ -83,11 +99,26 @@ def review_item(item, events, now, decide, *, max_gap_days=7, allow_increase=Tru
         return done("recovery","Два недавних тяжёлых занятия. Предлагаем меньше подходов и посильный вес без автоматической прибавки.")
     recommendation=decide(item["reps"],item["sets"],distinct[:3],now,max_gap_days=max_gap_days,
         load_step_kg=item.get("load_step_kg"),band_assisted=band,
-        bodyweight_progression=item.get("source_id") in BODYWEIGHT_PROGRESS,skill_stage=skill_stage,allow_increase=allow_increase)
+        bodyweight_progression=item.get("source_id") in BODYWEIGHT_PROGRESS,weighted_bodyweight_comparable=item.get("source_id") in {"Pullups","Parallel_Bar_Dip"},skill_stage=skill_stage,allow_increase=allow_increase)
     if not recommendation:
         return done("not_comparable","Для этого формата повторений нет автоматического расчёта нагрузки.")
     target=recommendation.get("next_target")
     if band or not target:
+        return done(recommendation["code"],recommendation["message"])
+    if "weights_kg" in target:
+        weights=target["weights_kg"]
+        observed=[s["weight_kg"] for s in last["sets"]]
+        if len(weights)!=len(observed) or any(not isinstance(w,(int,float)) or not isfinite(w) or not 0<w<=500 for w in weights):
+            return done("insufficient","Неоднозначные веса подходов не переносим.")
+        # Re-check each proposed increase against its corresponding old slot.
+        # No final-set-only inference in a mixed-load block draft.
+        previous=_snapshot(item,prev) if prev else None
+        current_sets=sorted(distinct[0]["sets"],key=lambda s:s["number"])
+        prior_sets=sorted(prev["sets"],key=lambda s:s["number"]) if previous else []
+        weights=[w if w<=old or (prior_sets and prior_sets[i]["weight"]==old and
+                    prior_sets[i]["effort"]==current_sets[i]["effort"]=="easy") else old
+                 for i,(w,old) in enumerate(zip(weights,observed))]
+        draft["planned_weights"]=weights
         return done(recommendation["code"],recommendation["message"])
     kg=target["weight_kg"]
     if kg>last["weight_kg"]:

@@ -747,12 +747,16 @@ async def today_text(session, user: User, profile: Profile) -> tuple[str, bool]:
         lines.append(f"Не записан: {', '.join(missing)}")
     trained = await session.scalar(select(WorkoutLog.id).where(WorkoutLog.user_id == user.id, WorkoutLog.completed_at.is_not(None),
                                                                WorkoutLog.started_at >= local_start(today)).limit(1))
-    if trained:
+    from backend.core.training_schedule import training_due,active_assignment
+    assignment=await active_assignment(session,user,clock.now())
+    if assignment and assignment["status"]=="missed":
+        lines.append("Пропущена дата тренировки; назначение осталось в плане — /workout")
+    elif (assignment and assignment["performed_today"]) or (not assignment and trained):
         lines.append("Тренировка сделана ✓")
-    else:
-        from backend.core.training_schedule import training_due
-        if await training_due(session,user,profile,clock.now()):
-            lines.append("Сегодня день тренировки — /workout")
+    elif assignment and trained:
+        lines.append("Занятие записано; плановое назначение остаётся открытым")
+    elif await training_due(session,user,profile,clock.now()):
+        lines.append("Сегодня день тренировки — /workout")
     return "\n".join(lines), bool(trained)
 
 
@@ -843,7 +847,9 @@ async def day_greeting(session, user: User, profile: Profile, hello_name: str) -
     trained = await session.scalar(select(WorkoutLog.id).where(WorkoutLog.user_id == user.id, WorkoutLog.completed_at.is_not(None),
                                                                WorkoutLog.started_at >= local_start(today)).limit(1))
     day = None
-    from backend.core.training_schedule import training_due
+    from backend.core.training_schedule import training_due,active_assignment
+    assignment=await active_assignment(session,user,clock.now())
+    plan_trained=assignment["performed_today"] if assignment else bool(trained)
     if not trained and await training_due(session,user,profile,clock.now()):
         day = await next_workout(session, user, profile)
 
@@ -864,13 +870,15 @@ async def day_greeting(session, user: User, profile: Profile, hello_name: str) -
         lines.append(f"\n🔥 Серия {streak} {cards.plural_days(streak)} — запиши сегодня хоть что-то, и она продолжится.")
     elif streak >= 3 and active_today:
         lines.append(f"\n🔥 Серия {streak} {cards.plural_days(streak)}.")
+    if assignment and assignment["status"]=="missed":
+        lines.append("\nПропущена дата тренировки; назначение осталось в плане.")
     if day:
         lines.append(f"\n💪 По плану тренировка: {html.escape(day.day_name)} — ~{day_minutes(day)} мин.")
     chips = [f"Вода {liters(ml)} из {liters(wgoal)} л"]
     if streak:
         chips.append(f"Серия {streak} дн.")
     if trained or day:
-        chips.append("Тренировка ✓" if trained else "Тренировка сегодня")
+        chips.append("Тренировка ✓" if plan_trained else "Занятие записано" if trained else "Тренировка сегодня")
     card = {"title": title[0], "accent_line": title[1], "eaten": t["kcal"], "goal": norm, "chips": chips,
             "date": f"{today.day} {MONTHS[today.month - 1]}"}
     return "\n".join(lines), card, day is not None
@@ -892,9 +900,13 @@ async def workout_cmd(message: Message) -> None:
             await message.answer(msg,
                                  reply_markup=kb([app_button("Выбрать программу", "open=workout")]))
             return
-        from backend.core.training_schedule import training_due
+        from backend.core.training_schedule import training_due,active_assignment
+        assignment=await active_assignment(session,user,clock.now())
+        plan_trained=assignment["performed_today"] if assignment else bool(trained)
         rest = not await training_due(session,user,profile,clock.now())
-        head = ("💪 Сегодня тренировка уже сделана ✓ Следующая:" if trained else
+        head = ("Пропущена дата. Продолжи назначение или перенеси его в приложении:" if assignment and assignment["status"]=="missed" else
+                "💪 Сегодня тренировка уже сделана ✓ Следующая:" if plan_trained else
+                "Занятие записано; назначение остаётся открытым:" if trained else
                 "😌 Сегодня по плану отдых. Следующая тренировка:" if rest else "💪 Тренировка на сегодня:")
         sets = sum(i.sets for i in day.items)
         minutes = day_minutes(day)

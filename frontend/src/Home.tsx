@@ -232,6 +232,8 @@ export default function Home(props: {
   const shownWater = useCountUp(water.ml)
   const next = props.program && props.program.cycle?.next_day_id !== null ? nextDay(props.program, props.logs) : undefined
   const schedule = props.program?.schedule
+  const missedAssignment=schedule?.assignment?.status==='missed'
+  const planTrained=schedule?.assignment?.performed_today??trained
   const scheduledToday = schedule ? schedule.next_date === new Date().toLocaleDateString("sv-SE") : (props.trainingDays ?? []).includes((new Date().getDay()+6)%7)
   const [hour, setHour] = useState(() => new Date().getHours())
   // Keep the night presentation correct even when the mini app stays open or wakes from the background.
@@ -255,8 +257,8 @@ export default function Home(props: {
     { label: 'Вода', pct: Math.round(waterProgress * 100), text: `${liters(water.ml)} из ${liters(water.goal_ml)} л`,
       hint: waterProgress < 1 ? `Ещё ${liters(Math.ceil((water.goal_ml - water.ml) / 50) * 50)} л, это около ${Math.ceil((water.goal_ml - water.ml) / portion)} порц. по ${portion} мл.` : 'Норма воды выполнена.' },
     ...(hTotal ? [{ label: 'Привычки', pct: Math.round((hDone / hTotal) * 100), text: `${hDone} из ${hTotal}`, hint: hDone < hTotal ? (supplement.total>0&&!supplement.habitDone ? 'БАДы отмечай по приёмам на главной. Остальные привычки — в разделе «Мои привычки».' : 'Отметь выполненные в разделе «Мои привычки».') : 'Все привычки на сегодня отмечены.' }] : []),
-    { label: 'Тренировка', pct: trained ? 100 : null, text: trained ? 'выполнена' : restDay ? 'день отдыха' : next ? next.day_name : 'не выбрана',
-      hint: trained ? 'Засчитана в процент дня.' : restDay ? 'Сегодня отдых, процент он не снижает.' : 'Появится в расчёте, когда закончишь тренировку.' },
+    { label: 'Тренировка', pct: planTrained ? 100 : null, text: missedAssignment ? 'пропущена дата' : planTrained ? 'выполнена' : trained ? 'занятие записано, назначение открыто' : restDay ? 'день отдыха' : next ? next.day_name : 'не выбрана',
+      hint: missedAssignment ? 'Незавершённое назначение осталось в плане. Продолжи его или перенеси дату в тренировках.' : planTrained ? 'Засчитана в процент дня.' : trained ? 'Фактическая активность записана; плановое назначение остаётся открытым.' : restDay ? 'Сегодня отдых, процент он не снижает.' : 'Появится в расчёте, когда закончишь тренировку.' },
   ]
   const openStreak = () => setStreakOpen(true)
   if(supplementOpen&&supplementDevId!==undefined)return <SupplementTodayPage devId={supplementDevId} onBack={()=>setSupplementOpen(false)}/>
@@ -308,7 +310,7 @@ export default function Home(props: {
             onContextMenu={e => e.preventDefault()} onClick={() => { if (!longPressed.current) props.onWater(portion) }}>+{portion}</button>}
         </DayMenuRow>
         <DayPanel open={waterOpen}><WaterCard water={water} canEdit={props.canEdit} onWater={props.onWater} onPortion={choosePortion} /></DayPanel>
-        <DayMenuRow label="Тренировки" icon="dumbbell" value={props.loading ? '…' : trained ? 'Выполнено' : restDay ? 'День отдыха' : next ? next.day_name : 'Выбрать программу'} onClick={props.onWorkouts} />
+        <DayMenuRow label="Тренировки" icon="dumbbell" value={props.loading ? '…' : missedAssignment ? 'Пропущена дата' : planTrained ? 'Выполнено' : trained ? 'Назначение открыто' : restDay ? 'День отдыха' : next ? next.day_name : 'Выбрать программу'} onClick={props.onWorkouts} />
         {supplement.total > 0 && <DayMenuRow label="БАДы" icon="heart" value={<b>{supplement.done} / {supplement.total}</b>} ratio={supplement.done / supplement.total} onClick={()=>setSupplementOpen(true)} />}
         {props.onHabits && <DayMenuRow label="Привычки" icon="check" value={hTotal ? <b>{hDone} / {hTotal}</b> : 'Добавить'} ratio={hTotal ? hDone / hTotal : undefined} onClick={props.onHabits} />}
       </section>

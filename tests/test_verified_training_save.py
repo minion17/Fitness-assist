@@ -59,7 +59,7 @@ def test_adaptive_reminder_poster_uses_actual_calendar_and_app_estimate(client,s
     from datetime import date,datetime,timezone
     from sqlalchemy import select
     from backend.database.db import SessionLocal
-    from backend.database.models import User,Profile
+    from backend.database.models import User,Profile,Program
     from backend.bot.reminders import workout_card
     from backend.core.training_schedule import training_due
     from unittest.mock import patch
@@ -79,6 +79,9 @@ def test_adaptive_reminder_poster_uses_actual_calendar_and_app_estimate(client,s
         async with SessionLocal() as session:
             user=await session.scalar(select(User).where(User.program_id==saved["id"]))
             profile=await session.get(Profile,user.id)
+            program=await session.get(Program,saved["id"])
+            program.training_assignment_state={"since":"2026-12-21","started_on":"2026-12-21","events":[]}
+            await session.commit()
             with patch("backend.core.clock.now",return_value=datetime(2026,12,21,9,tzinfo=timezone.utc)):
                 assert await training_due(session,user,profile,datetime(2026,12,21,9,tzinfo=timezone.utc))
                 card=await workout_card(session,user,profile,date(2026,12,21))

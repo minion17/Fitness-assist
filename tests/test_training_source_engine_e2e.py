@@ -236,7 +236,7 @@ def test_shift_schedule_preview_save_and_missed_slots(client, seeded):
 def test_rotating_schedule_controls_bot_not_old_weekdays(client, seeded):
     from datetime import datetime, timezone
     from sqlalchemy import select
-    from backend.database.models import User, Profile
+    from backend.database.models import User, Profile, Program
     from backend.core.training_schedule import training_due
     from backend.bot.chat import next_workout, today_text
     from unittest.mock import patch
@@ -258,6 +258,9 @@ def test_rotating_schedule_controls_bot_not_old_weekdays(client, seeded):
         async with SessionLocal() as session:
             user=await session.scalar(select(User).where(User.program_id==p["id"]))
             profile=await session.get(Profile,user.id)
+            program=await session.get(Program,p["id"])
+            program.training_assignment_state={"since":"2026-12-21","started_on":"2026-12-21","events":[]}
+            await session.commit()
             assert not await training_due(session,user,profile,datetime(2026,12,22,9,tzinfo=timezone.utc))
             assert await training_due(session,user,profile,datetime(2026,12,25,9,tzinfo=timezone.utc))
             assert (await next_workout(session,user,profile)).id == p["days"][0]["id"]

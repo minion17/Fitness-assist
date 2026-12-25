@@ -11,6 +11,7 @@ import type { TrainingIntake } from './TrainingFocusFields'
 import TrainingIntentPreview from './TrainingIntentPreview'
 import TrainingBlockReview from './TrainingBlockReview'
 import ScheduleEditor from './ScheduleEditor'
+import TrainingAssignment from './TrainingAssignment'
 import ProgramPassport from './ProgramPassport'
 import { ProgramCatalogCard, ProgramGroupPoster, GroupMark, PROGRAM_GROUPS, CatalogBack, type GroupKey, PosterPhoto, isProgramModule, programPhoto, programFrequency, matchesProgram } from './programCatalogPoster'
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
@@ -373,6 +374,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
             onSave={draft=>saveProgram(draft,'new')} onNewGoal={newAdaptiveGoal}/>}
         </div>}
         <WorkoutPreview day={next} onRecord={canEdit ? () => setPast(next.id) : undefined} />
+        {canEdit&&program.schedule?.assignment&&<TrainingAssignment key={program.id} program={program} onSaved={updated=>onProgramsChange?.((programs??[]).map(p=>p.id===updated.id?updated:p))}/>}
         <div className="list">
           {next.exercises.map((e, i) => (
             <button type="button" className="row row-btn" key={i} aria-haspopup="dialog"

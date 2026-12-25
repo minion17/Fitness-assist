@@ -209,6 +209,7 @@ class Program(Base):
     days_per_week: Mapped[int] = mapped_column(Integer)
     cycle_weeks: Mapped[int | None] = mapped_column(Integer)
     training_schedule: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
+    training_assignment_state: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))  # calendar-only deferrals; never workout records
     strength_target: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
     training_context: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))  # immutable generation provenance for personal adaptive plans
     description: Mapped[str | None] = mapped_column(Text)

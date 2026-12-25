@@ -31,7 +31,7 @@ from backend.core.plan import MARK
 from backend.core.training_feedback import ADAPTIVE_PROGRAM, decide as training_feedback
 from backend.core.training_block_review import build_block_review
 from backend.core.training_block_schedule import next_block_schedule
-from backend.core.training_schedule import cycle_progress, schedule_slots, upcoming_dates, stored_cycle
+from backend.core.training_schedule import cycle_progress, schedule_slots, upcoming_dates, stored_cycle, assignment_view, defer_assignment, change_assignment_schedule
 from backend.core.training_completion import plan_completion, completion_rows
 from backend.core.training_phases import phase_for, phase_plan, apply_phase, model_items, snapshot_items, phases_of, comparable_prescription
 from backend.core.training_quality import calendar_quality
@@ -533,10 +533,12 @@ async def list_programs(tg: dict | None = Depends(optional_telegram_user), sessi
         for log in logs:
             by_program[day_to_program[log.program_day_id]].append(log)
         for pid, p in cycles.items():
-            progress[pid], last = cycle_progress([d.id for d in p.days], p.cycle_weeks, completion_rows(p.days, by_program[pid]), now.tzinfo)
+            progress[pid], last = cycle_progress([d.id for d in p.days], p.cycle_weeks, completion_rows(p.days, by_program[pid]), now.tzinfo,include_dates=True)
             if p.training_schedule:
-                next_date = upcoming_dates(p.training_schedule, now.date(), 1, last_completed=last)[0] if progress[pid]["next_day_id"] else None
-                schedules[pid] = {**p.training_schedule, "next_date": next_date.isoformat() if next_date else None}
+                assignment=assignment_view(p.training_schedule,p.training_assignment_state,progress[pid],now.date(),last)
+                assignment["performed_today"]=now.date().isoformat() in progress[pid]["performed_dates"]
+                schedules[pid] = {**p.training_schedule, "next_date":assignment["next_date"], "assignment":assignment}
+            progress[pid].pop("performed_dates",None)
     targets = {p.id: p.strength_target for p in rows if user and p.owner_user_id == user.id and p.strength_target}
     reached = set()
     if targets:
@@ -763,6 +765,9 @@ async def save_personal_program(body: PersonalProgramIn, user: User, session: As
         if program.training_schedule and program.training_schedule["kind"]=="flexible" and not program.training_schedule.get("anchor"):
             clock.use_tz(user.device_tz)
             program.training_schedule={**program.training_schedule,"anchor":clock.today().isoformat()}
+        if program.training_schedule:
+            clock.use_tz(user.device_tz)
+            program.training_assignment_state={"since":clock.today().isoformat(),"started_on":clock.today().isoformat(),"events":[]}
         program.strength_target = body.strength_target.model_dump() if body.strength_target else None
         program.training_context=context
         if context and context.get("experience"):
@@ -1111,9 +1116,46 @@ async def generate_program(tg: dict = Depends(telegram_user), session: AsyncSess
     return {**out, "goal": MARK, "level": program.level, "description": program.description}
 
 
+class AssignmentDeferIn(BaseModel):
+    action: Literal["skipped","rescheduled"]
+    due_date: date
+    day_id: int = Field(gt=0)
+    round: int = Field(ge=1,le=12)
+    client_request_id: UUID
+
+
+@app.post("/api/programs/{program_id}/assignment/defer")
+async def defer_training_assignment(program_id: int, body: AssignmentDeferIn, tg: dict=Depends(telegram_user),session: AsyncSession=Depends(get_session)):
+    user=await get_or_create_user(tg,session)
+    await session.scalar(select(User.id).where(User.id==user.id).with_for_update())
+    program=await session.scalar(select(Program).where(Program.id==program_id,Program.owner_user_id==user.id,
+        Program.goal==ADAPTIVE_PROGRAM).execution_options(populate_existing=True))
+    if not program or not program.cycle_weeks or not program.training_schedule:
+        raise HTTPException(404,"Расписание не найдено")
+    clock.use_tz(user.device_tz)
+    now=clock.now()
+    state=program.training_assignment_state or {}
+    rid=str(body.client_request_id)
+    previous=next((e for e in state.get("events",[]) if e.get("request_id")==rid),None)
+    if not previous and await session.scalar(select(WorkoutLog.id).where(WorkoutLog.user_id==user.id,
+        WorkoutLog.program_day_id.in_(select(ProgramDay.id).where(ProgramDay.program_id==program.id)),
+        WorkoutLog.completed_at.is_(None)).limit(1)) is not None:
+        raise HTTPException(409,"Сначала заверши открытую тренировку. Подходы не удаляются.")
+    progress,last=await stored_cycle(session,user,program,now)
+    try:
+        program.training_assignment_state=defer_assignment(program.training_schedule,program.training_assignment_state,
+            progress,now.date(),last,body.action,rid,body.due_date,body.day_id,body.round)
+    except ValueError as exc:
+        raise HTTPException(409,str(exc)) from exc
+    await session.commit()
+    rows=await list_programs(tg=tg,session=session)
+    return next(p for p in rows if p["id"]==program_id)
+
+
 @app.put("/api/programs/{program_id}/schedule")
 async def reschedule_program(program_id: int, body: TrainingScheduleIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     user = await get_or_create_user(tg, session)
+    await session.scalar(select(User.id).where(User.id==user.id).with_for_update())
     program = await session.scalar(select(Program).where(Program.id == program_id, Program.owner_user_id == user.id,
         Program.goal == ADAPTIVE_PROGRAM).options(selectinload(Program.days)))
     if not program or not program.cycle_weeks:
@@ -1121,11 +1163,18 @@ async def reschedule_program(program_id: int, body: TrainingScheduleIn, tg: dict
     config = body.config()
     if config["kind"]=="flexible" and not config.get("anchor"):
         clock.use_tz(user.device_tz)
-        config["anchor"]=clock.today().isoformat()
+        previous=program.training_schedule or {}
+        config["anchor"]=previous.get("anchor") if previous.get("kind")=="flexible" and previous.get("anchor") else clock.today().isoformat()
     if schedule_slots(config) != len(program.days):
         raise HTTPException(422, "Чтобы изменить число тренировок, собери новый план")
     if (program.training_schedule or {}).get("not_before"):
         config["not_before"] = max(config.get("not_before", ""), program.training_schedule["not_before"])
+    clock.use_tz(user.device_tz)
+    if config!=program.training_schedule and await session.scalar(select(WorkoutLog.id).where(WorkoutLog.user_id==user.id,
+        WorkoutLog.program_day_id.in_([d.id for d in program.days]),WorkoutLog.completed_at.is_(None)).limit(1)) is not None:
+        raise HTTPException(409,"Сначала заверши открытую тренировку")
+    progress,last=await stored_cycle(session,user,program,clock.now())
+    program.training_assignment_state=change_assignment_schedule(program.training_schedule,config,program.training_assignment_state,progress,clock.today(),last)
     program.training_schedule = config
     await session.commit()
     rows = await list_programs(tg=tg, session=session)
@@ -1490,6 +1539,8 @@ async def workout_bodyweight(session, user_id, day):
 async def start_workout(body: WorkoutLogIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     user = await get_or_create_user(tg, session)
     request_id = str(body.client_request_id) if body.client_request_id else None
+    if body.program_day_id is not None and not request_id:
+        await session.scalar(select(User.id).where(User.id==user.id).with_for_update())
     payload = body.model_dump(exclude={"client_request_id", "started_at", "planned_round"})
     fingerprint = hashlib.sha256(json.dumps(body.model_dump(mode="json",exclude={"client_request_id"}),sort_keys=True).encode()).hexdigest() if request_id else None
     if request_id:

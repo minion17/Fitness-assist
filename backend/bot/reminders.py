@@ -149,7 +149,7 @@ async def workout_card(session, user: User, p: Profile, today: date) -> Render:
     from backend.bot.chat import day_minutes, next_workout
 
     from backend.database.models import Program, ProgramDay
-    from backend.core.training_schedule import upcoming_dates
+    from backend.core.training_schedule import upcoming_dates, stored_cycle
 
     monday = today - timedelta(days=today.weekday())
     program = await session.get(Program,user.program_id) if user.program_id else None
@@ -159,10 +159,16 @@ async def workout_card(session, user: User, p: Profile, today: date) -> Render:
     if program and program.owner_user_id==user.id and program.cycle_weeks:
         where.append(WorkoutLog.program_day_id.in_(select(ProgramDay.id).where(ProgramDay.program_id==program.id)))
         if program.training_schedule:
-            dates=upcoming_dates(program.training_schedule,monday,7)
+            started=(program.training_assignment_state or {}).get("started_on")
+            first=max(monday,date.fromisoformat(started)) if started else monday
+            dates=upcoming_dates(program.training_schedule,first,7)
             planned=sum(monday<=d<monday+timedelta(days=7) for d in dates)
-    starts=(await session.scalars(select(WorkoutLog.started_at).where(*where))).all()
-    done=len({clock.local(at).date() for at in starts})
+    if program and program.owner_user_id==user.id and program.cycle_weeks:
+        progress,_=await stored_cycle(session,user,program,clock.now(),include_dates=True)
+        done=sum(monday.isoformat()<=d<(monday+timedelta(days=7)).isoformat() for d in progress["performed_dates"])
+    else:
+        starts=(await session.scalars(select(WorkoutLog.started_at).where(*where))).all()
+        done=len({clock.local(at).date() for at in starts})
     day = await next_workout(session, user, p)
     minutes = day_minutes(day) if day else p.session_minutes or 45
     kcal = round(5 * float(p.weight_kg or 70) * minutes / 60)  # rough strength estimate, not measured
@@ -450,7 +456,16 @@ async def candidates(session, user: User, cfg: ReminderSettings, now: datetime) 
                 from backend.bot.progress import muscle_lines
                 day = await next_workout(session, user, p) if p else None
                 about = await muscle_lines(session, user, day) if day else []
-                out.append((f"{today}:workout", "\n".join(["🏋️ Некс зовёт на тренировку: сегодня твой день по плану.", *about]),
+                from backend.core.training_schedule import assignment_view,stored_cycle
+                from backend.database.models import Program
+                selected=await session.get(Program,user.program_id) if user.program_id else None
+                message="🏋️ Некс зовёт на тренировку: сегодня твой день по плану."
+                if selected and selected.owner_user_id==user.id and selected.cycle_weeks and selected.training_schedule:
+                    progress,last=await stored_cycle(session,user,selected,now)
+                    assignment=assignment_view(selected.training_schedule,selected.training_assignment_state,progress,today,last)
+                    if assignment["status"]=="missed":
+                        message="🏋️ Предыдущая дата пропущена. Сегодня можно продолжить незавершённое назначение или перенести его в приложении."
+                out.append((f"{today}:workout", "\n".join([message, *about]),
                             await workout_card(session, user, p, today) if p else NO_CARD, [("💪 Начать тренировку", "app:open=workout")]))
     if getattr(cfg, "checkin", False) and due(cfg.checkin_at or "09:00", now) and \
             not await session.get(DailyCheckin, (user.id, today)):

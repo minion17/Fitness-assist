@@ -239,11 +239,17 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
                 def __getattr__(self,name):
                     return getattr(profile,name)
             base_profile=NoFocusProfile()
-            baseline=build_preview(base_profile,exercises,goal=goal,priority=priority,equipment=equipment,
-                cycle_weeks=cycle_weeks,barbell_step_kg=barbell_step_kg,benchmarks=benchmarks,
-                session_count=session_count,session_minutes=session_minutes,machine_access=machine_access,
-                equipment_steps=equipment_steps)
-            focus_limits=focus_dose_limits(plan,baseline,profile.focus)
+            try:
+                baseline=build_preview(base_profile,exercises,goal=goal,priority=priority,equipment=equipment,
+                    cycle_weeks=cycle_weeks,barbell_step_kg=barbell_step_kg,benchmarks=benchmarks,
+                    session_count=session_count,session_minutes=session_minutes,machine_access=machine_access,
+                    equipment_steps=equipment_steps,athlete_load=athlete_load)
+            except IntentError:
+                # An independently valid focus plan doesn't become invalid
+                # just because its comparison template cannot be built.
+                focus_limits=[{"code":"focus_limit","message":"Не удалось построить сопоставимый план без акцента в выбранных условиях; дополнительный объём не подтверждён."}]
+            else:
+                focus_limits=focus_dose_limits(plan,baseline,profile.focus)
             if focus_limits:
                 report['limitations'].extend(focus_limits)
                 report['status']='limited'

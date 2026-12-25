@@ -47,9 +47,9 @@ CODE = {"b": "breakfast", "l": "lunch", "d": "dinner", "s": "snack"}  # short fo
 SHORT = {v: k for k, v in CODE.items()}
 DAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
 
-BTN_FOOD, BTN_WATER, BTN_TODAY, BTN_WORKOUT = "🥘 Еда", "💧 +250 мл", "📊 Сегодня", "💪🏻 Тренировка"
+BTN_FOOD, BTN_WATER, BTN_TODAY, BTN_WORKOUT, BTN_HABITS = "🥘 Еда", "💧 +250 мл", "📊 Сегодня", "💪🏻 Тренировка", "✅ Привычки"
 KEYBOARD = ReplyKeyboardMarkup(
-    keyboard=[[KeyboardButton(text=BTN_FOOD), KeyboardButton(text=BTN_WATER)],
+    keyboard=[[KeyboardButton(text=BTN_FOOD), KeyboardButton(text=BTN_WATER), KeyboardButton(text=BTN_HABITS)],
               [KeyboardButton(text=BTN_TODAY), KeyboardButton(text=BTN_WORKOUT)]],
     resize_keyboard=True, is_persistent=True, input_field_placeholder="Например: гречка 150 г, курица 120 г",
 )
@@ -65,6 +65,7 @@ def labels(button: str) -> set[str]:
 HELP = (
     f"🍽 Еду записывай прямо здесь: напиши, например {EXAMPLE}, скажи голосом 🎙 или пришли фото тарелки 📸. Посчитаю и запишу.\n\n"
     "Вода: «500 мл». Вес: «вес 76,4». Поправить: «убери хлеб» или «риса было 200».\n\n"
+    "Привычки: кнопка «Привычки» или словами: «отметь витамины», «новая привычка читать 10 минут».\n\n"
     "Если что-то непонятно про еду или тренировки, просто спроси меня, например «чем заменить гречку?».\n\n"
     "Как идут дела: /progress — неделя и месяц, /streak — серия дней, /workout — тренировка и какие мышцы она нагружает.\n\n"
     "Можно позвать тренера к дневнику, отправить список покупок в семейный чат и соревноваться с друзьями. "
@@ -1475,11 +1476,15 @@ async def any_text(message: Message) -> None:
 
 async def handle_text(message: Message, text: str, heard: bool = False) -> None:
     """A typed message or a voice one (`heard`): water, weight, a fix, a question or food — the same rules for both."""
+    from backend.bot import habits
+
     if text.startswith("/"):
         await message.answer(HELP, parse_mode="HTML", reply_markup=KEYBOARD)
         return
     if re.fullmatch(r"(?:а\s+)?что\s+(?:мне\s+)?(?:поесть|съесть|покушать)\??", text.strip().lower()):
         await eat_cmd(message, message.from_user)
+    elif await habits.by_text(message, text):
+        pass
     elif await correct(message, text):
         pass
     elif (ml := water_amount(text)) is not None:

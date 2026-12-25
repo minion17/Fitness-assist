@@ -397,7 +397,7 @@ function NextlyApp() {
   const [quests, setQuests] = useState<QuestWeek | null>(boot?.quests ?? null)
   const [yesterday, setYesterday] = useState(boot?.yesterday)
   const [faqOpen, setFaqOpen] = useState(false)
-  const [habitsOpen, setHabitsOpen] = useState(false)
+  const [habitsOpen, setHabitsOpen] = useState(() => new URLSearchParams(window.location.search).get('open') === 'habits')
   const [habits, setHabits] = useState<Habit[]>(boot?.habits ?? [])
   const [consent, setConsent] = useState<ConsentState | null>(boot ? consentOf(boot) : null)
   // the bot's Sunday summary opens the app with ?open=story: offer the week card for Stories (it needs a tap)

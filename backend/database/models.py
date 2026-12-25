@@ -390,6 +390,15 @@ class DayCard(Base):
     text_hash: Mapped[str] = mapped_column(String(64), default="")
 
 
+class ChatKeyboard(Base):
+    """The message holding a chat's quick-action buttons (backend/bot/keyboard.py)."""
+    __tablename__ = "chat_keyboard"
+
+    chat_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    message_id: Mapped[int] = mapped_column(BigInteger)
+    sent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
 class ChatCleanup(Base):
     """A bot-chat message to delete later (Telegram allows it for 48 hours only); swept by backend/bot/tidy.py."""
     __tablename__ = "chat_cleanup"

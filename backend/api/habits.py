@@ -228,8 +228,8 @@ async def patch_habit(habit_id: int, body: HabitPatch, tg: dict = Depends(telegr
     return await habit_list(session, user)
 
 
-async def tick_from_bot(session: AsyncSession, telegram_id: int, habit_id: int) -> Habit | None:
-    """The "✓" button under a habit reminder: ticks today (in the user's zone). None if it isn't theirs any more."""
+async def tick_from_bot(session: AsyncSession, telegram_id: int, habit_id: int, done: bool = True) -> Habit | None:
+    """A habit button in the chat: ticks (or unticks) today, in the user's zone. None if it isn't theirs any more."""
     user = await session.scalar(select(User).where(User.telegram_id == telegram_id))
     h = await session.get(Habit, habit_id)
     if user is None or h is None or h.user_id != user.id or h.archived:
@@ -239,7 +239,10 @@ async def tick_from_bot(session: AsyncSession, telegram_id: int, habit_id: int) 
         today = clock.today()
     finally:
         clock.use_tz(None)
-    await session.execute(insert(HabitCheck).values(habit_id=h.id, day=today, user_id=user.id).on_conflict_do_nothing())
+    if done:
+        await session.execute(insert(HabitCheck).values(habit_id=h.id, day=today, user_id=user.id).on_conflict_do_nothing())
+    else:
+        await session.execute(delete(HabitCheck).where(HabitCheck.habit_id == h.id, HabitCheck.day == today))
     await session.commit()
     return h
 

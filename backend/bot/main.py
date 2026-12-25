@@ -26,7 +26,7 @@ from sqlalchemy.dialects.postgresql import insert
 from backend.api.account import delete_account
 from backend.api.habits import tick_from_bot
 from backend.api.social import USERNAME_FILE, befriend, name
-from backend.bot import admin, cards, chat, daycard, groups, icons, moved, outbox, profile, progress, reminders, stickers, tidy
+from backend.bot import admin, cards, chat, daycard, groups, habits, icons, keyboard as quick_keyboard, moved, outbox, profile, progress, reminders, stickers, tidy
 from backend.core import alerts, speech
 from backend.database.db import SessionLocal
 from backend.database.models import ReminderSent, User
@@ -42,7 +42,7 @@ WELCOME = (  # the card above already says what the bot does: the caption only g
 UNFINISHED = "Привет, {name}! 👋\n\nАнкета не закончена. Две минуты, и будут готовы твои ориентиры по питанию и тренировкам."
 COMMANDS = [("today", "Сегодня: калории, вода, тренировка"), ("eat", "Что поесть сейчас"), ("workout", "Тренировка на сегодня"),
             ("progress", "Прогресс за неделю и месяц"), ("streak", "Серия дней"),
-            ("water", "+250 мл воды"), ("fast", "Интервальное голодание"), ("month", "Челлендж месяца"), ("group", "Рейтинг в чате друзей"), ("weight", "Записать вес"), ("faq", "Частые вопросы"), ("stickers", "Стикеры с Нексом"), ("help", "Что я умею")]
+            ("habits", "Отметить привычки"), ("water", "+250 мл воды"), ("fast", "Интервальное голодание"), ("month", "Челлендж месяца"), ("group", "Рейтинг в чате друзей"), ("weight", "Записать вес"), ("faq", "Частые вопросы"), ("stickers", "Стикеры с Нексом"), ("help", "Что я умею")]
 
 
 def clean_name(first_name: str | None) -> str:
@@ -122,10 +122,10 @@ async def welcome(message: Message, command: CommandObject | None, as_new: bool 
     except Exception:
         log.warning("welcome card failed, sending text", exc_info=True)
         await message.answer(caption, reply_markup=keyboard, parse_mode="HTML")
-    if await first_time(user.id, f"onb:kb:{settings.bot_token.split(':')[0]}"):  # the quick-action keyboard, once per bot (a new bot after the move is a new chat); newcomers get it too
-        await message.answer((f"Быстрые действия теперь на кнопках внизу 👇 А еду можно просто написать или сказать голосом сюда, например {chat.EXAMPLE}." if day else
-                              "Быстрые действия — на кнопках внизу 👇 Для начала заполни анкету, и я всё посчитаю под тебя."),
-                             reply_markup=chat.KEYBOARD)
+    # /start always brings the quick-action buttons back: people press it when they are gone
+    await quick_keyboard.bring(message.bot, message.chat.id, force=True, text=(
+        f"Быстрые действия — на кнопках внизу 👇 А еду можно просто написать или сказать голосом сюда, например {chat.EXAMPLE}." if day else
+        "Быстрые действия — на кнопках внизу 👇 Для начала заполни анкету, и я всё посчитаю под тебя."))
     if group:
         await message.answer(f"✋ Ты в рейтинге чата «{html.escape(group.title)}». Очки — XP за тренировки, еду, воду и привычки; "
                              "итоги — по понедельникам прямо в чате.")
@@ -288,10 +288,12 @@ async def main() -> None:
         log.warning("WEBAPP_URL не HTTPS — Telegram не откроет Mini App")
     dp = Dispatcher()
     dp.update.outer_middleware(timing)
+    dp.message.outer_middleware(quick_keyboard.middleware)
     dp.include_router(groups.router)  # group chats only
     dp.include_router(router)
     dp.include_router(chat.owner)
     dp.include_router(progress.router)
+    dp.include_router(habits.router)
     dp.include_router(chat.router)  # last: it takes any other text as food
     # Optional proxy for networks where api.telegram.org is blocked (http:// or socks5://).
     session = AiohttpSession(proxy=settings.bot_proxy) if settings.bot_proxy else None

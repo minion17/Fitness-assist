@@ -299,3 +299,22 @@ it('selects machine availability separately from confirmed types and clears them
   await screen.findByRole('heading',{name:'Твой план'})
   expect(JSON.parse(vi.mocked(api).mock.calls.at(-1)![1]!.body as string)).toMatchObject({equipment:[],machine_access:{level:'none',types:[]}})
 })
+
+it('shows whole block weekly workload, separates primary and assisting sets and preserves rest weeks',async()=>{
+  vi.mocked(api).mockResolvedValue({goal_label:'Набрать мышцы',explanation:'План',cycle_weeks:4,
+    quality:{status:'ready_to_review',calibration_exercises:0,sets_per_rotation:{press:3},limitations:[],
+      calendar_volume:[
+        {from:'2026-12-21',to:'2026-12-27',sessions:1,sets_by_role:{press:3},total_working_sets:3,primary_sets:{chest:3},secondary_sets:{triceps:3},unclassified_sets:0,phase_labels:['Рабочая фаза']},
+        {from:'2026-12-28',to:'2027-01-03',sessions:0,sets_by_role:{},total_working_sets:0,primary_sets:{},secondary_sets:{},unclassified_sets:0,phase_labels:[]}
+      ]},
+    days:[{name:'День A',estimated_minutes:35,exercises:[{exercise_id:1,name:'Жим',sets:3,reps:'6-8',rest_seconds:120}]}]})
+  render(<TrainingIntentPreview initiallyOpen profileGoal="muscle_gain" onSave={vi.fn()}/>)
+  begin(3)
+  fireEvent.click(screen.getByRole('button',{name:'Показать план'}))
+  expect(await screen.findByText('Нагрузка по неделям')).toBeTruthy()
+  expect(screen.getByText('Основные мышцы')).toBeTruthy()
+  expect(screen.getByText('Вспомогательные мышцы')).toBeTruthy()
+  expect(screen.getByText('Грудь: 3')).toBeTruthy()
+  expect(screen.getByText('Трицепс: 3')).toBeTruthy()
+  expect(screen.getByText('По выбранному графику занятий нет.')).toBeTruthy()
+})

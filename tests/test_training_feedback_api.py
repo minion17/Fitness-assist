@@ -16,6 +16,7 @@ def test_feedback_reads_only_owned_program_day_and_recent_records():
         ])
     class ReadOnly:
         sleep=None
+        recent=[]
         async def scalar(self, query):
             assert query.is_select
             params = query.compile().params
@@ -34,6 +35,12 @@ def test_feedback_reads_only_owned_program_day_and_recent_records():
             params = query.compile().params
             assert params["user_id_1"] == 7 and params["program_day_id_1"] == 100
             return O(all=lambda: [log(1), log(3)])
+        async def execute(self, query):
+            assert query.is_select
+            params=query.compile().params
+            assert params["user_id_1"]==7 and params["program_day_id_1"]==100
+            assert "IS DISTINCT FROM" in str(query) and "completed_at <=" in str(query)
+            return O(all=lambda:self.recent)
 
     with patch.dict(app.dependency_overrides, {telegram_user: lambda: {"id": 836}, get_session: lambda: ReadOnly()}):
         client = TestClient(app)
@@ -43,4 +50,10 @@ def test_feedback_reads_only_owned_program_day_and_recent_records():
         ReadOnly.sleep=1
         held=client.get("/api/programs/21/days/100/feedback").json()[0]
         assert held["code"]=="sleep_hold" and held["next_target"]=={"weight_kg":0,"reps":[10,10]}
+        ReadOnly.sleep=None
+        ReadOnly.recent=[(now-timedelta(hours=20),123,True,None,99,1,None,"hard")]
+        held=client.get("/api/programs/21/days/100/feedback").json()[0]
+        assert held["code"]=="recent_hard_hold" and held["next_target"]=={"weight_kg":0,"reps":[10,10]}
+        assert held["workload"]=={"recent_sets":1,"previous_sets":0,"recent_sessions":1,"previous_sessions":0,"planned_sets":2}
+        ReadOnly.recent=[]
         assert client.get("/api/programs/21/days/101/feedback").status_code == 404

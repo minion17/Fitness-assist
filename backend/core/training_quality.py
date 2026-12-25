@@ -228,29 +228,53 @@ def calendar_limitations(plan,dates):
             break
 
 
-def calendar_quality(plan,config,today):
-    """Projected movement-role sets in two distinct seven-day windows.
+def calendar_quality(plan,config,today,*,catalog=None):
+    """Project the entire finite block in consecutive seven-day windows.
 
-    A day is counted only where the selected schedule actually places it.
-    Seven-on/seven-off is not averaged into a fictional weekly muscle dose.
+    The first window starts on the requested date, not necessarily Monday.
+    Rest weeks have zero sessions; never invent sessions beyond the last slot.
+    Forecast assumes each slot is completed on schedule; actual records differ.
     """
     from backend.core.training_schedule import upcoming_dates
     from backend.core.training_phases import apply_phase, phase_for
-    dates=upcoming_dates(config,today,len(plan["days"])*4)
+    days=plan["days"]
+    if not days:
+        return
+    dates=upcoming_dates(config,today,len(days)*plan["cycle_weeks"])
     calendar_limitations(plan,[d.isoformat() for d in dates])
-    start=today
     volume=[]
-    for week in range(2):
-        first=start+timedelta(days=7*week)
+    weeks=(dates[-1]-today).days//7+1
+    for week in range(weeks):
+        first=today+timedelta(days=7*week)
         last=first+timedelta(days=6)
-        roles=Counter();sessions=0
+        roles=Counter();sessions=0;total=0;rounds=set();phases=set()
+        primary=Counter();secondary=Counter();unclassified=0
         for index,day in enumerate(dates):
             if first<=day<=last:
                 sessions+=1
-                phase=phase_for(plan.get("phase_plan",[]),index//len(plan["days"])+1)
-                for e in apply_phase(plan["days"][index%len(plan["days"])]["exercises"],phase):
+                number=index//len(days)+1
+                phase=phase_for(plan.get("phase_plan",[]),number)
+                rounds.add(number)
+                if phase:
+                    phases.add(phase["label"])
+                for e in apply_phase(days[index%len(days)]["exercises"],phase):
+                    total+=e["sets"]
                     role=ROLE_BY_SOURCE.get(e["source_id"])
                     if role:
                         roles[role]+=e["sets"]
-        volume.append({"from":first.isoformat(),"to":last.isoformat(),"sessions":sessions,"sets_by_role":dict(roles)})
+                    if catalog is not None:
+                        info=catalog.get(e["exercise_id"])
+                        main=set(getattr(info,"primary_muscles",None) or [])
+                        assisting=set(getattr(info,"secondary_muscles",None) or [])-main
+                        if not main:
+                            unclassified+=e["sets"]
+                        for muscle in sorted(main):
+                            primary[muscle]+=e["sets"]
+                        for muscle in sorted(assisting):
+                            secondary[muscle]+=e["sets"]
+        volume.append({"from":first.isoformat(),"to":last.isoformat(),"sessions":sessions,
+                       "sets_by_role":dict(roles),"total_working_sets":total,
+                       "rounds":sorted(rounds),"phase_labels":sorted(phases),
+                       **({"primary_sets":dict(primary),"secondary_sets":dict(secondary),
+                           "unclassified_sets":unclassified} if catalog is not None else {})})
     plan["quality"]["calendar_volume"]=volume

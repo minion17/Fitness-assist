@@ -1,8 +1,12 @@
 """Derive next-session targets from comparable completed sessions without changing the journal."""
 import re
+from datetime import timedelta
 
 ADAPTIVE_PROGRAM = "nextly_adaptive_v1"
 ADVICE = {
+    "phase_hold":"Сейчас облегчённая или калибровочная фаза. Не повышаем вес и повторы по журналу; сохрани запас.",
+    "weekly_recovery_hold":"За последние 7 дней есть два тяжёлых занятия с этим движением. Без прибавки; проверь, не стоит ли временно уменьшить объём.",
+    "recent_hard_hold":"За последние 48 часов это движение уже было тяжёлым в другой тренировке. Сегодня без автоматической прибавки; уточни усилие.",
     "sleep_hold":"В утренней записи указано меньше 6 часов сна. Сегодня не прибавляем по журналу; ориентируйся на фактическое усилие и технику.",
     "initial_confirmed":"Стартовый вес уже задан в программе. Проверь его по фактическому усилию; сохраняй технику и запас повторов.",
     "maintain":"Цель — поддерживать форму. Если нагрузка посильная, сохраняй её; обязательная прибавка не нужна.",
@@ -29,8 +33,40 @@ def comparison_gap(schedule):
     return {"2_2":11,"7_7":18}.get((schedule or {}).get("kind"),10)
 
 
+def recent_workload(exercise_id, now, rows):
+    """Only logged repetition sets; separate rolling 7-day windows.
+
+    This is journal coverage, not a measurement of effective muscle stimulus.
+    Duplicate set identities are counted once. Unlogged activity is unknown.
+    """
+    sets=[set(),set()]
+    sessions=[set(),set()]
+    for row in rows:
+        age=now-row['at']
+        if row['exercise_id']!=exercise_id or not timedelta(0)<=age<timedelta(days=14):
+            continue
+        window=int(age>=timedelta(days=7))
+        sets[window].add((row['log_id'],row.get('planned_item_id'),row['number']))
+        sessions[window].add(row['log_id'])
+    return dict(recent_sets=len(sets[0]),previous_sets=len(sets[1]),
+                recent_sessions=len(sessions[0]),previous_sessions=len(sessions[1]))
+
+
+def progression_hold(exercise_id, now, recent, phase=None):
+    # Conservative no-increase guard, not a universal recovery rule.
+    hard=[e for e in recent if e['exercise_id']==exercise_id and e['effort']=='hard'
+          and timedelta(0)<=now-e['at']<timedelta(days=7)]
+    if len({e['at'].astimezone(now.tzinfo).date() for e in hard})>=2:
+        return 'weekly_recovery_hold'
+    if any(now-e['at']<=timedelta(hours=48) for e in hard):
+        return 'recent_hard_hold'
+    if phase and phase.get('kind') in {'calibrate','review'}:
+        return 'phase_hold'
+    return None
+
+
 def decide(reps, count, history, now, *, load_step_kg=None, bodyweight_progression=False, band_assisted=False,
-           requires_external_load=False,max_gap_days=7,skill_stage=None,allow_increase=True,confirmed_starter=False,suppress_increase=False):
+           requires_external_load=False,max_gap_days=7,skill_stage=None,allow_increase=True,confirmed_starter=False,suppress_increase=False,hold_reason=None):
     target = re.fullmatch(r"\s*(\d{1,2})(?:\s*[-–—]\s*(\d{1,2}))?\s*", reps)
     if not target or not 1 <= count <= 50:
         return None
@@ -57,8 +93,11 @@ def decide(reps, count, history, now, *, load_step_kg=None, bodyweight_progressi
     setup_required=band_assisted or skill_stage in {"wall","incline"}
     def result(code):
         # Explicit same-day check-in is a conservative product guard, not a medical estimate.
-        if suppress_increase and code in {"ready","more_reps","bodyweight","less_assistance","skill_progression"}:
-            code="sleep_hold"
+        if code in {"ready","more_reps","bodyweight","less_assistance","skill_progression"}:
+            if suppress_increase:
+                code="sleep_hold"
+            elif hold_reason in {"phase_hold","recent_hard_hold","weekly_recovery_hold"}:
+                code=hold_reason
         if skill_stage in {"wall","incline"}:
             geometry="расстояние стоп от стены" if skill_stage=="wall" else "высоту опоры"
             skill_messages={

@@ -33,9 +33,9 @@ from backend.core.training_block_review import build_block_review
 from backend.core.training_block_schedule import next_block_schedule
 from backend.core.training_schedule import cycle_progress, schedule_slots, upcoming_dates, stored_cycle
 from backend.core.training_completion import plan_completion, completion_rows
-from backend.core.training_phases import phase_for, phase_plan, apply_phase, model_items, snapshot_items, phases_of
+from backend.core.training_phases import phase_for, phase_plan, apply_phase, model_items, snapshot_items, phases_of, comparable_prescription
 from backend.core.training_quality import calendar_quality
-from backend.core.training_feedback import comparison_gap, progression_allowed
+from backend.core.training_feedback import comparison_gap, progression_allowed, progression_hold, recent_workload
 from backend.core.training_intent import ASSISTED, PULLUPS, WALL, INCLINE, PUSHUPS, DIPS, BENCHMARK_KEYS, IntentError, build_preview, adaptive_minutes
 from backend.core.programs import recommend, training_level, EQUIPMENT as QUESTIONNAIRE_EQUIPMENT
 from backend.api.ai import router as ai_router
@@ -651,7 +651,7 @@ async def verify_training_draft(body,user,session,tg):
         if body.training_intake is not None and body.training_intake!=intake:
             raise HTTPException(409,"Данные цели изменились: сформируй план заново")
         body.training_intake=intake
-        return {"origin":"verified_preview","rule_version":"2026-12-24","request":plan["training_request"],
+        return {"origin":"verified_preview","rule_version":"2026-12-25-v3","request":plan["training_request"],
                 "experience":getattr(profile,"experience",None) or "beginner","session_minutes":body.training_request.session_minutes or profile.session_minutes or 45,
                 "profile_equipment":sorted(profile.equipment or []),"profile_session_minutes":profile.session_minutes,
                 "phase_plan":plan["phase_plan"],
@@ -674,7 +674,7 @@ async def verify_training_draft(body,user,session,tg):
                 if role: volume[role]+=item.sets
         old_quality=context.get('quality') or {}
         new_quality={**old_quality,'sets_per_rotation':dict(volume),'limitations':old_quality.get('limitations',[])}
-        return {"origin":"verified_review","rule_version":"2026-12-24","source_program_id":source.id,
+        return {"origin":"verified_review","rule_version":context.get("rule_version","2026-12-24"),"source_program_id":source.id,
                 "parent_origin":context.get("origin","legacy_unverified"),"experience":source.level,
                 **({"session_minutes":context["session_minutes"]} if context.get("session_minutes") else {}),
                 **({"request":context["request"]} if "request" in context else {}),
@@ -822,7 +822,7 @@ def compute_training_preview(profile, exercises, body: TrainingPreviewIn, tz=Non
         if config:
             plan["schedule"] = config
             plan["schedule_dates"] = [d.isoformat() for d in upcoming_dates(config, clock.today(), len(plan["days"]))]
-            calendar_quality(plan, config, clock.today())
+            calendar_quality(plan, config, clock.today(),catalog={e.id:e for e in exercises})
         profile_goal={"fat_loss":"lose_fat","weight_loss":"lose_fat","muscle_gain":"gain_muscle","mass_gain":"gain_muscle","maintenance":"maintain"}.get(getattr(profile,"goal",None))
         if profile_goal and profile_goal!=body.goal:
             plan["explanation"] += " Цель тренировки не меняет питание автоматически: если хочешь изменить норму калорий, уточни цель в профиле."
@@ -857,12 +857,12 @@ async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends
     )
     if day is None:
         raise HTTPException(404, "День программы не найден")
-    logs = (await session.scalars(select(WorkoutLog).where(WorkoutLog.user_id == user_id, WorkoutLog.program_day_id == day_id,
-                                                          WorkoutLog.completed_at.is_not(None))
-                                  .order_by(WorkoutLog.completed_at.desc(), WorkoutLog.id.desc())
-                                  .limit(6).options(selectinload(WorkoutLog.sets)))).all()
     clock.use_tz(tg.get("tz") if clock.valid(tg.get("tz")) else user.device_tz)
     now = clock.now()
+    logs = (await session.scalars(select(WorkoutLog).where(WorkoutLog.user_id == user_id, WorkoutLog.program_day_id == day_id,
+                                                          WorkoutLog.completed_at<=now)
+                                  .order_by(WorkoutLog.completed_at.desc(), WorkoutLog.id.desc())
+                                  .limit(6).options(selectinload(WorkoutLog.sets)))).all()
     program = await session.get(Program,program_id)
     from backend.database.models import DailyCheckin
     checkin=await session.get(DailyCheckin,(user_id,now.date()))
@@ -878,23 +878,43 @@ async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends
     if program and phases_of(program) and program.cycle_weeks:
         progress,_=await stored_cycle(session,user,program,now)
         phase=phase_for(phases_of(program),min(program.cycle_weeks,progress['completed_by_day'].get(day_id,0)+1))
+    # Only completed, owned repetition sets from the last two rolling weeks.
+    # Count actual work across every program and manual workout, not the plan.
+    actual_rows=(await session.execute(select(WorkoutLog.completed_at,WorkoutLog.id,
+        WorkoutLog.program_day_id.is_distinct_from(day_id),WorkoutLog.effort,WorkoutSet.exercise_id,
+        WorkoutSet.set_number,WorkoutSet.planned_item_id,WorkoutSet.effort)
+        .join(WorkoutSet,WorkoutSet.workout_log_id==WorkoutLog.id)
+        .where(WorkoutLog.user_id==user_id,WorkoutLog.completed_at>now-timedelta(days=14),
+               WorkoutLog.completed_at<=now,WorkoutSet.exercise_id.in_([i.exercise_id for i in day.items]),
+               WorkoutSet.reps>0,WorkoutSet.duration_seconds.is_(None)))).all()
+    actual=[{'at':at,'log_id':lid,'other_day':other,'exercise_id':eid,'number':number,
+             'planned_item_id':slot,'effort':'hard' if workout_effort=='hard' or effort=='hard' else effort}
+            for at,lid,other,workout_effort,eid,number,slot,effort in actual_rows]
+    recent=[e for e in actual if e['other_day']]
     out = []
     for item in day.items:
+        hold_reason=progression_hold(item.exercise_id,now,recent,phase)
         band = item.exercise.source_id == ASSISTED
         # Other types of assistance, circuits and timed sets remain incomparable.
         if item.unit != "reps" or item.superset or (not band and set(item.exercise.equipment or []) & {"Резина", "Эспандер"}):
             continue
         if (not band and "assist" in (item.exercise.source_id or "").lower()) or sum(i.exercise_id == item.exercise_id for i in day.items) != 1:
             continue
-        planned_count=max(1,item.sets+(phase.get('set_delta',0) if phase else 0))
-        events = [dict(at=log.completed_at, prescribed_count=next((x['sets'] for x in (getattr(log,'plan_snapshot',None) or []) if x['planned_item_id']==getattr(item,'id',None)),item.sets),sets=[
+        base={'source_id':item.exercise.source_id,'sets':item.sets,'reps':item.reps,'unit':item.unit}
+        prescription=apply_phase([base],phase)[0]
+        planned_count=prescription['sets']
+        planned_reps=prescription['reps']
+        workload={**recent_workload(item.exercise_id,now,actual),'planned_sets':planned_count}
+        def recorded_prescription(log):
+            return next((x for x in (getattr(log,'plan_snapshot',None) or []) if x['planned_item_id']==getattr(item,'id',None)),base)
+        events = [dict(at=log.completed_at, prescribed_count=recorded_prescription(log)['sets'],prescribed_reps=recorded_prescription(log)['reps'],sets=[
             dict(number=x.set_number, reps=x.reps, duration=x.duration_seconds, weight=x.weight_kg, assistance=getattr(x, "assistance", None),
                  effort="hard" if log.effort == "hard" else x.effort)
             for x in log.sets if x.exercise_id == item.exercise_id and (getattr(x,"planned_item_id",None) is None or getattr(x,"planned_item_id",None)==getattr(item,"id",None))
         ]) for log in logs]
         starter=getattr(item,"planned_weights",None)
         confirmed_starter=bool(starter and len(starter)==item.sets and all(isinstance(w,(int,float)) and 0<w<=500 for w in starter))
-        if phase and events and events[0]['prescribed_count']!=planned_count:
+        if phase and events and (events[0]['prescribed_count']!=planned_count or events[0]['prescribed_reps']!=planned_reps):
             # The latest dose is from a different phase. Do not fabricate an
             # improvement based on fewer/more sets. Carry a verified, uniform
             # observed load only as a conservative starting point, not a raise.
@@ -903,20 +923,20 @@ async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends
                         and all(x['duration'] is None and x['reps'] and not x['assistance'] and x['effort']!='hard' for x in observed)
                         and len(weights)==1 and (now.date()-last['at'].astimezone(now.tzinfo).date()).days<gap)
             kg=next(iter(weights)) if comparable else None
-            match=re.fullmatch(r'\s*(\d+)(?:\s*[-–—]\s*(\d+))?\s*',item.reps)
+            match=re.fullmatch(r'\s*(\d+)(?:\s*[-–—]\s*(\d+))?\s*',planned_reps)
             target=None
-            if match and kg is not None and 0<=kg<=500 and (kg>0 or item.exercise.is_bodyweight) and not band:
+            if match and kg is not None and 0<=kg<=500 and (kg>0 or item.exercise.is_bodyweight) and not band and hold_reason not in {'recent_hard_hold','weekly_recovery_hold'} and all(x['reps']>=int(match[1]) for x in observed):
                 target={'weight_kg':kg,'reps':[int(match[1])]*planned_count}
-            out.append({'exercise_id':item.exercise_id,'code':'phase_transition','message':'Изменилось число рабочих подходов. Начни новую фазу без автоматической прибавки; уточни усилие.','next_target':target})
+            out.append({'exercise_id':item.exercise_id,'code':'phase_transition','message':'Изменилось назначение подходов или повторений. Начни новую фазу без автоматической прибавки; уточни усилие.','next_target':target,'workload':workload})
             continue
-        events=[e for e in events if e['prescribed_count']==planned_count]
-        if advice := training_feedback(item.reps, planned_count, events, now,
+        events=[e for e in events if e['prescribed_count']==planned_count and e['prescribed_reps']==planned_reps]
+        if advice := training_feedback(planned_reps, planned_count, events, now,
                 load_step_kg=getattr(item, "load_step_kg", None), band_assisted=band,
                 requires_external_load=not item.exercise.is_bodyweight and not band,max_gap_days=gap,
                 bodyweight_progression=item.exercise.source_id in {"Pushups", "Incline_Push-Up", "NEXTLY_Wall_Pushup", "Pullups", "Parallel_Bar_Dip"},
                 skill_stage={WALL:"wall",INCLINE:"incline"}.get(item.exercise.source_id),allow_increase=progression_allowed(program),confirmed_starter=confirmed_starter,
-                suppress_increase=bool(checkin and checkin.sleep==1)):
-            out.append({"exercise_id": item.exercise_id, **advice})
+                suppress_increase=bool(checkin and checkin.sleep==1),hold_reason=hold_reason):
+            out.append({"exercise_id": item.exercise_id, **advice,"workload":workload})
     return out
 
 
@@ -962,27 +982,37 @@ async def program_block_review(program_id: int, tg: dict = Depends(telegram_user
                  "assistance": x.assistance, "effort": "hard" if log.effort == "hard" else x.effort}
                 for x in log.sets if x.exercise_id == item["exercise_id"] and (x.planned_item_id is None or x.planned_item_id==item["planned_item_id"])]}
             for log in logs if log.program_day_id == day.id for item in items
-            if not log.plan_snapshot or any(x['planned_item_id']==item['planned_item_id'] and x['sets']==item['sets'] for x in log.plan_snapshot)
+            if not log.plan_snapshot or any(x['planned_item_id']==item['planned_item_id'] and comparable_prescription(x,item) for x in log.plan_snapshot)
         ]
     final_hard_by_day={}
+    weekly_recovery_ids=set()
     if phases_of(program):
         for day in program.days:
             latest=next((log for log in reversed(logs) if log.program_day_id==day.id and log.sets),None)
             if latest:
                 final_hard_by_day[day.id]={s.exercise_id for s in latest.sets if latest.effort=='hard' or s.effort=='hard'}
-        if any(final_hard_by_day.values()):
+        # A movement can be overtaxed across different days in the same block.
+        # Require actual logged repetition sets on two separate days, not one
+        # duplicated workout. Never expand or rewrite a signed prescription.
+        hard_events=[{'at':log.completed_at,'exercise_id':s.exercise_id,'effort':'hard'}
+                     for log in logs if now-timedelta(days=7)<log.completed_at<=now
+                     for s in log.sets if s.reps and s.reps>0 and s.duration_seconds is None
+                     and (log.effort=='hard' or s.effort=='hard')]
+        weekly_recovery_ids={e['exercise_id'] for e in hard_events
+                             if progression_hold(e['exercise_id'],now,hard_events)=='weekly_recovery_hold'}
+        if any(final_hard_by_day.values()) or weekly_recovery_ids:
             data['allow_increase']=False
     result = build_block_review(data, by_day, now, training_feedback, completed=completed, reached=reached)
     # A hard final lighter session is informative even when its dose is not
     # directly comparable to the earlier working phase. Do not discard it.
-    if result['draft'] and any(final_hard_by_day.values()):
+    if result['draft'] and (any(final_hard_by_day.values()) or weekly_recovery_ids):
         for di,day in enumerate(data['days']):
             for ei,item in enumerate(day['exercises']):
-                if item['exercise_id'] not in final_hard_by_day.get(day['id'],set()):
+                if item['exercise_id'] not in final_hard_by_day.get(day['id'],set()) and item['exercise_id'] not in weekly_recovery_ids:
                     continue
                 summary=result['days'][di]['exercises'][ei]
                 assigned=result['draft']['days'][di]['exercises'][ei]
-                summary.update(code='recovery',message='Последнее занятие ощущалось тяжёлым. Предлагаем меньше рабочих подходов без автоматической прибавки; уточни нагрузку по факту.')
+                summary.update(code='recovery',message=('Два тяжёлых занятия с этим движением за последние 7 дней. ' if item['exercise_id'] in weekly_recovery_ids else 'Последнее занятие ощущалось тяжёлым. ')+'Предлагаем меньше рабочих подходов без автоматической прибавки; уточни нагрузку по факту.')
                 assigned['sets']=min(assigned['sets'],max(1,item['sets']-1));assigned['planned_weights']=None
     if reached and target:
         # Seed the next goal from a real completed set, never from the old goal
@@ -1457,7 +1487,7 @@ async def start_workout(body: WorkoutLogIn, tg: dict = Depends(telegram_user), s
             planned_round=body.planned_round or next_round
             if not 1<=planned_round<=next_round:
                 raise HTTPException(422,"Этот круг ещё не назначен")
-            items=(await session.scalars(select(ProgramExercise).where(ProgramExercise.program_day_id==body.program_day_id).order_by(ProgramExercise.position))).all()
+            items=(await session.scalars(select(ProgramExercise).where(ProgramExercise.program_day_id==body.program_day_id).order_by(ProgramExercise.position).options(selectinload(ProgramExercise.exercise)))).all()
             snapshot=apply_phase(model_items(items),phase_for(phases_of(program),planned_round))
     w = WorkoutLog(user_id=user.id, **payload, client_request_id=request_id, request_fingerprint=fingerprint, planned_round=planned_round,plan_snapshot=snapshot,started_at=clock.client_time(body.started_at))
     session.add(w)
@@ -1691,7 +1721,7 @@ async def past_workout(body: PastWorkoutIn, tg: dict = Depends(telegram_user), s
         program = await session.scalar(select(Program).join(ProgramDay, ProgramDay.program_id == Program.id).where(ProgramDay.id == body.program_day_id))
         if program is None or program.owner_user_id not in (None, user.id):
             raise HTTPException(404, "День программы не найден")
-        plan_items=(await session.scalars(select(ProgramExercise).where(ProgramExercise.program_day_id==body.program_day_id).order_by(ProgramExercise.position))).all()
+        plan_items=(await session.scalars(select(ProgramExercise).where(ProgramExercise.program_day_id==body.program_day_id).order_by(ProgramExercise.position).options(selectinload(ProgramExercise.exercise)))).all()
         if phases_of(program) and program.cycle_weeks:
             progress,_=await stored_cycle(session,user,program,clock.now())
             next_round=min(program.cycle_weeks,progress['completed_by_day'].get(body.program_day_id,0)+1)

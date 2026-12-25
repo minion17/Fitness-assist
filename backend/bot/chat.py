@@ -800,13 +800,10 @@ async def next_workout(session, user: User, profile: Profile) -> ProgramDay | No
         progress, _ = await stored_cycle(session, user, program, clock.now())
         day=next((d for d in program.days if d.id == progress["next_day_id"]), None)
         if day is not None:
-            from backend.core.training_phases import phases_of,phase_for
+            from backend.core.training_phases import phases_of,phase_for,project_day
             phase=phase_for(phases_of(program),progress['completed_by_day'][day.id]+1)
             if phase:
-                from types import SimpleNamespace as Obj
-                # Project only for display, never mutate ORM plan rows.
-                return Obj(id=day.id,day_name=day.day_name,phase_label=phase['label'],items=[Obj(exercise=i.exercise,
-                    sets=max(1,i.sets+phase['set_delta']),reps=i.reps,rest_seconds=i.rest_seconds,unit=i.unit,notes=i.notes) for i in day.items])
+                return project_day(day,phase)
         return day
     ids = [d.id for d in program.days]
     last = await session.scalar(select(WorkoutLog.program_day_id).where(

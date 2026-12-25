@@ -13,6 +13,26 @@ import { MACHINE_LEVELS, MACHINES, machineAccessLabel } from './trainingMachines
 import { getExerciseGuideImage } from './KettlebellExercise'
 
 const ROLE_LABELS:Record<string,string> = {knee:"Колено / ноги",hip:"Разгибание бедра",press:"Горизонтальный жим",row:"Горизонтальная тяга",vertical_pull:"Вертикальная тяга",vertical_press:"Жим вверх",hamstrings:"Сгибание колена",core:"Корпус",biceps:"Бицепс",triceps:"Трицепс",calves:"Голень",glutes:"Ягодицы"}
+const MUSCLE_LABELS:Record<string,string>={chest:'Грудь',triceps:'Трицепс',biceps:'Бицепс',shoulders:'Плечи',quadriceps:'Квадрицепс',hamstrings:'Задняя поверхность бедра',glutes:'Ягодицы',calves:'Голени',lats:'Широчайшие','middle back':'Средняя часть спины','lower back':'Разгибатели спины',traps:'Трапеции',abdominals:'Корпус',forearms:'Предплечья',adductors:'Приводящие',abductors:'Отводящие',neck:'Шея'}
+type CalendarDose = {from:string;to:string;sessions:number;sets_by_role:Record<string,number>;total_working_sets?:number;primary_sets?:Record<string,number>;secondary_sets?:Record<string,number>;unclassified_sets?:number;phase_labels?:string[]}
+function DoseList({values,labels}:{values:Record<string,number>;labels:Record<string,string>}) {
+  return <ul>{Object.entries(values).map(([key,sets])=><li key={key}>{labels[key]??key}: {sets}</li>)}</ul>
+}
+function BlockCalendar({weeks}:{weeks:CalendarDose[]}) {
+  return <details className="intent-plan-explanation"><summary>Нагрузка по неделям</summary>
+    <p className="sub">Прогноз всего блока при выполнении по графику. Основные и вспомогательные мышцы отмечены по каталогу; эти подходы не суммируются в норму на мышцу.</p>
+    {weeks.map(w=><details className="intent-session" key={w.from}>
+      <summary>{formatTrainingDate(w.from)} – {formatTrainingDate(w.to)} · {w.sessions ? `${w.sessions} зан. · ${w.total_working_sets??Object.values(w.sets_by_role).reduce((a,b)=>a+b,0)} подх.` : 'Отдых'}</summary>
+      {w.sessions ? <div>
+        {!!w.phase_labels?.length&&<p className="sub">{w.phase_labels.join(' · ')}</p>}
+        <DoseList values={w.sets_by_role} labels={ROLE_LABELS}/>
+        {!!Object.keys(w.primary_sets??{}).length&&<><b>Основные мышцы</b><DoseList values={w.primary_sets!} labels={MUSCLE_LABELS}/></>}
+        {!!Object.keys(w.secondary_sets??{}).length&&<><b>Вспомогательные мышцы</b><DoseList values={w.secondary_sets!} labels={MUSCLE_LABELS}/></>}
+        {!!w.unclassified_sets&&<p className="sub">Без подтверждённой мышечной разметки: {w.unclassified_sets} подх.</p>}
+      </div>:<p className="sub">По выбранному графику занятий нет.</p>}
+    </details>)}
+  </details>
+}
 const GEAR: [string, string[]][] = [
   ['Штанга', ['Штанга']], ['Стойки', ['Стойки']], ['Скамья', ['Скамья']], ['EZ-гриф', ['EZ-гриф']],
   ['Гантели', ['Гантели', 'Гантель']], ['Гиря', ['Гиря', 'Гири']],
@@ -40,7 +60,7 @@ type Preview = {
   phase_plan?:TrainingPhase[]
   strength_target?: ProgramDraft["strength_target"]
   explanation: string
-  quality?: { status: "limited" | "calibration" | "ready_to_review"; calibration_exercises: number; repairs?:number; sets_per_rotation: Record<string,number>; limitations: {code:string;message:string}[]; calendar_volume?: {from:string;to:string;sessions:number;sets_by_role:Record<string,number>}[] }
+  quality?: { status: "limited" | "calibration" | "ready_to_review"; calibration_exercises: number; repairs?:number; sets_per_rotation: Record<string,number>; limitations: {code:string;message:string}[]; calendar_volume?: CalendarDose[] }
   days: { name: string; estimated_minutes: number; exercises: {
     exercise_id: number; name: string; sets: number; reps: string; rest_seconds: number; priority: boolean; planned_weights?: (number|null)[] | null; emphasis?: "work" | "light" | "volume"; role?: string; notes?: string; unit?: "reps" | "seconds"; load_step_kg?: number | null
   }[] }[]
@@ -351,13 +371,13 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
           {result.quality.calibration_exercises > 0 && <p className="sub">На первом занятии подбери комфортный вес или помощь, запиши выполненные повторы и усилие.</p>}
           <details><summary>Объём по двигательным задачам</summary><p className="sub">Рабочие подходы за все тренировки программы, не обязательно за календарную неделю.</p><ul>
           {Object.entries(result.quality.sets_per_rotation).map(([role,sets])=><li key={role}>{ROLE_LABELS[role] ?? role}: {sets}</li>)}
-        </ul>{result.quality.calendar_volume?.map(w=><div key={w.from}><b>{formatTrainingDate(w.from)} – {formatTrainingDate(w.to)} · занятий: {w.sessions}</b>
-          {w.sessions ? <ul>{Object.entries(w.sets_by_role).map(([role,sets])=><li key={role}>{ROLE_LABELS[role] ?? role}: {sets}</li>)}</ul> : <p className="sub">По выбранному графику занятий нет.</p>}</div>)}</details>
+        </ul></details>
+          {!!result.quality.calendar_volume?.length&&<BlockCalendar weeks={result.quality.calendar_volume}/>}
         </details>
       </div>}
       {!result.quality && <details className="training-intent-quality intent-plan-explanation"><summary>Как построен план</summary><p className="sub">{result.explanation} Всего занятий по плану: {result.cycle_weeks * result.days.length}. После них можно пересмотреть цель и нагрузку. Пропуск не закрывает тренировку.</p></details>}
       {result.schedule_dates?.length ? <p className="sub">Ближайшие занятия: {result.schedule_dates.map(formatTrainingDate).join(' · ')}.</p> : null}
-      {!!result.phase_plan?.length&&<details className="intent-plan-explanation"><summary>Фазы тренировочного блока</summary>{result.phase_plan.map(x=><div key={x.from_round} className="row"><div className="row-main"><b>{x.label} · круг {x.from_round}{x.to_round!==x.from_round?`–${x.to_round}`:''}</b><p className="sub">{x.description}</p></div></div>)}<p className="sub">Рабочая фаза показана ниже. Вход и облегчённый круг уменьшают число подходов; веса зависят от фактических результатов.</p></details>}
+      {!!result.phase_plan?.length&&<details className="intent-plan-explanation"><summary>Фазы тренировочного блока</summary>{result.phase_plan.map(x=><div key={x.from_round} className="row"><div className="row-main"><b>{x.label} · круг {x.from_round}{x.to_round!==x.from_round?`–${x.to_round}`:''}</b><p className="sub">{x.description}</p></div></div>)}<p className="sub">Рабочая фаза показана ниже. Вход и облегчённые круги уменьшают число подходов; силовая практика может изменить диапазон повторов. Веса зависят от фактических результатов.</p></details>}
       {result.days.map((d, index) => <details className="intent-session" key={index}>
         <summary>{d.name} · ~{d.estimated_minutes} мин</summary>
         <ul className="intent-exercise-list">{d.exercises.map((i,index) =>

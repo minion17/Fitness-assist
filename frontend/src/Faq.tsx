@@ -7,7 +7,7 @@ import { Icon, type IconName } from './icons'
 import { plural } from './plural'
 import { Offline } from './NexNote'
 
-type FaqData = { topics: { id: string; title: string }[]; items: { id: number; topic: string; q: string; a: string; src?: string }[] }
+type FaqData = { has_profile?: boolean; topics: { id: string; title: string }[]; items: { id: number; topic: string; q: string; a: string; src?: string; mine?: string | null }[] }
 
 const icons: Record<string, IconName> = {
   scale: 'target', real: 'utensils', myth: 'flame', gym: 'dumbbell',
@@ -19,14 +19,16 @@ const countQuestions = (n: number) => `${n} ${plural(n, 'вопрос', 'воп�
 
 function Question({ item, number }: { item: FaqData['items'][number]; number: number }) {
   const [open, setOpen] = useState(false)
-  const lines = item.a.split(/(?<=[.!?])\s+(?=[А-ЯЁA-Z])/u)
+  const [lead, ...lines] = item.a.split(/(?<=[.!?])\s+(?=[А-ЯЁA-Z])/u)
   return (
     <li className={open ? 'open' : undefined}>
       <button className="faq-q" aria-expanded={open} onClick={() => setOpen(!open)}>
         <em aria-hidden="true">{String(number).padStart(2, '0')}</em>
         <span>{item.q}</span><Chevron />
       </button>
-      {open && <div className="faq-a">{lines.map((line, i) => <p key={i}>{line}</p>)}
+      {open && <div className="faq-a"><p>{lead}</p>
+        {item.mine && <div className="faq-mine"><b>Для тебя</b>{item.mine}</div>}
+        {lines.map((line, i) => <p key={i}>{line}</p>)}
         {item.src && <small className="faq-src">Исследование: {item.src}</small>}</div>}
     </li>
   )
@@ -75,6 +77,7 @@ function FaqContent({ data }: { data: FaqData }) {
             {selected && <button className="link" onClick={() => setTopic('')}>Искать во всех темах</button>}
           </div>}
         </>}
+        {data.has_profile === false && <p className="sub">Заполни анкету в профиле, и в ответах появятся твои цифры.</p>}
         <p className="sub faq-disclaimer">Общая информация, а не медицинская консультация.</p>
       </div>
     </>

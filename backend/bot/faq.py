@@ -35,5 +35,6 @@ def find(text: str) -> dict | None:
     return best
 
 
-def render(item: dict) -> str:
-    return f"{item['q']}\n\n{item['a']}" + (f"\n\nИсследование: {item['src']}" if item.get("src") else "")
+def render(item: dict, mine: str | None = None) -> str:
+    """`mine`: the same answer in the person's own numbers (backend/api/faq_personal.py)."""
+    return f"{item['q']}\n\n{item['a']}" + (f"\n\n👤 Для тебя: {mine}" if mine else "") + (f"\n\nИсследование: {item['src']}" if item.get("src") else "")

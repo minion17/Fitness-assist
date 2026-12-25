@@ -1377,6 +1377,15 @@ async def month_command(message: Message) -> None:
     await message.answer(text, reply_markup=kb([app_button(button, "open=month")]))
 
 
+async def faq_text(item: dict, tg_user) -> str:
+    """A ready answer with the person's own numbers in it."""
+    from backend.api import faq_personal
+
+    async with SessionLocal() as session:
+        user, _ = await me(session, tg_user)
+        return faq.render(item, faq_personal.line(item["id"], await faq_personal.load(session, user)))
+
+
 def faq_topics() -> InlineKeyboardMarkup | None:
     topics = faq.data()["topics"]
     return kb(*[[InlineKeyboardButton(text=t["title"], callback_data=f"fq:{i}") for i, t in enumerate(topics) if i // 2 == row] for row in range((len(topics) + 1) // 2)])
@@ -1397,7 +1406,7 @@ async def faq_pick(call: CallbackQuery) -> None:
     elif a.isdigit() and int(a) < len(topics):
         mine = [i for i in items if i["topic"] == topics[int(a)]["id"]]
         if b and b[0].isdigit() and int(b[0]) < len(mine):
-            await call.message.edit_text(faq.render(mine[int(b[0])]), reply_markup=kb(
+            await call.message.edit_text(await faq_text(mine[int(b[0])], call.from_user), reply_markup=kb(
                 [InlineKeyboardButton(text="← К вопросам темы", callback_data=f"fq:{a}")], [InlineKeyboardButton(text="← Все темы", callback_data="fq:t")]))
         else:
             await call.message.edit_text(topics[int(a)]["title"], reply_markup=kb(
@@ -1492,7 +1501,7 @@ async def handle_text(message: Message, text: str, heard: bool = False) -> None:
     elif m := WEIGHT.match(text):
         await weight(message, float((m[1] or m[2]).replace(",", ".")))
     elif nex.is_question(text) and (hit := faq.find(text)):  # a ready answer: free, no AI quota
-        await message.answer(faq.render(hit), reply_markup=kb([InlineKeyboardButton(text="Все вопросы", callback_data="fq:t")]))
+        await message.answer(await faq_text(hit, message.from_user), reply_markup=kb([InlineKeyboardButton(text="Все вопросы", callback_data="fq:t")]))
     elif Settings().anthropic_api_key and nex.is_question(text):
         async with SessionLocal() as session:
             user, _ = await me(session, message.from_user)

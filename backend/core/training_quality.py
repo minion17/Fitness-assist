@@ -252,12 +252,14 @@ def calendar_quality(plan,config,today,*,catalog=None):
         for index,day in enumerate(dates):
             if first<=day<=last:
                 sessions+=1
-                number=index//len(days)+1
+                template=days[index%len(days)]
+                number=template.get("forecast_round",index//len(days)+1)
                 phase=phase_for(plan.get("phase_plan",[]),number)
                 rounds.add(number)
-                if phase:
-                    phases.add(phase["label"])
-                for e in apply_phase(days[index%len(days)]["exercises"],phase):
+                label=template.get("forecast_phase_label") or (phase["label"] if phase else None)
+                if label:
+                    phases.add(label)
+                for e in apply_phase(template["exercises"],phase):
                     total+=e["sets"]
                     role=ROLE_BY_SOURCE.get(e["source_id"])
                     if role:

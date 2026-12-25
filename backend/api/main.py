@@ -507,6 +507,23 @@ def program_day_out(day, phase=None, round_number=None):
             "exercises":items,**({"planned_round":round_number,"phase_label":phase["label"]} if phase else {})}
 
 
+@app.get("/api/programs/{program_id}/calendar")
+async def personal_program_calendar(program_id:int,tg:dict=Depends(telegram_user),session:AsyncSession=Depends(get_session)):
+    from backend.core.training_calendar_projection import remaining_calendar
+    user=await get_or_create_user(tg,session)
+    program=await session.scalar(select(Program).where(Program.id==program_id,Program.owner_user_id==user.id)
+        .options(selectinload(Program.days).selectinload(ProgramDay.items).selectinload(ProgramExercise.exercise)))
+    if program is None or not program.cycle_weeks:
+        raise HTTPException(404,"Адаптивная программа не найдена")
+    now=clock.now()
+    progress,last=await stored_cycle(session,user,program,now)
+    assignment=assignment_view(program.training_schedule,program.training_assignment_state,progress,now.date(),last) if program.training_schedule else {}
+    days=[program_day_out(d) for d in program.days]
+    catalog={i.exercise_id:i.exercise for d in program.days for i in d.items}
+    return remaining_calendar(days,program.cycle_weeks,phases_of(program),progress["completed_by_day"],
+                              program.training_schedule,now.date(),assignment.get("next_date"),catalog)
+
+
 @app.get("/api/programs")
 async def list_programs(tg: dict | None = Depends(optional_telegram_user), session: AsyncSession = Depends(get_session)):
     user = await get_or_create_user(tg, session) if tg else None

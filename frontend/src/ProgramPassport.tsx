@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useEffect,useState} from 'react'
 import {plural} from './plural'
 import { Icon } from './icons'
 import { repsLabel } from './reps'
@@ -8,12 +8,29 @@ import { GOALS as PROFILE_GOALS, type Goal } from './profile'
 import { PRIORITIES } from './TrainingFocusFields'
 import { machineAccessLabel } from './trainingMachines'
 import { getExerciseGuideImage } from './KettlebellExercise'
+import {api} from './telegram'
+import {BlockCalendar,type CalendarDose} from './TrainingCalendarVolume'
 
 function DayDetails({day,status,showStart}:{day:ProgramDay;status?:string;showStart:boolean}) {
   const [expanded,setExpanded]=useState(false)
   return <details className="passport-day" onToggle={e=>setExpanded(e.currentTarget.open)}><summary><div><strong>{day.day_name}</strong><small>{day.exercises.length} упр.{day.estimated_minutes ? ` · ≈ ${day.estimated_minutes} мин` : ''}</small></div>{status&&<span className={'passport-day-status'+(status==='Выполнено'?' is-done':status==='Следующая'?' is-next':'')}>{status}</span>}<span className="passport-chevron" aria-hidden="true">⌄</span></summary>
     {expanded&&<ol className="passport-exercises">{day.exercises.map((e,i)=>{const image=getExerciseGuideImage(e.name);return <li key={e.exercise_id+'-'+i}>{image?<img src={image} alt="" loading="lazy"/>:<span className="passport-exercise-fallback"><Icon name="dumbbell"/></span>}<div><b>{e.name}</b><small>{e.sets} × {repsLabel(e.reps)}{e.unit==='seconds'?' сек':''} · отдых {e.rest_seconds} с</small>{showStart&&e.planned_weights?.some(x=>x!=null)&&<small>Старт: {e.planned_weights.map(w=>w==null?'—':w+' кг').join(' / ')}</small>}{e.notes&&<small>{e.notes}</small>}</div></li>})}</ol>}
   </details>
+}
+
+function SavedCalendar({program}:{program:Program}) {
+  const [ready,setReady]=useState<{key:string;weeks:CalendarDose[]}|null>(null)
+  const key=JSON.stringify([program.id,program.cycle?.completed_by_day,program.schedule?.next_date])
+  const enabled=!!program.is_personal&&!!program.schedule&&!!program.cycle
+  useEffect(()=>{
+    if(!enabled)return
+    let active=true
+    api<{weeks:CalendarDose[]}>(`/api/programs/${program.id}/calendar`).then(r=>{
+      if(active&&Array.isArray(r?.weeks))setReady({key,weeks:r.weeks})
+    }).catch(()=>{})
+    return ()=>{active=false}
+  },[key,enabled,program.id])
+  return enabled&&ready?.key===key&&ready.weeks.length>0?<BlockCalendar weeks={ready.weeks} remaining/>:null
 }
 
 export default function ProgramPassport({program,title,onSchedule}:{program:Program;title:string;onSchedule?:()=>void}) {
@@ -26,6 +43,8 @@ export default function ProgramPassport({program,title,onSchedule}:{program:Prog
   const completed=cycle?.completed_rounds??0
   const numberRounds=cycle?.weeks??request?.cycle_weeks??0
   const count=program.days.length
+  const prescribedTotal=count*numberRounds
+  const doneSessions=cycle?Math.min(prescribedTotal,cycle.completed_by_day?Object.values(cycle.completed_by_day).reduce((a,b)=>a+b,0):completed*count):0
   const equipment=request ? [...request.equipment.filter(x=>!(x==='Гири'&&request.equipment.includes('Гиря')||x==='Гантель'&&request.equipment.includes('Гантели'))),machineAccessLabel(request.machine_access)].filter(Boolean).join(', ') : ''
   const volume=Object.entries(program.training_context?.quality?.sets_per_rotation??{}).filter(([,sets])=>sets>0)
   const roles:Record<string,string>={knee:'Ноги · колено',hip:'Задняя цепь',press:'Горизонтальный жим',row:'Горизонтальная тяга',vertical_pull:'Вертикальная тяга',vertical_press:'Жим вверх',hamstrings:'Задняя поверхность бедра',core:'Корпус',glutes:'Ягодицы',biceps:'Бицепс',triceps:'Трицепс',calves:'Голень'}
@@ -41,13 +60,14 @@ export default function ProgramPassport({program,title,onSchedule}:{program:Prog
       {program.training_context?.origin==='verified_review'&&<p className="sub">Блок сформирован на основе записанных подходов предыдущего блока.</p>}
       {program.training_context?.origin==='legacy_unverified'&&<p className="sub">План прежней версии. Пересобери его для новой проверки.</p>}
       {volume.length>0&&<details className="passport-volume"><summary>{program.phase_prescriptions?.length?'Нагрузка в рабочей фазе':'Нагрузка за круг'} <span aria-hidden="true">⌄</span></summary><dl>{volume.map(([role,sets])=><div key={role}><dt>{roles[role]??role}</dt><dd>{sets} {plural(sets,'подход','подхода','подходов')}</dd></div>)}</dl></details>}
+      <SavedCalendar program={program}/>
       {!!program.training_context?.quality?.limitations.length&&<div className="passport-limits"><b>Ограничения</b><ul>{program.training_context.quality.limitations.map((x,i)=><li key={x.code+i}>{x.message}</li>)}</ul></div>}
     </section>
     <section className="passport-section"><h3 className="program-section-title">3. <em>{numberRounds?'Циклы и тренировки':'Тренировки программы'}</em></h3>
       {program.schedule&&<div className="passport-schedule"><div><b>{scheduleLabel(program.schedule.kind)}</b>{program.schedule.next_date&&<small>Следующее занятие {formatTrainingDate(program.schedule.next_date)}</small>}</div>{onSchedule&&<button type="button" className="link" onClick={onSchedule}>Изменить график</button>}</div>}
       {numberRounds>0 ? <><p className="sub">Один круг — все тренировки программы. Следующий круг начинается после их выполнения; при сменном графике он может длиться не одну неделю. Вес корректируется по записанным результатам.</p>
         {!!(cycle?.partial_sessions||cycle?.substituted_sessions)&&<p className="sub">{cycle?.partial_sessions?`Частично выполненных тренировок: ${cycle.partial_sessions}. `:''}{cycle?.substituted_sessions?`Тренировок с заменой: ${cycle.substituted_sessions}. `:''}Они сохранены в дневнике, но не засчитаны как полное выполнение исходного плана.</p>}
-        {cycle&&<div className="passport-progress"><b>{completed} из {numberRounds}</b><span>кругов завершено</span><div role="progressbar" aria-label="Завершённые круги" aria-valuemin={0} aria-valuemax={numberRounds} aria-valuenow={completed}><i style={{width:`${Math.min(100,completed/numberRounds*100)}%`}}/></div></div>}
+        {cycle&&<div className="passport-progress"><p className="sub">Выполнено назначений: {doneSessions} из {prescribedTotal} · {prescribedTotal?Math.round(doneSessions/prescribedTotal*100):0}%</p><b>{completed} из {numberRounds}</b><span>кругов завершено</span><div role="progressbar" aria-label="Завершённые круги" aria-valuemin={0} aria-valuemax={numberRounds} aria-valuenow={completed}><i style={{width:`${Math.min(100,completed/numberRounds*100)}%`}}/></div></div>}
         <div className="passport-rounds">{Array.from({length:numberRounds},(_,i)=>{const n=i+1;const done=n<=completed;const current=!!cycle&&n===completed+1;const phase=program.phase_prescriptions?.find(x=>x.from_round<=n&&x.to_round>=n);return <details key={n} className={'passport-round'+(current?' is-current':'')} open={current || !cycle&&n===1}>
           <summary aria-label={`Круг ${n}`}><b aria-hidden="true">{`${n}.`}</b><div><strong>{phase?.label??'Круг'}</strong><small>{done?'Завершён':current?'Текущий':`${count} ${plural(count,'тренировка','тренировки','тренировок')} · впереди`}</small></div><span className="passport-chevron" aria-hidden="true">⌄</span></summary>
           {phase&&<p className="sub">{phase.description}</p>}

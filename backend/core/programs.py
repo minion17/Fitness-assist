@@ -16,6 +16,27 @@ EQUIPMENT = {
 }
 ALWAYS_AVAILABLE = {"Собственный вес", "Коврик"}
 LEVELS = ["beginner", "intermediate", "advanced"]
+# Old questionnaire cannot confirm equipment, weighted capacity or a muscle specialization.
+# These remain visible in the stock library for an explicit, informed manual choice.
+MANUAL_SPECIALTIES = {
+    "Стритлифтинг · силовой блок", "Спина · продвинутый акцент",
+    "Плечи · продвинутый акцент", "Ягодицы · продвинутый акцент",
+    "Троеборье · продвинутый силовой блок",
+}
+
+
+def compatible_ability(program, profile) -> bool:
+    for day in program.days:
+        for item in day.items:
+            sid = getattr(item.exercise, "source_id", None)
+            if sid in {"Parallel_Bar_Dip", "Weighted_Pull_Ups"}:
+                return False  # legacy profile cannot confirm dips or added-load capability
+            if sid == "Pullups":
+                capacity = {"1_5": 1, "6_10": 6, "gt10": 11}.get(getattr(profile, "pullups", None), 0)
+                upper = max(map(int, re.findall(r"\d+", str(item.reps))), default=500)
+                if upper + 2 > capacity or (getattr(item, "notes", None) or "").startswith("Дополнительный вес:"):
+                    return False
+    return True
 
 
 def score_program(program, experience: str | None, equipment: list[str] | None, sessions: int | None, goal: str | None = None, minutes: int | None = None) -> tuple[float, list[str]]:
@@ -65,6 +86,8 @@ def estimate_day_minutes(day) -> int:
         work = upper if getattr(item, "unit", "reps") == "seconds" or "сек" in str(item.reps) else upper * 3
         sides = 2 if re.search(r"на каждую (?:сторону|руку|ногу)|в каждую сторону",getattr(item,"notes",None) or "",re.I) else 1
         seconds += item.sets * work * sides + max(0, item.sets - 1) * item.rest_seconds + 60
+        if (getattr(item, "notes", None) or "").startswith("Дополнительный вес:"):
+            seconds += 240  # progressive warmup / loading setup for each added-load movement
     return round(seconds / 60)
 
 
@@ -118,7 +141,8 @@ def recommend(programs, profile) -> dict | None:
     # An accessory module cannot replace a balanced weekly program.
     level_limit = LEVELS.index(level) if level in LEVELS else 0
     eligible = [p for p in programs if not p.name.startswith("Модуль ·") and p.name not in {"Гиря · хват и кисти", "Гиря · динамика и техника", "Турник · первые подтягивания"} and p.days_per_week >= 2
-                and p.level in LEVELS and LEVELS.index(p.level) <= level_limit and compatible_program(p, profile.equipment)]
+                and p.name not in MANUAL_SPECIALTIES and p.level in LEVELS and LEVELS.index(p.level) <= level_limit
+                and compatible_program(p, profile.equipment) and compatible_ability(p, profile)]
     if not eligible:
         return None
     # A stock template cannot silently change the requested weekly schedule or time.

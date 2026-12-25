@@ -1,7 +1,7 @@
 // A workout written in afterwards (no phone in the gym): a day of the program, today or yesterday, when and how long, and
 // its sets prefilled from the plan. The server keeps it for progress and the coach; XP is half (backend past_workout).
 import { useState } from 'react'
-import { usesWeight, weightLabel } from './exerciseLoad'
+import { explicitAddedLoad, usesWeight, weightLabel } from './exerciseLoad'
 import { haptic } from './haptics'
 import { plural } from './plural'
 import { api, postJson } from './telegram'
@@ -39,6 +39,9 @@ export default function PastWorkout({ program, dayId, onDone, onClose }: { progr
   }] : []))
 
   async function save() {
+    if (rows.some((r,ei)=>explicitAddedLoad(day.exercises[ei]) && r.some(x=>num(x.reps)>0 && (!x.weight.trim() || !Number.isFinite(Number(x.weight.replace(',', '.'))) || Number(x.weight.replace(',', '.'))>500)))) {
+      setError('Укажи фактический дополнительный вес: 0 кг, если без груза');return
+    }
     if (program.goal==='nextly_adaptive_v1' && rows.some((r,ei)=>usesWeight(day.exercises[ei]) && !setup(ei) && r.some(x=>num(x.reps)>0 && !x.weight.trim()))) {
       setError('Укажи фактический рабочий вес или убери подход без записи');return
     }

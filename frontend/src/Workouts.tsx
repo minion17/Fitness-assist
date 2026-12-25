@@ -15,7 +15,7 @@ import ProgramPassport from './ProgramPassport'
 import { ProgramCatalogCard, ProgramGroupPoster, GroupMark, PROGRAM_GROUPS, CatalogBack, type GroupKey, PosterPhoto, isProgramModule, programPhoto, programFrequency, matchesProgram } from './programCatalogPoster'
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { repsLabel } from './reps'
-import { exerciseLoad, usesWeight, weightLabel } from './exerciseLoad'
+import { exerciseLoad, explicitAddedLoad, usesWeight, weightLabel } from './exerciseLoad'
 import WorkoutSummary from './WorkoutSummary'
 import WorkoutSyncNotice from './WorkoutSyncNotice'
 import ExerciseEffort, {type RatedExercise} from './ExerciseEffort'
@@ -252,7 +252,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
         <summary><strong>{day.day_name}</strong><span>{day.exercises.length} упр. <Chevron /></span></summary>
         <div>{day.exercises.map((exercise, index) => {
           const canOpen = hasExerciseGuide(exercise.name)
-          const info = <><ExerciseThumbnail name={exercise.name} index={index} /><span className="ready-exercise-main"><strong>{exercise.name}</strong><small>{exercise.sets} × {repsLabel(exercise.reps)}{exercise.unit === 'seconds' ? ' с' : ' повт.'} · отдых {exercise.rest_seconds} с</small></span>{canOpen && <span className="ready-exercise-arrow" aria-hidden="true"><Chevron dir="right" /></span>}</>
+          const info = <><ExerciseThumbnail name={exercise.name} index={index} /><span className="ready-exercise-main"><strong>{exercise.name}</strong><small>{exercise.sets} × {repsLabel(exercise.reps)}{exercise.unit === 'seconds' ? ' с' : ' повт.'} · отдых {exercise.rest_seconds} с{explicitAddedLoad(exercise)?' · доп. вес вручную':''}</small></span>{canOpen && <span className="ready-exercise-arrow" aria-hidden="true"><Chevron dir="right" /></span>}</>
           return canOpen
             ? <button className="ready-exercise-row" key={index} onClick={() => setGuideExercise(exercise)} aria-label={`Открыть ${exercise.name}`}>{info}</button>
             : <div className="ready-exercise-row" key={index}>{info}</div>
@@ -587,7 +587,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
       if (program.goal === 'nextly_adaptive_v1') return // don't apply legacy load guesses to the pilot
       // empty weight fields take last time's weight for the same set (or the last set done)
       setSets((prev) => prev.map((row, ei) => {
-        if (bandAssisted(day.exercises[ei])) return row
+        if (bandAssisted(day.exercises[ei]) || explicitAddedLoad(day.exercises[ei])) return row
         const entry = r[day.exercises[ei].exercise_id], done = entry?.sets
         // every set hit the top last time: a bit heavier — not after a short night; a plateau: a lighter day
         const up = today?.short_sleep ? null : nextWeight(done, day.exercises[ei].reps, entry?.effort, day.exercises[ei].sets)
@@ -633,6 +633,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
     if (skill && (!/^\d{1,3}$/.test(s.assistance?.trim() ?? '') || Number(s.assistance)<1 || Number(s.assistance)>300)) return setError('Укажи расстояние до стены или высоту опоры в сантиметрах')
     if (program.goal === 'nextly_adaptive_v1' && assisted && !s.assistance?.trim()) return setError('Укажи резинку и положение опоры для сравнения нагрузки')
     if (program.goal === 'nextly_adaptive_v1' && !assisted && exerciseLoad(day.exercises[ei]) === 'external' && !s.weight.trim()) return setError('Укажи фактический рабочий вес в кг, прежде чем сохранять подход')
+    if (explicitAddedLoad(day.exercises[ei]) && !s.weight.trim()) return setError('Укажи фактический дополнительный вес: 0 кг, если без груза')
     const weight = !assisted && usesWeight(day.exercises[ei]) && s.weight ? Number(s.weight.replace(',', '.')) : 0
     if (!Number.isInteger(reps) || reps <= 0 || reps > (timed ? 86400 : 500)) return setError(timed ? 'Время: укажи секунды' : 'Повторы: целое число от 1 до 500')
     if (!Number.isFinite(weight) || weight < 0 || weight > 500) return setError('Вес: от 0 до 500 кг')
@@ -853,7 +854,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
               </div>}
               {activeRest && activeRest.ei!==ei && <small className="session-rest-source">Отдых после: {day.exercises[activeRest.ei]?.name??'предыдущего упражнения'}</small>}
             </div>
-            {program.goal === 'nextly_adaptive_v1' && e.notes && <p className="sub session-calibration-note">{e.notes}</p>}
+            {(program.goal === 'nextly_adaptive_v1' || explicitAddedLoad(e)) && e.notes && <p className="sub session-calibration-note">{e.notes}</p>}
             {e.superset && !timed && <small className="sub">{program.name.startsWith('Гиря ·') ? 'Круг' : 'Суперсет'} {e.superset}</small>}
 
             {swapped[ei] && <small className="sub">На сегодня вместо «{planned.exercises[ei].name}»</small>}
@@ -868,11 +869,11 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
               <small className="sub">Только если уверен в чистом повторе после разминки. Не получилось — верни резинку.</small></>}
             {last[e.exercise_id]?.sets.length ? <PreviousWorkoutSets date={last[e.exercise_id].date} sets={last[e.exercise_id].sets}
               weighted={weighted} loadLabel={weightLabel(e)} assisted={bandAssisted(e)} support={Boolean(skill)}/> : null}
-            {weighted && !bandAssisted(e) && program.goal !== 'nextly_adaptive_v1' && (nextWeight(last[e.exercise_id]?.sets, e.reps, last[e.exercise_id]?.effort, e.sets) ? (diary?.short_sleep
+            {weighted && !bandAssisted(e) && !explicitAddedLoad(e) && program.goal !== 'nextly_adaptive_v1' && (nextWeight(last[e.exercise_id]?.sets, e.reps, last[e.exercise_id]?.effort, e.sets) ? (diary?.short_sleep
               ? <div className="session-up">Ты спал меньше 6 часов — сегодня без прибавки, держим вес прошлой тренировки.</div>
               : <div className="session-up">Все подходы были по {e.reps.match(/\d+/g)?.pop()} — сегодня попробуй {String(nextWeight(last[e.exercise_id]?.sets, e.reps, last[e.exercise_id]?.effort, e.sets)).replace('.', ',')} кг</div>
             ) : advice(last[e.exercise_id], e.reps) && <div className="session-up">{advice(last[e.exercise_id], e.reps)}</div>)}
-            {weighted && !bandAssisted(e) && !timed && !sets[ei].some((x) => x.saved) && warmup(Number(sets[ei][0]?.weight.replace(',', '.'))).length > 0 &&
+            {weighted && !bandAssisted(e) && !explicitAddedLoad(e) && !timed && !sets[ei].some((x) => x.saved) && warmup(Number(sets[ei][0]?.weight.replace(',', '.'))).length > 0 &&
               <div className="sub session-warmup">Разминка перед рабочим весом: {warmup(Number(sets[ei][0].weight.replace(',', '.'))).map((w) => `${String(w.weight).replace('.', ',')} кг × ${w.reps}`).join(', ')}</div>}
           </div>
           {timed ? <>
@@ -897,8 +898,8 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
                     <input aria-label="Опора следующего подхода, см" inputMode="numeric" maxLength={3} placeholder="см" value={s.assistance??''}
                       onChange={event=>update(ei,si,{assistance:event.target.value})} /><i>см</i>
                   </label>}
-                {program.goal === 'nextly_adaptive_v1' && !bandAssisted(e) && exerciseLoad(e)==='external' &&
-                  <label className="sub input-wrap">Рабочий вес
+                {(explicitAddedLoad(e) || (program.goal === 'nextly_adaptive_v1' && !bandAssisted(e) && exerciseLoad(e)==='external')) &&
+                  <label className="sub input-wrap">{explicitAddedLoad(e)?'Доп. вес':'Рабочий вес'}
                     <input aria-label="Вес следующего подхода, кг" inputMode="decimal" placeholder="кг" value={s.weight}
                       onChange={event=>update(ei,si,{weight:event.target.value})} />
                     <i>кг</i>

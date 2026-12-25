@@ -188,3 +188,20 @@ test('passport shows actual different set prescriptions across phases, not repea
  expect(await within(round1).findByText(/2 × 6[–-]8/)).toBeTruthy()
  expect(await within(round2).findByText(/3 × 6[–-]8/)).toBeTruthy()
 })
+
+test('streetlifting stock picker exposes prerequisite before selection and keeps it outside starter suggestions',async()=>{
+ const {demoPrograms}=await import('./demoPrograms')
+ const p=demoPrograms.find(p=>p.name==='Стритлифтинг · силовой блок')!
+ const select=vi.fn()
+ render(<Workouts programs={[p]} logs={[]} programId={null} onSelectProgram={select} canEdit={false} onChanged={()=>{}}/>)
+ expect(screen.queryByRole('region',{name:'С чего начать'})).toBeNull()
+ fireEvent.click(screen.getByRole('button',{name:'Программы'}))
+ fireEvent.click(screen.getByRole('button',{name:'Для опытных'}))
+ fireEvent.click(screen.getByRole('button',{name:'Посмотреть тренировки'}))
+ expect(screen.getByText(/не менее 10 строгих подтягиваний/)).toBeTruthy()
+ expect(screen.getByText(/пояс для отягощений/)).toBeTruthy()
+ expect(screen.getAllByText(/доп. вес вручную/)).toHaveLength(4)
+ expect(select).not.toHaveBeenCalled()
+ fireEvent.click(screen.getByRole('button',{name:'Выбрать программу'}))
+ expect(select).toHaveBeenCalledWith(p.id)
+})

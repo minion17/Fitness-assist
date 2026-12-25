@@ -7,12 +7,11 @@ import { Icon, type IconName } from './icons'
 import { plural } from './plural'
 import { Offline } from './NexNote'
 
-type FaqData = { topics: { id: string; title: string }[]; items: { id: number; topic: string; q: string; a: string }[] }
+type FaqData = { topics: { id: string; title: string }[]; items: { id: number; topic: string; q: string; a: string; src?: string }[] }
 
 const icons: Record<string, IconName> = {
-  muscle: 'kettlebell', fat: 'flame', food: 'utensils', train: 'dumbbell',
-  rest: 'moon', water: 'drop', start: 'leaf', habit: 'target', app: 'sparkles',
-  cardio: 'heart', products: 'apple', body: 'profile',
+  scale: 'target', real: 'utensils', myth: 'flame', gym: 'dumbbell',
+  pause: 'leaf', energy: 'moon', head: 'heart', inside: 'sparkles',
 }
 const norm = (s: string) => s.toLowerCase().replace(/ё/g, 'е').trim()
 const topicTitle = (s: string) => s.replace(/^[^\p{L}\p{N}]+/u, '')
@@ -27,7 +26,8 @@ function Question({ item, number }: { item: FaqData['items'][number]; number: nu
         <em aria-hidden="true">{String(number).padStart(2, '0')}</em>
         <span>{item.q}</span><Chevron />
       </button>
-      {open && <div className="faq-a">{lines.map((line, i) => <p key={i}>{line}</p>)}</div>}
+      {open && <div className="faq-a">{lines.map((line, i) => <p key={i}>{line}</p>)}
+        {item.src && <small className="faq-src">Исследование: {item.src}</small>}</div>}
     </li>
   )
 }

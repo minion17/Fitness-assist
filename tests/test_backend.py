@@ -2413,9 +2413,9 @@ def test_bot_faq_topics_questions_answer_and_free_text(client, seeded):
     assert len(topics) >= 8 and topics[0].callback_data == "fq:0"
     client.portal.call(chat.faq_pick, FakeCall(tg_id, "fq:0", log))
     text, markup = log[-1]
-    assert "Набор массы" in text and buttons_of(markup)[0].callback_data == "fq:0:0" and buttons_of(markup)[-1].callback_data == "fq:t"
+    assert "Весы" in text and buttons_of(markup)[0].callback_data == "fq:0:0" and buttons_of(markup)[-1].callback_data == "fq:t"
     client.portal.call(chat.faq_pick, FakeCall(tg_id, "fq:0:0", log))
-    assert "профицит" in log[-1][0] and [b.callback_data for b in buttons_of(log[-1][1])] == ["fq:0", "fq:t"]
+    assert "11 500 ккал" in log[-1][0] and [b.callback_data for b in buttons_of(log[-1][1])] == ["fq:0", "fq:t"]
     client.portal.call(chat.faq_pick, FakeCall(tg_id, "fq:99:99", log))  # stale or forged buttons do nothing
     client.portal.call(chat.any_text, FakeMsg(tg_id, "Как набрать массу?", log))
     assert log[-1][0].startswith("Как набрать мышечную массу?") and buttons_of(log[-1][1])[0].callback_data == "fq:t"

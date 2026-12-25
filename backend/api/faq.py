@@ -9,5 +9,4 @@ router = APIRouter(prefix="/api")
 
 @router.get("/faq")
 async def get_faq(tg: dict = Depends(telegram_user)):
-    d = faq.data()
-    return {"topics": d["topics"], "items": [{k: i[k] for k in ("id", "topic", "q", "a")} for i in d["items"]]}
+    return {"topics": faq.data()["topics"], "items": [{k: i[k] for k in ("id", "topic", "q", "a", "src") if k in i} for i in faq.shown()]}

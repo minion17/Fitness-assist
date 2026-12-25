@@ -1390,7 +1390,7 @@ async def faq_cmd(message: Message) -> None:
 @router.callback_query(F.data.startswith("fq:"))
 async def faq_pick(call: CallbackQuery) -> None:
     """fq:t - the topics; fq:<topic> - its questions; fq:<topic>:<n> - one answer."""
-    topics, items = faq.data()["topics"], faq.data()["items"]
+    topics, items = faq.data()["topics"], faq.shown()
     _, a, *b = call.data.split(":")
     if a == "t":
         await call.message.edit_text("О чём хочешь узнать? Выбери тему или просто напиши вопрос.", reply_markup=faq_topics())

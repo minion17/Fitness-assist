@@ -9,7 +9,8 @@ def test_faq_content_is_complete_and_consistent():
     d = faq.data()
     items, topics = d["items"], {t["id"] for t in d["topics"]}
     assert len(items) >= 50 and len(topics) >= 8
-    assert len({i["id"] for i in items}) == len(items) and {i["topic"] for i in items} == topics
+    assert len({i["id"] for i in items}) == len(items) and {i["topic"] for i in faq.shown()} == topics
+    assert all(len(i["q"]) <= 60 for i in faq.shown())  # a button in the chat holds no more
     for i in items:
         assert i["q"].endswith("?") and 100 < len(i["a"]) < 700 and "<" not in i["a"] + i["q"]  # one message, plain text
         assert i["keys"] and all(k == k.lower() and len(k) >= 5 for k in i["keys"]), i["q"]
@@ -22,6 +23,7 @@ def test_faq_finds_the_right_answer_and_leaves_the_rest_to_nex():
     assert faq.find("сколько белка мне надо в день") is q["Сколько белка нужно, чтобы расти?"]
     assert faq.find("Почему вес стоит на месте уже две недели?") is q["Почему вес стоит на месте?"]
     assert faq.find("помогает ли креатин") is q["Помогает ли креатин?"]
+    assert faq.find("я простыл, можно тренироваться?") is q["Простыл. Тренироваться или лежать?"]
     assert faq.find("чем заменить гречку?") is None and faq.find("как дела?") is None and faq.find("что приготовить на ужин") is None
 
 
@@ -45,5 +47,6 @@ def test_faq_api_serves_topics_and_answers(client, seeded):
     r = client.get("/api/faq", headers=h)
     assert r.status_code == 200
     d = r.json()
-    assert len(d["items"]) >= 100 and {i["topic"] for i in d["items"]} <= {t["id"] for t in d["topics"]} and "keys" not in d["items"][0]
+    assert 40 <= len(d["items"]) < len(faq.data()["items"]) and "Как похудеть?" not in {i["q"] for i in d["items"]}  # the textbook ones only answer in the chat
+    assert any(i.get("src") for i in d["items"]) and {i["topic"] for i in d["items"]} <= {t["id"] for t in d["topics"]} and "keys" not in d["items"][0]
     assert client.get("/api/faq").status_code in (401, 403)

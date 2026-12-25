@@ -1,6 +1,6 @@
 """Ready answers to the questions people ask most («как набрать массу?»), from content/faq/faq.json.
 They cost nothing: a free-text question that matches one is answered here before Nex (and its daily AI quota) is asked.
-/faq lists them by topic. Edit the JSON to change or add an answer: `keys` are lower-case pieces of the words a person types."""
+/faq and the app list them by topic, except `basic` ones («как похудеть?»): those only answer a typed question. Edit the JSON to change or add an answer: `keys` are lower-case pieces of the words a person types."""
 import json
 import re
 from functools import cache
@@ -13,6 +13,11 @@ MIN_SCORE = 5  # the length of the keys that matched; a lone short word never an
 @cache
 def data() -> dict:
     return json.loads(PATH.read_text(encoding="utf-8"))
+
+
+def shown() -> list[dict]:
+    """What a person browses: the questions worth opening, not the textbook ones."""
+    return [i for i in data()["items"] if not i.get("basic")]
 
 
 def norm(text: str) -> str:
@@ -31,4 +36,4 @@ def find(text: str) -> dict | None:
 
 
 def render(item: dict) -> str:
-    return f"{item['q']}\n\n{item['a']}"
+    return f"{item['q']}\n\n{item['a']}" + (f"\n\nИсследование: {item['src']}" if item.get("src") else "")

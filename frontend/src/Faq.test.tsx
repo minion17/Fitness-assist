@@ -8,7 +8,7 @@ afterEach(() => vi.restoreAllMocks())
 test('FAQ page: topics filter the questions, search narrows them, a tap shows the answer', async () => {
   vi.spyOn(tg, 'api').mockResolvedValue({
     topics: [{ id: 'a', title: 'Набор' }, { id: 'b', title: 'Сон' }],
-    items: [{ id: 1, topic: 'a', q: 'Сколько белка?', a: 'Около 2 г на кг.' }, { id: 2, topic: 'b', q: 'Сколько спать?', a: '7–9 часов.' }],
+    items: [{ id: 1, topic: 'a', q: 'Сколько белка?', a: 'Около 2 г на кг.', src: 'Sports Medicine, 2022' }, { id: 2, topic: 'b', q: 'Сколько спать?', a: '7–9 часов.' }],
   })
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
   const back = vi.fn()
@@ -32,6 +32,7 @@ test('FAQ page: topics filter the questions, search narrows them, a tap shows th
   expect(screen.queryByText('Сколько спать?')).toBeNull()
   fireEvent.click(screen.getByText('Сколько белка?'))
   await waitFor(() => expect(screen.getByText('Около 2 г на кг.')).toBeTruthy())
+  expect(screen.getByText('Исследование: Sports Medicine, 2022')).toBeTruthy()
   const question = screen.getByRole('button', { name: 'Сколько белка?' })
   expect(question.getAttribute('aria-expanded')).toBe('true')
   fireEvent.click(question)

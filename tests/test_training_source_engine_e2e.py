@@ -83,7 +83,9 @@ def test_preview_save_log_prescribe_and_finish_without_rewriting_history(client,
     exercise_day(b, 1, max(1,b_low-1), 42.5, b_count, "hard")
     def target(day):
         return next(f for f in read("GET", f"/api/programs/{pid}/days/{day}/feedback") if f["exercise_id"] == bench)
-    assert target(a)["next_target"] == {"weight_kg": 52.5, "reps": [a_low]*a_count}
+    # The hard recent exposure on B vetoes an increase on A, even if A was easy.
+    assert target(a)["code"] == "recent_hard_hold"
+    assert target(a)["next_target"] == {"weight_kg": 50, "reps": [a_high]*a_count}
     assert target(b)["next_target"] == {"weight_kg": 40, "reps": [b_low]*b_count}
     assert client.get(f"/api/programs/{pid}/days/{a}/feedback",headers=other).status_code == 404
 

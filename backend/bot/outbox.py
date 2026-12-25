@@ -100,11 +100,14 @@ async def send_report(bot, session, m) -> None:
 
     from backend.api.report import gather
     from backend.bot.report import render
+    from backend.database.models import ClientIntake
 
     user = await session.get(User, m.user_id)
     clock.use_tz(user.device_tz)
     try:
-        data = await gather(session, user, int(m.text))
+        # a coach gets allergies and injuries only if the client shared the health questionnaire
+        intake = await session.get(ClientIntake, user.id)
+        data = await gather(session, user, int(m.text), health=m.telegram_id == user.telegram_id or bool(user.health_consent_at and intake and intake.share_with_coach))
     finally:
         clock.use_tz(None)
     pdf = await asyncio.to_thread(render, data)
@@ -146,7 +149,7 @@ async def send_export(bot, session, m) -> None:
     finally:
         clock.use_tz(None)
     await bot.send_document(m.telegram_id, BufferedInputFile(data, f"nextly-{clock.today():%Y-%m-%d}.zip"),
-                            caption="📦 Все твои записи: питание, вес и замеры, вода, тренировки — в таблицах CSV (открываются в Excel и Google Таблицах).")
+                            caption="📦 Все твои данные: анкета, питание, вес и замеры, вода, сон, привычки, тренировки, согласия. Таблицы CSV открываются в Excel и Google Таблицах. В файле есть личное, не пересылай его незнакомым.")
 
 
 async def send_plan(bot, session, m) -> None:

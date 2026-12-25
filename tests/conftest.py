@@ -11,6 +11,7 @@ os.environ.setdefault("DATABASE_URL", "postgresql+asyncpg://fitness:fitness@loca
 os.environ["BOT_TOKEN"] = "123456:TEST-TOKEN"
 os.environ["OFF_SYNC"] = "false"  # no network in tests
 os.environ["BACKUPS"] = "false"
+os.environ["HEALTH_KEY"] = "dGVzdC1rZXktdGVzdC1rZXktdGVzdC1rZXktMTIzNDU="  # the whole suite runs with health data encrypted
 os.environ["WEBAPP_URL"] = "https://example.test"
 
 import pytest

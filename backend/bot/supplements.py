@@ -12,11 +12,11 @@ from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMar
 from pydantic import ValidationError
 from sqlalchemy import select
 
+from backend.api import legal
 from backend.api.health_diary import MAX_PLANS, SLOTS, SupplementIn
 from backend.bot import nex, tidy
 from backend.bot.chat import BTN_SUPPS, edit, kb, labels, me
 from backend.core import clock
-from backend.core.config import settings
 from backend.database.db import SessionLocal
 from backend.database.models import HealthDiaryRecord
 
@@ -151,7 +151,7 @@ async def show(message: Message, items: list[dict], note: str = "") -> None:
 
 async def ask_consent(message: Message) -> None:
     """In reply to the person's message: after «Согласен» the list they typed is saved without typing it again."""
-    link = f'\n\n<a href="{settings.privacy_url}">Политика конфиденциальности</a>' if settings.privacy_url else ""
+    link = f'\n\n<a href="{url}">Политика конфиденциальности</a>' if (url := legal.privacy_url()) else ""
     await message.reply(CONSENT + link, parse_mode="HTML", reply_markup=kb(
         [InlineKeyboardButton(text="Согласен", callback_data="sp:ok"), InlineKeyboardButton(text="Не сейчас", callback_data="sp:no")]))
 
@@ -251,6 +251,7 @@ async def tap(call: CallbackQuery) -> None:
                 row.consent_version, row.consent_id, row.consent_at = VERSION, str(uuid4()), clock.now()
                 row.labs, row.supplements, row.intakes = [], [], []
                 s.add(row)
+                legal.note(s, user, "supplements", True, VERSION)
                 await s.commit()
             asked = NEW.match((call.message.reply_to_message.text or "").strip()) if call.message.reply_to_message else None
             items, note = await add(s, user.id, asked[1]) if asked else (intakes(row), "Готово, согласие записал.")
@@ -264,6 +265,7 @@ async def tap(call: CallbackQuery) -> None:
             return
         elif what == "wipe":
             await s.delete(await record(s, user.id, lock=True))
+            legal.note(s, user, "supplements", False, VERSION)
             await s.commit()
             await call.answer()
             await edit(call, "Готово: список, отметки и согласие удалены.", None)

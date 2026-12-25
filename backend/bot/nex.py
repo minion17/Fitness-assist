@@ -48,7 +48,7 @@ async def answer(message, session, user, text: str) -> None:
     try:
         await use_quota(session, user, "nex")
     except HTTPException as e:
-        await message.answer(e.detail if e.status_code == 429 else BUSY)
+        await message.answer(e.detail if e.status_code in (403, 429) else BUSY)
         return
     data = f"Сегодня:\n{await summary_data(session, user, 'day')}\n\nНеделя:\n{await summary_data(session, user, 'week')}"
     prev = _last.get(message.chat.id)

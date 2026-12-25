@@ -3,6 +3,7 @@ from datetime import date, datetime
 from sqlalchemy import ARRAY, BigInteger, Boolean, Date, DateTime, FetchedValue, Float, ForeignKey, Index, Integer, JSON, SmallInteger, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from backend.core.sealed import SealedJSON, SealedList, SealedText
 from backend.database.db import Base
 
 
@@ -33,11 +34,25 @@ class User(Base):
     boost_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # x2 XP until then (duel win)
     consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # agreed to the data processing (152-ФЗ)
     league_tier: Mapped[int] = mapped_column(Integer, default=0, server_default="0")  # 0 Бронза … 4 Алмаз
+    consent_version: Mapped[str | None] = mapped_column(String(20))  # which texts (api/legal.py VERSION)
+    ai_consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # separately: sending food photos and diary numbers to a foreign AI
     health_consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # separately: allergies, injuries
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
+
+
+class ConsentEvent(Base):
+    """Every consent given or taken back, with the version of its text. Goes with the account."""
+    __tablename__ = "consent_events"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String(16))  # terms | main | health | ai | supplements
+    granted: Mapped[bool] = mapped_column(Boolean)
+    version: Mapped[str] = mapped_column(String(32))
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class Profile(Base):
@@ -58,11 +73,11 @@ class Profile(Base):
     equipment: Mapped[list[str] | None] = mapped_column(ARRAY(String))
     sessions_per_week: Mapped[int | None] = mapped_column(Integer)
     session_minutes: Mapped[int | None] = mapped_column(Integer)
-    allergies: Mapped[list[str] | None] = mapped_column(ARRAY(String))
+    allergies: Mapped[list[str] | None] = mapped_column(SealedList)
     meals_per_day: Mapped[int | None] = mapped_column(Integer)
     sleep_hours: Mapped[float | None] = mapped_column(Float)
     stress: Mapped[str | None] = mapped_column(String(16))
-    injury: Mapped[str | None] = mapped_column(String(16))  # None = no injuries; knees | back | shoulders | other
+    injury: Mapped[str | None] = mapped_column(SealedText)  # None = no injuries; knees | back | shoulders | other
     target_weight_kg: Mapped[float | None] = mapped_column(Float)
     weight_goal_start_kg: Mapped[float | None] = mapped_column(Float)
     weight_goal_started_on: Mapped[date | None] = mapped_column(Date)
@@ -91,7 +106,7 @@ class MealPreferences(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     days: Mapped[int] = mapped_column(Integer)
     goal: Mapped[str] = mapped_column(String(16))
-    allergies: Mapped[str] = mapped_column(Text, default="")
+    allergies: Mapped[str] = mapped_column(SealedText, default="")
     liked: Mapped[str] = mapped_column(Text, default="")
     disliked: Mapped[str] = mapped_column(Text, default="")
     budget: Mapped[int | None] = mapped_column(Integer)
@@ -116,7 +131,7 @@ class SavedMealPlan(Base):
     __tablename__ = "saved_meal_plans"
 
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
-    payload: Mapped[dict] = mapped_column(JSON, nullable=False)
+    payload: Mapped[dict] = mapped_column(SealedJSON, nullable=False)  # holds the allergies it was made for
 
 
 class XpEvent(Base):
@@ -778,7 +793,7 @@ class ClientIntake(Base):
     __tablename__ = "client_intakes"
 
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
-    data: Mapped[dict] = mapped_column(JSON, nullable=False)
+    data: Mapped[dict] = mapped_column(SealedJSON, nullable=False)
     share_with_coach: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
@@ -819,6 +834,6 @@ class HealthDiaryRecord(Base):
     consent_version: Mapped[str] = mapped_column(String(32))
     consent_id: Mapped[str] = mapped_column(String(36))
     consent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    labs: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)
-    supplements: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)
-    intakes: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)
+    labs: Mapped[list[dict]] = mapped_column(SealedJSON, nullable=False, default=list)
+    supplements: Mapped[list[dict]] = mapped_column(SealedJSON, nullable=False, default=list)
+    intakes: Mapped[list[dict]] = mapped_column(SealedJSON, nullable=False, default=list)

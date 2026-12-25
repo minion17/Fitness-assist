@@ -31,7 +31,7 @@ def bmi(weight: float | None, height_cm: int | None) -> float | None:
     return round(weight / (height_cm / 100) ** 2, 1) if weight and height_cm else None
 
 
-async def gather(session: AsyncSession, user: User, days: int) -> dict:
+async def gather(session: AsyncSession, user: User, days: int, health: bool = True) -> dict:
     """Everything the report shows, in the user's calendar (call with their zone set)."""
     from backend.api.energy import measure, slope
     from backend.api.fasting import eat_to
@@ -58,8 +58,8 @@ async def gather(session: AsyncSession, user: User, days: int) -> dict:
                   "goal": GOAL_RU.get(OLD_GOALS.get(profile.goal, profile.goal), profile.goal),
                   "activity": ACTIVITY_RU.get(profile.activity, profile.activity),
                   "target_weight": profile.target_weight_kg,
-                  "allergies": ", ".join(ALLERGY_RU.get(a, a) for a in profile.allergies or []) or None,
-                  "injury": INJURY_RU.get(profile.injury, profile.injury) if profile.injury else None,
+                  "allergies": ", ".join(ALLERGY_RU.get(a, a) for a in (profile.allergies or []) if health) or None,
+                  "injury": INJURY_RU.get(profile.injury, profile.injury) if profile.injury and health else None,
                   "training_days": len(profile.training_days or []) or None,
                   "fasting": fast and f"{fast.hours}:{24 - fast.hours}, окно питания {fast.eat_from}–{eat_to(fast)}"}
         formula = daily_targets(profile.sex, profile.birth_year, profile.height_cm, profile.weight_kg, profile.activity, profile.goal)

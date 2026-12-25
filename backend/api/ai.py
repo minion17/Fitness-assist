@@ -13,6 +13,7 @@ from backend.database.food_history import snapshot_product
 from backend.database.food_bulk import BulkFoodIn, begin_bulk, commit_bulk
 from backend.api.deps import get_or_create_user, telegram_user
 from backend.core import ai
+from backend.api import legal
 from backend.core.config import settings
 from backend.core.search import alternatives, word_start
 from backend.core.nutrition import GOAL_RU, daily_targets
@@ -45,10 +46,17 @@ def day_start(d: date) -> datetime:
     return clock.local_start(d)
 
 
+def allowed(user: User) -> bool:
+    """The AI is abroad: once the documents are published, nothing goes there without a consent of its own (152-ФЗ ст. 12)."""
+    return user.ai_consent_at is not None or not legal.ready()
+
+
 async def use_quota(session: AsyncSession, user: User, kind: str) -> None:
     """Count the request against the daily limit before calling the paid API."""
     if not settings.anthropic_api_key:
         raise HTTPException(503, "AI не настроен: добавь ANTHROPIC_API_KEY в .env")
+    if not allowed(user):
+        raise HTTPException(403, "Для этого нужно твоё согласие на передачу данных сервису ИИ: Профиль → «Данные и конфиденциальность»")
     used = await session.scalar(
         select(func.count(AiRequest.id)).where(
             AiRequest.user_id == user.id, AiRequest.created_at >= day_start(clock.today())
@@ -316,8 +324,7 @@ async def summary_data(session: AsyncSession, user: User, period: str) -> str:
         extra = [
             profile.sleep_hours and f"сон ~{profile.sleep_hours} ч",
             profile.stress and f"стресс: {STRESS_RU[profile.stress]}",
-            profile.injury and f"ограничение: {INJURY_RU[profile.injury]}",
-            profile.allergies and f"аллергии: {', '.join(ALLERGY_RU[a] for a in profile.allergies)}",
+            (profile.injury or profile.allergies) and "есть ограничения по здоровью, какие — не передаём: напомни свериться с ними, если советуешь еду или упражнения",
         ]
         if any(extra):
             lines.append("Из анкеты: " + "; ".join(x for x in extra if x) + ".")
@@ -562,7 +569,7 @@ async def menu_dishes(session: AsyncSession, user: User, image: dict) -> dict:
 async def weekly_tip(session: AsyncSession, user: User) -> str | None:
     """The week's AI summary for the Sunday bot message: today's cached one or a fresh one; None if AI is off/fails.
     Sent by the app itself, so it doesn't count against the user's daily AI limit."""
-    if not settings.anthropic_api_key:
+    if not settings.anthropic_api_key or not allowed(user):
         return None
     today = clock.today()
     cached = await session.scalar(

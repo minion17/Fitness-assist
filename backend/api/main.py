@@ -57,6 +57,7 @@ from backend.api.library import router as library_router
 from backend.api.workout_import import router as workout_import_router
 from backend.api.teams import router as teams_router
 from backend.api.faq import router as faq_router
+from backend.api import legal
 from backend.api.intake import router as intake_router
 from backend.api.feedback import router as feedback_router
 from backend.api.quick_food import product_out, validate_counted, router as quick_food_router
@@ -102,7 +103,7 @@ async def lifespan(_: FastAPI):
 
 
 log = logging.getLogger("api")
-app = FastAPI(title="Nextly API", lifespan=lifespan)
+app = FastAPI(title="Nextly API", lifespan=lifespan, **({} if settings.dev_auth else {"docs_url": None, "redoc_url": None, "openapi_url": None}))
 
 
 @app.exception_handler(Exception)
@@ -147,6 +148,10 @@ async def timing(request, call_next):
             response.headers["Vary"]=", ".join(vary)
         if request.headers.get("Authorization") or response.status_code in (401,403):
             response.headers["Cache-Control"]="private, no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Strict-Transport-Security"] = "max-age=31536000"
+    response.headers["Content-Security-Policy"] = "frame-ancestors 'self' https://*.telegram.org"  # Telegram's web version shows the app in a frame
     ms = (time.perf_counter() - started) * 1000
     if ms > SLOW_MS and request.url.path.startswith("/api/"):
         route = getattr(request.scope.get("route"), "path", None) or "unknown"
@@ -215,8 +220,8 @@ def settings_out(user: User) -> dict:
     return {"theme": user.theme, "accent": user.accent, "program_id": user.program_id,
             "boost_until": user.boost_until.isoformat() if user.boost_until and user.boost_until > clock.now() else None,
             "device_tz": user.device_tz,
-            "consent": user.consent_at is not None, "health_consent": user.health_consent_at is not None,
-            "privacy_url": settings.privacy_url or None}
+            "consent": legal.agreed(user), "health_consent": user.health_consent_at is not None, "ai_consent": user.ai_consent_at is not None,
+            "documents": legal.ready(), "privacy_url": legal.privacy_url()}
 
 
 class SettingsIn(BaseModel):
@@ -289,7 +294,7 @@ class TrainingIntakeIn(BaseModel):
 
 class ProfileIn(BaseModel):
     sex: Literal["male", "female"]
-    birth_year: int = Field(ge=date.today().year - 100, le=date.today().year - 12)
+    birth_year: int = Field(ge=date.today().year - 100, le=date.today().year - 14)  # younger only through a parent: we can't check that
     height_cm: int = Field(ge=120, le=230)
     weight_kg: float = Field(ge=30, le=300)
     activity: Literal["low", "light", "moderate", "high", "very_high"]
@@ -1733,6 +1738,7 @@ app.include_router(leagues_router)
 app.include_router(challenges_router)
 app.include_router(report_router)
 app.include_router(library_router)
+app.include_router(legal.router)
 app.include_router(workout_import_router)
 app.include_router(teams_router)
 app.include_router(account_router)

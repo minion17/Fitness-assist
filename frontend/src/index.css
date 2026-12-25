@@ -3527,3 +3527,6 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 /* Quiet emphasis in the data readout: the curve and its numerical scale are unchanged. */
 .progress-weight .chart-read b{font:italic 850 clamp(21px,5.7vw,28px)/1.1 var(--font-display);letter-spacing:-.03em;color:var(--text)}
 .progress-weight .chart-read>span{font-size:12px}
+
+/* an empty circle until ticked: a grey tick reads as a consent already given */
+.consent-check input:not(:checked) + .consent-mark svg { visibility: hidden; }

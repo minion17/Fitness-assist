@@ -1,6 +1,7 @@
 """Daily database backup with pg_dump into backups/ (the newest KEEP files are kept).
 
 Restore: pg_restore --clean --if-exists -d <database url> backups/setly-....dump
+Health data inside stays encrypted: a restore needs the same HEALTH_KEY in .env.
 shortcut: copies stay on the same computer as the database; on a server, also copy them somewhere else.
 """
 import asyncio
@@ -48,6 +49,7 @@ async def make(directory: Path = DIR) -> Path:
     if not exe:
         raise RuntimeError("pg_dump не найден: укажи путь в .env как PG_DUMP=...")
     directory.mkdir(exist_ok=True)
+    directory.chmod(0o700)  # only the service's own user reads the copies
     out = directory / f"setly-{datetime.now():%Y-%m-%d-%H%M}.dump"
     args, env = command(exe, settings.database_url, out)
     # a thread, not asyncio subprocesses: those don't work with every event loop on Windows
@@ -55,6 +57,7 @@ async def make(directory: Path = DIR) -> Path:
     if proc.returncode != 0 or not out.exists() or out.stat().st_size == 0:
         out.unlink(missing_ok=True)
         raise RuntimeError(f"pg_dump завершился с ошибкой: {proc.stderr.decode(errors='replace')[:500]}")
+    out.chmod(0o600)
     for old in sorted(directory.glob("setly-*.dump"))[:-KEEP]:
         old.unlink(missing_ok=True)
     log.info("backup saved: %s (%d KB)", out.name, out.stat().st_size // 1024)

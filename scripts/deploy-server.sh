@@ -24,6 +24,8 @@ if [ ! -f "$APP/.env" ]; then
   cp "$APP/.env.example" "$APP/.env"
   sed -i "s|^WEBAPP_URL=.*|WEBAPP_URL=https://$HOST|; s|^DATABASE_URL=.*|DATABASE_URL=postgresql+asyncpg://fitness:$PW@localhost:5432/fitness|; s|^CORS_ORIGINS=.*|CORS_ORIGINS=https://$HOST|" "$APP/.env"
 fi
+# health data in the database is encrypted with this key; made once and never replaced: without it that data can't be read
+grep -q '^HEALTH_KEY=.\+' "$APP/.env" || { sed -i '/^HEALTH_KEY=/d' "$APP/.env"; printf '\nHEALTH_KEY=%s\n' "$(openssl rand -base64 32 | tr '+/' '-_')" >> "$APP/.env"; NEW_KEY=1; }
 chmod 600 "$APP/.env"
 if ! grep -q '^BOT_TOKEN=.\+' "$APP/.env"; then
   chown -R nextly: "$APP"
@@ -51,12 +53,13 @@ if [ -f /root/restore.dump ] && [ ! -f "$APP/.restored" ]; then
     || { echo "Копия базы не загрузилась — пришли мне вывод выше."; exit 1; }
 fi
 chown -R nextly: "$APP"
+[ -d "$APP/backups" ] && chmod 700 "$APP/backups" && find "$APP/backups" -type f -exec chmod 600 {} +
 # the voice-input model (~0.5 GB, once): fetched now, not while someone waits on their first voice message
 sudo -H -u nextly timeout 900 "$APP/.venv/bin/python" -c "from faster_whisper import download_model; download_model('small')" >/dev/null 2>&1 \
   || echo "Модель голосового ввода не скачалась сейчас — скачается при первом голосовом."
 
 for svc in api bot; do
-  case $svc in api) cmd="$APP/.venv/bin/python -m uvicorn backend.api.main:app --host 127.0.0.1 --port 8000 --proxy-headers";; bot) cmd="$APP/.venv/bin/python -m backend.bot.main";; esac
+  case $svc in api) cmd="$APP/.venv/bin/python -m uvicorn backend.api.main:app --host 127.0.0.1 --port 8000 --proxy-headers --no-access-log";; bot) cmd="$APP/.venv/bin/python -m backend.bot.main";; esac
   cat > /etc/systemd/system/nextly-$svc.service <<UNIT
 [Unit]
 Description=Nextly $svc
@@ -67,6 +70,11 @@ User=nextly
 WorkingDirectory=$APP
 ExecStart=$cmd
 Restart=always
+UMask=0077
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=full
+PrivateTmp=yes
 RestartSec=5
 
 [Install]
@@ -83,4 +91,7 @@ systemctl restart nextly-api nextly-bot
 for _ in $(seq 30); do curl -fs -o /dev/null "http://127.0.0.1:8000/health" && break; sleep 2; done  # the API takes a while to start
 curl -fsS "http://127.0.0.1:8000/health" && echo && echo "Nextly работает: https://$HOST  (логи: journalctl -u nextly-api -u nextly-bot -f)" \
   || journalctl -u nextly-api -n 20 --no-pager
+[ -z "${NEW_KEY:-}" ] || echo "ВАЖНО: создан ключ шифрования данных о здоровье. Сохрани копию строки HEALTH_KEY из $APP/.env в менеджере паролей (не в чате): без неё эти данные и резервные копии не прочитать."
+for k in OPERATOR_NAME OPERATOR_ADDRESS OPERATOR_EMAIL HOSTING; do grep -q "^$k=.\+" "$APP/.env" || MISSING="${MISSING:-} $k"; done
+[ -z "${MISSING:-}" ] || echo "Юридические документы пока не опубликованы. Впиши в $APP/.env:$MISSING, затем: systemctl restart nextly-api nextly-bot"
 printf '\033[0m\n'; stty sane 2>/dev/null || true  # a clean prompt after the run

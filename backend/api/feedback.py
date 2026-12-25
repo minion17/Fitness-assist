@@ -2,6 +2,7 @@
 (ideas, bugs, a product with wrong numbers). Competitors' reviews complain about both: no export, unreachable support."""
 import csv
 import io
+import json
 import zipfile
 from datetime import timedelta
 
@@ -15,11 +16,14 @@ from backend.api.deps import get_or_create_user, telegram_user
 from backend.core import alerts, clock
 from backend.database.db import AsyncSession, get_session
 from backend.database.models import (
-    BodyMeasurement, DailyCheckin, Exercise, Feedback, FoodLog, HealthDiaryRecord, Outbox, Product, User, WaterIntake, WorkoutLog, WorkoutSet,
+    BodyMeasurement, DailyCheckin, Exercise, Feedback, FoodLog, ClientIntake, ConsentEvent, Habit, HabitCheck, HealthDiaryRecord, Outbox, Profile, Product, User, WaterIntake, WorkoutLog, WorkoutSet,
 )
 
 router = APIRouter(prefix="/api")
 MEALS_RU = {"breakfast": "завтрак", "lunch": "обед", "dinner": "ужин", "snack": "перекус"}
+
+
+CONSENT_RU = {"terms": "соглашение", "main": "обработка данных", "health": "здоровье", "ai": "сервис ИИ", "supplements": "БАДы в чате"}
 
 
 def _csv(head: list[str], rows: list[list]) -> bytes:
@@ -54,12 +58,23 @@ async def build_export(session: AsyncSession, user: User) -> bytes:
                  s.duration_seconds or "", s.weight_kg] for w, s, name in sets]
     diary = await session.get(HealthDiaryRecord, user.id)
     nights = list(await session.scalars(select(DailyCheckin).where(DailyCheckin.user_id == user.id).order_by(DailyCheckin.day)))
+    profile, intake = await session.get(Profile, user.id), await session.get(ClientIntake, user.id)
+    consents = list(await session.scalars(select(ConsentEvent).where(ConsentEvent.user_id == user.id).order_by(ConsentEvent.id)))
+    habits = (await session.execute(select(HabitCheck.day, Habit.title).join(Habit, Habit.id == HabitCheck.habit_id)
+                                    .where(HabitCheck.user_id == user.id).order_by(HabitCheck.day))).all()
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("питание.csv", _csv(["Время", "Приём", "Продукт", "Бренд", "Граммы", "Ккал", "Белки", "Жиры", "Углеводы"], food_rows))
         z.writestr("вес_и_замеры.csv", _csv(["Дата", "Вес, кг", "Талия, см", "Грудь, см", "Бёдра, см", "% жира"], body_rows))
         z.writestr("вода.csv", _csv(["Дата", "Мл"], [[w.day.isoformat(), w.ml] for w in water]))
         z.writestr("тренировки.csv", _csv(["Начало", "Тренировка", "Упражнение", "Подход", "Повторы", "Секунды", "Вес, кг"], set_rows))
+        # the rest a person may ask the operator for (152-ФЗ ст. 14): the questionnaires and the consents
+        if profile:
+            z.writestr("анкета.json", json.dumps({c.key: getattr(profile, c.key) for c in Profile.__table__.columns if c.key != "user_id"}, ensure_ascii=False, indent=1, default=str))
+        if intake:
+            z.writestr("анкета_для_тренера.json", json.dumps(intake.data, ensure_ascii=False, indent=1))
+        z.writestr("привычки.csv", _csv(["Дата", "Привычка"], [[d.isoformat(), t] for d, t in habits]))
+        z.writestr("согласия.csv", _csv(["Когда", "Согласие", "Дано", "Редакция"], [[clock.local(c.at).strftime("%Y-%m-%d %H:%M"), CONSENT_RU.get(c.kind, c.kind), "да" if c.granted else "отозвано", c.version] for c in consents]))
         z.writestr("сон.csv", _csv(["Дата", "Сон", "Качество 1–3", "Энергия 1–3"], [[c.day.isoformat(), SLEEP.get(c.sleep, ""), c.quality or "", c.energy or ""] for c in nights]))
         if diary and diary.supplements:
             z.writestr("бады.csv", _csv(["Дата", "Когда", "Название", "Доза"], [[i["day"], i["slot"], i["name"], i["dose"]] for i in diary.intakes]))

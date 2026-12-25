@@ -585,7 +585,6 @@ async def voice(message: Message) -> None:
     if not text:
         await message.answer(f"Не расслышал. Скажи ещё раз или напиши текстом, например {EXAMPLE}.")
         return
-    log.info("voice heard: %r", text)
     await handle_text(message, spoken(text), heard=True)
 
 

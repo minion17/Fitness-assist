@@ -26,7 +26,7 @@ from sqlalchemy.dialects.postgresql import insert
 from backend.api.account import delete_account
 from backend.api.habits import tick_from_bot
 from backend.api.social import USERNAME_FILE, befriend, name
-from backend.bot import admin, cards, chat, daycard, groups, habits, icons, keyboard as quick_keyboard, moved, outbox, posters, profile, progress, reminders, sleep, stickers, supplements, tidy, todo
+from backend.bot import admin, cards, chat, consent, daycard, groups, habits, icons, keyboard as quick_keyboard, moved, outbox, posters, profile, progress, reminders, sleep, stickers, supplements, tidy, todo
 from backend.core import alerts, speech
 from backend.database.db import SessionLocal
 from backend.database.models import ReminderSent, User
@@ -288,9 +288,12 @@ async def main() -> None:
         log.warning("WEBAPP_URL не HTTPS — Telegram не откроет Mini App")
     dp = Dispatcher()
     dp.update.outer_middleware(timing)
+    dp.message.outer_middleware(consent.gate)
+    dp.callback_query.outer_middleware(consent.gate)
     dp.message.outer_middleware(quick_keyboard.middleware)
     dp.include_router(groups.router)  # group chats only
     dp.include_router(router)
+    dp.include_router(consent.router)
     dp.include_router(chat.owner)
     dp.include_router(progress.router)
     dp.include_router(habits.router)

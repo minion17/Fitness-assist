@@ -68,7 +68,7 @@ const TABS: { id: Tab; label: string }[] = [
 
 const TAB_ORDER = TABS.map((t) => t.id)
 const consentOf = (b: Bootstrap): ConsentState | null =>
-  b.auth.settings.consent === undefined ? null : { ok: b.auth.settings.consent, health: Boolean(b.auth.settings.health_consent), url: b.auth.settings.privacy_url ?? null }
+  b.auth.settings.consent === undefined ? null : { ok: b.auth.settings.consent, health: Boolean(b.auth.settings.health_consent), ai: Boolean(b.auth.settings.ai_consent), docs: Boolean(b.auth.settings.documents), url: b.auth.settings.privacy_url ?? null }
 
 const name = tgUser?.first_name ?? 'Гость'
 const PROGRAM_KEY = 'fa.programId'
@@ -76,7 +76,7 @@ const PROGRAM_KEY = 'fa.programId'
 type Progress = { xp: number; level: number; level_xp: number; level_xp_needed: number }
 type Bootstrap = {
   auth: { id: number; progress: Progress; profile: ProfileData | null; recommended_program: Recommendation | null
-    settings: ThemeSettings & { program_id: number | null; boost_until?: string | null; consent?: boolean; health_consent?: boolean; privacy_url?: string | null } }
+    settings: ThemeSettings & { program_id: number | null; boost_until?: string | null; consent?: boolean; health_consent?: boolean; ai_consent?: boolean; documents?: boolean; privacy_url?: string | null } }
   food_day: FoodDay; water: Water; week: { streak: number; days: WeekDay[] }; workout_logs: WorkoutLog[]; measurements: Measurement[]
   achievements: { items: Achievement[]; new: Achievement[]; freezes: number }; ai: { enabled: boolean } | null
   programs: Program[] | null; quests: QuestWeek | null; habits?: Habit[]
@@ -932,7 +932,7 @@ function NextlyApp() {
   }
 
   if (canEdit && consent && !consent.ok) {
-    return <div className="app"><Consent url={consent.url} onDone={(health) => setConsent({ ...consent, ok: true, health })} /></div>
+    return <div className="app"><Consent url={consent.url} docs={consent.docs} hadHealth={consent.health} onDone={(health, ai) => setConsent({ ...consent, ok: true, health, ai })} /></div>
   }
 
   if (editing) {
@@ -1016,7 +1016,7 @@ function NextlyApp() {
             onGoal={me?()=>{setOpenAdaptiveFromProfile('profile');go('workouts')}:undefined}
             awards={ach.items} onAwards={() => { setProgressView('awards'); go('progress') }}
             top={canEdit && <CoachClients />} share={canEdit && <ShareProgress />} help={canEdit && <FeedbackCard />}
-            privacy={canEdit && consent && <PrivacyCard consent={consent} onDeleted={()=>{setCanEdit(false);setAccountDeleted(true);setQueued(0)}} onHealth={(health) => {
+            privacy={canEdit && consent && <PrivacyCard consent={consent} onAi={(ai) => setConsent({ ...consent, ai })} onDeleted={()=>{setCanEdit(false);setAccountDeleted(true);setQueued(0)}} onHealth={(health) => {
               setConsent({ ...consent, health })
               if (!health && me) setMe({ ...me, allergies: [], injury: null })
             }} />} />

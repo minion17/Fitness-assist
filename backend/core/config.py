@@ -18,7 +18,14 @@ class Settings(BaseSettings):
     backups: bool = True  # daily database backup into backups/ (off in tests)
     off_sync: bool = True  # background copy of Russian products from Open Food Facts (off in tests)  # Telegram ids (comma-separated) allowed to use /stats  # for invite links; normally the bot writes it to .bot_username itself  # e.g. socks5://127.0.0.1:1080 if Telegram is blocked
     webapp_url: str = "http://localhost:5173"
-    privacy_url: str = ""  # the published privacy policy; linked from the consent screen
+    privacy_url: str = ""  # a policy published elsewhere; empty = our own /legal/privacy
+    # who processes the data: shown in the documents at /legal/... (backend/api/legal.py); empty = nothing is published yet
+    operator_name: str = ""
+    operator_inn: str = ""
+    operator_address: str = ""
+    operator_email: str = ""
+    hosting: str = ""  # the hosting company and the country of the server
+    health_key: str = ""  # encrypts health data in the database (core/sealed.py); the deploy script makes it
     database_url: str = "postgresql+asyncpg://fitness:fitness@localhost:5432/fitness"
     # initData older than this is rejected (replay protection)
     init_data_max_age: int = 86400

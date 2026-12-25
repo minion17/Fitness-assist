@@ -688,7 +688,7 @@ def test_user_products_become_shared_after_three_confirmations(client):
     assert client.post("/api/products", headers=users[0], json={**plain, "name": "Странный", "ml_g": 7}).status_code == 422
 
 
-NEW_CONSENT = {"consent": False, "health_consent": False, "privacy_url": None}
+NEW_CONSENT = {"consent": False, "health_consent": False, "ai_consent": False, "documents": False, "privacy_url": None}
 
 
 def test_settings_are_kept_on_the_account(client, seeded):
@@ -1495,7 +1495,7 @@ def test_consent_and_health_data(client):
     sick = {**PROFILE, "experience": "beginner", "allergies": ["nuts"], "injury": "knees"}
     saved = client.put("/api/profile", headers=h, json=sick).json()
     assert not saved.get("allergies") and saved.get("injury") is None  # no health consent -> not stored
-    assert client.post("/api/consent", headers=h, json={"health": True}).json() == {"consent": True, "health_consent": True}
+    assert client.post("/api/consent", headers=h, json={"health": True}).json() == {"consent": True, "health_consent": True, "ai_consent": False}
     saved = client.put("/api/profile", headers=h, json=sick).json()
     assert saved["allergies"] == ["nuts"] and saved["injury"] == "knees"
     client.post("/api/consent", headers=h, json={"health": False})  # taken back: the answers are erased
@@ -2316,7 +2316,7 @@ def test_export_and_feedback(client, seeded):
             data = await build_export(s, await s.get(User, m.user_id))
             return {n: zipfile.ZipFile(io.BytesIO(data)).read(n).decode("utf-8-sig") for n in zipfile.ZipFile(io.BytesIO(data)).namelist()}
     out = client.portal.call(files)
-    assert set(out) == {"питание.csv", "вес_и_замеры.csv", "вода.csv", "тренировки.csv", "сон.csv"}
+    assert set(out) == {"питание.csv", "вес_и_замеры.csv", "вода.csv", "тренировки.csv", "сон.csv", "привычки.csv", "согласия.csv"}
     assert "Тестовый творог 5%" in out["питание.csv"] and ";завтрак;" in out["питание.csv"]
     assert "80" in out["вес_и_замеры.csv"].splitlines()[1]
 

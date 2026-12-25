@@ -560,8 +560,25 @@ test('consent: nothing goes on without the main tick; health is a separate, opti
   expect(screen.getByRole('link', { name: 'политикой конфиденциальности' }).getAttribute('href')).toBe('https://example.test/privacy')
   fireEvent.click(screen.getByRole('checkbox', { name: /Согласен на обработку/ }))
   fireEvent.click(go)
-  await waitFor(() => expect(onDone).toHaveBeenCalledWith(false))
+  await waitFor(() => expect(onDone).toHaveBeenCalledWith(false, false))
   expect(apiMock).toHaveBeenCalledWith('/api/consent', expect.objectContaining({ body: JSON.stringify({ health: false }) }))
+})
+
+test('consent with published documents: the agreement and the data are separate ticks, the AI is asked on its own, nothing is pre-ticked', async () => {
+  const onDone = vi.fn()
+  render(<Consent url="/legal/privacy" docs hadHealth onDone={onDone} />)
+  const go = screen.getByRole('button', { name: 'Продолжить' }) as HTMLButtonElement
+  expect(screen.getAllByRole('checkbox').map((x) => (x as HTMLInputElement).checked)).toEqual([false, false, false, false])
+  fireEvent.click(screen.getByRole('checkbox', { name: /Согласен на обработку/ }))
+  expect(go.disabled).toBe(true)
+  fireEvent.click(screen.getByRole('checkbox', { name: /Принимаю соглашение/ }))
+  expect(screen.getByText(/Раньше ты это включал/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('checkbox', { name: /Учитывать здоровье/ }))
+  expect(screen.queryByText(/Раньше ты это включал/)).toBeNull()
+  fireEvent.click(screen.getByRole('checkbox', { name: /Разрешить ИИ/ }))
+  fireEvent.click(go)
+  await waitFor(() => expect(onDone).toHaveBeenCalledWith(true, true))
+  expect(apiMock).toHaveBeenCalledWith('/api/consent', expect.objectContaining({ body: JSON.stringify({ health: true, ai: true }) }))
 })
 
 test('privacy export reports failures and allows retrying', async () => {

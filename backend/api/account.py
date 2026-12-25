@@ -6,17 +6,19 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel
 from sqlalchemy import delete, select, update
 
+from backend.api import legal
 from backend.api.deps import get_or_create_user, telegram_user
 from backend.core import clock
 from backend.core.config import settings
 from backend.database.db import AsyncSession, get_session
-from backend.database.models import ClientIntake, FoodLog, HealthDiaryRecord, MealPreferences, Profile, Program, SavedMealPlan, User, WorkoutLog
+from backend.database.models import ChatCleanup, ChatKeyboard, ClientIntake, DayCard, FoodLog, HealthDiaryRecord, MealPreferences, Outbox, Profile, Program, SavedMealPlan, User, WorkoutLog
 
 router = APIRouter(prefix="/api")
 
 
 class ConsentIn(BaseModel):
     health: bool  # the separate, optional consent to allergies and injuries
+    ai: bool | None = None  # the separate, optional one to a foreign AI; None = as it was
 
 
 @router.post("/consent")
@@ -25,8 +27,17 @@ async def consent(body: ConsentIn, tg: dict = Depends(telegram_user), session: A
     user = await get_or_create_user(tg, session)
     user = await session.scalar(select(User).where(User.id == user.id).with_for_update().execution_options(populate_existing=True))
     now = clock.now()
-    user.consent_at = user.consent_at or now
+    if not legal.agreed(user):
+        legal.note(session, user, "terms", True)  # the screen has a tick of its own for each
+        legal.note(session, user, "main", True)
+        user.consent_at, user.consent_version = now, legal.VERSION
+    if body.health != (user.health_consent_at is not None):
+        legal.note(session, user, "health", body.health)
     user.health_consent_at = (user.health_consent_at or now) if body.health else None
+    if body.ai is not None:
+        if body.ai != (user.ai_consent_at is not None):
+            legal.note(session, user, "ai", body.ai)
+        user.ai_consent_at = (user.ai_consent_at or now) if body.ai else None
     if not body.health:
         await session.execute(update(Profile).where(Profile.user_id == user.id).values(allergies=None, injury=None))
         await session.execute(delete(SavedMealPlan).where(SavedMealPlan.user_id == user.id))
@@ -34,7 +45,7 @@ async def consent(body: ConsentIn, tg: dict = Depends(telegram_user), session: A
         await session.execute(delete(HealthDiaryRecord).where(HealthDiaryRecord.user_id == user.id))  # supplements from the chat
         await session.execute(update(MealPreferences).where(MealPreferences.user_id == user.id).values(allergies=""))
     await session.commit()
-    return {"consent": True, "health_consent": body.health}
+    return {"consent": True, "health_consent": body.health, "ai_consent": user.ai_consent_at is not None}
 
 
 async def delete_account(session: AsyncSession, telegram_id: int) -> bool:
@@ -51,6 +62,9 @@ async def delete_account(session: AsyncSession, telegram_id: int) -> bool:
     await session.execute(delete(Program).where(Program.owner_user_id == uid))
     await session.execute(delete(FoodLog).where(FoodLog.user_id == uid))
     await session.execute(delete(User).where(User.id == uid))
+    await session.execute(delete(Outbox).where(Outbox.telegram_id == telegram_id))  # these know the chat, not the account
+    for chat in (DayCard, ChatKeyboard, ChatCleanup):
+        await session.execute(delete(chat).where(chat.chat_id == telegram_id))
     await session.commit()
     _photos.pop(telegram_id, None)
     return True

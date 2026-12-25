@@ -3,6 +3,8 @@ uvicorn[standard]==0.32.*
 aiogram[proxy]==3.*
 sqlalchemy[asyncio]==2.0.*
 asyncpg==0.30.*
+# health data in the database is encrypted (core/sealed.py)
+cryptography>=43
 pydantic-settings==2.*
 # tests
 pytest==8.*

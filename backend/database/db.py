@@ -5,8 +5,9 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.orm import DeclarativeBase
 
 from backend.core.config import settings
+from backend.core.sealed import seal_old
 
-engine = create_async_engine(settings.database_url, pool_pre_ping=True)
+engine = create_async_engine(settings.database_url, pool_pre_ping=True, hide_parameters=True)  # errors in the logs carry no one's data
 SessionLocal = async_sessionmaker(engine, expire_on_commit=False)
 
 
@@ -32,6 +33,8 @@ async def init_db() -> None:
         # create_all doesn't add columns to existing tables; idempotent column additions go here.
         for ddl in ADDED_COLUMNS:
             await conn.execute(text(ddl))
+        if sealed := await seal_old(conn):
+            logging.getLogger(__name__).warning("Encrypted %d health records written before HEALTH_KEY", sealed)
         # Freeze linked values once; original historical values cannot be reconstructed.
         from backend.database.food_history import SNAPSHOT_FIELDS
         fields = ", ".join(f"'{field}', p.{field}" for field in SNAPSHOT_FIELDS)
@@ -199,6 +202,9 @@ ADDED_COLUMNS = [
     ("UPDATE reminder_settings SET workout_at = '17:30' WHERE workout_at = '09:00' AND (SELECT column_default FROM information_schema.columns "
      "WHERE table_name = 'reminder_settings' AND column_name = 'workout_at') LIKE '%09:00%'"),
     "ALTER TABLE reminder_settings ALTER COLUMN workout_at SET DEFAULT '17:30'",
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS consent_version VARCHAR(20)",
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS ai_consent_at TIMESTAMPTZ",
+    "ALTER TABLE profiles ALTER COLUMN injury TYPE TEXT",  # an encrypted value is longer
 ]
 
 

@@ -6,6 +6,7 @@ from backend.core.adaptive_roles import basic_days, start_barbell_weight, level_
 from backend.core.programs import ALWAYS_AVAILABLE
 from backend.core.training_quality import adaptive_minutes, audit_plan, annotate_calibration, repair_optional_duplicates
 from backend.core.training_phases import phase_plan
+from backend.core.training_sport_load import apply_reported_load
 
 GOALS = {
     "lose_fat": ("Снизить долю жира", "maintenance", "Силовая работа без обязательных коротких пауз."),
@@ -77,7 +78,7 @@ class IntentError(ValueError):
 
 
 def build_preview(profile, exercises, *, goal: str, priority: str, equipment: set[str], cycle_weeks: int = 8, barbell_step_kg: float | None = None,
-                  target_reps: int | None = None, target_weight_kg: float | None = None, benchmarks: dict | None = None, session_count: int | None = None, session_minutes: int | None = None, machine_access: dict | None = None, equipment_steps:dict | None = None) -> dict:
+                  target_reps: int | None = None, target_weight_kg: float | None = None, benchmarks: dict | None = None, session_count: int | None = None, session_minutes: int | None = None, machine_access: dict | None = None, equipment_steps:dict | None = None, athlete_load:dict | None = None) -> dict:
     if goal not in GOALS or priority not in PRIORITIES or equipment - EQUIPMENT:
         raise IntentError("Проверь цель и оборудование")
     allowed_machines = None
@@ -225,6 +226,7 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
                         if initial is not None:
                             item['planned_weights']=[initial]*item['sets']
         repairs=repair_optional_duplicates(plan,ids)
+        load_limitations=apply_reported_load(plan,athlete_load)
         report=audit_plan(plan,catalog,have=have,level=level_for(profile),minutes=minutes,count=count,
                           required_anchors=ids,benchmarks=benchmarks,capabilities=bodyweight_capacity(profile,benchmarks))
         if report["errors"]:
@@ -236,6 +238,9 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
                 names={'arms':'руки','chest':'грудь','belly':'корпус','glutes':'ягодицы','legs':'ноги','back':'спина'}
                 report['limitations'].append({'code':'focus_limit','message':'Акцент не помещается в подтверждённые условия: '+', '.join(names.get(f,f) for f in missing_focus)+'. Уточни инвентарь или время.'})
                 report['status']='limited'
+        if load_limitations:
+            report["limitations"].extend(load_limitations)
+            report["status"]="limited"
         annotate_calibration(plan,catalog)
         plan["quality"]={**{k:v for k,v in report.items() if k!="errors"},"repairs":repairs}
         plan["phase_plan"]=phase_plan(cycle_weeks,goal,level_for(profile),priority)

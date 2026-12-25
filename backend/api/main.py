@@ -266,11 +266,26 @@ class TrainingBenchmarkIn(BaseModel):
     mode: Literal["bodyweight", "weighted", "band", "wall", "incline"] | None = None
 
 
+class AthleteLoadIn(BaseModel):
+    # Optional facts for a typical active training week, not a medical risk score.
+    hard_sessions: dict[Literal["running","combat","physical_work","other"], Annotated[int,Field(ge=0,le=7,strict=True)]] = Field(default_factory=dict,max_length=4)
+    recent_strength_days: int | None = Field(default=None,ge=0,le=7,strict=True)
+    recent_working_sets: int | None = Field(default=None,ge=0,le=200,strict=True)
+
+    @model_validator(mode="after")
+    def matching_volume(self):
+        if ((self.recent_strength_days==0 and self.recent_working_sets not in (None,0)) or
+            (self.recent_working_sets==0 and self.recent_strength_days not in (None,0))):
+            raise ValueError("Проверь число силовых занятий и рабочих подходов")
+        return self
+
+
 class TrainingIntakeIn(BaseModel):
     priority: TrainingPriority = "none"
     benchmarks: dict[TrainingMovement, TrainingBenchmarkIn] = Field(default_factory=dict, max_length=3)
     target_reps: int | None = Field(default=None, ge=1, le=30)
     target_weight_kg: float | None = Field(default=None, gt=0, le=500, allow_inf_nan=False)
+    athlete_load: AthleteLoadIn | None = None
 
     @model_validator(mode="after")
     def matching_results(self):
@@ -819,7 +834,8 @@ def compute_training_preview(profile, exercises, body: TrainingPreviewIn, tz=Non
                              target_reps=body.target_reps, target_weight_kg=body.target_weight_kg,
                              benchmarks=body.model_dump()["benchmarks"],
                              session_count=schedule_slots(config) if config else None,session_minutes=body.session_minutes,
-                             machine_access=body.machine_access.model_dump() if body.machine_access else None,equipment_steps=body.equipment_steps)
+                             machine_access=body.machine_access.model_dump() if body.machine_access else None,equipment_steps=body.equipment_steps,
+                             athlete_load=body.athlete_load.model_dump(exclude_none=True) if body.athlete_load else None)
         if config:
             plan["schedule"] = config
             plan["schedule_dates"] = [d.isoformat() for d in upcoming_dates(config, clock.today(), len(plan["days"]))]

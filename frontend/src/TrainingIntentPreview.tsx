@@ -7,7 +7,7 @@ import { Mascot } from './Mascot'
 import type { ProfileData } from './profile'
 import type { EquipmentSteps, MachineAccess, ProgramDraft, VerifiedTrainingRequest } from './ProgramBuilder'
 import {formatTrainingDate, type TrainingSchedule, type TrainingPhase} from './types'
-import TrainingFocusFields, { EMPTY_FOCUS, PRIORITIES, checkTrainingFocus, trainingPayload, type TrainingIntake } from './TrainingFocusFields'
+import TrainingFocusFields, { EMPTY_FOCUS, PRIORITIES, LOAD_ACTIVITIES, checkTrainingFocus, trainingPayload, type TrainingIntake } from './TrainingFocusFields'
 import { GOAL_POSTERS as GOALS, defaultTrainingGoal, trainingGoalPhoto, trainingGoalTitle } from './trainingGoals'
 import { MACHINE_LEVELS, MACHINES, machineAccessLabel } from './trainingMachines'
 import { getExerciseGuideImage } from './KettlebellExercise'
@@ -94,7 +94,7 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
 }) {
   const uid = useId()
   const originalGoal = initialRequest?.goal ?? defaultTrainingGoal(profileGoal)
-  const originalIntake = initialIntake ?? (initialRequest ? {priority:initialRequest.priority,benchmarks:initialRequest.benchmarks??{},target_reps:initialRequest.target_reps,target_weight_kg:initialRequest.target_weight_kg}:EMPTY_FOCUS)
+  const originalIntake = initialIntake ? {...initialIntake,athlete_load:initialIntake.athlete_load===undefined?initialRequest?.athlete_load:initialIntake.athlete_load} : (initialRequest ? {priority:initialRequest.priority,benchmarks:initialRequest.benchmarks??{},target_reps:initialRequest.target_reps,target_weight_kg:initialRequest.target_weight_kg,athlete_load:initialRequest.athlete_load}:EMPTY_FOCUS)
   const originalMode = initialRequest?.schedule?.kind ?? 'profile'
   const originalAnchor = initialRequest?.schedule && 'anchor' in initialRequest.schedule && initialRequest.schedule.anchor || new Date().toLocaleDateString('sv-SE')
   const originalSessions = initialRequest?.schedule && 'sessions' in initialRequest.schedule ? initialRequest.schedule.sessions : profileSessions && profileSessions>=2 && profileSessions<=4 ? profileSessions : 3
@@ -173,6 +173,7 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
         ...(schedule ? {schedule} : {}),
         ...(minutes ? {session_minutes:Number(minutes)} : {}),
         ...(Object.keys(trainingPayload(intake).benchmarks).length ? {benchmarks:trainingPayload(intake).benchmarks} : {}),
+        ...(trainingPayload(intake).athlete_load ? {athlete_load:trainingPayload(intake).athlete_load} : {}),
  }))
       if (!preview) throw new Error('Войди, чтобы посмотреть план')
       setResult(preview);setView('preview')
@@ -227,6 +228,10 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
     if (!b || b.reps == null) return null
     return (BENCHMARK_NAMES[id] ?? id)+': '+(b.weight_kg != null ? b.weight_kg.toLocaleString('ru-RU')+' кг × ' : '')+b.reps+' повт.'+(b.mode && BENCHMARK_MODES[b.mode] ? ' · '+BENCHMARK_MODES[b.mode] : '')
   }).filter(Boolean)
+  const workload=intake.athlete_load
+  const workloadLines=LOAD_ACTIVITIES.flatMap(([id,,label])=>workload?.hard_sessions?.[id]!=null?[label+': '+workload.hard_sessions[id]+' / нед.']:[])
+  if(workload?.recent_strength_days!=null)workloadLines.push('Силовые: '+workload.recent_strength_days+' / нед.')
+  if(workload?.recent_working_sets!=null)workloadLines.push('Рабочие подходы: '+workload.recent_working_sets+' / нед.')
   const targetLine = intake.target_reps ? 'Цель: '+(intake.target_weight_kg ? intake.target_weight_kg.toLocaleString('ru-RU')+' кг × ' : '')+intake.target_reps+' повт.' : null
   const ambiguousGear = !initialRequest && (profileEquipment ?? []).filter(k=>k==='band'||k==='pullup_bar').map(k=>PROFILE_GEAR_LABELS[k])
 
@@ -245,6 +250,7 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
         <dl className="intent-answer-list">
           <div><dt><Icon name="target" size={21}/> Силовой акцент</dt><dd>{PRIORITIES.find(([id])=>id===priority)?.[1] ?? 'Без дополнительной цели'}
             {benchmarkLines.map(line=><small key={String(line)}>{line}</small>)}{targetLine && <small>{targetLine}</small>}</dd></div>
+          {workloadLines.length>0&&<div><dt><Icon name="list" size={21}/> Текущая нагрузка</dt><dd>{workloadLines.map(line=><small key={line}>{line}</small>)}</dd></div>}
           <div><dt><Icon name="dumbbell" size={21}/> Инвентарь</dt><dd>{savedGear==='Без инвентаря' && machineSummary ? '' : savedGear}{machineSummary && <small>{machineSummary}</small>}{step && gear.includes('Штанга') && <small>Шаг веса штанги: {step} кг</small>}</dd></div>
           <div><dt><Icon name="list" size={21}/> График</dt><dd>{scheduleTitle}</dd></div>
           <div><dt><Icon name="clock" size={21}/> Длительность</dt><dd>{minutes || profileMinutes ? <span className="intent-duration"><b>{minutes || profileMinutes}</b>{' мин'}</span> : 'Не указана · по умолчанию 45 мин'}</dd></div>

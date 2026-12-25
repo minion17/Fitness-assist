@@ -219,7 +219,12 @@ def basic_days(profile, goal, priority, count, source_map, anchors, *, session_m
         prepared_growth=general and level=="advanced" and goal=="gain_muscle" and (session_minutes or getattr(profile,"session_minutes",None) or 45)>=60
         # Give each selectable accent a fair early slot, while keeping both
         # horizontal and lower-body patterns across the rotation.
-        if general and focus_roles and not short_general:
+        if general and len(set(getattr(profile,"focus",None) or []))>2:
+            # A request to prioritize most of the body is not a true specialization.
+            # Preserve balanced baseline and disclose each non-increased focus.
+            name,roles=general_slots(level,goal,count,n,short_general)
+            focus_roles=set()
+        elif general and focus_roles and not short_general:
             preferred=[r for r in roles if r in focus_roles]
             if preferred:
                 offset=n%len(preferred)

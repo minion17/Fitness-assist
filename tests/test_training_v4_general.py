@@ -46,3 +46,9 @@ def test_focus_comparator_includes_same_reported_load(monkeypatch):
     actual=build_preview(p,rows,**opts)
     assert captured==[baseline["quality"]["sets_per_rotation"]]
     assert [x for x in actual['quality']['limitations'] if x['code']=='focus_limit']==focus_dose_limits(actual,baseline,p.focus)
+
+def test_many_focuses_keep_balanced_base_and_disclose_competing_priorities():
+    baseline=plan('advanced','gain_muscle')
+    result=plan('advanced','gain_muscle',('arms','legs','glutes','belly','chest','back'))
+    assert [signature(d) for d in baseline['days']]==[signature(d) for d in result['days']]
+    assert sum(x['code']=='focus_limit' for x in result['quality']['limitations'])==6

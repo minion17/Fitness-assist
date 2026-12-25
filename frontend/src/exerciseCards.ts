@@ -56,11 +56,12 @@ const STILL = `Side_Bridge Walking_Treadmill` // held, or drawn twice the same
 
 const phases = new Map([...MOVING.trim().split(/\s+/).map((id) => [id, 2] as const), ...STILL.split(' ').map((id) => [id, 1] as const)])
 
+// ?v=2: phones keep a photo for a year, and the server now holds the scene still (hold_still in backend/api/library.py)
 /** Both phases of a library exercise: our card, or the library's own photos. */
 export function libraryPhotos(id: string): string[] {
   const n = phases.get(id)
   return n ? Array.from({ length: n }, (_, i) => `/images/workout-guide/cards/${id}_${i + 1}.webp`)
-    : [0, 1].map((i) => `/api/exercise-image/${encodeURIComponent(id)}/${i}.webp`)
+    : [0, 1].map((i) => `/api/exercise-image/${encodeURIComponent(id)}/${i}.webp?v=2`)
 }
 /** One picture for a list. The start of our cards is often just a standing man, their end tells the exercises apart. */
 export const libraryThumb = (id: string) => libraryPhotos(id)[phases.has(id) ? phases.get(id)! - 1 : 0]

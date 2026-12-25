@@ -928,7 +928,7 @@ test('library: tap a muscle on the map, open an exercise; build a workout for ch
   expect(screen.getByText('Нашлось: 3')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: /Жим штанги лёжа/ }))
   const card = screen.getByRole('dialog', { name: 'Жим штанги лёжа' })
-  expect(within(card).getAllByRole('img')[0].getAttribute('src')).toBe('/api/exercise-image/Barbell_Bench/0.webp')
+  expect(within(card).getAllByRole('img')[0].getAttribute('src')).toBe('/api/exercise-image/Barbell_Bench/0.webp?v=2')
   expect(within(card).getByText('Выжми вверх.')).toBeTruthy() // technique as steps
   fireEvent.keyDown(window, { key: 'Escape' })
   unmount()

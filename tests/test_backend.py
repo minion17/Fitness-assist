@@ -2219,6 +2219,27 @@ def test_exercise_library_import_renames_in_place(client, seeded):
     assert bench == [("Barbell_Bench_Press_-_Medium_Grip", ["chest"])]  # not taken over by "Decline ..." (its old name was the same)
 
 
+def test_library_photos_hold_the_scene_still():
+    """A square that stands still in the gym lands on the same spot in both photos, however the camera moved."""
+    from PIL import Image
+
+    from backend.api.library import SHIFT, hold_still
+
+    def corner(img):
+        box = img.convert("L").point(lambda v: 255 if v > 128 else 0).getbbox()
+        return box[0], box[1]
+
+    for dx, dy, scale in ((10, -8, 1), (-90, 120, 1), (30, 0, 1.1)):  # cropped; with a margin; zoomed
+        first, second = Image.new("RGB", (600, 400)), Image.new("RGB", (600, 400))
+        first.paste("white", (300, 200, 340, 240))
+        x, y = (300 - dx - (1 - scale) * 300) / scale, (200 - dy - (1 - scale) * 200) / scale
+        second.paste("white", (round(x), round(y), round(x + 40 / scale), round(y + 40 / scale)))
+        a, b = (hold_still(img, n, scale, dx / 600, dy / 600) for n, img in enumerate((first, second)))
+        assert a.size == b.size
+        assert all(abs(p - q) <= 2 for p, q in zip(corner(a), corner(b)))
+    assert all(len(v) == 3 and 0.7 < v[0] < 1.4 for v in SHIFT.values())
+
+
 def test_library_list_photos_and_muscle_week(client, seeded):
     from backend.api import library
 

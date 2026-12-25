@@ -1,5 +1,6 @@
 """Exercise library extras: the exercise photos (from free-exercise-db, Unlicense) cached here, and the week's muscle load."""
 import asyncio
+import json
 import re
 from datetime import timedelta
 from io import BytesIO
@@ -28,9 +29,29 @@ from backend.database.models import (
 router = APIRouter(prefix="/api")
 SOURCE = "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/"
 CACHE = Path(__file__).resolve().parents[2] / "cache" / "exercise-images"
+# the camera moved between the two photos: photo 1 onto photo 0 as [scale, dx, dy], the shift in widths of the photo
+SHIFT: dict[str, list[float]] = json.loads((Path(__file__).resolve().parents[2] / "content" / "exercises" / "photo_shift.json").read_text())
 NAME = re.compile(r"^[A-Za-z0-9_\-(),.']{1,90}$")
 _slots = asyncio.Semaphore(4)  # a list of thumbnails must not hit GitHub with 40 requests at once
 _locks: dict[str, asyncio.Lock] = {}  # one download per photo even if asked twice at once
+
+
+def hold_still(img: Image.Image, n: int, scale: float, dx: float, dy: float) -> Image.Image:
+    """Photo n in a window common to both, so that only the person moves: a small shift is cropped, a larger one leaves a margin."""
+    w, h = img.size
+    zoom = 1.0 if n == 0 else scale
+    at = [0.0, 0.0] if n == 0 else [dx * w + (1 - scale) * w / 2, dy * w + (1 - scale) * h / 2]  # where this photo's corner lands
+    img = img.resize((round(w * zoom), round(h * zoom)), Image.Resampling.LANCZOS)
+    lo, hi = [], []
+    for size, d in ((w, dx * w + (1 - scale) * w / 2), (h, dy * w + (1 - scale) * h / 2)):
+        ends = (0.0, float(size)), (d, d + size * scale)
+        crop = abs(ends[0][0] - ends[1][0]) <= size * 0.06 and abs(ends[0][1] - ends[1][1]) <= size * 0.06
+        lo.append((max if crop else min)(ends[0][0], ends[1][0]))
+        hi.append((min if crop else max)(ends[0][1], ends[1][1]))
+    out = Image.new("RGB", (round(hi[0] - lo[0]), round(hi[1] - lo[1])), "#17181b")  # .exercise-motion
+    x, y = round(at[0] - lo[0]), round(at[1] - lo[1])
+    out.paste(img, (x, y))
+    return out
 
 
 @router.get("/exercise-image/{folder}/{n}.webp")
@@ -38,7 +59,7 @@ async def exercise_image(folder: str, n: int):
     """The photo once from GitHub, then from disk: smaller WebP, the phone keeps it for a year. No sign-in: plain <img>."""
     if not NAME.match(folder) or n not in (0, 1):
         raise HTTPException(404, "Нет такого фото")
-    path = CACHE / folder / f"{n}.webp"
+    path = CACHE / folder / (f"{n}-still.webp" if folder in SHIFT else f"{n}.webp")
     if not path.exists():
         lock = _locks.setdefault(f"{folder}/{n}", asyncio.Lock())
         async with lock, _slots:
@@ -51,6 +72,8 @@ async def exercise_image(folder: str, n: int):
                 except (httpx.HTTPError, OSError):
                     raise HTTPException(404, "Фото недоступно") from None
                 img.thumbnail((640, 640))
+                if folder in SHIFT:
+                    img = hold_still(img, n, *SHIFT[folder])
                 path.parent.mkdir(parents=True, exist_ok=True)
                 tmp = path.with_suffix(".tmp")
                 img.save(tmp, "WEBP", quality=72)

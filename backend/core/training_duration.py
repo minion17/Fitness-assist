@@ -15,7 +15,7 @@ from backend.core.training_phases import snapshot_items
 def _signature(items):
     # model_items' historical snapshot does not include supersets, so do not
     # compare a superset prescription to those old snapshots.
-    if not items or any(i.get('superset') is not None for i in items):
+    if not items or any(i.get('superset') is not None or not all(k in i for k in ('exercise_id','sets','reps','unit','rest_seconds')) for i in items):
         return None
     return tuple((i['exercise_id'], i['sets'], i['reps'], i.get('unit','reps'),
                   i['rest_seconds']) for i in items)

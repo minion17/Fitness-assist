@@ -73,14 +73,14 @@ def comparable_prescription(a,b):
 
 def model_items(items):
     return [dict(planned_item_id=i.id,exercise_id=i.exercise_id,source_id=i.exercise.source_id,sets=i.sets,reps=i.reps,unit=i.unit,
-                 rest_seconds=i.rest_seconds,planned_weights=i.planned_weights) for i in items]
+                 rest_seconds=i.rest_seconds,planned_weights=i.planned_weights,superset=getattr(i,"superset",None),notes=getattr(i,"notes",None)) for i in items]
 
 
 def project_day(day,phase):
     """Read-only view for the bot; use the same phase transform as the player."""
     payload=apply_phase(model_items(day.items),phase)
     return Obj(id=day.id,day_name=day.day_name,phase_label=phase['label'],
-               items=[Obj(exercise=i.exercise,notes=i.notes,**p) for i,p in zip(day.items,payload)])
+               items=[Obj(exercise=i.exercise,**p) for i,p in zip(day.items,payload)])
 
 
 def snapshot_items(snapshot):

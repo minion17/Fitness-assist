@@ -768,15 +768,14 @@ test('real expenditure: shows the estimate, the forecast and applies the suggest
   expect(apiMock).toHaveBeenCalledWith('/api/insights/energy/apply', expect.objectContaining({ body: JSON.stringify({ kcal: 2000 }) }))
 })
 
-test('progression: add weight only when every set reached the top of the plan', async () => {
-  const { nextWeight, topReps } = await import('./progression')
+test('legacy progression reuses only exact completed slots without guessing weights', async () => {
+  const { legacyWeightCarry, topReps } = await import('./progression')
   const s = (reps: number, weight_kg: number) => ({ reps, duration_seconds: null, weight_kg })
   expect(topReps('8-12')).toBe(12)
-  expect(nextWeight([s(12, 60), s(12, 60), s(12, 60)], '8-12')).toBe(62.5)
-  expect(nextWeight([s(12, 60), s(10, 60)], '8-12')).toBeNull() // not all sets made it
-  expect(nextWeight([s(10, 12), s(10, 12)], '10')).toBe(13) // dumbbells: +1 kg
-  expect(nextWeight([s(15, 0)], '15')).toBeNull() // bodyweight
-  expect(nextWeight(undefined, '10')).toBeNull()
+  expect(legacyWeightCarry({date:'',sets:[s(12, 60), s(12, 55), s(12, 50)]},3)).toEqual([60,55,50])
+  expect(legacyWeightCarry({date:'',sets:[s(12, 60), s(10, 60)]},3)).toBeNull()
+  expect(legacyWeightCarry({date:'',sets:[s(15, 0)]},1)).toBeNull()
+  expect(legacyWeightCarry(undefined,1)).toBeNull()
 })
 
 test('challenges: accept an invitation, tick today', async () => {

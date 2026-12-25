@@ -31,7 +31,7 @@ import { ExercisePlan, ExerciseNote } from './ExercisePoster'
 import exerciseCatalog from '../../content/exercises/exercises.json'
 import KettlebellExercise, { getExerciseGuideImage, hasExerciseGuide } from './KettlebellExercise'
 import ProgramBuilder, { type ExerciseOption, type ProgramDraft, type VerifiedTrainingRequest } from './ProgramBuilder'
-import { advice, deloadWeight, nextWeight, warmup } from './progression'
+import { advice, legacyWeightCarry, warmup } from './progression'
 import { trainingToday, type TrainingToday } from './trainingToday'
 import MuscleReadiness from './MuscleReadiness'
 import WorkoutImport from './WorkoutImport'
@@ -587,16 +587,13 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
       setLast(r)
       setDiary(today)
       if (program.goal === 'nextly_adaptive_v1') return // don't apply legacy load guesses to the pilot
-      // empty weight fields take last time's weight for the same set (or the last set done)
+      // Legacy plans repeat only an exact, complete historical set layout, never invent a weight increment.
       setSets((prev) => prev.map((row, ei) => {
-        if (bandAssisted(day.exercises[ei]) || explicitAddedLoad(day.exercises[ei])) return row
-        const entry = r[day.exercises[ei].exercise_id], done = entry?.sets
-        // every set hit the top last time: a bit heavier — not after a short night; a plateau: a lighter day
-        const up = today?.short_sleep ? null : nextWeight(done, day.exercises[ei].reps, entry?.effort, day.exercises[ei].sets)
-        const target = up ?? deloadWeight(entry, day.exercises[ei].reps)
-        if (!usesWeight(day.exercises[ei])) return row.map(x => x.saved ? x : { ...x, weight: '' })
-        return !done?.length ? row : row.map((x, si) => x.saved || x.weight !== '' ? x
-          : { ...x, weight: String(target ?? ((done[si] ?? done[done.length - 1]).weight_kg || '')) })
+        const exercise=day.exercises[ei]
+        if (bandAssisted(exercise) || explicitAddedLoad(exercise)) return row
+        if (!usesWeight(exercise)) return row.map(x => x.saved ? x : { ...x, weight: '' })
+        const carry=legacyWeightCarry(r[exercise.exercise_id], exercise.sets, today?.short_sleep)
+        return !carry || row.length !== exercise.sets ? row : row.map((x, si) => x.saved || x.weight !== '' || changedSets.current.has(`${ei}:${si}`) ? x : { ...x, weight: String(carry[si]) })
       }))
     }).catch(() => {})  // hint only: the workout works without it
     return () => { stale = true }
@@ -634,7 +631,8 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
     const setup = assisted || skill
     if (skill && (!/^\d{1,3}$/.test(s.assistance?.trim() ?? '') || Number(s.assistance)<1 || Number(s.assistance)>300)) return setError('Укажи расстояние до стены или высоту опоры в сантиметрах')
     if (program.goal === 'nextly_adaptive_v1' && assisted && !s.assistance?.trim()) return setError('Укажи резинку и положение опоры для сравнения нагрузки')
-    if (program.goal === 'nextly_adaptive_v1' && !assisted && exerciseLoad(day.exercises[ei]) === 'external' && !s.weight.trim()) return setError('Укажи фактический рабочий вес в кг, прежде чем сохранять подход')
+    const loadedHistory=last[day.exercises[ei].exercise_id]?.sets.some(x=>x.weight_kg>0)
+    if ((program.goal === 'nextly_adaptive_v1' || loadedHistory) && !assisted && !timed && exerciseLoad(day.exercises[ei]) === 'external' && !s.weight.trim()) return setError('Укажи фактический рабочий вес в кг, прежде чем сохранять подход')
     if (explicitAddedLoad(day.exercises[ei]) && !s.weight.trim()) return setError('Укажи фактический дополнительный вес: 0 кг, если без груза')
     const weight = !assisted && usesWeight(day.exercises[ei]) && s.weight ? Number(s.weight.replace(',', '.')) : 0
     if (!Number.isInteger(reps) || reps <= 0 || reps > (timed ? 86400 : 500)) return setError(timed ? 'Время: укажи секунды' : 'Повторы: целое число от 1 до 500')
@@ -871,10 +869,9 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
               <small className="sub">Только если уверен в чистом повторе после разминки. Не получилось — верни резинку.</small></>}
             {last[e.exercise_id]?.sets.length ? <PreviousWorkoutSets date={last[e.exercise_id].date} sets={last[e.exercise_id].sets}
               weighted={weighted} loadLabel={weightLabel(e)} assisted={bandAssisted(e)} support={Boolean(skill)}/> : null}
-            {weighted && !bandAssisted(e) && !explicitAddedLoad(e) && program.goal !== 'nextly_adaptive_v1' && (nextWeight(last[e.exercise_id]?.sets, e.reps, last[e.exercise_id]?.effort, e.sets) ? (diary?.short_sleep
-              ? <div className="session-up">Ты спал меньше 6 часов — сегодня без прибавки, держим вес прошлой тренировки.</div>
-              : <div className="session-up">Все подходы были по {e.reps.match(/\d+/g)?.pop()} — сегодня попробуй {String(nextWeight(last[e.exercise_id]?.sets, e.reps, last[e.exercise_id]?.effort, e.sets)).replace('.', ',')} кг</div>
-            ) : advice(last[e.exercise_id], e.reps) && <div className="session-up">{advice(last[e.exercise_id], e.reps)}</div>)}
+            {weighted && !bandAssisted(e) && !explicitAddedLoad(e) && program.goal !== 'nextly_adaptive_v1' && last[e.exercise_id]?.sets.length > 0 && (diary?.short_sleep
+              ? <div className="session-up">Ты спал меньше 6 часов — вес не подставляем автоматически. Оцени готовность.</div>
+              : advice(last[e.exercise_id], e.reps, e.sets) && <div className="session-up">{advice(last[e.exercise_id], e.reps, e.sets)}</div>)}
             {weighted && !bandAssisted(e) && !explicitAddedLoad(e) && !timed && !sets[ei].some((x) => x.saved) && warmup(Number(sets[ei][0]?.weight.replace(',', '.'))).length > 0 &&
               <div className="sub session-warmup">Разминка перед рабочим весом: {warmup(Number(sets[ei][0].weight.replace(',', '.'))).map((w) => `${String(w.weight).replace('.', ',')} кг × ${w.reps}`).join(', ')}</div>}
           </div>

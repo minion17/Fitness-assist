@@ -94,7 +94,7 @@ def test_adaptive_reminder_poster_uses_actual_calendar_and_app_estimate(client,s
     client.portal.call(check)
 
 
-def test_maintenance_context_survives_profile_change_and_controls_feedback(client,seeded):
+def test_maintenance_context_survives_profile_change_and_requires_new_review(client,seeded):
     from datetime import timedelta
     from backend.core import clock
     from backend.database.db import SessionLocal
@@ -127,8 +127,11 @@ def test_maintenance_context_survives_profile_change_and_controls_feedback(clien
     req("PUT","/api/profile",json=_profile(goal="muscle_gain",experience="advanced",sessions_per_week=2,equipment=['bodyweight']))
     feedback=req("GET",f"/api/programs/{saved['id']}/days/{day['id']}/feedback")
     result=next(x for x in feedback if x["exercise_id"]==item["exercise_id"])
-    assert result["code"]=="maintain"
-    assert result["next_target"]["reps"]==[high]*item["sets"]
+    assert result["code"]=="review_required"
+    assert result["next_target"] is None
+    assert "изменились" in result["message"]
+    restored=next(p for p in req("GET","/api/programs") if p["id"]==saved["id"])
+    assert restored["training_context"]==saved["training_context"]
 
 def test_switch_from_gym_to_home_preserves_history_and_activates_only_confirmed_plan(client,seeded):
     h=new_user_headers()

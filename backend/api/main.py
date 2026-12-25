@@ -38,6 +38,8 @@ from backend.core.training_phases import phase_for, phase_plan, apply_phase, mod
 from backend.core.training_quality import calendar_quality
 from backend.core.training_feedback import comparison_gap, progression_allowed, progression_hold, recent_workload
 from backend.core.streetlift_records import STREETLIFT_IDS, streetlift_record, streetlift_metric, valid_mass
+from backend.core.training_profile_conditions import training_profile_conditions, conditions_changed
+from backend.core.training_cross_history import comparable_cross_history, local_observation_allows_cross
 from backend.core.training_intent import ASSISTED, PULLUPS, WALL, INCLINE, PUSHUPS, DIPS, BENCHMARK_KEYS, IntentError, build_preview, adaptive_minutes
 from backend.core.programs import recommend, training_level, EQUIPMENT as QUESTIONNAIRE_EQUIPMENT
 from backend.api.ai import router as ai_router
@@ -692,9 +694,10 @@ async def verify_training_draft(body,user,session,tg):
         if body.training_intake is not None and body.training_intake!=intake:
             raise HTTPException(409,"Данные цели изменились: сформируй план заново")
         body.training_intake=intake
-        return {"origin":"verified_preview","rule_version":"2026-12-25-v3","request":plan["training_request"],
+        return {"origin":"verified_preview","rule_version":"2026-12-25-v4","request":plan["training_request"],
                 "experience":getattr(profile,"experience",None) or "beginner","session_minutes":body.training_request.session_minutes or profile.session_minutes or 45,
                 "profile_equipment":sorted(profile.equipment or []),"profile_session_minutes":profile.session_minutes,
+                "profile_conditions":training_profile_conditions(profile),
                 "phase_plan":plan["phase_plan"],
                 "quality":{k:v for k,v in plan["quality"].items() if k!="calendar_volume"}},plan["explanation"]
     if body.source_program_id:
@@ -721,6 +724,7 @@ async def verify_training_draft(body,user,session,tg):
                 **({"request":context["request"]} if "request" in context else {}),
                 **({"profile_equipment":context["profile_equipment"]} if "profile_equipment" in context else {}),
                 **({"profile_session_minutes":context["profile_session_minutes"]} if "profile_session_minutes" in context else {}),
+                **({"profile_conditions":context["profile_conditions"]} if "profile_conditions" in context else {}),
                 "quality":new_quality,
                 **({"phase_plan":context["phase_plan"]} if "phase_plan" in context else {})},source.description
     # Older app/test clients remain compatible; never claim an unaudited draft was checked.
@@ -915,10 +919,8 @@ async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends
     context=(getattr(program,'training_context',None) or {}) if program else {}
     if context.get('request'):
         profile=await session.get(Profile,user_id)
-        if profile and (getattr(profile,'injury',None) not in (None,'','none') or date.today().year-profile.birth_year<=18 or
-                        'profile_equipment' in context and sorted(profile.equipment or [])!=context['profile_equipment'] or
-                        'profile_session_minutes' in context and profile.session_minutes!=context['profile_session_minutes']):
-            return [{'exercise_id':i.exercise_id,'code':'review_required','message':'Анкета изменилась. Уточни цели и инвентарь; автоматическую нагрузку не назначаем.','next_target':None} for i in day.items]
+        if changed:=conditions_changed(profile,context):
+            return [{'exercise_id':i.exercise_id,'code':'review_required','message':changed+' Автоматическую нагрузку не назначаем.','next_target':None} for i in day.items]
     phase=None
     if program and phases_of(program) and program.cycle_weeks:
         progress,_=await stored_cycle(session,user,program,now)
@@ -936,6 +938,21 @@ async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends
              'planned_item_id':slot,'effort':'hard' if workout_effort=='hard' or effort=='hard' else effort}
             for at,lid,other,workout_effort,eid,number,slot,effort in actual_rows]
     recent=[e for e in actual if e['other_day']]
+    cross_logs=[]
+    if context.get("request") and len(logs)==1:
+        # A previous verified block or another day of this owned program can
+        # supply a baseline only if the immutable exercise prescription matches.
+        program_ids=[program_id]
+        source=context.get("source_program_id")
+        if context.get("origin")=="verified_review" and isinstance(source,int) and source>0:
+            program_ids.append(source)
+        cross_logs=(await session.scalars(select(WorkoutLog).join(ProgramDay,WorkoutLog.program_day_id==ProgramDay.id)
+            .join(Program,ProgramDay.program_id==Program.id)
+            .where(WorkoutLog.user_id==user_id,Program.owner_user_id==user_id,Program.id.in_(program_ids),
+                   WorkoutLog.program_day_id!=day_id,WorkoutLog.completed_at<logs[0].completed_at,
+                   WorkoutLog.completed_at>now-timedelta(days=gap),WorkoutLog.plan_snapshot.is_not(None))
+            .order_by(WorkoutLog.completed_at.desc(),WorkoutLog.id.desc()).limit(24)
+            .options(selectinload(WorkoutLog.sets)))).all()
     out = []
     for item in day.items:
         hold_reason=progression_hold(item.exercise_id,now,recent,phase)
@@ -945,7 +962,9 @@ async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends
             continue
         if (not band and "assist" in (item.exercise.source_id or "").lower()) or sum(i.exercise_id == item.exercise_id for i in day.items) != 1:
             continue
-        base={'source_id':item.exercise.source_id,'sets':item.sets,'reps':item.reps,'unit':item.unit}
+        base={'exercise_id':item.exercise_id,'source_id':item.exercise.source_id,'sets':item.sets,'reps':item.reps,'unit':item.unit,
+              'rest_seconds':getattr(item,'rest_seconds',None),'superset':item.superset,'notes':getattr(item,'notes',None),
+              'planned_weights':getattr(item,'planned_weights',None)}
         prescription=apply_phase([base],phase)[0]
         planned_count=prescription['sets']
         planned_reps=prescription['reps']
@@ -975,6 +994,14 @@ async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends
             out.append({'exercise_id':item.exercise_id,'code':'phase_transition','message':'Изменилось назначение подходов или повторений. Начни новую фазу без автоматической прибавки; уточни усилие.','next_target':target,'workload':workload})
             continue
         events=[e for e in events if e['prescribed_count']==planned_count and e['prescribed_reps']==planned_reps]
+        cross_used=False
+        if cross_logs and local_observation_allows_cross(events,planned_count) and comparable_cross_history(prescription,logs,now):
+            latest=events[0]['at']
+            candidates=comparable_cross_history(prescription,cross_logs,latest)
+            # Multiple sessions on a day are a single observation.
+            prior=next((e for e in candidates if e['at'].astimezone(now.tzinfo).date()<latest.astimezone(now.tzinfo).date()),None)
+            if prior:
+                events.append(prior);cross_used=True
         if advice := training_feedback(planned_reps, planned_count, events, now,
                 load_step_kg=getattr(item, "load_step_kg", None), band_assisted=band,
                 requires_external_load=not item.exercise.is_bodyweight and not band,max_gap_days=gap,
@@ -982,6 +1009,8 @@ async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends
                 weighted_bodyweight_comparable=item.exercise.source_id in {"Pullups","Parallel_Bar_Dip"},
                 skill_stage={WALL:"wall",INCLINE:"incline"}.get(item.exercise.source_id),allow_increase=progression_allowed(program),confirmed_starter=confirmed_starter,
                 suppress_increase=bool(checkin and checkin.sleep==1),hold_reason=hold_reason):
+            if cross_used:
+                advice={**advice,"message":"Учтена сопоставимая запись другого назначения. "+advice["message"]}
             out.append({"exercise_id": item.exercise_id, **advice,"workload":workload})
     return out
 
@@ -1081,14 +1110,9 @@ async def program_block_review(program_id: int, tg: dict = Depends(telegram_user
         # Validate the exact draft shape accepted by the existing create endpoint.
         profile = await session.get(Profile, user.id)
         context = program.training_context or {}
-        if profile and (getattr(profile,"injury",None) not in (None,"","none") or date.today().year-profile.birth_year<=18):
+        if changed:=conditions_changed(profile,context):
             result["draft"]=None
-            result["review_required"]="Условия изменились. Автоматическое продолжение при указанном ограничении недоступно; уточни профиль."
-            return result
-        if profile and ("profile_equipment" in context and sorted(profile.equipment or [])!=context["profile_equipment"] or
-                        "profile_session_minutes" in context and profile.session_minutes!=context["profile_session_minutes"]):
-            result["draft"]=None
-            result["review_required"]="Оборудование или время изменились. Сформируй новый план с актуальными условиями."
+            result["review_required"]=changed
             return result
         config = next_block_schedule(program.training_schedule, profile.training_days if profile else None,
             len(program.days), now.date(), last_completed)

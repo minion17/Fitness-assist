@@ -26,7 +26,8 @@ def test_excludes_manual_incomplete_substitution_extras_and_missing_snapshots():
     data=[log(25,after=True),log(30,sets=actual[:2]),log(45,sets=substitute),
           log(55,sets=actual+[actual[0]]),log(50,plan_snapshot=None),log(20,completed_at=None),
           log(90,plan_snapshot=[{**ITEM,'sets':4}]),log(30,plan_snapshot=[{**ITEM,'rest_seconds':60}]),
-          log(38,plan_snapshot=[{**ITEM,'reps':'6-8'}]),log(42)]
+          log(38,plan_snapshot=[{**ITEM,'reps':'6-8'}]),
+          log(50,plan_snapshot=[{k:v for k,v in ITEM.items() if k!='rest_seconds'}]),log(42)]
     assert duration_history([ITEM],data,NOW)=={'sample_count':1,'last_minutes':42}
     assert duration_history([ITEM],data[:-1],NOW) is None
 

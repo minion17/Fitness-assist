@@ -17,6 +17,7 @@ def mine(client, h):
 
 
 def test_answers_follow_the_profile_and_the_diary(client, seeded):
+    from backend.api import faq_personal
     from backend.bot import chat
 
     tg_id, h = account()
@@ -27,7 +28,8 @@ def test_answers_follow_the_profile_and_the_diary(client, seeded):
     assert client.put("/api/profile", headers=h, json=full).status_code == 200
     has, lines = mine(client, h)
     norm = client.get("/api/profile", headers=h).json()["targets_base"]
-    assert has and [k for k, v in lines.items() if not v] == []  # a new person already gets a line everywhere
+    silent = {k for k, v in lines.items() if not v}
+    assert has and silent == {*faq_personal.WOMEN, 266, 267, 281}  # a new person already gets a line nearly everywhere; 266 needs a workout, 267 is for a doctor, 281 is about privacy
     assert f"{norm['protein']} г" in lines[213] and "6,5 ч" in lines[230] and "3 тренировки" in lines[221]
     assert "0 из 10" in lines[244] and "взвешиваний пока нет" in lines[248]
 
@@ -57,6 +59,7 @@ def test_lines_fit_very_different_people(client, seeded):
         for k, v in lines.items():
             assert v is None or (30 < len(v) < 330 and not any(b in v for b in bad)), (change, k, v)
         assert ("творога" in lines[211]) == ("allergies" not in change)
+        assert bool(lines[289]) == (change.get("sex") == "female")
         assert ("отмечена спина" in lines[229]) == ("injury" in change)
 
 
@@ -74,6 +77,6 @@ def test_a_broken_line_never_breaks_the_answer(monkeypatch):
     from backend.api import faq_personal
     from backend.bot import faq
 
-    assert set(faq_personal.LINES) >= {i["id"] for i in faq.shown()} and set(faq_personal.LINES) <= {i["id"] for i in faq.data()["items"]}
+    assert set(faq_personal.LINES) >= {i["id"] for i in faq.shown()} - {267, 281} and set(faq_personal.LINES) <= {i["id"] for i in faq.data()["items"]}
     monkeypatch.setitem(faq_personal.LINES, 201, lambda u: 1 / 0)
     assert faq_personal.line(201, SimpleNamespace(minor=False)) is None

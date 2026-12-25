@@ -12,6 +12,7 @@ type FaqData = { has_profile?: boolean; topics: { id: string; title: string }[];
 const icons: Record<string, IconName> = {
   scale: 'target', real: 'utensils', myth: 'flame', gym: 'dumbbell',
   pause: 'leaf', energy: 'moon', head: 'heart', inside: 'sparkles',
+  home: 'wallet', women: 'star',
 }
 const norm = (s: string) => s.toLowerCase().replace(/ё/g, 'е').trim()
 const topicTitle = (s: string) => s.replace(/^[^\p{L}\p{N}]+/u, '')
@@ -29,7 +30,7 @@ function Question({ item, number }: { item: FaqData['items'][number]; number: nu
       {open && <div className="faq-a"><p>{lead}</p>
         {item.mine && <div className="faq-mine"><b>Для тебя</b>{item.mine}</div>}
         {lines.map((line, i) => <p key={i}>{line}</p>)}
-        {item.src && <small className="faq-src">Исследование: {item.src}</small>}</div>}
+        {item.src && <small className="faq-src">Источник: {item.src}</small>}</div>}
     </li>
   )
 }

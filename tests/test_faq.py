@@ -50,3 +50,9 @@ def test_faq_api_serves_topics_and_answers(client, seeded):
     assert 40 <= len(d["items"]) < len(faq.data()["items"]) and "Как похудеть?" not in {i["q"] for i in d["items"]}  # the textbook ones only answer in the chat
     assert any(i.get("src") for i in d["items"]) and {i["topic"] for i in d["items"]} <= {t["id"] for t in d["topics"]} and "keys" not in d["items"][0]
     assert client.get("/api/faq").status_code in (401, 403)
+
+
+def test_pregnancy_and_birth_do_not_get_the_diet_answer():
+    q = {i["id"]: i for i in faq.data()["items"]}
+    assert faq.find("как похудеть после родов") is q[291] and faq.find("как похудеть при беременности?") is q[289]
+    assert faq.find("как похудеть кормящей маме") is q[290] and faq.find("как похудеть?")["q"] == "Как похудеть?"

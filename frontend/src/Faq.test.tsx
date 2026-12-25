@@ -32,7 +32,7 @@ test('FAQ page: topics filter the questions, search narrows them, a tap shows th
   expect(screen.queryByText('Сколько спать?')).toBeNull()
   fireEvent.click(screen.getByText('Сколько белка?'))
   await waitFor(() => expect(screen.getByText('Около 2 г на кг.')).toBeTruthy())
-  expect(screen.getByText('Исследование: Sports Medicine, 2022')).toBeTruthy()
+  expect(screen.getByText('Источник: Sports Medicine, 2022')).toBeTruthy()
   expect(screen.getByText('Твоя норма 157 г.')).toBeTruthy()
   const question = screen.getByRole('button', { name: 'Сколько белка?' })
   expect(question.getAttribute('aria-expanded')).toBe('true')

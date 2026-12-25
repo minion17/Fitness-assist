@@ -37,4 +37,4 @@ def find(text: str) -> dict | None:
 
 def render(item: dict, mine: str | None = None) -> str:
     """`mine`: the same answer in the person's own numbers (backend/api/faq_personal.py)."""
-    return f"{item['q']}\n\n{item['a']}" + (f"\n\n👤 Для тебя: {mine}" if mine else "") + (f"\n\nИсследование: {item['src']}" if item.get("src") else "")
+    return f"{item['q']}\n\n{item['a']}" + (f"\n\n👤 Для тебя: {mine}" if mine else "") + (f"\n\nИсточник: {item['src']}" if item.get("src") else "")

@@ -497,6 +497,109 @@ def weighing(u):
     return text + (f" Линия: {signed(round(u.trend, 1))} кг в неделю." if u.trend is not None and abs(u.trend) >= .05 else " Линия почти ровная." if u.trend is not None else "")
 
 
+def fat_a_day(u):
+    if u.deficit >= 100:
+        return f"Твой дефицит около {tens(u.deficit)} ккал в день, это примерно {tens(u.deficit / KCAL_PER_KG * 1000)} г в сутки и {dec(u.deficit * 30 / KCAL_PER_KG)} кг за месяц."
+    return f"Твоя цель «{GOAL_RU[u.goal]}», дефицита в норме почти нет, поэтому жир сейчас и не должен уходить быстро."
+
+
+def weeks(kg: float, u) -> str:
+    slow = max(2, round(kg / (u.weight * .005)))
+    return f"{max(1, round(kg / (u.weight * .01)))}–{many(slow, 'неделя', 'недели', 'недель')}"
+
+
+def deadline(u):
+    target = u.p.target_weight_kg
+    kg = u.weight - target if u.lose and target and u.weight - target >= .5 else None
+    if kg is None:
+        return f"При твоих {dec(u.weight)} кг спокойные 10 кг это {weeks(10, u)}." if u.lose else \
+            f"Твоя цель сейчас «{GOAL_RU[u.goal]}». Если решишь худеть, смени её в анкете: норма пересчитается."
+    text = f"До твоей цели {dec(target)} кг осталось {dec(kg)} кг. Спокойным темпом это {weeks(kg, u)}."
+    return text + (f" Сейчас ты идёшь по {dec(-u.trend)} кг в неделю." if u.trend is not None and u.trend <= -.05 else "")
+
+
+def satiety(u):
+    return f"Чтобы не проголодаться через час, собери в обед около {tens(u.base['protein'] * .3)} г белка и тарелку овощей. Вся порция при твоей норме: {tens(u.norm * .3)}–{tens(u.norm * .35)} ккал."
+
+
+def fat_norm(u):
+    return f"Твоя норма жиров {u.base['fat']} г в день, так что совсем обезжиренное тебе ни к чему." + (
+        f" В среднем ты ешь {n(mean(d['fat'] for d in u.full))} г." if len(u.full) >= 3 else "")
+
+
+def crumbs(u):
+    return f"150 ккал в день это {u.pct(150)} твоей нормы, а за месяц набегает 4 500 ккал." + (f" Весь твой дефицит около {tens(u.deficit)} ккал в день, кусочки съедают заметную его часть." if u.deficit >= 100 else "")
+
+
+def juice(u):
+    return f"В дне на соках примерно 5–10 г белка, а твоя норма {u.base['protein']} г."
+
+
+def ageing(u):
+    age = u.today.year - u.p.birth_year
+    return f"Тебе {age}. По формуле, которой пользуется Nextly, десять лет убирают из твоей нормы всего около {tens(50 * ACTIVITY[u.p.activity])} ккал в день. Это меньше одного банана."
+
+
+def ice(u):
+    return f"Твоя цель «{GOAL_RU[u.goal]}»: " + ("мышцы тебе важны, поэтому сразу после силовой холод лучше пропускать." if u.gain else "небольшая потеря в росте мышц тебе не так страшна, но и сразу после силовой он не обязателен.")
+
+
+def stretch(u):
+    return f"Твоя тренировка по анкете {u.p.session_minutes} минут. Заложи из них 5 на разминку в движении и 5 на растяжку в конце." if u.p.session_minutes else None
+
+
+def rested(u):
+    if not u.last:
+        return None
+    away = (u.today - u.last).days
+    when = "сегодня" if away == 0 else "вчера" if away == 1 else f"{many(away, 'день', 'дня', 'дней')} назад"
+    return f"Твоя последняя записанная тренировка была {when}." + (" Сегодня выбери другие мышцы или прогулку." if away <= 1 else " Отдыха уже достаточно.")
+
+
+def holiday(u):
+    return f"Чтобы не прибавить, на праздниках можно есть до {tens(u.burn)} ккал в день: это примерно твой расход" + (f", а обычная норма {n(u.norm)}." if abs(u.burn - u.norm) >= 100 else ".")
+
+
+def habit_days(u):
+    text = f"Твоя серия записей сейчас {many(u.streak, 'день', 'дня', 'дней')}. " if u.streak else "Серии пока нет, день первый может быть сегодня. "
+    return text + ("Привычка уже почти точно закрепилась." if u.streak >= 66 else f"До середины этого срока, 66 дней, осталось {66 - u.streak}.")
+
+
+def bulky(u):
+    return f"У тебя {workouts(u.p.sessions_per_week)} в неделю и цель «{GOAL_RU[u.goal]}». От такой нагрузки «перекачаться» не выйдет." if u.p.sessions_per_week else None
+
+
+def pms(u):
+    return f"Твоя норма {n(u.norm)} ккал. На эти дни спокойно ешь {tens(u.norm + 100)}–{tens(u.norm + 200)}."
+
+
+def expecting(u):
+    text = f"Норма Nextly, {n(u.norm)} ккал, не учитывает ни беременность, ни кормление."
+    return text + (" К тому же она рассчитана на похудение. Смени цель в анкете на поддержание и уточни цифры у врача." if u.lose else " Уточни свои цифры у врача.")
+
+
+def no_cycle(u):
+    return f"Твой расход около {tens(u.burn)} ккал" + (f", а норма {n(u.norm)}. До визита к врачу ешь на уровне расхода, а не нормы." if u.deficit >= 100 else ". Не ешь меньше этого до визита к врачу.")
+
+
+def shy(u):
+    if u.trained:
+        return f"За 4 недели у тебя уже {workouts(u.trained)}, самое неловкое позади."
+    return "Записанных тренировок у тебя пока нет. На первый раз хватит трёх упражнений по два подхода, это 25 минут."
+
+
+def cook_week(u):
+    protein = u.base["protein"] * .3 * 5
+    return f"На пять обедов тебе нужно около {tens(protein)} г белка. Это примерно {tens(protein / .3)} г готовой курицы или мяса, по {tens(protein / .3 / 5)} г в контейнер."
+
+
+def at_home(u):
+    if u.p.place == "home":
+        return "В анкете у тебя уже отмечено, что ты занимаешься дома, поэтому программа подбирается под это."
+    return "Если занимаешься дома, отметь это в анкете: тогда программа обойдётся без тренажёров." if u.p.place is None else \
+        "В анкете у тебя место не «дома». Если перешёл на домашние тренировки, поменяй его, и программа подстроится.".replace("перешёл", u.g("перешёл", "перешла"))
+
+
 def norm_line(u):
     kind = f"это примерно на {tens(u.deficit)} меньше расхода" if u.deficit >= 100 else f"это примерно на {tens(u.norm - u.burn)} больше расхода" if u.gain and u.norm > u.burn else "это примерно твой расход"
     return f"Твоя цель «{GOAL_RU[u.goal]}», норма {n(u.norm)} ккал в день, {kind}. Белка {u.base['protein']} г."
@@ -521,15 +624,22 @@ LINES: dict[int, Callable[[Person], str | None]] = {
     220: failure, 221: one_side, 222: swap, 223: stuck, 224: short_workout, 225: ill, 226: comeback, 227: travel, 228: diary, 229: pain,
     230: shifts, 231: sleep, 232: coffee, 233: sleepy, 234: dizzy, 235: alcohol, 236: tired, 237: evening, 238: over, 239: pie, 240: lazy,
     241: compare, 242: enough, 243: formula, 244: changed, 245: training_day, 246: activity, 247: streak, 248: weighing,
+    249: fat_a_day, 250: waist, 251: deadline, 252: keep_muscle, 253: keep_muscle, 254: satiety, 255: fat_norm, 256: macros, 257: crumbs,
+    258: norm_line, 259: pain, 260: water, 261: juice, 262: ageing, 263: ice, 264: stretch, 265: growing, 266: rested,
+    268: holiday, 269: travel, 270: sleep, 271: sleep, 272: coffee, 273: water, 274: tired, 275: habit_days, 276: shy, 277: diary,
+    278: evening, 279: lunch, 280: diary, 282: growing, 283: diary, 284: norm_line, 285: bulky, 286: frequency, 287: pms, 288: no_cycle,
+    289: expecting, 290: expecting, 291: expecting, 292: per_meal, 293: cook_week, 294: protein_left, 295: lunch, 296: at_home, 297: at_home,
     # the textbook questions, answered only in the chat
     1: norm_line, 2: norm_line, 3: per_meal, 7: pace, 13: norm_line, 14: norm_line, 15: pace, 16: intake, 21: norm_line, 23: keep_muscle,
     26: jump, 28: macros, 35: macros, 36: macros, 42: frequency, 60: sleep, 68: water, 79: weighing, 80: weighing, 93: streak, 99: changed, 100: steps,
 }
-FOR_MINORS = {219, 220, 221, 222, 224, 225, 226, 227, 229, 230, 231, 233, 234, 240, 247, 42, 60, 68, 93}  # nothing about calories, weight or alcohol
+FOR_MINORS = {219, 220, 221, 222, 224, 225, 226, 227, 229, 230, 231, 233, 234, 240, 247, 259, 260, 264, 266, 270, 271, 273, 275, 276, 286, 296, 297, 42, 60, 68, 93}  # nothing about calories, weight or alcohol
+
+WOMEN = range(285, 292)  # the «Женские вопросы» topic: a man reads the plain answer
 
 
 def line(item_id: int, u: Person | None) -> str | None:
-    if u is None or item_id not in LINES or (u.minor and item_id not in FOR_MINORS):
+    if u is None or item_id not in LINES or (u.minor and item_id not in FOR_MINORS) or (item_id in WOMEN and u.p.sex != "female"):
         return None
     try:
         return LINES[item_id](u)

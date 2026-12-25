@@ -232,10 +232,13 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
         if report["errors"]:
             raise IntentError("План не прошёл проверку: "+report["errors"][0]["message"])
         if priority=='none' and getattr(profile,'focus',None):
-            from copy import copy
             from backend.core.training_quality import focus_dose_limits
-            base_profile=copy(profile)
-            base_profile.focus=[]
+            class NoFocusProfile:
+                # No ORM state copying or mutation of the user's saved profile.
+                focus=()
+                def __getattr__(self,name):
+                    return getattr(profile,name)
+            base_profile=NoFocusProfile()
             baseline=build_preview(base_profile,exercises,goal=goal,priority=priority,equipment=equipment,
                 cycle_weeks=cycle_weeks,barbell_step_kg=barbell_step_kg,benchmarks=benchmarks,
                 session_count=session_count,session_minutes=session_minutes,machine_access=machine_access,

@@ -4,7 +4,7 @@ import ExerciseMotion from './ExerciseMotion'
 import KettlebellExercise from './KettlebellExercise'
 import { ExercisePlan, ExerciseSteps } from './ExercisePoster'
 
-afterEach(cleanup)
+afterEach(() => { cleanup(); localStorage.removeItem('exercise-view') })
 const exercise = { exercise_id: 1, name: 'Приседания со штангой', sets: 3, reps: '8-10', rest_seconds: 120, notes: null }
 
 test('plan distinguishes reps from timed holds and displays units once', () => {
@@ -33,6 +33,7 @@ test('empty instructions leave no blank section', () => {
 test('keeps the guide open when switching between exercise positions', () => {
   render(<KettlebellExercise exercise={exercise} onClose={() => {}} />)
   const shown = () => screen.getByAltText(/Пример выполнения/).getAttribute('src')
+  fireEvent.click(screen.getByRole('button', { name: 'Фото' }))
   const first = screen.getByRole('button', { name: /Исходное/ })
   const second = screen.getByRole('button', { name: /Конечное/ })
   const start = shown()
@@ -45,7 +46,7 @@ test('keeps the guide open when switching between exercise positions', () => {
   expect(shown()).toBe(start)
 })
 
-test('the movement plays through its phases once the pictures are loaded, and a tap on a phase stops it', () => {
+test('the movement plays through its phases once the pictures are loaded, and the phases to pick from appear only for photos', () => {
   vi.useFakeTimers()
   try {
     render(<ExerciseMotion name="Скручивания" frames={['a_1', 'a_2', 'a_3', 'a_2']} />)
@@ -56,6 +57,8 @@ test('the movement plays through its phases once the pictures are loaded, and a 
     const seen = [shown()]
     for (let i = 0; i < 4; i++) { act(() => { vi.advanceTimersByTime(950) }); seen.push(shown()) }
     expect(seen).toEqual(['a_1', 'a_2', 'a_3', 'a_2', 'a_1'])
+    expect(screen.queryByRole('button', { name: 'Фаза 3' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Фото' }))
     fireEvent.click(screen.getByRole('button', { name: 'Фаза 3' }))
     act(() => { vi.advanceTimersByTime(5000) })
     expect(shown()).toBe('a_3')
@@ -63,7 +66,6 @@ test('the movement plays through its phases once the pictures are loaded, and a 
 })
 
 test('the choice between photo and video is kept for the next exercise', () => {
-  localStorage.removeItem('exercise-view')
   const pressed = (name: string) => screen.getByRole('button', { name }).getAttribute('aria-pressed')
   const first = render(<ExerciseMotion name="Скручивания" frames={['a_1', 'a_2']} />)
   expect(pressed('Видео')).toBe('true')

@@ -38,10 +38,9 @@ export default function ExerciseMotion({ name, frames, labels }: { name: string;
       <button aria-pressed={!playing} onClick={() => choose(false)}>Фото</button>
       <button aria-pressed={playing} onClick={() => choose(true)}>Видео</button>
     </div>
-    <div className="exercise-positions" role="group" aria-label="Фаза движения">
-      {photos.map((f, i) => <button key={f} aria-pressed={!playing && f === shown}
-      onClick={() => { setPlaying(false); setStep(frames.indexOf(f)) }}>{labels ? `${i + 1} · ${labels[i]}` : `Фаза ${i + 1}`}</button>)}
-    </div>
+    {!playing && <div className="exercise-positions" role="group" aria-label="Фаза движения">
+      {photos.map((f, i) => <button key={f} aria-pressed={f === shown} onClick={() => setStep(frames.indexOf(f))}>{labels ? `${i + 1} · ${labels[i]}` : `Фаза ${i + 1}`}</button>)}
+    </div>}
   </div>
   const open = (e: React.MouseEvent) => {
     const img = box.current?.querySelector<HTMLImageElement>('img.on'), r = box.current?.getBoundingClientRect()

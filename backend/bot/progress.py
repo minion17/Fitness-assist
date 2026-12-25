@@ -1,17 +1,20 @@
 """Progress in the chat: the period's results, the streak and which muscles a workout loads, counted by the app's own functions."""
+import asyncio
 import re
 from datetime import timedelta
+from functools import partial
 
 from aiogram import F, Router
 from aiogram.filters import Command
-from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
-from sqlalchemy import select
+from aiogram.types import BufferedInputFile, CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, InputMediaPhoto, Message
+from sqlalchemy import func, select
 
+from backend.bot import posters, supplements
 from backend.bot.chat import MONTHS, app_button, kb, liters, me, n, need_profile, tgd
 from backend.core import clock
 from backend.core.nutrition import day_goals
 from backend.database.db import SessionLocal
-from backend.database.models import BodyMeasurement, DailyCheckin, Profile, ProgramDay, User
+from backend.database.models import BodyMeasurement, DailyCheckin, HabitCheck, Profile, ProgramDay, User
 
 ASKS_PROGRESS = re.compile(r"^(?:мой\s+)?прогресс\W*$", re.I)
 ASKS_STREAK = re.compile(r"^(?:моя\s+)?серия(?:\s+дней)?\W*$", re.I)
@@ -63,12 +66,44 @@ async def sleep_line(session, user: User, since, until) -> str | None:
     return f"😴 7 часов сна и больше: {sum(s >= 3 for s in nights)} из {len(nights)} ночей" if nights else None
 
 
+async def period_poster(session, user: User, profile: Profile, since, until, word: str) -> partial:
+    """The period's poster: calories by day against the norm, and what the diary holds besides food."""
+    from backend.api.stats import daily_series, targets
+
+    days = await daily_series(session, user, since, until)
+    day_goals(targets(profile), profile, days)
+    logged = [d for d in days if d["kcal"]]
+    water = [d["water_ml"] for d in days if d["water_ml"]]
+    slept = list(await session.scalars(select(DailyCheckin.sleep).where(
+        DailyCheckin.user_id == user.id, DailyCheckin.day.between(since, until), DailyCheckin.sleep.is_not(None))))
+    ticks = await session.scalar(select(func.count()).where(HabitCheck.user_id == user.id, HabitCheck.day.between(since, until)))
+    weights = list(await session.scalars(select(BodyMeasurement.weight_kg).where(
+        BodyMeasurement.user_id == user.id, BodyMeasurement.weight_kg.is_not(None), BodyMeasurement.measured_on.between(since, until))
+        .order_by(BodyMeasurement.measured_on)))
+    pills = await supplements.taken_days(session, user.id, since, until)
+    delta = round(weights[-1] - weights[0], 1) if len(weights) > 1 else None
+    items = [("flame", n(sum(d["kcal"] for d in logged) / len(logged)) if logged else "—", "ккал в день"),
+             ("dumbbell", str(sum(d["workouts"] for d in days)), "тренировок"),
+             ("drop", f"{liters(sum(water) / len(water))} л" if water else "—", "воды в день"),
+             ("moon", f"{sum(s >= 3 for s in slept)} из {len(slept)}" if slept else "—", "ночей по 7+ ч"),
+             ("check", str(ticks), "привычек"),
+             ("scale", f"{delta:+.1f} кг".replace(".", ",").replace("-", "−") if delta else "0 кг" if delta == 0 else "—", "вес")]
+    if pills:  # someone who tracks supplements sees them instead of the calories' average, which the bars show anyway
+        items[0] = ("pill", f"{pills} дн.", "с БАДами")
+    return partial(posters.period, "Итоги", word, [{k: d.get(k) for k in ("date", "kcal", "goal")} for d in days], items,
+                   f"{since.day}.{since.month:02d} – {until.day}.{until.month:02d}")
+
+
+def bounds(period: str) -> tuple:
+    today = clock.today()
+    return (today - timedelta(days=today.weekday()) if period == "week" else today.replace(day=1)), today
+
+
 async def period_text(session, user: User, profile: Profile, period: str) -> str:
     """This calendar week or month so far, the same periods and rules as on the app's «Прогресс»."""
     from backend.api.stats import daily_series, targets
 
-    today = clock.today()
-    since = today - timedelta(days=today.weekday()) if period == "week" else today.replace(day=1)
+    since, today = bounds(period)
     goal = targets(profile)
     days = await daily_series(session, user, since, today, include_logged=True)
     day_goals(goal, profile, days)
@@ -87,6 +122,8 @@ async def period_text(session, user: User, profile: Profile, period: str) -> str
         lines.append(f"💪 Тренировок: {done}")
     if sleep := await sleep_line(session, user, since, today):
         lines.append(sleep)
+    if pills := await supplements.taken_days(session, user.id, since, today):
+        lines.append(f"💊 БАДы: дней с отметками {pills}")
     weights = list(await session.scalars(select(BodyMeasurement.weight_kg).where(
         BodyMeasurement.user_id == user.id, BodyMeasurement.weight_kg.is_not(None), BodyMeasurement.measured_on >= since)
         .order_by(BodyMeasurement.measured_on)))
@@ -111,7 +148,8 @@ async def progress_cmd(message: Message) -> None:
             await need_profile(message)
             return
         text = await period_text(session, user, profile, "week")
-    await message.answer(text, parse_mode="HTML", reply_markup=period_keyboard("week"))
+        card = await period_poster(session, user, profile, *bounds("week"), "недели")
+    await message.answer_photo(BufferedInputFile(await asyncio.to_thread(card), "progress.jpg"), caption=text, parse_mode="HTML", reply_markup=period_keyboard("week"))
 
 
 @router.callback_query(F.data.in_({"pg:week", "pg:month"}))
@@ -120,10 +158,12 @@ async def progress_period(call: CallbackQuery) -> None:
     async with SessionLocal() as session:
         user, profile = await me(session, call.from_user)
         text = await period_text(session, user, profile, period) if profile else None
+        card = profile and await period_poster(session, user, profile, *bounds(period), "недели" if period == "week" else "месяца")
     await call.answer()
     if text:
         try:
-            await call.message.edit_text(text, parse_mode="HTML", reply_markup=period_keyboard(period))
+            png = await asyncio.to_thread(card)
+            await call.message.edit_media(InputMediaPhoto(media=BufferedInputFile(png, "progress.jpg"), caption=text, parse_mode="HTML"), reply_markup=period_keyboard(period))
         except Exception:
             pass  # a second tap on the same period: "message is not modified"
 
@@ -148,4 +188,6 @@ async def streak_cmd(message: Message) -> None:
              f"\nРекорд: {s['best']} {plural_days(s['best'])}", f"Активных дней: {s['active_30']} из 30"]
     if goal := s["next_milestone"]:
         lines.append(f"До серии в {goal} {plural_days(goal)}: ещё {goal - k}")
-    await message.answer("\n".join(lines), parse_mode="HTML", reply_markup=kb([app_button("Открыть календарь", "open=streak")]))
+    week = [d["state"] in ("on", "frozen") for d in s["days"][-7:]]
+    png = await asyncio.to_thread(posters.streak, k, week, s["best"], s["today_done"])
+    await message.answer_photo(BufferedInputFile(png, "streak.jpg"), caption="\n".join(lines), parse_mode="HTML", reply_markup=kb([app_button("Открыть календарь", "open=streak")]))

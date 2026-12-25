@@ -22,17 +22,17 @@ from sqlalchemy.orm import selectinload
 
 from backend.database.food_history import nutrient_col
 from backend.api.ai import DraftItem, recognise, save_draft
-from backend.api.daily import GLASS_ML, WaterIn, add_water, local_start, water_goal
+from backend.api.daily import GLASS_ML, WaterIn, add_water, local_start
 from backend.api.deps import get_or_create_user
 from backend.api.quests import plural
 from backend.api.stats import today_targets
-from backend.bot import cards, daycard, effects, faq, nex, stickers, tidy
+from backend.bot import cards, daycard, effects, faq, nex, posters, stickers, tidy
 from backend.core import alerts, clock, speech
 from backend.core.config import Settings
 from backend.core.search import norm, stem
 from backend.database.db import SessionLocal
 from backend.database.models import (
-    BodyMeasurement, FoodLog, Product, Profile, Program, ProgramDay, ProgramExercise, User, WaterIntake, WorkoutLog,
+    BodyMeasurement, FoodLog, Product, Profile, Program, ProgramDay, ProgramExercise, User, WorkoutLog,
 )
 from backend.database.rewards import award_xp, settle_meal_xp
 
@@ -47,10 +47,11 @@ CODE = {"b": "breakfast", "l": "lunch", "d": "dinner", "s": "snack"}  # short fo
 SHORT = {v: k for k, v in CODE.items()}
 DAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
 
-BTN_FOOD, BTN_WATER, BTN_TODAY, BTN_WORKOUT, BTN_HABITS = "🥘 Еда", "💧 +250 мл", "📊 Сегодня", "💪🏻 Тренировка", "✅ Привычки"
+BTN_FOOD, BTN_WATER, BTN_TODAY, BTN_WORKOUT, BTN_HABITS, BTN_SLEEP, BTN_SUPPS = (
+    "🥘 Еда", "💧 +250 мл", "📊 Сегодня", "💪🏻 Тренировка", "✅ Привычки", "😴 Сон", "💊 БАДы")
 KEYBOARD = ReplyKeyboardMarkup(
-    keyboard=[[KeyboardButton(text=BTN_FOOD), KeyboardButton(text=BTN_WATER), KeyboardButton(text=BTN_HABITS)],
-              [KeyboardButton(text=BTN_TODAY), KeyboardButton(text=BTN_WORKOUT)]],
+    keyboard=[[KeyboardButton(text=BTN_FOOD), KeyboardButton(text=BTN_WATER), KeyboardButton(text=BTN_SLEEP), KeyboardButton(text=BTN_SUPPS)],
+              [KeyboardButton(text=BTN_TODAY), KeyboardButton(text=BTN_WORKOUT), KeyboardButton(text=BTN_HABITS)]],
     resize_keyboard=True, is_persistent=True, input_field_placeholder="Например: гречка 150 г, курица 120 г",
 )
 EXAMPLE = "«овсянка 60 г, банан» или «гречка 150 г и котлета»"
@@ -66,6 +67,8 @@ HELP = (
     f"🍽 Еду записывай прямо здесь: напиши, например {EXAMPLE}, скажи голосом 🎙 или пришли фото тарелки 📸. Посчитаю и запишу.\n\n"
     "Вода: «500 мл». Вес: «вес 76,4». Поправить: «убери хлеб» или «риса было 200».\n\n"
     "Привычки: кнопка «Привычки» или словами: «отметь витамины», «новая привычка читать 10 минут».\n\n"
+    "Сон: «спал 7 часов» или «лёг в 23:30, встал в 7:10». БАДы: «бады: магний 400 мг вечером», потом «принял магний».\n\n"
+    "Днём и вечером пришлю список того, что ещё не сделано. Всё сделано — молчу.\n\n"
     "Если что-то непонятно про еду или тренировки, просто спроси меня, например «чем заменить гречку?».\n\n"
     "Как идут дела: /progress — неделя и месяц, /streak — серия дней, /workout — тренировка и какие мышцы она нагружает.\n\n"
     "Можно позвать тренера к дневнику, отправить список покупок в семейный чат и соревноваться с друзьями. "
@@ -88,6 +91,20 @@ def kb(*rows: list[InlineKeyboardButton | None]) -> InlineKeyboardMarkup | None:
     rows = [[b for b in r if b] for r in rows]
     rows = [r for r in rows if r]
     return InlineKeyboardMarkup(inline_keyboard=rows) if rows else None
+
+
+async def edit(call: CallbackQuery, text: str | None, markup: InlineKeyboardMarkup | None) -> None:
+    """Change the message under a button: its text, or the caption when it is a picture; text=None keeps the words."""
+    m = call.message
+    try:
+        if text is None:
+            await m.edit_reply_markup(reply_markup=markup)
+        elif m.photo:
+            await m.edit_caption(caption=text, reply_markup=markup)
+        else:
+            await m.edit_text(text, reply_markup=markup)
+    except Exception:
+        log.debug("message not edited", exc_info=True)  # the same state (a double tap) or too old to edit; what was tapped is saved
 
 
 def n(x: float) -> str:
@@ -731,30 +748,30 @@ async def weight_cmd(message: Message, command: CommandObject) -> None:
 # ---- Today and workout ----
 
 async def today_text(session, user: User, profile: Profile) -> tuple[str, bool]:
-    from backend.bot.reminders import eaten_today
+    from backend.bot import todo
 
     today = clock.today()
-    eaten, t = await eaten_today(session, user, local_start(today))
-    goal = await today_targets(session, user, profile)
-    ml = await session.scalar(select(WaterIntake.ml).where(WaterIntake.user_id == user.id, WaterIntake.day == today)) or 0
+    st = await todo.state(session, user, profile)
+    t, goal = st["t"], st["goal"]
     left = goal["calories"] - t["kcal"]
     lines = [f"<b>Сегодня, {today:%d.%m}</b>\n",
              f"Еда <b>{n(t['kcal'])}</b> из {n(goal['calories'])} ккал · " + (f"осталось {n(left)}" if left > 0 else "норма набрана"),
              f"<i>Б {n(t['protein'])}/{n(goal['protein'])} · Ж {n(t['fat'])}/{n(goal['fat'])} · У {n(t['carbs'])}/{n(goal['carbs'])} г</i>",
-             f"Вода <b>{liters(ml)}</b> из {liters(water_goal(profile))} л"]
-    missing = [MEALS[m] for m in ("breakfast", "lunch", "dinner") if m not in eaten
+             f"Вода <b>{liters(st['ml'])}</b> из {liters(st['water_goal'])} л"]
+    missing = [MEALS[m] for m in ("breakfast", "lunch", "dinner") if m not in st["meals"]
                and clock.now().hour >= {"breakfast": 11, "lunch": 16, "dinner": 21}[m]]
     if missing:
         lines.append(f"Не записан: {', '.join(missing)}")
-    trained = await session.scalar(select(WorkoutLog.id).where(WorkoutLog.user_id == user.id, WorkoutLog.completed_at.is_not(None),
-                                                               WorkoutLog.started_at >= local_start(today)).limit(1))
-    if trained:
+    if st["trained"]:
         lines.append("Тренировка сделана ✓")
-    else:
-        from backend.core.training_schedule import training_due
-        if await training_due(session,user,profile,clock.now()):
-            lines.append("Сегодня день тренировки — /workout")
-    return "\n".join(lines), bool(trained)
+    elif st["workout"]:
+        lines.append("Сегодня день тренировки — /workout")
+    if st["sleep"]:
+        lines.append(f"Сон: {todo.SLEEP_SHORT[st['sleep']].replace('<', 'меньше')}")
+    for label, items in (("Привычки", st["habits"]), ("БАДы", st["supps"])):
+        if items:
+            lines.append(f"{label}: {sum(i['done'] for i in items)} из {len(items)}")
+    return "\n".join(lines), st["trained"]
 
 
 async def today_cmd(message: Message) -> None:
@@ -767,7 +784,6 @@ async def today_cmd(message: Message) -> None:
 
         text, _ = await today_text(session, user, profile)
         _, card, _ = await day_greeting(session, user, profile, "")
-        theme = user.theme if user.theme in cards.THEMES else None
         goal = await today_targets(session, user, profile)
         _, t = await eaten_today(session, user, local_start(clock.today()))
         short, picks = goal["protein"] - t["protein"], None
@@ -778,8 +794,8 @@ async def today_cmd(message: Message) -> None:
         [InlineKeyboardButton(text="🍽 Что поесть", callback_data="eat"), InlineKeyboardButton(text="💧 +250 мл", callback_data="w:250")],
         [app_button("Открыть дневник", "open=food")])
     try:
-        png = await asyncio.to_thread(cards.today, **card, theme=theme, accent=user.accent)
-        await message.answer_photo(BufferedInputFile(png, "today.png"), caption=text, parse_mode="HTML", reply_markup=markup)
+        png = await asyncio.to_thread(posters.today, **card)
+        await message.answer_photo(BufferedInputFile(png, "today.jpg"), caption=text, parse_mode="HTML", reply_markup=markup)
     except Exception:
         log.warning("today card failed, sending text", exc_info=True)
         await message.answer(text, parse_mode="HTML", reply_markup=markup)
@@ -819,29 +835,20 @@ MONTHS = ("января", "февраля", "марта", "апреля", "ма�
 
 async def day_greeting(session, user: User, profile: Profile, hello_name: str) -> tuple[str, dict, bool]:
     """/start of someone who has a plan: their actual day instead of a stock phrase.
-    Returns the caption, the card's arguments (cards.today) and whether today's workout is due."""
+    Returns the caption, the poster's arguments (posters.today) and whether today's workout is due."""
     from backend.api.daily import is_active, streak_state
-    from backend.bot.reminders import eaten_today
+    from backend.bot import todo
 
     today, hour = clock.today(), clock.now().hour
     word, emoji = (("Доброе утро", "☀️") if 5 <= hour < 12 else ("Добрый день", "👋") if hour < 17 else
                    ("Добрый вечер", "🌙") if hour < 23 else ("Привет", "🌙"))
-    eaten, t = await eaten_today(session, user, local_start(today))
-    goal = await today_targets(session, user, profile)
-    norm, left = goal["calories"], goal["calories"] - t["kcal"]
-    ml = await session.scalar(select(WaterIntake.ml).where(WaterIntake.user_id == user.id, WaterIntake.day == today)) or 0
-    wgoal = water_goal(profile)
+    st = await todo.state(session, user, profile)
+    eaten, t, ml, wgoal, day = st["meals"], st["t"], st["ml"], st["water_goal"], st["workout"]
+    norm, left = st["goal"]["calories"], st["goal"]["calories"] - t["kcal"]
     streak, days = await streak_state(session, user, today)
     active_today = today in days and is_active(days[today])
     recent = [d for d, v in days.items() if today - timedelta(days=7) <= d < today and is_active(v)]
     away = not recent and clock.local(user.created_at).date() < today - timedelta(days=7)
-    trained = await session.scalar(select(WorkoutLog.id).where(WorkoutLog.user_id == user.id, WorkoutLog.completed_at.is_not(None),
-                                                               WorkoutLog.started_at >= local_start(today)).limit(1))
-    day = None
-    from backend.core.training_schedule import training_due
-    if not trained and await training_due(session,user,profile,clock.now()):
-        day = await next_workout(session, user, profile)
-
     lines = [f"{word}, {hello_name}! {emoji}", ""]
     if away:
         lines.append("Рад тебя видеть! Начнём новую серию с сегодняшнего дня, план на месте: "
@@ -861,12 +868,7 @@ async def day_greeting(session, user: User, profile: Profile, hello_name: str) -
         lines.append(f"\n🔥 Серия {streak} {cards.plural_days(streak)}.")
     if day:
         lines.append(f"\n💪 По плану тренировка: {html.escape(day.day_name)} — ~{day_minutes(day)} мин.")
-    chips = [f"Вода {liters(ml)} из {liters(wgoal)} л"]
-    if streak:
-        chips.append(f"Серия {streak} дн.")
-    if trained or day:
-        chips.append("Тренировка ✓" if trained else "Тренировка сегодня")
-    card = {"title": title[0], "accent_line": title[1], "eaten": t["kcal"], "goal": norm, "chips": chips,
+    card = {"title": title[0], "word": title[1], "eaten": t["kcal"], "goal": norm, "macros": todo.macros(st), "items": todo.tiles(st, streak),
             "date": f"{today.day} {MONTHS[today.month - 1]}"}
     return "\n".join(lines), card, day is not None
 
@@ -901,9 +903,17 @@ async def workout_cmd(message: Message) -> None:
         if about := await muscle_lines(session, user, day):
             lines += ["", *about]
         lines.append(f"\nВсего {sets} {plural(sets, 'подход', 'подхода', 'подходов')}. Таймер отдыха и веса с прошлого раза — в приложении.")
-    await message.answer("\n".join(lines), parse_mode="HTML",
-                         reply_markup=kb([app_button("Начать тренировку" if not trained else "Открыть тренировки", "open=workout")],
-                                         [app_button("Готовность мышц", "open=readiness")]))
+        from backend.bot.reminders import workout_card
+        card = await workout_card(session, user, profile, today)
+    text = "\n".join(lines)
+    markup = kb([app_button("Начать тренировку" if not trained else "Открыть тренировки", "open=workout")], [app_button("Готовность мышц", "open=readiness")])
+    if len(text) <= 1000:  # a picture's caption holds 1024 characters
+        try:
+            await message.answer_photo(BufferedInputFile(await asyncio.to_thread(card), "workout.jpg"), caption=text, parse_mode="HTML", reply_markup=markup)
+            return
+        except Exception:
+            log.warning("workout poster failed, sending text", exc_info=True)
+    await message.answer(text, parse_mode="HTML", reply_markup=markup)
 
 
 # ---- Tour ----
@@ -1291,8 +1301,7 @@ async def sleep_pick(call: CallbackQuery) -> None:
         user, _ = await me(session, call.from_user)
         await save_checkin(session, user, int(call.data[3:]), None)
     label = dict((v, k) for k, v in SLEEP_BTN)[int(call.data[3:])]
-    await call.message.edit_text(f"Сон: {label}. Каким он был?",
-                                 reply_markup=kb([InlineKeyboardButton(text=t, callback_data=f"sq:{v}") for t, v in QUALITY_BTN]))
+    await edit(call, f"Сон: {label}. Каким он был?", kb([InlineKeyboardButton(text=t, callback_data=f"sq:{v}") for t, v in QUALITY_BTN]))
     await call.answer()
 
 
@@ -1304,9 +1313,8 @@ async def quality_pick(call: CallbackQuery) -> None:
         user, _ = await me(session, call.from_user)
         await save_checkin(session, user, None, None, int(call.data[3:]))
     label = dict((v, k) for k, v in QUALITY_BTN)[int(call.data[3:])].split(" ", 1)[1]
-    head = (call.message.text or "").split(". Каким", 1)[0]
-    await call.message.edit_text(f"{head}, {label}. А как энергия сейчас?",
-                                 reply_markup=kb([InlineKeyboardButton(text=t, callback_data=f"en:{v}") for t, v in ENERGY_BTN]))
+    head = (call.message.text or call.message.caption or "").split(". Каким", 1)[0]
+    await edit(call, f"{head}, {label}. А как энергия сейчас?", kb([InlineKeyboardButton(text=t, callback_data=f"en:{v}") for t, v in ENERGY_BTN]))
     await call.answer()
 
 
@@ -1318,8 +1326,8 @@ async def energy_pick(call: CallbackQuery) -> None:
         user, _ = await me(session, call.from_user)
         await save_checkin(session, user, None, int(call.data[3:]))
         insight = await checkin_insight(session, user)
-    text = (call.message.text or "").split(" А как", 1)[0] + " " + dict((v, k) for k, v in ENERGY_BTN)[int(call.data[3:])] + ". Записал ✓"
-    await call.message.edit_text(text + (f"\n\n💡 {insight}" if insight else ""))
+    text = (call.message.text or call.message.caption or "").split(" А как", 1)[0] + " " + dict((v, k) for k, v in ENERGY_BTN)[int(call.data[3:])] + ". Записал ✓"
+    await edit(call, text + (f"\n\n💡 {insight}" if insight else ""), None)
     await call.answer()
 
 
@@ -1485,7 +1493,7 @@ async def any_text(message: Message) -> None:
 
 async def handle_text(message: Message, text: str, heard: bool = False) -> None:
     """A typed message or a voice one (`heard`): water, weight, a fix, a question or food — the same rules for both."""
-    from backend.bot import habits
+    from backend.bot import habits, sleep, supplements
 
     if text.startswith("/"):
         await message.answer(HELP, parse_mode="HTML", reply_markup=KEYBOARD)
@@ -1493,6 +1501,10 @@ async def handle_text(message: Message, text: str, heard: bool = False) -> None:
     if re.fullmatch(r"(?:а\s+)?что\s+(?:мне\s+)?(?:поесть|съесть|покушать)\??", text.strip().lower()):
         await eat_cmd(message, message.from_user)
     elif await habits.by_text(message, text):
+        pass
+    elif await sleep.by_text(message, text):
+        pass
+    elif await supplements.by_text(message, text):
         pass
     elif await correct(message, text):
         pass

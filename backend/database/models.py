@@ -322,7 +322,8 @@ class BarcodeMiss(Base):
 
 
 class ReminderSettings(Base):
-    """What the bot may remind the user about, and when ("HH:MM" in the user's timezone)."""
+    """What the bot may remind the user about, and when ("HH:MM" in the user's timezone). The lists of undone things come at lunch_at and
+    dinner_at (backend/bot/todo.py); breakfast_at only says when breakfast counts as missed, workout_at is no longer used."""
     __tablename__ = "reminder_settings"
 
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
@@ -337,6 +338,7 @@ class ReminderSettings(Base):
     weekly_at: Mapped[str] = mapped_column(String(5), default="19:00", server_default="19:00")
     workout: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")  # morning of a training day
     workout_at: Mapped[str] = mapped_column(String(5), default="17:30", server_default="17:30")  # after work: mornings already have the menu and the sleep question
+    habits: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")  # habits and supplements in the day's lists (their own times are set on each)
     tidy: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")  # the bot removes its short-lived messages (backend/bot/tidy.py)
     checkin: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")  # "Как спалось?" in the morning
     checkin_at: Mapped[str] = mapped_column(String(5), default="09:00", server_default="09:00")

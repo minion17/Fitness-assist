@@ -347,9 +347,8 @@ test('reminders: toggles and times are saved', async () => {
   expect(toggle.getAttribute('aria-expanded')).toBe('true')
   fireEvent.click(screen.getByRole('switch', { name: 'Напоминать о воде' }))
   expect(screen.getByRole('switch', { name: 'Напоминать о воде' }).getAttribute('aria-checked')).toBe('false')
-  fireEvent.change(screen.getByLabelText('Обед, время'), { target: { value: '13:30' } })
+  fireEvent.change(screen.getByLabelText('Днём, время'), { target: { value: '13:30' } })
   fireEvent.click(screen.getByRole('switch', { name: 'Напоминать о приёмах пищи' }))
-  expect(screen.queryByLabelText('Обед, время')).toBeNull() // times hide when meals are off
   fireEvent.click(screen.getByRole('switch', { name: 'Присылать итоги недели' }))
   await waitFor(() => expect(saved).toHaveLength(4))
   expect(saved[3]).toMatchObject({ meals: false, water: false, lunch_at: '13:30', weekly: false })

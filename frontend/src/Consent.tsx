@@ -98,7 +98,7 @@ export function PrivacyCard({ consent, onHealth, onDeleted }: { consent: Consent
       <div className="privacy-content">
       <label className="consent-check">
         <input type="checkbox" checked={consent.health} onChange={toggleHealth} />
-        <span><b>Учитывать аллергии и травмы</b><span className="sub">{consent.health ? 'Если выключить, эти ответы сотрутся из анкеты.' : 'Включи, чтобы указать их в анкете.'}</span></span>
+        <span><b>Учитывать аллергии и травмы</b><span className="sub">{consent.health ? 'Если выключить, сотрутся эти ответы и список БАДов из чата с ботом.' : 'Включи, чтобы указать их в анкете.'}</span></span>
       </label>
       <div className="row">
         <div className="row-main"><div className="row-title">Мои данные</div><div className="row-sub">{exported === 'sent' ? 'Файл придёт в чат с ботом через минуту' : 'Питание, вес, вода и тренировки — таблицами для Excel'}</div></div>

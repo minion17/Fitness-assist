@@ -1,4 +1,5 @@
-"""Bot reminders: missed meals, water behind schedule, a streak about to break, habits at their time, Sunday summary.
+"""Bot reminders: what is still undone (a list in the day and one in the evening, backend/bot/todo.py), habits and supplements at their
+own time, the sleep question, Sunday summary.
 
 `collect` decides what to send (pure DB logic, tested); `run` is the bot's background loop that sends it.
 Reminder times are in each user's own timezone (the phone's).
@@ -16,14 +17,13 @@ from functools import partial
 
 from backend.database.food_history import nutrient_col
 from backend.api import fasting
-from backend.api.daily import is_active, local_start, streak_state, water_goal
-from backend.api.kitchen import usual_for
-from backend.bot import cards, effects, tidy
+from backend.api.daily import local_start
+from backend.bot import cards, effects, posters, supplements, tidy, todo
 from backend.core import alerts, clock
 from backend.api.stats import today_targets
 from backend.database.db import SessionLocal
 from backend.database.models import (
-    BodyMeasurement, DailyCheckin, FastingPlan, FoodLog, Habit, HabitCheck, Product, Profile, ReminderSent, ReminderSettings, User, WaterIntake,
+    DailyCheckin, FastingPlan, FoodLog, Habit, HabitCheck, Product, Profile, ReminderSent, ReminderSettings, User, WaterIntake,
     WorkoutLog,
 )
 
@@ -34,21 +34,13 @@ Render = partial  # a deferred card drawing: called in a worker thread just befo
 NO_CARD = Render(lambda: None)  # text-only message
 # Extra buttons above "Открыть": (text, "cb:<callback data>") or (text, "app:<query>") — the Mini App opened with ?<query>
 Buttons = list[tuple[str, str]] | None
-# (time, share of the daily goal that should be drunk by then)
-WATER_CHECKS = (("12:00", 0.35), ("16:00", 0.6), ("19:00", 0.85))
-PROTEIN_CHECK = "16:30"  # the afternoon protein check (meal reminders on)
-SOFT_CAP = 3  # "nudges" per day (meals, water, protein, streak, workout, tips); what the user set up or asked for is not counted
-WATER_CAP = 2  # water yields to the rest: it only goes while fewer than this many nudges were sent
-EXEMPT = ("weekly", "norm", "close", "fast_", "plan", "habits", "checkin", "onb")  # key suffixes: the week's summary, a plan, a habit's own time, the sleep question
+SOFT_CAP = 3  # "nudges" per day (the two lists, tips); what the user set up or asked for is not counted
+EXEMPT = ("weekly", "norm", "close", "fast_", "plan", "habits", "supps", "checkin", "onb")  # key suffixes: the week's summary, a plan, a habit's own time, the sleep question
 WINDOW = timedelta(minutes=45)  # a reminder missed by a restart is still sent within this window, not hours later
 LATE_WINDOW = timedelta(hours=3)  # ...and one held back by GAP within this one, then it's dropped
 GAP = timedelta(minutes=90)  # between two reminders to one person: due together, they go out one by one through the day
-ON_TIME = ("habits", "fast_", "weekly", "norm", "plan")  # keep their time: a habit's hour, the eating window, the week, a changed norm, the meal plan
+ON_TIME = ("habits", "supps", "fast_", "weekly", "norm", "plan")  # keep their time: a habit's or a supplement's hour, the eating window, the week, a changed norm, the meal plan
 _late = contextvars.ContextVar("late", default=False)  # due() with LATE_WINDOW: the pass for what GAP held back
-
-
-def liters(ml: float) -> str:
-    return f"{ml / 1000:.2f}".rstrip("0").rstrip(".").replace(".", ",")
 
 
 def soft(key: str) -> bool:
@@ -73,25 +65,16 @@ async def eaten_today(session, user: User, start: datetime, until: datetime | No
     return {r[0] for r in rows}, totals
 
 
-async def weekly_summary(session, user: User, today, look: dict) -> tuple[str, str, Render, Buttons]:
+async def weekly_summary(session, user: User, today) -> tuple[str, str, Render, Buttons]:
     from backend.api.ai import weekly_tip
     from backend.core.nutrition import day_goals
     from backend.api.stats import daily_series, targets
 
     days = await daily_series(session, user, today - timedelta(days=6), today)
     goal = targets(await session.get(Profile, user.id))
-    n, _ = await streak_state(session, user, today)
-    weights = list(await session.scalars(
-        select(BodyMeasurement.weight_kg).where(
-            BodyMeasurement.user_id == user.id, BodyMeasurement.weight_kg.is_not(None),
-            BodyMeasurement.measured_on >= today - timedelta(days=13),
-        ).order_by(BodyMeasurement.measured_on)
-    ))
-    delta = round(weights[-1] - weights[0], 1) if len(weights) > 1 else None
     logged = [d for d in days if d["kcal"] > 0]
     day_goals(goal, await session.get(Profile, user.id), days)  # a training day has its own norm, as on the app's «Прогресс»
     in_norm = sum(1 for d in logged if goal and abs(d["kcal"] - d["goal"]) <= 0.1 * d["goal"])
-    water = [d["water_ml"] for d in days if d["water_ml"] > 0]
     workouts = sum(d["workouts"] for d in days)
     lines = ["📊 Итоги недели", "", f"✅ {in_norm} из 7 дней в норме"]
     if logged:
@@ -120,8 +103,9 @@ async def weekly_summary(session, user: User, today, look: dict) -> tuple[str, s
     elif tip := await weekly_tip(session, user):
         text = f"{text}\n\n{tip}"
     text = text[:1000]  # Telegram photo captions are limited to 1024 characters
-    card = Render(cards.weekly, [{"date": d["date"], "kcal": d["kcal"]} for d in days], goal and goal["calories"], n,
-                  workouts, sum(water) / len(water) if water else 0, delta, **look)
+    from backend.bot.progress import period_poster
+
+    card = await period_poster(session, user, await session.get(Profile, user.id), today - timedelta(days=6), today, "недели")
     return f"{today}:weekly", text, card, buttons
 
 
@@ -136,11 +120,23 @@ async def habit_reminders(session, user: User, now: datetime) -> list[tuple[str,
     done = set(await session.scalars(select(HabitCheck.habit_id).where(HabitCheck.user_id == user.id, HabitCheck.day == today)))
     out = []
     for at in sorted({h.remind_at for h in due_now}):
-        todo = [h for h in due_now if h.remind_at == at and h.id not in done]
-        if todo:
-            names = ", ".join(f"{h.emoji} {h.title}" for h in todo)
+        undone = [h for h in due_now if h.remind_at == at and h.id not in done]
+        if undone:
+            names = ", ".join(f"{h.emoji} {h.title}" for h in undone)
             out.append((f"{today}:habits{at}", f"⏰ Время привычки: {names}. Отметь здесь.",
-                        NO_CARD, [(f"✓ {h.emoji} {h.title}"[:60], f"cb:hb:{h.id}") for h in todo]))
+                        Render(posters.todo, "Время", "привычки", [("check", h.title, "", 0) for h in undone]),
+                        [(f"✓ {h.emoji} {h.title}"[:60], f"cb:hb:{h.id}") for h in undone]))
+    return out
+
+
+async def supplement_reminders(session, user: User, now: datetime) -> list[tuple[str, str, Render, Buttons]]:
+    """Intakes whose time has come and that aren't ticked: one message per time. The words carry no names: a phone shows them on a locked screen."""
+    items = await supplements.today(session, user.id)
+    out = []
+    for at in sorted({i["at"] for i in items if not i["done"] and due(i["at"], now)}):
+        open_ = [i for i in items if i["at"] == at and not i["done"]]
+        out.append((f"{now.date()}:supps{at}", f"💊 Время добавок. Не отмечено: {len(open_)}.", todo.supps_card(items),
+                    [(f"✓ {i['name']} · {i['dose']}"[:60], f"cb:sr:{supplements.SLOTS.index(i['slot'])}:{i['plan']}") for i in open_]))
     return out
 
 
@@ -174,38 +170,12 @@ async def day_one(session, user: User, today) -> tuple[str, str, Render, Buttons
     eaten, t = await eaten_today(session, user, local_start(today))
     ml = await session.scalar(select(WaterIntake.ml).where(WaterIntake.user_id == user.id, WaterIntake.day == today)) or 0
     if eaten or ml:
-        parts = [f"записано приёмов пищи: {len(eaten)}, {round(t['kcal'])} ккал" if eaten else "", f"воды {liters(ml)} л" if ml else ""]
+        parts = [f"записано приёмов пищи: {len(eaten)}, {round(t['kcal'])} ккал" if eaten else "", f"воды {cards.liters(ml)} л" if ml else ""]
         text = f"🌙 Первый день с Nextly: {', '.join(p for p in parts if p)}.\n\nЗавтра повтори, со второго дня уже легче."
     else:
         text = ("🌙 Первый день позади, а записей нет.\n\nЗавтра начни с завтрака: напиши «овсянка 60 г, банан», "
                 "остальное посчитаю.")
     return "onb:day1", text, NO_CARD, None
-
-
-async def day_close(session, user: User, today) -> tuple[str, str, Render, Buttons] | None:
-    """Evening of a day with entries: where the day landed and the one thing worth fixing (protein, water, dinner)."""
-    p = await session.get(Profile, user.id)
-    eaten, t = await eaten_today(session, user, local_start(today))
-    if not eaten:
-        return None  # water or a workout only: the streak is safe, nothing to sum up
-    goal = (await today_targets(session, user, p))
-    kcal, norm = round(t["kcal"]), goal["calories"]
-    text = f"🌙 Итог дня: {kcal:,} из {norm:,} ккал".replace(",", " ")
-    if kcal > norm * 1.1:
-        # no guilt: a heavy day is normal, people quit trackers over the blame, not over the calories
-        text += f", на {kcal - norm:,} ккал больше.".replace(",", " ") + "\n\nТак бывает, один день ничего не решает.\nЗавтра — обычный день 🙂"
-    elif kcal >= norm * 0.9:
-        text += " — в норме 👌"
-    short = goal["protein"] - t["protein"]
-    picks: Buttons = None
-    if short >= goal["protein"] * 0.15:
-        line, picks = await protein_offer(session, user, short, norm - t["kcal"], "s")
-        text += f"\n\n🥩 Белка не хватает {round(short)} г{line}"
-    ml = await session.scalar(select(WaterIntake.ml).where(WaterIntake.user_id == user.id, WaterIntake.day == today)) or 0
-    if ml < water_goal(p) * 0.7:
-        text += f"\n\n💧 Воды {liters(ml)} из {liters(water_goal(p))} л"
-    buttons = [("🍽 Записать ужин", "cb:ask:d"), ("Что поесть?", "cbr:eat")] if "dinner" not in eaten else None
-    return f"{today}:close", text, NO_CARD, (picks or []) + (buttons or []) or None
 
 
 async def protein_offer(session, user: User, short: float, kcal_left: float, meal: str) -> tuple[str, Buttons]:
@@ -219,21 +189,6 @@ async def protein_offer(session, user: User, short: float, kcal_left: float, mea
     line = " — из того, что ты обычно ешь: " + ", ".join(f"{p['name'].lower()} {p['amount_g']} г (+{p['protein']} г)" for p in picks) + "."
     return line, [(f"+ {p['name']} {p['amount_g']} г · {p['protein']} г белка", f"cb:ea:{meal}:{_b36(p['product_id'])}x{p['amount_g']}")
                   for p in picks]
-
-
-async def protein_check(session, user: User, now: datetime) -> tuple[str, str, Render, Buttons] | None:
-    """Afternoon: they've eaten a good part of the day, but protein lags — offer it from their own diary while it's
-    still easy to fit in (in the evening it's a big catch-up)."""
-    today = now.date()
-    p = await session.get(Profile, user.id)
-    eaten, t = await eaten_today(session, user, local_start(today))
-    goal = await today_targets(session, user, p)
-    if not eaten or t["kcal"] < goal["calories"] * 0.35 or t["protein"] >= goal["protein"] * 0.4:
-        return None
-    short = goal["protein"] - t["protein"]
-    line, picks = await protein_offer(session, user, short, goal["calories"] - t["kcal"], "s")
-    return (f"{today}:protein", f"🥩 Белка пока {round(t['protein'])} из {goal['protein']} г, а день уже на середине.\n\n"
-            f"Добрать {round(short)} г проще сейчас, чем вечером{line}", NO_CARD, picks)
 
 
 GROUP_TIP_AT = "19:30"  # not on Sunday: that evening has the week's summary
@@ -377,43 +332,17 @@ async def fasting_reminders(session, user: User, plan: FastingPlan, now: datetim
 async def candidates(session, user: User, cfg: ReminderSettings, now: datetime) -> list[tuple[str, str, Render, Buttons]]:
     """(key, caption, card, buttons) of reminders that are due for this user right now and still make sense."""
     today = now.date()
-    look = {"theme": user.theme if user.theme in cards.THEMES else None, "accent": user.accent}
     out = []
     fast = await session.get(FastingPlan, user.id)
     if fast and fast.remind:
         out += await fasting_reminders(session, user, fast, now)
-    if cfg.meals and due(PROTEIN_CHECK, now) and (not fast or fasting.in_window(fast, now)):
-        offer = await protein_check(session, user, now)
-        if offer:
-            out.append(offer)
-    if cfg.meals:
-        todo = [m for m in MEALS if due(getattr(cfg, f"{m}_at"), now)]
-        if fast:  # no "запиши завтрак" at 10:00 when the window opens at 12:00
-            todo = [m for m in todo if fasting.in_window(fast, now)]
-        if todo:
-            eaten, t = await eaten_today(session, user, local_start(today))
-            p = await session.get(Profile, user.id)
-            goal = (await today_targets(session, user, p))
-            macros = {"Белки": (t["protein"], goal["protein"]), "Жиры": (t["fat"], goal["fat"]), "Углеводы": (t["carbs"], goal["carbs"])}
-            yesterday, _ = await eaten_today(session, user, local_start(today - timedelta(days=1)), local_start(today))
-            for m in todo:
-                if m in eaten:
-                    continue
-                usual = await usual_for(session, user, m)  # "Как обычно" beats "Как вчера": it's what they really eat
-                buttons = [(f"↻ Как обычно · {round(usual['kcal'])} ккал", f"cb:us:{m[0]}")] if usual else \
-                    [("↻ Как вчера", f"cb:rep:{m[0]}")] if m in yesterday else None
-                out.append((f"{today}:{m}", f"🍽 Некс напоминает: {MEALS[m]} ещё не записан. Напиши его сюда, например «омлет из 2 яиц, кофе».",
-                            Render(cards.meal, MEALS[m].capitalize(), t["kcal"], goal["calories"], macros, **look), buttons))
-    if cfg.water:
-        for at, share in WATER_CHECKS:
-            if due(at, now):
-                goal = water_goal(await session.get(Profile, user.id))
-                ml = await session.scalar(
-                    select(WaterIntake.ml).where(WaterIntake.user_id == user.id, WaterIntake.day == today)
-                ) or 0
-                if ml < goal * share:
-                    out.append((f"{today}:water{at}", f"💧 Некс на связи: выпито {liters(ml)} л из {liters(goal)} л. Выпей стакан сейчас.",
-                                Render(cards.water, ml, goal, at, **look), None))
+    first_day = clock.local(user.created_at).date() == today
+    for evening, at in ((False, cfg.lunch_at), (True, cfg.dinner_at)):
+        key = f"{today}:todo_{'e' if evening else 'd'}"
+        if due(at, now) and not (evening and first_day) and not await session.get(ReminderSent, (user.id, key)):  # the first evening has day_one
+            found = await todo.message(session, user, cfg, now, evening)
+            if found:
+                out.append((key, *found))
     if due(cfg.weekly_at or "19:00", now):  # the norm from their own data, once a week (energy.recalc keeps the pace)
         # shortcut: users without enough data are re-measured each minute of the window; cache the miss if users grow to thousands
         from backend.api.energy import recalc, recalc_text
@@ -424,37 +353,13 @@ async def candidates(session, user: User, cfg: ReminderSettings, now: datetime) 
         if changed:
             out.append((f"{today}:norm", recalc_text(changed), NO_CARD, [(f"Вернуть {changed['old']} ккал", f"cb:ka:{had or 0}")]))
     if getattr(cfg, "weekly", True) and now.weekday() == 6 and due(cfg.weekly_at or "19:00", now):
-        out.append(await weekly_summary(session, user, today, look))
-    first_day = clock.local(user.created_at).date() == today
+        out.append(await weekly_summary(session, user, today))
     if due(cfg.streak_at, now) and first_day:
         out.append(await day_one(session, user, today))
-    elif cfg.streak and due(cfg.streak_at, now):
-        n, days = await streak_state(session, user, today)
-        if today in days and is_active(days[today]):
-            close = await day_close(session, user, today)
-            if close:
-                out.append(close)
-        elif n > 0:
-            week = [today - timedelta(days=i) in days and is_active(days[today - timedelta(days=i)]) for i in range(6, -1, -1)]
-            out.append((f"{today}:streak", f"🔥 {n} {cards.plural_days(n)} подряд — Некс в тебя верит. Не обрывай серию: хватит одной записи еды, воды или тренировки."
-                        f" До конца дня {24 - now.hour} ч.",
-                        Render(cards.streak, n, week, **look), [("🔥 Моя серия", "app:open=streak")]))
-    if getattr(cfg, "workout", True) and due(cfg.workout_at or "17:30", now):
-        p = await session.get(Profile, user.id)
-        from backend.core.training_schedule import training_due
-        if await training_due(session, user, p, now):
-            trained = await session.scalar(select(WorkoutLog.id).where(
-                WorkoutLog.user_id == user.id, WorkoutLog.started_at >= local_start(today)).limit(1))
-            if not trained:
-                from backend.bot.chat import next_workout
-                from backend.bot.progress import muscle_lines
-                day = await next_workout(session, user, p) if p else None
-                about = await muscle_lines(session, user, day) if day else []
-                out.append((f"{today}:workout", "\n".join(["🏋️ Некс зовёт на тренировку: сегодня твой день по плану.", *about]),
-                            await workout_card(session, user, p, today) if p else NO_CARD, [("💪 Начать тренировку", "app:open=workout")]))
-    if getattr(cfg, "checkin", False) and due(cfg.checkin_at or "09:00", now) and \
-            not await session.get(DailyCheckin, (user.id, today)):
-        out.append((f"{today}:checkin", "☀️ Доброе утро! Некс на связи: как спалось?", NO_CARD,
+    if cfg.checkin and due(cfg.checkin_at, now) and not await session.get(DailyCheckin, (user.id, today)):
+        from backend.bot.sleep import nights
+
+        out.append((f"{today}:checkin", "☀️ Доброе утро! Некс на связи: как спалось?", Render(posters.sleep, await nights(session, user)),
                     [("<6 ч", "cb:sn:1"), ("6–7", "cbr:sn:2"), ("7–8", "cbr:sn:3"), ("8+", "cbr:sn:4")]))
     if clock.local(user.created_at).date() == today - timedelta(days=2) and due("13:00", now):
         out.append(await day_three_tip(session, user))
@@ -468,7 +373,7 @@ async def candidates(session, user: User, cfg: ReminderSettings, now: datetime) 
         ending = await plan_ending(session, user, today)
         if ending:
             out.append(ending)
-    out += await habit_reminders(session, user, now)
+    out += await habit_reminders(session, user, now) + await supplement_reminders(session, user, now)
     return out
 
 
@@ -481,8 +386,7 @@ async def collect(session, now: datetime) -> list[tuple[int, str, Render, Button
     messages = []
     for user, cfg in rows.all():
         clock.use_tz(user.device_tz)
-        cfg = cfg or ReminderSettings(meals=True, water=True, streak=True, weekly=True, workout=True, checkin=True, breakfast_at="10:00",
-                                      lunch_at="14:00", dinner_at="20:00", streak_at="21:00", weekly_at="19:00", workout_at="17:30")
+        cfg = todo.settings_of(cfg)
         day = clock.local(now).date()
         sent = (await session.execute(select(ReminderSent.key, ReminderSent.sent_at).where(
             ReminderSent.user_id == user.id, ReminderSent.key.like(f"{day}:%")))).all()
@@ -502,7 +406,7 @@ async def collect(session, now: datetime) -> list[tuple[int, str, Render, Button
                     _late.reset(token)
             for key, text, card, buttons in fresh:
                 on_time = key.partition(":")[2].startswith(ON_TIME)
-                if soft(key) and nudged >= (WATER_CAP if key.partition(":")[2].startswith("water") else SOFT_CAP):
+                if soft(key) and nudged >= SOFT_CAP:
                     continue  # not recorded as sent: it goes out later only if its window is still open, and by then the day is just as full
                 if last and now - last < GAP and not on_time:
                     continue  # too soon after the last one: held back, the late pass sends it when the gap is over (checked again then)

@@ -10,11 +10,12 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
 
+from backend.api.daily import SLEEP
 from backend.api.deps import get_or_create_user, telegram_user
 from backend.core import alerts, clock
 from backend.database.db import AsyncSession, get_session
 from backend.database.models import (
-    BodyMeasurement, Exercise, Feedback, FoodLog, Outbox, Product, User, WaterIntake, WorkoutLog, WorkoutSet,
+    BodyMeasurement, DailyCheckin, Exercise, Feedback, FoodLog, HealthDiaryRecord, Outbox, Product, User, WaterIntake, WorkoutLog, WorkoutSet,
 )
 
 router = APIRouter(prefix="/api")
@@ -51,12 +52,17 @@ async def build_export(session: AsyncSession, user: User) -> bytes:
         .order_by(WorkoutLog.started_at, WorkoutSet.id))).all()
     set_rows = [[clock.local(w.started_at).strftime("%Y-%m-%d %H:%M"), w.title, name, s.set_number, s.reps or "",
                  s.duration_seconds or "", s.weight_kg] for w, s, name in sets]
+    diary = await session.get(HealthDiaryRecord, user.id)
+    nights = list(await session.scalars(select(DailyCheckin).where(DailyCheckin.user_id == user.id).order_by(DailyCheckin.day)))
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("питание.csv", _csv(["Время", "Приём", "Продукт", "Бренд", "Граммы", "Ккал", "Белки", "Жиры", "Углеводы"], food_rows))
         z.writestr("вес_и_замеры.csv", _csv(["Дата", "Вес, кг", "Талия, см", "Грудь, см", "Бёдра, см", "% жира"], body_rows))
         z.writestr("вода.csv", _csv(["Дата", "Мл"], [[w.day.isoformat(), w.ml] for w in water]))
         z.writestr("тренировки.csv", _csv(["Начало", "Тренировка", "Упражнение", "Подход", "Повторы", "Секунды", "Вес, кг"], set_rows))
+        z.writestr("сон.csv", _csv(["Дата", "Сон", "Качество 1–3", "Энергия 1–3"], [[c.day.isoformat(), SLEEP.get(c.sleep, ""), c.quality or "", c.energy or ""] for c in nights]))
+        if diary and diary.supplements:
+            z.writestr("бады.csv", _csv(["Дата", "Когда", "Название", "Доза"], [[i["day"], i["slot"], i["name"], i["dose"]] for i in diary.intakes]))
     return buf.getvalue()
 
 

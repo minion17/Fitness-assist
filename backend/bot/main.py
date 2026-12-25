@@ -26,7 +26,7 @@ from sqlalchemy.dialects.postgresql import insert
 from backend.api.account import delete_account
 from backend.api.habits import tick_from_bot
 from backend.api.social import USERNAME_FILE, befriend, name
-from backend.bot import admin, cards, chat, daycard, groups, habits, icons, keyboard as quick_keyboard, moved, outbox, profile, progress, reminders, stickers, tidy
+from backend.bot import admin, cards, chat, daycard, groups, habits, icons, keyboard as quick_keyboard, moved, outbox, posters, profile, progress, reminders, sleep, stickers, supplements, tidy, todo
 from backend.core import alerts, speech
 from backend.database.db import SessionLocal
 from backend.database.models import ReminderSent, User
@@ -42,7 +42,7 @@ WELCOME = (  # the card above already says what the bot does: the caption only g
 UNFINISHED = "Привет, {name}! 👋\n\nАнкета не закончена. Две минуты, и будут готовы твои ориентиры по питанию и тренировкам."
 COMMANDS = [("today", "Сегодня: калории, вода, тренировка"), ("eat", "Что поесть сейчас"), ("workout", "Тренировка на сегодня"),
             ("progress", "Прогресс за неделю и месяц"), ("streak", "Серия дней"),
-            ("habits", "Отметить привычки"), ("water", "+250 мл воды"), ("fast", "Интервальное голодание"), ("month", "Челлендж месяца"), ("group", "Рейтинг в чате друзей"), ("weight", "Записать вес"), ("faq", "Частые вопросы"), ("stickers", "Стикеры с Нексом"), ("help", "Что я умею")]
+            ("habits", "Отметить привычки"), ("sleep", "Сон: записать и посмотреть неделю"), ("vitamins", "БАДы: список и отметки"), ("water", "+250 мл воды"), ("fast", "Интервальное голодание"), ("month", "Челлендж месяца"), ("group", "Рейтинг в чате друзей"), ("weight", "Записать вес"), ("faq", "Частые вопросы"), ("stickers", "Стикеры с Нексом"), ("help", "Что я умею")]
 
 
 def clean_name(first_name: str | None) -> str:
@@ -104,12 +104,12 @@ async def welcome(message: Message, command: CommandObject | None, as_new: bool 
             if prof:  # a coach who already uses Nextly needs no onboarding here
                 return
         day = await chat.day_greeting(s, user, prof, hello_name) if prof and not as_new else None
-    theme, accent = user.theme, user.accent
+    theme = user.theme
     if day:
         caption, card, workout_due = day
         keyboard = chat.kb([chat.app_button("💪 Начать тренировку", "open=workout") if workout_due else None],
                            [chat.app_button("Открыть Nextly")]) or open_app_keyboard(url, "Открыть Nextly")
-        render = lambda: cards.today(**card, theme=theme, accent=accent)  # noqa: E731
+        render = lambda: posters.today(**card)  # noqa: E731
     else:
         unfinished = existed and not prof and not as_new and not friend
         caption = (UNFINISHED if unfinished else WELCOME).format(name=hello_name)
@@ -294,6 +294,9 @@ async def main() -> None:
     dp.include_router(chat.owner)
     dp.include_router(progress.router)
     dp.include_router(habits.router)
+    dp.include_router(sleep.router)
+    dp.include_router(supplements.router)
+    dp.include_router(todo.router)
     dp.include_router(chat.router)  # last: it takes any other text as food
     # Optional proxy for networks where api.telegram.org is blocked (http:// or socks5://).
     session = AiohttpSession(proxy=settings.bot_proxy) if settings.bot_proxy else None

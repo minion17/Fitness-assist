@@ -14,7 +14,7 @@ from sqlalchemy import select
 
 from backend.api.daily import local_start, water_goal
 from backend.api.stats import today_targets
-from backend.bot import cards
+from backend.bot import posters
 from backend.core import clock
 from backend.database.db import SessionLocal
 from backend.database.models import DayCard, Profile, ReminderSettings, User, WaterIntake
@@ -24,7 +24,7 @@ EVERY = 300  # s between passes that catch up with entries made in the app
 
 
 async def text_for(session, user: User, profile: Profile) -> tuple[str, dict]:
-    """The caption and the picture's arguments (cards.today, the same day card /start shows)."""
+    """The caption and the poster's arguments (posters.today, the same as on /start)."""
     from backend.bot.chat import day_greeting, liters, n, today_text
     from backend.bot.reminders import eaten_today
 
@@ -52,14 +52,13 @@ async def refresh(bot, chat_id: int, create: bool = False) -> bool:
             if not card and not create:
                 return False
             text, args = await text_for(session, user, profile)
-            digest = hashlib.sha256((text + repr(sorted(args.items())) + str(user.theme)).encode()).hexdigest()
+            digest = hashlib.sha256((text + repr(sorted(args.items()))).encode()).hexdigest()
             if card and card.text_hash == digest:
                 return True
             from backend.bot.chat import app_button, kb
             markup = kb([app_button("Открыть дневник", "open=food")])
-            theme = user.theme if user.theme in cards.THEMES else None
-            png = await asyncio.to_thread(cards.today, **args, theme=theme, accent=user.accent)
-            photo = BufferedInputFile(png, "today.png")
+            png = await asyncio.to_thread(posters.today, **args)
+            photo = BufferedInputFile(png, "today.jpg")
             if card:
                 try:
                     await bot.edit_message_media(media=InputMediaPhoto(media=photo, caption=text, parse_mode="HTML"),

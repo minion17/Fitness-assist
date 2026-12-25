@@ -593,24 +593,18 @@ def test_reminder_settings_and_collect(client, seeded):
     assert not any("обед" in t for t in texts((14, 6)))  # sent once
     assert not any("выпито" in t for t in texts((12, 5)))  # water reminders switched off for this user
 
-    # lunch already logged -> no dinner nag for lunch, but dinner still reminded at its time
+    # dinner logged: the evening list doesn't name it
     pid = client.get("/api/products/search", params={"q": "тестовый творог 5%"}).json()[0]["id"]
     client.post("/api/food-logs", headers=h, json={"product_id": pid, "amount_g": 100, "meal_type": "dinner"})
     assert not any("ужин" in t for t in texts((20, 1)))
-    # defaults (water on): behind schedule at noon -> one water reminder with liters in Russian format
-    tg2 = random.randint(3 * 10**9, 4 * 10**9)
-    h2 = {"Authorization": f"tma {make_init_data({**USER, 'id': tg2})}"}
-    client.put("/api/profile", headers=h2, json=PROFILE)
-    client.post("/api/water", headers=h2, json={"delta_ml": 250})
-    noon = [(t, card) for chat, t, card, _ in client.portal.call(run, (12, 1)) if chat == tg2]
-    assert [t for t, _ in noon] == ["💧 Некс на связи: выпито 0,25 л из 2,5 л. Выпей стакан сейчас."]
-    assert noon[0][1]().startswith(b"\x89PNG")  # the card renders
-    # a training day: the workout poster with the week's count, and a button into the workout
+    # a training day: the only thing left has the workout poster with the week's count, and a button into the workout
     tg3 = random.randint(3 * 10**9, 4 * 10**9)
-    client.put("/api/profile", headers={"Authorization": f"tma {make_init_data({**USER, 'id': tg3})}"},
-               json={**PROFILE, "training_days": list(range(7))})
-    gym = [(t, card, b) for chat, t, card, b in client.portal.call(run, (17, 35)) if chat == tg3 and "тренировку" in t]
-    assert len(gym) == 1 and gym[0][1]().startswith(b"\xff\xd8") and gym[0][2] == [("💪 Начать тренировку", "app:open=workout")]
+    h3 = {"Authorization": f"tma {make_init_data({**USER, 'id': tg3})}"}
+    client.put("/api/profile", headers=h3, json={**PROFILE, "training_days": list(range(7))})
+    client.put("/api/reminders", headers=h3, json={**cfg, "meals": False, "checkin": False})
+    gym = [(t, card, b) for chat, t, card, b in client.portal.call(run, (14, 5)) if chat == tg3]
+    assert len(gym) == 1 and "Тренировка по плану" in gym[0][0]
+    assert gym[0][1]().startswith(b"\xff\xd8") and gym[0][2] == [("💪 Начать тренировку", "app:open=workout")]
 
 
 def test_reminders_daily_cap_leaves_what_the_user_set_up(client, seeded):
@@ -624,8 +618,8 @@ def test_reminders_daily_cap_leaves_what_the_user_set_up(client, seeded):
     from backend.database.models import ReminderSent, User
     from conftest import USER, make_init_data
 
-    assert soft("2026-12-16:lunch") and soft("2026-12-16:water12:00") and soft("2026-12-16:protein")
-    assert not soft("2026-12-16:weekly") and not soft("2026-12-16:habits09:00") and not soft("2026-12-16:checkin") and not soft("2026-12-16:fast_open")
+    assert soft("2026-12-16:todo_d") and soft("2026-12-16:todo_e")
+    assert not soft("2026-12-16:weekly") and not soft("2026-12-16:habits09:00") and not soft("2026-12-16:supps09:00") and not soft("2026-12-16:checkin") and not soft("2026-12-16:fast_open")
 
     now = datetime.now().astimezone().replace(hour=14, minute=5, second=0, microsecond=0)
     day = now.date()
@@ -652,7 +646,7 @@ def test_reminders_daily_cap_leaves_what_the_user_set_up(client, seeded):
 
     full = user_with(["weekly", "checkin", "habits09:00", "a", "b", "c"])  # three nudges already sent today; the others are not counted
     assert not any("обед" in t for t in got(full))
-    room = user_with(["weekly", "a", "b"])  # two sent: a meal still goes out
+    room = user_with(["weekly", "a", "b"])  # two sent: the list still goes out
     assert any("обед" in t for t in got(room))
 
 def test_user_products_become_shared_after_three_confirmations(client):
@@ -753,12 +747,6 @@ def test_cards_render_in_every_theme():
     for theme in (None, "dark", "light", "green"):
         for png in (
             cards.welcome(theme, "#a98bff"),
-            cards.meal("Обед", 2600, 2375, {"Белки": (170, 160), "Жиры": (0, 72), "Углеводы": (10, 0)}, theme),
-            cards.water(0, 2500, "12:00", theme),
-            cards.water(3000, 2500, "19:00", theme),
-            cards.streak(365, [True] * 6 + [False], theme),
-            cards.today("Осталось", "874 ккал", 1240, 2114, ["Вода 1,2 из 2,3 л", "Серия 12 дн.", "Тренировка сегодня"], "22 ноября", theme),
-            cards.today("Норма", "набрана", 2900, 2114, ["Вода 0 из 2,3 л"], "1 января", theme, "#a98bff"),
             cards.share("Егор", 21, 1340, 4, 7, theme, "#a98bff"),
             cards.story_week("Константин Константинопольский", 365, 123456, 21, 40, "setly_bot", theme, "#a98bff"),
             cards.story_duel("Егор", "Александра", 12345, 9999, "xp", 7, True, "", theme),
@@ -797,12 +785,12 @@ def test_bot_greets_a_returning_user_with_their_day(client, seeded):
             return await chat.day_greeting(s, user, await s.get(Profile, user.id), "Егор")
 
     text, card, _ = client.portal.call(greet)
-    assert ", Егор! " in text and "Сегодня пусто" in text and card["accent_line"] == "пока пусто"
+    assert ", Егор! " in text and "Сегодня пусто" in text and card["word"] == "пока пусто"
     pid = client.get("/api/products/search", params={"q": "тестовый творог 5%"}).json()[0]["id"]
     client.post("/api/food-logs", headers=h, json={"product_id": pid, "amount_g": 200, "meal_type": "lunch"})
     text, card, _ = client.portal.call(greet)
     assert "Сегодня 242 из" in text and "Осталось" in text and card["eaten"] == 242 and card["title"] == "Осталось"
-    assert card["chips"][0].startswith("Вода 0 из")
+    assert card["items"][0][:2] == ("drop", "0 л")
 
 
 def test_stats_for_charts(client, seeded):
@@ -958,7 +946,7 @@ def test_weekly_summary_on_sunday(client, seeded, monkeypatch):
     if sunday.date() == now.date():  # the food entry is inside that week only when the test runs on a Sunday
         assert "в среднем" in weekly[0][0]
     assert len(weekly) == 1 and weekly[0][0].endswith("Совет: больше белка на ужин.")
-    assert weekly[0][1]()[:4] == b"\x89PNG"
+    assert weekly[0][1]()[:3] == b"\xff\xd8\xff"
     assert buttons == [[("📊 Открыть прогресс", "app:open=progress"), ("📸 Неделя в историю", "app:open=story")]]
     assert not any("Итоги недели" in t for t, _ in client.portal.call(run, sunday))  # once
     off = client.get("/api/reminders", headers=h).json() | {"weekly": False}
@@ -2280,10 +2268,10 @@ def test_next_reminder_and_test_message(client):
     from backend.api.daily import REMINDER_DEFAULTS, next_reminder
 
     at = lambda h, m: datetime(2026, 11, 19, h, m)  # noqa: E731
-    assert next_reminder({**REMINDER_DEFAULTS, "checkin": False}, at(4, 0)) == {"at": "10:00", "what": "завтрак", "tomorrow": False}
-    assert next_reminder({**REMINDER_DEFAULTS, "checkin": False}, at(12, 30)) == {"at": "14:00", "what": "обед", "tomorrow": False}
-    assert next_reminder({**REMINDER_DEFAULTS, "checkin": False}, at(22, 0)) == {"at": "10:00", "what": "завтрак", "tomorrow": True}
-    assert next_reminder({**REMINDER_DEFAULTS, "meals": False, "water": False, "streak": False, "checkin": False}, at(9, 0)) is None
+    assert next_reminder({**REMINDER_DEFAULTS, "checkin": False}, at(4, 0)) == {"at": "14:00", "what": "что осталось на сегодня", "tomorrow": False}
+    assert next_reminder({**REMINDER_DEFAULTS, "checkin": False}, at(14, 30)) == {"at": "20:00", "what": "что осталось на сегодня", "tomorrow": False}
+    assert next_reminder({**REMINDER_DEFAULTS, "checkin": False}, at(22, 0)) == {"at": "14:00", "what": "что осталось на сегодня", "tomorrow": True}
+    assert next_reminder({**REMINDER_DEFAULTS, "meals": False, "water": False, "streak": False, "workout": False, "habits": False, "checkin": False}, at(9, 0)) is None
 
     h = new_user_headers()
     mid = client.post("/api/reminders/test", headers=h).json()["id"]
@@ -2293,9 +2281,7 @@ def test_next_reminder_and_test_message(client):
 
 
 def test_training_days_and_target_date(client):
-    from datetime import date, datetime, timedelta
-
-    from backend.api.daily import REMINDER_DEFAULTS, next_reminder
+    from datetime import date, timedelta
 
     h = new_user_headers()
     body = {**PROFILE, "training_days": [4, 0, 2, 2], "target_date": (date.today() + timedelta(days=90)).isoformat()}
@@ -2303,10 +2289,6 @@ def test_training_days_and_target_date(client):
     assert saved["training_days"] == [0, 2, 4]  # sorted, no repeats
     assert client.put("/api/profile", headers=h, json={**body, "target_date": date.today().isoformat()}).status_code == 422
     assert client.put("/api/profile", headers=h, json={**body, "training_days": [7]}).status_code == 422
-    # the workout reminder counts only on a training day (19.11.2026 is a Thursday = 3); it is after work, 17:30
-    thu = datetime(2026, 11, 19, 17, 0)
-    assert next_reminder({**REMINDER_DEFAULTS, "checkin": False, "training_days": [3]}, thu)["what"] == "тренировка"
-    assert next_reminder({**REMINDER_DEFAULTS, "checkin": False, "training_days": [0]}, thu)["what"] == "вода"
     assert client.get("/api/reminders", headers=h).json()["workout_at"] == "17:30"
 
 
@@ -2334,7 +2316,7 @@ def test_export_and_feedback(client, seeded):
             data = await build_export(s, await s.get(User, m.user_id))
             return {n: zipfile.ZipFile(io.BytesIO(data)).read(n).decode("utf-8-sig") for n in zipfile.ZipFile(io.BytesIO(data)).namelist()}
     out = client.portal.call(files)
-    assert set(out) == {"питание.csv", "вес_и_замеры.csv", "вода.csv", "тренировки.csv"}
+    assert set(out) == {"питание.csv", "вес_и_замеры.csv", "вода.csv", "тренировки.csv", "сон.csv"}
     assert "Тестовый творог 5%" in out["питание.csv"] and ";завтрак;" in out["питание.csv"]
     assert "80" in out["вес_и_замеры.csv"].splitlines()[1]
 
@@ -2360,7 +2342,7 @@ class FakeMsg:
         self.from_user = SimpleNamespace(id=tg_id, first_name="Егор", username=None, language_code="ru")
         self.chat = SimpleNamespace(id=tg_id)
         self.text, self.log = text, log if log is not None else []
-        self.reply_markup = None
+        self.reply_markup = self.photo = self.caption = self.reply_to_message = None
         FakeMsg.seq += 1
         self.message_id = FakeMsg.seq
         self.bot = SimpleNamespace(delete_message=self._deleted)
@@ -2375,8 +2357,13 @@ class FakeMsg:
         self.log.append((text, reply_markup))
         return FakeMsg(self.from_user.id, text, self.log)
 
+    reply = answer
+
     async def edit_text(self, text, reply_markup=None, parse_mode=None):  # noqa
         self.log.append((text, reply_markup))
+
+    async def edit_media(self, media, reply_markup=None):
+        self.log.append((media.caption, reply_markup))
 
     async def edit_reply_markup(self, reply_markup=None):
         self.log.append((self.text, reply_markup))
@@ -2592,9 +2579,9 @@ def test_bot_onboarding_chain(client, seeded):
     client.post("/api/food-logs", headers=h, json={"product_id": pid, "amount_g": 300, "meal_type": "lunch"})
     client.portal.call(age, tg_id, now - timedelta(days=5))
     if evening.date() == now.date() and now.hour < 21:  # the entry is "today" only when the test runs before 21:00
-        text, buttons = client.portal.call(run, evening, tg_id)[0]
-        assert text.startswith("🌙 Итог дня: 363 из") and "Белка не хватает" in text
-        assert buttons == [("🍽 Записать ужин", "cb:ask:d"), ("Что поесть?", "cbr:eat")]
+        text, buttons = client.portal.call(run, evening.replace(hour=20), tg_id)[0]
+        assert text.startswith("📋 Осталось на сегодня:") and "Не записаны: завтрак, ужин" in text and "Белка не хватает" in text
+        assert ("🍽 Записать ужин", "cb:ask:d") in buttons
     client.portal.call(age, tg_id, now - timedelta(days=2))
     assert client.portal.call(run, now.replace(hour=13, minute=2, second=0, microsecond=0), tg_id)[0][0].startswith("📸 Совет")
 
@@ -3015,12 +3002,13 @@ def test_training_day_carbs_protein_from_diary_and_plateau_tips(client):
         async with SessionLocal() as s:
             return await collect(s, now.replace(hour=at[0], minute=at[1], second=0, microsecond=0))
 
-    sent = [(t, b) for chat, t, _, b in client.portal.call(run, (16, 31)) if chat == tg_id]
-    msg, buttons = next((t, b) for t, b in sent if t.startswith("🥩 Белка пока 32 из"))
+    sent = [(t, b) for chat, t, _, b in client.portal.call(run, (14, 1)) if chat == tg_id]
+    msg, buttons = next((t, b) for t, b in sent if "🥩 Белка не хватает" in t)
     assert f"творог зернёный {tg_id} 200 г (+34 г)" in msg
-    assert buttons[0][1].startswith("cb:ea:s:") and buttons[0][1].endswith("x200") and "34 г белка" in buttons[0][0]
+    label, pick = next(b for b in buttons if b[1].startswith("cb:ea:s:"))
+    assert pick.endswith("x200") and "34 г белка" in label
     from backend.bot.chat import _b36
-    assert _b36(curd_id) in buttons[0][1]
+    assert _b36(curd_id) in pick
 
 
 def test_month_challenge_board_finish_and_story(client, monkeypatch):
@@ -4129,7 +4117,7 @@ def test_week_finding_notices_heavy_evenings(client):
 
 
 def test_reminders_are_spread_through_the_day(client, seeded):
-    """Due together (the sleep question and a workout set at 09:00), they go one by one, GAP apart."""
+    """Due together (the sleep question and a list set at 09:00), they go one by one, GAP apart."""
     import random
     from datetime import datetime
 
@@ -4141,7 +4129,7 @@ def test_reminders_are_spread_through_the_day(client, seeded):
     h = {"Authorization": f"tma {make_init_data({**USER, 'id': tg})}"}
     client.put("/api/profile", headers=h, json={**PROFILE, "training_days": list(range(7))})
     cfg = client.get("/api/reminders", headers=h).json()
-    client.put("/api/reminders", headers=h, json={**cfg, "workout_at": "09:00", "checkin": True, "checkin_at": "09:00", "water": False, "meals": False})
+    client.put("/api/reminders", headers=h, json={**cfg, "lunch_at": "09:00", "checkin": True, "checkin_at": "09:00", "water": False, "meals": False})
     day = datetime.now().astimezone().replace(second=0, microsecond=0)
 
     async def at(hh, mm):

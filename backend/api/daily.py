@@ -219,9 +219,9 @@ async def streak_details(tg: dict = Depends(telegram_user), session: AsyncSessio
 # ---- Reminder settings (the bot sends them, see backend/bot/reminders.py) ----
 
 HHMM = r"^([01]\d|2[0-3]):[0-5]\d$"
-REMINDER_FIELDS = ("meals", "water", "streak", "weekly", "workout", "checkin", "tidy", "breakfast_at", "lunch_at", "dinner_at", "streak_at",
+REMINDER_FIELDS = ("meals", "water", "streak", "weekly", "workout", "checkin", "habits", "tidy", "breakfast_at", "lunch_at", "dinner_at", "streak_at",
                    "weekly_at", "workout_at", "checkin_at")
-REMINDER_DEFAULTS = {"meals": True, "water": True, "streak": True, "weekly": True, "workout": True, "checkin": True, "tidy": True,
+REMINDER_DEFAULTS = {"meals": True, "water": True, "streak": True, "weekly": True, "workout": True, "checkin": True, "habits": True, "tidy": True,
                      "breakfast_at": "10:00", "lunch_at": "14:00", "dinner_at": "20:00", "streak_at": "21:00", "weekly_at": "19:00",
                      "workout_at": "17:30", "checkin_at": "09:00"}
 
@@ -235,6 +235,7 @@ class RemindersIn(BaseModel):
     workout: bool = True  # optional: older clients don't send it
     workout_at: str = Field(default="17:30", pattern=HHMM)
     checkin: bool = True  # optional: older clients don't send it
+    habits: bool = True  # optional: older clients don't send it
     tidy: bool = True  # optional: older clients don't send it
     checkin_at: str = Field(default="09:00", pattern=HHMM)
     breakfast_at: str = Field(pattern=HHMM)
@@ -252,30 +253,16 @@ async def get_reminders(tg: dict = Depends(telegram_user), session: AsyncSession
 
 def next_reminder(cfg: dict, now: datetime) -> dict | None:
     """The nearest reminder time from the settings (local "HH:MM"), today or tomorrow. Whether it is sent depends on the
-    day: a meal already logged or water on track sends nothing."""
+    day: a list with nothing left on it is not sent."""
     times = []
-    if cfg["meals"]:
-        times += [(cfg["breakfast_at"], "завтрак"), (cfg["lunch_at"], "обед"), (cfg["dinner_at"], "ужин")]
-    if cfg["water"]:
-        times += [("12:00", "вода"), ("16:00", "вода"), ("19:00", "вода")]
-    if cfg["streak"]:
-        times.append((cfg["streak_at"], "серия дней"))
     if cfg.get("checkin"):
         times.append((cfg.get("checkin_at") or "09:00", "как спалось"))
-    tomorrow_times = list(times)
-    if cfg.get("workout", True):
-        workout = (cfg.get("workout_at") or "17:30", "тренировка")
-        due_today = cfg.get("workout_due", now.weekday() in (cfg.get("training_days") or []))
-        due_tomorrow = cfg.get("workout_due_tomorrow", due_today)
-        if due_today:
-            times.append(workout)
-        if due_tomorrow:
-            tomorrow_times.append(workout)
-    hm = now.strftime("%H:%M")
-    later = sorted(t for t in times if t[0] > hm)
-    if not later and not tomorrow_times:
+    if any(cfg.get(k, True) for k in ("meals", "water", "workout", "habits", "streak")):
+        times += [(cfg["lunch_at"], "что осталось на сегодня"), (cfg["dinner_at"], "что осталось на сегодня")]
+    if not times:
         return None
-    at, what = later[0] if later else min(tomorrow_times)
+    later = sorted(t for t in times if t[0] > now.strftime("%H:%M"))
+    at, what = later[0] if later else min(times)
     return {"at": at, "what": what, "tomorrow": not later}
 
 
@@ -283,12 +270,7 @@ def next_reminder(cfg: dict, now: datetime) -> dict | None:
 async def get_next_reminder(tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     user = await get_or_create_user(tg, session)
     cfg = await session.get(ReminderSettings, user.id)
-    p = await session.get(Profile, user.id)
-    settings = {k: getattr(cfg, k) for k in REMINDER_FIELDS} if cfg else REMINDER_DEFAULTS
-    from backend.core.training_schedule import training_due
-    now = clock.now()
-    return next_reminder({**settings, "workout_due": await training_due(session, user, p, now),
-                          "workout_due_tomorrow": await training_due(session, user, p, now + timedelta(days=1))}, now)
+    return next_reminder({k: getattr(cfg, k) for k in REMINDER_FIELDS} if cfg else REMINDER_DEFAULTS, clock.now())
 
 
 @router.post("/reminders/test")

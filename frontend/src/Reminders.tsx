@@ -5,7 +5,7 @@ import { api, ApiError, postJson } from './telegram'
 import { Chevron } from './ui'
 
 type Settings = {
-  meals: boolean; water: boolean; streak: boolean; weekly: boolean; workout: boolean; checkin?: boolean; tidy?: boolean
+  meals: boolean; water: boolean; streak: boolean; weekly: boolean; workout: boolean; checkin?: boolean; habits?: boolean; tidy?: boolean
   breakfast_at: string; lunch_at: string; dinner_at: string; streak_at: string; weekly_at: string; workout_at: string; checkin_at?: string
 }
 
@@ -60,43 +60,46 @@ export default function Reminders() {
     <section className="card reminders-card">
       <button className="reminders-toggle" aria-expanded={expanded} aria-controls="reminders-panel" onClick={() => setExpanded(v => !v)}><span>Напоминания в боте</span><span className="reminders-chevron" aria-hidden="true"><Chevron /></span></button>
       <div className="reminders-panel" id="reminders-panel" data-open={expanded} inert={!expanded}><div className="reminders-inner"><div className="list">
+        <p className="sub">Днём и вечером бот присылает один список того, что ещё не сделано, с кнопками отметки. Всё сделано — молчит.</p>
+        <div className="time-row">
+          <Time label="Днём" value={s.lunch_at} onChange={(v) => save({ lunch_at: v })} />
+          <Time label="Вечером" value={s.dinner_at} onChange={(v) => save({ dinner_at: v })} />
+        </div>
         <div className="row">
           <div className="row-main">
-            <div className="row-title">Приёмы пищи</div>
-            <div className="row-sub">Если приём ещё не записан</div>
+            <div className="row-title">Еда</div>
+            <div className="row-sub">Незаписанные приёмы и нехватка белка</div>
           </div>
           <Switch on={s.meals} label="Напоминать о приёмах пищи" onChange={(v) => save({ meals: v })} />
         </div>
-        {s.meals && (
-          <div className="time-row">
-            <Time label="Завтрак" value={s.breakfast_at} onChange={(v) => save({ breakfast_at: v })} />
-            <Time label="Обед" value={s.lunch_at} onChange={(v) => save({ lunch_at: v })} />
-            <Time label="Ужин" value={s.dinner_at} onChange={(v) => save({ dinner_at: v })} />
-          </div>
-        )}
-        <div className="row">
-          <div className="row-main">
-            <div className="row-title">Тренировки</div>
-            <div className="row-sub">Утром в дни из анкеты, если ещё не начали</div>
-          </div>
-          <Switch on={s.workout ?? true} label="Напоминать о тренировках" onChange={(v) => save({ workout: v })} />
-        </div>
-        {(s.workout ?? true) && <div className="time-row"><Time label="В дни тренировок в" value={s.workout_at ?? '17:30'} onChange={(v) => save({ workout_at: v })} /></div>}
         <div className="row">
           <div className="row-main">
             <div className="row-title">Вода</div>
-            <div className="row-sub">В 12, 16 и 19 ч, если отстаёшь</div>
+            <div className="row-sub">Если отстаёшь от нормы</div>
           </div>
           <Switch on={s.water} label="Напоминать о воде" onChange={(v) => save({ water: v })} />
         </div>
         <div className="row">
           <div className="row-main">
+            <div className="row-title">Тренировки</div>
+            <div className="row-sub">В дни из анкеты, если ещё не начали</div>
+          </div>
+          <Switch on={s.workout ?? true} label="Напоминать о тренировках" onChange={(v) => save({ workout: v })} />
+        </div>
+        <div className="row">
+          <div className="row-main">
+            <div className="row-title">Привычки и БАДы</div>
+            <div className="row-sub">Что не отмечено. Своё время задаётся у каждой отдельно</div>
+          </div>
+          <Switch on={s.habits ?? true} label="Напоминать о привычках и БАДах" onChange={(v) => save({ habits: v })} />
+        </div>
+        <div className="row">
+          <div className="row-main">
             <div className="row-title">Серия дней</div>
-            <div className="row-sub">Если сегодня ещё ничего не записано</div>
+            <div className="row-sub">Вечером, если сегодня ещё ничего не записано</div>
           </div>
           <Switch on={s.streak} label="Напоминать о серии" onChange={(v) => save({ streak: v })} />
         </div>
-        {s.streak && <div className="time-row"><Time label="Вечером в" value={s.streak_at} onChange={(v) => save({ streak_at: v })} /></div>}
         <div className="row">
           <div className="row-main">
             <div className="row-title">Как спалось?</div>

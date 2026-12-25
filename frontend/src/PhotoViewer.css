@@ -7,8 +7,7 @@
 .photo-viewer .exercise-motion { height: 100%; aspect-ratio: auto; max-height: none; background: none; }
 .photo-viewer-close { position: absolute; right: 14px; top: calc(14px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)); width: 44px; height: 44px; border: 1px solid #ffffff32; border-radius: 50%; background: #101118cc; color: #fff; font-size: 26px; line-height: 1; cursor: pointer; }
 .photo-viewer-controls { position: absolute; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: center; pointer-events: none; }
-.photo-viewer-controls .exercise-positions { width: min(100%, 440px); pointer-events: auto; }
+.photo-viewer-controls .exercise-view { width: min(100%, 440px); pointer-events: auto; }
 .photo-viewer-controls .exercise-positions button { background: #101118cc; border-color: #ffffff32; color: #fff; }
 .photo-viewer-controls .exercise-positions button[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); }
-.photo-viewer-controls .exercise-play { flex: 0 0 48px; }
 @media (prefers-reduced-motion: reduce) { .photo-viewer-photo { transition: none; } }

@@ -62,6 +62,21 @@ test('the movement plays through its phases once the pictures are loaded, and a 
   } finally { vi.useRealTimers() }
 })
 
+test('the choice between photo and video is kept for the next exercise', () => {
+  localStorage.removeItem('exercise-view')
+  const pressed = (name: string) => screen.getByRole('button', { name }).getAttribute('aria-pressed')
+  const first = render(<ExerciseMotion name="Скручивания" frames={['a_1', 'a_2']} />)
+  expect(pressed('Видео')).toBe('true')
+  fireEvent.click(screen.getByRole('button', { name: 'Фото' }))
+  first.unmount()
+  const next = render(<ExerciseMotion name="Планка с касанием" frames={['b_1', 'b_2']} />)
+  expect(pressed('Фото')).toBe('true')
+  next.unmount()
+  localStorage.removeItem('exercise-view')
+  render(<ExerciseMotion name="Планка" frames={['c_1']} />)
+  expect(screen.queryByRole('button', { name: 'Видео' })).toBeNull() // one picture: nothing to play
+})
+
 test('a tap opens the photo on the whole screen; closing it leaves the exercise card open', () => {
   const close = vi.fn()
   render(<KettlebellExercise exercise={exercise} onClose={close} />)

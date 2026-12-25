@@ -4,12 +4,14 @@ import PhotoViewer from './PhotoViewer'
 import './ExerciseMotion.css'
 
 const HOLD_MS = 950
+const VIEW_KEY = 'exercise-view' // 'photo' | 'video': what the user picked last, for every exercise on this device
+const savedView = () => { try { return localStorage.getItem(VIEW_KEY) } catch { return null } }
 const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
 export default function ExerciseMotion({ name, frames, labels }: { name: string; frames: string[]; labels?: string[] }) {
   const photos = [...new Set(frames)] // the phases themselves; `frames` may pass one again on the way back
   const [step, setStep] = useState(0)
-  const [playing, setPlaying] = useState(() => frames.length > 1 && !calm())
+  const [playing, setPlaying] = useState(() => frames.length > 1 && (savedView() ?? (calm() ? 'photo' : 'video')) === 'video')
   const [viewer, setViewer] = useState<Pick<React.ComponentProps<typeof PhotoViewer>, 'photo' | 'card' | 'at'> | null>(null)
   const box = useRef<HTMLSpanElement>(null)
   const [loaded, setLoaded] = useState<string[]>([])
@@ -27,11 +29,19 @@ export default function ExerciseMotion({ name, frames, labels }: { name: string;
   const pictures = photos.filter((f) => !failed.includes(f)).map((f) => <img key={f} src={f} className={f === shown ? 'on' : ''} draggable={false}
     alt={f === shown ? `Пример выполнения: ${name}` : ''} aria-hidden={f === shown ? undefined : true}
     onLoad={() => setLoaded((l) => [...l, f])} onError={() => setFailed((l) => [...l, f])} />)
-  const positions = several && <div className="exercise-positions" role="group" aria-label="Движение упражнения">
-    <button className="exercise-play" aria-pressed={playing} aria-label={playing ? 'Остановить движение' : 'Показать движение'}
-      onClick={() => setPlaying((p) => !p)}>{playing ? '❚❚' : '▶'}</button>
-    {photos.map((f, i) => <button key={f} aria-pressed={!playing && f === shown}
+  const choose = (video: boolean) => {
+    setPlaying(video)
+    try { localStorage.setItem(VIEW_KEY, video ? 'video' : 'photo') } catch { /* private mode: this card only */ }
+  }
+  const positions = several && <div className="exercise-view">
+    <div className="exercise-positions" role="group" aria-label="Фото или видео">
+      <button aria-pressed={!playing} onClick={() => choose(false)}>Фото</button>
+      <button aria-pressed={playing} onClick={() => choose(true)}>Видео</button>
+    </div>
+    <div className="exercise-positions" role="group" aria-label="Фаза движения">
+      {photos.map((f, i) => <button key={f} aria-pressed={!playing && f === shown}
       onClick={() => { setPlaying(false); setStep(frames.indexOf(f)) }}>{labels ? `${i + 1} · ${labels[i]}` : `Фаза ${i + 1}`}</button>)}
+    </div>
   </div>
   const open = (e: React.MouseEvent) => {
     const img = box.current?.querySelector<HTMLImageElement>('img.on'), r = box.current?.getBoundingClientRect()

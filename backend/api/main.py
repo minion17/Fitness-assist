@@ -33,6 +33,7 @@ from backend.core.training_block_review import build_block_review
 from backend.core.training_block_schedule import next_block_schedule
 from backend.core.training_schedule import cycle_progress, schedule_slots, upcoming_dates, stored_cycle, assignment_view, defer_assignment, change_assignment_schedule
 from backend.core.training_completion import plan_completion, completion_rows
+from backend.core.training_duration import duration_history
 from backend.core.training_phases import phase_for, phase_plan, apply_phase, model_items, snapshot_items, phases_of, comparable_prescription
 from backend.core.training_quality import calendar_quality
 from backend.core.training_feedback import comparison_gap, progression_allowed, progression_hold, recent_workload
@@ -497,13 +498,15 @@ async def create_custom_exercise(body: CustomExerciseIn, tg: dict = Depends(tele
     return {"id": exercise.id, "name": exercise.name}
 
 
-def program_day_out(day, phase=None, round_number=None):
+def program_day_out(day, phase=None, round_number=None, timing_logs=(), timing_now=None):
     items = [{"planned_item_id": i.id, "exercise_id": i.exercise_id, "name": i.exercise.name, "source_id": i.exercise.source_id,
               "is_bodyweight": i.exercise.is_bodyweight, "sets": i.sets, "reps": i.reps, "rest_seconds": i.rest_seconds,
               "notes": i.notes, "unit": i.unit, "superset": i.superset, "planned_weights": i.planned_weights}
              for i in day.items]
     items=apply_phase(items,phase)
+    history=duration_history(items,timing_logs,timing_now) if timing_now is not None else None
     return {"id":day.id,"day_name":day.day_name,"day_order":day.day_order,"estimated_minutes":adaptive_minutes(items),
+            **({"duration_history":history} if history is not None else {}),
             "exercises":items,**({"planned_round":round_number,"phase_label":phase["label"]} if phase else {})}
 
 
@@ -537,10 +540,12 @@ async def list_programs(tg: dict | None = Depends(optional_telegram_user), sessi
         .order_by(Program.id)
     )).all()
     cycles = {p.id: p for p in rows if user and p.owner_user_id == user.id and p.cycle_weeks}
-    progress, schedules = {}, {}
+    progress, schedules, timing_by_day = {}, {}, {}
+    timing_now = None
     if cycles:
         clock.use_tz(user.device_tz)
         now = clock.now()
+        timing_now = now
         day_to_program = {d.id: p.id for p in cycles.values() for d in p.days}
         logs = (await session.scalars(select(WorkoutLog).where(
             WorkoutLog.program_day_id.in_(day_to_program), WorkoutLog.user_id == user.id,
@@ -549,6 +554,7 @@ async def list_programs(tg: dict | None = Depends(optional_telegram_user), sessi
         by_program = {pid: [] for pid in cycles}
         for log in logs:
             by_program[day_to_program[log.program_day_id]].append(log)
+            timing_by_day.setdefault(log.program_day_id,[]).append(log)
         for pid, p in cycles.items():
             progress[pid], last = cycle_progress([d.id for d in p.days], p.cycle_weeks, completion_rows(p.days, by_program[pid]), now.tzinfo,include_dates=True)
             if p.training_schedule:
@@ -583,8 +589,8 @@ async def list_programs(tg: dict | None = Depends(optional_telegram_user), sessi
             "strength_target": ({**targets[p.id], "reached": p.id in reached} if p.id in targets else None),
             **({"training_context": p.training_context} if p.owner_user_id is not None and p.training_context else {}),
             "days": [program_day_out(d, phase_for(phases_of(p), min(p.cycle_weeks,(progress.get(p.id,{}).get("completed_by_day",{}).get(d.id,0)+1))) if phases_of(p) and p.cycle_weeks else None,
-                        min(p.cycle_weeks,(progress.get(p.id,{}).get("completed_by_day",{}).get(d.id,0)+1)) if phases_of(p) and p.cycle_weeks else None) for d in p.days],
-            **({"phase_prescriptions":[{**phase,"days":[program_day_out(d,phase,phase['from_round']) for d in p.days]} for phase in phases_of(p)]} if phases_of(p) else {}),
+                        min(p.cycle_weeks,(progress.get(p.id,{}).get("completed_by_day",{}).get(d.id,0)+1)) if phases_of(p) and p.cycle_weeks else None, timing_by_day.get(d.id,()), timing_now) for d in p.days],
+            **({"phase_prescriptions":[{**phase,"days":[program_day_out(d,phase,phase['from_round'],timing_by_day.get(d.id,()),timing_now) for d in p.days]} for phase in phases_of(p)]} if phases_of(p) else {}),
         }
         for p in rows
     ]

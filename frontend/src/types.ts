@@ -20,7 +20,8 @@ export type FoodDay = { date: string; items: FoodItem[]; totals: Macros }
 export type PlannedExercise = {
   planned_item_id?: number; exercise_id: number; name: string; source_id?: string | null; is_bodyweight?: boolean; sets: number; reps: string; rest_seconds: number; notes: string | null; unit?: 'reps' | 'seconds'; superset?: number | null; planned_weights?: (number | null)[] | null
 }
-export type ProgramDay = { id: number; day_name: string; day_order: number; estimated_minutes?: number; planned_round?:number; phase_label?:string; exercises: PlannedExercise[] }
+export type TrainingDurationHistory = { sample_count:number; last_minutes:number; median_minutes?:number; min_minutes?:number; max_minutes?:number }
+export type ProgramDay = { id: number; day_name: string; day_order: number; estimated_minutes?: number; duration_history?:TrainingDurationHistory; planned_round?:number; phase_label?:string; exercises: PlannedExercise[] }
 export type TrainingPhase = {from_round:number;to_round:number;kind:string;label:string;description:string;set_delta:number}
 export type TrainingSchedule = {kind:'weekly'; weekdays:number[]} | {kind:'flexible';sessions:number;anchor?:string}
   | {kind:'2_2';anchor:string} | {kind:'7_7';anchor:string;sessions:number}

@@ -178,6 +178,21 @@ def basic_days(profile, goal, priority, count, source_map, anchors, *, session_m
                     continue
                 if role not in roles and (name!="Верх тела" or role not in {"glutes","hamstrings","calves"}) and (name!="Низ тела" or role in {"glutes","hamstrings","calves","core"}):
                     roles.insert(min(4,len(roles)),role)
+        focus_roles={r for focus in getattr(profile,"focus",None) or [] for r in FOCUS_ROLES.get(focus,())}
+        prepared_growth=general and level=="advanced" and goal=="gain_muscle" and (session_minutes or getattr(profile,"session_minutes",None) or 45)>=60
+        if prepared_growth:
+            # Reserve dedicated small-muscle work across the rotation, not every
+            # muscle in every session. Lower the other set counts to fit the cap.
+            extras=(['triceps','calves'] if n==0 else ['biceps'] if n==count-1 else ['calves','core']) if count!=4 else (['triceps'] if n==0 else ['biceps'] if n==2 else ['calves'])
+            for role in extras:
+                if role not in roles: roles.insert(min(5,len(roles)),role)
+        # Preserve primary patterns, but reserve room for a requested accent
+        # before optional slots are trimmed by the time/volume gate.
+        if general and focus_roles and not short_general:
+            preferred=[r for r in roles if r in focus_roles]
+            other=[r for r in roles if r not in focus_roles]
+            pivot=min(3,len(other))
+            roles=other[:pivot]+preferred+other[pivot:]
         items=[]; used=set()
         for role in roles:
             if role in occupied:
@@ -190,6 +205,16 @@ def basic_days(profile, goal, priority, count, source_map, anchors, *, session_m
             elif priority=="squat" and anchor_ids:
                 if role=="hip":opts=LOW_FATIGUE_HIP
                 if role=="row":opts=SUPPORTED_ROWS+tuple(s for s in opts if s not in SUPPORTED_ROWS)
+            # Prepared general lifters receive a stable A/B microcycle, not
+            # weekly random replacements. Prefer an alternative in the same
+            # role/resistance type; the first exposure remains the familiar base.
+            variation_index=n//2 if count==4 else n
+            if general and level=="advanced" and not short_general and variation_index%2 and role in {"knee","press","row","hip","vertical_pull","vertical_press"}:
+                possible=[sid for sid in opts if (e:=source_map.get(sid)) is not None and permitted(sid,e)]
+                if possible:
+                    first=source_map[possible[0]]
+                    alternative=next((sid for sid in possible[1:] if source_map[sid].is_bodyweight==first.is_bodyweight),None)
+                    if alternative: opts=(alternative,)+tuple(sid for sid in opts if sid!=alternative)
             for sid in opts:
                 e=source_map.get(sid)
                 if e is None or sid in used or sid in anchor_ids or not permitted(sid,e):
@@ -202,6 +227,25 @@ def basic_days(profile, goal, priority, count, source_map, anchors, *, session_m
                 sets=2 if level=="beginner" or goal=="maintain" or priority in SPECIALTIES or short_general else 3
                 if role=="core" or role in {"biceps","triceps","calves","hamstrings","glutes"}:
                     sets=2
+                if general and not short_general and level!="beginner":
+                    main=role in {"knee","hip","press","row","vertical_pull","vertical_press"}
+                    if prepared_growth and main:
+                        sets=3 if len(items)<2 else 2
+                    if goal=="lose_fat":
+                        # Preserve the major movements in a deficit; more sets are not a calorie prescription.
+                        sets=2
+                    elif goal=="recompose" and role in {"vertical_pull","vertical_press"}:
+                        sets=2
+                    if focus_roles:
+                        if role in focus_roles and goal in {"gain_muscle","recompose"}:
+                            sets=3 if level=="advanced" else max(2,sets)
+                        elif main:
+                            sets=min(2,sets)
+                    if main and not e.is_bodyweight and goal in {"gain_muscle","recompose","lose_fat"}:
+                        if level=="advanced":
+                            reps=("6-8","10-12","8-10")[variation_index%3]
+                        elif goal=="gain_muscle":
+                            reps=("8-10","10-12")[variation_index%2]
                 rest=120 if role in {"knee","hip","press","row","vertical_press","vertical_pull"} and level!="beginner" else 90
                 if sid=="Plank":
                     reps="20-30";unit="seconds"

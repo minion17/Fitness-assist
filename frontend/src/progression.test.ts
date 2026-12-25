@@ -36,3 +36,8 @@ it('warm-up ramp before a working weight, and a deload weight on a plateau', () 
   expect(deloadWeight({ date: '', sets: [{ reps: 9, weight_kg: 60, duration_seconds: null }], history }, '8-12')).toBe(54)
   expect(deloadWeight({ date: '', sets: [{ reps: 9, weight_kg: 60, duration_seconds: null }], history: history.slice(0, 2) }, '8-12')).toBeNull()
 })
+
+it('no legacy weight increase from incomplete sets or a disproportionately large step',()=>{
+  expect(nextWeight([{reps:12,weight_kg:100,duration_seconds:null}],'8-12','easy',3)).toBeNull()
+  expect(nextWeight([{reps:12,weight_kg:2,duration_seconds:null}],'8-12','easy',1)).toBeNull()
+})

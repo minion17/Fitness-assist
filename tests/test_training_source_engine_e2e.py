@@ -46,6 +46,13 @@ def test_preview_save_log_prescribe_and_finish_without_rewriting_history(client,
                 "exercise_id": bench, "set_number": i, "reps": n, "weight_kg": weight,
             })["id"]
             read("POST", f"/api/workout-logs/{log}/sets/{s}/effort", json={"effort": effort})
+        # The cycle tracks all planned set slots, not just the anchor lift.
+        planned=next(d for d in p["days"] if d["id"]==day)
+        for item in planned["exercises"]:
+            if item["exercise_id"]==bench: continue
+            for i in range(1,item["sets"]+1):
+                result={"duration_seconds":20} if item["unit"]=="seconds" else {"reps":8}
+                read("POST",f"/api/workout-logs/{log}/sets",json={"exercise_id":item["exercise_id"],"planned_item_id":item["planned_item_id"],"set_number":i,**result})
         read("POST", f"/api/workout-logs/{log}/complete")
 
         async def move():
@@ -84,7 +91,7 @@ def test_preview_save_log_prescribe_and_finish_without_rewriting_history(client,
     for day, offset, n, weight, count in [(a, 12, 7, 50, 3), (b, 11, 8, 42.5, 2), (a, 10, 7, 50, 3), (b, 9, 8, 42.5, 2)]:
         exercise_day(day, offset, n, weight, count)
     assert cycle() == {"weeks": 4, "completed_rounds": 4, "next_day_id": None, "completed_by_day": {str(a):4, str(b):4}}
-    assert all(s["weight_kg"] == 50 for s in read("GET", f"/api/workout-logs/{old}")["sets"])
+    assert all(s["weight_kg"] == 50 for s in read("GET", f"/api/workout-logs/{old}")["sets"][:a_count])
 
 
 def test_intake_survives_old_client_and_new_plan_replaces_only_preference(client, seeded):
@@ -207,7 +214,8 @@ def test_shift_schedule_preview_save_and_missed_slots(client, seeded):
     req("POST",f"/api/workout-logs/{log}/sets",json={"exercise_id":day["exercises"][0]["exercise_id"],"reps":8,"set_number":1})
     req("POST",f"/api/workout-logs/{log}/complete")
     after=next(row for row in req("GET","/api/programs") if row["id"]==p["id"])
-    assert after["cycle"]["next_day_id"]==p["days"][1]["id"]
+    assert after["cycle"]["next_day_id"]==p["days"][0]["id"]
+    assert after["cycle"]["partial_sessions"]==1
     assert after["schedule"]["next_date"]==(Date.fromisoformat(anchor)+timedelta(days=4)).isoformat()
     moved_anchor=(Date.fromisoformat(anchor)+timedelta(days=3)).isoformat()
     moved=req("PUT",f"/api/programs/{p['id']}/schedule",json={"kind":"2_2","anchor":moved_anchor})

@@ -121,7 +121,7 @@ def test_maintenance_context_survives_profile_change_and_controls_feedback(clien
                 await session.execute(update(WorkoutLog).where(WorkoutLog.id==log).values(started_at=ended-timedelta(minutes=20),completed_at=ended))
                 await session.commit()
         client.portal.call(move)
-    req("PUT","/api/profile",json=_profile(goal="muscle_gain",experience="advanced",sessions_per_week=2))
+    req("PUT","/api/profile",json=_profile(goal="muscle_gain",experience="advanced",sessions_per_week=2,equipment=['bodyweight']))
     feedback=req("GET",f"/api/programs/{saved['id']}/days/{day['id']}/feedback")
     result=next(x for x in feedback if x["exercise_id"]==item["exercise_id"])
     assert result["code"]=="maintain"

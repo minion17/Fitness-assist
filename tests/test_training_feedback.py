@@ -103,3 +103,17 @@ def test_short_sleep_does_not_change_setup_or_fabricate_a_target():
         held=decide("8-10",2,rows,NOW,suppress_increase=True,**kw)
         assert held["code"]=="sleep_hold" and held["next_target"] is None
         assert decide("8-10",2,[log(1,weight=0)],NOW,suppress_increase=True,**kw)["code"] in {"support_unknown","assistance_unknown"}
+
+
+def test_explicit_last_set_effort_enables_progression_without_faking_earlier_ratings():
+    rows = [log(1, weight=80), log(4, weight=80)]
+    for event in rows:
+        event['sets'][0]['effort'] = None
+    assert decide('8-10', 2, rows, NOW, load_step_kg=2.5)['next_target'] == {'weight_kg': 82.5, 'reps': [8, 8]}
+    rows[0]['sets'][0]['effort'] = 'ok'
+    assert decide('8-10', 2, rows, NOW, load_step_kg=2.5)['code'] == 'hold'
+    rows[0]['sets'][0]['effort'] = 'hard'
+    assert decide('8-10', 2, rows, NOW, load_step_kg=2.5)['code'] == 'hard'
+    rows[0]['sets'][0]['effort'] = 'easy'
+    rows[0]['sets'][1]['effort'] = None
+    assert decide('8-10', 2, rows, NOW, load_step_kg=2.5)['code'] == 'hold'

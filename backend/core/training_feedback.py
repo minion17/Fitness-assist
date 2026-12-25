@@ -45,7 +45,14 @@ def decide(reps, count, history, now, *, load_step_kg=None, bodyweight_progressi
                 and all(s["duration"] is None and s["reps"] and s["reps"] > 0 for s in sets))
 
     def ready(event):
-        return valid(event) and all(s["reps"] >= high and s["effort"] == "easy" for s in event["sets"])
+        # A rating on the final working set is an explicit, low-friction
+        # observation. Earlier unrated sets remain unknown (never copied).
+        # All prescribed reps must be complete; any known non-easy set vetoes an increase.
+        if not valid(event):
+            return False
+        ordered = sorted(event["sets"], key=lambda s: s["number"])
+        return (ordered[-1].get("effort") == "easy"
+                and all(s["reps"] >= high and s.get("effort") in (None, "easy") for s in ordered))
 
     setup_required=band_assisted or skill_stage in {"wall","incline"}
     def result(code):

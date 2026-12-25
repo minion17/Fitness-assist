@@ -8,14 +8,15 @@ export function topReps(plan: string): number | null {
 }
 
 /** The weight to try today, or null if it's not time to add (or the exercise has no weight). */
-export function nextWeight(last: LastSet[] | undefined, plan: string, effort?: Effort | null): number | null {
+export function nextWeight(last: LastSet[] | undefined, plan: string, effort?: Effort | null, expectedSets?:number): number | null {
   const top = topReps(plan)
-  if (!last?.length || !top || effort === 'hard') return null // it was hard: keep the weight one more time
+  if (!last?.length || (expectedSets!=null&&last.length!==expectedSets) || !top || effort === 'hard') return null // it was hard: keep the weight one more time
   const weight = Math.max(...last.map((s) => s.weight_kg || 0))
   if (weight <= 0 || last.some((s) => s.duration_seconds != null || (s.reps ?? 0) < top || (s.weight_kg || 0) < weight)) return null
   // +2–10 % when the top reps are reached (ACSM): ~2.5 %, ~5 % if it was easy, rounded to the plate / dumbbell step
   const step = weight >= 20 ? 2.5 : 1
   const add = Math.max(step, Math.round((weight * (effort === 'easy' ? 0.05 : 0.025)) / step) * step)
+  if(add>weight*.10)return null
   return Math.round((weight + add) * 10) / 10
 }
 

@@ -42,32 +42,45 @@ def upcoming_dates(config, today, count, *, last_completed=None):
 
 
 def cycle_progress(day_ids, rounds, log_rows, tz):
-    """Chronological (day_id, completed_at) rows with at least one set."""
+    """Chronological (day_id, completed_at, dose_status) rows; legacy callers provide complete rows."""
     counts = dict.fromkeys(day_ids, 0)
     dates = set()
     last = None
-    for day_id, at in log_rows:
+    partial = substituted = 0
+    for row in log_rows:
+        day_id, at = row[:2]
+        status = row[2] if len(row) > 2 else 'complete'
+        round_number = row[3] if len(row)>3 else None
         local = at.astimezone(tz).date()
         last = max(last, local) if last else local
-        if local not in dates and counts[day_id] < rounds:
+        if status != 'complete':
+            partial += status == 'partial'
+            substituted += status == 'substituted'
+            continue
+        if day_id in counts and local not in dates and counts[day_id] < rounds and (round_number is None or round_number==counts[day_id]+1):
             counts[day_id] += 1
             dates.add(local)
     complete = min(counts.values(), default=0)
     next_id = next((i for i, n in counts.items() if n == complete and n < rounds), None)
-    return {"weeks": rounds, "completed_rounds": complete, "next_day_id": next_id, "completed_by_day": counts}, last
+    result = {"weeks": rounds, "completed_rounds": complete, "next_day_id": next_id, "completed_by_day": counts}
+    if partial: result["partial_sessions"] = partial
+    if substituted: result["substituted_sessions"] = substituted
+    return result, last
 
 
 async def stored_cycle(session, user, program, now):
     from sqlalchemy import select
-    from backend.database.models import ProgramDay, WorkoutLog, WorkoutSet
-    day_ids = list((await session.scalars(select(ProgramDay.id).where(
-        ProgramDay.program_id == program.id).order_by(ProgramDay.day_order))).all())
-    logs = (await session.execute(select(WorkoutLog.program_day_id, WorkoutLog.completed_at).where(
+    from sqlalchemy.orm import selectinload
+    from backend.database.models import ProgramDay, WorkoutLog
+    from backend.core.training_completion import completion_rows
+    days = (await session.scalars(select(ProgramDay).where(ProgramDay.program_id == program.id)
+        .order_by(ProgramDay.day_order).options(selectinload(ProgramDay.items)))).all()
+    day_ids = [d.id for d in days]
+    logs = (await session.scalars(select(WorkoutLog).where(
         WorkoutLog.user_id == user.id, WorkoutLog.program_day_id.in_(day_ids),
         WorkoutLog.completed_at <= now,
-        select(WorkoutSet.id).where(WorkoutSet.workout_log_id == WorkoutLog.id).exists(),
-    ).order_by(WorkoutLog.completed_at, WorkoutLog.id))).all()
-    return cycle_progress(day_ids, program.cycle_weeks, logs, now.tzinfo)
+    ).order_by(WorkoutLog.completed_at, WorkoutLog.id).options(selectinload(WorkoutLog.sets)))).all()
+    return cycle_progress(day_ids, program.cycle_weeks, completion_rows(days, logs), now.tzinfo)
 
 
 async def training_due(session, user, profile, now):

@@ -5,6 +5,7 @@ from types import SimpleNamespace as Obj
 from backend.core.adaptive_roles import basic_days, start_barbell_weight, level_for, bodyweight_capacity, SUPPORTED_ROWS
 from backend.core.programs import ALWAYS_AVAILABLE
 from backend.core.training_quality import adaptive_minutes, audit_plan, annotate_calibration, repair_optional_duplicates
+from backend.core.training_phases import phase_plan
 
 GOALS = {
     "lose_fat": ("Снизить долю жира", "maintenance", "Силовая работа без обязательных коротких пауз."),
@@ -76,7 +77,7 @@ class IntentError(ValueError):
 
 
 def build_preview(profile, exercises, *, goal: str, priority: str, equipment: set[str], cycle_weeks: int = 8, barbell_step_kg: float | None = None,
-                  target_reps: int | None = None, target_weight_kg: float | None = None, benchmarks: dict | None = None, session_count: int | None = None, session_minutes: int | None = None, machine_access: dict | None = None) -> dict:
+                  target_reps: int | None = None, target_weight_kg: float | None = None, benchmarks: dict | None = None, session_count: int | None = None, session_minutes: int | None = None, machine_access: dict | None = None, equipment_steps:dict | None = None) -> dict:
     if goal not in GOALS or priority not in PRIORITIES or equipment - EQUIPMENT:
         raise IntentError("Проверь цель и оборудование")
     allowed_machines = None
@@ -89,6 +90,10 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
         # Older catalog entries use both generic tags interchangeably. The
         # allowlist below, not those tags, determines exact availability.
         equipment = (equipment - MACHINE_FLAGS) | (MACHINE_FLAGS if allowed_machines else set())
+    equipment_steps=equipment_steps or {}
+    step_gear={"dumbbell":{"Гантели","Гантель"},"kettlebell":{"Гиря","Гири"},"machine":MACHINE_FLAGS,"added_weight":{"Турник","Брусья"}}
+    if any(k not in step_gear or not isinstance(v,(int,float)) or isinstance(v,bool) or not 0.5<=v<=5 or not step_gear[k]&equipment for k,v in equipment_steps.items()):
+        raise IntentError("Уточни доступный шаг сопротивления для выбранного оборудования")
     if cycle_weeks not in (4, 8, 12) or (barbell_step_kg is not None and (
         not 0.5 <= barbell_step_kg <= 5 or "Штанга" not in equipment
     )):
@@ -115,7 +120,9 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
         if priority in {"bench", "squat", "deadlift"} and not (target_weight_kg and 0 < target_weight_kg <= 500):
             raise IntentError("Укажи вес для силовой цели")
         if priority in {"pullups", "pushups", "dips"} and target_weight_kg not in (None, 0):
-            raise IntentError("В этой цели считаются повторы с собственным весом")
+            baseline=benchmarks.get(priority) or {}
+            if priority=="pushups" or baseline.get("mode")!="weighted" or not baseline.get("weight_kg") or not baseline.get("reps") or not 0<target_weight_kg<=500:
+                raise IntentError("Для цели с дополнительным весом укажи недавний рабочий подход с отягощением")
     ids = list(ids)
     anchor_for_target = ids[0] if len(ids) == 1 else None
     if priority=="streetlifting" and not all((benchmarks.get(k) or {}).get("reps") is not None for k in ("pullups","dips")):
@@ -202,13 +209,36 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
 
     def checked(plan):
         catalog={e.id:e for e in exercises}
+        # Equipment steps are explicit user facts, never a universal increment.
+        for day in plan['days']:
+            for item in day['exercises']:
+                sid=item['source_id']; e=catalog[item['exercise_id']]; gear=set(e.equipment or [])
+                if sid in {PULLUPS,DIPS} and item.get('planned_weights') and any(item['planned_weights']):
+                    item['load_step_kg']=equipment_steps.get('added_weight')
+                elif not e.is_bodyweight and item.get('unit','reps')=='reps' and not gear&{'Резина','Эспандер'}:
+                    confirmed=barbell_step_kg if 'Штанга' in gear else equipment_steps.get('dumbbell') if gear&{'Гантели','Гантель'} else equipment_steps.get('kettlebell') if gear&{'Гиря','Гири'} else equipment_steps.get('machine') if gear&MACHINE_FLAGS else None
+                    if confirmed is not None:
+                        item['load_step_kg']=confirmed
+                    if priority=='none' and sid in {BENCH,SQUAT,DEADLIFT} and not item.get('planned_weights') and barbell_step_kg:
+                        b=benchmarks.get(BENCHMARK_KEYS[sid]) or {}
+                        initial=start_barbell_weight(b,barbell_step_kg,'volume' if item['reps'] in {'10-12','8-12'} else 'work',level_for(profile))
+                        if initial is not None:
+                            item['planned_weights']=[initial]*item['sets']
         repairs=repair_optional_duplicates(plan,ids)
         report=audit_plan(plan,catalog,have=have,level=level_for(profile),minutes=minutes,count=count,
                           required_anchors=ids,benchmarks=benchmarks,capabilities=bodyweight_capacity(profile,benchmarks))
         if report["errors"]:
             raise IntentError("План не прошёл проверку: "+report["errors"][0]["message"])
+        if priority=='none':
+            from backend.core.adaptive_roles import FOCUS_ROLES
+            missing_focus=[f for f in (getattr(profile,'focus',None) or []) if FOCUS_ROLES.get(f) and not any(report['sets_per_rotation'].get(role) for role in FOCUS_ROLES[f])]
+            if missing_focus:
+                names={'arms':'руки','chest':'грудь','belly':'корпус','glutes':'ягодицы','legs':'ноги','back':'спина'}
+                report['limitations'].append({'code':'focus_limit','message':'Акцент не помещается в подтверждённые условия: '+', '.join(names.get(f,f) for f in missing_focus)+'. Уточни инвентарь или время.'})
+                report['status']='limited'
         annotate_calibration(plan,catalog)
         plan["quality"]={**{k:v for k,v in report.items() if k!="errors"},"repairs":repairs}
+        plan["phase_plan"]=phase_plan(cycle_weeks,goal,level_for(profile),priority)
         return plan
 
     if priority == "powerlifting":
@@ -326,6 +356,8 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
         target = dict(exercise_id=strict.id, reps=1 if priority=="first_pullup" else target_reps, weight_kg=target_weight_kg or 0)
     if reduced_dose or minutes<=30 and priority=="none":
         reason += " Короткий режим: стартовый объём ограничен временем, одна-две рабочие серии на дополнительные движения вместо спешки и сокращения отдыха."
+    if priority=="none" and level in {"intermediate","advanced"}:
+        reason += " Рабочие дни отличаются по диапазонам повторений и допустимым альтернативам; ключевые роли повторяются намеренно. При дефиците стартовый объём сдержан, при наборе — больше рабочих подходов, при поддержании — без обязательного повышения."
     if priority in {"bench","squat","deadlift"}:
         reason += " Отдельные силовой и объёмный/технический дни. Подсобка не заменяет целевой подъём; нагрузка других групп ограничена, чтобы сохранять восстановление."
     if not equipment & {"Турник","Брусья","Гантели","Гантель","Гиря","Гири","Штанга","Резина","Эспандер","Блок","Тренажёр"}:

@@ -126,3 +126,14 @@ test('cancelled UUID replay 410 does not create an error archive',async()=>{
   await flush(async(path)=>{if(path==='/api/food-logs')throw new ApiError(410,'{"detail":"Отменено"}')})
   expect(rejectedFood()).toEqual([]);expect(pending()).toEqual([])
 })
+
+test('terminal workout failures keep an account-scoped review record including orphaned sets',async()=>{
+  const {rejectedWorkouts,dismissRejectedWorkout}=await import('./offline')
+  const w=localId();enqueue({path:'/api/workout-logs',local:w,kind:'workout',name:'Тренировка A',body:{title:'Тренировка A'}})
+  enqueue({path:`/api/workout-logs/${w}/sets`,kind:'workout',name:'Жим',body:{reps:8,weight_kg:80}})
+  await flush(async()=>{throw new ApiError(409,'Назначение изменилось')})
+  expect(pending()).toEqual([])
+  const refused=rejectedWorkouts();expect(refused).toHaveLength(2);expect(refused[1].body).toMatchObject({reps:8,weight_kg:80})
+  owner.id=102;expect(rejectedWorkouts()).toEqual([]);owner.id=101
+  expect(dismissRejectedWorkout(refused[0].key)).toBe(true);expect(rejectedWorkouts()).toHaveLength(1)
+})

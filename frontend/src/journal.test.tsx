@@ -62,12 +62,13 @@ test('workout session: logs sets, then completes', async () => {
 
   expect(apiMock.mock.calls[0][0]).toBe('/api/exercises/last?ids=7')
   expect(apiMock.mock.calls[1][0]).toBe('/api/workout-logs')
-  expect(JSON.parse(apiMock.mock.calls[2][1]!.body as string)).toEqual({ exercise_id: 7, set_number: 1, reps: 6, weight_kg: 62.5 })
+  const savedSet=JSON.parse(apiMock.mock.calls[2][1]!.body as string)
+  expect(savedSet).toEqual({ exercise_id: 7, set_number: 1, reps: 6, weight_kg: 62.5, client_request_id:expect.stringMatching(/^[0-9a-f-]{36}$/) })
 
   // a set saved by mistake comes back to the inputs
   fireEvent.click(screen.getByRole('button', { name: 'Отменить' }))
   await waitFor(() => expect(screen.queryByRole('group', { name: 'Управление отдыхом' })).toBeNull())
-  expect(apiMock.mock.calls.map((c) => c[0])).toContain('/api/workout-logs/99/sets/1')
+  expect(apiMock.mock.calls.map((c) => c[0])).toContain('/api/workout-logs/99/sets/by-request/'+savedSet.client_request_id)
   fireEvent.click(screen.getByRole('button', { name: 'Сохранить подход 1' }))
   await waitFor(() => expect(screen.getByRole('group', { name: 'Управление отдыхом' })).toBeTruthy())
 
@@ -725,7 +726,7 @@ test('круговая тренировка ведёт по упражнения
   fireEvent.click(screen.getByRole('button', { name: 'Сохранить подход 1' }))
   await waitFor(() => expect(screen.getByLabelText('Первое упражнение, подход 2, секунды')).toBeTruthy())
   expect(screen.getByText(/Круг 2 из 2/)).toBeTruthy()
-  const sent = apiMock.mock.calls.filter(([url]) => String(url).endsWith('/sets')).map(([, options]) => JSON.parse(options!.body as string))
+  const sent = apiMock.mock.calls.filter(([url]) => String(url).endsWith('/sets')).map(([, options]) => {const {client_request_id,...body}=JSON.parse(options!.body as string);expect(client_request_id).toMatch(/^[0-9a-f-]{36}$/);return body})
   expect(sent).toEqual([
     { exercise_id: 7, set_number: 1, duration_seconds: 47, weight_kg: 0 },
     { exercise_id: 8, set_number: 1, reps: 8, weight_kg: 0 },

@@ -20,7 +20,7 @@ const program: Program = {
 const show = () => render(<Workouts programs={[program]} logs={[]} programId={1}
   onSelectProgram={() => {}} canEdit onChanged={() => {}} onMinimize={() => {}} />)
 const savedBodies = () => apiMock.mock.calls.filter(([url]) => url.endsWith('/sets'))
-  .map(([, options]) => JSON.parse(options!.body as string))
+  .map(([, options]) => {const {client_request_id,...body}=JSON.parse(options!.body as string);expect(client_request_id).toMatch(/^[0-9a-f-]{36}$/);return body})
 
 beforeEach(() => {
   localStorage.clear()

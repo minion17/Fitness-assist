@@ -82,7 +82,8 @@ def test_calendar_report_is_a_real_window_not_weekly_guess():
     calendar_quality(p,schedule,date(2026,12,21))
     windows=p["quality"]["calendar_volume"]
     assert [w["sessions"] for w in windows]==[3,0]
-    assert windows[0]["sets_by_role"]["press"]==5
+    # The calendar reports the actual first calibration phase, not the base working template.
+    assert windows[0]["sets_by_role"]["press"]==3
     assert windows[1]["sets_by_role"]=={}
     assert not any(w.get("muscle_volume") for w in windows)
 

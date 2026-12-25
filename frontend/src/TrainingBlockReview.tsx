@@ -5,7 +5,7 @@ import type { ProgramDraft } from './ProgramBuilder'
 import type { TrainingIntake } from './TrainingFocusFields'
 
 type Snapshot={weight_kg:number;total_reps:number;assistance:string|null}
-type Review={completed:boolean;goal_reached:boolean;next_date?:string;next_intake?:TrainingIntake;draft:ProgramDraft|null;days:{name:string;exercises:{
+type Review={completed:boolean;goal_reached:boolean;review_required?:string;next_date?:string;next_intake?:TrainingIntake;draft:ProgramDraft|null;days:{name:string;exercises:{
   exercise_id:number;name:string;first:Snapshot|null;last:Snapshot|null;trend:string;code:string;message:string
 }[]}[]}
 const number=(n:number)=>n.toLocaleString('ru-RU')
@@ -55,6 +55,7 @@ export default function TrainingBlockReview({programId,onSave,onNewGoal,proGated
           </div></div>
         })}
       </details>)}
+      {result.review_required&&<p className="sub" role="status">{result.review_required}</p>}
       {result.draft && <><p className="sub">Сохраним отдельную программу с прежним графиком. История и результаты этого блока останутся.</p>
         {result.next_date && <p className="sub">Следующее занятие: {result.next_date.slice(8,10)}.{result.next_date.slice(5,7)}</p>}
         <button className="btn" disabled={saving||gate.checking} onClick={()=>proGated?void gate.check(()=>void save()):void save()}>{saving?'Сохраняем…':'Начать следующий блок'}</button></>}

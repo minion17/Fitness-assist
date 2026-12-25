@@ -798,7 +798,16 @@ async def next_workout(session, user: User, profile: Profile) -> ProgramDay | No
     if program.cycle_weeks and program.owner_user_id == user.id:
         from backend.core.training_schedule import stored_cycle
         progress, _ = await stored_cycle(session, user, program, clock.now())
-        return next((d for d in program.days if d.id == progress["next_day_id"]), None)
+        day=next((d for d in program.days if d.id == progress["next_day_id"]), None)
+        if day is not None:
+            from backend.core.training_phases import phases_of,phase_for
+            phase=phase_for(phases_of(program),progress['completed_by_day'][day.id]+1)
+            if phase:
+                from types import SimpleNamespace as Obj
+                # Project only for display, never mutate ORM plan rows.
+                return Obj(id=day.id,day_name=day.day_name,phase_label=phase['label'],items=[Obj(exercise=i.exercise,
+                    sets=max(1,i.sets+phase['set_delta']),reps=i.reps,rest_seconds=i.rest_seconds,unit=i.unit,notes=i.notes) for i in day.items])
+        return day
     ids = [d.id for d in program.days]
     last = await session.scalar(select(WorkoutLog.program_day_id).where(
         WorkoutLog.user_id == user.id, WorkoutLog.completed_at.is_not(None), WorkoutLog.program_day_id.in_(ids))

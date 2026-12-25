@@ -11,6 +11,7 @@ const KEY = 'setly-offline-queue'
 const OLD_FOOD_KEY = 'setly-food-queue' // owner unknown: do not replay automatically
 const IDS = 'setly-offline-ids'
 const REJECTED_FOOD = 'setly-offline-rejected-food'
+const REJECTED_WORKOUT = 'setly-offline-rejected-workout'
 const KEEP_IDS_MS = 3 * 24 * 3600_000
 
 export type Job = {
@@ -77,6 +78,26 @@ function archiveFood(job:Job,e:ApiError,owner:number){
     status:e.status,reason:e.message.slice(0,300)||'Сервер отклонил запись',rejectedAt:Date.now(),action:isUndo?'undo':'add'}
   // Never evict an unseen refusal or delete the only copy when local storage is full.
   return saveRejected([...rows,row],owner)
+}
+export type RejectedWorkout={key:string;name:string;path:string;body?:Record<string,unknown>;status:number;reason:string;rejectedAt:number}
+export function rejectedWorkouts(owner=accountOwner()):RejectedWorkout[]{
+  const rows=readPrivate<RejectedWorkout[]>(REJECTED_WORKOUT,[],owner)
+  return Array.isArray(rows)?rows:[]
+}
+function saveRejectedWorkouts(rows:RejectedWorkout[],owner=accountOwner()){
+  if(!write(REJECTED_WORKOUT,rows,rows.length>0,owner))return false
+  try{window.dispatchEvent(new Event(CHANGED))}catch{/* tests */}
+  return true
+}
+function archiveWorkout(job:Job,status:number,reason:string,owner:number){
+  const rows=rejectedWorkouts(owner),key=job.queueKey!
+  if(rows.some(r=>r.key===key))return true
+  return saveRejectedWorkouts([...rows,{key,name:job.name??'Тренировочная запись',path:job.path,body:job.body,status,reason:reason.slice(0,300),rejectedAt:Date.now()}],owner)
+}
+export function dismissRejectedWorkout(key:string){
+  const owner=accountOwner(),q=pending(owner)
+  if(q.some(j=>j.queueKey===key)&&!save(q.filter(j=>j.queueKey!==key),owner))return false
+  return saveRejectedWorkouts(rejectedWorkouts(owner).filter(r=>r.key!==key),owner)
 }
 const queueKey=()=>globalThis.crypto?.randomUUID?.()??String(localId())
 const bulkUuid=()=>globalThis.crypto?.randomUUID?.()??'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{
@@ -209,7 +230,7 @@ async function flushJobs(send:(path:string,init:RequestInit)=>Promise<unknown>,o
   while(accountOwner()===owner){
     const job=pending(owner)[0]
     if(!job)break
-    if(rejectedFood(owner).some(r=>r.key===job.queueKey)){
+    if(rejectedFood(owner).some(r=>r.key===job.queueKey)||rejectedWorkouts(owner).some(r=>r.key===job.queueKey)){
       if(!save(pending(owner).filter(j=>j.queueKey!==job.queueKey),owner))break
       continue
     }
@@ -219,11 +240,13 @@ async function flushJobs(send:(path:string,init:RequestInit)=>Promise<unknown>,o
       try{
         const r=await send(path,{method:job.method??'POST',...(job.body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(job.body)}:{})})
         if((job.bulkIntent||job.bulkCancel)&&!bulkAck(path,job,r))throw new Error('Нет подтверждения записи')
+        if(job.kind==='workout'&&job.local&&!(typeof (r as {id?:unknown}|null)?.id==='number'&&Number((r as {id:number}).id)>0))throw new Error('Нет подтверждения тренировочной записи')
         sent++
         const id=(r as {id?:unknown}|null)?.id
         if(job.local&&typeof id==='number')ids[job.local]=[id,Date.now()]
       }catch(e){
         if((job.bulkIntent||job.bulkCancel)?bulkRetryable(e):unreachable(e))break
+        if(e instanceof ApiError&&job.kind==='workout'&&e.status!==410&&!archiveWorkout(job,e.status,e.message||'Сервер отклонил запись',owner))break
         if(e instanceof ApiError&&job.kind==='food'){
           const uuid=job.body?.client_request_id
           const isPost=job.path==='/api/food-logs'&&(job.method??'POST')==='POST'
@@ -232,7 +255,7 @@ async function flushJobs(send:(path:string,init:RequestInit)=>Promise<unknown>,o
           if((isPost||isUndo||!!job.bulkIntent)&&!cancelled&&!(job.bulkIntent&&e.status===410)&&!archiveFood(job,e,owner))break
         }
       }
-    }
+    }else if(job.kind==='workout'&&!archiveWorkout(job,409,'Предыдущая запись тренировки не подтверждена сервером',owner))break
     // Read again: another event may have queued or cancelled an entry while send awaited.
     if(!save(pending(owner).filter(j=>j.queueKey!==job.queueKey),owner))break
     keep()
@@ -252,7 +275,9 @@ export async function sendOrQueue<T>(job: Job, send: (path: string, init: Reques
   const behind = path.split('/').some((p) => /^-?\d+$/.test(p) && (Number(p) < 0 || waitingOn(Number(p))))
   if (!behind) {
     try {
-      return { queued: false, value: await send(path, { method: job.method ?? 'POST', ...(job.body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(job.body) } : {}) }) }
+      const value=await send(path, { method: job.method ?? 'POST', ...(job.body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(job.body) } : {}) })
+      if(job.kind==='workout'&&job.local&&!(typeof (value as {id?:unknown}|null)?.id==='number'&&Number((value as {id:number}).id)>0))throw new Error('Нет подтверждения тренировочной записи')
+      return { queued: false, value }
     } catch (e) {
       if (!unreachable(e)) throw e
     }

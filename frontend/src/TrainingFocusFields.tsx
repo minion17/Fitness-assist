@@ -21,7 +21,7 @@ export type TrainingIntake = {
 export const EMPTY_FOCUS: TrainingIntake = { priority:'none', benchmarks:{} }
 const has = (key: string): key is Movement => Object.hasOwn(NAMES, key)
 function movements(priority: TrainingIntake['priority']): Movement[] {
-  if (priority === 'powerlifting') return ['squat','bench','deadlift']
+  if (priority === 'none' || priority === 'powerlifting') return ['squat','bench','deadlift']
   if (priority === 'streetlifting') return ['pullups','dips']
   if (priority === 'first_pullup') return ['pullups']
   return has(priority) ? [priority] : []
@@ -37,7 +37,7 @@ export function checkTrainingFocus(v: TrainingIntake): string | null {
       return `${NAMES[m]}: укажи результат целиком или оставь поля пустыми`
     }
   }
-  const kgGoal = has(v.priority) && barbell(v.priority)
+  const kgGoal = has(v.priority) && (barbell(v.priority) || (['pullups','dips'].includes(v.priority)&&v.benchmarks[v.priority]?.mode==='weighted'))
   if ((v.target_reps != null || v.target_weight_kg != null) &&
       (!v.target_reps || !Number.isInteger(v.target_reps) || v.target_reps > 30 || v.target_reps < 1 ||
        (kgGoal && (!v.target_weight_kg || v.target_weight_kg <= 0 || v.target_weight_kg > 500)))) {
@@ -55,20 +55,13 @@ const numeric = (v: string) => v === '' ? undefined : Number(v)
 
 export default function TrainingFocusFields({value, onChange}: {value:TrainingIntake; onChange:(v:TrainingIntake)=>void}) {
   const ms = movements(value.priority)
-  const kgTarget = has(value.priority) && barbell(value.priority)
+  const kgTarget = has(value.priority) && (barbell(value.priority) || (['pullups','dips'].includes(value.priority)&&value.benchmarks[value.priority]?.mode==='weighted'))
   const hasTarget = kgTarget || ['pushups','pullups','dips'].includes(value.priority)
   const update = (m: Movement, changes: Benchmark) => onChange({
-    ...value, benchmarks:{...value.benchmarks, [m]:{...value.benchmarks[m], ...changes}},
+    ...value, ...(changes.mode && changes.mode!=='weighted' && m===value.priority ? {target_weight_kg:undefined} : {}), benchmarks:{...value.benchmarks, [m]:{...value.benchmarks[m], ...changes}},
   })
-  return <>
-    <label>Силовой приоритет<select value={value.priority} onChange={e => {
-      const priority = e.target.value as TrainingIntake['priority']
-      onChange({priority, benchmarks:Object.fromEntries(movements(priority).map(m=>[m,value.benchmarks[m]]))})
-    }}>
-      {PRIORITIES.map(([id,label]) => <option key={id} value={id}>{label}</option>)}
-    </select></label>
-    {ms.length > 0 && <p className="sub">Укажи недавний рабочий подход, если помнишь. Если не знаешь — оставь пустым: проверять максимум не нужно.</p>}
-    {ms.map(m => {
+  const general=value.priority==='none'
+  const fields=ms.map(m => {
       const b = value.benchmarks[m]
       const mode = b?.mode ?? 'bodyweight'
       return <fieldset key={m} className="field"><legend>{NAMES[m]}</legend>
@@ -85,11 +78,19 @@ export default function TrainingFocusFields({value, onChange}: {value:TrainingIn
         </label>}
         <label>{NAMES[m]}: текущие повторы<input type="number" min={barbell(m)?1:0} max="100" value={b?.reps ?? ''} onChange={e=>update(m,{reps:numeric(e.target.value)})} /></label>
       </fieldset>
-    })}
+    })
+  return <>
+    <label>Силовой приоритет<select value={value.priority} onChange={e => {
+      const priority = e.target.value as TrainingIntake['priority']
+      onChange({priority, benchmarks:Object.fromEntries(movements(priority).map(m=>[m,value.benchmarks[m]]))})
+    }}>
+      {PRIORITIES.map(([id,label]) => <option key={id} value={id}>{label}</option>)}
+    </select></label>
+    {general ? <details><summary>Рабочие веса (необязательно)</summary><p className="sub">Если знаешь недавние рабочие результаты, укажи их. Не нужно проходить максимальный тест.</p>{fields}</details> : <>{ms.length>0&&<p className="sub">Укажи недавний рабочий подход, если помнишь. Если не знаешь — оставь пустым: проверять максимум не нужно.</p>}{fields}</>}
     {hasTarget && <details><summary>Задать измеримую цель</summary>
-      {kgTarget && <label>Целевой вес штанги, кг<input type="number" min="1" max="500" step="any" value={value.target_weight_kg ?? ''} onChange={e=>onChange({...value,target_weight_kg:numeric(e.target.value)})} /></label>}
+      {kgTarget && <label>{has(value.priority)&&barbell(value.priority)?'Целевой вес штанги, кг':'Целевой дополнительный вес, кг'}<input type="number" min="1" max="500" step="any" value={value.target_weight_kg ?? ''} onChange={e=>onChange({...value,target_weight_kg:numeric(e.target.value)})} /></label>}
       <label>Сколько повторов в подходе<input type="number" min="1" max="30" value={value.target_reps ?? ''} onChange={e=>onChange({...value,target_reps:numeric(e.target.value)})} /></label>
-      <p className="sub">Цель не используется как стартовая нагрузка. Цель по отжиманиям — строгие от пола; подтягивания и брусья — с собственным весом.</p>
+      <p className="sub">Цель не используется как стартовая нагрузка. Цель по отжиманиям — строгие от пола; для подтягиваний и брусьев с отягощением укажи дополнительный вес.</p>
     </details>}
   </>
 }

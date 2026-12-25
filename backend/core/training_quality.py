@@ -235,6 +235,7 @@ def calendar_quality(plan,config,today):
     Seven-on/seven-off is not averaged into a fictional weekly muscle dose.
     """
     from backend.core.training_schedule import upcoming_dates
+    from backend.core.training_phases import apply_phase, phase_for
     dates=upcoming_dates(config,today,len(plan["days"])*4)
     calendar_limitations(plan,[d.isoformat() for d in dates])
     start=today
@@ -246,7 +247,8 @@ def calendar_quality(plan,config,today):
         for index,day in enumerate(dates):
             if first<=day<=last:
                 sessions+=1
-                for e in plan["days"][index%len(plan["days"])]["exercises"]:
+                phase=phase_for(plan.get("phase_plan",[]),index//len(plan["days"])+1)
+                for e in apply_phase(plan["days"][index%len(plan["days"])]["exercises"],phase):
                     role=ROLE_BY_SOURCE.get(e["source_id"])
                     if role:
                         roles[role]+=e["sets"]

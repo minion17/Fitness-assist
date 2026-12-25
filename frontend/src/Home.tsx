@@ -6,7 +6,6 @@ import { Mascot } from './Mascot'
 import { NexSpot } from './NexNote'
 import { dayMascotEmotion, isNightHour } from './mascotSkins'
 import Fasting from './Fasting'
-import { FaqEntry } from './Faq'
 import { DayPlan, type PlanPart } from './DayPlan'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { Targets } from './profile'
@@ -182,7 +181,6 @@ export default function Home(props: {
   tTip?: string | null
   intro?: React.ReactNode
   quests?: React.ReactNode
-  onFaq?: () => void
   onHabits?: () => void
   habitsDone?: [number, number] // done, total: they count in the day's ring
   habits?: Habit[] // allows local-only derived habit to replace a legacy manual duplicate
@@ -316,7 +314,6 @@ export default function Home(props: {
       {props.canEdit && !props.loading && <Checkin />}
       {props.canEdit && !props.loading && props.tTip && <TestosteroneTip text={props.tTip} />}
       {props.canEdit && !props.loading && <Fasting home refresh={day.totals.kcal} />}
-      {props.canEdit && !props.loading && props.onFaq && <FaqEntry onOpen={props.onFaq} />}
       {arranging && <Sheet smooth className="home-actions-sheet" title="Дополнительные действия" heading={<>Дополнительные <em>действия</em></>} onClose={() => setArranging(false)}>
         <div className="home-extra-actions">
           {props.onHabits && <button className="home-row" onClick={props.onHabits}>

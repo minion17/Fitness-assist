@@ -24,7 +24,7 @@ import { primeFasting, type FastingStatus } from './Fasting'
 import Confetti from './Confetti'
 import FirstSteps from './FirstSteps'
 import Quests, { type QuestWeek } from './Quests'
-import Faq from './Faq'
+import Faq, { FaqEntry } from './Faq'
 import Habits, { type Habit } from './Habits'
 import HealthPreview from './HealthPreview'
 import { isLocalSleepDev } from './SleepDiary'
@@ -233,10 +233,10 @@ function ShareProgress() {
   )
 }
 
-function Profile({ synced, progress, data, onEdit, onGoal, activeGoal, top, share, help, privacy, theme, canEdit, awards = [], onAwards, streak = 0, weights = [] }: {
+function Profile({ synced, progress, data, onEdit, onGoal, activeGoal, top, share, faq, help, privacy, theme, canEdit, awards = [], onAwards, streak = 0, weights = [] }: {
   synced: string; progress: Progress; data: ProfileData | null; onEdit: () => void; onGoal?: () => void; activeGoal?: string
   streak?: number; weights?: number[] // days in a row; recorded weights, oldest first
-  top?: React.ReactNode; share?: React.ReactNode; help?: React.ReactNode; privacy?: React.ReactNode // coach board; coach + PDF; feedback; data
+  top?: React.ReactNode; share?: React.ReactNode; faq?: React.ReactNode; help?: React.ReactNode; privacy?: React.ReactNode // coach board; coach + PDF; feedback; data
   awards?: Achievement[]; onAwards?: () => void // unlocked badges as medals; the full list opens from the profile
   theme: ReturnType<typeof useTheme>
   canEdit: boolean
@@ -325,6 +325,7 @@ function Profile({ synced, progress, data, onEdit, onGoal, activeGoal, top, shar
         <Icon name="settings" size={23} />
         <span><b>Настройки</b><small className="sub">{share ? 'Тренер, отчёт врачу, напоминания, NEX, оформление и данные' : 'Напоминания, NEX, оформление, данные и конфиденциальность'}</small></span><Chevron dir="right" />
       </button>
+      {faq}
     </>
   )
 }
@@ -953,10 +954,10 @@ function NextlyApp() {
         {tab === 'home' && habitsOpen && canEdit && (
           <Habits habits={habits} onChange={habitsChanged} onQueued={() => setQueued(pending().length)} onBack={() => setHabitsOpen(false)} />
         )}
-        {tab === 'home' && faqOpen && <Faq onBack={() => { setFaqOpen(false); window.scrollTo(0, 0) }} />}
-        {tab === 'home' && !faqOpen && !(habitsOpen && canEdit) && <UpdateNotice />}
-        {tab === 'home' && !faqOpen && !(habitsOpen && canEdit) && (
-          <Home onFaq={() => { setFaqOpen(true); window.scrollTo(0, 0) }} loading={loading} name={name} level={xp.level} boostUntil={boostUntil} streak={week.streak} targets={me?.targets} day={foodDay} program={program} trainingDays={me?.training_days} yesterday={week.days.length > 1 ? week.days[week.days.length - 2] : null} logs={logs}
+        {tab === 'profile' && faqOpen && <Faq onBack={() => { setFaqOpen(false); window.scrollTo(0, 0) }} />}
+        {tab === 'home' && !(habitsOpen && canEdit) && <UpdateNotice />}
+        {tab === 'home' && !(habitsOpen && canEdit) && (
+          <Home loading={loading} name={name} level={xp.level} boostUntil={boostUntil} streak={week.streak} targets={me?.targets} day={foodDay} program={program} trainingDays={me?.training_days} yesterday={week.days.length > 1 ? week.days[week.days.length - 2] : null} logs={logs}
             water={water} aiEnabled={aiEnabled} canEdit={canEdit} tTip={me?.t_tip}
             onFood={(i) => { go('food'); setFoodIntent(i) }} onNutrition={() => go('food')} onWorkouts={() => go('workouts')} onWater={changeWater}
             quests={canEdit && quests && <Quests week={quests} />}
@@ -1009,13 +1010,13 @@ function NextlyApp() {
             }} />}
             body={<Body measurements={canEdit ? measurements : demoMeasurements} canEdit={canEdit} hideWeight={canEdit} onSave={saveMeasurement} onDelete={deleteMeasurement} />} />
         )}
-        {tab === 'profile' && (
+        {tab === 'profile' && !faqOpen && (
           <Profile synced={synced} progress={xp} data={me} streak={week.streak}
             weights={[...measurements].filter(m => m.weight_kg != null).sort((a, b) => a.measured_on.localeCompare(b.measured_on)).map(m => m.weight_kg as number)} onEdit={() => setEditing(true)} theme={theme} canEdit={canEdit}
             activeGoal={me ? trainingGoalTitle(me.goal,program?.training_context?.request?.goal) : undefined}
             onGoal={me?()=>{setOpenAdaptiveFromProfile('profile');go('workouts')}:undefined}
             awards={ach.items} onAwards={() => { setProgressView('awards'); go('progress') }}
-            top={canEdit && <CoachClients />} share={canEdit && <ShareProgress />} help={canEdit && <FeedbackCard />}
+            top={canEdit && <CoachClients />} share={canEdit && <ShareProgress />} faq={canEdit && <FaqEntry onOpen={() => { setFaqOpen(true); window.scrollTo(0, 0) }} />} help={canEdit && <FeedbackCard />}
             privacy={canEdit && consent && <PrivacyCard consent={consent} onAi={(ai) => setConsent({ ...consent, ai })} onDeleted={()=>{setCanEdit(false);setAccountDeleted(true);setQueued(0)}} onHealth={(health) => {
               setConsent({ ...consent, health })
               if (!health && me) setMe({ ...me, allergies: [], injury: null })

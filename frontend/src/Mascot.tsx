@@ -16,6 +16,17 @@ const useStillWhenHidden = () => {
   return still
 }
 
+/** Asleep he moves so slowly that the frames of a picture show: here the screen itself moves the layers, at its own rate. */
+function SleepingNex({ skin, still, onError }: { skin: typeof MASCOT_SKINS[number]; still: string; onError: () => void }) {
+  const [ready, setReady] = useState(0)
+  const layer = (src: string, className: string) => <img key={src + className} src={`/images/nex/${src}.webp`} className={className} alt="" onLoad={() => setReady(n => n + 1)} onError={onError} />
+  return <span className="nex-nap" role="img" aria-label="Некс" style={ready < 6 ? { backgroundImage: `url(${still})` } : undefined} data-ready={ready >= 6 || undefined}>
+    {layer('nap-pillow', '')}
+    <span className="nex-nap-breath">{layer(`${skin.dir}/nap-body`, '')}{layer(`${skin.dir}/nap-crest`, 'nex-nap-crest')}</span>
+    {[1, 2, 3].map(n => layer('nap-z', `nex-nap-z nex-nap-z${n}`))}
+  </span>
+}
+
 export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, decorative, action }: {
   progress?: number; skin?: typeof MASCOT_SKINS[number]; emotion?: MascotEmotion; decorative?: boolean
   action?: { label: string; onClick: () => void }
@@ -37,7 +48,7 @@ export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, decorat
   }, [hello, taps])
   const sleeping = emotion === 'rest'
   const mood = hello && !sleeping ? 'happy' : emotion
-  const loop = mascotLoop(skin, mood)
+  const loop = sleeping ? 'nap' : mascotLoop(skin, mood)
   const still = mascotImage(skin, mood)
   const src = preferStill || failedLoop === loop ? still : loop
   const tap = () => { if (sleeping) return; setTaps(v => v + 1); setHello(true) }
@@ -48,7 +59,7 @@ export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, decorat
     <span className="mascot-art"><picture className="mascot-figure">
       <source media="(prefers-reduced-motion: reduce)" srcSet={still} />
       {/* the light picture stands in while the loop loads */}
-      <img src={src} onLoad={() => setLoaded(src)} onError={() => { if (src === loop) setFailedLoop(loop) }} alt="Некс" width={448} height={448} style={loaded === src ? undefined : { backgroundImage: `url(${still})` }} />
+      {src === 'nap' ? <SleepingNex skin={skin} still={still} onError={() => setFailedLoop(loop)} /> : <img src={src} onLoad={() => setLoaded(src)} onError={() => { if (src === loop) setFailedLoop(loop) }} alt="Некс" width={448} height={448} style={loaded === src ? undefined : { backgroundImage: `url(${still})` }} />}
     </picture></span>
   </Tag>
 }

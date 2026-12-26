@@ -19,6 +19,7 @@ def _tables():
 
 T = _tables()
 SHOULDER = {'L': Vector((-.80, -.06, .93)), 'R': Vector((.80, -.06, .93))}
+MOUTH = 1.13        # height of the middle of the mouth
 ARM = .40          # shoulder to the middle of the hand
 REST_A = 28        # degrees the arm hangs away from straight down
 sc = None
@@ -224,6 +225,35 @@ class Nex:
                 k = o.data.shape_keys.key_blocks['Blink']; k.value = blink
                 if frame is not None:
                     o.keyframe_insert('hide_render', frame=frame); o.keyframe_insert('hide_viewport', frame=frame); k.keyframe_insert('value', frame=frame)
+
+    def mouth(self):
+        """A mouth on the screen for scenes that need one: 0..1 of each shape key, mixed by say(). Without keys it is a small smile."""
+        def patch(name, material, shapes, lift):  # an oval that shape keys widen, open, bend and push aside; it stays on the screen
+            ring = [(r / 8 * math.cos(2 * math.pi * j / 48), r / 8 * math.sin(2 * math.pi * j / 48)) for r in range(1, 9) for j in range(48)]
+            def at(w, h, bend=0, dx=0, z=0):
+                P = [(dx + w * x, MOUTH + z + h * y + bend * x * x) for x, y in ring]
+                return [(x, self._vy(x, z) - lift, z) for x, z in P]
+            f = [(q * 48 + j, q * 48 + (j + 1) % 48, (q + 1) * 48 + (j + 1) % 48, (q + 1) * 48 + j) for q in range(7) for j in range(48)] + [tuple(reversed(range(48)))]
+            v = at(**shapes['Basis']); o = obj(name, v, f, material); self._bind(o, {'body': [(i, 1) for i in range(len(v))]})
+            for key, shape in shapes.items():
+                k = o.shape_key_add(name=key)
+                for q, co in zip(k.data, at(**shape)): q.co = co
+            return o
+        smile, tongue = dict(w=.115, h=.026, bend=.05, z=-.02), dict(w=.05, h=.008, z=-.05)
+        self.lips = [patch('NEX_Mouth', self.led, {'Basis': smile, 'open': dict(w=.105, h=.12), 'left': dict(w=.095, h=.052, dx=-.055), 'right': dict(w=.095, h=.052, dx=.055), 'small': dict(w=.065, h=.030)}, .006),
+                     patch('NEX_Tongue', mat('tongue', hexc('FF5C8A'), .4, emit=.6), {'Basis': dict(w=.001, h=.001), 'open': dict(w=.062, h=.042, z=-.068)}, .012)]
+        self.blush = [obj('NEX_Blush', *self._spot(x), mat('blush', hexc('FF6FA5'), .5, emit=.5, alpha=.55, coat=0)) for x in (-.50, .50)]
+        for o in self.blush: self._bind(o, {'body': [(i, 1) for i in range(len(o.data.vertices))]})
+
+    def _spot(self, cx, cz=1.16):
+        v = [(cx, self._vy(cx, cz) - .005, cz)] + [(cx + .075 * math.cos(a), self._vy(cx + .075 * math.cos(a), cz + .042 * math.sin(a)) - .005, cz + .042 * math.sin(a)) for a in (2 * math.pi * k / 40 for k in range(40))]
+        return v, [(0, k + 1, (k + 1) % 40 + 1) for k in range(40)]
+
+    def say(self, frame=None, **shape):
+        for o in self.lips:
+            for k in o.data.shape_keys.key_blocks[1:]:
+                k.value = shape.get(k.name, 0)
+                if frame is not None: k.keyframe_insert('value', frame=frame)
 
     # --- pose -----------------------------------------------------------------------------------------------------
     def pose(self, frame=None, z=0, x=0, yaw=0, roll=0, lean=0, nod=0, squash=0, crest=0, armL=(REST_A, 8, 1), armR=(REST_A, 8, 1), footL=(0, 0), footR=(0, 0)):

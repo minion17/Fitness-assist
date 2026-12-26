@@ -110,6 +110,25 @@ def pose_sleep(N):
     N.frame_camera(-.08, 1.62, 4.0)
 
 
+def nap(N, show):
+    """One layer of the sleeping Nex for the app, which moves the layers itself, as smoothly as the screen can (SleepingNex in frontend/src/Mascot.tsx)"""
+    N.pose(roll=-68, x=.95, z=.912, crest=10, armL=(30, -35, .75), armR=(35, 40, 1.1), footL=(0, -8), footR=(.03, 8)); N.look('sleep'); pillow()
+    if show == 'z': put(text('z', .52, VIOLET), (-.10, -.9, 2.75), (math.pi / 2, .2, 0))
+    for o in nex.sc.objects:
+        if o.type not in ('MESH', 'FONT'): continue
+        soft = o.name == 'Pillow'
+        if show == 'nex': o.is_holdout = soft                    # cut out where the pillow hides him
+        elif show == 'bare': o.hide_render = not soft            # the pillow without his shadow
+        else: o.visible_camera = o.type == 'FONT' if show == 'z' else soft
+    N.frame_camera(-.08, 1.62, 4.0)
+
+
+def pose_nap_nex(N): nap(N, 'nex')
+def pose_nap_pillow(N): nap(N, 'pillow')
+def pose_nap_bare(N): nap(N, 'bare')
+def pose_nap_z(N): nap(N, 'z')
+
+
 # --- stickers: t runs 0..1 and the last frame meets the first ------------------------------------------------------------
 def anim_hello(N):
     N.frame_camera(.10, 1.40, 3.55)
@@ -169,40 +188,70 @@ def anim_idle(N):
 
 
 def bowl():
+    """A deep bowl of grain, cherry tomatoes, cucumber, half an egg, salad leaves and sesame"""
     white, grain = mat('bowl', hexc('F2F4FA'), .22, coat=.8), mat('grain', hexc('E2A24E'), .6)
-    parts = [cyl('bowl', .20, .30, white, r2=.42, bevel=.03), cyl('stripe', .335, .05, mat('stripe', hexc(ORANGE), .35), r2=.365, bevel=.01)]
+    parts = [cyl('bowl', .20, .30, white, r2=.42, bevel=.03), cyl('stripe', .348, .05, mat('stripe', hexc(ORANGE), .35), r2=.385, bevel=.01)]
     parts[1].location.z = .06
-    def dot(loc, r, m, q=1):
-        v, f = ball(loc, (r, r, r * q), n=16); parts.append(obj('food', v, f, m))
-    dot((0, 0, .10), .37, grain, .42)
-    red, leaf, yolk = mat('tomato', hexc('FF4B2E'), .2, coat=.8), mat('leaf', hexc('5FC22F'), .45), mat('yolk', hexc('FFC21A'), .3)
-    for x, y, r, m, q in ((-.20, -.16, .11, red, 1), (.02, -.27, .10, red, 1), (.20, -.12, .13, yolk, .7), (-.22, .10, .14, leaf, .7), (.02, .05, .15, leaf, .7), (.20, .14, .11, leaf, .8)): dot((x, y, .22), r, m, q)
+    red, leaf, dark, pale, egg, yolk, seed = (mat(n, hexc(c), r, coat=k) for n, c, r, k in (
+        ('tomato', 'FF3B22', .18, .9), ('leaf', '4FB52A', .45, .3), ('peel', '2F8F2B', .4, .3), ('cucumber', 'CDEB9A', .35, .5), ('egg', 'FFFDF6', .3, .6), ('yolk', 'FFB51A', .3, .6), ('sesame', 'FFF1CF', .5, 0)))
+    def dot(loc, r, m, rot=(0, 0, 0)):
+        v, f = ball(loc, r if isinstance(r, tuple) else (r,) * 3, Euler(rot).to_matrix(), n=20); o = obj('food', v, f, m); parts.append(o); return o
+    def slice_(loc, rot):
+        for r, h, m in ((.115, .030, dark), (.100, .036, pale)): o = cyl('slice', r, h, m, bevel=.008); o.location = loc; o.rotation_euler = rot; parts.append(o)
+    dot((0, 0, .10), (.37, .37, .155), grain)
+    rnd = random.Random(3)
+    for _ in range(46):  # loose grains break up the smooth mound
+        a, r = rnd.uniform(0, 6.28), rnd.uniform(.05, .33); dot((r * math.cos(a), r * math.sin(a), .10 + .155 * math.sqrt(1 - (r / .37) ** 2)), (.030, .018, .016), grain, (0, 0, rnd.uniform(0, 3)))
+    for x, y, r in ((-.24, -.17, .095), (-.07, -.28, .085), (.03, .12, .10)): dot((x, y, .235), r, red)
+    for x, y, z, rx, rz in ((-.30, .06, .27, .5, .4), (-.17, .20, .31, .8, -.5), (.27, .12, .29, .7, 2.2), (.12, .25, .31, .9, 1.2)): dot((x, y, z), (.15, .085, .022), leaf, (rx, .2, rz))
+    slice_((.12, -.25, .255), (.75, .25, 0)); slice_((.24, -.17, .275), (.70, .55, 0)); slice_((-.12, -.05, .30), (.45, -.3, 0))
+    dot((.13, -.04, .27), (.125, .10, .075), egg, (.35, 0, .3)); dot((.125, -.075, .315), (.062, .056, .045), yolk, (.35, 0, .3))
+    for x, y, z in ((-.20, -.22, .325), (-.05, -.33, .30), (.05, .06, .34), (-.10, -.08, .335), (-.02, .0, .28), (.2, -.03, .33)): dot((x, y, z), (.018, .011, .009), seed, (0, 0, x * 40))
     return group('Bowl', parts)
 
 
 def fork():
-    """The tip is the origin, the handle runs down -Z; a cherry tomato sits on the tines"""
+    """The tip is the origin, the handle runs down -Z; the bite sits on the tines: a cherry tomato on a leaf"""
     steel = mat('steel', (.62, .64, .72), .2, .9)
-    parts = [cyl('handle', .032, .66, steel, bevel=.012), cyl('neck', .085, .07, steel, bevel=.02)]; parts[0].location.z = -.55; parts[1].location.z = -.24
+    parts = [cyl('handle', .032, .66, steel, bevel=.012), obj('neck', *ball((0, 0, -.235), (.078, .026, .075), n=16), steel)]; parts[0].location.z = -.55
     for x in (-.055, 0, .055):
         t = cyl('tine', .016, .22, steel, bevel=.006); t.location = (x, 0, -.11); parts.append(t)
-    v, f = ball((0, 0, .02), (.12,) * 3, n=16); bite = obj('bite', v, f, mat('bite', hexc('FF4B2E'), .2, coat=.8))
-    g = group('Fork', parts); bite.parent = g
+    v, f = ball((0, 0, .02), (.105,) * 3, n=20); red = obj('bite', v, f, bpy.data.materials['tomato'])
+    v, f = ball((0, .01, -.055), (.15, .085, .022), Euler((.3, .25, 0)).to_matrix(), n=20); leaf = obj('bite.leaf', v, f, bpy.data.materials['leaf'])
+    g, bite = group('Fork', parts), group('Bite', [red, leaf]); bite.parent = g
     return g, bite
 
 
+def heart(size, color):
+    p = [(16 * math.sin(a) ** 3 / 17 * size, 0, (13 * math.cos(a) - 5 * math.cos(2 * a) - 2 * math.cos(3 * a) - math.cos(4 * a)) / 17 * size) for a in (2 * math.pi * k / 60 for k in range(60))]
+    o = obj('heart', p, [tuple(range(60))], mat('heart', hexc(color), .3, emit=.35)); m = o.modifiers.new('t', 'SOLIDIFY'); m.thickness = size * .5; m.offset = 0
+    m = o.modifiers.new('b', 'BEVEL'); m.width = size * .16; m.segments = 4; return o
+
+
 def anim_eat(N):
-    """A bowl at the belly, a fork in the other hand: takes a bite, chews, goes for the next one."""
-    N.frame_camera(.08, 1.36, 3.55); dish = bowl(); tool, bite = fork()
+    """Looks into the bowl, forks a tomato, opens wide, chews from side to side with the eyes shut, swallows: one bite in three seconds."""
+    N.frame_camera(.02, 1.36, 3.55); dish = bowl(); tool, bite = fork(); N.mouth(); love = heart(.15, 'FF5C8A'); B = N.rig.pose.bones['body']
+    crumbs = [obj('crumb', *ball((0, 0, 0), (.024, .018, .018), n=8), mat('crumb', hexc('E2A24E'), .6)) for _ in range(5)]
     def step(t, fr):
-        up = ease(t, (0, 0), (.10, 0), (.32, 1), (.42, 1), (.60, .35), (.85, .35), (1, 0)); chew = max(0, math.sin(2 * math.pi * 5 * (t - .42) / .5)) if .42 < t < .92 else 0
-        N.pose(fr, squash=.05 * chew - .015 * up, lean=-2.5 * up, nod=4 - 6 * up, yaw=5, crest=6 * chew - 3 * up, armL=(38, 66, 1.3), armR=(56 + 12 * up, 62, 1.25))
-        N.look('open' if t < .34 or t > .94 else 'happy', frame=fr)
-        put(dish, (-.34, -1.02, .66), (.10, 0, 0), 1.05, fr)
-        tip = Vector((-.12, -1.12, .92)).lerp(Vector((.16, -1.02, 1.12)), up); hand = N.hand('R', 1.35)
+        dip = ease(t, (0, 1), (.07, 1), (.17, 0), (.84, 0), (.97, 1), (1, 1)); up = ease(t, (0, 0), (.08, 0), (.29, 1), (.36, 1), (.54, 0), (1, 0))
+        wide = ease(t, (0, 0), (.16, 0), (.28, 1), (.335, 1), (.385, 0), (1, 0)); busy = ease(t, (0, 0), (.37, 0), (.42, 1), (.74, 1), (.79, 0), (1, 0))
+        jaw = math.sin(2 * math.pi * 4 * (t - .39) / .36) * busy; press = abs(jaw)          # four slow chews, left and right
+        gulp = math.exp(-((t - .81) / .022) ** 2)
+        N.pose(fr, squash=.012 * press - .012 * wide + .05 * gulp, lean=-2 * up + 2.2 * jaw - 2.5 * dip, nod=2 + 6 * dip - 5 * wide, yaw=5 - 9 * dip,
+               crest=-4 * up + 5 * jaw + 6 * gulp, armL=(24 + 2 * press, 62, 1.3), armR=(30 + 34 * up, 60 + 4 * up, 1.28))
+        N.look('open' if t < .36 or t > .86 else 'happy', blink=1 if .885 < t < .915 or .125 < t < .15 else 0, frame=fr)
+        N.say(fr, open=wide, left=max(0, -jaw), right=max(0, jaw), small=max(0, busy - press) * .9 + .8 * gulp)
+        put(dish, (-.36, -1.02, .47 + .015 * jaw), (.12, .02 * jaw, 0), 1.05, fr)
+        M = B.matrix @ B.bone.matrix_local.inverted(); lip = M @ Vector((.01, N._vy(.01, nex.MOUTH) - .10, nex.MOUTH))
+        poke = .10 * math.exp(-((t - .045) / .03) ** 2); rest, food = Vector((.26, -1.24, .72)), Vector((-.24, -1.24, .83 - poke))
+        tip = rest.lerp(food, dip).lerp(lip, up) + Vector((0, -.16 * math.sin(math.pi * up), 0)); hand = N.hand('R', 1.35)
         put(tool, tip, (tip - hand).to_track_quat('Z', 'Y').to_euler(), 1.05, fr)
-        put(bite, (0, 0, 0), scale=1 if .08 < t < .40 else .001, frame=fr)
-    return 72, step
+        put(bite, (0, 0, 0), (0, 0, 0), 1 if .05 < t < .315 else max(.001, 1 - (t - .315) / .04) if .315 <= t < .355 else .001, fr)
+        for k, o in enumerate(crumbs):
+            u = (t - .41 - .062 * k) / .17; side = (-1) ** k
+            put(o, lip + Vector((side * (.05 + .16 * u), .02 - .08 * u, .02 + .16 * u - .85 * u * u)), (5 * u, 3 * u, 0), min(1, (1 - u) / .25) if 0 < u < 1 else .001, fr)
+        u = (t - .50) / .34; put(love, (.92 + .05 * wave(u, 1), -.7, 1.95 + .42 * u), (0, .22 * wave(u, 1), 0), max(.001, min(1, u / .2, (1 - u) / .25)) if 0 < u < 1 else .001, fr)
+    return 90, step
 
 
 def anim_calm(N):

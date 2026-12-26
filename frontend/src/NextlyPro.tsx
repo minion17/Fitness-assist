@@ -3,13 +3,14 @@ import { accountOwner } from './accountCache'
 import { useBack } from './back'
 import { Icon, type IconName } from './icons'
 import { api } from './telegram'
+import { nexFile } from './mascotSkins'
 import { Chevron } from './ui'
 import './NextlyPro.css'
 
 type Subscription = { active: boolean; expires_at: string | null; checkout_available: boolean }
 type Status = { owner: number | null; value: Subscription | null; error: boolean }
 type Feature = { icon: IconName; title: string; copy: string }
-const nex = '/images/nex/white/happy-still.webp'
+const nex = nexFile('white/happy-still')
 const pillars = [
   { id: 'training', icon: 'dumbbell' as const, label: '01 / ТРЕНИРОВКИ', title: 'Персональная программа', subtitle: 'Тренируйся по плану, который учитывает твой уровень и условия.', preview: 'Адаптивная прогрессия', points: ['Циклы тренировок и дни восстановления', 'Подбор упражнений под доступный инвентарь', 'Изменение нагрузки по фактическим подходам', 'Пересмотр плана и переход к новому циклу'], detailLabel: 'Подробнее о тренировках' },
   { id: 'nutrition', icon: 'utensils' as const, label: '02 / ПИТАНИЕ', title: 'Персональный рацион', subtitle: 'Планируй питание под цель, бюджет и образ жизни.', preview: 'Покупки и готовка', points: ['Меню с КБЖУ и порциями на каждого', 'Список покупок и целые упаковки', 'Учёт предпочтений и пищевых ограничений', 'Замена блюд и удобный режим готовки'], detailLabel: 'Подробнее о рационе' },

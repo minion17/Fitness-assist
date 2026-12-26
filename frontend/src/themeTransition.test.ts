@@ -68,3 +68,16 @@ test('native wind uses 36 evenly spaced frames of two directional alpha masks, n
     expect(image.readUInt32BE(20)).toBe(2640)
   }
 })
+
+test('native transition watchdog applies the selected theme once if the browser never calls back',()=>{
+  vi.stubGlobal('CSS',{supports:()=>true});const skipTransition=vi.fn();let run:()=>void=()=>{}
+  const original=Object.getOwnPropertyDescriptor(document,'startViewTransition')
+  Object.defineProperty(document,'startViewTransition',{configurable:true,value:(update:()=>void)=>{run=update;return {ready:new Promise(()=>{}),finished:new Promise(()=>{}),skipTransition}}})
+  try {
+    const commit=vi.fn();switchThemeWithMotion(document.querySelector('button')!,commit)
+    vi.advanceTimersByTime(1800)
+    expect(commit).toHaveBeenCalledOnce();expect(skipTransition).toHaveBeenCalledOnce()
+    expect(document.documentElement.classList.contains('theme-dissolve-active')).toBe(false)
+    run();expect(commit).toHaveBeenCalledOnce()
+  } finally {if(original)Object.defineProperty(document,'startViewTransition',original);else Reflect.deleteProperty(document,'startViewTransition')}
+})

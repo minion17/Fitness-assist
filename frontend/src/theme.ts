@@ -35,13 +35,31 @@ export function resolveTheme(pref: ThemePref, telegramScheme = tg?.colorScheme):
 
 export type ThemeSettings = { theme: ThemePref | null; accent: string | null }
 
-export function useTheme(save?: (patch: Partial<ThemeSettings>) => void) {
+export function useTheme(save?: (patch: Partial<ThemeSettings>) => void | Promise<unknown>) {
   const [pref, setPref] = useState<ThemePref>(() => read('fa.theme', 'auto') as ThemePref)
   const [accent, setAccent] = useState(() => read('fa.accent', ACCENTS[0]))
   const [scheme, setScheme] = useState(tg?.colorScheme)
   const theme = resolveTheme(pref, scheme)
   const saveRef = useRef(save)
   useEffect(() => { saveRef.current = save })
+  // Keep the latest explicit choices while a previous account write is in flight.
+  // The UI and local storage update immediately, independently of network latency.
+  const pendingSave = useRef<Partial<ThemeSettings> | null>(null)
+  const saving = useRef(false)
+  function persist(patch: Partial<ThemeSettings>) {
+    if (!saveRef.current) return
+    pendingSave.current={...pendingSave.current,...patch}
+    if(saving.current)return
+    saving.current=true
+    void (async()=>{
+      try {
+        while(pendingSave.current){
+          const next=pendingSave.current;pendingSave.current=null
+          try{await saveRef.current?.(next)}catch{/* local preference stays usable offline */}
+        }
+      } finally {saving.current=false}
+    })()
+  }
 
   useEffect(() => {
     const onChange = () => setScheme(tg?.colorScheme)
@@ -68,8 +86,8 @@ export function useTheme(save?: (patch: Partial<ThemeSettings>) => void) {
 
   return {
     pref, theme, accent,
-    setPref: (p: ThemePref) => { setPref(p); write('fa.theme', p); saveRef.current?.({ theme: p }) },
-    setAccent: (a: string) => { setAccent(a); write('fa.accent', a); saveRef.current?.({ accent: a }) },
+    setPref: (p: ThemePref) => { setPref(p); write('fa.theme', p); persist({ theme: p }) },
+    setAccent: (a: string) => { setAccent(a); write('fa.accent', a); persist({ accent: a }) },
     /** Values from the account win; a choice made on this device before accounts kept it is uploaded once. */
     load: (s: ThemeSettings) => {
       if (s.theme) { setPref(s.theme); write('fa.theme', s.theme) }
@@ -77,7 +95,7 @@ export function useTheme(save?: (patch: Partial<ThemeSettings>) => void) {
       const local = { theme: s.theme ? undefined : read('fa.theme', 'auto'), accent: s.accent ? undefined : read('fa.accent', ACCENTS[0]) }
       const upload = { ...(local.theme && local.theme !== 'auto' ? { theme: local.theme as ThemePref } : {}),
         ...(local.accent && local.accent !== ACCENTS[0] ? { accent: local.accent } : {}) }
-      if (Object.keys(upload).length) saveRef.current?.(upload)
+      if (Object.keys(upload).length) persist(upload)
     },
   }
 }

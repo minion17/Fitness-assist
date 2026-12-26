@@ -35,3 +35,14 @@ test('light theme uses readable accent ink and a brighter display accent for all
   act(()=>result.current.setPref('green'))
   expect(document.documentElement.style.getPropertyValue('--accent-display')).toBe('')
 })
+
+test('rapid theme changes coalesce while the previous account save is pending',async()=>{
+  let release:()=>void=()=>{}
+  const capture=vi.fn().mockImplementationOnce(()=>new Promise<void>(resolve=>{release=resolve})).mockResolvedValue(undefined)
+  const {result}=renderHook(()=>useTheme(capture))
+  act(()=>{result.current.setPref('light')})
+  act(()=>{result.current.setPref('green');result.current.setPref('dark');result.current.setAccent(ACCENTS[2])})
+  expect(result.current.theme).toBe('dark');expect(capture).toHaveBeenCalledTimes(1)
+  await act(async()=>{release();await Promise.resolve()})
+  expect(capture).toHaveBeenCalledTimes(2);expect(capture).toHaveBeenLastCalledWith({theme:'dark',accent:ACCENTS[2]})
+})

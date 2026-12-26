@@ -405,7 +405,7 @@ function NextlyApp() {
   const [consent, setConsent] = useState<ConsentState | null>(boot ? consentOf(boot) : null)
   // the bot's Sunday summary opens the app with ?open=story: offer the week card for Stories (it needs a tap)
   const [storyOffer, setStoryOffer] = useState(() => new URLSearchParams(window.location.search).get('open') === 'story')
-  const theme = useTheme((patch) => { api('/api/settings', putJson(patch)).catch(() => {}) })
+  const theme = useTheme((patch) => api('/api/settings', putJson(patch)).catch(() => {}))
   // latest values for the one-time startup effect (it must not re-run when they change)
   const startup = useRef({ theme, programId, boot, selectProgram: (_id: number | null, _sync?: boolean) => {} })
   useEffect(() => { startup.current = { theme, programId, boot, selectProgram } })

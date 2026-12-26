@@ -39,7 +39,7 @@ export function switchThemeWithMotion(_target: HTMLElement, commit: () => void, 
   native?.skipTransition(); native=undefined; cleanNative(); clearOverlay()
   if (!animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { commit(); return }
   const doc=document as TransitionDocument
-  if (typeof doc.startViewTransition==='function' && globalThis.CSS?.supports?.('mask-image','radial-gradient(black,transparent)')) {
+  if (typeof doc.startViewTransition==='function' && typeof globalThis.CSS?.registerProperty==='function' && globalThis.CSS?.supports?.('mask-image','radial-gradient(black,transparent)')) {
     root().classList.add('theme-dissolve-active')
     try {
       const transition=doc.startViewTransition(()=>{if(id===generation) flushSync(commit)})

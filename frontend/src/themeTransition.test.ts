@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { switchThemeWithMotion } from './themeTransition'
+import { readFileSync } from 'node:fs'
 beforeEach(()=>{vi.useFakeTimers();vi.stubGlobal('matchMedia',()=>({matches:false}));document.body.innerHTML='<button>theme</button>'})
 afterEach(()=>{vi.runAllTimers();vi.useRealTimers();vi.unstubAllGlobals();document.body.innerHTML=''})
 test('fallback switches immediately with a noninteractive temporary particle layer',()=>{
@@ -24,7 +25,7 @@ test('reduced motion applies the selection immediately without decorations',()=>
 })
 
 test('native snapshot transition ignores a superseded update and clears its mask after completion',async()=>{
-  vi.stubGlobal('CSS',{supports:()=>true})
+  vi.stubGlobal('CSS',{supports:()=>true,registerProperty:()=>{}})
   const updates: Array<()=>void>=[], finishers: Array<()=>void>=[], skips: Array<ReturnType<typeof vi.fn>>=[]
   const original=Object.getOwnPropertyDescriptor(document,'startViewTransition')
   Object.defineProperty(document,'startViewTransition',{configurable:true,value:(update:()=>void)=>{
@@ -46,4 +47,13 @@ test('native snapshot transition ignores a superseded update and clears its mask
     if(original)Object.defineProperty(document,'startViewTransition',original)
     else Reflect.deleteProperty(document,'startViewTransition')
   }
+})
+
+test('native wind uses a full-screen repeating grain field with constant timing, never a solid wipe',()=>{
+  const transitionStyles=readFileSync('src/themeTransition.css','utf8')
+  expect(transitionStyles).toMatch(/animation:\s*theme-wind-reveal\s+\d+ms\s+linear/)
+  expect(transitionStyles).toMatch(/mask-repeat:\s*repeat,no-repeat/)
+  expect(transitionStyles).toContain('--nextly-grain-mix:0')
+  expect(transitionStyles).toContain('--nextly-grain-mix:1')
+  expect(transitionStyles).not.toContain('linear-gradient(white,white)')
 })

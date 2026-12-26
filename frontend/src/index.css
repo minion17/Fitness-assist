@@ -3544,74 +3544,79 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 .assignment-actions .link::after { content: none; }
 .assignment-actions .link + .link { color: var(--muted); }
 
-/* Light / pearl: the same poster composition as dark, with ink accents rather than emissive neon. */
+/* Light / pearl: one canvas, one neutral material, one accent.
+   Only a hero gets an actual colour gradient; small cards are calm and readable. */
 [data-theme='light'] {
-  --bg: #e9edf3;
-  --card: #f6f7fa;
-  --card-2: #e8ebf1;
-  --text: #272c38;
-  --muted: #5e6677;
-  --line: rgba(58,66,88,.13);
-  --card-border: rgba(58,66,88,.13);
-  --panel-edge: color-mix(in srgb,var(--accent) 17%,#d9dde6);
-  --panel-sheen: rgba(255,255,255,.82);
-  --panel-gradient: linear-gradient(142deg,color-mix(in srgb,var(--accent-tint,#e2e8d5) 65%,#f5f6fa) 0%,rgba(255,255,255,.35) 60%,rgba(231,235,242,.36));
-  --panel-depth: inset 0 1px 0 var(--panel-sheen), 0 3px 13px rgba(55,66,90,.065);
-  --shadow: 0 2px 9px rgba(53,65,91,.055), 0 8px 22px rgba(53,65,91,.035);
-  --card-edge: rgba(255,255,255,.75);
-  --card-shadow: var(--shadow);
-  --glow: color-mix(in srgb,var(--accent) 16%,transparent);
-  --ring-track: #d8dce5;
-  --nutrition-ring-track: #d8dce5;
-  --surface-glass: #f0f2f7;
-  --surface-glass-translucent: rgba(242,244,248,.92);
-  --surface-border: color-mix(in srgb,var(--accent) 15%,#cfd4e0);
-  --surface-shadow: 0 14px 40px rgba(46,56,80,.14), inset 0 1px 0 #ffffffb3;
-  --nav-bg: #eff1f6;
-  --nav-active-bg: color-mix(in srgb,var(--accent-tint,#e2e8d5) 70%,#f5f6fa);
-  --nav-active-fg: var(--accent-text);
-  --protein: #527eaa; --fat: #ae7b36; --carbs: #8a78b8; --water: #417fa8; --water-soft: #dcebf4;
-  --streak: #a76535; --warn: #ad6033;
-  --ambient-a: color-mix(in srgb,var(--accent-tint,#e2e8d5) 86%,transparent);
-  --ambient-b: rgba(186,201,223,.26);
-  --ambient-c: color-mix(in srgb,var(--accent-tint,#e2e8d5) 50%,transparent);
-  --radius: 20px;
+  --bg:#e9edf3; --card:#f5f6f8; --card-2:#ebedf1;
+  --text:#262b36; --muted:#626a78;
+  --line:rgba(55,64,80,.12); --card-border:#dce0e7;
+  --panel-edge:#dce0e7; --panel-sheen:transparent;
+  --panel-gradient:linear-gradient(var(--card),var(--card));
+  --panel-depth:0 2px 10px rgba(43,52,71,.035);
+  --shadow:var(--panel-depth); --card-edge:transparent; --card-shadow:var(--panel-depth);
+  --glow:transparent;
+  --ring-track:#d9dde5; --nutrition-ring-track:#d9dde5;
+  --surface-glass:#f1f3f6; --surface-glass-translucent:#f1f3f6;
+  --surface-border:#d9dde5; --surface-shadow:0 9px 28px rgba(43,52,71,.10);
+  --nav-bg:#f1f3f6; --nav-active-bg:color-mix(in srgb,var(--accent-tint,#e2e8d5) 40%,#f1f3f6);
+  --nav-active-fg:var(--accent-text);
+  --protein:#5e7f9f; --fat:#a47e4e; --carbs:#8274a6; --water:#527b99; --water-soft:#e3eaf0;
+  --streak:#936849; --warn:#a4633e;
+  --ambient-a:color-mix(in srgb,var(--accent-tint,#e2e8d5) 32%,#edf0f4);
+  --ambient-b:transparent; --ambient-c:transparent;
+  --radius:20px;
 }
 [data-theme='light'] body::before {
-  background: radial-gradient(ellipse at 4% 4%,var(--ambient-a),transparent 56%),
-    radial-gradient(ellipse at 100% 48%,var(--ambient-b),transparent 61%),
-    radial-gradient(ellipse at 12% 100%,var(--ambient-c),transparent 62%);
+  background:linear-gradient(160deg,var(--ambient-a),#e9edf3 46%,#e5e9ef);
 }
-[data-theme='light'] :is(.card.day-card-mascot,.nutrition-summary,.profile-identity,.progress-overview,.workout-feature,.friends-hero) {
-  background: radial-gradient(ellipse 70% 120% at 12% 0%,color-mix(in srgb,var(--accent-tint) 88%,transparent),transparent 85%),
-    linear-gradient(140deg,#f2f4f8,#f8f9fb 75%);
-  border-color: color-mix(in srgb,var(--accent) 24%,#d8dde7);
-  --ring-track:#d8dce5;--nutrition-ring-track:#d8dce5;
-  --line:rgba(58,66,88,.13);box-shadow:var(--panel-depth);
-}
-[data-theme='light'] .card.day-card-mascot {
-  background: radial-gradient(ellipse 65% 95% at 25% 67%,color-mix(in srgb,var(--accent-tint) 95%,#f1f3f8),transparent 86%),
-    linear-gradient(130deg,#eef0f5,#f7f8fb 74%);
-}
-[data-theme='light'] .day-card-mascot .daily-progress-ring::before{background:var(--glow);filter:blur(16px);}
-[data-theme='light'] .day-card-mascot .daily-ring-value{filter:drop-shadow(0 1px 3px var(--glow));}
-[data-theme='light'] .day-card-mascot::before,[data-theme='light'] .day-card-mascot::after{border-color:color-mix(in srgb,var(--accent) 28%,transparent);}
+[data-theme='light'] .screen > .card,
 [data-theme='light'] .screen > .progress-header ~ .card,
 [data-theme='light'] .settings-heading ~ .card,
+[data-theme='light'] .screen[data-screen='profile'] > .profile-identity,
+[data-theme='light'] .screen > .progress-header ~ .card.nex-insight {
+  background:var(--card);border-color:var(--panel-edge);box-shadow:var(--panel-depth);
+}
+[data-theme='light'] .screen > :is(.card.day-card-mascot,.card.nutrition-summary,.profile-identity,.workout-feature,.friends-hero),
 [data-theme='light'] .screen[data-screen='profile'] > .profile-identity {
-  background: radial-gradient(ellipse 85% 190px at 0 0,color-mix(in srgb,var(--accent-tint) 75%,transparent),transparent 85%),var(--panel-gradient),var(--card);
+  background:linear-gradient(135deg,color-mix(in srgb,var(--accent-tint) 50%,#f5f6f8),#f5f6f8 75%);
   border-color:var(--panel-edge);box-shadow:var(--panel-depth);
+  --ring-track:#d9dde5;--nutrition-ring-track:#d9dde5;--line:rgba(55,64,80,.12);
 }
-[data-theme='light'] .screen > .progress-header ~ .card.nex-insight {background:linear-gradient(145deg,color-mix(in srgb,var(--accent-tint) 40%,#f5f6f9),#f5f7fa 75%);}
-[data-theme='light'] .card.day-menu,[data-theme='light'] .home-extra-actions,[data-theme='light'] .reminders-schedule {
-  background:var(--panel-gradient),var(--card);border-color:var(--panel-edge);
+[data-theme='light'] .card.day-card-mascot {--accent:var(--accent-text);}
+[data-theme='light'] .day-card-mascot .daily-progress-ring::before{display:none;}
+[data-theme='light'] .day-card-mascot :is(.daily-ring-track,.daily-ring-value){filter:none;}
+[data-theme='light'] .day-card-mascot::before{border-color:color-mix(in srgb,var(--accent) 12%,transparent);}
+[data-theme='light'] .day-card-mascot::after{display:none;}
+[data-theme='light'] :is(.nutrition-summary,.workout-feature,.program-picks,.settings-share,.session-exercise,.intake-section:first-of-type,
+.screen[data-screen='progress'] :is(.week-card,.progress-weight,.progress-overview,.card.league,.card:has(> .badges))) {--ornament-opacity:.035;}
+[data-theme='light'] :is(.card.day-menu,.home-extra-actions,.reminders-schedule,.home-actions-sheet,.meal-diary .meal-group,.nex-insight,.sheet) {
+  background:var(--card);border-color:var(--panel-edge);
 }
-[data-theme='light'] .nav-inner {background:linear-gradient(145deg,#f7f8fa,#e9ecf3);box-shadow:0 7px 28px rgba(51,60,82,.13);border-color:var(--surface-border);}
-[data-theme='light'] .nav button[aria-current='page']{background:var(--nav-active-bg);border-color:transparent;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent-text);}
-[data-theme='light'] .sheet {background:linear-gradient(155deg,color-mix(in srgb,var(--accent-tint) 32%,#f2f4f8),#f5f6fa 75%);}
-[data-theme='light'] :is(.day-menu-icon,.home-row-icon,.usual-icon,.reminder-icon)::before{box-shadow:none;}
-[data-theme='light'] :is(.btn:not(.btn-ghost),.switch[aria-checked=true]) {box-shadow:inset 0 1px 0 #ffffff30;}
-/* The photographic workout/recipe posters stay dark; use the corresponding pastel ink on those surfaces. */
+[data-theme='light'] :is(.progress-summary .card.tile-stat,.nex-insight-nested,.reminders-schedule,.reminder-row-time .time-field input) {
+  background:var(--card-2);border-color:var(--line);box-shadow:none;
+}
+[data-theme='light'] :is(.day-menu-icon,.home-row-icon,.usual-icon,.reminder-icon,.meal-plan-icon,.lib-entry-icon,.reminders-header-icon){
+  background:var(--card-2);border-color:transparent;color:var(--accent-text);box-shadow:none;filter:none;
+}
+[data-theme='light'] :is(.day-menu-icon,.home-row-icon,.usual-icon,.reminder-icon)::before{display:none;}
+[data-theme='light'] .day-menu-row.is-water .day-menu-icon,[data-theme='light'] .reminder-row.is-water .reminder-icon{color:var(--water);}
+[data-theme='light'] .reminder-row.is-streak .reminder-icon{color:var(--streak);}
+[data-theme='light'] :is(.day-menu-action,.home-extra-actions>button.home-row,.share-action){box-shadow:none;}
+[data-theme='light'] .share-action{background:var(--card-2);border-color:transparent;}
+[data-theme='light'] .nav-inner {background:var(--surface-glass);box-shadow:var(--panel-depth);border-color:var(--surface-border);}
+[data-theme='light'] .nav button[aria-current='page']{background:var(--nav-active-bg);border-color:transparent;box-shadow:none;color:var(--accent-text);}
+[data-theme='light'] .nav button[aria-current='page'] svg,
+[data-theme='light'] .nav button:not([aria-current='page']):hover svg,
+[data-theme='light'] .screen[data-screen='progress'] .week-day circle + circle,
+[data-theme='light'] .nutrition-summary .nutrition-ring-value,
+[data-theme='light'] .day-menu-icon .icon,
+[data-theme='light'] .home-streak .icon,
+[data-theme='light'] .screen[data-screen='workouts'] .lib-entry-icon {filter:none;}
+[data-theme='light'] .progress-title::before,
+[data-theme='light'] .progress-summary .tile-stat::before{box-shadow:none;}
+[data-theme='light'] :is(.day-menu-head em,.progress-header ~ .card h2 em,.progress-header ~ .card .stat,.nex-insight-list strong,.day-card-mascot .daily-progress-center strong){text-shadow:none;}
+[data-theme='light'] :is(.btn:not(.btn-ghost),.switch[aria-checked=true]){box-shadow:none;}
+/* Full-photo posters retain legible pastel ink on their deliberately dark photography. */
 [data-theme='light'] :is(.workout-poster,.starter-hero,.starter-suggestion,.coach-hero,.builder-main-poster,.meal-access-hero,.catalog-preview-poster) {
   --accent-text:var(--accent-tint);--poster-accent:var(--accent-tint);
 }

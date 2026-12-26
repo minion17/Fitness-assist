@@ -4,7 +4,7 @@ import DishPhoto, { dishPhoto } from './DishPhoto'
 import { Icon, type IconName } from './icons'
 import { Chevron } from './ui'
 import { useBack } from './back'
-import { NexSpot } from './NexNote'
+import { Mascot } from './Mascot'
 import './RecipeBook.css'
 
 type Recipe = typeof RECIPES[number]
@@ -55,13 +55,14 @@ const number=(n:number)=>Math.round(n*10)/10
 const cover=(id:string)=>RECIPES.find(r=>r.id===id)!
 const portionLabel=(n:number)=>`${n} ${n===1?'порция':n<=4?'порции':'порций'}`
 export default function RecipeBook({onBack}:{onBack:()=>void}){
-  const [category,setCategory]=useState<Filter>('all'),[query,setQuery]=useState(''),[selected,setSelected]=useState<Recipe|null>(null),[portions,setPortions]=useState(1),[limit,setLimit]=useState(24)
+  const [category,setCategory]=useState<Filter>('all'),[query,setQuery]=useState(''),[selected,setSelected]=useState<Recipe|null>(null),[portions,setPortions]=useState(1),[limit,setLimit]=useState(24),[browseAll,setBrowseAll]=useState(false)
   const top=useRef<HTMLDivElement>(null),listScroll=useRef<number>(0)
-  const goBack=()=>{if(selected){setSelected(null);return}onBack()}
+  const showResults=browseAll||category!=='all'||Boolean(query.trim())
+  const goBack=()=>{if(selected){setSelected(null);return}if(showResults){setBrowseAll(false);setCategory('all');setQuery('');setLimit(24);listScroll.current=0;window.scrollTo?.({top:0});return}onBack()}
   useBack(goBack)
   useEffect(()=>{if(selected)top.current?.scrollIntoView?.({block:'start'});else if(listScroll.current)window.scrollTo?.({top:listScroll.current});else top.current?.scrollIntoView?.({block:'start'})},[selected])
-  const results=useMemo(()=>searchRecipes(category,query).sort((a,b)=>Number(!!dishPhoto(b.id))-Number(!!dishPhoto(a.id))),[category,query])
-  const setFilter=(id:Filter)=>{setCategory(id);setLimit(24)}
+  const results=useMemo(()=>showResults?searchRecipes(category,query).sort((a,b)=>Number(!!dishPhoto(b.id))-Number(!!dishPhoto(a.id))):[],[category,query,showResults])
+  const setFilter=(id:Filter)=>{setCategory(id);setBrowseAll(id==='all');setLimit(24)}
   const select=(r:Recipe)=>{listScroll.current=window.scrollY;setPortions(1);setSelected(r)}
   if(selected){
     const nutrition=recipeNutrition(selected,portions),steps=selected.instructions.split(/(?:^|\s)\d+\.\s+/).filter(Boolean)
@@ -74,12 +75,14 @@ export default function RecipeBook({onBack}:{onBack:()=>void}){
     </div>
   }
   return <div className="recipe-book" ref={top}>
-    <button className="rb-back" onClick={onBack} type="button"><Chevron dir="left"/> Питание</button>
-    <header className="rb-poster"><div className="rb-poster-copy"><span className="rb-kicker"><Icon name="book" size={14}/> NEX · ПИТАНИЕ</span><h1>Книга <em>рецептов</em></h1><div className="rb-poster-count"><strong>{RECIPES.length}</strong><span>рецептов</span></div></div><div className="rb-poster-art"><NexSpot emotion="eating" size={116}/></div></header>
-    <label className="rb-search"><Icon name="search" size={20}/><input type="search" placeholder="Блюдо или ингредиент" aria-label="Поиск рецептов" value={query} onChange={e=>{setQuery(e.currentTarget.value);setLimit(24)}}/>{query&&<button aria-label="Очистить поиск" onClick={()=>setQuery('')}><Icon name="close" size={18}/></button>}</label>
-    {category==='all'&&!query.trim()?<section className="rb-category-section" aria-label="Категории рецептов"><div className="rb-section-head"><h2>Категории</h2></div><div className="rb-categories">{categories.map(group=><button type="button" className="rb-category" data-category={group.id} key={group.id} onClick={()=>setFilter(group.id)}><div className="rb-category-visual"><DishPhoto className="rb-category-photo" id={group.cover} name={cover(group.cover)?.name??group.title}/></div><div className="rb-category-copy"><strong>{group.title}</strong></div><span className="rb-category-chevron"><Chevron dir="right"/></span></button>)}</div></section>:<div className="rb-filter" role="group" aria-label="Фильтры">{[{id:'all' as Filter,title:'Все'},...categories].map(group=><button type="button" key={group.id} aria-pressed={category===group.id} onClick={()=>setFilter(group.id)}>{group.title}</button>)}</div>}
+    <button className="rb-back" onClick={goBack} type="button"><Chevron dir="left"/> {showResults?'К категориям':'Питание'}</button>
+    <header className="rb-poster"><div className="rb-poster-copy"><span className="rb-kicker"><Icon name="book" size={14}/> NEX · ПИТАНИЕ</span><h1>Книга <em>рецептов</em></h1><div className="rb-poster-count"><strong>{RECIPES.length}</strong><span>рецептов</span></div></div><div className="rb-poster-art"><Mascot emotion="eating" decorative/></div></header>
+    <label className="rb-search"><Icon name="search" size={20}/><input type="search" placeholder="Блюдо или ингредиент" aria-label="Поиск рецептов" value={query} onChange={e=>{setQuery(e.currentTarget.value);setLimit(24)}}/>{query&&<button aria-label="Очистить поиск" onClick={()=>{setQuery('');setLimit(24)}}><Icon name="close" size={18}/></button>}</label>
+    {!showResults?<section className="rb-category-section" aria-label="Категории рецептов"><div className="rb-section-head"><h2>Категории</h2></div><div className="rb-categories">{categories.map(group=><button type="button" className="rb-category" data-category={group.id} key={group.id} onClick={()=>setFilter(group.id)}><div className="rb-category-visual"><DishPhoto className="rb-category-photo" id={group.cover} name={cover(group.cover)?.name??group.title}/></div><div className="rb-category-copy"><strong>{group.title}</strong></div><span className="rb-category-chevron"><Chevron dir="right"/></span></button>)}</div><button className="rb-all-recipes" type="button" onClick={()=>setFilter('all')}><span className="rb-all-icon"><Icon name="book" size={20}/></span><strong>Все рецепты</strong><Chevron dir="right"/></button></section>:<div className="rb-filter" role="group" aria-label="Фильтры">{[{id:'all' as Filter,title:'Все'},...categories].map(group=><button type="button" key={group.id} aria-pressed={category===group.id} onClick={()=>setFilter(group.id)}>{group.title}</button>)}</div>}
+    {showResults&&<>
     <div className="rb-results-heading"><h2>{category==='all'?(query.trim()?'Результаты':'Все рецепты'):categories.find(c=>c.id===category)?.title}</h2><span>{results.length} {results.length%100>=11&&results.length%100<=14?'блюд':results.length%10===1?'блюдо':results.length%10>=2&&results.length%10<=4?'блюда':'блюд'}</span></div>
     {results.length? <section className="rb-results" aria-label="Рецепты">{results.slice(0,limit).map(r=><button type="button" className="rb-item" key={r.id} onClick={()=>select(r)}><DishPhoto className="rb-item-photo" id={r.id} name={r.name}/><span className="rb-item-copy"><strong>{r.name}</strong><small><b>{Math.round(recipeNutrition(r).kcal)}</b> ккал <i/> <Icon name="clock" size={13}/> {r.minutes} мин</small></span><span className="rb-item-go"><Chevron dir="right"/></span></button>)}</section>:<p className="rb-empty">Ничего не найдено. Попробуй другое название или ингредиент.</p>}
     {limit<results.length&&<button type="button" className="rb-load" onClick={()=>setLimit(n=>n+24)}>Показать ещё · {results.length-limit}</button>}
+    </>}
   </div>
 }

@@ -8,6 +8,10 @@ test('fallback switches immediately with a noninteractive temporary particle lay
   expect(commit).toHaveBeenCalledTimes(1)
   const layer=document.querySelector('.theme-droplets')!
   expect(layer.getAttribute('aria-hidden')).toBe('true');expect(layer.children.length).toBeGreaterThan(10)
+  for(const dot of Array.from(layer.children) as HTMLElement[]){
+    expect(parseFloat(dot.style.getPropertyValue('--size'))).toBeLessThanOrEqual(6)
+    expect(parseFloat(dot.style.getPropertyValue('--dx'))).toBeLessThan(0)
+  }
   switchThemeWithMotion(btn,commit)
   expect(document.querySelectorAll('.theme-droplets')).toHaveLength(1)
   vi.advanceTimersByTime(1000)

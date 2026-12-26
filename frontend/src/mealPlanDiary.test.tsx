@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import Food, { resetPlanCache } from './Food'
 import { RECIPE_PHOTOS } from './DishPhoto'
@@ -109,10 +109,16 @@ test.each([true, false])('рекомендации учитывают выбра
     return null
   })
   render(<Food day={{ date: '', items: [], totals: { kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0 } }} canEdit targets={{ calories: 2200, protein: 120, fat: 70, carbs: 270 }} onAdd={vi.fn()} onDelete={vi.fn()} onLogBatch={vi.fn()} />)
+  expect(screen.queryByRole('heading', { name: /^Подсказка NEX/ })).toBeNull()
+  expect(mock.mock.calls.some(([path]) => path.startsWith('/api/suggest/'))).toBe(false)
+  if (chosen) await screen.findByRole('button', { name: /Открыть .*Выбранное блюдо/ })
+  fireEvent.click(screen.getByRole('button', {name:/Книга рецептов/}))
+  await screen.findByRole('heading',{name:'Книга рецептов'})
   if (chosen) {
-    await screen.findByRole('button', { name: /Открыть .*Выбранное блюдо/ })
     expect(screen.queryByRole('heading', { name: /^Подсказка NEX/ })).toBeNull()
     expect(mock.mock.calls.some(([path]) => path.startsWith('/api/suggest/'))).toBe(false)
+    fireEvent.click(screen.getByRole('button',{name:'Спросить NEX о питании'}))
+    expect(await screen.findByRole('heading',{name:/Подсказка NEX/})).toBeTruthy()
   } else {
     expect(await screen.findByRole('heading', { name: /^Подсказка NEX/ })).toBeTruthy()
     expect(screen.queryByRole('button', { name: /Идея для еды/ })).toBeNull()
@@ -187,4 +193,36 @@ test('add-food tools stay behind dots; Escape and outside close only the tools',
   fireEvent.click(screen.getByRole('button', { name: 'Рецепт' }))
   expect(screen.getByPlaceholderText('Например, борщ мамин')).toBeTruthy()
   expect(screen.queryByRole('group', { name: 'Способы добавления' })).toBeNull()
+})
+
+test('both food tools render beneath meals before a slow plan response and do not duplicate saved access',async()=>{
+ const mock=vi.mocked(api); mock.mockReset()
+ let resolve:(value:unknown)=>void=()=>{}
+ const pending=new Promise(r=>{resolve=r})
+ mock.mockImplementation(async path=>path==='/api/meal-plan/today'?pending as never:null)
+ render(<Food day={{date:'',items:[],totals:{kcal:0,protein_g:0,fat_g:0,carbs_g:0}}} canEdit onAdd={vi.fn()} onDelete={vi.fn()}/>)
+ const diary=screen.getByRole('heading',{name:'Приёмы пищи'})
+ const plan=screen.getByRole('button',{name:/Подбор рациона/})
+ const book=screen.getByRole('button',{name:/Книга рецептов/})
+ expect(diary.compareDocumentPosition(plan)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+ expect(plan.compareDocumentPosition(book)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+ resolve({finished:false,meals:[]})
+ const saved=await screen.findByRole('button',{name:/Весь рацион/})
+ expect(saved).toBe(plan)
+ expect(screen.getAllByRole('button',{name:/Весь рацион/})).toHaveLength(1)
+})
+
+test('a slow planner request cannot replace the cookbook after the user switches intent',async()=>{
+ const mock=vi.mocked(api);mock.mockReset()
+ let resolve:(value:unknown)=>void=()=>{}
+ const pending=new Promise(r=>{resolve=r})
+ mock.mockImplementation(async path=>path==='/api/meal-plan/today'?pending as never:null)
+ render(<Food day={{date:'',items:[],totals:{kcal:0,protein_g:0,fat_g:0,carbs_g:0}}} canEdit onAdd={vi.fn()} onDelete={vi.fn()}/>)
+ fireEvent.click(screen.getByRole('button',{name:/Подбор рациона/}))
+ expect(mock.mock.calls.filter(([path])=>path==='/api/meal-plan/today')).toHaveLength(1)
+ fireEvent.click(screen.getByRole('button',{name:/Книга рецептов/}))
+ await screen.findByRole('heading',{name:'Книга рецептов'})
+ await act(async()=>{resolve(null);await pending})
+ await waitFor(()=>expect(screen.getByRole('heading',{name:'Книга рецептов'})).toBeTruthy())
+ expect(screen.queryByText('Для тебя и семьи')).toBeNull()
 })

@@ -2911,10 +2911,12 @@ body::before {
   filter: drop-shadow(0 0 2px color-mix(in srgb, var(--accent) 35%, transparent));
 }
 
-/* A single entrance for all tabs, including blocks mounted after a loading state. */
-.screen > * { animation-duration: .22s; }
-.screen > :nth-child(n+2) { animation-delay: .025s; }
-.screen > :nth-child(n+4) { animation-delay: .05s; }
+/* One quick, simultaneous entrance; no cascading delay as cards mount. */
+.screen > :not(.sheet-backdrop,.rest-timer,.scanner) {animation: tab-appear .18s ease-out backwards;}
+@keyframes tab-appear {from{opacity:.82;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.nutrition-library { display:grid; gap:8px; }
+.nutrition-library > .meal-plan-entry { margin-top:0; min-height:66px; }
+.rb-ask-nex { justify-self:center; min-height:44px; }
 /* Centering never depends on transform: hover cannot move the button out from under the pointer. */
 button.active-workout:not(:disabled):not([aria-disabled="true"]):is(:hover, :active, :focus-visible) { transform: none; }
 button.active-workout { transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease; }

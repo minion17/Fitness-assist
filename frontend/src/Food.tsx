@@ -1,6 +1,7 @@
 import NexAssistant from './NexAssistant'
 import { Fragment, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Offline } from './NexNote'
+import { Offline, NexSpot } from './NexNote'
+import './RecipeBook.css'
 import './food-date.css'
 import './foodAddPoster.css'
 import Fasting from './Fasting'
@@ -479,7 +480,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, legacyQu
 
       {/* above the meals: the planner is easy to miss under a long day */}
       {planReady && !(editable && isToday && todayPlan) && <button className="card meal-plan-entry" onClick={() => setPlanning(todayPlan ? 'saved' : 'new')}><span className="meal-plan-icon" aria-hidden="true"><Icon name="leaf" size={22} /></span><span className="meal-plan-text"><strong>{todayPlan ? 'Весь рацион' : 'Подбор рациона'}</strong>{!todayPlan && <small>По твоим предпочтениям</small>}</span><span className="meal-plan-go"><Chevron /></span></button>}
-      <button className="card meal-plan-entry" onClick={() => setRecipeBook(true)}><span className="meal-plan-icon" aria-hidden="true"><Icon name="book" size={22} /></span><span className="meal-plan-text"><strong>Книга рецептов</strong><small>Выбери, что приготовить</small></span><span className="meal-plan-go"><Chevron /></span></button>
+      <button className="card meal-plan-entry rb-entry" onClick={() => setRecipeBook(true)}><span className="rb-entry-art"><NexSpot emotion="eating" size={58}/></span><span className="rb-entry-copy"><span className="rb-entry-kicker">NEX · КУХНЯ</span><strong>Книга <em>рецептов</em></strong><small>Блюда, ингредиенты и КБЖУ</small></span><span className="meal-plan-go"><Chevron /></span></button>
       <section className="meal-diary">
       <h2>Приёмы пищи</h2>
       {editable && day.items.length > 0 && expandedMeals.length > 0 && <Tip id="row-menu" after={onDate ? 'days' : undefined}>Зажми продукт, чтобы изменить или перенести. Смахни влево для быстрых действий.</Tip>}

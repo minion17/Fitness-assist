@@ -53,22 +53,58 @@ function Roadmap() {
   </section>
 }
 
+const comparison = [
+  { title: 'Дневник питания и воды', icon: 'drop', free: true },
+  { title: 'Готовые программы', icon: 'dumbbell', free: true },
+  { title: 'Привычки и рецепты', icon: 'check', free: true },
+  { title: 'Персональная программа', icon: 'target', free: false },
+  { title: 'Адаптация персонального плана', icon: 'progress', free: false },
+  { title: 'Персональный рацион и покупки', icon: 'utensils', free: false },
+] as const
+function PlanComparison() {
+  return <section className="nextly-pro-compare" aria-label="Разница между бесплатной версией и PRO">
+    <header className="nextly-pro-compare-head"><span>ВОЗМОЖНОСТИ</span><h2>Твой <em>уровень</em></h2></header>
+    <table aria-label="Возможности FREE и PRO" className="nextly-pro-comparison">
+      <thead><tr><th scope="col"><span className="comparison-legend">Возможности</span></th><th scope="col"><div className="comparison-free"><Icon name="profile" size={17}/><b>FREE</b><small>Базовый</small></div></th><th scope="col"><div className="comparison-paid"><Icon name="sparkles" size={19}/><b>PRO</b><small>Персональный</small></div></th></tr></thead>
+      <tbody>{comparison.map(row=><tr key={row.title}><th scope="row"><div className="comparison-feature"><Icon name={row.icon} size={16}/><span>{row.title}</span></div></th><td><span className={row.free?'comparison-mark yes':'comparison-mark no'} aria-label={row.free?'Включено':'Не входит'}>{row.free?<Icon name="tick" size={16}/>:<span aria-hidden="true">—</span>}</span></td><td><span className="comparison-mark pro" aria-label="Включено"><Icon name="tick" size={17}/></span></td></tr>)}</tbody>
+    </table>
+    <p className="comparison-caption">PRO добавляет индивидуальный план, а базовые возможности остаются с тобой.</p>
+  </section>
+}
+function ProArtwork() {
+  return <div className="nextly-pro-art" aria-hidden="true">
+    <svg className="pro-orbit-art" viewBox="0 0 240 240" fill="none">
+      <defs><radialGradient id="pro-orbit-glow"><stop offset="0" stopColor="currentColor" stopOpacity=".23"/><stop offset=".7" stopColor="currentColor" stopOpacity=".055"/><stop offset="1" stopColor="currentColor" stopOpacity="0"/></radialGradient><linearGradient id="pro-orbit-edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="currentColor" stopOpacity="0"/><stop offset=".6" stopColor="currentColor" stopOpacity=".68"/><stop offset="1" stopColor="currentColor" stopOpacity=".12"/></linearGradient></defs>
+      <circle cx="120" cy="120" r="116" fill="url(#pro-orbit-glow)"/>
+      <circle cx="120" cy="120" r="83" stroke="currentColor" strokeOpacity=".14" strokeWidth=".8"/>
+      <circle cx="120" cy="120" r="96" stroke="currentColor" strokeOpacity=".21" strokeWidth=".8" strokeDasharray="1 7"/>
+      <path d="M120 15a105 105 0 0 1 98 67M120 225a105 105 0 0 1-98-67" stroke="url(#pro-orbit-edge)" strokeWidth="1.7" strokeLinecap="round"/>
+      <ellipse cx="120" cy="120" rx="115" ry="56" transform="rotate(-28 120 120)" stroke="currentColor" strokeOpacity=".35" strokeWidth=".9"/>
+      <ellipse cx="120" cy="120" rx="102" ry="62" transform="rotate(32 120 120)" stroke="currentColor" strokeOpacity=".18" strokeWidth=".8"/>
+      <path d="M45 45h12m-6-6v12M199 181h12m-6-6v12M23 154h8m-4-4v8" stroke="currentColor" strokeOpacity=".7" strokeLinecap="round"/>
+      <circle cx="209" cy="73" r="2.6" fill="currentColor"/><circle cx="47" cy="193" r="2.1" fill="currentColor" fillOpacity=".72"/><circle cx="171" cy="28" r="1.7" fill="currentColor" fillOpacity=".53"/>
+    </svg>
+    <span className="pro-art-watermark">N</span><img src={nex} alt=""/><span className="nextly-pro-art-label"><Icon name="sparkles" size={14}/> NEX <b>PRO</b></span>
+  </div>
+}
+
 export default function NextlyPro({ canEdit, onBack }: { canEdit: boolean; onBack: () => void }) {
   const owner=accountOwner()
   const [status,setStatus]=useState<Status|null>(null)
   const [reload,setReload]=useState(0)
+  const [checking,setChecking]=useState(false)
   const [period,setPeriod]=useState<'month'|'year'>('month')
   useBack(onBack)
   useEffect(()=>{window.scrollTo(0,0)},[])
   useEffect(()=>{
     let stale=false
     if(!canEdit)return
-    setStatus(null)
+    setChecking(true)
     void api<Subscription>('/api/subscription').then(value=>{
       if(stale||accountOwner()!==owner)return
       if(!value||typeof value.active!=='boolean'||typeof value.checkout_available!=='boolean'||(value.expires_at!==null&&(typeof value.expires_at!=='string'||!Number.isFinite(Date.parse(value.expires_at)))))throw new Error('Invalid subscription status')
       setStatus({owner,value,error:false})
-    }).catch(()=>{if(!stale&&accountOwner()===owner)setStatus({owner,value:null,error:true})})
+    }).catch(()=>{if(!stale&&accountOwner()===owner)setStatus({owner,value:null,error:true})}).finally(()=>{if(!stale&&accountOwner()===owner)setChecking(false)})
     return ()=>{stale=true}
   },[canEdit,owner,reload])
   const current=canEdit&&status?.owner===owner?status:null
@@ -79,10 +115,10 @@ export default function NextlyPro({ canEdit, onBack }: { canEdit: boolean; onBac
     <section className="card nextly-pro-hero">
       <div className="nextly-pro-hero-body">
         <div className="nextly-pro-hero-copy"><span className="nextly-pro-hero-kicker"><Icon name="sparkles" size={16}/>ПЕРСОНАЛЬНЫЙ ПОДХОД</span><h1>NEXTLY <em>PRO</em></h1><p className="nextly-pro-tagline">Твой план.<br/>Твой результат.</p><p className="nextly-pro-promise">Тренировки и питание, которые подстраиваются под тебя.</p></div>
-        <div className="nextly-pro-art" aria-hidden="true"><i/><i/><i/><i/><i/><i/><img src={nex} alt=""/><span className="nextly-pro-art-label"><Icon name="sparkles" size={14}/> NEXT LEVEL</span></div>
+        <ProArtwork/>
       </div>
       <div className="nextly-pro-status" role="status">
-        {!canEdit?<><Icon name="lock" size={17}/><span>Войди через Telegram, чтобы проверить доступ.</span></>:!current?<><Icon name="clock" size={17}/><span>Проверяем подписку…</span></>:current.error?<><span>Не удалось проверить подписку.</span><button className="link" onClick={()=>setReload(n=>n+1)}>Повторить</button></>:active?<><Icon name="tick" size={17}/><span><b>Доступ активен</b><small>{expiry?`Действует до ${expiry}`:'Дата окончания не указана'}</small></span></>:<><Icon name="star" size={17}/><span>Бесплатный тариф</span></>}
+        {!canEdit?<><Icon name="lock" size={17}/><span>Войди через Telegram, чтобы проверить доступ.</span></>:checking||!current?<><Icon name="clock" size={17}/><span>Проверяем подписку…</span></>:current.error?<><span>Не удалось проверить подписку.</span><button className="link" onClick={()=>setReload(n=>n+1)}>Повторить</button></>:active?<><Icon name="tick" size={17}/><span><b>Доступ активен</b><small>{expiry?`Действует до ${expiry}`:'Дата окончания не указана'}</small></span></>:<><Icon name="star" size={17}/><span>Бесплатный тариф</span></>}
       </div>
     </section>
     <ProPillars/>
@@ -95,8 +131,8 @@ export default function NextlyPro({ canEdit, onBack }: { canEdit: boolean; onBac
       <button className="btn nextly-pro-cta" disabled>Оформление пока недоступно</button>
       <p className="sub">Цены и условия появятся после подключения оплаты. Сейчас списаний нет.</p>
     </section>}
-    {active && <section className="card nextly-pro-manage"><h2>Управление подпиской</h2><p className="sub">Оплата и управление продлением пока не подключены.</p><button className="btn btn-ghost" onClick={()=>setReload(n=>n+1)}>Обновить статус</button></section>}
-    <section className="nextly-pro-compare" aria-label="Разница между бесплатной версией и PRO"><div><span>FREE</span><strong>Веди дневник</strong><small>Базовые журналы, готовые программы, привычки и рецепты</small></div><div><span>PRO</span><strong>Планируй результат</strong><small>Персональная программа, рацион и адаптация</small></div></section>
+    {active && <section className="card nextly-pro-manage"><div className="nextly-pro-manage-head"><span className="nextly-pro-manage-icon"><Icon name="unlock" size={22}/></span><div><h2>Управление доступом</h2><p className="sub">Проверка подписки без оплаты</p></div></div><button className="nextly-pro-refresh" disabled={checking} onClick={()=>{setChecking(true);setReload(n=>n+1)}}><Icon name="repeat" size={19}/>{checking?'Проверяем доступ…':'Обновить доступ'}<Chevron dir="right"/></button><p className="nextly-pro-manage-note">Продление и оплата пока не подключены.</p></section>}
+    <PlanComparison/>
     <Roadmap/>
     <p className="nextly-pro-free">Базовые возможности остаются бесплатными.</p>
   </section>

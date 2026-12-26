@@ -72,3 +72,20 @@ it('explains the personal training and meal-planning experiences in independent 
   fireEvent.click(training)
   expect(screen.queryByText('Циклы тренировок и дни восстановления')).toBeNull()
 })
+
+it('refreshes real access with a stable action and comparison that distinguishes included plans', async()=>{
+  let finish:(v:unknown)=>void=()=>{}
+  fake.api.mockResolvedValueOnce({active:true,expires_at:null,checkout_available:false}).mockImplementationOnce(()=>new Promise(r=>{finish=r}))
+  render(<NextlyPro canEdit onBack={()=>{}}/>)
+  const refresh=await screen.findByRole('button',{name:'Обновить доступ'})
+  fireEvent.click(refresh)
+  const busy=await screen.findByRole('button',{name:'Проверяем доступ…'})
+  expect(busy.hasAttribute('disabled')).toBe(true)
+  expect(screen.queryByRole('button',{name:'Оформление пока недоступно'})).toBeNull()
+  finish({active:true,expires_at:null,checkout_available:false})
+  expect(await screen.findByRole('button',{name:'Обновить доступ'})).toBeTruthy()
+  const table=screen.getByRole('table',{name:'Возможности FREE и PRO'})
+  expect(table.textContent).toContain('Персональная программа')
+  expect(table.querySelectorAll('tbody tr')).toHaveLength(6)
+  expect(fake.api).toHaveBeenCalledTimes(2)
+})

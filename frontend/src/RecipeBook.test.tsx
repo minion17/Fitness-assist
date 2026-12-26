@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import RecipeBook, { categories, classifyRecipe, recipeNutrition, searchRecipes } from './RecipeBook'
 import { RECIPES } from './mealCatalog'
+vi.mock('./telegram', () => ({ api: vi.fn(), publicGet: vi.fn(), postJson: (body: unknown) => ({ method: 'POST', body: JSON.stringify(body) }), putJson: (body: unknown) => ({ method: 'PUT', body: JSON.stringify(body) }), ApiError: Error, tg: undefined }))
 afterEach(cleanup)
 it('classifies the existing entire catalog with distinct dish categories',()=>{
   const r=(id:string)=>RECIPES.find(x=>x.id===id)!
@@ -29,4 +30,26 @@ it('shows a real recipe with ingredients and independently adjustable portions',
   expect(screen.getByText('2 порции')).toBeTruthy()
   fireEvent.click(screen.getByRole('button',{name:'К рецептам'}))
   expect(screen.getByRole('searchbox')).toBeTruthy()
+})
+
+it('opens the NEX cookbook poster from the actual food diary, filters and returns without recording food',async()=>{
+  const {default: Food}=await import('./Food')
+  const {api}=await import('./telegram')
+  vi.mocked(api).mockResolvedValue(null as never)
+  const add=vi.fn()
+  render(<Food day={{date:'2026-11-15',items:[],totals:{kcal:0,protein_g:0,fat_g:0,carbs_g:0}}} canEdit onAdd={add} onDelete={vi.fn()}/>)
+  const entry=screen.getByRole('button',{name:/Книга рецептов/})
+  expect(entry.querySelector('img')?.getAttribute('src')).toContain('/images/nex/')
+  fireEvent.click(entry)
+  const hero=await screen.findByRole('heading',{name:'Книга рецептов'})
+  expect(hero.closest('.rb-poster')?.querySelector('img')?.getAttribute('src')).toContain('/eating-still.webp')
+  expect(screen.getByText(String(RECIPES.length))).toBeTruthy()
+  fireEvent.click(screen.getByRole('button',{name:/Первые блюда/}))
+  expect(screen.getByRole('button',{name:'Первые блюда'}).getAttribute('aria-pressed')).toBe('true')
+  fireEvent.click(screen.getByRole('button',{name:/Куриный суп с лапшой/}))
+  expect(screen.getByText('Как приготовить')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button',{name:'К рецептам'}))
+  fireEvent.click(screen.getByRole('button',{name:'Питание'}))
+  expect(screen.getByRole('heading',{name:'Питание'})).toBeTruthy()
+  expect(add).not.toHaveBeenCalled()
 })

@@ -2912,8 +2912,8 @@ body::before {
 }
 
 /* One quick, simultaneous entrance; no cascading delay as cards mount. */
-.screen > :not(.sheet-backdrop,.rest-timer,.scanner) {animation: tab-appear .18s ease-out backwards;}
-@keyframes tab-appear {from{opacity:.82;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.screen > :not(.sheet-backdrop,.rest-timer,.scanner) {animation: tab-appear .26s cubic-bezier(.22,.61,.36,1) backwards;}
+@keyframes tab-appear {from{opacity:.18;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 .nutrition-library { display:grid; gap:8px; }
 .nutrition-library > .meal-plan-entry { margin-top:0; min-height:66px; }
 .rb-ask-nex { justify-self:center; min-height:44px; }

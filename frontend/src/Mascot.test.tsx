@@ -12,7 +12,7 @@ test('wardrobe previews the selected mascot, waves on tap and closes with Escape
   const mascot = screen.getByRole('button', { name: 'Некс: помахать' })
   fireEvent.click(mascot)
   const pulse = mascot.querySelector('.mascot-tap-glow')
-  expect(mascot.querySelector('img')?.getAttribute('src')).toBe('/images/nex/white/happy.webp')
+  expect(mascot.querySelector('img')?.getAttribute('src')).toBe('/images/nex/white/happy.webp?v=test')
   fireEvent.click(mascot)
   expect(mascot.querySelector('.mascot-tap-glow')).not.toBe(pulse)
   const skin = screen.getByRole('button', { name: 'Образ: Классический' })
@@ -34,7 +34,7 @@ test('changing skin persists it and the preview keeps its colour on tap', () => 
   expect(localStorage.getItem('setly-mascot-skin')).toBe('black')
   const mascot = screen.getByRole('button', { name: 'Некс: помахать' })
   fireEvent.click(mascot)
-  expect(mascot.querySelector('img')?.getAttribute('src')).toBe('/images/nex/black/happy.webp')
+  expect(mascot.querySelector('img')?.getAttribute('src')).toBe('/images/nex/black/happy.webp?v=test')
   expect(screen.getByRole('group', { name: 'Предпросмотр эмоций' })).toBeTruthy()
   cleanup()
   render(<MascotSettings onClose={() => {}} />)
@@ -46,11 +46,11 @@ test('preview emotion returns after the temporary tap reaction', () => {
   render(<MascotSettings onClose={() => {}} />)
   fireEvent.click(screen.getByRole('button', { name: 'Праздник' }))
   const mascot = screen.getByRole('button', { name: 'Некс: помахать' })
-  expect(mascot.querySelector('img')?.getAttribute('src')).toBe('/images/nex/white/celebrate.webp')
+  expect(mascot.querySelector('img')?.getAttribute('src')).toBe('/images/nex/white/celebrate.webp?v=test')
   fireEvent.click(mascot)
-  expect(mascot.querySelector('img')?.getAttribute('src')).toBe('/images/nex/white/happy.webp')
+  expect(mascot.querySelector('img')?.getAttribute('src')).toBe('/images/nex/white/happy.webp?v=test')
   act(() => vi.advanceTimersByTime(2600))
-  expect(mascot.querySelector('img')?.getAttribute('src')).toBe('/images/nex/white/celebrate.webp')
+  expect(mascot.querySelector('img')?.getAttribute('src')).toBe('/images/nex/white/celebrate.webp?v=test')
 })
 
 test('morning starts calmly, completed days celebrate and rest is never treated as failure', () => {
@@ -67,14 +67,14 @@ test('morning starts calmly, completed days celebrate and rest is never treated 
 })
 
 test('every skin has a loop and a still for every mood', () => {
-  const files = new Set(readdirSync('public/images/nex', { recursive: true }).map(f => `/images/nex/${String(f).replaceAll('\\', '/')}`))
+  const files = new Set(readdirSync('public/images/nex', { recursive: true }).map(f => `/images/nex/${String(f).replaceAll('\\', '/')}?v=test`))
   for (const skin of MASCOT_SKINS) {
     for (const mood of [undefined, ...MASCOT_EMOTIONS.map(e => e.id)]) {
       if (mood !== 'rest') expect(files).toContain(mascotLoop(skin, mood))
       expect(files).toContain(mascotImage(skin, mood))
     }
     expect(files).toContain(mascotImage(skin, 'water'))
-    for (const f of [`${skin.dir}/nap-body`, `${skin.dir}/nap-crest`, 'nap-pillow', 'nap-z']) expect(files).toContain(`/images/nex/${f}.webp`)
+    for (const f of [`${skin.dir}/nap-body`, `${skin.dir}/nap-crest`, 'nap-pillow', 'nap-z']) expect(files).toContain(`/images/nex/${f}.webp?v=test`)
   }
 })
 
@@ -89,15 +89,15 @@ test('sleeping NEX takes priority at night and retains the skin-specific sleepin
   const mascot = screen.getByRole('button', { name: 'Некс: помахать' })
   fireEvent.click(mascot)
   const layers = [...mascot.querySelectorAll('.nex-nap img')]
-  expect(layers.map(i => i.getAttribute('src'))).toContain('/images/nex/black/nap-body.webp')
+  expect(layers.map(i => i.getAttribute('src'))).toContain('/images/nex/black/nap-body.webp?v=test')
   expect(mascot.querySelector('.nex-nap')?.hasAttribute('data-ready')).toBe(false) // the still shows until every layer is here
   layers.forEach(i => fireEvent.load(i))
   expect(mascot.querySelector('.nex-nap')?.hasAttribute('data-ready')).toBe(true)
   fireEvent.error(layers[0])
-  expect(mascot.querySelector('img')?.getAttribute('src')).toBe('/images/nex/black/rest-still.webp')
+  expect(mascot.querySelector('img')?.getAttribute('src')).toBe('/images/nex/black/rest-still.webp?v=test')
   expect(mascot.querySelector('.mascot-tap-glow')).toBeNull()
   view.rerender(<Mascot emotion="happy" skin={MASCOT_SKINS[2]} />)
-  expect(mascot.querySelector('img')?.getAttribute('src')).toBe('/images/nex/black/happy.webp')
+  expect(mascot.querySelector('img')?.getAttribute('src')).toBe('/images/nex/black/happy.webp?v=test')
 })
 
-test('failed animated resource uses still, hidden page and data saver skip loops',()=>{const original=Object.getOwnPropertyDescriptor(navigator,'connection'),visibility=Object.getOwnPropertyDescriptor(document,'visibilityState');Object.defineProperty(navigator,'connection',{configurable:true,value:{saveData:false}});Object.defineProperty(document,'visibilityState',{configurable:true,value:'visible'});try{const view=render(<Mascot emotion="happy"/>),image=()=>screen.getByAltText('Некс');expect(image().getAttribute('src')).toBe('/images/nex/white/happy.webp');fireEvent.error(image());expect(image().getAttribute('src')).toBe('/images/nex/white/happy-still.webp');fireEvent(window,new Event('online'));expect(image().getAttribute('src')).toBe('/images/nex/white/happy.webp');view.rerender(<Mascot emotion="calm"/>);expect(image().getAttribute('src')).toBe('/images/nex/white/calm.webp');Object.defineProperty(document,'visibilityState',{configurable:true,value:'hidden'});fireEvent(document,new Event('visibilitychange'));expect(image().getAttribute('src')).toBe('/images/nex/white/calm-still.webp');Object.defineProperty(document,'visibilityState',{configurable:true,value:'visible'});fireEvent(document,new Event('visibilitychange'));expect(image().getAttribute('src')).toBe('/images/nex/white/calm.webp');view.unmount();Object.defineProperty(navigator,'connection',{configurable:true,value:{saveData:true}});render(<Mascot emotion="happy"/>);expect(image().getAttribute('src')).toBe('/images/nex/white/happy-still.webp')}finally{cleanup();if(original)Object.defineProperty(navigator,'connection',original);else Reflect.deleteProperty(navigator,'connection');if(visibility)Object.defineProperty(document,'visibilityState',visibility);else Reflect.deleteProperty(document,'visibilityState')}})
+test('failed animated resource uses still, hidden page and data saver skip loops',()=>{const original=Object.getOwnPropertyDescriptor(navigator,'connection'),visibility=Object.getOwnPropertyDescriptor(document,'visibilityState');Object.defineProperty(navigator,'connection',{configurable:true,value:{saveData:false}});Object.defineProperty(document,'visibilityState',{configurable:true,value:'visible'});try{const view=render(<Mascot emotion="happy"/>),image=()=>screen.getByAltText('Некс');expect(image().getAttribute('src')).toBe('/images/nex/white/happy.webp?v=test');fireEvent.error(image());expect(image().getAttribute('src')).toBe('/images/nex/white/happy-still.webp?v=test');fireEvent(window,new Event('online'));expect(image().getAttribute('src')).toBe('/images/nex/white/happy.webp?v=test');view.rerender(<Mascot emotion="calm"/>);expect(image().getAttribute('src')).toBe('/images/nex/white/calm.webp?v=test');Object.defineProperty(document,'visibilityState',{configurable:true,value:'hidden'});fireEvent(document,new Event('visibilitychange'));expect(image().getAttribute('src')).toBe('/images/nex/white/calm-still.webp?v=test');Object.defineProperty(document,'visibilityState',{configurable:true,value:'visible'});fireEvent(document,new Event('visibilitychange'));expect(image().getAttribute('src')).toBe('/images/nex/white/calm.webp?v=test');view.unmount();Object.defineProperty(navigator,'connection',{configurable:true,value:{saveData:true}});render(<Mascot emotion="happy"/>);expect(image().getAttribute('src')).toBe('/images/nex/white/happy-still.webp?v=test')}finally{cleanup();if(original)Object.defineProperty(navigator,'connection',original);else Reflect.deleteProperty(navigator,'connection');if(visibility)Object.defineProperty(document,'visibilityState',visibility);else Reflect.deleteProperty(document,'visibilityState')}})

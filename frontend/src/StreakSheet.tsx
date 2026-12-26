@@ -7,12 +7,10 @@ import { Mascot } from './Mascot'
 import { plural } from './plural'
 import { Sheet, Skeletons } from './ui'
 
-export type StreakDayState = 'none' | 'on' | 'frozen' | 'off' | 'today'
-
 export type StreakInfo = {
   streak: number; best: number; started: string | null; today_done: boolean; freezes: number; max_freezes: number
   next_milestone: number | null; to_next_week: number; week_xp: number; active_30: number; weak_weekday: number | null
-  days: { date: string; state: StreakDayState }[]
+  days: { date: string; state: 'none' | 'on' | 'frozen' | 'off' | 'today' }[]
 }
 
 const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']

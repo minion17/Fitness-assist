@@ -217,22 +217,3 @@ test('NEXT sleeps at 23:00, changes the message overnight, then wakes without re
  expect(screen.getByRole('heading',{level:1}).textContent).toBe('Уже 3 дня в ударном режиме')
  expect(screen.getByRole('img',{name:'Некс'}).className).not.toBe('nex-nap')
 })
-
-test('shows seven authoritative streak days and opens details without inferring completion from the daily ring', () => {
-  const states = ['none','on','off','on','off','frozen','today'] as const
-  const days = states.map((streak_state,i)=>({date:`2026-11-${13+i}`,kcal:0,water_ml:0,workouts:0,streak_state}))
-  const props={name:'Тест',level:1,streak:1,day:{date:'2026-11-19',items:[],totals:{kcal:0,protein_g:0,fat_g:0,carbs_g:0}},logs:[],water:{ml:0,goal_ml:2000},aiEnabled:false,canEdit:true,onFood:vi.fn(),onNutrition:vi.fn(),onWorkouts:vi.fn(),onWater:vi.fn()}
-  const {rerender}=render(<Home {...props} weekDays={days}/>)
-  const strip=screen.getByRole('button',{name:/Ударные дни за последние 7 дней/})
-  expect(strip.textContent).toContain('3 из 7')
-  expect([...strip.querySelectorAll('[data-state]')].map(e=>e.getAttribute('data-state'))).toEqual(states)
-  expect(strip.querySelector('[aria-current="date"]')?.getAttribute('title')).toContain('Сегодня ещё не засчитан')
-  fireEvent.click(strip)
-  expect(screen.getByText('Серия дней')).toBeTruthy()
-  rerender(<Home {...props} weekDays={days.map((d,i)=>i===6?{...d,streak_state:'on'}:d)}/>)
-  expect(screen.getByRole('button',{name:/Ударные дни за последние 7 дней/}).textContent).toContain('4 из 7')
-})
-test('does not fabricate streak days before the server provides statuses',()=>{
-  render(<Home name="Тест" level={1} streak={0} day={{date:'',items:[],totals:{kcal:0,protein_g:0,fat_g:0,carbs_g:0}}} logs={[]} water={{ml:0,goal_ml:2000}} aiEnabled={false} canEdit onFood={vi.fn()} onNutrition={vi.fn()} onWorkouts={vi.fn()} onWater={vi.fn()} weekDays={[]}/>)
-  expect(screen.queryByRole('button',{name:/Ударные дни за последние 7 дней/})).toBeNull()
-})

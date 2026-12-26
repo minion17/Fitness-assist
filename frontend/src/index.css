@@ -3544,10 +3544,10 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 .assignment-actions .link::after { content: none; }
 .assignment-actions .link + .link { color: var(--muted); }
 
-/* Light: clean white surfaces and solid, saturated accent ink.
+/* Light: pearl-white surfaces and saturated accent ink.
    Dark and green retain their original atmospheric treatments. */
 [data-theme='light'] {
-  --bg:#f2f3f5; --card:#fff; --card-2:#f1f2f4;
+  --bg:#f5f7fb; --card:#fff; --card-2:#f2f4f8;
   --text:#262b36; --muted:#626a78;
   --line:rgba(55,64,80,.12); --card-border:#dce0e7;
   --panel-edge:#dce0e7; --panel-sheen:transparent;
@@ -3556,7 +3556,7 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
   --shadow:var(--panel-depth); --card-edge:transparent; --card-shadow:var(--panel-depth);
   --glow:transparent;
   --ring-track:#d9dde5; --nutrition-ring-track:#d9dde5;
-  --surface-glass:#f1f3f6; --surface-glass-translucent:#f1f3f6;
+  --surface-glass:#f9faff; --surface-glass-translucent:#f9faff;
   --surface-border:#d9dde5; --surface-shadow:0 9px 28px rgba(43,52,71,.10);
   --nav-bg:#fff; --nav-active-bg:color-mix(in srgb,var(--accent) 8%,#fff);
   --on-accent:#fff;
@@ -3568,7 +3568,7 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
   --radius:20px;
 }
 [data-theme='light'] body::before {
-  background:none;
+  background:linear-gradient(165deg,#fcfdff 0%,#edf0f7 60%,#f5f7fb 100%);
 }
 [data-theme='light'] .screen > .card,
 [data-theme='light'] .screen > .progress-header ~ .card,
@@ -3675,3 +3675,31 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 [data-theme='light'] .meal-diary .planned-meal-check.is-done {color:var(--accent-text);}
 [data-theme='light'] .card.progress-overview .progress-summary > .card,
 [data-theme='light'] .card.progress-overview .progress-summary > .card:first-child {background:var(--card-2);border-color:var(--line);}
+
+/* Pearl neon: ordinary reading ink stays sharp; only accent headline figures
+   and meaningful indicators use the luminous, lighter colour. No coloured wash on cards. */
+[data-theme='light'] {
+  --light-neon:var(--accent-display,var(--accent-text));
+  --light-neon-halo:color-mix(in srgb,var(--light-neon) 24%,transparent);
+}
+[data-theme='light'] .day-card-mascot .daily-progress-center strong,
+[data-theme='light'] .nutrition-summary .nutrition-total strong {
+  color:var(--light-neon);text-shadow:0 0 9px var(--light-neon-halo) !important;
+}
+[data-theme='light'] .day-card-mascot .daily-ring-value:not(.over),
+[data-theme='light'] .nutrition-summary .nutrition-ring-value:not(.is-over) {
+  stroke:var(--light-neon);filter:drop-shadow(0 0 3px var(--light-neon-halo));
+}
+[data-theme='light'] .day-card-mascot .daily-progress-ring::before {
+  display:block;background:color-mix(in srgb,var(--light-neon) 7%,transparent);filter:blur(19px);
+}
+[data-theme='light'] :is(.day-menu-head,.nutrition-summary-title,.progress-header ~ .card h2,.checkin h2,.home-actions-sheet h2,.settings-heading h1) em,
+[data-theme='light'] .home-streak em,
+[data-theme='light'] .session-rest-time > strong {
+  color:var(--accent-text);text-shadow:0 0 6px var(--light-neon-halo) !important;
+}
+[data-theme='light'] .progress-title::before,
+[data-theme='light'] .progress-summary .tile-stat::before {
+  background:var(--light-neon);box-shadow:0 0 5px var(--light-neon-halo);
+}
+[data-theme='light'] .nav button[aria-current='page'] svg {filter:drop-shadow(0 0 2px var(--light-neon-halo));}

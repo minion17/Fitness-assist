@@ -8,18 +8,18 @@ export type ThemePref = 'auto' | 'dark' | 'light' | 'green'
 export type Theme = Exclude<ThemePref, 'auto'>
 
 export const THEMES: Record<ThemePref, string> = { auto: 'Как в Telegram', dark: 'Тёмная', light: 'Светлая', green: 'Салатовая' }
-// Stored accent IDs stay stable; each light-theme accent has a solid accent and a pale selection tint.
+// Stored accent IDs stay stable; each light-theme accent has a a readable ink, brighter display colour and pale selection tint.
 export const ACCENTS = ['#c8f169', '#5ef2b0', '#a98bff', '#ff8a5b']
 
-// Luminous hues without glow: saturated ink with readable contrast against white surfaces.
-export const LIGHT: Record<string, { fill: string; text: string; tint: string }> = {
-  '#c8f169': { fill: '#4e6800', text: '#4e6800', tint: '#dce8c6' },
-  '#5ef2b0': { fill: '#007253', text: '#007253', tint: '#cce6dc' },
-  '#a98bff': { fill: '#6943c6', text: '#6943c6', tint: '#e2d9f3' },
-  '#ff8a5b': { fill: '#bb3d25', text: '#bb3d25', tint: '#f2d9ce' },
+// Light neon uses separate readable ink and a brighter display accent on white surfaces.
+export const LIGHT: Record<string, { fill: string; text: string; display: string; tint: string }> = {
+  '#c8f169': { fill: '#4e6800', text: '#4e6800', display: '#719700', tint: '#dce8c6' },
+  '#5ef2b0': { fill: '#007253', text: '#007253', display: '#009c73', tint: '#cce6dc' },
+  '#a98bff': { fill: '#7746db', text: '#7746db', display: '#9165f8', tint: '#e2d9f3' },
+  '#ff8a5b': { fill: '#bb3d25', text: '#bb3d25', display: '#e65e40', tint: '#f2d9ce' },
 }
 
-const BG: Record<Theme, string> = { dark: '#0e0f12', light: '#f2f3f5', green: '#0e1510' }
+const BG: Record<Theme, string> = { dark: '#0e0f12', light: '#f5f7fb', green: '#0e1510' }
 
 function read(key: string, fallback: string): string {
   try { return localStorage.getItem(key) ?? fallback } catch { return fallback }
@@ -58,6 +58,7 @@ export function useTheme(save?: (patch: Partial<ThemeSettings>) => void) {
       '--accent-text': light?.text ?? null,
       '--primary-bg': light?.text ?? null,
       '--accent-tint': light?.tint ?? null,
+      '--accent-display': light?.display ?? null,
     })) { if (v) root.style.setProperty(k, v); else root.style.removeProperty(k) }
     tg?.setHeaderColor?.(BG[theme])
     tg?.setBackgroundColor?.(BG[theme])

@@ -6,7 +6,7 @@ beforeEach(()=>{localStorage.clear();document.documentElement.style.cssText='';d
 afterEach(()=>{cleanup();localStorage.clear();document.documentElement.style.cssText='';delete document.documentElement.dataset.theme})
 const luminance=(hex:string)=>{const [r,g,b]=hex.match(/[\da-f]{2}/gi)!.map(x=>{const n=parseInt(x,16)/255;return n<=.04045?n/12.92:((n+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b}
 const contrast=(a:string,b:string)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
-test('light theme uses a single saturated readable solid accent and optional pastel selection tint for all original accents',()=>{
+test('light theme uses readable accent ink and a brighter display accent for all original accents',()=>{
   const {result}=renderHook(()=>useTheme())
   act(()=>result.current.setPref('light'))
   for(const accent of ACCENTS){
@@ -15,6 +15,11 @@ test('light theme uses a single saturated readable solid accent and optional pas
     expect(root.getPropertyValue('--accent')).toBe(LIGHT[accent].text)
     expect(root.getPropertyValue('--accent')).toBe(LIGHT[accent].fill)
     expect(root.getPropertyValue('--accent-text')).toBe(LIGHT[accent].text)
+    const display=root.getPropertyValue('--accent-display')
+    expect(display).toBeTruthy()
+    expect(display).not.toBe(root.getPropertyValue('--accent-text'))
+    expect(luminance(display)).toBeGreaterThan(luminance(LIGHT[accent].text))
+    expect(contrast(display,'#ffffff')).toBeGreaterThan(3)
     const channels=LIGHT[accent].text.slice(1).match(/../g)!.map(x=>parseInt(x,16))
     expect((Math.max(...channels)-Math.min(...channels))/Math.max(...channels)).toBeGreaterThan(.6)
     const tint=root.getPropertyValue('--accent-tint')
@@ -26,4 +31,7 @@ test('light theme uses a single saturated readable solid accent and optional pas
   act(()=>result.current.setPref('dark'))
   expect(document.documentElement.style.getPropertyValue('--accent')).toBe(ACCENTS[3])
   expect(document.documentElement.style.getPropertyValue('--accent-tint')).toBe('')
+  expect(document.documentElement.style.getPropertyValue('--accent-display')).toBe('')
+  act(()=>result.current.setPref('green'))
+  expect(document.documentElement.style.getPropertyValue('--accent-display')).toBe('')
 })

@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { api } from './telegram'
 import { Icon } from './icons'
+import { NexInsight } from './NexNote'
 import { Mascot } from './Mascot'
 import { plural } from './plural'
 import { Sheet, Skeletons } from './ui'
@@ -85,6 +86,6 @@ function Body({ d }: { d: StreakInfo }) {
       </>}
     </section>
 
-    {d.weak_weekday !== null && <p className="streak-tip">Чаще всего серия пустует в {WEAK[d.weak_weekday]}. Поставь на этот вечер напоминание: Профиль, Напоминания.</p>}
+    {d.weak_weekday !== null && <NexInsight title="Твой ритм" items={[`Чаще всего серия пустует в ${WEAK[d.weak_weekday]}. Поставь на этот вечер напоминание: Профиль, Напоминания.`]} nested/>}
   </>
 }

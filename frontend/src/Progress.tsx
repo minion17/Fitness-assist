@@ -7,7 +7,7 @@ import HabitProgress from './HabitProgress'
 import { Icon, type IconName } from './icons'
 import { useBack } from './back'
 import { forecast, forecastText } from './pace'
-import { Offline } from './NexNote'
+import { Offline, NexInsight } from './NexNote'
 import AchievementBadge from './AchievementBadge'
 import { AchievementUnlocked } from './Reward'
 // "Прогресс": period summary, charts (calories, weight, water, macros, exercise records) and achievements.
@@ -161,10 +161,7 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
       </div>}
       {!awardsOnly && error && <Offline text={error} />}
       {canEdit && part!=='awards'&&part!=='sleep'&&<PeriodCalendar period={days} window={win} stats={full} part={part} selected={selected} onSelect={setSelection} onRecap={onRecap}/>}
-      {part === 'food' && found.length > 0 && <section className="card insights-card">
-        <h2>Замечено</h2>
-        <ul>{found.map(f => <li key={f}>{f}</li>)}</ul>
-      </section>}
+      {part === 'food' && found.length > 0 && <NexInsight title="Замечено" kind="НАБЛЮДЕНИЯ" items={found}/>}
 
       {canEdit && part === 'sleep' && <SleepProgress days={days}/>}
       {canEdit && part === 'habits' && <HabitProgress days={win.requestDays} range={{start:selected?.start??win.start,end:selected?.end??win.elapsedEnd}}/>}

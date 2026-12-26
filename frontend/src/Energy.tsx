@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { api, postJson } from './telegram'
 import { Bar } from './ui'
 import { Icon } from './icons'
+import { NexInsight } from './NexNote'
 
 type Energy = {
   ready: boolean; formula: number; days_logged: number; weighins: number; need_days: number; need_weighins: number
@@ -63,13 +64,11 @@ export default function EnergyCard({ calories, onNormChanged }: { calories?: num
 
   // Two flat weeks while losing or gaining: what to change, in order, and the new norm in one tap
   const plateau = e.plateau && e.plateau_tips?.length ? (
-    <div className="energy-note">
-      <b>Вес стоит две недели — что поменять:</b>
-      <ol className="plateau-tips">{e.plateau_tips.map((t) => <li key={t}>{t}</li>)}</ol>
+    <NexInsight title="Вес стоит две недели" kind="РЕКОМЕНДАЦИЯ" items={e.plateau_tips} nested ordered>
       {e.plateau_kcal && e.plateau_kcal !== calories && (
         <button className="btn btn-ghost" disabled={busy} onClick={() => applyNorm(e.plateau_kcal!)}>Сделать норму {fmt(e.plateau_kcal)} ккал</button>
       )}
-    </div>
+    </NexInsight>
   ) : null
 
   if (!e.ready) {

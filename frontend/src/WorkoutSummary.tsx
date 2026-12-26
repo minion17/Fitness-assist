@@ -3,6 +3,7 @@ import { Mascot } from './Mascot'
 import { mascotImage, readMascotSkin } from './mascotSkins'
 import { Icon } from './icons'
 import { Chevron } from './ui'
+import { NexInsight } from './NexNote'
 import { createWorkoutCard, downloadWorkoutCard, workoutCaption, workoutMetrics, type WorkoutResult } from './workoutShare'
 
 export default function WorkoutSummary({ result, records, effort, recovery, onExit }: {
@@ -64,6 +65,6 @@ export default function WorkoutSummary({ result, records, effort, recovery, onEx
       <button className="link workout-result-done" onClick={onExit}>Готово</button></div>
     {message && <p className="sub" role="status">{message}</p>}
     {cardUrl && card && <a className="link workout-result-download" href={cardUrl} download={card.name}>Скачать PNG</a>}
-    {(result.tip || recovery) && <details className="workout-result-advice"><summary>Восстановление</summary>{result.tip && <p className="sub">{result.tip}</p>}{recovery && <p className="sub">{recovery}</p>}</details>}
+    {(result.tip || recovery) && <details className="workout-result-advice"><summary><span>Восстановление</span><Chevron/></summary><NexInsight title="После тренировки" items={[result.tip, recovery].filter((x): x is string => Boolean(x))} nested/></details>}
   </section>
 }

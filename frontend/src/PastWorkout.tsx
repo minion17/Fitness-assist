@@ -1,6 +1,7 @@
 // A workout written in afterwards (no phone in the gym): a day of the program, today or yesterday, when and how long, and
 // its sets prefilled from the plan. The server keeps it for progress and the coach; XP is half (backend past_workout).
 import { useState } from 'react'
+import { NexInsight } from './NexNote'
 import { explicitAddedLoad, usesWeight, weightLabel } from './exerciseLoad'
 import { haptic } from './haptics'
 import { plural } from './plural'
@@ -65,7 +66,7 @@ export default function PastWorkout({ program, dayId, onDone, onClose }: { progr
       <p className="sub">{day.day_name} · {sets.length} {plural(sets.length, 'подход', 'подхода', 'подходов')}</p>
       {result.xp_awarded > 0 ? <p className="pos">+{result.xp_awarded} XP <span className="sub">(в плеере вдвое больше)</span></p>
         : result.xp_note && <p className="sub">{result.xp_note}</p>}
-      {result.tip && <p className="workout-tip">{result.tip}</p>}
+      {result.tip && <NexInsight title="После тренировки" items={[result.tip]} nested/>}
       <button className="btn" onClick={onClose}>Готово</button>
     </section>
   )

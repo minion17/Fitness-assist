@@ -1,0 +1,33 @@
+/* Shared NEXTLY contextual inserts. A single quiet frame, not a stack of boxes. */
+.nex-insight, .screen > .progress-header ~ .card.nex-insight {
+  position: relative; isolation: isolate; overflow: hidden; min-width: 0;
+  display: flex; flex-direction: column; gap: 9px;
+  border: 1px solid color-mix(in srgb,var(--accent) 20%,var(--line));
+  border-radius: 18px; padding: 13px 15px;
+  background: radial-gradient(ellipse 75% 140px at 0 0,color-mix(in srgb,var(--accent) 10%,transparent),transparent 82%), var(--panel-gradient), var(--card);
+  box-shadow: inset 0 1px 0 var(--card-edge);
+}
+.nex-insight-head {display:flex; justify-content:space-between; align-items:flex-start; gap:10px; min-width:0;}
+.nex-insight-title {min-width:0;display:grid;gap:4px;}
+.nex-insight-kicker {display:flex;align-items:center;gap:5px;color:var(--accent-text);font:750 10px/1.25 var(--font-display);letter-spacing:.09em;}
+.nex-insight :is(h2,h3), .progress-header ~ .card.nex-insight h2 {margin:0;color:var(--text);font:800 clamp(17px,4.8vw,21px)/1.12 var(--font-display);letter-spacing:-.025em;}
+.nex-insight-list {list-style:none;margin:0;padding:0;display:grid;gap:0;}
+.nex-insight-list li {position:relative;padding:7px 1px 7px 14px;line-height:1.42;font:500 14px/1.42 var(--font);color:var(--text);overflow-wrap:anywhere;}
+.nex-insight-list li + li {border-top:1px solid color-mix(in srgb,var(--line) 78%,transparent);}
+.nex-insight-list li::before {position:absolute;content:'';left:1px;top:11px;width:2px;height:12px;border-radius:3px;background:var(--accent);opacity:.85;}
+.nex-insight-list li:first-child{padding-top:3px;}
+.nex-insight-list li:first-child::before{top:7px;}
+.nex-insight-list li:last-child{padding-bottom:1px;}
+.nex-insight-list strong {font:italic 830 1em/1.2 var(--font-display);color:var(--text);text-shadow:0 0 8px color-mix(in srgb,var(--text) 25%,transparent);white-space:nowrap;}
+.nex-insight-list.is-ordered {counter-reset:insight;}
+.nex-insight-list.is-ordered li{counter-increment:insight;padding-left:21px;}
+.nex-insight-list.is-ordered li::before{content:counter(insight) '.';top:7px;width:auto;height:auto;background:none;color:var(--accent-text);font-weight:750;}
+.nex-insight-list.is-ordered li:first-child::before{top:3px;}
+.nex-insight-nested {border:0;box-shadow:none;border-radius:13px;padding:10px 12px;background:color-mix(in srgb,var(--accent) 5%,var(--card-2));}
+.nex-insight-nested h3{font-size:16px;}
+.nex-insight-close {width:38px;height:38px;flex:none;display:grid;place-items:center;background:transparent;border:0;color:var(--muted);border-radius:10px;}
+.nex-insight-close:active{background:var(--card-2);}
+.nex-insight .btn {min-height:40px;}
+.tip.nex-insight-inline {min-width:0;align-items:center;gap:10px;padding:8px 6px 8px 12px;border:1px solid color-mix(in srgb,var(--accent) 13%,var(--line));background:linear-gradient(110deg,color-mix(in srgb,var(--accent) 6%,transparent),transparent 80%),var(--card);color:var(--text);box-shadow:none;}
+.workout-result-advice summary .chev {transition:transform .18s;}
+.workout-result-advice[open] summary .chev {transform:rotate(180deg);}

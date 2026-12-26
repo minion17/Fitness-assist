@@ -2360,7 +2360,7 @@ button.card.month-wrap-entry { display: flex; flex-direction: row; align-items: 
   background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, var(--card)), var(--card)); }
 .month-wrap-entry > span:first-child { font-size: 26px; }
 .month-wrap-entry > span:nth-child(2) { flex: 1; display: grid; gap: 2px; }
-.insights-card ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 8px; }
+
 .month-wrap { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; justify-content: center; padding: 56px 28px 40px;
   color: var(--text); background: radial-gradient(120% 70% at 80% 10%, color-mix(in srgb, var(--accent) 35%, transparent), transparent 60%), var(--bg); }
 .month-wrap-bars { position: absolute; top: calc(14px + var(--tg-safe-area-inset-top, 0px)); left: 16px; right: 16px; display: flex; gap: 4px; }
@@ -2539,7 +2539,11 @@ button.card.month-wrap-entry { display: flex; flex-direction: row; align-items: 
 .home-extra-actions .step-text b { font: 700 15px/1.2 var(--font-display); letter-spacing: -.02em; }
 .home-extra-actions .sub { font-size: 12px; color: var(--muted); }
 .home-extra-actions .chev { color: var(--muted); width: 16px; }
-.home-extra-actions :is(.usual-go, .quick-weight > .link) { padding: 0; background: none; color: var(--accent-text); font-size: 13px; font-weight: 700; }
+.home-extra-actions > button.home-row { background: transparent; box-shadow: none; border-radius: 0; text-align: left; flex-direction: row; align-items: center; }
+.home-extra-actions > button.home-row .step-text { flex: 1; min-width: 0; }
+.home-extra-actions > button.home-row:active { background: color-mix(in srgb,var(--accent) 5%,transparent); }
+.home-extra-actions > button.home-row:focus-visible { outline: 2px solid var(--accent-text); outline-offset: -2px; }
+.home-extra-actions > .quick-weight.open { min-height: auto; padding: 12px 2px; }
 .home-extra-actions .home-row[aria-expanded=true] { color: var(--accent-text); }
 .home-extra-actions > p.sub { margin: 0 0 6px; }
 .home-extra-actions .quest-list { margin: 0; font-size: 14px; }

@@ -836,7 +836,10 @@ test('quick weight on Home keeps the rest of today\'s measurement', async () => 
   const onSave = vi.fn().mockResolvedValue(undefined)
   render(<QuickWeight measurements={[{ id: 1, measured_on: today, weight_kg: null, waist_cm: 80, chest_cm: null, hips_cm: null, body_fat_pct: null },
     { id: 2, measured_on: '2026-01-01', weight_kg: 75, waist_cm: null, chest_cm: null, hips_cm: null, body_fat_pct: null }]} onSave={onSave} />)
-  fireEvent.click(screen.getByRole('button', { name: /Взвеситься/ }))
+  const quick=screen.getByRole('button', { name: 'Взвеситься' })
+  expect(quick.classList.contains('card')).toBe(false)
+  expect(quick.querySelector('.chev-right')).toBeTruthy()
+  fireEvent.click(quick)
   expect((screen.getByLabelText('Вес, кг') as HTMLInputElement).value).toBe('75') // the last weight
   fireEvent.click(screen.getByRole('button', { name: 'Минус 0,1 кг' }))
   fireEvent.click(screen.getByRole('button', { name: 'Сохранить' }))
@@ -891,7 +894,11 @@ test('home: the usual meal in one tap', async () => {
     onFood={vi.fn()} onNutrition={vi.fn()} onWorkouts={vi.fn()} onWater={vi.fn()}
     usual={{ meal: 'Завтрак', title: 'Овсянка, Яйцо', kcal: 380, run }} />)
   fireEvent.click(screen.getByRole('button', { name: 'Дополнительные действия' }))
-  fireEvent.click(screen.getByRole('button', { name: /Завтрак как обычно/ }))
+  const usual=screen.getByRole('button', { name: /Завтрак как обычно/ })
+  expect(usual.textContent).not.toContain('Записать')
+  expect(usual.classList.contains('card')).toBe(false)
+  expect(usual.querySelector('.chev-right')).toBeTruthy()
+  fireEvent.click(usual)
   expect(run).toHaveBeenCalled()
 })
 

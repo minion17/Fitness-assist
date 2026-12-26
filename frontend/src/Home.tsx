@@ -3,7 +3,7 @@ import { plural } from './plural'
 // Daily overview with compact food and workout summaries.
 import Checkin from './Checkin'
 import { Mascot } from './Mascot'
-import { NexSpot } from './NexNote'
+import { NexSpot, NexInsight } from './NexNote'
 import { dayMascotEmotion, isNightHour } from './mascotSkins'
 import Fasting from './Fasting'
 import { DayPlan, type PlanPart } from './DayPlan'
@@ -111,10 +111,10 @@ function WaterCard({ water, canEdit, onWater, onPortion }: { water: Water; canEd
 function UsualCard({ meal, title, kcal, run }: { meal: string; title: string; kcal: number; run: () => void }) {
   const [busy, setBusy] = useState(false)
   return (
-    <button className="card usual-card" disabled={busy} onClick={() => { setBusy(true); run() }}>
+    <button className="home-row usual-card" disabled={busy} aria-busy={busy} onClick={() => { setBusy(true); run() }}>
       <span className="usual-icon" aria-hidden="true"><Icon name="repeat" /></span>
       <span className="step-text"><b>{meal} как обычно</b><span className="sub">{title} · {fmt(kcal)} ккал</span></span>
-      <span className="usual-go">{busy ? '…' : 'Записать'}</span>
+      {busy ? <span className="sub" aria-hidden="true">…</span> : <Chevron dir="right"/>}
     </button>
   )
 }
@@ -340,10 +340,7 @@ function TestosteroneTip({ text }: { text: string }) {
   const [hidden, setHidden] = useState(() => { try { return localStorage.getItem(week) === '1' } catch { return false } })
   if (hidden) return null
   return (
-    <section className="card t-tip" aria-label="Совет">
-      <div className="card-head"><h2>Полезно знать</h2>
-        <button className="link" aria-label="Скрыть" onClick={() => { try { localStorage.setItem(week, '1') } catch { /* private mode */ } setHidden(true) }}>✕</button></div>
-      <p>{text}</p>
-    </section>
+    <NexInsight title="Полезно знать" kind="ЗАМЕТКА" items={[text]} regionLabel="Совет"
+      onClose={() => { try { localStorage.setItem(week, '1') } catch { /* private mode */ } setHidden(true) }}/>
   )
 }

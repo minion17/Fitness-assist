@@ -49,11 +49,22 @@ test('native snapshot transition ignores a superseded update and clears its mask
   }
 })
 
-test('native wind uses a full-screen repeating grain field with constant timing, never a solid wipe',()=>{
+test('light-bound gust reverses the direction without changing particle size',()=>{
+  const commit=vi.fn();switchThemeWithMotion(document.querySelector('button')!,commit,true,'ltr')
+  for(const dot of Array.from(document.querySelectorAll('.theme-droplets>span')) as HTMLElement[]){
+    expect(parseFloat(dot.style.getPropertyValue('--size'))).toBeLessThanOrEqual(6)
+    expect(parseFloat(dot.style.getPropertyValue('--dx'))).toBeGreaterThan(0)
+  }
+  expect(commit).toHaveBeenCalledOnce()
+})
+test('native wind uses 36 evenly spaced frames of two directional alpha masks, not a solid wipe',()=>{
   const transitionStyles=readFileSync('src/themeTransition.css','utf8')
-  expect(transitionStyles).toMatch(/animation:\s*theme-wind-reveal\s+\d+ms\s+linear/)
-  expect(transitionStyles).toMatch(/mask-repeat:\s*repeat,no-repeat/)
-  expect(transitionStyles).toContain('--nextly-grain-mix:0')
-  expect(transitionStyles).toContain('--nextly-grain-mix:1')
+  expect(transitionStyles).toMatch(/animation:\s*theme-wind-reveal\s+600ms\s+steps\(1,end\)/)
+  expect(transitionStyles).toContain('mask-size:600% 600%')
   expect(transitionStyles).not.toContain('linear-gradient(white,white)')
+  for(const direction of ['rtl','ltr']){
+    const image=readFileSync(`src/theme-wind-${direction}.png`)
+    expect(image.readUInt32BE(16)).toBe(1440)
+    expect(image.readUInt32BE(20)).toBe(2640)
+  }
 })

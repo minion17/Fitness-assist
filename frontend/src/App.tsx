@@ -43,7 +43,7 @@ import { prefetchStats } from './stats'
 import Progress, { type Achievement } from './Progress'
 import Reward, { AchievementUnlocked, AchievementPreview, LevelPreview } from './Reward'
 import { ACCENTS, LIGHT, THEMES, resolveTheme, useTheme, type ThemePref, type ThemeSettings } from './theme'
-import { switchThemeWithMotion } from './themeTransition'
+import { prefetchThemeWind, switchThemeWithMotion } from './themeTransition'
 import Questionnaire from './Questionnaire'
 import ProfilePoster from './ProfilePoster'
 import { GOALS, YEAR, calculateTargets, type ProfileData, type Recommendation } from './profile'
@@ -116,12 +116,13 @@ function LevelCard({ p }: { p: Progress }) {
 }
 
 function ThemeCard({ t }: { t: ReturnType<typeof useTheme> }) {
+  useEffect(prefetchThemeWind,[])
   return (
     <section className="card theme-card">
       <h2>Оформление</h2>
       <div className="seg">
         {(Object.keys(THEMES) as ThemePref[]).map((p) => (
-          <button key={p} aria-pressed={t.pref === p} onClick={(e) => switchThemeWithMotion(e.currentTarget, () => t.setPref(p), t.theme !== resolveTheme(p))}>{THEMES[p]}</button>
+          <button key={p} aria-pressed={t.pref === p} onClick={(e) => switchThemeWithMotion(e.currentTarget, () => t.setPref(p), t.theme !== resolveTheme(p), resolveTheme(p) === 'light' ? 'ltr' : 'rtl')}>{THEMES[p]}</button>
         ))}
       </div>
       {t.theme !== 'green' && (

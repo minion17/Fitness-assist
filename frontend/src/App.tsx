@@ -35,6 +35,7 @@ import FeedbackCard from './Feedback'
 import EnergyCard from './Energy'
 import IntakeSheet from './Intake'
 import './Settings.css'
+import NextlyPro, { ProSettingsEntry } from './NextlyPro'
 import ReportCard from './Report'
 import { CoachAccess, CoachClients } from './Coach'
 import { canStory, shareStory } from './story'
@@ -251,13 +252,16 @@ function Profile({ synced, progress, data, onEdit, onGoal, activeGoal, top, shar
     : profile
   const [settings, setSettings] = useState(false) // reminders, look, data: a screen of their own, not the profile's tail
   const [mascotSettings, setMascotSettings] = useState(false)
+  const [proOpen, setProOpen] = useState(false)
   const [healthOpen,setHealthOpen]=useState(false)
   const localHealth=canEdit && isLocalSleepDev()
   if (healthOpen && localHealth && tgUser) return <HealthPreview devId={tgUser.id} onBack={()=>setHealthOpen(false)}/>
+  if (proOpen) return <NextlyPro canEdit={canEdit} onBack={()=>setProOpen(false)}/>
   if (mascotSettings) return <MascotSettings onClose={() => setMascotSettings(false)} />
   if (settings) return (
     <>
       <div className="card-head settings-heading"><h1>Настройки</h1><button className="link" onClick={() => morph(() => setSettings(false))}>← Профиль</button></div>
+      <ProSettingsEntry onOpen={()=>setProOpen(true)}/>
       <button className="card profile-mascot-entry" aria-label="Настроить NEX" onClick={() => setMascotSettings(true)}>
         <img src={readMascotSkin().src} alt="" /><span><b>NEX</b><small>Образ, эмоции и аватарка</small></span><Chevron dir="right" />
       </button>

@@ -134,3 +134,18 @@ test('guests can view all 18 lightweight awards with PNG fallback and open origi
   expect(screen.queryByText('+25 XP')).toBeNull()
   sessionStorage.removeItem('setly-progress-part')
 })
+
+test('settings opens the PRO overview and returns without changing access', async () => {
+  window.scrollTo = () => {}
+  render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: 'Профиль' }))
+  fireEvent.click(screen.getByRole('button', { name: /Настройки/ }))
+  fireEvent.click(screen.getByRole('button', { name: 'NEXTLY PRO' }))
+  expect(screen.getByRole('heading', { name: 'NEXTLY PRO' })).toBeTruthy()
+  expect(screen.getByText('Персональная программа')).toBeTruthy()
+  expect(screen.getByText('Персональный рацион')).toBeTruthy()
+  expect(screen.getByText('В планах')).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Оформление пока недоступно' }).hasAttribute('disabled')).toBe(true)
+  fireEvent.click(screen.getByRole('button', { name: 'Назад в настройки' }))
+  expect(screen.getByRole('heading', { name: 'Настройки' })).toBeTruthy()
+})

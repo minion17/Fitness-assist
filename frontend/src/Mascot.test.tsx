@@ -70,10 +70,11 @@ test('every skin has a loop and a still for every mood', () => {
   const files = new Set(readdirSync('public/images/nex', { recursive: true }).map(f => `/images/nex/${String(f).replaceAll('\\', '/')}`))
   for (const skin of MASCOT_SKINS) {
     for (const mood of [undefined, ...MASCOT_EMOTIONS.map(e => e.id)]) {
-      expect(files).toContain(mascotLoop(skin, mood))
+      if (mood !== 'rest') expect(files).toContain(mascotLoop(skin, mood))
       expect(files).toContain(mascotImage(skin, mood))
     }
     expect(files).toContain(mascotImage(skin, 'water'))
+    for (const f of [`${skin.dir}/nap-body`, `${skin.dir}/nap-crest`, 'nap-pillow', 'nap-z']) expect(files).toContain(`/images/nex/${f}.webp`)
   }
 })
 
@@ -87,7 +88,13 @@ test('sleeping NEX takes priority at night and retains the skin-specific sleepin
   const view = render(<Mascot emotion="rest" skin={MASCOT_SKINS[2]} />)
   const mascot = screen.getByRole('button', { name: 'Некс: помахать' })
   fireEvent.click(mascot)
-  expect(mascot.querySelector('img')?.getAttribute('src')).toBe('/images/nex/black/rest.webp')
+  const layers = [...mascot.querySelectorAll('.nex-nap img')]
+  expect(layers.map(i => i.getAttribute('src'))).toContain('/images/nex/black/nap-body.webp')
+  expect(mascot.querySelector('.nex-nap')?.hasAttribute('data-ready')).toBe(false) // the still shows until every layer is here
+  layers.forEach(i => fireEvent.load(i))
+  expect(mascot.querySelector('.nex-nap')?.hasAttribute('data-ready')).toBe(true)
+  fireEvent.error(layers[0])
+  expect(mascot.querySelector('img')?.getAttribute('src')).toBe('/images/nex/black/rest-still.webp')
   expect(mascot.querySelector('.mascot-tap-glow')).toBeNull()
   view.rerender(<Mascot emotion="happy" skin={MASCOT_SKINS[2]} />)
   expect(mascot.querySelector('img')?.getAttribute('src')).toBe('/images/nex/black/happy.webp')

@@ -99,7 +99,7 @@ def test_new_pack_uses_video_immediately_without_uploading_it_twice(artwork):
 
         async def create_new_sticker_set(self, *, user_id, name, title, stickers):
             assert user_id == 123
-            assert len(stickers) == 7
+            assert len(stickers) == 8
             assert stickers[0].format == "video"
             assert all(item.format == "static" for item in stickers[1:])
             self.pack.stickers[0].is_video = True
@@ -111,3 +111,24 @@ def test_new_pack_uses_video_immediately_without_uploading_it_twice(artwork):
     assert bot.created
     assert bot.replacements == []
     assert stickers._ids["happy"] == "happy-created"
+
+
+def test_a_new_emotion_joins_the_existing_pack(artwork):
+    bot = PackBot()
+    bot.pack.stickers = [s for s in bot.pack.stickers if s.emoji != stickers.EMOJI["eating"]]
+    (artwork / "eating.webm").write_bytes(b"eats")
+
+    async def add(*, user_id, name, sticker):
+        assert (user_id, sticker.emoji_list, sticker.sticker.path.name) == (123, ["😋"], "eating.webm")
+        bot.pack.stickers.append(SimpleNamespace(emoji="😋", file_id="eating-video", is_video=True))
+
+    bot.add_sticker_to_set = add
+    asyncio.run(stickers.ensure(bot))
+    assert stickers._ids["eating"] == "eating-video"
+    asyncio.run(stickers.ensure(bot))
+    assert len(bot.pack.stickers) == len(stickers.EMOJI)
+
+
+def test_every_emotion_has_a_video_telegram_accepts():
+    for emotion in stickers.EMOJI:
+        assert 0 < (stickers.DIR / f"{emotion}.webm").stat().st_size <= 256 * 1024

@@ -1,4 +1,5 @@
-// Rendered from the 3D model: design/nex-3d-v3. Every skin has every mood, as a loop (.webp) and as a picture (-still.webp).
+// Rendered from the 3D model: design/nex-3d-v3. Every skin has every mood, as a loop (.webp) and as a picture (-still.webp);
+// asleep ('rest') there is no loop: Mascot.tsx moves the nap-*.webp layers instead.
 const art = (dir: string, pose: string) => `/images/nex/${dir}/${pose}-still.webp`
 export const MASCOT_SKINS = [
   { id: 'original', name: 'Классический', dir: 'white', src: art('white', 'idle') },

@@ -141,6 +141,18 @@ async def streak_state(session: AsyncSession, user: User, today: date) -> tuple[
     return n, days
 
 
+def streak_day_state(d: date, today: date, first: date, days: dict[date, dict]) -> str:
+    """One calendar status shared by the home week and the detailed streak."""
+    v = days.get(d)
+    if d < first:
+        return "none"
+    if v and v.get("frozen"):
+        return "frozen"
+    if v and is_active(v):
+        return "on"
+    return "today" if d == today else "off"
+
+
 @router.get("/week")
 async def week(tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     user = await get_or_create_user(tg, session)
@@ -148,8 +160,9 @@ async def week(tg: dict = Depends(telegram_user), session: AsyncSession = Depend
     n, days = await streak_state(session, user, today)
     last7 = [today - timedelta(days=i) for i in range(6, -1, -1)]
     empty = {"kcal": 0.0, "water_ml": 0, "workouts": 0}
+    first = min((d for d, v in days.items() if is_active(v)), default=today)
     rows = [{"date": d.isoformat(), **{**empty, **days.get(d, {})}, "kcal": round(days.get(d, empty)["kcal"]),
-             "frozen": bool(days.get(d, {}).get("frozen"))} for d in last7]
+             "frozen": bool(days.get(d, {}).get("frozen")), "streak_state": streak_day_state(d, today, first, days)} for d in last7]
     profile = await session.get(Profile, user.id)
     if profile:
         day_goals(daily_targets(profile.sex, profile.birth_year, profile.height_cm, profile.weight_kg, profile.activity,
@@ -201,8 +214,7 @@ async def streak_details(tg: dict = Depends(telegram_user), session: AsyncSessio
     cal = []
     for i in range(CALENDAR_DAYS - 1, -1, -1):
         d = today - timedelta(days=i)
-        v = days.get(d)
-        state = "none" if d < first else "frozen" if v and v.get("frozen") else "on" if d in active else "today" if d == today else "off"
+        state = streak_day_state(d, today, first, days)
         cal.append({"date": d.isoformat(), "state": state})
     today_done = today in active
     started = (today if today_done else today - timedelta(days=1)) - timedelta(days=n - 1) if n else None

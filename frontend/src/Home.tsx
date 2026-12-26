@@ -12,7 +12,7 @@ import type { Targets } from './profile'
 import { Sheet, Chevron } from './ui'
 import { useCountUp } from './motion'
 import { Moment, useMoment } from './Moment'
-import { StreakSheet } from './StreakSheet'
+import { StreakSheet, type StreakDayState } from './StreakSheet'
 import { nextDay, type FoodDay, type Program, type WorkoutLog } from './types'
 import { Icon, type IconName } from './icons'
 import { haptic } from './haptics'
@@ -22,7 +22,7 @@ import type { Habit } from './Habits'
 import { isSupplementHabitTitle, useHealthPreview } from './healthPreviewState'
 
 export type Water = { ml: number; goal_ml: number }
-export type WeekDay = { date: string; kcal: number; water_ml: number; workouts: number; goal?: number } // goal: that day's norm
+export type WeekDay = { date: string; kcal: number; water_ml: number; workouts: number; goal?: number; streak_state?: StreakDayState } // goal: that day's norm
 export type FoodIntent = 'photo' | 'text' | 'search'
 
 const fmt = (n: number) => Math.round(n).toLocaleString('ru-RU')
@@ -159,12 +159,41 @@ function DayMenuRow({ label, icon, value, ratio, onClick, children, water = fals
   </div>
 }
 
+const STREAK_STATUS: Record<StreakDayState, string> = {
+  on: 'День засчитан', frozen: 'Серия сохранена заморозкой', off: 'День пропущен',
+  today: 'Сегодня ещё не засчитан', none: 'До начала серии',
+}
+
+function HomeStreakWeek({ days, onOpen }: { days: WeekDay[]; onOpen: () => void }) {
+  // The backend owns the activity rule; never turn unconfirmed/missing history into a missed day.
+  if (days.length !== 7 || days.some(d => !d.streak_state)) return null
+  const credited = days.filter(d => d.streak_state === 'on' || d.streak_state === 'frozen').length
+  return <button type="button" className="home-streak-week" onClick={onOpen} aria-haspopup="dialog"
+    aria-label={`Ударные дни за последние 7 дней: ${credited} из 7 засчитано. Открыть статистику. ${days.map(d=>`${d.date}: ${STREAK_STATUS[d.streak_state!]}`).join('; ')}`}>
+    <span className="home-streak-week-head"><span>Последние <em>7 дней</em></span><span className="home-streak-week-summary"><b>{credited} из 7</b><Chevron dir="right"/></span></span>
+    <span className="home-streak-week-grid">
+      {days.map((day,i)=>{
+        const date = new Date(`${day.date}T12:00:00`)
+        const state = day.streak_state!
+        const weekday = date.toLocaleDateString('ru-RU',{weekday:'short'})
+        const current = i === days.length-1
+        return <span key={day.date} data-state={state} className="home-streak-week-cell" aria-current={current?'date':undefined}
+          title={`${date.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}: ${STREAK_STATUS[state]}`}>
+          <span className="home-streak-week-day">{weekday.charAt(0).toUpperCase()+weekday.slice(1)}</span>
+          <span className="home-streak-week-mark">{state==='on'||state==='today'?<Icon name="flame" size={18}/>:state==='frozen'?<span className="home-streak-ice">❄︎</span>:<i/>}</span>
+        </span>
+      })}
+    </span>
+  </button>
+}
+
 export default function Home(props: {
   name: string
   level: number
   loading?: boolean // first open, nothing kept yet: placeholders instead of zeros
   boostUntil?: string | null
   streak: number
+  weekDays?: WeekDay[]
   targets?: Targets
   day: FoodDay
   program?: Program
@@ -294,6 +323,7 @@ export default function Home(props: {
           <svg viewBox="0 0 200 200" aria-hidden="true"><circle className="daily-ring-track" cx="100" cy="100" r="86" />{!props.loading && shownProgress > 0 && <circle className={foodRatio > 1.1 ? 'daily-ring-value over' : 'daily-ring-value'} cx="100" cy="100" r="86" pathLength="100" strokeDasharray={`${shownProgress} 100`} />}</svg>
           <div className="daily-progress-center">{props.loading ? <span className="skeleton skeleton-num" /> : <><strong>{shownProgress}%</strong><span className="sub day-why-hint">плана дня</span></>}</div>
         </button>
+        {!props.loading && <HomeStreakWeek days={props.weekDays ?? []} onOpen={openStreak}/>}
       </section>
 
       <section className="card day-menu" aria-label="Прогресс дня" aria-busy={props.loading}>

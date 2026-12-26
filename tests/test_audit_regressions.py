@@ -78,3 +78,31 @@ def test_weekly_workouts_require_full_sessions(client, seeded):
             return await progress(session, user, monday(clock.today()), clock.today())
 
     assert client.portal.call(check)['workouts'] == 3
+
+
+def test_home_week_streak_states_match_detailed_calendar(client):
+    from backend.core import clock
+    from backend.database.db import SessionLocal
+    from backend.database.models import FrozenDay, Habit, HabitCheck, WaterIntake
+
+    h = new_user_headers()
+    uid = client.post('/api/auth', headers=h).json()['id']
+    today = clock.today()
+
+    async def prepare():
+        async with SessionLocal() as s:
+            habit = Habit(user_id=uid, title='Test habit')
+            s.add(habit)
+            await s.flush()
+            s.add(HabitCheck(habit_id=habit.id, user_id=uid, day=today - timedelta(days=5)))
+            s.add(WaterIntake(user_id=uid, day=today - timedelta(days=3), ml=250))
+            s.add(FrozenDay(user_id=uid, day=today - timedelta(days=1)))
+            await s.commit()
+
+    client.portal.call(prepare)
+    week = client.get('/api/week', headers=h).json()['days']
+    detailed = client.get('/api/streak', headers=h).json()['days'][-7:]
+    assert [r['streak_state'] for r in week] == ['none', 'on', 'off', 'on', 'off', 'frozen', 'today']
+    assert [{'date': r['date'], 'state': r['streak_state']} for r in week] == detailed
+    assert client.post('/api/water', headers=h, json={'delta_ml': 250}).status_code == 200
+    assert client.get('/api/week', headers=h).json()['days'][-1]['streak_state'] == 'on'

@@ -10,12 +10,10 @@ type Subscription = { active: boolean; expires_at: string | null; checkout_avail
 type Status = { owner: number | null; value: Subscription | null; error: boolean }
 type Feature = { icon: IconName; title: string; copy: string }
 const nex = '/images/nex/white/happy-still.webp'
-const available: Feature[] = [
-  { icon: 'dumbbell', title: 'Персональная программа', copy: 'Тренировочные циклы под твою цель, опыт, инвентарь и график.' },
-  { icon: 'progress', title: 'Адаптивная прогрессия', copy: 'Подсказки по нагрузке на основе твоих подходов и результатов. Пересмотр следующего блока.' },
-  { icon: 'utensils', title: 'Персональный рацион', copy: 'Меню с КБЖУ, предпочтениями и порциями на одного или семью.' },
-  { icon: 'wallet', title: 'Покупки и готовка', copy: 'Список продуктов, примерная стоимость, режим готовки и замена блюд.' },
-]
+const pillars = [
+  { id: 'training', icon: 'dumbbell' as const, label: '01 / ТРЕНИРОВКИ', title: 'Персональная программа', subtitle: 'Тренируйся по плану, который учитывает твой уровень и условия.', preview: 'Адаптивная прогрессия', points: ['Циклы тренировок и дни восстановления', 'Подбор упражнений под доступный инвентарь', 'Изменение нагрузки по фактическим подходам', 'Пересмотр плана и переход к новому циклу'], detailLabel: 'Подробнее о тренировках' },
+  { id: 'nutrition', icon: 'utensils' as const, label: '02 / ПИТАНИЕ', title: 'Персональный рацион', subtitle: 'Планируй питание под цель, бюджет и образ жизни.', preview: 'Покупки и готовка', points: ['Меню с КБЖУ и порциями на каждого', 'Список покупок и целые упаковки', 'Учёт предпочтений и пищевых ограничений', 'Замена блюд и удобный режим готовки'], detailLabel: 'Подробнее о рационе' },
+] as const
 const planned: Feature[] = [
   { icon: 'sparkles', title: 'Умный NEX', copy: 'Персональные наблюдения и разбор результатов.' },
   { icon: 'target', title: 'Расширенные отчёты', copy: 'Связь динамики тренировок, питания, сна и привычек.' },
@@ -26,18 +24,32 @@ const planned: Feature[] = [
 export function ProSettingsEntry({ onOpen }: { onOpen: () => void }) {
   return <button type="button" className="card nextly-pro-entry" aria-label="NEXTLY PRO" onClick={onOpen}>
     <span className="nextly-pro-entry-emblem"><img src={nex} alt="" /><span aria-hidden="true"><Icon name="sparkles" size={14}/></span></span>
-    <span className="nextly-pro-entry-copy"><b>NEXTLY <em>PRO</em></b><small>Твой персональный путь к цели</small></span><Chevron dir="right"/>
+    <span className="nextly-pro-entry-copy"><b>NEXTLY <em>PRO</em></b><small>Тренировки и питание под тебя</small></span><Chevron dir="right"/>
   </button>
 }
 
-function FeatureList({ features, label, future=false }: { features: Feature[]; label: string; future?: boolean }) {
-  return <section className={'nextly-pro-features card'+(future?' nextly-pro-future':'')} aria-label={label}>
-    <h2>{label}</h2>
-    {features.map(f=><div className="nextly-pro-feature" key={f.title}>
-      <span className="nextly-pro-icon"><Icon name={f.icon} size={21}/></span>
-      <div><h3>{f.title}</h3><p>{f.copy}</p></div>
-      {!future && <Icon name="tick" size={17}/>}
-    </div>)}
+function ProPillars() {
+  const [expanded,setExpanded]=useState<Record<string,boolean>>({})
+  return <section className="nextly-pro-pillars" aria-label="Что входит в PRO">
+    <header className="nextly-pro-section-head"><h2>Что входит <em>в PRO</em></h2><span>ПЕРСОНАЛЬНО</span></header>
+    {pillars.map(p=> <article className={'nextly-pro-pillar '+p.id} key={p.id}>
+      <div className="nextly-pro-pillar-body">
+        <div className="nextly-pro-pillar-copy"><span className="nextly-pro-kicker"><Icon name={p.icon} size={16}/>{p.label}</span><h3>{p.title}</h3><p>{p.subtitle}</p></div>
+        {p.id==='training'? <div className="nextly-pro-example training-example" aria-hidden="true"><div className="example-kicker"><Icon name="progress" size={13}/>НАПРАВЛЕНИЕ</div><svg viewBox="0 0 124 66" preserveAspectRatio="none"><defs><linearGradient id="pro-chart-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="currentColor" stopOpacity=".24"/><stop offset="100%" stopColor="currentColor" stopOpacity="0"/></linearGradient></defs><path className="example-grid" d="M4 13H120M4 34H120M4 55H120"/><path fill="url(#pro-chart-fill)" d="M5 50L26 40L42 43L63 28L81 35L100 19L119 8V66H5Z"/><path className="example-trend" d="M5 50L26 40L42 43L63 28L81 35L100 19L119 8"/>{[[5,50],[26,40],[42,43],[63,28],[81,35],[100,19],[119,8]].map(([x,y])=><circle key={x} cx={x} cy={y} r={2.2}/>)}</svg><div className="example-days"><span>Блок 1</span><span>Блок 2</span></div><small>Пример графика</small></div>:
+        <div className="nextly-pro-example nutrition-example" aria-hidden="true"><img src="/images/recipes/beef-buckwheat.jpg" alt=""/><div><span className="example-food-title">Меню на день</span><i/><i/><i/></div><small>Пример подачи</small></div>}
+      </div>
+      <div className="nextly-pro-pillar-bottom"><span><Icon name={p.id==='training'?'progress':'wallet'} size={17}/>{p.preview}</span><button aria-expanded={!!expanded[p.id]} aria-label={p.detailLabel} onClick={()=>setExpanded(old=>({...old,[p.id]:!old[p.id]}))}>{expanded[p.id]?'Свернуть':'Подробнее'}<Chevron dir="down"/></button></div>
+      {expanded[p.id]&&<ul className="nextly-pro-pillar-details">{p.points.map(point=><li key={point}><Icon name="tick" size={16}/>{point}</li>)}</ul>}
+    </article>)}
+  </section>
+}
+function Roadmap() {
+  return <section className="nextly-pro-features card nextly-pro-future" aria-label="В планах">
+    <header className="nextly-pro-roadmap-head"><div><span>РАЗВИТИЕ PRO</span><h2>В планах</h2></div><span className="nextly-pro-soon">План</span></header>
+    <div className="nextly-pro-roadmap-grid">{planned.map(f=><div className="nextly-pro-feature" key={f.title}>
+      <span className="nextly-pro-icon"><Icon name={f.icon} size={20}/></span><h3>{f.title}</h3><p>{f.copy}</p>
+    </div>)}</div>
+    <p className="nextly-pro-roadmap-note">Будущие функции не входят в текущее предложение.</p>
   </section>
 }
 
@@ -65,16 +77,15 @@ export default function NextlyPro({ canEdit, onBack }: { canEdit: boolean; onBac
   return <section className="nextly-pro-page" aria-label="Подписка NEXTLY PRO">
     <header className="nextly-pro-top"><button className="nextly-pro-back" onClick={onBack} aria-label="Назад в настройки"><Icon name="close" size={22}/></button><span>NEXTLY / ПОДПИСКА</span></header>
     <section className="card nextly-pro-hero">
-      <div className="nextly-pro-art" aria-hidden="true"><i/><i/><i/><i/><i/><i/><img src={nex} alt=""/><span className="nextly-pro-art-label">PRO</span></div>
-      <h1>NEXTLY <em>PRO</em></h1>
-      <p className="nextly-pro-tagline">Твой персональный путь к цели</p>
-      <p className="nextly-pro-promise">Не просто записывай результаты.<br/>Понимай, что делать дальше.</p>
+      <div className="nextly-pro-hero-body">
+        <div className="nextly-pro-hero-copy"><span className="nextly-pro-hero-kicker"><Icon name="sparkles" size={16}/>ПЕРСОНАЛЬНЫЙ ПОДХОД</span><h1>NEXTLY <em>PRO</em></h1><p className="nextly-pro-tagline">Твой план.<br/>Твой результат.</p><p className="nextly-pro-promise">Тренировки и питание, которые подстраиваются под тебя.</p></div>
+        <div className="nextly-pro-art" aria-hidden="true"><i/><i/><i/><i/><i/><i/><img src={nex} alt=""/><span className="nextly-pro-art-label"><Icon name="sparkles" size={14}/> NEXT LEVEL</span></div>
+      </div>
       <div className="nextly-pro-status" role="status">
         {!canEdit?<><Icon name="lock" size={17}/><span>Войди через Telegram, чтобы проверить доступ.</span></>:!current?<><Icon name="clock" size={17}/><span>Проверяем подписку…</span></>:current.error?<><span>Не удалось проверить подписку.</span><button className="link" onClick={()=>setReload(n=>n+1)}>Повторить</button></>:active?<><Icon name="tick" size={17}/><span><b>Доступ активен</b><small>{expiry?`Действует до ${expiry}`:'Дата окончания не указана'}</small></span></>:<><Icon name="star" size={17}/><span>Бесплатный тариф</span></>}
       </div>
     </section>
-    <FeatureList features={available} label="Что входит в PRO"/>
-    <FeatureList features={planned} label="В планах" future/>
+    <ProPillars/>
     {!active && <section className="card nextly-pro-plans" aria-label="Варианты подписки">
       <h2>Выбери формат</h2><p className="sub">Оба варианта предусматривают один набор возможностей.</p>
       <div className="nextly-pro-plan-grid" role="group" aria-label="Срок подписки">
@@ -85,6 +96,8 @@ export default function NextlyPro({ canEdit, onBack }: { canEdit: boolean; onBac
       <p className="sub">Цены и условия появятся после подключения оплаты. Сейчас списаний нет.</p>
     </section>}
     {active && <section className="card nextly-pro-manage"><h2>Управление подпиской</h2><p className="sub">Оплата и управление продлением пока не подключены.</p><button className="btn btn-ghost" onClick={()=>setReload(n=>n+1)}>Обновить статус</button></section>}
-    <p className="nextly-pro-free">Базовый дневник, привычки, готовые программы и книга рецептов остаются доступны бесплатно.</p>
+    <section className="nextly-pro-compare" aria-label="Разница между бесплатной версией и PRO"><div><span>FREE</span><strong>Веди дневник</strong><small>Базовые журналы, готовые программы, привычки и рецепты</small></div><div><span>PRO</span><strong>Планируй результат</strong><small>Персональная программа, рацион и адаптация</small></div></section>
+    <Roadmap/>
+    <p className="nextly-pro-free">Базовые возможности остаются бесплатными.</p>
   </section>
 }

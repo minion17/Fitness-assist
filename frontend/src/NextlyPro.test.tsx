@@ -57,3 +57,18 @@ it('guests see the preview without a network request or grant of access',()=>{
   fireEvent.keyDown(window,{key:'Escape'})
   expect(back).toHaveBeenCalledOnce()
 })
+
+it('explains the personal training and meal-planning experiences in independent expandable modules',()=>{
+  render(<NextlyPro canEdit={false} onBack={()=>{}}/>)
+  const training=screen.getByRole('button',{name:'Подробнее о тренировках'})
+  const nutrition=screen.getByRole('button',{name:'Подробнее о рационе'})
+  expect(training.getAttribute('aria-expanded')).toBe('false')
+  fireEvent.click(training)
+  expect(training.getAttribute('aria-expanded')).toBe('true')
+  expect(screen.getByText('Циклы тренировок и дни восстановления')).toBeTruthy()
+  fireEvent.click(nutrition)
+  expect(nutrition.getAttribute('aria-expanded')).toBe('true')
+  expect(screen.getByText('Список покупок и целые упаковки')).toBeTruthy()
+  fireEvent.click(training)
+  expect(screen.queryByText('Циклы тренировок и дни восстановления')).toBeNull()
+})

@@ -1,5 +1,4 @@
 import { Icon, NavIcon } from './icons'
-import AchievementBadge from './AchievementBadge'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { demoAchievements, demoFoodDay, demoMeasurements, profile } from './demo'
 const demoPrograms = () => import('./demoPrograms').then((m) => m.demoPrograms)
@@ -108,7 +107,6 @@ function LevelCard({ p }: { p: Progress }) {
     <section className="card profile-level">
       <div className="card-head">
         <h2>Уровень {p.level}</h2>
-        <span className="sub">{p.xp} XP всего</span>
       </div>
       <Bar value={p.level_xp} goal={p.level_xp_needed} />
       <span className="sub">{p.level_xp.toLocaleString('ru-RU')} / {p.level_xp_needed.toLocaleString('ru-RU')} XP до уровня {p.level + 1}</span>
@@ -244,9 +242,7 @@ function Profile({ synced, progress, data, onEdit, onGoal, activeGoal, top, shar
   theme: ReturnType<typeof useTheme>
   canEdit: boolean
 }) {
-  const pin = awards.find(a => a.pinned)
   const norm = data?.targets_base ?? data?.targets // the plain norm, not today's training / rest version
-  const title = awards.find(a => a.title_selected)
   const shown = data
     ? { age: YEAR - data.birth_year, height: data.height_cm, weight: data.weight_kg, goal: GOALS[data.goal] }
     : profile
@@ -283,9 +279,7 @@ function Profile({ synced, progress, data, onEdit, onGoal, activeGoal, top, shar
             <h1>
               <span className="profile-display-name" title={name}><span>{name}</span></span>
               {streak > 0 && <span className="streak-chip" title="Ударные дни подряд" aria-label={`Ударных дней подряд: ${streak}`}><Icon name="flame" size={16} />{streak}</span>}
-              {pin && <span className="medal" title={pin.title}><AchievementBadge code={pin.code} fallback={pin.icon} /></span>}
             </h1>
-            {title && <div className="profile-title">{title.title}</div>}
             {tgUser?.username && <div className="sub profile-meta">@{tgUser.username}</div>}
             {synced && <div className="sub">{synced}</div>}
           </div>
@@ -295,9 +289,6 @@ function Profile({ synced, progress, data, onEdit, onGoal, activeGoal, top, shar
         {awards.length > 0 && (
           <button className="medals" onClick={onAwards} aria-label="Все награды">
             <span className="profile-award-label"><Icon name="trophy" size={19} />Награды</span>
-            {awards.filter((a) => a.featured && a.unlocked_at).sort((a, b) => b.unlocked_at!.localeCompare(a.unlocked_at!)).slice(0, 3).map((a) => (
-              <span key={a.code} className="medal" title={a.title}><AchievementBadge code={a.code} fallback={a.icon} /></span>
-            ))}
             <span className="medals-more">{awards.filter((a) => a.unlocked_at).length} из {awards.length} <Chevron dir="right" /></span>
           </button>
         )}

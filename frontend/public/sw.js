@@ -93,7 +93,7 @@ async function warmDefaultStills() {
   const cache = await caches.open(MEDIA)
   await Promise.all(CRITICAL_STILLS.map(async path => {
     try {
-      if (await cache.match(path)) return
+      if (await cache.match(path, { ignoreSearch: true })) return
       const r = await timedFetch(path, { credentials: 'omit' }, 3000)
       if (publicResponse(r)) await cache.put(path, r)
     } catch { /* use the available image or native fallback */ }
@@ -135,6 +135,26 @@ function trimMedia(cache) {
   })
   return trimQueue
 }
+// Nex's address carries the version of his pictures: a saved one is never outdated, a new one replaces it, an old one is better than none offline.
+const versionedNex = url => url.pathname.startsWith('/images/nex/') && /^\?v=\w+$/.test(url.search)
+async function nexMedia(req) {
+  const cache = await caches.open(MEDIA)
+  const hit = await cache.match(req)
+  if (hit && publicResponse(hit)) return hit
+  try {
+    const r = await fetch(req)
+    if (publicResponse(r)) {
+      const kept = r.clone()
+      await cache.delete(req, { ignoreSearch: true }).then(() => cache.put(req, kept)).then(() => trimMedia(cache)).catch(() => {})
+      return r
+    }
+    return await cache.match(req, { ignoreSearch: true }) || r
+  } catch (error) {
+    const old = await cache.match(req, { ignoreSearch: true })
+    if (old) return old
+    throw error
+  }
+}
 async function publicMedia(req) {
   const cache = await caches.open(MEDIA)
   const hit = await cache.match(req) || await caches.open(LEGACY).then(c => c.match(req))
@@ -156,6 +176,7 @@ self.addEventListener('fetch', e => {
     e.waitUntil(task.then(r => r.preload).catch(() => {}))
     return
   }
+  if (versionedNex(url)) { e.respondWith(nexMedia(req).catch(() => Response.error())); return }
   // Public immutable resources have no query string; never keep signed or arbitrary URL variants.
   if (url.search) return
   if (assetPath(url.pathname.slice(1))) { e.respondWith(hashed(req).catch(() => Response.error())); return }

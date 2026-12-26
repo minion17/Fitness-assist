@@ -9,7 +9,8 @@ function setup(){
  const handlers=new Map<string,(e:any)=>void>(),stores=new Map<string,Map<string,Response>>()
  const key=(req:any)=>new URL(typeof req==='string'?req:req.url,ORIGIN).href
  const lookup=(name:string)=>{if(!stores.has(name))stores.set(name,new Map());return stores.get(name)!}
- const caches={open:async(name:string)=>({match:async(req:any)=>lookup(name).get(key(req))?.clone(),put:async(req:any,res:Response)=>{lookup(name).set(key(req),res.clone())},delete:async(req:any)=>lookup(name).delete(key(req)),keys:async()=>[...lookup(name).keys()].map(url=>({url}))}),keys:async()=>[...stores.keys()],delete:async(name:string)=>stores.delete(name)}
+ const found=(name:string,req:any,o?:{ignoreSearch?:boolean})=>o?.ignoreSearch?[...lookup(name).keys()].find(k=>k.split('?')[0]===key(req).split('?')[0]):key(req)
+ const caches={open:async(name:string)=>({match:async(req:any,o?:{ignoreSearch?:boolean})=>lookup(name).get(found(name,req,o)??'')?.clone(),put:async(req:any,res:Response)=>{lookup(name).set(key(req),res.clone())},delete:async(req:any,o?:{ignoreSearch?:boolean})=>lookup(name).delete(found(name,req,o)??''),keys:async()=>[...lookup(name).keys()].map(url=>({url}))}),keys:async()=>[...stores.keys()],delete:async(name:string)=>stores.delete(name)}
  let build='a',mode:'online'|'offline'|'broken'|'mismatch'|'broken-mascot'='online'
  const fetch=vi.fn(async(req:any)=>{const path=new URL(key(req)).pathname;if(mode==='offline')throw new Error('offline');if(path==='/')return html(build);if(path==='/.vite/manifest.json')return manifest(mode==='mismatch'?'other':build);if(mode==='broken-mascot'&&path==='/images/nex/white/rest-still.webp')return new Response('unavailable',{status:503});if(mode==='broken'&&path===`/assets/Lazy-${build}.js`)return new Response('unavailable',{status:503});return asset(path)})
  const self={location:{origin:ORIGIN},clients:{claim:async()=>{}},skipWaiting:vi.fn(),addEventListener:(name:string,handler:(e:any)=>void)=>handlers.set(name,handler)}
@@ -24,3 +25,12 @@ test('bypass API, arbitrary navigation, authorized requests, cross origin; no ca
 test('legacy fallback serves recognized app shell, not arbitrary health/body HTML',async()=>{const s=setup(),legacy=await s.caches.open('setly-shell-v1');await legacy.put('/',new Response('<html>unrelated</html>',{headers:{'Content-Type':'text/html'}}));s.mode('offline');expect((await s.navigate('/'))?.type).toBe('error');await legacy.put('/',html('legacy'));expect(await text(await s.navigate('/'))).toContain('index-legacy.js')})
 
 test('critical 4 stills warm best-effort; unavailable image never prevents offline shell',async()=>{const s=setup();s.mode('broken-mascot');await s.navigate('/');const media=await s.caches.open('nextly-media-v2');expect(await media.match('/images/nex/white/calm-still.webp')).toBeTruthy();expect(await media.match('/images/nex/white/rest-still.webp')).toBeUndefined();expect(s.fetch.mock.calls.some(([r])=>typeof r==='string'&&r==='/images/nex/white/calm.webp')).toBe(false);s.mode('offline');expect(await text(await s.navigate('/'))).toContain('index-a.js')})
+
+test('a redrawn Nex shows at once, is kept once, and the saved one still serves offline',async()=>{
+ const s=setup(),nex='/images/nex/white/eating.webp',get=(v:string)=>s.navigate(`${nex}?v=${v}`,{mode:'no-cors'}).then(text)
+ const media=await s.caches.open('nextly-media-v2');await media.put(nex,asset('old picture'))
+ expect(await get('new1')).toBe(nex) // from the server, not the saved old picture
+ expect((await media.keys()).filter(k=>k.url.includes('eating'))).toHaveLength(1)
+ const n=s.fetch.mock.calls.length;await get('new1');expect(s.fetch.mock.calls.length).toBe(n)
+ s.mode('offline');expect(await get('new2')).toBe(nex)
+})

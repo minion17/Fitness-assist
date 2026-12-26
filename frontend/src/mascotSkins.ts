@@ -1,6 +1,7 @@
 // Rendered from the 3D model: design/nex-3d-v3. Every skin has every mood, as a loop (.webp) and as a picture (-still.webp);
 // asleep ('rest') there is no loop: Mascot.tsx moves the nap-*.webp layers instead.
-const art = (dir: string, pose: string) => `/images/nex/${dir}/${pose}-still.webp`
+export const nexFile = (name: string) => `/images/nex/${name}.webp?v=${__NEX_VERSION__}`
+const art = (dir: string, pose: string) => nexFile(`${dir}/${pose}-still`)
 export const MASCOT_SKINS = [
   { id: 'original', name: 'Классический', dir: 'white', src: art('white', 'idle') },
   { id: 'lime', name: 'Салатовый', dir: 'lime', src: art('lime', 'idle') },
@@ -29,7 +30,7 @@ export const MASCOT_EMOTIONS = [
 ] as const
 export type MascotEmotion = typeof MASCOT_EMOTIONS[number]['id']
 type Skin = typeof MASCOT_SKINS[number]
-export const mascotLoop = (skin: Skin, emotion?: MascotEmotion) => `/images/nex/${skin.dir}/${emotion ?? 'idle'}.webp`
+export const mascotLoop = (skin: Skin, emotion?: MascotEmotion) => nexFile(`${skin.dir}/${emotion ?? 'idle'}`)
 /** The still picture; 'water' (Nex with a glass) exists only as a still. */
 export const mascotImage = (skin: Skin, pose?: MascotEmotion | 'water') => art(skin.dir, pose ?? 'idle')
 // Use the phone’s local hour for the night presentation.

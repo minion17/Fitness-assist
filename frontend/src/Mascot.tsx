@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useBack } from './back'
-import { MASCOT_SKINS, MASCOT_EMOTIONS, AVATAR_CHOICES, readAvatarPick, saveAvatarPick, readMascotSkin, saveMascotSkin, mascotImage, mascotLoop, type MascotEmotion } from './mascotSkins'
+import { MASCOT_SKINS, MASCOT_EMOTIONS, AVATAR_CHOICES, readAvatarPick, saveAvatarPick, readMascotSkin, saveMascotSkin, mascotImage, mascotLoop, nexFile, type MascotEmotion } from './mascotSkins'
 
 const HELLO_MS = 2600 // one wave
 // Browser-gated motion only; preserve the exact existing artwork.
@@ -19,7 +19,7 @@ const useStillWhenHidden = () => {
 /** Asleep he moves so slowly that the frames of a picture show: here the screen itself moves the layers, at its own rate. */
 function SleepingNex({ skin, still, onError }: { skin: typeof MASCOT_SKINS[number]; still: string; onError: () => void }) {
   const [ready, setReady] = useState(0)
-  const layer = (src: string, className: string) => <img key={src + className} src={`/images/nex/${src}.webp`} className={className} alt="" onLoad={() => setReady(n => n + 1)} onError={onError} />
+  const layer = (src: string, className: string) => <img key={src + className} src={nexFile(src)} className={className} alt="" onLoad={() => setReady(n => n + 1)} onError={onError} />
   return <span className="nex-nap" role="img" aria-label="Некс" style={ready < 6 ? { backgroundImage: `url(${still})` } : undefined} data-ready={ready >= 6 || undefined}>
     {layer('nap-pillow', '')}
     <span className="nex-nap-breath">{layer(`${skin.dir}/nap-body`, '')}{layer(`${skin.dir}/nap-crest`, 'nex-nap-crest')}</span>

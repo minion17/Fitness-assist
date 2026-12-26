@@ -99,7 +99,7 @@ def test_new_pack_uses_video_immediately_without_uploading_it_twice(artwork):
 
         async def create_new_sticker_set(self, *, user_id, name, title, stickers):
             assert user_id == 123
-            assert len(stickers) == 8
+            assert len(stickers) == 9
             assert stickers[0].format == "video"
             assert all(item.format == "static" for item in stickers[1:])
             self.pack.stickers[0].is_video = True

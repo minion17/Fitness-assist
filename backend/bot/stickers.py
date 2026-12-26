@@ -15,7 +15,7 @@ from backend.core import alerts
 log = logging.getLogger("bot.stickers")
 DIR = Path(__file__).parent / "assets" / "stickers"
 STAMP = Path(__file__).resolve().parents[2] / ".sticker_pack"
-EMOJI = {"happy": "😊", "celebrate": "🎉", "encouraging": "💪", "calm": "😌", "sad": "😢", "rest": "😴", "workout-done": "🏆", "eating": "😋"}
+EMOJI = {"happy": "😊", "celebrate": "🎉", "encouraging": "💪", "calm": "😌", "sad": "😢", "rest": "😴", "workout-done": "🏆", "eating": "😋", "thinking": "🤔"}
 
 
 def title(bot_username: str) -> str:

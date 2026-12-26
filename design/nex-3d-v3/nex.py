@@ -215,6 +215,9 @@ class Nex:
             o = obj(f'NEX_Eye.{name}.{side}', pts, f, self.led); self._bind(o, {'body': [(i, 1) for i in range(len(pts))]})
             o.shape_key_add(name='Basis'); key = o.shape_key_add(name='Blink')
             for q in key.data: q.co.z = 1.35 + (q.co.z - 1.35) * .10
+            if name == 'open':  # the round eyes can wander: see gaze()
+                for turn, dx, dz2 in (('Up', 0, .1), ('Side', .1, 0)):
+                    for q, (x, y, z) in zip(o.shape_key_add(name=turn).data, pts): q.co = (x + dx, self._vy(x + dx, z + dz2) - .006, z + dz2)
             self.eyes.setdefault(name, []).append(o)
 
     def look(self, left, right=None, blink=0, frame=None):
@@ -225,6 +228,14 @@ class Nex:
                 k = o.data.shape_keys.key_blocks['Blink']; k.value = blink
                 if frame is not None:
                     o.keyframe_insert('hide_render', frame=frame); o.keyframe_insert('hide_viewport', frame=frame); k.keyframe_insert('value', frame=frame)
+
+    def gaze(self, up=0, side=0, frame=None):
+        """Where the open eyes look, 1 is a tenth of a unit."""
+        for o in self.eyes['open']:
+            K = o.data.shape_keys.key_blocks
+            for k, v in (('Up', up), ('Side', side)):
+                K[k].value = v
+                if frame is not None: K[k].keyframe_insert('value', frame=frame)
 
     def mouth(self):
         """A mouth on the screen for scenes that need one: 0..1 of each shape key, mixed by say(). Without keys it is a small smile."""

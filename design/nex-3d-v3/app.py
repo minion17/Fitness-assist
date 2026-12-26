@@ -7,7 +7,7 @@ from PIL import Image, ImageChops
 HERE = Path(__file__).resolve().parent; ROOT = HERE.parents[1]
 # mood in the app: (scene, the frame for the still picture, ms the loop rests at its end); every loop runs at 30 fps
 MOODS = {'idle': ('idle', 0, 0), 'happy': ('hello', 24, 2200), 'celebrate': ('party', 22, 0), 'encouraging': ('gym', 56, 500),
-         'calm': ('calm', 42, 0), 'eating': ('eat', 60, 0), 'sad': ('sad', 28, 0), 'workout-done': ('winner', 20, 0)}
+         'calm': ('calm', 42, 0), 'eating': ('eat', 60, 0), 'thinking': ('think', 45, 0), 'sad': ('sad', 28, 0), 'workout-done': ('winner', 20, 0)}
 LAYERS = 'pose_nap_pillow', 'pose_nap_bare', 'pose_nap_z'   # asleep he is a still and layers the app moves itself; these three are the same for every skin
 SKINS = ('white', 'lime', 'black')
 

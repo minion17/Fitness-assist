@@ -254,6 +254,48 @@ def anim_eat(N):
     return 90, step
 
 
+def cloud():
+    """A thought: a puffy cloud with a question mark on it"""
+    white = mat('cloud', hexc('F4F2FF'), .55, emit=.12, coat=0)
+    parts = [obj('puff', *ball(p, (r, r * .62, r * .9), n=26), white) for p, r in (((0, 0, .02), .36), ((-.34, .02, -.05), .24), ((.34, .02, -.04), .25), ((-.17, .02, .19), .25), ((.17, .02, .20), .27), ((-.14, .02, -.20), .22), ((.16, .02, -.20), .23))]
+    q = text('?', .56, '7C5CF0'); put(q, (0, -.38, .02), (math.pi / 2, 0, 0)); return group('Cloud', parts + [q])
+
+
+def bulb():
+    glow, metal = mat('bulb', hexc('FFC928'), .15, emit=.9), mat('socket', (.45, .47, .55), .3, .8)
+    parts = [obj('bulb', *loft([(z, r, r, 0, 0) for z, r in ((-.20, .10), (-.14, .12), (-.06, .18), (.03, .235), (.12, .255), (.20, .24), (.28, .19), (.33, .12), (.355, .04))], 56), glow)]
+    for k in range(3): c = cyl('thread', .105 - .012 * k, .05, metal, bevel=.018); c.location.z = -.225 - .05 * k; parts.append(c)
+    for k in range(7):  # rays
+        a = math.radians(-105 + 35 * k); r = cyl('ray', .024, .13, glow, bevel=.02); put(r, (.41 * math.sin(a), 0, .11 + .41 * math.cos(a)), (0, a, 0)); parts.append(r)
+    return group('Bulb', parts)
+
+
+def anim_think(N):
+    """Looks up at the question in the cloud and taps his chin; then the cloud bursts into a light bulb: got it."""
+    N.frame_camera(.22, 1.60, 4.0); N.mouth(); thought, idea = cloud(), bulb()
+    trail = [obj('dot', *ball((0, 0, 0), (1, .7, 1), n=20), bpy.data.materials['cloud']) for _ in range(2)]
+    def step(t, fr):
+        aha = ease(t, (0, 0), (.60, 0), (.67, 1), (.90, 1), (.99, 0), (1, 0)); dip = math.exp(-((t - .595) / .025) ** 2)
+        muse = 1 - aha; look = ease(t, (0, 1), (.26, 1), (.32, -.7), (.44, -.7), (.50, 1), (1, 1))      # up at the cloud, aside, back again
+        tap = max(0, math.sin(2 * math.pi * 5 * t)) ** 2 * muse; hop = max(0, math.sin(math.pi * (t - .62) / .13)) if .62 < t < .75 else 0
+        N.pose(fr, z=.13 * hop, squash=.05 * dip - .03 * hop + .008 * wave(t, 2), yaw=(9 * look) * muse + 6 * aha, lean=(4 * look) * muse - 3 * aha, nod=-3 * muse,
+               crest=(9 + 4 * wave(t, 2)) * muse - 7 * aha + 8 * dip, armR=(146, 12, 1.3), armL=(34 + 22 * aha, 40 * muse, 1.05), footL=(0, 10 * hop), footR=(0, -10 * hop))
+        if muse > 0:                                             # the hand comes over the front to the chin and taps it
+            a = nex.arm_dir('R', 146, 12).lerp(Vector((-.50, -.86, .0 + .07 * tap)), muse).normalized(); b = N.rig.pose.bones['arm.R']; r = b.bone.matrix_local.to_3x3(); st = 1.3 + .42 * muse
+            b.rotation_quaternion = (r.inverted() @ nex.arm_dir('R', nex.REST_A, 8).rotation_difference(a).to_matrix() @ r).to_quaternion(); b.scale = (st ** -.35, st, st ** -.35)
+            for p in ('rotation_quaternion', 'scale'): b.keyframe_insert(p, frame=fr)
+            bpy.context.view_layer.update()
+        N.look('happy' if .62 < t < .93 else 'open', blink=1 if .275 < t < .30 or .47 < t < .49 or .595 < t < .62 else 0, frame=fr)
+        N.gaze(.75, .75 * look, fr); N.say(fr, small=muse, open=.55 * hop)
+        size = ease(t, (0, 1), (.585, 1), (.61, 1.16), (.64, 0), (.94, 0), (.985, 1.08), (1, 1))
+        put(thought, (1.42, -.35, 2.72 + .03 * wave(t, 2)), (0, .04 * wave(t, 1), 0), max(.001, size), fr)
+        for k, o in enumerate(trail):
+            s = ease((t - .02 * k) % 1, (0, 1), (.57, 1), (.61, 0), (.90, 0), (.95, 1), (1, 1)); put(o, ((.80, 1.0)[k], -.55, (2.06, 2.24)[k] + .02 * wave(t, 2, .2 * k)), (0, 0, 0), max(.001, (.055, .085)[k] * s), fr)
+        lit = ease(t, (0, 0), (.615, 0), (.67, 1.18), (.71, 1), (.90, 1), (.94, 0), (1, 0))
+        put(idea, (1.42, -.35, 2.62 + .04 * hop), (0, .10 * wave(t, 4) * lit, 0), max(.001, 1.12 * lit), fr)
+    return 90, step
+
+
 def anim_calm(N):
     N.frame_camera(0, 1.52, 3.75); S = [sparkle((LIME, SKY)[i % 2], .13) for i in range(6)]
     ring = cyl('shadow', .62, .03, mat('halo', hexc(VIOLET), .6, emit=.35, alpha=.55), bevel=.01)

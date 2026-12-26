@@ -25,6 +25,7 @@ export const MASCOT_EMOTIONS = [
   { id: 'celebrate', name: 'Праздник' },
   { id: 'workout-done', name: 'После тренировки' },
   { id: 'eating', name: 'За едой' },
+  { id: 'thinking', name: 'Раздумья' },
   { id: 'sad', name: 'Грусть' },
   { id: 'rest', name: 'Отдых' },
 ] as const

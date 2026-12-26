@@ -3206,7 +3206,7 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 .faq-page .faq-back { justify-self: start; display: flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 10px 0 0; }
 .faq-page .faq-hero {
   position: relative; isolation: isolate; overflow: hidden; display: grid;
-  grid-template-columns: 1fr 40%; align-items: center; gap: 0; padding: 6px 0 6px 6%;
+  grid-template-columns: 1fr 44%; align-items: center; gap: 0; padding: 6px 6px 6px 6%;
   text-align: left; border-color: color-mix(in srgb, var(--accent) 32%, var(--line));
   background: radial-gradient(ellipse at 80% 60%, color-mix(in srgb, var(--accent) 19%, transparent), transparent 55%), var(--panel-gradient), var(--card);
 }
@@ -3218,7 +3218,8 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 .faq-hero small { text-transform: uppercase; letter-spacing: .12em; font-size: 10px; font-weight: 750; color: var(--accent-text); }
 .faq-hero h1 { margin: 7px 0 0; font: 850 clamp(26px, 8.5vw, 42px)/1 var(--font-display); letter-spacing: -.045em; }
 .faq-hero h1 em { display: block; }
-.faq-nex { width: 100%; max-width: 165px; justify-self: center; color: var(--accent); filter: drop-shadow(0 5px 9px #0003); }
+.faq-hero .day-mascot { width: 100%; height: auto; aspect-ratio: 1; max-width: 185px; cursor: default; }
+.faq-hero .mascot-art { width: 100%; height: 100%; left: 50%; top: 50%; filter: drop-shadow(0 5px 9px #0003); }
 .faq-hero em, .faq-q em { color: var(--accent-text); text-shadow: 0 0 14px var(--glow); font-weight: 850; }
 .faq-q span { flex: 1; }
 .faq-a p { margin: 0; }

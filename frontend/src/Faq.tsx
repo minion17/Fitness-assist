@@ -1,4 +1,4 @@
-import { readMascotSkin } from './mascotSkins'
+import { Mascot } from './Mascot'
 import { useEffect, useState } from 'react'
 import { api } from './telegram'
 import { useBack } from './back'
@@ -99,9 +99,7 @@ export default function Faq({ onBack, initialTopic }: { onBack: () => void; init
       <button className="link faq-back" onClick={onBack}><Chevron dir="left" /> Назад</button>
       <header className="card faq-hero">
         <div><small>Справочник NEX</small><h1>Частые <em>вопросы?</em></h1></div>
-        <svg className="faq-nex" viewBox="0 0 120 120" aria-hidden="true">
-          <image href={readMascotSkin().src} width="120" height="120" />
-        </svg>
+        <Mascot emotion="thinking" decorative />
       </header>
         {data ? <FaqContent data={data} initialTopic={initialTopic} /> : <>
           {data === undefined ? <p role="status">Загружаем вопросы…</p> : <>

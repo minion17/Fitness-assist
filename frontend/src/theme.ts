@@ -8,18 +8,18 @@ export type ThemePref = 'auto' | 'dark' | 'light' | 'green'
 export type Theme = Exclude<ThemePref, 'auto'>
 
 export const THEMES: Record<ThemePref, string> = { auto: 'Как в Telegram', dark: 'Тёмная', light: 'Светлая', green: 'Салатовая' }
-// Accent options for the dark theme (light keeps the same fill but darker text; green has its own)
+// Stored accent IDs stay stable; each light-theme accent has a coordinated fill, ink and pastel tint.
 export const ACCENTS = ['#c8f169', '#5ef2b0', '#a98bff', '#ff8a5b']
 
 // On a light background the dark theme's pastel accents wash out: each gets a deeper fill and a dark text/button shade.
-export const LIGHT: Record<string, { fill: string; text: string }> = {
-  '#c8f169': { fill: '#8fc31f', text: '#4a6f00' },
-  '#5ef2b0': { fill: '#16b881', text: '#08704e' },
-  '#a98bff': { fill: '#8462f5', text: '#5a37d6' },
-  '#ff8a5b': { fill: '#f2692f', text: '#b4431a' },
+export const LIGHT: Record<string, { fill: string; text: string; tint: string }> = {
+  '#c8f169': { fill: '#78944a', text: '#405d25', tint: '#dce8c6' },
+  '#5ef2b0': { fill: '#4c947f', text: '#23634f', tint: '#cce6dc' },
+  '#a98bff': { fill: '#8874b9', text: '#59448c', tint: '#e2d9f3' },
+  '#ff8a5b': { fill: '#c67960', text: '#95452e', tint: '#f2d9ce' },
 }
 
-const BG: Record<Theme, string> = { dark: '#0e0f12', light: '#f3f4f6', green: '#0e1510' }
+const BG: Record<Theme, string> = { dark: '#0e0f12', light: '#e9edf3', green: '#0e1510' }
 
 function read(key: string, fallback: string): string {
   try { return localStorage.getItem(key) ?? fallback } catch { return fallback }
@@ -57,7 +57,7 @@ export function useTheme(save?: (patch: Partial<ThemeSettings>) => void) {
       '--accent': theme === 'green' ? null : light?.fill ?? accent,
       '--accent-text': light?.text ?? null,
       '--primary-bg': light?.text ?? null,
-      '--accent-tint': light ? accent : null,
+      '--accent-tint': light?.tint ?? null,
     })) { if (v) root.style.setProperty(k, v); else root.style.removeProperty(k) }
     tg?.setHeaderColor?.(BG[theme])
     tg?.setBackgroundColor?.(BG[theme])

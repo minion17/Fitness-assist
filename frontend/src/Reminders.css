@@ -1,0 +1,40 @@
+/* The bot settings use the same quiet poster language and section accents as the home. */
+.reminders-card {padding:13px 15px;gap:0;}
+.reminders-toggle {min-height:44px;gap:9px;font:750 16px/1.25 var(--font-display);}
+.reminders-header{display:flex;align-items:center;gap:10px;min-width:0;}
+.reminders-header-icon {width:33px;height:33px;display:grid;place-items:center;border-radius:10px;color:var(--accent-text);background:color-mix(in srgb,var(--accent) 8%,transparent);flex:none;}
+.reminders-inner {display:flex;flex-direction:column;gap:12px;}
+.reminders-panel[data-open=true] .reminders-inner{padding-top:8px;}
+.reminders-schedule {padding:12px;border-radius:15px;background:radial-gradient(ellipse at top left,color-mix(in srgb,var(--accent) 10%,transparent),transparent 78%),var(--panel-gradient);border:1px solid color-mix(in srgb,var(--accent) 15%,var(--line));}
+.reminders-kicker{display:flex;align-items:center;gap:5px;font:750 10px/1.3 var(--font-display);letter-spacing:.08em;color:var(--accent-text);}
+.reminders-schedule h3{margin:5px 0 4px;color:var(--text);font:800 21px/1.15 var(--font-display);letter-spacing:-.035em;}
+.reminders-schedule h3 em{color:var(--accent-text);}
+.reminders-schedule p{margin:0 0 11px;font-size:12px;line-height:1.4;color:var(--muted);}
+.reminders-card .time-row{padding:0;gap:8px;}
+.reminders-card .time-field {gap:4px;font-size:11px;}
+.reminders-card .time-field>span {display:flex;align-items:center;gap:5px;}
+.reminders-card .time-field>span .icon {color:var(--accent-text);}
+.reminders-card .time-field input {font:italic 750 16px/1.2 var(--font-display);min-height:39px;padding:7px 9px;color:var(--text);background:color-mix(in srgb,var(--card-2) 70%,transparent);border:1px solid var(--line);border-radius:10px;}
+.reminders-group {min-width:0;}
+.reminders-group-label{font:750 10px/1.3 var(--font-display);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:3px 0 4px;}
+.reminder-row{--reminder-tone:var(--accent-text);display:grid;grid-template-columns:34px minmax(0,1fr) 48px;grid-template-rows:auto;align-items:center;gap:4px 10px;padding:7px 0;min-height:59px;border-bottom:1px solid var(--line);}
+.reminder-row:last-child{border-bottom:0;}
+.reminder-row.is-water{--reminder-tone:var(--water);}
+.reminder-row.is-streak{--reminder-tone:var(--streak);}
+.reminder-icon{width:34px;height:34px;display:grid;place-items:center;flex:none;border-radius:11px;background:color-mix(in srgb,var(--reminder-tone) 8%,transparent);color:var(--reminder-tone);position:relative;}
+.reminder-icon::before{position:absolute;content:'';width:2px;height:13px;left:1px;border-radius:5px;background:var(--reminder-tone);opacity:.8;box-shadow:0 0 8px color-mix(in srgb,var(--reminder-tone) 45%,transparent);}
+.reminder-copy{min-width:0;display:grid;gap:3px;}
+.reminder-copy b{font:750 14px/1.2 var(--font-display);color:var(--text);overflow-wrap:anywhere;}
+.reminder-copy>span{color:var(--muted);font-size:11px;line-height:1.3;overflow-wrap:anywhere;}
+.reminder-switch{height:44px;width:48px;display:grid;place-items:center;flex:none;background:transparent;border:0;border-radius:9px;}
+.reminder-switch-track{width:40px;height:22px;border-radius:99px;border:1px solid color-mix(in srgb,var(--muted) 38%,var(--line));background:var(--card-2);display:block;position:relative;transition:background .18s,border-color .18s;}
+.reminder-switch-thumb{width:16px;height:16px;display:grid;place-items:center;position:absolute;top:2px;left:2px;border-radius:50%;background:var(--muted);color:var(--card);transition:transform .18s,background .18s;}
+.reminder-switch[aria-checked=true] .reminder-switch-track{border-color:color-mix(in srgb,var(--accent) 70%,var(--line));background:color-mix(in srgb,var(--accent) 16%,var(--card));}
+.reminder-switch[aria-checked=true] .reminder-switch-thumb{transform:translateX(19px);background:var(--accent-text);color:var(--bg);box-shadow:0 0 8px var(--glow);}
+.reminder-switch:focus-visible{outline:2px solid var(--accent-text);outline-offset:-2px;}
+.reminder-row-time{grid-column:2/4;padding-bottom:5px;max-width:100%;}
+.reminder-row-time .time-field{max-width:190px;}
+.reminders-card .reminders-test{margin-top:0;padding-top:10px;border-top:1px solid var(--line);gap:7px;}
+.reminders-test .sub{font-size:12px;line-height:1.4;}
+@media(max-width:350px){.reminders-card{padding:11px;}.reminder-row{grid-template-columns:30px minmax(0,1fr) 44px;gap:4px 7px;}.reminder-icon{width:30px;height:30px;}.reminder-switch{width:44px;}.reminders-schedule h3{font-size:19px;}.reminder-copy b{font-size:13px;}}
+@media(prefers-reduced-motion:reduce){.reminder-switch-track,.reminder-switch-thumb{transition:none;}}

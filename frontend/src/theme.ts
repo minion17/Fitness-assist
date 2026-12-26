@@ -1,14 +1,14 @@
 // Theme choice: 'auto' follows Telegram (light -> light, otherwise dark), or a fixed theme.
 // Saved on the account (the Mini App's address changes with the tunnel, so browser storage alone gets lost);
 // localStorage is only a fast first paint before the account loads.
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { tg } from './telegram'
 
 export type ThemePref = 'auto' | 'dark' | 'light' | 'green'
 export type Theme = Exclude<ThemePref, 'auto'>
 
 export const THEMES: Record<ThemePref, string> = { auto: 'Как в Telegram', dark: 'Тёмная', light: 'Светлая', green: 'Салатовая' }
-// Stored accent IDs stay stable; each light-theme accent has a a readable ink, brighter display colour and pale selection tint.
+// Stored accent IDs stay stable; each light-theme accent has a readable ink, brighter display colour and pale selection tint.
 export const ACCENTS = ['#c8f169', '#5ef2b0', '#a98bff', '#ff8a5b']
 
 // Light neon uses separate readable ink and a brighter display accent on white surfaces.
@@ -49,7 +49,7 @@ export function useTheme(save?: (patch: Partial<ThemeSettings>) => void) {
     return () => tg?.offEvent?.('themeChanged', onChange)
   }, [])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = document.documentElement
     root.dataset.theme = theme
     const light = theme === 'light' ? LIGHT[accent] ?? LIGHT[ACCENTS[0]] : null

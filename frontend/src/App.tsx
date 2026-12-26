@@ -42,7 +42,8 @@ import { loadSnapshot, saveSnapshot } from './snapshot'
 import { prefetchStats } from './stats'
 import Progress, { type Achievement } from './Progress'
 import Reward, { AchievementUnlocked, AchievementPreview, LevelPreview } from './Reward'
-import { ACCENTS, LIGHT, THEMES, useTheme, type ThemePref, type ThemeSettings } from './theme'
+import { ACCENTS, LIGHT, THEMES, resolveTheme, useTheme, type ThemePref, type ThemeSettings } from './theme'
+import { switchThemeWithMotion } from './themeTransition'
 import Questionnaire from './Questionnaire'
 import ProfilePoster from './ProfilePoster'
 import { GOALS, YEAR, calculateTargets, type ProfileData, type Recommendation } from './profile'
@@ -120,7 +121,7 @@ function ThemeCard({ t }: { t: ReturnType<typeof useTheme> }) {
       <h2>Оформление</h2>
       <div className="seg">
         {(Object.keys(THEMES) as ThemePref[]).map((p) => (
-          <button key={p} aria-pressed={t.pref === p} onClick={() => t.setPref(p)}>{THEMES[p]}</button>
+          <button key={p} aria-pressed={t.pref === p} onClick={(e) => switchThemeWithMotion(e.currentTarget, () => t.setPref(p), t.theme !== resolveTheme(p))}>{THEMES[p]}</button>
         ))}
       </div>
       {t.theme !== 'green' && (

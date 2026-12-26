@@ -8,18 +8,18 @@ export type ThemePref = 'auto' | 'dark' | 'light' | 'green'
 export type Theme = Exclude<ThemePref, 'auto'>
 
 export const THEMES: Record<ThemePref, string> = { auto: 'Как в Telegram', dark: 'Тёмная', light: 'Светлая', green: 'Салатовая' }
-// Stored accent IDs stay stable; each light-theme accent has a coordinated fill, ink and pastel tint.
+// Stored accent IDs stay stable; each light-theme accent has a solid accent and a pale selection tint.
 export const ACCENTS = ['#c8f169', '#5ef2b0', '#a98bff', '#ff8a5b']
 
-// On a light background the dark theme's pastel accents wash out: each gets a deeper fill and a dark text/button shade.
+// Luminous hues without glow: saturated ink with readable contrast against white surfaces.
 export const LIGHT: Record<string, { fill: string; text: string; tint: string }> = {
-  '#c8f169': { fill: '#78944a', text: '#405d25', tint: '#dce8c6' },
-  '#5ef2b0': { fill: '#4c947f', text: '#23634f', tint: '#cce6dc' },
-  '#a98bff': { fill: '#8874b9', text: '#59448c', tint: '#e2d9f3' },
-  '#ff8a5b': { fill: '#c67960', text: '#95452e', tint: '#f2d9ce' },
+  '#c8f169': { fill: '#4e6800', text: '#4e6800', tint: '#dce8c6' },
+  '#5ef2b0': { fill: '#007253', text: '#007253', tint: '#cce6dc' },
+  '#a98bff': { fill: '#6943c6', text: '#6943c6', tint: '#e2d9f3' },
+  '#ff8a5b': { fill: '#bb3d25', text: '#bb3d25', tint: '#f2d9ce' },
 }
 
-const BG: Record<Theme, string> = { dark: '#0e0f12', light: '#e9edf3', green: '#0e1510' }
+const BG: Record<Theme, string> = { dark: '#0e0f12', light: '#f2f3f5', green: '#0e1510' }
 
 function read(key: string, fallback: string): string {
   try { return localStorage.getItem(key) ?? fallback } catch { return fallback }

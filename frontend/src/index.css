@@ -3544,30 +3544,31 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 .assignment-actions .link::after { content: none; }
 .assignment-actions .link + .link { color: var(--muted); }
 
-/* Light / pearl: one canvas, one neutral material, one accent.
-   Only a hero gets an actual colour gradient; small cards are calm and readable. */
+/* Light: clean white surfaces and solid, saturated accent ink.
+   Dark and green retain their original atmospheric treatments. */
 [data-theme='light'] {
-  --bg:#e9edf3; --card:#f5f6f8; --card-2:#ebedf1;
+  --bg:#f2f3f5; --card:#fff; --card-2:#f1f2f4;
   --text:#262b36; --muted:#626a78;
   --line:rgba(55,64,80,.12); --card-border:#dce0e7;
   --panel-edge:#dce0e7; --panel-sheen:transparent;
-  --panel-gradient:linear-gradient(var(--card),var(--card));
+  --panel-gradient:none;
   --panel-depth:0 2px 10px rgba(43,52,71,.035);
   --shadow:var(--panel-depth); --card-edge:transparent; --card-shadow:var(--panel-depth);
   --glow:transparent;
   --ring-track:#d9dde5; --nutrition-ring-track:#d9dde5;
   --surface-glass:#f1f3f6; --surface-glass-translucent:#f1f3f6;
   --surface-border:#d9dde5; --surface-shadow:0 9px 28px rgba(43,52,71,.10);
-  --nav-bg:#f1f3f6; --nav-active-bg:color-mix(in srgb,var(--accent-tint,#e2e8d5) 40%,#f1f3f6);
+  --nav-bg:#fff; --nav-active-bg:color-mix(in srgb,var(--accent) 8%,#fff);
+  --on-accent:#fff;
   --nav-active-fg:var(--accent-text);
   --protein:#5e7f9f; --fat:#a47e4e; --carbs:#8274a6; --water:#527b99; --water-soft:#e3eaf0;
   --streak:#936849; --warn:#a4633e;
-  --ambient-a:color-mix(in srgb,var(--accent-tint,#e2e8d5) 32%,#edf0f4);
+  --ambient-a:transparent;
   --ambient-b:transparent; --ambient-c:transparent;
   --radius:20px;
 }
 [data-theme='light'] body::before {
-  background:linear-gradient(160deg,var(--ambient-a),#e9edf3 46%,#e5e9ef);
+  background:none;
 }
 [data-theme='light'] .screen > .card,
 [data-theme='light'] .screen > .progress-header ~ .card,
@@ -3578,7 +3579,7 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 }
 [data-theme='light'] .screen > :is(.card.day-card-mascot,.card.nutrition-summary,.profile-identity,.workout-feature,.friends-hero),
 [data-theme='light'] .screen[data-screen='profile'] > .profile-identity {
-  background:linear-gradient(135deg,color-mix(in srgb,var(--accent-tint) 50%,#f5f6f8),#f5f6f8 75%);
+  background:var(--card);
   border-color:var(--panel-edge);box-shadow:var(--panel-depth);
   --ring-track:#d9dde5;--nutrition-ring-track:#d9dde5;--line:rgba(55,64,80,.12);
 }
@@ -3589,7 +3590,7 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 [data-theme='light'] .day-card-mascot::after{display:none;}
 [data-theme='light'] :is(.nutrition-summary,.workout-feature,.program-picks,.settings-share,.session-exercise,.intake-section:first-of-type,
 .screen[data-screen='progress'] :is(.week-card,.progress-weight,.progress-overview,.card.league,.card:has(> .badges))) {--ornament-opacity:.035;}
-[data-theme='light'] :is(.card.day-menu,.home-extra-actions,.reminders-schedule,.home-actions-sheet,.meal-diary .meal-group,.nex-insight,.sheet) {
+[data-theme='light'] :is(.card.day-menu,.home-extra-actions,.reminders-schedule,.home-actions-sheet,.nex-insight,.sheet) {
   background:var(--card);border-color:var(--panel-edge);
 }
 [data-theme='light'] :is(.progress-summary .card.tile-stat,.nex-insight-nested,.reminders-schedule,.reminder-row-time .time-field input) {
@@ -3620,3 +3621,57 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 [data-theme='light'] :is(.workout-poster,.starter-hero,.starter-suggestion,.coach-hero,.builder-main-poster,.meal-access-hero,.catalog-preview-poster) {
   --accent-text:var(--accent-tint);--poster-accent:var(--accent-tint);
 }
+
+/* Light surfaces stay matte. Remove inherited colour glows even from component styles
+   loaded after this sheet; maintain photo readability and true data indicators. */
+[data-theme='light'], [data-theme='light'] *, [data-theme='light'] *::before, [data-theme='light'] *::after {
+  text-shadow:none !important;
+}
+[data-theme='light'] :is(.card.day-menu,.card.checkin,.card.sleep-poster,.card.health-poster,.card.supplement-schedule,.card.supplement-plan,
+  .card.meal-plan-card,.day-summary,.programs-entry,.program-card,.questionnaire-card,.profile-results-card,.meal-result-intro,
+  .builder-section-poster,.starter-personal,.catalog-level-hero,.catalog-category-heading,.passport-hero,.schedule-poster,
+  .settings-share,.sleep-editor-page,.sheet.food-add-sheet,.sheet.meal-set-save-sheet,.sheet.meal-pro-sheet,.award-modal,.session-exercise) {
+  background:var(--card);
+  border-color:var(--panel-edge);
+}
+[data-theme='light'] :is(.sleep-editor-page){background:var(--bg);}
+[data-theme='light'] :is(.home-arrange,.day-menu-quick-add,.checkin-row button,.checkin .checkin-durations button,
+  .progress-picker-options,.food-add-popover,.builder-day-entry,.meal-q-taste-card,.food-picked-poster,.food-portion-summary,
+  .meal-set-preview,.meal-pro-hero,.supplement-form-identity,.supplement-fields input,.supplement-slots-grid button,
+  .energy-main .energy-hero-icon,.tip.nex-insight-inline,.award-display,.share-action,.streak-tiles,.streak-calendar,.streak-next) {
+  background:var(--card-2);box-shadow:none;
+}
+[data-theme='light'] :is(.tabs.progress-view button[aria-selected=true],.progress-filters .progress-picker-current[aria-expanded=true],
+  .progress-header ~ .card :is(.chip,.seg button)[aria-pressed=true],.supplement-slots-grid button[aria-pressed=true],
+  .program-card.is-selected,.checkin-row button:is(:active,:focus-visible),.checkin .checkin-durations button:is(:active,:focus-visible)) {
+  background:color-mix(in srgb,var(--accent) 9%,var(--card));
+  border-color:color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:none;
+}
+[data-theme='light'] :is(.progress-picker-options,.food-add-popover){background:var(--card);box-shadow:var(--surface-shadow);}
+[data-theme='light'] :is(.day-menu-track i,.nutrition-summary .macros .bar > i,.screen[data-screen='progress'] .bar > i,
+  .day-menu-row.is-complete .day-menu-icon,.profile-identity .avatar,.profile-level .bar > i,.meal-plan-progress span,.meal-snack,
+  .checkin-steps .lit,.streak-bar i,.workout-result-segments i.complete) {box-shadow:none;}
+[data-theme='light'] :is(.icon,.checkin-light,.daily-ring-track,.daily-ring-value,.nutrition-ring-value,.level-number,.level-hex,
+  .week-day circle,.set-go-tick,.goal-path-bodies .is-target .body-figure) {filter:none;}
+[data-theme='light'] .day-card-mascot::before,
+[data-theme='light'] .day-card-mascot::after,
+[data-theme='light'] .mascot-tap-glow,
+[data-theme='light'] .award-modal .award-display::before,
+[data-theme='light'] .achievement-reveal::before {display:none;}
+[data-theme='light'] .nutrition-summary .ring-wrap > svg {background:none;}
+[data-theme='light'] .profile-norm > div::before,
+[data-theme='light'] :is(.workout-info-notes p,.workout-feature-efficient .row,.program-pick-icon,.workout-choices button,.session-prescription-below)::before {box-shadow:none;}
+[data-theme='light'] .compact-session :is(.session-prescription-below,.session-swap-trigger) {background:var(--card-2);}
+[data-theme='light'] .workout-feature-efficient button.workout-start {background:color-mix(in srgb,var(--accent) 9%,var(--card));}
+[data-theme='light'] .sleep-bar-col i {background:var(--accent);}
+[data-theme='light'] .chart linearGradient stop {stop-opacity:.07;}
+/* Dark hardcoded ink used by legacy accent-filled controls needs white on deep light-theme ink. */
+[data-theme='light'] :is(.session-clock-action,.taste-tile i,.progress-parts button[aria-selected='true'],
+  .active-workout-go,.xp-float,.strength-badge.lvl-5,.intent-gear-option:has(input:checked)>i,.intent-day:has(input:checked) i,
+  .catalog-module-mark i:last-child,.basic-q-options button[aria-pressed=true] i,.basic-q-goal[aria-pressed=true] i) {color:var(--primary-fg);}
+
+[data-theme='light'] .screen > .meal-diary {background:var(--card);border-color:var(--panel-edge);box-shadow:var(--panel-depth);}
+[data-theme='light'] .meal-diary .meal-group {background:none;border-top:1px solid var(--line);}
+[data-theme='light'] .meal-diary .planned-meal-check.is-done {color:var(--accent-text);}
+[data-theme='light'] .card.progress-overview .progress-summary > .card,
+[data-theme='light'] .card.progress-overview .progress-summary > .card:first-child {background:var(--card-2);border-color:var(--line);}

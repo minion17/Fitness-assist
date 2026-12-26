@@ -98,8 +98,8 @@ test('home water tracker, food shortcut and theme picker work in demo mode', asy
   fireEvent.click(screen.getByRole('button', { name: 'Светлая' }))
   expect(document.documentElement.dataset.theme).toBe('light')
   fireEvent.click(screen.getByRole('button', { name: 'Акцент #a98bff' }))
-  expect(document.documentElement.style.getPropertyValue('--accent')).toBe('#8874b9')  // light theme: muted fill of the chosen accent
-  expect(document.documentElement.style.getPropertyValue('--accent-text')).toBe('#59448c')
+  expect(document.documentElement.style.getPropertyValue('--accent')).toBe('#6943c6')  // solid, high-contrast accent in the light theme
+  expect(document.documentElement.style.getPropertyValue('--accent-text')).toBe('#6943c6')
   fireEvent.click(screen.getByRole('button', { name: 'Как в Telegram' }))
   expect(document.documentElement.dataset.theme).toBe('dark')
   expect(document.documentElement.style.getPropertyValue('--accent')).toBe('#a98bff')

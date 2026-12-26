@@ -6,17 +6,21 @@ beforeEach(()=>{localStorage.clear();document.documentElement.style.cssText='';d
 afterEach(()=>{cleanup();localStorage.clear();document.documentElement.style.cssText='';delete document.documentElement.dataset.theme})
 const luminance=(hex:string)=>{const [r,g,b]=hex.match(/[\da-f]{2}/gi)!.map(x=>{const n=parseInt(x,16)/255;return n<=.04045?n/12.92:((n+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b}
 const contrast=(a:string,b:string)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
-test('light theme uses a distinct coordinated muted fill, text and pastel ambient tint for all original accents',()=>{
+test('light theme uses a single saturated readable solid accent and optional pastel selection tint for all original accents',()=>{
   const {result}=renderHook(()=>useTheme())
   act(()=>result.current.setPref('light'))
   for(const accent of ACCENTS){
     act(()=>result.current.setAccent(accent))
     const root=document.documentElement.style
+    expect(root.getPropertyValue('--accent')).toBe(LIGHT[accent].text)
     expect(root.getPropertyValue('--accent')).toBe(LIGHT[accent].fill)
+    expect(root.getPropertyValue('--accent-text')).toBe(LIGHT[accent].text)
+    const channels=LIGHT[accent].text.slice(1).match(/../g)!.map(x=>parseInt(x,16))
+    expect((Math.max(...channels)-Math.min(...channels))/Math.max(...channels)).toBeGreaterThan(.6)
     const tint=root.getPropertyValue('--accent-tint')
     expect(tint).toBeTruthy();expect(tint).not.toBe(accent)
     expect(luminance(tint)).toBeGreaterThan(.65)
-    expect(contrast(root.getPropertyValue('--accent-text'),'#e9edf3')).toBeGreaterThan(4.5)
+    expect(contrast(root.getPropertyValue('--accent-text'),'#f2f3f5')).toBeGreaterThan(4.5)
     expect(contrast(root.getPropertyValue('--primary-bg'),'#ffffff')).toBeGreaterThan(4.5)
   }
   act(()=>result.current.setPref('dark'))

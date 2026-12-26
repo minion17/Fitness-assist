@@ -1,0 +1,85 @@
+import { useMemo, useRef, useState, useEffect } from 'react'
+import { INGREDIENTS, RECIPES, ingredientWeightState } from './mealCatalog'
+import DishPhoto, { dishPhoto } from './DishPhoto'
+import { Icon, type IconName } from './icons'
+import { Chevron } from './ui'
+import { useBack } from './back'
+import './RecipeBook.css'
+
+type Recipe = typeof RECIPES[number]
+type Category = 'breakfast' | 'soup' | 'main' | 'salad' | 'snack' | 'baking' | 'dessert' | 'drink'
+type Filter = 'all' | Category
+export const categories: { id: Category; title: string; caption: string; cover: string; icon: IconName }[] = [
+  { id: 'breakfast', title: 'Завтраки', caption: 'Начни день', cover: 'shakshuka', icon: 'sunrise' },
+  { id: 'soup', title: 'Первые блюда', caption: 'Супы и бульоны', cover: 'chicken-noodle-soup', icon: 'utensils' },
+  { id: 'main', title: 'Вторые блюда', caption: 'Обед и ужин', cover: 'chicken-pilaf', icon: 'utensils' },
+  { id: 'salad', title: 'Салаты', caption: 'Свежие сочетания', cover: 'feta-chickpea-salad', icon: 'leaf' },
+  { id: 'snack', title: 'Перекусы', caption: 'Между приёмами', cover: 'hummus-toast', icon: 'apple' },
+  { id: 'baking', title: 'Выпечка', caption: 'Домашние рецепты', cover: 'oat-banana-bread', icon: 'flame' },
+  { id: 'dessert', title: 'Десерты', caption: 'Сладкие идеи', cover: 'cheesecake-cup-berries', icon: 'heart' },
+  { id: 'drink', title: 'Коктейли', caption: 'Смузи и напитки', cover: 'soy-protein-shake', icon: 'drop' },
+]
+const exact=(ids:string)=>new Set(ids.split(' '))
+// Dish-type metadata from canonical recipe IDs, not nutrient thresholds or a person's goals.
+const BAKING=exact('curd-casserole curd-oats-casserole pear-curd-casserole mug-curd-cake protein-oat-muffins egg-white-muffins oat-banana-cookies oat-banana-bread cabbage-lavash-pie lavash-pizza-chicken curd-herb-flatbread')
+const DESSERT=exact('protein-pudding-berries curd-protein-pudding protein-nice-cream mug-curd-cake chia-pudding date-energy-balls baked-apple-walnut baked-apple-curd banana-cocoa-icecream oat-banana-cookies curd-apricot-dessert avocado-chocolate-pudding chia-soy-apricot chia-ryazhenka-cherry cherry-curd-mousse cheesecake-cup-berries no-bake-cocoa-oat-bites protein-cocoa-cream curd-casserole curd-oats-casserole pear-curd-casserole dates-peanut-stuffed oat-banana-bread')
+const SALADS=exact('beet-prune-salad beet-brynza seaweed-egg-salad cucumber-tomato-sourcream caprese egg-potato-cucumber olivier-light vinaigrette beef-green-beans mimosa-light caesar-chicken chinese-cabbage-chicken bean-chicken-croutons celery-apple-chicken shopska-chicken beet-pomegranate-salad')
+const DRINKS=exact('berry-kissel kefir-ayran-cucumber ryazhenka-banana-cocoa')
+export function classifyRecipe(r:Recipe):Category[]{
+  const groups:Category[]=[]
+  if(r.meal==='breakfast') groups.push('breakfast')
+  if(r.meal==='snack') groups.push('snack')
+  const soup=/(^|-)(soup|chowder|borscht|shchi|ukha|solyanka|okroshka|ramen|pho)(-|$)/.test(r.id)
+  if(soup) groups.push('soup')
+  if(SALADS.has(r.id)||(/(^|-)salad(-|$)/.test(r.id)&&/салат/i.test(r.name)&&!/(?:с салатом|с овощным салатом)/i.test(r.name))) groups.push('salad')
+  if(BAKING.has(r.id)||/(^|-)(muffins|cookies|pizza)(-|$)/.test(r.id)) groups.push('baking')
+  if(DESSERT.has(r.id)||/(^|-)(dessert|pudding|icecream|mousse|cheesecake)(-|$)/.test(r.id)) groups.push('dessert')
+  if(DRINKS.has(r.id)||/(^|-)(shake|smoothie)(-|$)/.test(r.id)&&!r.id.includes('bowl')) groups.push('drink')
+  if(['main','lunch','dinner'].includes(r.meal)&&!soup) groups.push('main')
+  return groups.length?groups:['main']
+}
+const normalize=(value:string)=>value.toLocaleLowerCase('ru').replace(/ё/g,'е').trim()
+const indexed=RECIPES.map(recipe=>({recipe,groups:classifyRecipe(recipe),search:normalize([recipe.name,...recipe.ingredients.map(i=>INGREDIENTS[i.product].name)].join(' '))}))
+export function searchRecipes(category:Filter, query:string){
+  const words=normalize(query).split(/\s+/).filter(Boolean)
+  return indexed.filter(item=>(category==='all'||item.groups.includes(category))&&words.every(word=>item.search.includes(word))).map(item=>item.recipe)
+}
+const keys=['kcal','protein_g','fat_g','carbs_g'] as const
+export function recipeNutrition(recipe:Recipe,portions=1){
+  const totals={kcal:0,protein_g:0,fat_g:0,carbs_g:0}
+  for(const item of recipe.ingredients) for(const key of keys) totals[key]+=INGREDIENTS[item.product][key]*item.grams*portions/100
+  return totals
+}
+const number=(n:number)=>Math.round(n*10)/10
+const cover=(id:string)=>RECIPES.find(r=>r.id===id)!
+const portionLabel=(n:number)=>`${n} ${n===1?'порция':n<=4?'порции':'порций'}`
+export default function RecipeBook({onBack}:{onBack:()=>void}){
+  const [category,setCategory]=useState<Filter>('all'),[query,setQuery]=useState(''),[selected,setSelected]=useState<Recipe|null>(null),[portions,setPortions]=useState(1),[limit,setLimit]=useState(24)
+  const top=useRef<HTMLDivElement>(null),listScroll=useRef<number>(0)
+  const goBack=()=>{if(selected){setSelected(null);return}onBack()}
+  useBack(goBack)
+  useEffect(()=>{if(selected)top.current?.scrollIntoView?.({block:'start'});else if(listScroll.current)window.scrollTo?.({top:listScroll.current});else top.current?.scrollIntoView?.({block:'start'})},[selected])
+  const results=useMemo(()=>searchRecipes(category,query).sort((a,b)=>Number(!!dishPhoto(b.id))-Number(!!dishPhoto(a.id))),[category,query])
+  const counts=useMemo(()=>Object.fromEntries(categories.map(group=>[group.id,searchRecipes(group.id,'').length])),[])
+  const setFilter=(id:Filter)=>{setCategory(id);setLimit(24)}
+  const select=(r:Recipe)=>{listScroll.current=window.scrollY;setPortions(1);setSelected(r)}
+  if(selected){
+    const nutrition=recipeNutrition(selected,portions),steps=selected.instructions.split(/(?:^|\s)\d+\.\s+/).filter(Boolean)
+    return <div className="recipe-book" ref={top}>
+      <button className="rb-back" onClick={goBack} type="button"><Chevron dir="left"/> К рецептам</button>
+      <div className="rb-hero"><DishPhoto className="rb-detail-photo" id={selected.id} name={selected.name} alt={`Пример блюда: ${selected.name}`}/><div className="rb-hero-copy"><span className="rb-kicker">КНИГА РЕЦЕПТОВ</span><h1>{selected.name}</h1><span className="rb-time"><Icon name="clock" size={15}/> ≈ {selected.minutes} мин</span></div></div>
+      <section className="rb-panel"><div className="rb-portion-row"><div><h2>Порции</h2><p>Количество для всей готовки</p></div><div className="rb-stepper"><button aria-label="Убрать порцию" disabled={portions===1} onClick={()=>setPortions(p=>Math.max(1,p-1))}>−</button><strong>{portionLabel(portions)}</strong><button aria-label="Добавить порцию" disabled={portions===12} onClick={()=>setPortions(p=>Math.min(12,p+1))}>+</button></div></div><dl className="rb-macros" aria-label="Примерный КБЖУ всех порций">{keys.map((key,i)=><div key={key}><dt>{['ккал','белки, г','жиры, г','углеводы, г'][i]}</dt><dd>{number(nutrition[key]).toLocaleString('ru-RU')}</dd></div>)}</dl><p>≈ Расчёт по ингредиентам; фактическое КБЖУ зависит от продуктов и приготовления.</p></section>
+      <section className="rb-panel"><h2>Ингредиенты <em>на {portions===1?'1 порцию':portionLabel(portions)}</em></h2>{selected.ingredients.map((item,i)=><div className="rb-ingredient" key={`${item.product}-${i}`}><span>{INGREDIENTS[item.product].name}{ingredientWeightState(item.product)&&<small>{ingredientWeightState(item.product)}</small>}</span><b>{number(item.grams*portions).toLocaleString('ru-RU')} г</b></div>)}</section>
+      <section className="rb-panel"><h2>Как приготовить</h2><ol className="rb-steps">{steps.map((step,i)=><li key={i}><span>{i+1}</span><p>{step}</p></li>)}</ol>{portions>1&&<p>В шагах могут быть указаны количества на одну порцию. При увеличении объёма готовки время может измениться.</p>}</section>
+    </div>
+  }
+  return <div className="recipe-book" ref={top}>
+    <button className="rb-back" onClick={onBack} type="button"><Chevron dir="left"/> Питание</button>
+    <header className="rb-heading"><div><span className="rb-kicker">NEXTLY / ПИТАНИЕ</span><h1>Книга <em>рецептов</em></h1><p>Выбери, что приготовить сегодня</p></div><span className="rb-heading-icon"><Icon name="book" size={32}/></span></header>
+    <label className="rb-search"><Icon name="search" size={20}/><input type="search" placeholder="Блюдо или ингредиент" aria-label="Поиск рецептов" value={query} onChange={e=>{setQuery(e.currentTarget.value);setLimit(24)}}/>{query&&<button aria-label="Очистить поиск" onClick={()=>setQuery('')}><Icon name="close" size={18}/></button>}</label>
+    {category==='all'&&!query.trim()?<section className="rb-categories" aria-label="Категории рецептов">{categories.map(group=><button type="button" className="rb-category" key={group.id} onClick={()=>setFilter(group.id)}><DishPhoto className="rb-category-photo" id={group.cover} name={cover(group.cover)?.name??group.title}/><div className="rb-category-copy"><span>{counts[group.id]} · {group.caption}</span><strong>{group.title}</strong></div><Chevron/></button>)}</section>:<div className="rb-filter" role="group" aria-label="Фильтры">{[{id:'all' as Filter,title:'Все'},...categories].map(group=><button type="button" key={group.id} aria-pressed={category===group.id} onClick={()=>setFilter(group.id)}>{group.title}</button>)}</div>}
+    <div className="rb-results-heading"><h2>{category==='all'&&!query.trim()?'Все рецепты':'Результаты'}</h2><span>{results.length} {results.length%100>=11&&results.length%100<=14?'блюд':results.length%10===1?'блюдо':results.length%10>=2&&results.length%10<=4?'блюда':'блюд'}</span></div>
+    {results.length? <section className="rb-results" aria-label="Рецепты">{results.slice(0,limit).map(r=><button type="button" className="rb-item" key={r.id} onClick={()=>select(r)}><DishPhoto className="rb-item-photo" id={r.id} name={r.name}/><span><strong>{r.name}</strong><small>≈ {Math.round(recipeNutrition(r).kcal)} ккал · {r.minutes} мин</small></span><Chevron/></button>)}</section>:<p className="rb-empty">Ничего не найдено. Попробуй другое название или ингредиент.</p>}
+    {limit<results.length&&<button type="button" className="rb-load" onClick={()=>setLimit(n=>n+24)}>Показать ещё · {results.length-limit}</button>}
+  </div>
+}

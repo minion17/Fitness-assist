@@ -31,3 +31,7 @@
 .tip.nex-insight-inline {min-width:0;align-items:center;gap:10px;padding:8px 6px 8px 12px;border:1px solid color-mix(in srgb,var(--accent) 13%,var(--line));background:linear-gradient(110deg,color-mix(in srgb,var(--accent) 6%,transparent),transparent 80%),var(--card);color:var(--text);box-shadow:none;}
 .workout-result-advice summary .chev {transition:transform .18s;}
 .workout-result-advice[open] summary .chev {transform:rotate(180deg);}
+
+/* Keep the nutrition poster compact while allowing a full 44px mobile tap target. */
+.nex-insight-close[aria-label="Скрыть наблюдения"] {width:44px;height:44px;margin:-5px -5px -5px 0;color:var(--muted);touch-action:manipulation;}
+.nex-insight-close[aria-label="Скрыть наблюдения"]:focus-visible {outline:2px solid var(--accent);outline-offset:-3px;}

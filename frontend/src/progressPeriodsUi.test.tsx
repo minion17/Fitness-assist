@@ -2,13 +2,13 @@ import {cleanup,fireEvent,render,screen,within,waitFor} from '@testing-library/r
 import {afterEach,beforeEach,expect,it,vi} from 'vitest'
 import Progress from './Progress'
 import type {Day} from './stats'
-const {api}=vi.hoisted(()=>({api:vi.fn()}))
-vi.mock('./telegram',()=>({api,tgUser:{id:875},tg:undefined,postJson:(b:unknown)=>({method:'POST',body:JSON.stringify(b)})}))
+const {api,tgUser}=vi.hoisted(()=>({api:vi.fn(),tgUser:{id:875}}))
+vi.mock('./telegram',()=>({api,tgUser,tg:undefined,postJson:(b:unknown)=>({method:'POST',body:JSON.stringify(b)})}))
 vi.mock('./story',()=>({canStory:()=>false,shareStory:vi.fn()}))
 const row=(date:string,kcal:number,food_logged=true):Day=>({date,kcal,food_logged,goal:2000,protein:100,fat:50,carbs:150,water_ml:1000,workouts:1})
 const days=[row('2026-10-01',1000),row('2026-11-01',1500),row('2026-12-02',1000),row('2026-12-08',2000),row('2026-12-09',0,false),row('2026-12-23',2500)]
 const stats={days,goal:{calories:2000,protein:100,fat:60,carbs:250,water_ml:2000},weight:[],exercises:[]}
-beforeEach(()=>{vi.setSystemTime(new Date(2026,11,24,12));sessionStorage.clear();localStorage.clear();api.mockReset();api.mockImplementation(async (path:string)=>path.startsWith('/api/stats')?stats:null)})
+beforeEach(()=>{tgUser.id=875;vi.setSystemTime(new Date(2026,11,24,12));sessionStorage.clear();localStorage.clear();api.mockReset();api.mockImplementation(async (path:string)=>path.startsWith('/api/stats')?stats:null)})
 afterEach(()=>{cleanup();vi.useRealTimers();vi.restoreAllMocks()})
 const setup=()=>render(<Progress canEdit achievements={[]} freezes={0} body={null} />)
 const choose=(label:string)=>{const group=within(screen.getByRole('group',{name:'Период'}));fireEvent.click(group.getAllByRole('button')[0]);fireEvent.click(group.getByRole('button',{name:label}))}
@@ -70,4 +70,37 @@ it('keeps observations in nutrition only, removes streak from the section select
  fireEvent.click(parts.getByRole('button',{name:'Тренировки'}))
  fireEvent.click(parts.getByRole('button',{name:'Питание'}))
  expect(screen.getByText('Замечено')).toBeTruthy()
+})
+
+it('dismisses only the current nutrition observations until the content or period changes',async()=>{
+ const detailed=Array.from({length:18},(_,i)=>({...row(`2026-12-${String(i+1).padStart(2,'0')}`,2000),protein:i%2===0?160:100,workouts:i%2===0?1:0}))
+ api.mockImplementation(async (path:string)=>path.startsWith('/api/stats')?{...stats,days:detailed}:null)
+ const mounted=setup();await screen.findByText('Замечено')
+ const region=screen.getByRole('region',{name:'Замечено'})
+ fireEvent.click(within(region).getByRole('button',{name:'Скрыть наблюдения'}))
+ expect(screen.queryByRole('region',{name:'Замечено'})).toBeNull()
+ expect(screen.getByText('Калории в среднем')).toBeTruthy()
+ choose('3 месяца');await screen.findByText('Замечено')
+ choose('Месяц');await waitFor(()=>expect(screen.queryByText('Замечено')).toBeNull())
+ mounted.unmount();setup();expect(screen.queryByText('Замечено')).toBeNull()
+ await waitFor(()=>expect(screen.getByText('Калории в среднем')).toBeTruthy())
+ expect(screen.queryByText('Замечено')).toBeNull()
+ cleanup()
+ const changed=detailed.map(d=>({...d,protein:d.workouts?180:100}))
+ api.mockImplementation(async (path:string)=>path.startsWith('/api/stats')?{...stats,days:changed}:null)
+ setup();await screen.findByText('80%');expect(screen.getByRole('region',{name:'Замечено'})).toBeTruthy()
+})
+
+it('does not pass the dismissal to another account or write personal observations to browser storage',async()=>{
+ tgUser.id=901
+ const detailed=Array.from({length:18},(_,i)=>({...row(`2026-12-${String(i+1).padStart(2,'0')}`,2000),protein:i%2===0?160:100,workouts:i%2===0?1:0}))
+ api.mockImplementation(async (path:string)=>path.startsWith('/api/stats')?{...stats,days:detailed}:null)
+ const first=setup();await screen.findByText('Замечено')
+ const keys=()=>({session:Object.keys(sessionStorage).sort(),local:Object.keys(localStorage).sort()})
+ const before=keys()
+ fireEvent.click(screen.getByRole('button',{name:'Скрыть наблюдения'}))
+ expect(screen.queryByText('Замечено')).toBeNull();expect(keys()).toEqual(before)
+ first.unmount();tgUser.id=902
+ setup();await screen.findByText('Замечено')
+ expect(screen.getByRole('button',{name:'Скрыть наблюдения'})).toBeTruthy()
 })

@@ -56,3 +56,19 @@ def test_pregnancy_and_birth_do_not_get_the_diet_answer():
     q = {i["id"]: i for i in faq.data()["items"]}
     assert faq.find("как похудеть после родов") is q[291] and faq.find("как похудеть при беременности?") is q[289]
     assert faq.find("как похудеть кормящей маме") is q[290] and faq.find("как похудеть?")["q"] == "Как похудеть?"
+
+
+def test_change_habits_articles_are_source_backed_and_not_personal_medication_prescriptions():
+    items = {i['id']: i for i in faq.shown() if i['topic'] == 'change_habits'}
+    assert len(items) >= 8
+    assert all(i['src'] and i['src_url'].startswith('https://') for i in items.values())
+    assert faq.find('не могу бросить курить')['id'] == 501
+    assert faq.find('помогает ли никоретта')['id'] == 502
+    assert faq.find('резко бросить пить алкоголь')['id'] == 505
+    assert faq.find('почему тянет на сладкое')['id'] == 507
+    assert faq.find('потерял контроль над едой')['id'] == 508
+    assert 'срочно' in items[506]['a'].lower()
+    assert 'относительн' in items[502]['a'].lower()
+    assert 'не доказывает' in items[507]['a'].lower()
+    assert all('мг' not in i['a'] for i in items.values())
+    assert items[502]['src_url'] in faq.render(items[502])

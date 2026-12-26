@@ -41,3 +41,12 @@ test('FAQ page: topics filter the questions, search narrows them, a tap shows th
   fireEvent.click(screen.getByRole('button', { name: /Назад/ }))
   expect(back).toHaveBeenCalledOnce()
 })
+
+test('habit change entry opens the specific educational topic and a verified source link', async()=>{
+  vi.spyOn(tg,'api').mockResolvedValue({topics:[{id:'change_habits',title:'Хочу изменить привычки'},{id:'energy',title:'Сон'}],items:[{id:501,topic:'change_habits',q:'Хочу бросить курить. С чего начать?',a:'Это общая информация.',src:'ВОЗ, 2024',src_url:'https://www.who.int/publications/i/item/9789240096431'},{id:1,topic:'energy',q:'Сколько спать?',a:'7–9 часов.'}]})
+  render(<Faq onBack={()=>{}} initialTopic="change_habits"/>)
+  await screen.findByText('Хочу бросить курить. С чего начать?')
+  expect(screen.queryByText('Сколько спать?')).toBeNull()
+  fireEvent.click(screen.getByText('Хочу бросить курить. С чего начать?'))
+  expect(screen.getByRole('link',{name:'ВОЗ, 2024'}).getAttribute('href')).toBe('https://www.who.int/publications/i/item/9789240096431')
+})

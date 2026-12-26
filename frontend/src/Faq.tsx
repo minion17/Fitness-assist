@@ -7,12 +7,12 @@ import { Icon, type IconName } from './icons'
 import { plural } from './plural'
 import { Offline } from './NexNote'
 
-type FaqData = { has_profile?: boolean; topics: { id: string; title: string }[]; items: { id: number; topic: string; q: string; a: string; src?: string; mine?: string | null }[] }
+type FaqData = { has_profile?: boolean; topics: { id: string; title: string }[]; items: { id: number; topic: string; q: string; a: string; src?: string; src_url?: string; mine?: string | null }[] }
 
 const icons: Record<string, IconName> = {
   scale: 'target', real: 'utensils', myth: 'flame', gym: 'dumbbell',
   pause: 'leaf', energy: 'moon', head: 'heart', inside: 'sparkles',
-  home: 'wallet', women: 'star',
+  home: 'wallet', women: 'star', change_habits: 'leaf',
 }
 const norm = (s: string) => s.toLowerCase().replace(/ё/g, 'е').trim()
 const topicTitle = (s: string) => s.replace(/^[^\p{L}\p{N}]+/u, '')
@@ -30,13 +30,13 @@ function Question({ item, number }: { item: FaqData['items'][number]; number: nu
       {open && <div className="faq-a"><p>{lead}</p>
         {item.mine && <div className="faq-mine"><b>Для тебя</b>{item.mine}</div>}
         {lines.map((line, i) => <p key={i}>{line}</p>)}
-        {item.src && <small className="faq-src">Источник: {item.src}</small>}</div>}
+        {item.src && <small className="faq-src">Источник: {item.src_url?.startsWith('https://') ? <a href={item.src_url} target="_blank" rel="noopener noreferrer" style={{color:'inherit',textDecoration:'underline'}}>{item.src}</a> : item.src}</small>}</div>}
     </li>
   )
 }
 
-function FaqContent({ data }: { data: FaqData }) {
-  const [topic, setTopic] = useState('')
+function FaqContent({ data, initialTopic = '' }: { data: FaqData; initialTopic?: string }) {
+  const [topic, setTopic] = useState(initialTopic)
   const [query, setQuery] = useState('')
   const q = norm(query)
   const selected = data.topics.find(t => t.id === topic)
@@ -85,7 +85,7 @@ function FaqContent({ data }: { data: FaqData }) {
   )
 }
 
-export default function Faq({ onBack }: { onBack: () => void }) {
+export default function Faq({ onBack, initialTopic }: { onBack: () => void; initialTopic?: string }) {
   useBack(onBack)
   const [data, setData] = useState<FaqData | null>()
   const [attempt, setAttempt] = useState(0)
@@ -103,7 +103,7 @@ export default function Faq({ onBack }: { onBack: () => void }) {
           <image href={readMascotSkin().src} width="120" height="120" />
         </svg>
       </header>
-        {data ? <FaqContent data={data} /> : <>
+        {data ? <FaqContent data={data} initialTopic={initialTopic} /> : <>
           {data === undefined ? <p role="status">Загружаем вопросы…</p> : <>
             <Offline text="Не удалось загрузить вопросы. Проверь подключение к интернету." />
             <button className="btn btn-ghost" onClick={() => { setData(undefined); setAttempt(n => n + 1) }}>Повторить</button>

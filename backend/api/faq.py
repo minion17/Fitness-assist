@@ -13,4 +13,4 @@ router = APIRouter(prefix="/api")
 async def get_faq(tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     person = await faq_personal.load(session, await get_or_create_user(tg, session))
     return {"topics": faq.data()["topics"], "has_profile": person is not None,
-            "items": [{**{k: i[k] for k in ("id", "topic", "q", "a", "src") if k in i}, "mine": faq_personal.line(i["id"], person)} for i in faq.shown()]}
+            "items": [{**{k: i[k] for k in ("id", "topic", "q", "a", "src", "src_url") if k in i}, "mine": faq_personal.line(i["id"], person)} for i in faq.shown()]}

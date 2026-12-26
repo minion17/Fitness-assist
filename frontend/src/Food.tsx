@@ -35,6 +35,7 @@ const DEFAULT_GOALS: Targets = { calories: 2000, protein: 120, fat: 70, carbs: 2
 // dishes from the meal plan are logged under the recipe's name: the diary shows their photo
 // the meal planner (with its product catalog) loads when it's opened, not with the app
 const MealPlanAccess = lazy(() => import('./MealPlanAccess'))
+const RecipeBook = lazy(() => import('./RecipeBook'))
 const RecipeCard = lazy(() => import('./MealDay').then((m) => ({ default: m.RecipeCard })))
 /** Photos of the planner's dishes by name, for food logged from a plan; filled once the catalog has loaded. */
 let RECIPE_PHOTO = new Map<string, string>()
@@ -328,6 +329,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, legacyQu
   const savingQueued = savingItems.some(i => i.id <= 0)
   // ?open=plan (the bot's "send the list to the family chat" tip): straight to the saved plan
   const [planning, setPlanning] = useState<'new' | 'saved' | 'renew' | 'repeat' | null>(() => ({ plan: 'saved', renew: 'renew' } as const)[new URLSearchParams(window.location.search).get('open') as 'plan' | 'renew'] ?? null)
+  const [recipeBook, setRecipeBook] = useState(false)
   const [recipe, setRecipe] = useState<Meal | null>(null)
   // the last answer is kept between tab switches: the plan rows and cards don't pop in (and out) while it reloads
   const [planOwner]=useState(accountOwner)
@@ -425,6 +427,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, legacyQu
     onDate(next)
   }
 
+  if (recipeBook) return <Suspense fallback={<p className="sub">Открываем книгу рецептов…</p>}><RecipeBook onBack={() => setRecipeBook(false)}/></Suspense>
   return (
     <>
       <div className="food-head">
@@ -476,6 +479,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, legacyQu
 
       {/* above the meals: the planner is easy to miss under a long day */}
       {planReady && !(editable && isToday && todayPlan) && <button className="card meal-plan-entry" onClick={() => setPlanning(todayPlan ? 'saved' : 'new')}><span className="meal-plan-icon" aria-hidden="true"><Icon name="leaf" size={22} /></span><span className="meal-plan-text"><strong>{todayPlan ? 'Весь рацион' : 'Подбор рациона'}</strong>{!todayPlan && <small>По твоим предпочтениям</small>}</span><span className="meal-plan-go"><Chevron /></span></button>}
+      <button className="card meal-plan-entry" onClick={() => setRecipeBook(true)}><span className="meal-plan-icon" aria-hidden="true"><Icon name="book" size={22} /></span><span className="meal-plan-text"><strong>Книга рецептов</strong><small>Выбери, что приготовить</small></span><span className="meal-plan-go"><Chevron /></span></button>
       <section className="meal-diary">
       <h2>Приёмы пищи</h2>
       {editable && day.items.length > 0 && expandedMeals.length > 0 && <Tip id="row-menu" after={onDate ? 'days' : undefined}>Зажми продукт, чтобы изменить или перенести. Смахни влево для быстрых действий.</Tip>}

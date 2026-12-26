@@ -9,6 +9,7 @@ import { Icon } from './icons'
 import { Mascot } from './Mascot'
 import { useBack } from './back'
 import { haptic } from './haptics'
+import Faq from './Faq'
 
 export type Habit = { id: number; title: string; emoji: string; done: boolean; streak: number; remind_at?: string | null }
 
@@ -20,6 +21,7 @@ const MAX = 8
 
 export default function Habits({ habits, onChange, onQueued, onBack }: { onBack: () => void; habits: Habit[]; onChange: (list: Habit[]) => void; onQueued?: () => void }) {
   const [editing, setEditing] = useState(false)
+  const [changeHelp,setChangeHelp]=useState(false)
   const supplement=useHealthPreview(tgUser?.id)
   const hasSupplement=supplement.total>0
   const visibleHabits=hasSupplement?habits.filter(h=>!isSupplementHabitTitle(h.title)):habits
@@ -70,6 +72,8 @@ export default function Habits({ habits, onChange, onQueued, onBack }: { onBack:
     : complete ? 'Все привычки на сегодня выполнены. Отличная работа!'
     : done ? 'Уже есть первый успех! Продолжай в своём темпе.'
     : 'Начни с самого простого. Сделай один маленький шаг и поставь галочку. Я рядом!'
+
+  if(changeHelp)return <Faq initialTopic="change_habits" onBack={()=>{setChangeHelp(false);window.scrollTo(0,0)}}/>
 
   return (
     <div className="habits">
@@ -136,6 +140,9 @@ export default function Habits({ habits, onChange, onQueued, onBack }: { onBack:
           )}
         </div>
       )}
+      <button className="card faq-poster" type="button" onClick={()=>{setChangeHelp(true);window.scrollTo(0,0)}}>
+        <span><small>NEX · СПРАВОЧНИК</small><b>Хочу изменить привычки</b><span className="sub">Курение, алкоголь, питание, активность</span></span><Chevron dir="right"/>
+      </button>
       {error && <p className="error" role="alert">{error}</p>}
     </div>
   )

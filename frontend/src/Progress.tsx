@@ -1,6 +1,6 @@
 import { calendarWindow, PERIODS, hasFood, rangeLabel, summarizeNutrition, sliceStats, type Bucket, type Period } from './progressCalendar'
 import PeriodCalendar from './PeriodCalendar'
-import { readPrivate, writePrivate } from './accountCache'
+import { accountOwner, readPrivate, writePrivate } from './accountCache'
 import './Progress.css'
 import SleepProgress from './SleepDiary'
 import HabitProgress from './HabitProgress'
@@ -31,6 +31,18 @@ const fmt = (n: number, d = 0) => n.toLocaleString('ru-RU', { maximumFractionDig
 type Part = 'food' | 'body' | 'training' | 'sleep' | 'habits'
 const PARTS: [Part, string, IconName][] = [['food', 'Питание','utensils'], ['body', 'Тело','scale'], ['training', 'Тренировки','dumbbell'], ['sleep','Сон','moon'], ['habits','Привычки','check']]
 type PickerID = 'view' | 'parts' | 'period'
+// Dismissals are private to the current account and browser runtime, not persisted as health data.
+// A different interval or changed insight text must be eligible to appear again.
+let observationOwner: number | null = null
+const dismissedObservations = new Map<string, string>()
+function rememberDismissedObservation(owner: number | null, interval: string, signature: string) {
+  if (owner === null) return
+  if (observationOwner !== owner) { dismissedObservations.clear(); observationOwner = owner }
+  dismissedObservations.delete(interval)
+  dismissedObservations.set(interval, signature)
+  if (dismissedObservations.size > 32) dismissedObservations.delete(dismissedObservations.keys().next().value!)
+}
+
 
 function PickerDismiss({ id, onClose, onOutside }: { id: PickerID; onClose: () => void; onOutside: () => void }) {
   useBack(onClose)
@@ -103,6 +115,20 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
   const s=full&&selected?sliceStats(full,selected.start,selected.end):full
   const periodLabel=selected?rangeLabel(selected.start,selected.end):PERIODS.find(([n])=>n===days)?.[1]??''
   const found = s && part === 'food' ? insights(s.days) : [] // patterns only inside the selected interval
+  const owner = accountOwner()
+  const observationInterval = `${days}:${selected?.start ?? win.start}:${selected?.end ?? win.end}`
+  const observationSignature = JSON.stringify(found)
+  const [closedObservation, setClosedObservation] = useState<{owner: number | null; interval: string; signature: string} | null>(null)
+  // Read only dismissals for the current account, including when returning from another tab.
+  const observationClosed = (closedObservation?.owner === owner && closedObservation.interval === observationInterval && closedObservation.signature === observationSignature)
+    || (owner !== null && observationOwner === owner && dismissedObservations.get(observationInterval) === observationSignature)
+  useEffect(() => {
+    if (observationOwner !== owner) { dismissedObservations.clear(); observationOwner = owner }
+  }, [owner])
+  const closeObservation = () => {
+    rememberDismissedObservation(owner, observationInterval, observationSignature)
+    setClosedObservation({owner, interval: observationInterval, signature: observationSignature})
+  }
   const [error, setError] = useState('')
   const [ex, setEx] = useState<number | null>(null)
   const [chart, setChart] = useState<'calories' | 'water'>('calories')
@@ -161,7 +187,7 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
       </div>}
       {!awardsOnly && error && <Offline text={error} />}
       {canEdit && part!=='awards'&&part!=='sleep'&&<PeriodCalendar period={days} window={win} stats={full} part={part} selected={selected} onSelect={setSelection} onRecap={onRecap}/>}
-      {part === 'food' && found.length > 0 && <NexInsight title="Замечено" kind="НАБЛЮДЕНИЯ" items={found}/>}
+      {part === 'food' && found.length > 0 && !observationClosed && <NexInsight title="Замечено" kind="НАБЛЮДЕНИЯ" items={found} closeLabel="Скрыть наблюдения" onClose={closeObservation}/>}
 
       {canEdit && part === 'sleep' && <SleepProgress days={days}/>}
       {canEdit && part === 'habits' && <HabitProgress days={win.requestDays} range={{start:selected?.start??win.start,end:selected?.end??win.elapsedEnd}}/>}

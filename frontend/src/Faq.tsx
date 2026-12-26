@@ -115,10 +115,11 @@ export default function Faq({ onBack, initialTopic }: { onBack: () => void; init
 
 export function FaqEntry({ onOpen }: { onOpen: () => void }) {
   return (
-      <button className="card faq-poster" onClick={onOpen}>
+      <button className="card profile-settings-entry profile-support-entry" onClick={onOpen}>
+        <Icon name="book" size={23} />
         <span>
-          <small>Справочник NEX</small>
-          <b>Частые вопросы?</b>
+          <b>Частые вопросы</b>
+          <small className="sub">Справочник NEX</small>
         </span>
         <Chevron dir="right" />
       </button>

@@ -326,12 +326,12 @@ function Profile({ synced, progress, data, onEdit, onGoal, activeGoal, top, shar
           углеводы {data.targets.carbs} г — это норма в «Питании» на сегодня.</p>}
       </>}
       </section>
-      {localHealth && <button className="card profile-settings-entry profile-health-entry" onClick={()=>setHealthOpen(true)}><Icon name="heart" size={23}/><span className="profile-health-copy"><b>Моё здоровье</b><small className="sub">Анализы и БАДы</small></span><Chevron dir="right"/></button>}
+      {localHealth && <button className="card profile-settings-entry profile-support-entry" onClick={()=>setHealthOpen(true)}><Icon name="heart" size={23}/><span><b>Моё здоровье</b><small className="sub">Анализы и БАДы</small></span><Chevron dir="right"/></button>}
+      {faq}
       <button className="card profile-settings-entry" onClick={() => morph(() => setSettings(true))}>
         <Icon name="settings" size={23} />
         <span><b>Настройки</b><small className="sub">{share ? 'Тренер, отчёт врачу, напоминания, NEX, оформление и данные' : 'Напоминания, NEX, оформление, данные и конфиденциальность'}</small></span><Chevron dir="right" />
       </button>
-      {faq}
     </>
   )
 }

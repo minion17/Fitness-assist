@@ -63,9 +63,9 @@ const comparison = [
 ] as const
 function PlanComparison() {
   return <section className="nextly-pro-compare" aria-label="Разница между бесплатной версией и PRO">
-    <header className="nextly-pro-compare-head"><span>ВОЗМОЖНОСТИ</span><h2>Твой <em>уровень</em></h2></header>
+    <header className="nextly-pro-compare-head"><h2>Сравнение <em>тарифов</em></h2></header>
     <table aria-label="Возможности FREE и PRO" className="nextly-pro-comparison">
-      <thead><tr><th scope="col"><span className="comparison-legend">Возможности</span></th><th scope="col"><div className="comparison-free"><Icon name="profile" size={17}/><b>FREE</b><small>Базовый</small></div></th><th scope="col"><div className="comparison-paid"><Icon name="sparkles" size={19}/><b>PRO</b><small>Персональный</small></div></th></tr></thead>
+      <thead><tr><th scope="col"><span className="comparison-legend">Что входит</span></th><th scope="col"><div className="comparison-free"><b>FREE</b><small>Базовый</small></div></th><th scope="col"><div className="comparison-paid"><b>PRO</b><small>Персональный</small></div></th></tr></thead>
       <tbody>{comparison.map(row=><tr key={row.title}><th scope="row"><div className="comparison-feature"><Icon name={row.icon} size={16}/><span>{row.title}</span></div></th><td><span className={row.free?'comparison-mark yes':'comparison-mark no'} aria-label={row.free?'Включено':'Не входит'}>{row.free?<Icon name="tick" size={16}/>:<span aria-hidden="true">—</span>}</span></td><td><span className="comparison-mark pro" aria-label="Включено"><Icon name="tick" size={17}/></span></td></tr>)}</tbody>
     </table>
     <p className="comparison-caption">PRO добавляет индивидуальный план, а базовые возможности остаются с тобой.</p>
@@ -74,17 +74,11 @@ function PlanComparison() {
 function ProArtwork() {
   return <div className="nextly-pro-art" aria-hidden="true">
     <svg className="pro-orbit-art" viewBox="0 0 240 240" fill="none">
-      <defs><radialGradient id="pro-orbit-glow"><stop offset="0" stopColor="currentColor" stopOpacity=".23"/><stop offset=".7" stopColor="currentColor" stopOpacity=".055"/><stop offset="1" stopColor="currentColor" stopOpacity="0"/></radialGradient><linearGradient id="pro-orbit-edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="currentColor" stopOpacity="0"/><stop offset=".6" stopColor="currentColor" stopOpacity=".68"/><stop offset="1" stopColor="currentColor" stopOpacity=".12"/></linearGradient></defs>
-      <circle cx="120" cy="120" r="116" fill="url(#pro-orbit-glow)"/>
-      <circle cx="120" cy="120" r="83" stroke="currentColor" strokeOpacity=".14" strokeWidth=".8"/>
-      <circle cx="120" cy="120" r="96" stroke="currentColor" strokeOpacity=".21" strokeWidth=".8" strokeDasharray="1 7"/>
-      <path d="M120 15a105 105 0 0 1 98 67M120 225a105 105 0 0 1-98-67" stroke="url(#pro-orbit-edge)" strokeWidth="1.7" strokeLinecap="round"/>
-      <ellipse cx="120" cy="120" rx="115" ry="56" transform="rotate(-28 120 120)" stroke="currentColor" strokeOpacity=".35" strokeWidth=".9"/>
-      <ellipse cx="120" cy="120" rx="102" ry="62" transform="rotate(32 120 120)" stroke="currentColor" strokeOpacity=".18" strokeWidth=".8"/>
-      <path d="M45 45h12m-6-6v12M199 181h12m-6-6v12M23 154h8m-4-4v8" stroke="currentColor" strokeOpacity=".7" strokeLinecap="round"/>
-      <circle cx="209" cy="73" r="2.6" fill="currentColor"/><circle cx="47" cy="193" r="2.1" fill="currentColor" fillOpacity=".72"/><circle cx="171" cy="28" r="1.7" fill="currentColor" fillOpacity=".53"/>
+      <ellipse cx="120" cy="120" rx="103" ry="56" transform="rotate(-27 120 120)" stroke="currentColor" strokeOpacity=".23" strokeWidth="1"/>
+      <ellipse cx="120" cy="120" rx="89" ry="52" transform="rotate(27 120 120)" stroke="currentColor" strokeOpacity=".10" strokeWidth=".8"/>
+      <circle cx="208" cy="69" r="2" fill="currentColor" fillOpacity=".55"/>
     </svg>
-    <span className="pro-art-watermark">N</span><img src={nex} alt=""/><span className="nextly-pro-art-label"><Icon name="sparkles" size={14}/> NEX <b>PRO</b></span>
+    <img src={nex} alt=""/>
   </div>
 }
 

@@ -1,0 +1,58 @@
+{
+  "base": {
+    "plans": 180,
+    "days": 660,
+    "meals": 2068,
+    "failed": 0,
+    "shoppingMismatch": 0,
+    "portionMismatch": 0,
+    "nutritionMismatch": 0,
+    "allergen": 0,
+    "dietMismatch": 0,
+    "unexpectedSlots": 220,
+    "groupMismatch": 0,
+    "budgeted": 120,
+    "overBudget": 67,
+    "budgetWarningMissing": 0,
+    "kcal10": 215,
+    "protein25": 104,
+    "fat25": 95,
+    "carbs25": 89,
+    "distinctRecipes": 159,
+    "p95": {
+      "kcal": 46.64,
+      "protein_g": 54.76,
+      "fat_g": 54.61,
+      "carbs_g": 51.5
+    },
+    "errors": []
+  },
+  "release": {
+    "plans": 180,
+    "days": 660,
+    "meals": 1848,
+    "failed": 0,
+    "shoppingMismatch": 0,
+    "portionMismatch": 0,
+    "nutritionMismatch": 0,
+    "allergen": 0,
+    "dietMismatch": 0,
+    "unexpectedSlots": 0,
+    "groupMismatch": 0,
+    "budgeted": 120,
+    "overBudget": 62,
+    "budgetWarningMissing": 0,
+    "kcal10": 9,
+    "protein25": 42,
+    "fat25": 14,
+    "carbs25": 16,
+    "distinctRecipes": 144,
+    "p95": {
+      "kcal": 5.88,
+      "protein_g": 27.36,
+      "fat_g": 21.29,
+      "carbs_g": 22.43
+    },
+    "errors": []
+  }
+}

@@ -1,11 +1,14 @@
 // Today's meal plan against the diary: how big the dishes still ahead should be, and the same dishes once more.
 import { api, putJson } from './telegram'
 
-type PlanMeal = { nutrition: { kcal: number }; completed: boolean; away?: boolean }
+type PlanMeal = { meal?: 'breakfast' | 'lunch' | 'snack' | 'dinner'; nutrition: { kcal: number }; completed: boolean; away?: boolean }
 
 /** Portion for the dishes not eaten yet, so the day still lands on the plan's calories: what was eaten off-plan
  *  (or less than planned) is taken from, or added to, the rest. null when the plan holds as it is. */
 export function restOfDay(meals: PlanMeal[], eatenKcal: number): number | null {
+  // A part-day plan cannot use whole-day diary calories as its own target.
+  // Existing generic callers without slot metadata retain their previous behavior.
+  if (meals.some(m => m.meal !== undefined) && !['breakfast','lunch','dinner'].every(slot => meals.some(m=>m.meal===slot))) return null
   const open = meals.filter(m => !m.completed && !m.away)
   const ahead = open.reduce((n, m) => n + m.nutrition.kcal, 0)
   if (!open.length || ahead <= 0) return null

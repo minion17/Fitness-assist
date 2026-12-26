@@ -16,8 +16,8 @@ describe('подбор блюд', () => {
     expect(() => createMealPlan({ days: 1, calories: 2000, allergies: 'редкий аллерген', disliked: '', liked: '' })).toThrow(/не удалось распознать/i)
     // a food none of our dishes has is not a reason to refuse: the plan says it's not there
     const berry = createMealPlan({ days: 1, calories: 2000, allergies: 'молоко и клубника', disliked: '', liked: '' })
-    expect(berry.warnings).toContain('«клубника» нет ни в одном нашем блюде, так что в рационе этого нет.')
-    expect(() => createMealPlan({ days: 1, calories: 2000, allergies: 'казеин', disliked: '', liked: '' })).toThrow(/не удалось распознать/i)
+    expect(berry.warnings).toContain('«клубника» не указан среди ингредиентов нашей базы. Состав готовых продуктов и следы аллергенов проверяй по упаковке.')
+    expect(() => createMealPlan({ days: 1, calories: 2000, allergies: 'неизвестный', disliked: '', liked: '' })).toThrow(/не удалось распознать/i)
   })
   it('не включает исключённый пользователем продукт', () => {
     const result = createMealPlan({ days: 1, calories: 2000, allergies: '', disliked: 'курица', liked: '' })
@@ -25,7 +25,7 @@ describe('подбор блюд', () => {
   })
   it('распознаёт несколько продуктов через пробел и не скрывает неизвестные', () => {
     expect(() => createMealPlan({ days: 1, calories: 2000, allergies: '', disliked: 'греча макароны', liked: '' })).not.toThrow()
-    expect(() => createMealPlan({ days: 1, calories: 2000, allergies: 'греча казеин', disliked: '', liked: '' })).toThrow(/не удалось распознать/i)
+    expect(() => createMealPlan({ days: 1, calories: 2000, allergies: 'греча неизвестный', disliked: '', liked: '' })).toThrow(/не удалось распознать/i)
     expect(() => createMealPlan({ days: 1, calories: 2000, allergies: '', disliked: 'греча казеин', liked: '' })).not.toThrow() // a dislike is no danger
   })
 })

@@ -10,10 +10,12 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 
 from backend.core import clock
+from backend.core.meal_snapshot import validate_catalog_snapshot
+from backend.core.nutrition import MIN_CALORIES, OLD_GOALS
 from backend.api.deps import get_or_create_user, telegram_user
 from backend.api.subscription import require_pro
 from backend.database.db import AsyncSession, get_session
-from backend.database.models import FoodLog, MealPreferences, Outbox, Product, SavedMealPlan, User
+from backend.database.models import FoodLog, MealPreferences, Outbox, Product, Profile, SavedMealPlan, User
 
 router = APIRouter(prefix="/api/meal-plan")
 MAX_BYTES = 256 * 1024
@@ -99,6 +101,11 @@ def validate_snapshot(body: SavedPlanIn) -> dict:
     for key in ("budgetRub", "basketCostRub", "portionCostRub"):
         if plan.get(key) is not None and not finite_number(plan[key]):
             raise invalid
+    if "catalogVersion" in plan or "quality" in plan or "targetMode" in body.input:
+        try:
+            validate_catalog_snapshot(plan, body.input)
+        except (ValueError, KeyError, TypeError, OverflowError):
+            raise HTTPException(422, "Рацион не совпадает со справочником продуктов или расчётом покупок")
     return payload
 
 
@@ -134,6 +141,21 @@ async def put_saved_plan(body: SavedPlanIn, tg: dict = Depends(telegram_user), s
     if not user.consent_at:
         raise HTTPException(403, "Для сохранения необходимо согласие на обработку данных")
     require_pro(user)
+    if "catalogVersion" in body.plan:
+        profile = await session.get(Profile, user.id)
+        if profile is not None:
+            if date.today().year - profile.birth_year < 18:
+                raise HTTPException(422, "Автоматический подбор рациона доступен с 18 лет")
+            goal = body.input.get("targetGoal") or ("weight_loss" if body.input.get("goalLabel") == "Снизить вес" else OLD_GOALS.get(profile.goal, profile.goal))
+            if goal in ("weight_loss", "fat_loss") and profile.weight_kg / (profile.height_cm/100)**2 < 18.5:
+                raise HTTPException(422, "Автоматический дефицит при низком весе недоступен")
+            minimum = MIN_CALORIES.get(body.input.get("targetSex"), MIN_CALORIES[profile.sex])
+            calories = body.input["calories"]
+            shifts = body.input.get("dayCarbShifts")
+            factors = body.input.get("dayFactors")
+            daily_min = min((calories + 4*v for v in shifts), default=calories) if shifts is not None else min((calories*v for v in factors), default=calories) if factors is not None else calories
+            if calories < minimum or daily_min < minimum-1e-8:
+                raise HTTPException(422, "Ориентир рациона ниже допустимой границы приложения")
     if body.input["allergies"].strip() and not user.health_consent_at:
         raise HTTPException(403, "Для сохранения аллергий необходимо согласие на обработку данных о здоровье")
     today = clock.today()

@@ -56,7 +56,7 @@ export function RecipeCard({ meal, batch = false, error, onClose, options, onPic
         </dl>
         <section className="meal-result-ingredients"><h3>Ингредиенты на порцию</h3>
           {meal.ingredients.map(i => {
-            const alternatives = swaps && onSwap ? swaps(i.productId) : []
+            const alternatives = swaps && onSwap ? swaps(i.productId).filter(x=>!meal.ingredients.some(j=>j.productId===x.id)) : []
             return <div key={i.productId ?? i.product} className="ingredient-row">
               <span>{i.product}{ingredientWeightState(i.productId)&&<small className="ingredient-weight-state">{ingredientWeightState(i.productId)}</small>}</span><span>{i.grams} г{alternatives.length > 0 && <button className="link ingredient-swap" aria-expanded={swapping === i.productId}
                 aria-label={`Заменить: ${i.product}`} onClick={() => setSwapping(swapping === i.productId ? null : i.productId)}>заменить</button>}</span>

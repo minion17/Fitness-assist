@@ -9,7 +9,7 @@ const weight = (g: number) => {const grams=Math.ceil(g-1e-9);return grams>=1000?
 /** Nominal piece weights are estimates. Always round UP to avoid promising less
  * than the recipe requires. Telegram's quantity field is limited to 20 chars. */
 const qty = (id: string, g: number) => PIECES[id] ? `${Math.max(1,Math.ceil(g/PIECES[id]-1e-9))} шт` : weight(g)
-const packQty=(item:MealPlan['shopping'][number])=>`${item.packs} уп. × ${weight(item.packGrams)}`
+const packQty=(item:MealPlan['shopping'][number])=>item.weightBasis==='drained'?`${item.packs} бан. × ${weight(item.packNetGrams??item.packGrams)} (≈ ${weight(item.packGrams)} без заливки в каждой)`:`${item.packs} уп. × ${weight(item.packGrams)}`
 
 /** The list goes to a chat as one message with a button per item: in the family group whoever buys it ticks it off. */
 function ShareList({ items, title }: { items: MealPlan['shopping']; title: string }) {

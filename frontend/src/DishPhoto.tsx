@@ -13,6 +13,8 @@ export const RECIPE_PHOTOS: ReadonlySet<string> = new Set(['apple-pancakes', 'ap
   'cashew-chicken-rice', 'pork-mushroom-cream-pasta', 'pork-loin-pumpkin-pomegranate', 'beef-tacos-corn-avocado', 'chickpea-batat-tahini', 'lentil-patties-yogurt', 'lentil-shepherds-pie', 'quinoa-stuffed-peppers', 'apple-cheese-walnut', 'tzatziki-crispbread',
   'liver-pate-borodinsky', 'tuna-stuffed-eggs', 'grain-curd-cranberry-seeds', 'yogurt-mandarin-almond', 'dates-peanut-stuffed', 'kefir-ayran-cucumber', 'beet-hummus-crispbread', 'guacamole-tortilla-chips', 'ricotta-berry-toast', 'cheesecake-cup-berries',
   'no-bake-cocoa-oat-bites', 'ryazhenka-banana-cocoa', 'carrot-apple-raisin-salad', 'borodinsky-cream-cheese-radish', 'fried-adygei-tomato', 'orange-yogurt-almond', 'skyr-pomegranate-seeds', 'herring-borodinsky', 'cucumber-tuna-boats', 'mushroom-walnut-pate',
+  'protein-pancakes', 'egg-white-omelette', 'protein-syrniki', 'protein-porridge',
+  'curd-frittata', 'turkey-cutlets', 'salmon-bulgur', 'shrimp-pasta', 'squid-rice', 'beef-beans', 'chicken-shawarma', 'tuna-egg-salad',
 ])
 
 export const dishPhoto = (id: string) => (RECIPE_PHOTOS.has(id) ? `/images/recipes/${id}.jpg` : null)

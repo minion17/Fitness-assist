@@ -67,6 +67,8 @@ async def delete_account(session: AsyncSession, telegram_id: int) -> bool:
         await session.execute(delete(chat).where(chat.chat_id == telegram_id))
     await session.commit()
     _photos.pop(telegram_id, None)
+    from backend.api.week_poster import forget_week_posters
+    forget_week_posters(uid)
     return True
 
 

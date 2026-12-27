@@ -94,3 +94,50 @@ test('supplement search includes own products but not unrelated public foods or 
   expect(localSearch('коллаген')).toEqual([])
   expect(fits(personal,'коллаген')).toBe(false)
 })
+
+test('retail brand aliases preserve identity and store subbrand offline', async () => {
+  state.api.mockResolvedValueOnce([
+    p(31, 'Сосиски Молочные ГОСТ', {brand:'Черкашин и Партнёръ'}),
+    p(32,'Сосиски Молочные ГОСТ', {brand:'Другой'}),
+    p(33,'Слойка с клубникой', {brand:'Пятёрочка'}),
+    p(34,'Слойка Лакомка с яблочной начинкой', {brand:'Пятёрочка Кафе'}),
+    p(35,'Творог рассыпчатый 5%', {brand:'Вкус & Польза'}),
+    p(36,'Творог 5%', {brand:'Другой'}),
+    p(37,'Протеиновый батончик Strong Баноффи пай', {brand:'ProteinRex'}),
+    p(38,'Макароны Перья сухие', {brand:'Макфа'}),
+    p(39,'Протеиновый батончик Protein Pro Кокос 41%', {brand:'SmartBar'}),
+    p(40,'Слойка Свердловская 100 г (Магнит)'),
+  ])
+  const { localSearch, syncCatalog, fits } = await import('./catalog')
+  await syncCatalog(true)
+  expect(localSearch('черкашинские сосиски').map(r=>r.id)).toEqual([31])
+  expect(localSearch('5ка слойка').map(r=>r.id).sort()).toEqual([33,34])
+  expect(localSearch('пятёрочка кафе слойка лакомка яблоко').map(r=>r.id)).toEqual([34])
+  expect(localSearch('Вкус&Польза творог 5%').map(r=>r.id)).toEqual([35])
+  expect(localSearch('вкуспольза творог').map(r=>r.id)).toEqual([35])
+  expect(localSearch('протеин рекс баноффи').map(r=>r.id)).toEqual([37])
+  expect(localSearch('makfa перья').map(r=>r.id)).toEqual([38])
+  expect(localSearch('макфа вареные')).toEqual([])
+  expect(localSearch('смартбар 41% кокос').map(r=>r.id)).toEqual([39])
+  expect(localSearch('магнит слойка').map(r=>r.id)).toEqual([40])
+  expect(fits(p(33,'Слойка с клубникой',{brand:'Пятёрочка'}),'пятёрочка кафе')).toBe(false)
+})
+
+test('batch 2 retail brands and dry-state constraints work in cold offline search', async () => {
+  state.api.mockResolvedValueOnce([
+    p(51, 'Макароны Fusilli №98 сухие', {brand:'Barilla'}),
+    p(52, 'Макароны варёные'), p(53, 'Гречка Экстра Элитная сухая', {brand:'Агро-Альянс'}),
+    p(54, 'Рис Басмати Gold сухой', {brand:'Мистраль'}),
+    p(55, 'Сосиски с сыром', {brand:'Дымов'}),
+    p(56, 'Протеиновый батончик Elon Шоколад-карамель', {brand:'Fit Kit'}),
+  ])
+  const { localSearch, syncCatalog } = await import('./catalog')
+  await syncCatalog(true)
+  expect(localSearch('барилла fusilli').map(r=>r.id)).toEqual([51])
+  expect(localSearch('barilla вареные')).toEqual([])
+  expect(localSearch('агро альянс гречка сухая').map(r=>r.id)).toEqual([53])
+  expect(localSearch('mistral басмати').map(r=>r.id)).toEqual([54])
+  expect(localSearch('dymov сосиски сыр').map(r=>r.id)).toEqual([55])
+  expect(localSearch('фит кит шоколад карамель').map(r=>r.id)).toEqual([56])
+  expect(localSearch('фит кит сосиски')).toEqual([])
+})

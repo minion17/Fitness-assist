@@ -15,10 +15,10 @@ export default function AchievementBadge({ code, fallback, large = false }: { co
   const name = evolvingArtwork[code] ?? code
   const className = `achievement-art${large ? ' achievement-art-large' : ''}`
   if (artwork.has(name)) {
-    const original = `/images/achievements/individual/${name}.png`
+    const original = `/images/achievements/individual/${name}.png?v=poses2`
     if (large || unavailable === name) return <img className={className} src={original} alt="" aria-hidden="true" />
-    // Small tiles are at most 76 CSS px (228 at DPR 3); 320px WebP keeps original art intact.
-    return <picture style={{display:'contents'}}><source type="image/webp" srcSet={`/images/achievements/thumb/${name}.webp`} />
+    // Small tiles are at most 76 CSS px (228 at DPR 3); 256px keeps them light and sharp.
+    return <picture style={{display:'contents'}}><source type="image/png" srcSet={`/images/achievements/thumb/${name}.png?v=poses2`} />
       <img className={className} src={original} alt="" aria-hidden="true" loading="lazy" decoding="async" onError={() => setUnavailable(name)} />
     </picture>
   }

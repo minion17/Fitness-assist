@@ -3746,3 +3746,24 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 
 /* Keep decorative poster orbits clipped without creating an internal scroll container on focus return. */
 .card.day-card-mascot{overflow:clip}
+/* Achievement halos follow the selected accent without tinting the artwork. */
+.badge-icon { position: relative; isolation: isolate; }
+.badge-item.on .badge-icon::before,
+.badges-preview .badge-icon::before {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  width: 84px; height: 84px; border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 22%, transparent), transparent 72%);
+}
+.badge-item.on .badge-icon[data-stage] { filter: none; }
+.award-display[data-tier]:not([data-tier="0"]) .achievement-replay { filter: none; }
+.award-modal .award-display::before {
+  display: block;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%);
+}
+[data-theme='light'] :is(.badge-item.on, .badges-preview .badge-item) .badge-icon::before {
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 7%, transparent), transparent 72%);
+}
+[data-theme='light'] .award-modal .award-display::before {
+  display: block;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 7%, transparent), transparent 70%);
+}

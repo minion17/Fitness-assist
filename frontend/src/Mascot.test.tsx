@@ -74,6 +74,12 @@ test('every skin has a loop and a still for every mood', () => {
       expect(files).toContain(mascotImage(skin, mood))
     }
     expect(files).toContain(mascotImage(skin, 'water'))
+    if (skin.id === 'athlete') {
+      expect(mascotLoop(skin, 'workout-done')).toContain('/athlete/gym.webp')
+      expect(mascotLoop(skin, 'happy')).toContain('/athlete/wave.webp')
+      expect(mascotLoop(skin, 'celebrate')).toContain('/athlete/party.webp')
+      continue
+    }
     for (const f of [`${skin.dir}/nap-body`, `${skin.dir}/nap-crest`, 'nap-pillow', 'nap-z']) expect(files).toContain(`/images/nex/${f}.webp?v=test`)
   }
 })

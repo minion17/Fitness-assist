@@ -6,6 +6,7 @@ export const MASCOT_SKINS = [
   { id: 'original', name: 'Классический', dir: 'white', src: art('white', 'idle') },
   { id: 'lime', name: 'Салатовый', dir: 'lime', src: art('lime', 'idle') },
   { id: 'black', name: 'Чёрный', dir: 'black', src: art('black', 'idle') },
+  { id: 'athlete', name: 'Спортсмен', dir: 'athlete', src: nexFile('athlete/calm') },
 ]
 const SKIN_KEY = 'setly-mascot-skin'
 export function readMascotSkin() {
@@ -31,9 +32,13 @@ export const MASCOT_EMOTIONS = [
 ] as const
 export type MascotEmotion = typeof MASCOT_EMOTIONS[number]['id']
 type Skin = typeof MASCOT_SKINS[number]
-export const mascotLoop = (skin: Skin, emotion?: MascotEmotion) => nexFile(`${skin.dir}/${emotion ?? 'idle'}`)
+export const mascotLoop = (skin: Skin, emotion?: MascotEmotion) => skin.id === 'athlete'
+  ? nexFile('athlete/' + (emotion === 'celebrate' ? 'party' : emotion === 'workout-done' || emotion === 'encouraging' ? 'gym' : emotion === 'happy' ? 'wave' : emotion === 'sad' || emotion === 'rest' ? emotion : 'calm'))
+  : nexFile(`${skin.dir}/${emotion ?? 'idle'}`)
 /** The still picture; 'water' (Nex with a glass) exists only as a still. */
-export const mascotImage = (skin: Skin, pose?: MascotEmotion | 'water') => art(skin.dir, pose ?? 'idle')
+export const mascotImage = (skin: Skin, pose?: MascotEmotion | 'water') => skin.id === 'athlete'
+  ? nexFile('athlete/' + (!pose || pose === 'water' || pose === 'eating' || pose === 'thinking' ? 'calm' : pose))
+  : art(skin.dir, pose ?? 'idle')
 // Use the phone’s local hour for the night presentation.
 export const isNightHour = (hour: number) => hour >= 23 || hour < 6
 export function dayMascotEmotion({ progress, hour, trained = false, restDay = false, loading = false }: {

@@ -48,7 +48,7 @@ export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, decorat
   }, [hello, taps])
   const sleeping = emotion === 'rest'
   const mood = hello && !sleeping ? 'happy' : emotion
-  const loop = sleeping ? 'nap' : mascotLoop(skin, mood)
+  const loop = sleeping && skin.id !== 'athlete' ? 'nap' : mascotLoop(skin, mood)
   const still = mascotImage(skin, mood)
   const src = preferStill || failedLoop === loop ? still : loop
   const tap = () => { if (sleeping) return; setTaps(v => v + 1); setHello(true) }
@@ -56,7 +56,7 @@ export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, decorat
   const controls = decorative ? { 'aria-hidden': true } : { 'aria-label': action?.label ?? 'Некс: помахать', onClick: action?.onClick ?? tap }
   return <Tag {...controls} data-emotion={mood ?? 'idle'} className={`day-mascot ${progress >= 80 ? 'is-celebrating' : progress >= 40 ? 'is-active' : 'is-starting'}`}>
     {taps > 0 && <span key={taps} className="mascot-tap-glow" aria-hidden="true" />}
-    <span className="mascot-art"><picture className="mascot-figure">
+    <span className="mascot-art"><picture key={taps} className="mascot-figure">
       <source media="(prefers-reduced-motion: reduce)" srcSet={still} />
       {/* the light picture stands in while the loop loads */}
       {src === 'nap' ? <SleepingNex skin={skin} still={still} onError={() => setFailedLoop(loop)} /> : <img src={src} onLoad={() => setLoaded(src)} onError={() => { if (src === loop) setFailedLoop(loop) }} alt="Некс" width={448} height={448} style={loaded === src ? undefined : { backgroundImage: `url(${still})` }} />}
@@ -75,6 +75,10 @@ export default function MascotSettings({ onClose }: { onClose: () => void }) {
     <section className="card mascot-settings-preview" aria-label="Предпросмотр маскота">
       <Mascot skin={skin} emotion={emotion} />
       <h2>{skin.name}</h2>
+      {skin.id === 'athlete' && <div className="mascot-emotion-options athlete-scenes">
+        {(['happy', 'workout-done', 'celebrate'] as const).map((scene, i) =>
+          <button key={scene} onClick={() => setEmotion(scene)}>{['Приветствие', 'Гантели', 'Кубок'][i]}</button>)}
+      </div>}
       <p className="sub">Нажми — помашу</p>
     </section>
     <section className="card mascot-skins">

@@ -6,13 +6,14 @@ import logging
 import shutil
 import subprocess
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageOps
 
 from backend.bot.cards import Card, K, SW, SH, num
 
 log = logging.getLogger(__name__)
 NEX_ART = Path(__file__).resolve().parents[2] / "frontend/public/images/nex"
 SKINS = {"original": "white", "lime": "lime", "black": "black"}
+GYM_ART = NEX_ART.parent / "week-posters"
 MONTHS = ("янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек")
 WEEKDAYS = ("ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ", "ВС")
 
@@ -27,10 +28,37 @@ def value(n) -> str:
     return "—" if n is None else f"{n:g}".replace(".", ",")
 
 
-def _art(s: dict, theme: str | None, accent: str | None) -> Card:
+def gym_backdrop(skin: str) -> Path:
+    return GYM_ART / f"{skin if skin in SKINS else 'original'}.webp"
+
+
+def _gym_background(c: Card, skin: str, theme: str | None) -> None:
+    # Same image per skin in the Mini App and the export. Shadow the headline,
+    # fade the photo under the statistics and protect contrast on light themes.
+    try:
+        with Image.open(gym_backdrop(skin)) as src:
+            photo = ImageOps.fit(src.convert("RGB"), c.img.size, Image.Resampling.LANCZOS)
+        w, h = 108, 192
+        mask = Image.new("L", (w, h))
+        strength = 0.25 if theme == "light" else 0.81
+        left = 0.10 if theme == "light" else 0.28
+        mask.putdata([
+            round(255 * strength * (left + (1-left) * (x/(w-1))) *
+                  max(0.0, 1.0 - max(0.0, y/(h-1)-0.25)/0.58))
+            for y in range(h) for x in range(w)
+        ])
+        c.img.paste(photo, (0, 0), mask.resize(c.img.size, Image.Resampling.BILINEAR))
+    except (OSError, ValueError):
+        log.warning("Weekly gym art unavailable; using themed backdrop")
+
+
+def _art(s: dict, theme: str | None, accent: str | None, skin: str = "original") -> Card:
     c = Card(theme, accent, glow=None, size=(SW, SH))
-    # Soft halo and fine technical contour lines; story safe area y=240..1670.
-    c.glow(850, 470, 420, c.p["accent"], 40 if theme != "light" else 18)
+    _gym_background(c, skin, theme)
+    # Restrained accent halo and technical linework; story safe area y=240..1670.
+    c.glow(850, 470, 390, c.p["accent"], 69 if theme != "light" else 15)
+    if theme != "light":
+        c.glow(110, 266, 44, c.p["accent"], 130)
     for i in range(4):
         # Use blended track instead of bright outlined tiles.
         r = 230+i*54
@@ -93,7 +121,7 @@ def _mascot(base: Image.Image, frame: Image.Image, size: tuple[int,int]) -> Imag
 
 
 def render_week(s: dict, theme: str|None, accent: str|None, skin: str="original", motion: bool=False) -> tuple[bytes,str]:
-    c=_art(s,theme,accent)
+    c=_art(s,theme,accent,skin)
     folder=NEX_ART/SKINS.get(skin,"white")
     still_path=folder/"happy-still.webp"
     animated_path=folder/"happy.webp"

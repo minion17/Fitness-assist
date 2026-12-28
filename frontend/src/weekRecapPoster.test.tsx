@@ -37,3 +37,12 @@ test('explicit save and error state; no false publishing claim',async()=>{
   expect((await screen.findByRole('alert')).textContent).toContain('Нет связи')
   expect(shareStory).not.toHaveBeenCalled()
 })
+
+test.each(['original','lime','black'])('weekly poster uses the chosen mascot background (%s)',(skin)=>{
+  localStorage.setItem('setly-mascot-skin',skin)
+  render(<WeekRecap days={rows} goal={2145} streak={5} weightDelta={null} onClose={vi.fn()}/>)
+  const poster=screen.getByLabelText('Постер итогов недели')
+  expect(poster.getAttribute('data-skin')).toBe(skin)
+  expect(poster.style.getPropertyValue('--week-gym')).toContain('/images/week-posters/'+skin+'.webp')
+  localStorage.removeItem('setly-mascot-skin')
+})

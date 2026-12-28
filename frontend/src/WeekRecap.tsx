@@ -42,7 +42,7 @@ export default function WeekRecap({days,goal,streak,weightDelta,onClose}:{
   ]
   return <div className="recap week-recap" role="dialog" aria-modal="true" aria-label="Итоги недели">
     <header className="week-recap-top"><span>Твой отчёт</span><button className="recap-close" aria-label="Закрыть" disabled={busy!==null} onClick={onClose}>✕</button></header>
-    <article className="week-poster" aria-label="Постер итогов недели">
+    <article className="week-poster" aria-label="Постер итогов недели" data-skin={skin.id} style={{'--week-gym': `url("/images/week-posters/${skin.id}.webp")`} as React.CSSProperties}>
       <div className="week-poster-brand"><b><i/>NEXTLY</b><time>{title}</time></div>
       <div className="week-poster-hero"><div><h1>Итоги<br/><em>недели</em></h1><p>Движение вперёд,<br/>шаг за шагом</p></div>
         <div className="week-poster-nex">{motion?<Mascot skin={skin} decorative emotion="happy"/>:<img src={mascotImage(skin,"happy")} alt=""/>}</div>

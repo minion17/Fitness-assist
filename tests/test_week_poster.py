@@ -68,3 +68,26 @@ def test_story_motion_fails_to_png_when_encoder_missing(monkeypatch):
     monkeypatch.setattr(shutil,"which",lambda _:None)
     data,fmt=render_week(sample(),"green",None,"lime",motion=True)
     assert fmt=="png" and Image.open(BytesIO(data)).size==(1080,1920)
+
+
+@pytest.mark.parametrize("skin", ["original", "lime", "black"])
+def test_week_backdrop_uses_same_skin_asset_as_preview(skin):
+    from backend.bot import week_poster
+    path = week_poster.gym_backdrop(skin)
+    assert path.name == f"{skin}.webp"
+    assert path.parent.name == "week-posters"
+    with Image.open(path) as image:
+        assert image.size == (720, 1280)
+        image.verify()
+
+
+def test_gym_background_survives_export_and_theme_changes():
+    from backend.bot.week_poster import _art
+    from PIL import ImageChops
+    # Compare outside the mascot, text and metric boxes so the background itself,
+    # not different mascot art or statistics, must change with the chosen skin.
+    a = _art(sample(), "dark", "#a98bff", "original").img.crop((1400, 100, 2050, 440))
+    b = _art(sample(), "dark", "#a98bff", "black").img.crop((1400, 100, 2050, 440))
+    light = _art(sample(), "light", "#a98bff", "black").img.crop((1400, 100, 2050, 440))
+    assert ImageChops.difference(a,b).getbbox() is not None
+    assert ImageChops.difference(b,light).getbbox() is not None

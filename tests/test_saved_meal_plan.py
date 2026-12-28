@@ -1,4 +1,4 @@
-from conftest import grant_pro, new_user_headers
+from conftest import grant_pro, new_user_headers, versioned_meal_fixture, seed_legacy_meal_plan
 
 
 def saved(client, headers):
@@ -8,8 +8,7 @@ def saved(client, headers):
 
 def test_saved_plan_is_private_and_requires_consent(client):
     first, second = new_user_headers(), new_user_headers()
-    body = {'input': {'days': 1, 'calories': 2000, 'allergies': '', 'liked': '', 'disliked': ''},
-            'plan': {'days': [], 'shopping': [], 'warnings': [], 'persons': 1, 'sharedMeals': [], 'basketCostRub': None, 'portionCostRub': None, 'budgetRub': None}}
+    body = versioned_meal_fixture()
     grant_pro(client, first)
     assert client.get('/api/meal-plan', headers=first).json() is None
     assert client.put('/api/meal-plan', headers=first, json=body).status_code == 403
@@ -17,7 +16,7 @@ def test_saved_plan_is_private_and_requires_consent(client):
     assert client.put('/api/meal-plan', headers=first, json=body).json() == body
     assert saved(client, first) == body
     assert client.get('/api/meal-plan', headers=second).json() is None
-    with_allergy = {**body, 'input': {**body['input'], 'allergies': 'орехи'}}
+    with_allergy = versioned_meal_fixture(0)
     assert client.put('/api/meal-plan', headers=first, json=with_allergy).status_code == 403
     assert saved(client, first) == body
     client.post('/api/consent', headers=first, json={'health': True})
@@ -30,8 +29,7 @@ def test_saved_plan_rejects_invalid_and_oversized_payload_atomically(client):
     headers = new_user_headers()
     grant_pro(client, headers)
     client.post('/api/consent', headers=headers, json={'health': True})
-    body = {'input': {'days': 1, 'calories': 2000, 'allergies': '', 'liked': '', 'disliked': ''},
-            'plan': {'days': [], 'shopping': [], 'warnings': [], 'persons': 1, 'sharedMeals': [], 'basketCostRub': None, 'portionCostRub': None, 'budgetRub': None}}
+    body = versioned_meal_fixture()
     assert client.put('/api/meal-plan', headers=headers, json=body).status_code == 200
     assert client.put('/api/meal-plan', headers=headers, json={'input': [], 'plan': {}}).status_code == 422
     assert client.put('/api/meal-plan', headers=headers, json={**body, 'plan': {**body['plan'], 'days': 'invalid'}}).status_code == 422
@@ -51,7 +49,8 @@ def test_saved_plan_rejects_negative_non_finite_and_incomplete_meals_before_repl
     body = {'input': {'allergies': ''}, 'plan': {'days': [{'day': 1, 'meals': [meal],
         'totals': dict(meal['nutrition'])}], 'shopping': [{'product': 'Пример', 'grams': 200}],
         'warnings': []}}
-    assert client.put('/api/meal-plan', headers=headers, json=body).status_code == 200
+    seed_legacy_meal_plan(client, headers, body)
+    assert client.get('/api/meal-plan', headers=headers).json()['plan'] == body['plan']
     invalids = []
     for field in meal['nutrition']:
         for value in [-1, None, float('nan'), float('inf'), '20', True, 9000]:

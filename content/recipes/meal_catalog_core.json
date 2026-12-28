@@ -1,0 +1,3308 @@
+{
+  "version": "2026-12-27-v1",
+  "names": {
+    "oats": [
+      "Хлопья овсяные Геркулес",
+      [
+        "oats",
+        "gluten"
+      ]
+    ],
+    "apple": [
+      "Яблоко",
+      [
+        "apple"
+      ]
+    ],
+    "banana": [
+      "Банан",
+      [
+        "banana"
+      ]
+    ],
+    "curd": [
+      "Творог 2%",
+      [
+        "dairy"
+      ]
+    ],
+    "egg": [
+      "Яйцо куриное С0",
+      [
+        "egg"
+      ]
+    ],
+    "potato": [
+      "Картофель отварной в мундире",
+      [
+        "potato"
+      ]
+    ],
+    "tomato": [
+      "Помидор",
+      [
+        "tomato"
+      ]
+    ],
+    "oil": [
+      "Масло оливковое",
+      []
+    ],
+    "chicken": [
+      "Куриное филе отварное",
+      [
+        "chicken",
+        "poultry",
+        "meat"
+      ]
+    ],
+    "rice": [
+      "Рис басмати",
+      [
+        "rice"
+      ]
+    ],
+    "fish": [
+      "Минтай запечённый",
+      [
+        "fish"
+      ]
+    ],
+    "cod": [
+      "Треска запечённая",
+      [
+        "fish"
+      ]
+    ],
+    "buckwheat": [
+      "Гречка",
+      [
+        "buckwheat"
+      ]
+    ],
+    "peanut": [
+      "Арахис",
+      [
+        "nuts",
+        "legumes"
+      ]
+    ],
+    "carrot": [
+      "Морковь варёная",
+      [
+        "carrot"
+      ]
+    ],
+    "orange": [
+      "Апельсин",
+      [
+        "citrus"
+      ]
+    ],
+    "cucumber": [
+      "Огурец",
+      [
+        "cucumber"
+      ]
+    ],
+    "turkey": [
+      "Индейка запечённая",
+      [
+        "turkey",
+        "poultry",
+        "meat"
+      ]
+    ],
+    "broccoli": [
+      "Капуста брокколи на пару",
+      [
+        "broccoli"
+      ]
+    ],
+    "semolina": [
+      "Манка",
+      [
+        "wheat",
+        "gluten"
+      ]
+    ],
+    "butter": [
+      "Масло сливочное 82.5%",
+      [
+        "dairy",
+        "butter"
+      ]
+    ],
+    "milk": [
+      "Молоко 2.5%",
+      [
+        "dairy"
+      ]
+    ],
+    "yogurt": [
+      "Греческий йогурт 2%",
+      [
+        "dairy"
+      ]
+    ],
+    "sourCream": [
+      "Сметана 10%",
+      [
+        "dairy"
+      ]
+    ],
+    "cheese": [
+      "Сыр Голландский",
+      [
+        "dairy"
+      ]
+    ],
+    "flour": [
+      "Мука пшеничная",
+      [
+        "gluten",
+        "wheat"
+      ]
+    ],
+    "bread": [
+      "Хлеб пшеничный (ломтик)",
+      [
+        "gluten",
+        "wheat"
+      ]
+    ],
+    "pasta": [
+      "Макароны т/с",
+      [
+        "gluten",
+        "wheat"
+      ]
+    ],
+    "millet": [
+      "Пшено",
+      [
+        "millet"
+      ]
+    ],
+    "pumpkin": [
+      "Тыква",
+      [
+        "pumpkin"
+      ]
+    ],
+    "raisins": [
+      "Изюм",
+      [
+        "grape"
+      ]
+    ],
+    "berries": [
+      "Смородина чёрная",
+      [
+        "berries",
+        "currant"
+      ]
+    ],
+    "onion": [
+      "Лук репчатый",
+      [
+        "onion"
+      ]
+    ],
+    "rawCarrot": [
+      "Морковь",
+      [
+        "carrot"
+      ]
+    ],
+    "rawPotato": [
+      "Картофель",
+      [
+        "potato"
+      ]
+    ],
+    "chili": [
+      "Перец чили",
+      [
+        "pepper"
+      ]
+    ],
+    "pepper": [
+      "Перец болгарский жёлтый",
+      [
+        "pepper"
+      ]
+    ],
+    "cabbage": [
+      "Капуста белокочанная",
+      [
+        "cabbage"
+      ]
+    ],
+    "tomatoPaste": [
+      "Томатная паста",
+      [
+        "tomato"
+      ]
+    ],
+    "lemon": [
+      "Лимон",
+      [
+        "citrus"
+      ]
+    ],
+    "dill": [
+      "Укроп",
+      [
+        "dill"
+      ]
+    ],
+    "chickpeas": [
+      "Нут варёный",
+      [
+        "legumes",
+        "chickpeas"
+      ]
+    ],
+    "beans": [
+      "Фасоль красная консервированная",
+      [
+        "legumes",
+        "greenBeans"
+      ]
+    ],
+    "lentils": [
+      "Чечевица красная",
+      [
+        "legumes",
+        "lentils"
+      ]
+    ],
+    "greenLentils": [
+      "Чечевица зелёная (сухая)",
+      [
+        "legumes",
+        "lentils"
+      ]
+    ],
+    "peas": [
+      "Горох сухой",
+      [
+        "legumes",
+        "peas"
+      ]
+    ],
+    "sesame": [
+      "Кунжут",
+      [
+        "sesame"
+      ]
+    ],
+    "garlic": [
+      "Чеснок",
+      [
+        "garlic"
+      ]
+    ],
+    "rawChicken": [
+      "Куриная грудка",
+      [
+        "chicken",
+        "poultry",
+        "meat"
+      ]
+    ],
+    "beef": [
+      "Говядина постная",
+      [
+        "beef",
+        "meat"
+      ]
+    ],
+    "mince": [
+      "Говяжий фарш 15% жира",
+      [
+        "beef",
+        "meat"
+      ]
+    ],
+    "tuna": [
+      "Тунец в с/с",
+      [
+        "fish",
+        "tuna"
+      ]
+    ],
+    "pollock": [
+      "Минтай",
+      [
+        "fish"
+      ]
+    ],
+    "oatMilk": [
+      "Молоко овсяное",
+      [
+        "oats",
+        "gluten"
+      ]
+    ],
+    "walnut": [
+      "Грецкий орех",
+      [
+        "nuts",
+        "walnut"
+      ]
+    ],
+    "kefir": [
+      "Кефир 2.5%",
+      [
+        "dairy"
+      ]
+    ],
+    "honey": [
+      "Мёд натуральный",
+      [
+        "honey"
+      ]
+    ],
+    "hummus": [
+      "Хумус",
+      [
+        "legumes",
+        "chickpeas",
+        "sesame",
+        "labelCheck"
+      ]
+    ],
+    "crispbread": [
+      "Хлебцы ржаные",
+      [
+        "rye",
+        "gluten"
+      ]
+    ],
+    "peanutPaste": [
+      "Арахисовая паста",
+      [
+        "nuts",
+        "legumes"
+      ]
+    ],
+    "tofu": [
+      "Тофу",
+      [
+        "soy",
+        "legumes"
+      ]
+    ],
+    "lavash": [
+      "Лаваш",
+      [
+        "gluten",
+        "wheat"
+      ]
+    ],
+    "edamame": [
+      "Эдамаме",
+      [
+        "soy",
+        "legumes"
+      ]
+    ],
+    "soyMilk": [
+      "Молоко соевое",
+      [
+        "soy"
+      ]
+    ],
+    "feta": [
+      "Сыр Фета",
+      [
+        "dairy"
+      ]
+    ],
+    "rawCod": [
+      "Треска",
+      [
+        "fish"
+      ]
+    ],
+    "rawTurkey": [
+      "Индейка филе",
+      [
+        "turkey",
+        "poultry",
+        "meat"
+      ]
+    ],
+    "rawBroccoli": [
+      "Брокколи",
+      [
+        "broccoli"
+      ]
+    ],
+    "soyProtein": [
+      "Протеин соевый",
+      [
+        "soy",
+        "proteinPowder",
+        "labelCheck"
+      ]
+    ],
+    "mung": [
+      "Маш",
+      [
+        "legumes"
+      ]
+    ],
+    "liver": [
+      "Куриная печень",
+      [
+        "chicken",
+        "poultry",
+        "meat",
+        "liver"
+      ]
+    ],
+    "proteinBar": [
+      "Протеиновый батончик без сахара",
+      [
+        "dairy",
+        "proteinSnack",
+        "labelCheck"
+      ]
+    ],
+    "proteinPudding": [
+      "Пудинг протеиновый",
+      [
+        "dairy",
+        "proteinSnack",
+        "labelCheck"
+      ]
+    ],
+    "proteinYogurt": [
+      "Йогурт высокобелковый",
+      [
+        "dairy",
+        "proteinSnack",
+        "labelCheck"
+      ]
+    ],
+    "irbitYogurt": [
+      "Йогурт Ирбитский с коллагеном 2,5%",
+      [
+        "dairy",
+        "proteinSnack",
+        "animalCollagen",
+        "labelCheck"
+      ]
+    ],
+    "proteinCurd": [
+      "Продукт творожный высокобелковый 0%",
+      [
+        "dairy",
+        "proteinSnack",
+        "labelCheck"
+      ]
+    ],
+    "skyr": [
+      "Скир исландский 1,5%",
+      [
+        "dairy",
+        "proteinSnack"
+      ]
+    ],
+    "proteinDrink": [
+      "Напиток кисломолочный высокобелковый",
+      [
+        "dairy",
+        "proteinSnack",
+        "labelCheck"
+      ]
+    ],
+    "whey": [
+      "Протеин сывороточный",
+      [
+        "dairy",
+        "whey",
+        "labelCheck"
+      ]
+    ],
+    "eggWhite": [
+      "Белок яичный",
+      [
+        "egg"
+      ]
+    ],
+    "salmon": [
+      "Горбуша",
+      [
+        "fish"
+      ]
+    ],
+    "shrimp": [
+      "Креветки",
+      [
+        "shellfish"
+      ]
+    ],
+    "squid": [
+      "Кальмар",
+      [
+        "shellfish",
+        "squid"
+      ]
+    ],
+    "bulgur": [
+      "Булгур",
+      [
+        "wheat",
+        "gluten",
+        "bulgur"
+      ]
+    ],
+    "turkeyMince": [
+      "Индейка, фарш",
+      [
+        "turkey",
+        "poultry",
+        "meat"
+      ]
+    ],
+    "mozzarella": [
+      "Сыр Моцарелла",
+      [
+        "dairy"
+      ]
+    ],
+    "ricotta": [
+      "Сыр Рикотта",
+      [
+        "dairy"
+      ]
+    ],
+    "adygei": [
+      "Сыр Адыгейский",
+      [
+        "dairy"
+      ]
+    ],
+    "curd5": [
+      "Творог 5%",
+      [
+        "dairy",
+        "curd"
+      ]
+    ],
+    "grainCurd": [
+      "Творог зернёный",
+      [
+        "dairy",
+        "curd"
+      ]
+    ],
+    "hamChicken": [
+      "Ветчина куриная",
+      [
+        "chicken",
+        "poultry",
+        "meat",
+        "labelCheck"
+      ]
+    ],
+    "chickenThigh": [
+      "Куриное бедро без кожи",
+      [
+        "chicken",
+        "poultry",
+        "meat"
+      ]
+    ],
+    "beefLiver": [
+      "Говяжья печень",
+      [
+        "beef",
+        "meat",
+        "liver"
+      ]
+    ],
+    "mackerel": [
+      "Скумбрия",
+      [
+        "fish"
+      ]
+    ],
+    "quinoa": [
+      "Киноа",
+      [
+        "quinoa"
+      ]
+    ],
+    "mushrooms": [
+      "Шампиньоны",
+      [
+        "mushroom"
+      ]
+    ],
+    "whiteBeans": [
+      "Фасоль белая (сухая)",
+      [
+        "legumes",
+        "greenBeans"
+      ]
+    ],
+    "tortilla": [
+      "Тортилья пшеничная",
+      [
+        "gluten",
+        "wheat"
+      ]
+    ],
+    "pork": [
+      "Свинина вырезка",
+      [
+        "pork",
+        "meat"
+      ]
+    ],
+    "beet": [
+      "Свёкла",
+      [
+        "beet"
+      ]
+    ],
+    "avocado": [
+      "Авокадо",
+      [
+        "avocado"
+      ]
+    ],
+    "chia": [
+      "Семена чиа",
+      [
+        "chia"
+      ]
+    ],
+    "dates": [
+      "Финики",
+      [
+        "dates"
+      ]
+    ],
+    "buckwheatFlour": [
+      "Мука гречневая",
+      [
+        "buckwheat"
+      ]
+    ],
+    "riceFlour": [
+      "Мука рисовая",
+      [
+        "rice"
+      ]
+    ],
+    "starch": [
+      "Крахмал картофельный",
+      [
+        "potato"
+      ]
+    ],
+    "cornGrits": [
+      "Кукурузная крупа",
+      [
+        "corn"
+      ]
+    ],
+    "cornTin": [
+      "Кукуруза консервированная",
+      [
+        "corn"
+      ]
+    ],
+    "greenPeas": [
+      "Горошек консервированный",
+      [
+        "legumes",
+        "peas"
+      ]
+    ],
+    "zucchini": [
+      "Кабачок",
+      [
+        "zucchini"
+      ]
+    ],
+    "eggplant": [
+      "Баклажан",
+      [
+        "eggplant"
+      ]
+    ],
+    "cauliflower": [
+      "Капуста цветная",
+      [
+        "cabbage"
+      ]
+    ],
+    "greenBeansV": [
+      "Фасоль стручковая",
+      [
+        "greenBeans"
+      ]
+    ],
+    "pearlBarley": [
+      "Перловка",
+      [
+        "barley",
+        "gluten"
+      ]
+    ],
+    "eggNoodles": [
+      "Лапша яичная",
+      [
+        "gluten",
+        "wheat",
+        "egg",
+        "pasta"
+      ]
+    ],
+    "riceNoodles": [
+      "Лапша рисовая",
+      [
+        "rice"
+      ]
+    ],
+    "pickles": [
+      "Огурцы солёные",
+      [
+        "cucumber",
+        "labelCheck"
+      ]
+    ],
+    "sauerkraut": [
+      "Капуста квашеная",
+      [
+        "cabbage"
+      ]
+    ],
+    "almondMilk": [
+      "Молоко миндальное",
+      [
+        "nuts"
+      ]
+    ],
+    "almond": [
+      "Миндаль",
+      [
+        "nuts"
+      ]
+    ],
+    "driedApricot": [
+      "Курага",
+      [
+        "apricot"
+      ]
+    ],
+    "prunes": [
+      "Чернослив",
+      [
+        "plum"
+      ]
+    ],
+    "herring": [
+      "Сельдь солёная",
+      [
+        "fish"
+      ]
+    ],
+    "salmonTin": [
+      "Горбуша консервированная",
+      [
+        "fish"
+      ]
+    ],
+    "processedCheese": [
+      "Сыр плавленый",
+      [
+        "dairy",
+        "labelCheck"
+      ]
+    ],
+    "greek0": [
+      "Греческий йогурт 0%",
+      [
+        "dairy"
+      ]
+    ],
+    "lettuce": [
+      "Салат листовой",
+      [
+        "lettuce"
+      ]
+    ],
+    "chineseCabbage": [
+      "Капуста пекинская",
+      [
+        "cabbage"
+      ]
+    ],
+    "seaweed": [
+      "Морская капуста",
+      [
+        "seaweed",
+        "labelCheck"
+      ]
+    ],
+    "crabSticks": [
+      "Крабовые палочки",
+      [
+        "fish",
+        "crab",
+        "shellfish",
+        "labelCheck"
+      ]
+    ],
+    "codLiver": [
+      "Печень трески",
+      [
+        "fish",
+        "liver"
+      ]
+    ],
+    "cherry": [
+      "Помидоры черри",
+      [
+        "tomato"
+      ]
+    ],
+    "greenOnion": [
+      "Лук зелёный",
+      [
+        "onion"
+      ]
+    ],
+    "redOnion": [
+      "Лук красный",
+      [
+        "onion"
+      ]
+    ],
+    "celery": [
+      "Сельдерей стебель",
+      [
+        "celery"
+      ]
+    ],
+    "sorrel": [
+      "Щавель",
+      [
+        "sorrel"
+      ]
+    ],
+    "olives": [
+      "Маслины чёрные",
+      [
+        "olives"
+      ]
+    ],
+    "cashew": [
+      "Кешью",
+      [
+        "nuts"
+      ]
+    ],
+    "pumpkinSeeds": [
+      "Семечки тыквенные",
+      [
+        "sunflowerSeeds"
+      ]
+    ],
+    "brynza": [
+      "Брынза",
+      [
+        "dairy"
+      ]
+    ],
+    "radish": [
+      "Редис",
+      [
+        "radish"
+      ]
+    ],
+    "parsley": [
+      "Петрушка",
+      [
+        "parsley"
+      ]
+    ],
+    "porkLoin": [
+      "Корейка свиная",
+      [
+        "pork",
+        "meat"
+      ]
+    ],
+    "parmesan": [
+      "Сыр Пармезан",
+      [
+        "dairy"
+      ]
+    ],
+    "soySauce": [
+      "Соевый соус",
+      [
+        "soy",
+        "gluten",
+        "wheat"
+      ]
+    ],
+    "porkBeefMince": [
+      "Фарш домашний (свинина и говядина)",
+      [
+        "pork",
+        "beef",
+        "meat"
+      ]
+    ],
+    "redPepper": [
+      "Перец болгарский красный",
+      [
+        "pepper"
+      ]
+    ],
+    "mandarin": [
+      "Мандарин",
+      [
+        "citrus"
+      ]
+    ],
+    "pomegranate": [
+      "Гранат",
+      [
+        "pomegranate"
+      ]
+    ],
+    "cocoa": [
+      "Какао-порошок",
+      [
+        "cocoa"
+      ]
+    ],
+    "spinach": [
+      "Шпинат",
+      [
+        "spinach"
+      ]
+    ],
+    "wholeBread": [
+      "Хлеб цельнозерновой",
+      [
+        "gluten",
+        "wheat"
+      ]
+    ],
+    "ryazhenka": [
+      "Ряженка 4%",
+      [
+        "dairy"
+      ]
+    ],
+    "cream10": [
+      "Сливки 10%",
+      [
+        "dairy"
+      ]
+    ],
+    "creamCheese": [
+      "Сыр творожный (Филадельфия)",
+      [
+        "dairy"
+      ]
+    ],
+    "batat": [
+      "Батат",
+      []
+    ],
+    "trout": [
+      "Форель",
+      [
+        "fish"
+      ]
+    ],
+    "suluguni": [
+      "Сыр Сулугуни",
+      [
+        "dairy"
+      ]
+    ],
+    "couscous": [
+      "Кускус",
+      [
+        "wheat",
+        "gluten"
+      ]
+    ],
+    "pear": [
+      "Груша",
+      []
+    ],
+    "cranberry": [
+      "Клюква",
+      [
+        "berries"
+      ]
+    ],
+    "cherryFruit": [
+      "Вишня",
+      [
+        "cherry",
+        "berries"
+      ]
+    ],
+    "leek": [
+      "Лук-порей",
+      [
+        "onion"
+      ]
+    ],
+    "borodinsky": [
+      "Хлеб Бородинский",
+      [
+        "rye",
+        "gluten",
+        "wheat"
+      ]
+    ],
+    "tahini": [
+      "Тахини",
+      [
+        "sesame"
+      ]
+    ],
+    "naturalYogurt": [
+      "Йогурт натуральный 2.5%",
+      [
+        "dairy"
+      ]
+    ],
+    "brussels": [
+      "Капуста брюссельская",
+      [
+        "cabbage"
+      ]
+    ],
+    "oatBran": [
+      "Отруби овсяные",
+      [
+        "oats",
+        "gluten"
+      ]
+    ]
+  },
+  "prices": {
+    "proteinBar": [
+      60,
+      140
+    ],
+    "proteinPudding": [
+      200,
+      155
+    ],
+    "proteinYogurt": [
+      250,
+      130
+    ],
+    "proteinCurd": [
+      250,
+      200
+    ],
+    "irbitYogurt": [
+      500,
+      149
+    ],
+    "skyr": [
+      150,
+      92
+    ],
+    "proteinDrink": [
+      250,
+      222
+    ],
+    "whey": [
+      900,
+      2200
+    ],
+    "eggWhite": [
+      500,
+      250
+    ],
+    "salmon": [
+      1000,
+      650
+    ],
+    "shrimp": [
+      500,
+      750
+    ],
+    "squid": [
+      500,
+      420
+    ],
+    "bulgur": [
+      450,
+      120
+    ],
+    "turkeyMince": [
+      400,
+      300
+    ],
+    "cocoa": [
+      100,
+      110
+    ],
+    "spinach": [
+      150,
+      140
+    ],
+    "wholeBread": [
+      300,
+      95
+    ],
+    "mozzarella": [
+      125,
+      120
+    ],
+    "ricotta": [
+      250,
+      190
+    ],
+    "adygei": [
+      300,
+      260
+    ],
+    "curd5": [
+      300,
+      180
+    ],
+    "grainCurd": [
+      350,
+      190
+    ],
+    "hamChicken": [
+      300,
+      190
+    ],
+    "chickenThigh": [
+      800,
+      420
+    ],
+    "beefLiver": [
+      600,
+      330
+    ],
+    "mackerel": [
+      600,
+      400
+    ],
+    "quinoa": [
+      350,
+      230
+    ],
+    "mushrooms": [
+      400,
+      170
+    ],
+    "whiteBeans": [
+      450,
+      160
+    ],
+    "tortilla": [
+      250,
+      140
+    ],
+    "pork": [
+      500,
+      330
+    ],
+    "beet": [
+      1000,
+      60
+    ],
+    "avocado": [
+      200,
+      120
+    ],
+    "chia": [
+      200,
+      150
+    ],
+    "dates": [
+      300,
+      180
+    ],
+    "buckwheatFlour": [
+      500,
+      120
+    ],
+    "riceFlour": [
+      500,
+      110
+    ],
+    "starch": [
+      400,
+      80
+    ],
+    "cornGrits": [
+      700,
+      80
+    ],
+    "cornTin": [
+      272,
+      110
+    ],
+    "greenPeas": [
+      240,
+      100
+    ],
+    "zucchini": [
+      1000,
+      160
+    ],
+    "eggplant": [
+      1000,
+      220
+    ],
+    "cauliflower": [
+      400,
+      160
+    ],
+    "greenBeansV": [
+      400,
+      170
+    ],
+    "pearlBarley": [
+      800,
+      60
+    ],
+    "eggNoodles": [
+      250,
+      110
+    ],
+    "riceNoodles": [
+      200,
+      120
+    ],
+    "pickles": [
+      680,
+      160
+    ],
+    "sauerkraut": [
+      500,
+      110
+    ],
+    "almondMilk": [
+      1000,
+      250
+    ],
+    "almond": [
+      150,
+      250
+    ],
+    "driedApricot": [
+      200,
+      180
+    ],
+    "prunes": [
+      200,
+      170
+    ],
+    "herring": [
+      250,
+      230
+    ],
+    "salmonTin": [
+      170,
+      210
+    ],
+    "processedCheese": [
+      200,
+      160
+    ],
+    "greek0": [
+      350,
+      150
+    ],
+    "lettuce": [
+      150,
+      110
+    ],
+    "chineseCabbage": [
+      1000,
+      120
+    ],
+    "seaweed": [
+      250,
+      110
+    ],
+    "crabSticks": [
+      200,
+      130
+    ],
+    "codLiver": [
+      190,
+      330
+    ],
+    "cherry": [
+      250,
+      170
+    ],
+    "greenOnion": [
+      100,
+      70
+    ],
+    "redOnion": [
+      1000,
+      90
+    ],
+    "celery": [
+      500,
+      190
+    ],
+    "sorrel": [
+      100,
+      90
+    ],
+    "olives": [
+      300,
+      170
+    ],
+    "cashew": [
+      150,
+      280
+    ],
+    "pumpkinSeeds": [
+      150,
+      160
+    ],
+    "brynza": [
+      250,
+      200
+    ],
+    "radish": [
+      200,
+      90
+    ],
+    "parsley": [
+      50,
+      60
+    ],
+    "porkLoin": [
+      800,
+      480
+    ],
+    "parmesan": [
+      150,
+      350
+    ],
+    "soySauce": [
+      150,
+      80
+    ],
+    "porkBeefMince": [
+      400,
+      250
+    ],
+    "redPepper": [
+      1000,
+      370
+    ],
+    "mandarin": [
+      1000,
+      180
+    ],
+    "pomegranate": [
+      1000,
+      250
+    ],
+    "ryazhenka": [
+      450,
+      85
+    ],
+    "cream10": [
+      200,
+      95
+    ],
+    "creamCheese": [
+      140,
+      190
+    ],
+    "batat": [
+      1000,
+      350
+    ],
+    "trout": [
+      500,
+      650
+    ],
+    "suluguni": [
+      300,
+      280
+    ],
+    "couscous": [
+      400,
+      140
+    ],
+    "pear": [
+      1000,
+      220
+    ],
+    "cranberry": [
+      300,
+      260
+    ],
+    "cherryFruit": [
+      300,
+      230
+    ],
+    "leek": [
+      300,
+      120
+    ],
+    "borodinsky": [
+      350,
+      75
+    ],
+    "tahini": [
+      300,
+      320
+    ],
+    "naturalYogurt": [
+      300,
+      85
+    ],
+    "brussels": [
+      400,
+      230
+    ],
+    "oatBran": [
+      200,
+      70
+    ],
+    "oats": [
+      500,
+      100
+    ],
+    "buckwheat": [
+      900,
+      120
+    ],
+    "rice": [
+      450,
+      170
+    ],
+    "millet": [
+      900,
+      130
+    ],
+    "semolina": [
+      800,
+      40
+    ],
+    "pasta": [
+      450,
+      70
+    ],
+    "flour": [
+      1000,
+      80
+    ],
+    "lentils": [
+      450,
+      133
+    ],
+    "greenLentils": [
+      400,
+      135
+    ],
+    "peas": [
+      800,
+      32
+    ],
+    "mung": [
+      450,
+      130
+    ],
+    "sesame": [
+      150,
+      116
+    ],
+    "oil": [
+      745,
+      220
+    ],
+    "tomatoPaste": [
+      270,
+      110
+    ],
+    "chickpeas": [
+      240,
+      70
+    ],
+    "beans": [
+      240,
+      110
+    ],
+    "tuna": [
+      135,
+      300
+    ],
+    "honey": [
+      500,
+      300
+    ],
+    "peanutPaste": [
+      340,
+      320
+    ],
+    "peanut": [
+      150,
+      100
+    ],
+    "walnut": [
+      200,
+      280
+    ],
+    "raisins": [
+      200,
+      160
+    ],
+    "bread": [
+      350,
+      80
+    ],
+    "lavash": [
+      300,
+      77
+    ],
+    "crispbread": [
+      170,
+      114
+    ],
+    "milk": [
+      930,
+      95
+    ],
+    "kefir": [
+      930,
+      90
+    ],
+    "curd": [
+      300,
+      170
+    ],
+    "sourCream": [
+      300,
+      72
+    ],
+    "yogurt": [
+      235,
+      95
+    ],
+    "butter": [
+      180,
+      190
+    ],
+    "cheese": [
+      190,
+      260
+    ],
+    "feta": [
+      200,
+      170
+    ],
+    "egg": [
+      550,
+      130
+    ],
+    "rawChicken": [
+      1000,
+      580
+    ],
+    "liver": [
+      490,
+      210
+    ],
+    "rawTurkey": [
+      500,
+      380
+    ],
+    "beef": [
+      1000,
+      1400
+    ],
+    "mince": [
+      400,
+      270
+    ],
+    "pollock": [
+      400,
+      400
+    ],
+    "rawCod": [
+      750,
+      1250
+    ],
+    "rawPotato": [
+      2000,
+      100
+    ],
+    "rawCarrot": [
+      1000,
+      70
+    ],
+    "onion": [
+      1000,
+      50
+    ],
+    "cabbage": [
+      1000,
+      66
+    ],
+    "tomato": [
+      1000,
+      240
+    ],
+    "cucumber": [
+      500,
+      100
+    ],
+    "pepper": [
+      1000,
+      370
+    ],
+    "pumpkin": [
+      1000,
+      120
+    ],
+    "garlic": [
+      100,
+      80
+    ],
+    "chili": [
+      100,
+      130
+    ],
+    "dill": [
+      50,
+      70
+    ],
+    "rawBroccoli": [
+      400,
+      210
+    ],
+    "apple": [
+      1000,
+      74
+    ],
+    "banana": [
+      1000,
+      200
+    ],
+    "orange": [
+      1000,
+      190
+    ],
+    "lemon": [
+      400,
+      100
+    ],
+    "berries": [
+      300,
+      330
+    ],
+    "tofu": [
+      250,
+      140
+    ],
+    "hummus": [
+      200,
+      150
+    ],
+    "oatMilk": [
+      1000,
+      150
+    ],
+    "soyMilk": [
+      1000,
+      170
+    ],
+    "edamame": [
+      300,
+      290
+    ],
+    "soyProtein": [
+      900,
+      1500
+    ]
+  },
+  "shopPrices": {
+    "auchan": {
+      "chickpeas": [
+        220,
+        146
+      ],
+      "beans": [
+        220,
+        77
+      ],
+      "lentils": [
+        450,
+        102
+      ],
+      "greenLentils": [
+        500,
+        60
+      ],
+      "peas": [
+        900,
+        62
+      ],
+      "hummus": [
+        200,
+        125
+      ],
+      "tofu": [
+        250,
+        112
+      ],
+      "mung": [
+        450,
+        126
+      ],
+      "oats": [
+        500,
+        51
+      ],
+      "rice": [
+        500,
+        90
+      ],
+      "buckwheat": [
+        900,
+        105
+      ],
+      "semolina": [
+        800,
+        52
+      ],
+      "pasta": [
+        450,
+        61
+      ],
+      "millet": [
+        900,
+        99
+      ],
+      "oil": [
+        920,
+        110
+      ],
+      "curd": [
+        200,
+        109
+      ],
+      "butter": [
+        180,
+        139
+      ],
+      "milk": [
+        950,
+        85
+      ],
+      "yogurt": [
+        300,
+        60
+      ],
+      "sourCream": [
+        300,
+        72
+      ],
+      "kefir": [
+        300,
+        29
+      ],
+      "cheese": [
+        200,
+        148
+      ],
+      "rawTurkey": [
+        1000,
+        469
+      ],
+      "beef": [
+        800,
+        550
+      ],
+      "mince": [
+        400,
+        221
+      ],
+      "liver": [
+        675,
+        157
+      ],
+      "soyMilk": [
+        1000,
+        118
+      ],
+      "rawPotato": [
+        2500,
+        160
+      ],
+      "rawCarrot": [
+        1000,
+        60
+      ],
+      "cucumber": [
+        1000,
+        139
+      ],
+      "rawBroccoli": [
+        400,
+        92
+      ],
+      "onion": [
+        2000,
+        100
+      ],
+      "egg": [
+        550,
+        74
+      ],
+      "pollock": [
+        1000,
+        331
+      ],
+      "apple": [
+        1000,
+        69
+      ],
+      "bread": [
+        400,
+        30
+      ]
+    },
+    "vkusvill": {
+      "proteinBar": [
+        60,
+        178
+      ],
+      "proteinPudding": [
+        200,
+        173
+      ],
+      "chickpeas": [
+        225,
+        185
+      ],
+      "beans": [
+        240,
+        230
+      ],
+      "lentils": [
+        450,
+        140
+      ],
+      "greenLentils": [
+        450,
+        165
+      ],
+      "peas": [
+        500,
+        78
+      ],
+      "tofu": [
+        250,
+        172
+      ],
+      "mung": [
+        400,
+        200
+      ],
+      "oats": [
+        400,
+        54
+      ],
+      "rice": [
+        500,
+        210
+      ],
+      "buckwheat": [
+        900,
+        93
+      ],
+      "millet": [
+        500,
+        48
+      ],
+      "oil": [
+        920,
+        216
+      ],
+      "butter": [
+        200,
+        265
+      ],
+      "milk": [
+        900,
+        100
+      ],
+      "yogurt": [
+        250,
+        118
+      ],
+      "sourCream": [
+        200,
+        94
+      ],
+      "cheese": [
+        200,
+        252
+      ],
+      "kefir": [
+        900,
+        115
+      ],
+      "feta": [
+        200,
+        257
+      ],
+      "rawChicken": [
+        1000,
+        676
+      ],
+      "rawTurkey": [
+        1000,
+        928
+      ],
+      "beef": [
+        400,
+        488
+      ],
+      "mince": [
+        360,
+        383
+      ],
+      "liver": [
+        500,
+        292
+      ],
+      "oatMilk": [
+        1000,
+        155
+      ],
+      "rawPotato": [
+        1000,
+        54
+      ],
+      "tomato": [
+        1000,
+        295
+      ],
+      "rawCarrot": [
+        1000,
+        62
+      ],
+      "cucumber": [
+        1000,
+        235
+      ],
+      "rawBroccoli": [
+        400,
+        235
+      ],
+      "pumpkin": [
+        1000,
+        98
+      ],
+      "onion": [
+        1000,
+        62
+      ],
+      "pepper": [
+        1000,
+        390
+      ],
+      "cabbage": [
+        1000,
+        58
+      ],
+      "dill": [
+        50,
+        85
+      ],
+      "garlic": [
+        100,
+        120
+      ],
+      "peanut": [
+        300,
+        157
+      ],
+      "walnut": [
+        300,
+        458
+      ],
+      "peanutPaste": [
+        340,
+        378
+      ],
+      "pollock": [
+        400,
+        495
+      ],
+      "rawCod": [
+        400,
+        625
+      ],
+      "tuna": [
+        140,
+        215
+      ],
+      "honey": [
+        500,
+        418
+      ],
+      "tomatoPaste": [
+        140,
+        66
+      ],
+      "raisins": [
+        150,
+        148
+      ],
+      "apple": [
+        1000,
+        180
+      ],
+      "banana": [
+        1000,
+        168
+      ],
+      "orange": [
+        1000,
+        194
+      ],
+      "lemon": [
+        1000,
+        240
+      ],
+      "flour": [
+        1000,
+        96
+      ],
+      "bread": [
+        400,
+        99
+      ],
+      "lavash": [
+        150,
+        74
+      ],
+      "egg": [
+        650,
+        155
+      ]
+    }
+  },
+  "buy": {
+    "chicken": [
+      "rawChicken",
+      1.33
+    ],
+    "potato": [
+      "rawPotato",
+      1.05
+    ],
+    "fish": [
+      "pollock",
+      1.25
+    ],
+    "cod": [
+      "rawCod",
+      1.25
+    ],
+    "turkey": [
+      "rawTurkey",
+      1.35
+    ],
+    "carrot": [
+      "rawCarrot",
+      1.05
+    ],
+    "broccoli": [
+      "rawBroccoli",
+      1
+    ]
+  },
+  "nutrients": {
+    "oats": {
+      "kcal": 352,
+      "protein_g": 12.3,
+      "fat_g": 6.2,
+      "carbs_g": 61.8
+    },
+    "apple": {
+      "kcal": 47,
+      "protein_g": 0.4,
+      "fat_g": 0.4,
+      "carbs_g": 9.8
+    },
+    "banana": {
+      "kcal": 96,
+      "protein_g": 1.5,
+      "fat_g": 0.2,
+      "carbs_g": 21
+    },
+    "curd": {
+      "kcal": 103,
+      "protein_g": 18,
+      "fat_g": 2,
+      "carbs_g": 3.3
+    },
+    "egg": {
+      "kcal": 157,
+      "protein_g": 12.7,
+      "fat_g": 11.5,
+      "carbs_g": 0.7
+    },
+    "potato": {
+      "kcal": 82,
+      "protein_g": 2,
+      "fat_g": 0.4,
+      "carbs_g": 16.7
+    },
+    "tomato": {
+      "kcal": 20,
+      "protein_g": 1.1,
+      "fat_g": 0.2,
+      "carbs_g": 3.7
+    },
+    "oil": {
+      "kcal": 898,
+      "protein_g": 0,
+      "fat_g": 99.8,
+      "carbs_g": 0
+    },
+    "chicken": {
+      "kcal": 137,
+      "protein_g": 29.8,
+      "fat_g": 1.8,
+      "carbs_g": 0.4
+    },
+    "rice": {
+      "kcal": 345,
+      "protein_g": 7.1,
+      "fat_g": 0.7,
+      "carbs_g": 77
+    },
+    "fish": {
+      "kcal": 80,
+      "protein_g": 17,
+      "fat_g": 1,
+      "carbs_g": 0
+    },
+    "cod": {
+      "kcal": 100,
+      "protein_g": 22,
+      "fat_g": 1,
+      "carbs_g": 0
+    },
+    "buckwheat": {
+      "kcal": 313,
+      "protein_g": 12.6,
+      "fat_g": 3.3,
+      "carbs_g": 62.1
+    },
+    "peanut": {
+      "kcal": 567,
+      "protein_g": 25.8,
+      "fat_g": 49.2,
+      "carbs_g": 16.1
+    },
+    "carrot": {
+      "kcal": 30,
+      "protein_g": 0.8,
+      "fat_g": 0.3,
+      "carbs_g": 5
+    },
+    "orange": {
+      "kcal": 43,
+      "protein_g": 0.9,
+      "fat_g": 0.2,
+      "carbs_g": 8.1
+    },
+    "cucumber": {
+      "kcal": 15,
+      "protein_g": 0.8,
+      "fat_g": 0.1,
+      "carbs_g": 2.8
+    },
+    "turkey": {
+      "kcal": 160,
+      "protein_g": 26,
+      "fat_g": 6,
+      "carbs_g": 0
+    },
+    "broccoli": {
+      "kcal": 35,
+      "protein_g": 2.4,
+      "fat_g": 0.4,
+      "carbs_g": 5.6
+    },
+    "semolina": {
+      "kcal": 360,
+      "protein_g": 11.6,
+      "fat_g": 1.4,
+      "carbs_g": 73.2
+    },
+    "butter": {
+      "kcal": 748,
+      "protein_g": 0.7,
+      "fat_g": 82.5,
+      "carbs_g": 0.8
+    },
+    "milk": {
+      "kcal": 52,
+      "protein_g": 2.8,
+      "fat_g": 2.5,
+      "carbs_g": 4.7
+    },
+    "yogurt": {
+      "kcal": 65,
+      "protein_g": 8,
+      "fat_g": 2,
+      "carbs_g": 4
+    },
+    "sourCream": {
+      "kcal": 115,
+      "protein_g": 3,
+      "fat_g": 10,
+      "carbs_g": 2.9
+    },
+    "cheese": {
+      "kcal": 352,
+      "protein_g": 26,
+      "fat_g": 26.8,
+      "carbs_g": 0
+    },
+    "flour": {
+      "kcal": 364,
+      "protein_g": 10.3,
+      "fat_g": 1,
+      "carbs_g": 76.3
+    },
+    "bread": {
+      "kcal": 242,
+      "protein_g": 8.1,
+      "fat_g": 1,
+      "carbs_g": 48.8
+    },
+    "pasta": {
+      "kcal": 350,
+      "protein_g": 13,
+      "fat_g": 1.5,
+      "carbs_g": 70
+    },
+    "millet": {
+      "kcal": 348,
+      "protein_g": 11.5,
+      "fat_g": 3.3,
+      "carbs_g": 66.5
+    },
+    "pumpkin": {
+      "kcal": 26,
+      "protein_g": 1,
+      "fat_g": 0.1,
+      "carbs_g": 6.5
+    },
+    "raisins": {
+      "kcal": 299,
+      "protein_g": 3.1,
+      "fat_g": 0.5,
+      "carbs_g": 79.2
+    },
+    "berries": {
+      "kcal": 63,
+      "protein_g": 1.4,
+      "fat_g": 0.4,
+      "carbs_g": 15.4
+    },
+    "onion": {
+      "kcal": 40,
+      "protein_g": 1.4,
+      "fat_g": 0,
+      "carbs_g": 8.2
+    },
+    "rawCarrot": {
+      "kcal": 32,
+      "protein_g": 1.3,
+      "fat_g": 0.1,
+      "carbs_g": 6.9
+    },
+    "rawPotato": {
+      "kcal": 77,
+      "protein_g": 2,
+      "fat_g": 0.4,
+      "carbs_g": 16.3
+    },
+    "chili": {
+      "kcal": 40,
+      "protein_g": 1.9,
+      "fat_g": 0.4,
+      "carbs_g": 8.8
+    },
+    "pepper": {
+      "kcal": 27,
+      "protein_g": 1,
+      "fat_g": 0.2,
+      "carbs_g": 5.3
+    },
+    "cabbage": {
+      "kcal": 25,
+      "protein_g": 1.3,
+      "fat_g": 0.1,
+      "carbs_g": 5.8
+    },
+    "tomatoPaste": {
+      "kcal": 82,
+      "protein_g": 4.3,
+      "fat_g": 0.5,
+      "carbs_g": 18.9
+    },
+    "lemon": {
+      "kcal": 29,
+      "protein_g": 1.1,
+      "fat_g": 0.3,
+      "carbs_g": 9.3
+    },
+    "dill": {
+      "kcal": 43,
+      "protein_g": 3.5,
+      "fat_g": 1.1,
+      "carbs_g": 7
+    },
+    "chickpeas": {
+      "kcal": 164,
+      "protein_g": 8.9,
+      "fat_g": 2.6,
+      "carbs_g": 27.4
+    },
+    "beans": {
+      "kcal": 124,
+      "protein_g": 8,
+      "fat_g": 1.1,
+      "carbs_g": 21.5
+    },
+    "lentils": {
+      "kcal": 314,
+      "protein_g": 24,
+      "fat_g": 1.5,
+      "carbs_g": 54
+    },
+    "greenLentils": {
+      "kcal": 352,
+      "protein_g": 24.6,
+      "fat_g": 1.1,
+      "carbs_g": 63.4
+    },
+    "peas": {
+      "kcal": 352,
+      "protein_g": 23.8,
+      "fat_g": 1.2,
+      "carbs_g": 63.7
+    },
+    "sesame": {
+      "kcal": 573,
+      "protein_g": 17.7,
+      "fat_g": 49.7,
+      "carbs_g": 23.4
+    },
+    "garlic": {
+      "kcal": 149,
+      "protein_g": 6.4,
+      "fat_g": 0.5,
+      "carbs_g": 33.1
+    },
+    "rawChicken": {
+      "kcal": 113,
+      "protein_g": 23.6,
+      "fat_g": 1.9,
+      "carbs_g": 0.4
+    },
+    "beef": {
+      "kcal": 158,
+      "protein_g": 22.2,
+      "fat_g": 7.1,
+      "carbs_g": 0
+    },
+    "mince": {
+      "kcal": 215,
+      "protein_g": 18.6,
+      "fat_g": 15,
+      "carbs_g": 0
+    },
+    "tuna": {
+      "kcal": 96,
+      "protein_g": 21,
+      "fat_g": 1,
+      "carbs_g": 0
+    },
+    "pollock": {
+      "kcal": 72,
+      "protein_g": 15.9,
+      "fat_g": 0.9,
+      "carbs_g": 0
+    },
+    "oatMilk": {
+      "kcal": 46,
+      "protein_g": 1,
+      "fat_g": 1.5,
+      "carbs_g": 7
+    },
+    "walnut": {
+      "kcal": 654,
+      "protein_g": 15.2,
+      "fat_g": 65.2,
+      "carbs_g": 7
+    },
+    "kefir": {
+      "kcal": 53,
+      "protein_g": 2.8,
+      "fat_g": 2.5,
+      "carbs_g": 3.9
+    },
+    "honey": {
+      "kcal": 329,
+      "protein_g": 0.8,
+      "fat_g": 0,
+      "carbs_g": 81.5
+    },
+    "hummus": {
+      "kcal": 166,
+      "protein_g": 7.9,
+      "fat_g": 9.6,
+      "carbs_g": 14.3
+    },
+    "crispbread": {
+      "kcal": 334,
+      "protein_g": 9.6,
+      "fat_g": 0.9,
+      "carbs_g": 80.4
+    },
+    "peanutPaste": {
+      "kcal": 598,
+      "protein_g": 22.2,
+      "fat_g": 51.4,
+      "carbs_g": 22.3
+    },
+    "tofu": {
+      "kcal": 78,
+      "protein_g": 9,
+      "fat_g": 4.2,
+      "carbs_g": 2.9
+    },
+    "lavash": {
+      "kcal": 275,
+      "protein_g": 9.1,
+      "fat_g": 1.2,
+      "carbs_g": 55.7
+    },
+    "edamame": {
+      "kcal": 121,
+      "protein_g": 11.9,
+      "fat_g": 5.2,
+      "carbs_g": 8.9
+    },
+    "soyMilk": {
+      "kcal": 54,
+      "protein_g": 3.3,
+      "fat_g": 1.8,
+      "carbs_g": 6.3
+    },
+    "feta": {
+      "kcal": 264,
+      "protein_g": 14.2,
+      "fat_g": 21.3,
+      "carbs_g": 4.1
+    },
+    "rawCod": {
+      "kcal": 82,
+      "protein_g": 17.8,
+      "fat_g": 0.7,
+      "carbs_g": 0
+    },
+    "rawTurkey": {
+      "kcal": 84,
+      "protein_g": 19.2,
+      "fat_g": 0.7,
+      "carbs_g": 0
+    },
+    "rawBroccoli": {
+      "kcal": 34,
+      "protein_g": 2.8,
+      "fat_g": 0.4,
+      "carbs_g": 6.6
+    },
+    "soyProtein": {
+      "kcal": 335,
+      "protein_g": 88.3,
+      "fat_g": 3.4,
+      "carbs_g": 0
+    },
+    "mung": {
+      "kcal": 347,
+      "protein_g": 23.9,
+      "fat_g": 1.1,
+      "carbs_g": 62.6
+    },
+    "liver": {
+      "kcal": 119,
+      "protein_g": 16.9,
+      "fat_g": 4.8,
+      "carbs_g": 0.7
+    },
+    "proteinBar": {
+      "kcal": 290,
+      "protein_g": 33,
+      "fat_g": 7.1,
+      "carbs_g": 5.8
+    },
+    "proteinPudding": {
+      "kcal": 78,
+      "protein_g": 10,
+      "fat_g": 1.5,
+      "carbs_g": 6.1
+    },
+    "proteinYogurt": {
+      "kcal": 61,
+      "protein_g": 8,
+      "fat_g": 0.1,
+      "carbs_g": 7.1
+    },
+    "irbitYogurt": {
+      "kcal": 64,
+      "protein_g": 5.7,
+      "fat_g": 2.5,
+      "carbs_g": 4.7
+    },
+    "proteinCurd": {
+      "kcal": 70,
+      "protein_g": 16,
+      "fat_g": 0,
+      "carbs_g": 1.5
+    },
+    "skyr": {
+      "kcal": 72,
+      "protein_g": 11,
+      "fat_g": 1.5,
+      "carbs_g": 3.7
+    },
+    "proteinDrink": {
+      "kcal": 60,
+      "protein_g": 12,
+      "fat_g": 0,
+      "carbs_g": 2.5
+    },
+    "whey": {
+      "kcal": 380,
+      "protein_g": 75,
+      "fat_g": 5,
+      "carbs_g": 10
+    },
+    "eggWhite": {
+      "kcal": 52,
+      "protein_g": 10.9,
+      "fat_g": 0.2,
+      "carbs_g": 0.7
+    },
+    "salmon": {
+      "kcal": 140,
+      "protein_g": 20.5,
+      "fat_g": 6.5,
+      "carbs_g": 0
+    },
+    "shrimp": {
+      "kcal": 85,
+      "protein_g": 18,
+      "fat_g": 1,
+      "carbs_g": 0
+    },
+    "squid": {
+      "kcal": 92,
+      "protein_g": 15.6,
+      "fat_g": 1.4,
+      "carbs_g": 3.1
+    },
+    "bulgur": {
+      "kcal": 342,
+      "protein_g": 12.3,
+      "fat_g": 1.3,
+      "carbs_g": 75.9
+    },
+    "turkeyMince": {
+      "kcal": 148,
+      "protein_g": 19.7,
+      "fat_g": 7.7,
+      "carbs_g": 0
+    },
+    "mozzarella": {
+      "kcal": 280,
+      "protein_g": 28,
+      "fat_g": 17,
+      "carbs_g": 3
+    },
+    "ricotta": {
+      "kcal": 138,
+      "protein_g": 11.4,
+      "fat_g": 7.9,
+      "carbs_g": 5.1
+    },
+    "adygei": {
+      "kcal": 240,
+      "protein_g": 18.5,
+      "fat_g": 14,
+      "carbs_g": 1.5
+    },
+    "curd5": {
+      "kcal": 121,
+      "protein_g": 17.2,
+      "fat_g": 5,
+      "carbs_g": 1.8
+    },
+    "grainCurd": {
+      "kcal": 81,
+      "protein_g": 10.4,
+      "fat_g": 2.3,
+      "carbs_g": 4.8
+    },
+    "hamChicken": {
+      "kcal": 100,
+      "protein_g": 15,
+      "fat_g": 4,
+      "carbs_g": 1
+    },
+    "chickenThigh": {
+      "kcal": 121,
+      "protein_g": 19.7,
+      "fat_g": 4.1,
+      "carbs_g": 0
+    },
+    "beefLiver": {
+      "kcal": 135,
+      "protein_g": 20.4,
+      "fat_g": 3.6,
+      "carbs_g": 3.9
+    },
+    "mackerel": {
+      "kcal": 205,
+      "protein_g": 18.6,
+      "fat_g": 13.9,
+      "carbs_g": 0
+    },
+    "quinoa": {
+      "kcal": 368,
+      "protein_g": 14.1,
+      "fat_g": 6.1,
+      "carbs_g": 64.2
+    },
+    "mushrooms": {
+      "kcal": 22,
+      "protein_g": 3.1,
+      "fat_g": 0.3,
+      "carbs_g": 3.3
+    },
+    "whiteBeans": {
+      "kcal": 333,
+      "protein_g": 23.4,
+      "fat_g": 0.8,
+      "carbs_g": 60.3
+    },
+    "tortilla": {
+      "kcal": 306,
+      "protein_g": 8.2,
+      "fat_g": 8,
+      "carbs_g": 49.4
+    },
+    "pork": {
+      "kcal": 120,
+      "protein_g": 20.6,
+      "fat_g": 3.5,
+      "carbs_g": 0
+    },
+    "beet": {
+      "kcal": 43,
+      "protein_g": 1.6,
+      "fat_g": 0.2,
+      "carbs_g": 9.6
+    },
+    "avocado": {
+      "kcal": 160,
+      "protein_g": 2,
+      "fat_g": 14.7,
+      "carbs_g": 1.8
+    },
+    "chia": {
+      "kcal": 486,
+      "protein_g": 16.5,
+      "fat_g": 30.7,
+      "carbs_g": 42.1
+    },
+    "dates": {
+      "kcal": 277,
+      "protein_g": 1.8,
+      "fat_g": 0.1,
+      "carbs_g": 75
+    },
+    "buckwheatFlour": {
+      "kcal": 335,
+      "protein_g": 12.6,
+      "fat_g": 3.1,
+      "carbs_g": 70.6
+    },
+    "riceFlour": {
+      "kcal": 366,
+      "protein_g": 5.9,
+      "fat_g": 1.4,
+      "carbs_g": 80.1
+    },
+    "starch": {
+      "kcal": 313,
+      "protein_g": 0.1,
+      "fat_g": 0,
+      "carbs_g": 78.5
+    },
+    "cornGrits": {
+      "kcal": 362,
+      "protein_g": 8.1,
+      "fat_g": 3.6,
+      "carbs_g": 76.9
+    },
+    "cornTin": {
+      "kcal": 67,
+      "protein_g": 2.3,
+      "fat_g": 1.2,
+      "carbs_g": 14.3
+    },
+    "greenPeas": {
+      "kcal": 69,
+      "protein_g": 4.4,
+      "fat_g": 0.3,
+      "carbs_g": 12.6
+    },
+    "zucchini": {
+      "kcal": 17,
+      "protein_g": 1.2,
+      "fat_g": 0.3,
+      "carbs_g": 3.1
+    },
+    "eggplant": {
+      "kcal": 25,
+      "protein_g": 1,
+      "fat_g": 0.2,
+      "carbs_g": 5.9
+    },
+    "cauliflower": {
+      "kcal": 25,
+      "protein_g": 1.9,
+      "fat_g": 0.3,
+      "carbs_g": 5
+    },
+    "greenBeansV": {
+      "kcal": 31,
+      "protein_g": 1.8,
+      "fat_g": 0.2,
+      "carbs_g": 7
+    },
+    "pearlBarley": {
+      "kcal": 320,
+      "protein_g": 9.3,
+      "fat_g": 1.1,
+      "carbs_g": 73.7
+    },
+    "eggNoodles": {
+      "kcal": 384,
+      "protein_g": 14.2,
+      "fat_g": 4.4,
+      "carbs_g": 71.3
+    },
+    "riceNoodles": {
+      "kcal": 364,
+      "protein_g": 6,
+      "fat_g": 0.6,
+      "carbs_g": 80.2
+    },
+    "pickles": {
+      "kcal": 12,
+      "protein_g": 0.5,
+      "fat_g": 0.3,
+      "carbs_g": 2.4
+    },
+    "sauerkraut": {
+      "kcal": 19,
+      "protein_g": 0.9,
+      "fat_g": 0.1,
+      "carbs_g": 4.3
+    },
+    "almondMilk": {
+      "kcal": 15,
+      "protein_g": 0.6,
+      "fat_g": 1.1,
+      "carbs_g": 0.6
+    },
+    "almond": {
+      "kcal": 645,
+      "protein_g": 18.6,
+      "fat_g": 57.7,
+      "carbs_g": 13
+    },
+    "driedApricot": {
+      "kcal": 241,
+      "protein_g": 3.4,
+      "fat_g": 0.5,
+      "carbs_g": 62.6
+    },
+    "prunes": {
+      "kcal": 240,
+      "protein_g": 2.2,
+      "fat_g": 0.4,
+      "carbs_g": 63.9
+    },
+    "herring": {
+      "kcal": 262,
+      "protein_g": 14.2,
+      "fat_g": 18,
+      "carbs_g": 9.6
+    },
+    "salmonTin": {
+      "kcal": 136,
+      "protein_g": 21,
+      "fat_g": 5,
+      "carbs_g": 0
+    },
+    "processedCheese": {
+      "kcal": 366,
+      "protein_g": 18.1,
+      "fat_g": 30.7,
+      "carbs_g": 4.8
+    },
+    "greek0": {
+      "kcal": 59,
+      "protein_g": 10.2,
+      "fat_g": 0.4,
+      "carbs_g": 3.6
+    },
+    "lettuce": {
+      "kcal": 15,
+      "protein_g": 1.4,
+      "fat_g": 0.1,
+      "carbs_g": 2.9
+    },
+    "chineseCabbage": {
+      "kcal": 16,
+      "protein_g": 1.2,
+      "fat_g": 0.2,
+      "carbs_g": 3.2
+    },
+    "seaweed": {
+      "kcal": 43,
+      "protein_g": 1.7,
+      "fat_g": 0.6,
+      "carbs_g": 9.6
+    },
+    "crabSticks": {
+      "kcal": 95,
+      "protein_g": 7.6,
+      "fat_g": 0.5,
+      "carbs_g": 15
+    },
+    "codLiver": {
+      "kcal": 613,
+      "protein_g": 4.2,
+      "fat_g": 65.7,
+      "carbs_g": 1.2
+    },
+    "cherry": {
+      "kcal": 18,
+      "protein_g": 0.9,
+      "fat_g": 0.2,
+      "carbs_g": 3.9
+    },
+    "greenOnion": {
+      "kcal": 32,
+      "protein_g": 1.8,
+      "fat_g": 0.2,
+      "carbs_g": 7.3
+    },
+    "redOnion": {
+      "kcal": 42,
+      "protein_g": 1.4,
+      "fat_g": 0,
+      "carbs_g": 9.1
+    },
+    "celery": {
+      "kcal": 16,
+      "protein_g": 0.7,
+      "fat_g": 0.2,
+      "carbs_g": 3
+    },
+    "sorrel": {
+      "kcal": 22,
+      "protein_g": 1.5,
+      "fat_g": 0.3,
+      "carbs_g": 2.9
+    },
+    "olives": {
+      "kcal": 115,
+      "protein_g": 0.8,
+      "fat_g": 10.7,
+      "carbs_g": 6.3
+    },
+    "cashew": {
+      "kcal": 553,
+      "protein_g": 18.2,
+      "fat_g": 43.9,
+      "carbs_g": 30.2
+    },
+    "pumpkinSeeds": {
+      "kcal": 559,
+      "protein_g": 30.2,
+      "fat_g": 49,
+      "carbs_g": 10.7
+    },
+    "brynza": {
+      "kcal": 260,
+      "protein_g": 17.9,
+      "fat_g": 20.1,
+      "carbs_g": 0
+    },
+    "radish": {
+      "kcal": 16,
+      "protein_g": 0.7,
+      "fat_g": 0.1,
+      "carbs_g": 3.4
+    },
+    "parsley": {
+      "kcal": 36,
+      "protein_g": 3,
+      "fat_g": 0.8,
+      "carbs_g": 6.3
+    },
+    "porkLoin": {
+      "kcal": 268,
+      "protein_g": 15,
+      "fat_g": 23,
+      "carbs_g": 0
+    },
+    "parmesan": {
+      "kcal": 392,
+      "protein_g": 35.8,
+      "fat_g": 25.8,
+      "carbs_g": 3.2
+    },
+    "soySauce": {
+      "kcal": 53,
+      "protein_g": 8.1,
+      "fat_g": 0.6,
+      "carbs_g": 4.9
+    },
+    "porkBeefMince": {
+      "kcal": 263,
+      "protein_g": 17.2,
+      "fat_g": 20,
+      "carbs_g": 0
+    },
+    "redPepper": {
+      "kcal": 31,
+      "protein_g": 1,
+      "fat_g": 0.3,
+      "carbs_g": 6
+    },
+    "mandarin": {
+      "kcal": 38,
+      "protein_g": 0.8,
+      "fat_g": 0.2,
+      "carbs_g": 7.5
+    },
+    "pomegranate": {
+      "kcal": 83,
+      "protein_g": 1.7,
+      "fat_g": 1.2,
+      "carbs_g": 18.7
+    },
+    "cocoa": {
+      "kcal": 228,
+      "protein_g": 19.6,
+      "fat_g": 13.7,
+      "carbs_g": 57.9
+    },
+    "spinach": {
+      "kcal": 23,
+      "protein_g": 2.9,
+      "fat_g": 0.4,
+      "carbs_g": 3.6
+    },
+    "wholeBread": {
+      "kcal": 250,
+      "protein_g": 13,
+      "fat_g": 3,
+      "carbs_g": 42
+    },
+    "ryazhenka": {
+      "kcal": 76,
+      "protein_g": 2.8,
+      "fat_g": 4,
+      "carbs_g": 4.2
+    },
+    "cream10": {
+      "kcal": 123,
+      "protein_g": 3.1,
+      "fat_g": 10.4,
+      "carbs_g": 4.7
+    },
+    "creamCheese": {
+      "kcal": 253,
+      "protein_g": 5.4,
+      "fat_g": 24,
+      "carbs_g": 3.5
+    },
+    "batat": {
+      "kcal": 86,
+      "protein_g": 1.6,
+      "fat_g": 0.1,
+      "carbs_g": 20.1
+    },
+    "trout": {
+      "kcal": 141,
+      "protein_g": 19.9,
+      "fat_g": 6.2,
+      "carbs_g": 0
+    },
+    "suluguni": {
+      "kcal": 290,
+      "protein_g": 20,
+      "fat_g": 24,
+      "carbs_g": 0
+    },
+    "couscous": {
+      "kcal": 376,
+      "protein_g": 12.8,
+      "fat_g": 0.6,
+      "carbs_g": 77.4
+    },
+    "pear": {
+      "kcal": 57,
+      "protein_g": 0.4,
+      "fat_g": 0.1,
+      "carbs_g": 15.2
+    },
+    "cranberry": {
+      "kcal": 46,
+      "protein_g": 0.5,
+      "fat_g": 0.1,
+      "carbs_g": 12
+    },
+    "cherryFruit": {
+      "kcal": 50,
+      "protein_g": 1,
+      "fat_g": 0.3,
+      "carbs_g": 12.2
+    },
+    "leek": {
+      "kcal": 61,
+      "protein_g": 1.5,
+      "fat_g": 0.3,
+      "carbs_g": 14.2
+    },
+    "borodinsky": {
+      "kcal": 207,
+      "protein_g": 6.7,
+      "fat_g": 1.2,
+      "carbs_g": 40.7
+    },
+    "tahini": {
+      "kcal": 595,
+      "protein_g": 17,
+      "fat_g": 53.8,
+      "carbs_g": 21.2
+    },
+    "naturalYogurt": {
+      "kcal": 60,
+      "protein_g": 4,
+      "fat_g": 2.5,
+      "carbs_g": 5.5
+    },
+    "brussels": {
+      "kcal": 43,
+      "protein_g": 3.4,
+      "fat_g": 0.3,
+      "carbs_g": 8.9
+    },
+    "oatBran": {
+      "kcal": 246,
+      "protein_g": 17.3,
+      "fat_g": 7,
+      "carbs_g": 66.2
+    }
+  },
+  "priceProvenance": {
+    "magnit": {
+      "checkedAt": "2026-11-26",
+      "source": "https://magnit.ru/",
+      "kind": "mixed historical observations and estimates"
+    },
+    "auchan": {
+      "checkedAt": "2026-11-27",
+      "source": "https://www.auchan.ru/",
+      "kind": "historical partial overrides; fallback to general estimate"
+    },
+    "vkusvill": {
+      "checkedAt": "2026-11-27",
+      "source": "https://vkusvill.ru/",
+      "kind": "historical partial overrides; fallback to general estimate"
+    },
+    "specificChecks": [
+      {
+        "shop": "vkusvill",
+        "id": "beans",
+        "checkedAt": "2026-12-27",
+        "source": "https://vkusvill.ru/goods/fasol-bondyuel-krasnaya-400-g-40581/",
+        "netGrams": 400,
+        "drainedGrams": 240,
+        "regularRub": 230,
+        "priceKind": "observed public non-loyalty price; regional availability not verified"
+      },
+      {
+        "shop": "vkusvill",
+        "id": "chickpeas",
+        "checkedAt": "2026-12-27",
+        "source": "https://vkusvill.ru/goods/nut-naturalnyy-konservirovannyy-84673/",
+        "netGrams": 375,
+        "drainedGrams": 225,
+        "regularRub": 185,
+        "priceKind": "observed public price; drained mass estimated at 60%"
+      },
+      {
+        "shop": "magnit",
+        "id": "cornTin",
+        "checkedAt": "2026-12-27",
+        "source": "https://vkusvill.ru/goods/kukuruza-sakharnaya-v-zernakh-16379/",
+        "netGrams": 340,
+        "drainedGrams": 272,
+        "priceKind": "conservative reference drained mass; historical estimated price unchanged"
+      },
+      {
+        "shop": "magnit",
+        "id": "greenPeas",
+        "checkedAt": "2026-12-27",
+        "source": "https://vkusvill.ru/goods/goroshek-zelenyy-konservirovannyy-16378/",
+        "netGrams": 400,
+        "drainedGrams": 240,
+        "priceKind": "conservative reference drained mass; historical estimated price unchanged"
+      }
+    ]
+  },
+  "restrictions": {
+    "terms": {
+      "dairy": "казеин[ау]?|казеинат[ау]?|сыворотк[аиу]|молок[оауе]|молочн(ое|ые|ый|ая|ых|ого|ую)|лактоз[аыуе]?|кефир[ау]?|сыр[аыу]?",
+      "curd": "творог[ау]?|творожн(ый|ое|ые)",
+      "butter": "сливочн(ый|ое|ые|ого)",
+      "egg": "яйц(а|о|у|ам|ами)?|яиц|яичн(ый|ые|ое)",
+      "gluten": "глютен[ау]?",
+      "wheat": "пшениц[аыуе]?|пшеничн(ый|ая|ое|ые)",
+      "oats": "овес|овса|овсян(ка|ку|ки|ая|ые|ую)|геркулес[а]?",
+      "nuts": "орех(и|ов|а|ам)?|миндал[ьяю]?|кешью|фундук[а]?|арахис[ау]?",
+      "walnut": "грецк(ий|ие|их|ого)",
+      "fish": "рыб[аыуе]?|рыбн(ый|ое|ая|ые)|минта[йя]|треск[аиу]|лосос[ья]|горбуш[аиу]|форел[ьи]|скумбри[яию]|сельд[ьи]",
+      "chicken": "куриц[аыуе]?|курин(ая|ое|ый|ые|ого|ую)|кур(у|ы|а)",
+      "turkey": "индейк[аиуе]|индюш(ка|ку|ки)",
+      "poultry": "птиц[аыуе]",
+      "meat": "мяс[оауе]|мясн(ое|ые|ого)",
+      "rice": "рис[ауе]?|рисов(ый|ая|ое|ые)",
+      "millet": "пшено|пшена|пшенн(ая|ые|ое|ую)",
+      "potato": "картоф(ель|еля|елю)|картошк[ауи]",
+      "broccoli": "брокколи",
+      "cucumber": "огур(ец|цы|цов|ца)",
+      "tomato": "помидор(ы|ов|а)?|томат(ы|ов|а)?",
+      "carrot": "морков[ьи]|морковк[ауи]",
+      "pumpkin": "тыкв[аыуе]",
+      "apple": "яблок(о|и|а|у)?|яблочн(ый|ые|ая)",
+      "banana": "банан(ы|ов|а)?",
+      "cherry": "вишн(я|ю|и)",
+      "sunflowerSeeds": "семеч(ки|ек)|подсолнечник[а]?|подсолнечн(ое|ые|ый)",
+      "soy": "соя|сою|сои|соев(ые|ый|ое|ая)",
+      "mushroom": "гриб(ы|ов|а)?",
+      "sesame": "кунжут[ау]?",
+      "shellfish": "кревет(ка|ки|ок)|ракообразные|морепродукт(ы|ов)?|моллюск(и|ов)?|миди(и|й)|устриц[аы]?",
+      "citrus": "цитрус(ы|овых)?|апельсин(ы|ов)?",
+      "buckwheat": "греч(а|ка|ку|ки|и|у)|гречнев(ая|ую|ые|ый)",
+      "pasta": "макарон(ы|ов)?|спагетти|лапш[аиу]|паст[ау]",
+      "lentils": "чечевиц[аыуе]",
+      "peas": "горох[ау]?|горошек|горошка",
+      "greenBeans": "фасол[ьи]|стручков(ая|ую|ой)",
+      "beef": "говядин[аыуе]?|говяж(ий|ье|ья|ьи)",
+      "chickpeas": "нут[ау]?",
+      "onion": "лук[ау]?",
+      "garlic": "чеснок[ау]?",
+      "pepper": "перец|перца|перцы|перцев",
+      "cabbage": "капуст[аыуе]",
+      "berries": "ягод[аыу]?",
+      "currant": "смородин[аыуе]",
+      "grape": "изюм[ау]?|виноград[ау]?",
+      "flour": "мук[аиу]",
+      "bread": "хлеб[ау]?",
+      "semolina": "манк[аиу]|манн(ая|ую|ой)",
+      "yogurt": "йогурт[ау]?",
+      "sourCream": "сметан[аыуе]",
+      "tuna": "тунец|тунца",
+      "dill": "укроп[ау]?",
+      "legumes": "бобов(ые|ых|ая|ый)",
+      "honey": "мед[ау]?|медов(ый|ая|ое)",
+      "rye": "рж(аной|аные|аная|ь)",
+      "tofu": "тофу",
+      "liver": "печен(ь|и|ью)|печенк[аиу]",
+      "hummus": "хумус[ау]?",
+      "walnutAny": "грецк(ий|ие)",
+      "proteinPowder": "протеин[ау]?|протеинов(ый|ые|ого)",
+      "whey": "протеин[ау]?|протеинов(ый|ые|ого)|сывороточн(ый|ого|ые)",
+      "squid": "кальмар(ы|ов|а)?",
+      "bulgur": "булгур[ау]?",
+      "quinoa": "киноа",
+      "pork": "свинин[аыуе]?|свин(ой|ая|ое|ые)",
+      "beet": "свекл[аыуе]|свекольн(ый|ая|ые)",
+      "avocado": "авокадо",
+      "chia": "чиа",
+      "dates": "финик(и|ов)?",
+      "corn": "кукуруз[аыуе]|кукурузн(ая|ые|ый|ую)",
+      "zucchini": "кабач(ок|ки|ков|ка)",
+      "eggplant": "баклажан(ы|ов|а)?",
+      "barley": "перлов(ка|ки|ку|ая)|ячмен[ья]",
+      "celery": "сельдере[йя]",
+      "pomegranate": "гранат(ы|ов|а)?",
+      "crab": "краб(ы|ов)?|крабов(ые|ых)",
+      "olives": "маслин(ы|а)?|оливк(и|а)",
+      "sorrel": "щавел[ья]",
+      "radish": "редис[ак]?",
+      "lettuce": "салат(а)?",
+      "seaweed": "ламинари[яи]",
+      "apricot": "кураг[аиу]|абрикос(ы|ов)?",
+      "plum": "чернослив[а]?|слив[аыу]",
+      "cocoa": "какао",
+      "mustard": "горчиц[аыу]",
+      "gelatin": "желатин[а]?",
+      "animalCollagen": "коллаген[ау]?",
+      "spinach": "шпинат[ау]?"
+    },
+    "absent": "клубник[аиу]?|земляник[аиу]?|малин[аыу]|черник[аиу]|голубик[аиу]|ежевик[аиу]|киви|ананас(ы|ов)?|манго|персик(и|ов)?|хурм[аыу]|дын[яиюь]|арбуз(ы|ов|а)?|шоколад[ау]?|кофе|чай|баранин[аыу]|утк[аиу]|кролик[а]?|алкогол[ья]|вино|пиво|ваниль|корица|имбир[ья]|мак[а]?|лен|льна|кедров(ые|ых)|фисташк(и|ек)|пекан|кокос[а]?"
+  }
+}

@@ -165,8 +165,8 @@ def test_one_list_of_undone_things(client, seeded, monkeypatch):
 def test_a_finished_day_is_silent(client, seeded):
     tg_id, h = someone(client)
     settled(client, tg_id)
+    # Only daily reminders are under test: the independently scheduled Sunday recap is allowed.
     cfg = client.get("/api/reminders", headers=h).json()
-    # This tests the completed day's reminders, not the independent Sunday recap.
     client.put("/api/reminders", headers=h, json={**cfg, "meals": False, "workout": False, "checkin": False, "weekly": False})
     for _ in range(3):
         client.post("/api/water", headers=h, json={"delta_ml": 1000})

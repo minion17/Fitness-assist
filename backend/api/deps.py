@@ -1,5 +1,5 @@
 """Shared request dependencies."""
-from fastapi import Header, HTTPException, Request
+from fastapi import Depends, Header, HTTPException, Request
 from datetime import datetime, timezone
 
 from sqlalchemy import select
@@ -9,11 +9,11 @@ from backend.core import clock
 from backend.core.config import settings
 from backend.core.dev_auth import dev_user
 from backend.core.telegram_auth import InitDataError, validate_init_data
-from backend.database.db import AsyncSession
+from backend.database.db import AsyncSession, get_session
 from backend.database.models import User, Visit
 
 
-def telegram_user(request: Request, authorization: str = Header(default=""), x_timezone: str = Header(default="")) -> dict:
+def authenticated_telegram_user(request: Request, authorization: str = Header(default=""), x_timezone: str = Header(default="")) -> dict:
     """Mini App sends `Authorization: tma <initData>`."""
     scheme, _, init_data = authorization.partition(" ")
     if scheme.lower() != "tma":
@@ -33,9 +33,31 @@ def telegram_user(request: Request, authorization: str = Header(default=""), x_t
     return {**data["user"], "tz": x_timezone}  # the phone's zone (unverified, only used if it is a real zone name)
 
 
-def optional_telegram_user(request: Request, authorization: str = Header(default="")) -> dict | None:
-    """Like telegram_user, but anonymous requests are allowed (public endpoints)."""
-    return telegram_user(request, authorization, "") if authorization else None
+async def require_current_consent(tg: dict, session: AsyncSession) -> None:
+    from backend.api import legal
+
+    if not legal.ready():
+        return  # legacy/dev until operator publishes; REQUIRE_LEGAL_DOCUMENTS is the launch gate
+    user = await session.scalar(select(User).where(User.telegram_id == tg["id"]))
+    if user is None or not legal.agreed(user):
+        raise HTTPException(403, "Требуется согласие с актуальными документами Nextly")
+
+
+async def telegram_user(tg: dict = Depends(authenticated_telegram_user),
+                        session: AsyncSession = Depends(get_session)) -> dict:
+    """Default for personal APIs; auth/consent/export/deletion explicitly use raw verified identity."""
+    await require_current_consent(tg, session)
+    return tg
+
+
+async def optional_telegram_user(request: Request, authorization: str = Header(default=""),
+                                 session: AsyncSession = Depends(get_session)) -> dict | None:
+    """Anonymous catalog remains public; authenticated requests may expose private entries."""
+    if not authorization:
+        return None
+    tg = authenticated_telegram_user(request, authorization, "")
+    await require_current_consent(tg, session)
+    return tg
 
 
 async def get_or_create_user(tg: dict, session: AsyncSession) -> User:
@@ -49,7 +71,9 @@ async def get_or_create_user(tg: dict, session: AsyncSession) -> User:
     if clock.valid(tg.get("tz")):
         user.device_tz = tg["tz"]
     await session.flush()  # a new user needs its id for the visit
-    await session.execute(insert(Visit).values(user_id=user.id, day=datetime.now(timezone.utc).date()).on_conflict_do_nothing())
+    from backend.api import legal
+    if not legal.ready() or legal.agreed(user):
+        await session.execute(insert(Visit).values(user_id=user.id, day=datetime.now(timezone.utc).date()).on_conflict_do_nothing())
     await session.commit()
     await session.refresh(user)
     clock.use_tz(user.device_tz)  # this request's "today" is the user's

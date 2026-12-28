@@ -1,116 +1,15 @@
+import core from '../../content/recipes/meal_catalog_core.json'
 import basics from '../../content/products/basics_ru.json'
 import staples from '../../content/products/products.json'
 
+export const MEAL_CATALOG_VERSION=core.version
 const products = [...basics, ...staples]
-const names: Record<string, [string, string[]]> = {
- oats: ['Хлопья овсяные Геркулес', ['oats', 'gluten']], apple: ['Яблоко', ['apple']], banana: ['Банан', ['banana']],
- curd: ['Творог 2%', ['dairy']], egg: ['Яйцо куриное С0', ['egg']], potato: ['Картофель отварной в мундире', ['potato']],
- tomato: ['Помидор', ['tomato']], oil: ['Масло оливковое', []], chicken: ['Куриное филе отварное', ['chicken', 'poultry', 'meat']],
- rice: ['Рис басмати', ['rice']], fish: ['Минтай запечённый', ['fish']], cod: ['Треска запечённая', ['fish']],
- buckwheat: ['Гречка', ['buckwheat']], peanut: ['Арахис', ['nuts', 'legumes']], carrot: ['Морковь варёная', ['carrot']], orange: ['Апельсин', ['citrus']],
- cucumber: ['Огурец', ['cucumber']], turkey: ['Индейка запечённая', ['turkey', 'poultry', 'meat']], broccoli: ['Капуста брокколи на пару', ['broccoli']],
- semolina: ['Манка', ['wheat', 'gluten']], butter: ['Масло сливочное 82.5%', ['dairy', 'butter']],
- milk: ['Молоко 2.5%', ['dairy']], yogurt: ['Греческий йогурт 2%', ['dairy']],
- sourCream: ['Сметана 10%', ['dairy']], cheese: ['Сыр Голландский', ['dairy']],
- flour: ['Мука пшеничная', ['gluten', 'wheat']], bread: ['Хлеб пшеничный (ломтик)', ['gluten', 'wheat']],
- pasta: ['Макароны т/с', ['gluten', 'wheat']], millet: ['Пшено', ['millet']],
- pumpkin: ['Тыква', ['pumpkin']], raisins: ['Изюм', ['grape']], berries: ['Смородина чёрная', ['berries', 'currant']],
- onion: ['Лук репчатый', ['onion']], rawCarrot: ['Морковь', ['carrot']], rawPotato: ['Картофель', ['potato']],
- chili: ['Перец чили', ['pepper']], pepper: ['Перец болгарский жёлтый', ['pepper']], cabbage: ['Капуста белокочанная', ['cabbage']],
- tomatoPaste: ['Томатная паста', ['tomato']], lemon: ['Лимон', ['citrus']], dill: ['Укроп', ['dill']],
- chickpeas: ['Нут варёный', ['legumes', 'chickpeas']], beans: ['Фасоль красная консервированная', ['legumes', 'greenBeans']],
- lentils: ['Чечевица красная', ['legumes', 'lentils']], greenLentils: ['Чечевица зелёная (сухая)', ['legumes', 'lentils']],
- peas: ['Горох сухой', ['legumes', 'peas']], sesame: ['Кунжут', ['sesame']], garlic: ['Чеснок', ['garlic']],
- rawChicken: ['Куриная грудка', ['chicken', 'poultry', 'meat']], beef: ['Говядина постная', ['beef', 'meat']],
- mince: ['Говяжий фарш 15% жира', ['beef', 'meat']], tuna: ['Тунец в с/с', ['fish', 'tuna']],
- pollock: ['Минтай', ['fish']], oatMilk: ['Молоко овсяное', ['oats', 'gluten']],
- walnut: ['Грецкий орех', ['nuts', 'walnut']], kefir: ['Кефир 2.5%', ['dairy']], honey: ['Мёд натуральный', ['honey']],
- hummus: ['Хумус', ['legumes', 'chickpeas', 'sesame']], crispbread: ['Хлебцы ржаные', ['rye', 'gluten']],
- peanutPaste: ['Арахисовая паста', ['nuts', 'legumes']], tofu: ['Тофу', ['soy', 'legumes']],
- lavash: ['Лаваш', ['gluten', 'wheat']], edamame: ['Эдамаме', ['soy', 'legumes']], soyMilk: ['Молоко соевое', ['soy']],
- feta: ['Сыр Фета', ['dairy']], rawCod: ['Треска', ['fish']], rawTurkey: ['Индейка филе', ['turkey', 'poultry', 'meat']],
- rawBroccoli: ['Брокколи', ['broccoli']], soyProtein: ['Протеин соевый', ['soy', 'proteinPowder']], mung: ['Маш', ['legumes']], liver: ['Куриная печень', ['chicken', 'poultry', 'meat', 'liver']],
- // ready high-protein snacks; «proteinSnack»: preferred when the user asks for protein snacks
- proteinBar: ['Протеиновый батончик без сахара', ['dairy', 'proteinSnack']], proteinPudding: ['Пудинг протеиновый', ['dairy', 'proteinSnack']],
- proteinYogurt: ['Йогурт высокобелковый', ['dairy', 'proteinSnack']],
- irbitYogurt: ['Йогурт Ирбитский с коллагеном 2,5%', ['dairy', 'proteinSnack']], proteinCurd: ['Продукт творожный высокобелковый 0%', ['dairy', 'proteinSnack']],
- skyr: ['Скир исландский 1,5%', ['dairy', 'proteinSnack']], proteinDrink: ['Напиток кисломолочный высокобелковый', ['dairy', 'proteinSnack']],
- // high-protein cooking; whey isn't «proteinPowder» (that one is kept for vegans), it's an ordinary dairy product here
- whey: ['Протеин сывороточный', ['dairy', 'whey']], eggWhite: ['Белок яичный', ['egg']],
- salmon: ['Горбуша', ['fish']], shrimp: ['Креветки', ['shellfish']], squid: ['Кальмар', ['shellfish', 'squid']],
- bulgur: ['Булгур', ['wheat', 'gluten', 'bulgur']], turkeyMince: ['Индейка, фарш', ['turkey', 'poultry', 'meat']],
- mozzarella: ['Сыр Моцарелла', ['dairy']], ricotta: ['Сыр Рикотта', ['dairy']], adygei: ['Сыр Адыгейский', ['dairy']],
- curd5: ['Творог 5%', ['dairy', 'curd']], grainCurd: ['Творог зернёный', ['dairy', 'curd']], hamChicken: ['Ветчина куриная', ['chicken', 'poultry', 'meat']],
- chickenThigh: ['Куриное бедро без кожи', ['chicken', 'poultry', 'meat']], beefLiver: ['Говяжья печень', ['beef', 'meat', 'liver']],
- mackerel: ['Скумбрия', ['fish']], quinoa: ['Киноа', ['quinoa']], mushrooms: ['Шампиньоны', ['mushroom']],
- whiteBeans: ['Фасоль белая (сухая)', ['legumes', 'greenBeans']], tortilla: ['Тортилья пшеничная', ['gluten', 'wheat']],
- // everyday Russian cooking, gluten- and dairy-free swaps, vegetables for volume (December 2026)
- pork: ['Свинина вырезка', ['pork', 'meat']], beet: ['Свёкла', ['beet']], avocado: ['Авокадо', ['avocado']], chia: ['Семена чиа', ['chia']],
- dates: ['Финики', ['dates']], buckwheatFlour: ['Мука гречневая', ['buckwheat']], riceFlour: ['Мука рисовая', ['rice']],
- starch: ['Крахмал картофельный', ['potato']], cornGrits: ['Кукурузная крупа', ['corn']], cornTin: ['Кукуруза консервированная', ['corn']],
- greenPeas: ['Горошек консервированный', ['legumes', 'peas']], zucchini: ['Кабачок', ['zucchini']], eggplant: ['Баклажан', ['eggplant']],
- cauliflower: ['Капуста цветная', ['cabbage']], greenBeansV: ['Фасоль стручковая', ['greenBeans']], pearlBarley: ['Перловка', ['barley', 'gluten']],
- eggNoodles: ['Лапша яичная', ['gluten', 'wheat', 'egg', 'pasta']], riceNoodles: ['Лапша рисовая', ['rice']], pickles: ['Огурцы солёные', ['cucumber']],
- sauerkraut: ['Капуста квашеная', ['cabbage']], almondMilk: ['Молоко миндальное', ['nuts']], almond: ['Миндаль', ['nuts']],
- driedApricot: ['Курага', ['apricot']], prunes: ['Чернослив', ['plum']], herring: ['Сельдь солёная', ['fish']],
- salmonTin: ['Горбуша консервированная', ['fish']], processedCheese: ['Сыр плавленый', ['dairy']], greek0: ['Греческий йогурт 0%', ['dairy']],
- // salads, soups, pork (December 2026, second batch)
- lettuce: ['Салат листовой', ['lettuce']], chineseCabbage: ['Капуста пекинская', ['cabbage']], seaweed: ['Морская капуста', ['seaweed']],
- crabSticks: ['Крабовые палочки', ['fish', 'crab']], codLiver: ['Печень трески', ['fish']], cherry: ['Помидоры черри', ['tomato']],
- greenOnion: ['Лук зелёный', ['onion']], redOnion: ['Лук красный', ['onion']], celery: ['Сельдерей стебель', ['celery']], sorrel: ['Щавель', ['sorrel']],
- olives: ['Маслины чёрные', ['olives']], cashew: ['Кешью', ['nuts']], pumpkinSeeds: ['Семечки тыквенные', ['sunflowerSeeds']], // «семечки» in restrictions covers them
- brynza: ['Брынза', ['dairy']], radish: ['Редис', ['radish']], parsley: ['Петрушка', ['parsley']], porkLoin: ['Корейка свиная', ['pork', 'meat']],
- parmesan: ['Сыр Пармезан', ['dairy']], soySauce: ['Соевый соус', ['soy', 'gluten', 'wheat']], porkBeefMince: ['Фарш домашний (свинина и говядина)', ['pork', 'beef', 'meat']],
- redPepper: ['Перец болгарский красный', ['pepper']], mandarin: ['Мандарин', ['citrus']], pomegranate: ['Гранат', ['pomegranate']],
- cocoa: ['Какао-порошок', ['cocoa']], spinach: ['Шпинат', ['spinach']], wholeBread: ['Хлеб цельнозерновой', ['gluten', 'wheat']],
- // the recipe batch of December 2026: ryazhenka, cream, trout, batat, couscous, pear and more
- ryazhenka: ['Ряженка 4%', ['dairy']], cream10: ['Сливки 10%', ['dairy']], creamCheese: ['Сыр творожный (Филадельфия)', ['dairy']], batat: ['Батат', []], trout: ['Форель', ['fish']], suluguni: ['Сыр Сулугуни', ['dairy']], couscous: ['Кускус', ['wheat', 'gluten']], pear: ['Груша', []], cranberry: ['Клюква', ['berries']], cherryFruit: ['Вишня', ['cherry', 'berries']], leek: ['Лук-порей', ['onion']], borodinsky: ['Хлеб Бородинский', ['rye', 'gluten', 'wheat']], tahini: ['Тахини', ['sesame']], naturalYogurt: ['Йогурт натуральный 2.5%', ['dairy']], brussels: ['Капуста брюссельская', ['cabbage']], oatBran: ['Отруби овсяные', ['oats', 'gluten']],
-}
+const names = core.names as unknown as Record<string,[string,string[]]>
 /** What a pack costs and weighs (grams; drained weight for tins), from magnit.ru in November 2026: the regular price
  * without promotions, an ordinary brand. soyProtein and edamame aren't sold there (ozon / VkusVill). Ingredients weighed
  * cooked have no price of their own: they are bought raw (BUY). Check again every few months. */
-export const PRICES_AS_OF = '2026-11-26' // magnit.ru, the day the prices were taken
-const PRICES: Record<string, [number, number]> = {
- // groceries
- proteinBar: [60, 140], proteinPudding: [200, 155], proteinYogurt: [250, 130], // Bombbar, Hyper, Neo High Protein
- proteinCurd: [250, 200], // Exponenta, without the promotion
- // not at «Магнит»: Ирбитский from Yandex Lavka (regular price), skyr and the High-Pro drink from VkusVill
- irbitYogurt: [500, 149], skyr: [150, 92], proteinDrink: [250, 222],
- // shortcut: estimated regular prices (December 2026), not read off magnit.ru like the rest; check them on the next price pass
- whey: [900, 2200], eggWhite: [500, 250], salmon: [1000, 650], shrimp: [500, 750], squid: [500, 420], bulgur: [450, 120],
- turkeyMince: [400, 300], cocoa: [100, 110], spinach: [150, 140], wholeBread: [300, 95],
- mozzarella: [125, 120], ricotta: [250, 190], adygei: [300, 260], curd5: [300, 180], grainCurd: [350, 190], hamChicken: [300, 190],
- chickenThigh: [800, 420], beefLiver: [600, 330], mackerel: [600, 400], quinoa: [350, 230], mushrooms: [400, 170],
- whiteBeans: [450, 160], tortilla: [250, 140],
- pork: [500, 330], beet: [1000, 60], avocado: [200, 120], chia: [200, 150], dates: [300, 180], buckwheatFlour: [500, 120], riceFlour: [500, 110],
- starch: [400, 80], cornGrits: [700, 80], cornTin: [340, 110], greenPeas: [400, 100], zucchini: [1000, 160], eggplant: [1000, 220],
- cauliflower: [400, 160], greenBeansV: [400, 170], pearlBarley: [800, 60], eggNoodles: [250, 110], riceNoodles: [200, 120], pickles: [680, 160],
- sauerkraut: [500, 110], almondMilk: [1000, 250], almond: [150, 250], driedApricot: [200, 180], prunes: [200, 170], herring: [250, 230],
- salmonTin: [245, 210], processedCheese: [200, 160], greek0: [350, 150],
- lettuce: [150, 110], chineseCabbage: [1000, 120], seaweed: [250, 110], crabSticks: [200, 130], codLiver: [190, 330], cherry: [250, 170],
- greenOnion: [100, 70], redOnion: [1000, 90], celery: [500, 190], sorrel: [100, 90], olives: [300, 170], cashew: [150, 280], pumpkinSeeds: [150, 160],
- brynza: [250, 200], radish: [200, 90], parsley: [50, 60], porkLoin: [800, 480], parmesan: [150, 350], soySauce: [150, 80], porkBeefMince: [400, 250],
- redPepper: [1000, 370], mandarin: [1000, 180], pomegranate: [1000, 250],
- // shortcut: estimated regular prices for the December 2026 recipe batch, not read off a shop's site; check them on the next price pass
- ryazhenka: [450, 85], cream10: [200, 95], creamCheese: [140, 190], batat: [1000, 350], trout: [500, 650], suluguni: [300, 280], couscous: [400, 140], pear: [1000, 220], cranberry: [300, 260], cherryFruit: [300, 230], leek: [300, 120], borodinsky: [350, 75], tahini: [300, 320], naturalYogurt: [300, 85], brussels: [400, 230], oatBran: [200, 70],
- oats: [500, 100], buckwheat: [900, 120], rice: [450, 170], millet: [900, 130], semolina: [800, 40], pasta: [450, 70],
- flour: [1000, 80], lentils: [450, 133], greenLentils: [400, 135], peas: [800, 32], mung: [450, 130], sesame: [150, 116],
- oil: [745, 220], tomatoPaste: [270, 110], chickpeas: [240, 70], beans: [240, 110], tuna: [135, 300], honey: [500, 300],
- peanutPaste: [340, 320], peanut: [150, 100], walnut: [200, 280], raisins: [200, 160],
- // bread
- bread: [350, 80], lavash: [300, 77], crispbread: [170, 114],
- // dairy and eggs
- milk: [930, 95], kefir: [930, 90], curd: [300, 170], sourCream: [300, 72], yogurt: [235, 95], butter: [180, 190],
- cheese: [190, 260], feta: [200, 170], egg: [550, 130],
- // meat and fish, raw
- rawChicken: [1000, 580], liver: [490, 210], rawTurkey: [500, 380], beef: [1000, 1400], mince: [400, 270], pollock: [400, 400], rawCod: [750, 1250],
- // vegetables, fruit, herbs (loose ones per kilo)
- rawPotato: [2000, 100], rawCarrot: [1000, 70], onion: [1000, 50], cabbage: [1000, 66], tomato: [1000, 240], cucumber: [500, 100],
- pepper: [1000, 370], pumpkin: [1000, 120], garlic: [100, 80], chili: [100, 130], dill: [50, 70], rawBroccoli: [400, 210],
- apple: [1000, 74], banana: [1000, 200], orange: [1000, 190], lemon: [400, 100], berries: [300, 330],
- // plant-based
- tofu: [250, 140], hummus: [200, 150], oatMilk: [1000, 150], soyMilk: [1000, 170], edamame: [300, 290], soyProtein: [900, 1500],
-}
+export const PRICES_AS_OF = core.priceProvenance.magnit.checkedAt // magnit.ru, the day the prices were taken
+const PRICES = core.prices as unknown as Record<string,[number,number]>
 /** Other chains (regular prices): what the plan is costed by when the user picks the shop. A product
  * missing here costs as at «Магнит». Auchan's from its product pages as search engines show them, VkusVill's from its site. */
 export type Shop = 'magnit' | 'auchan' | 'vkusvill'
@@ -125,35 +24,22 @@ export const SEARCH_SITES = {
 } as const
 export type SearchSite = keyof typeof SEARCH_SITES
 export const shopSearch = (site: SearchSite, product: string) => SEARCH_SITES[site][1] + encodeURIComponent(product)
-export const SHOP_PRICES_AS_OF = '2026-11-27' // auchan.ru, vkusvill.ru
+export const SHOP_PRICES_AS_OF = core.priceProvenance.auchan.checkedAt // auchan.ru, vkusvill.ru
 /** When a shop's prices were taken, and whether they're old enough (2+ months) that the plan's sum may be low. */
 export function pricesAge(shop: Shop = 'magnit', now = new Date()): { date: string; stale: boolean } {
   const at = new Date(`${shop === 'magnit' ? PRICES_AS_OF : SHOP_PRICES_AS_OF}T12:00`)
   return { date: at.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }), stale: now.getTime() - at.getTime() > 60 * 864e5 }
 }
-const SHOP_PRICES: Record<Exclude<Shop, 'magnit'>, Record<string, [number, number]>> = {
- auchan: {
-  chickpeas: [400, 146], beans: [400, 77], lentils: [450, 102], greenLentils: [500, 60], peas: [900, 62], hummus: [200, 125], tofu: [250, 112],
-  mung: [450, 126], oats: [500, 51], rice: [500, 90], buckwheat: [900, 105], semolina: [800, 52], pasta: [450, 61], millet: [900, 99],
-  oil: [920, 110], curd: [200, 109], butter: [180, 139], milk: [950, 85], yogurt: [300, 60], sourCream: [300, 72], kefir: [300, 29],
-  cheese: [200, 148], rawTurkey: [1000, 469], beef: [800, 550], mince: [400, 221], liver: [675, 157], soyMilk: [1000, 118],
-  rawPotato: [2500, 160], rawCarrot: [1000, 60], cucumber: [1000, 139], rawBroccoli: [400, 92], onion: [2000, 100], egg: [550, 74],
-  pollock: [1000, 331], apple: [1000, 69], bread: [400, 30],
- },
- vkusvill: {
-  proteinBar: [60, 178], proteinPudding: [200, 173],
-  chickpeas: [375, 185], beans: [400, 116], lentils: [450, 140], greenLentils: [450, 165], peas: [500, 78], tofu: [250, 172], mung: [400, 200],
-  oats: [400, 54], rice: [500, 210], buckwheat: [900, 93], millet: [500, 48], oil: [920, 216], butter: [200, 265], milk: [900, 100],
-  yogurt: [250, 118], sourCream: [200, 94], cheese: [200, 252], kefir: [900, 115], feta: [200, 257], rawChicken: [1000, 676],
-  rawTurkey: [1000, 928], beef: [400, 488], mince: [360, 383], liver: [500, 292], oatMilk: [1000, 155], rawPotato: [1000, 54],
-  tomato: [1000, 295], rawCarrot: [1000, 62], cucumber: [1000, 235], rawBroccoli: [400, 235], pumpkin: [1000, 98], onion: [1000, 62],
-  pepper: [1000, 390], cabbage: [1000, 58], dill: [50, 85], garlic: [100, 120], peanut: [300, 157], walnut: [300, 458],
-  peanutPaste: [340, 378], pollock: [400, 495], rawCod: [400, 625], tuna: [140, 215], honey: [500, 418], tomatoPaste: [140, 66],
-  raisins: [150, 148], apple: [1000, 180], banana: [1000, 168], orange: [1000, 194], lemon: [1000, 240], flour: [1000, 96],
-  bread: [400, 99], lavash: [150, 74], egg: [650, 155],
- },
+const SHOP_PRICES = core.shopPrices as unknown as Record<Exclude<Shop,'magnit'>,Record<string,[number,number]>>
+// The planner's canned legume and fish weights refer to drained food. Gross
+// can sizes must not be used as if every gram were edible food. The reference
+// net weights are estimates unless explicitly verified against a product page.
+const CAN_NET:Record<string,number>={chickpeas:400,beans:400,cornTin:340,greenPeas:400,tuna:185,salmonTin:245}
+export function packWeightBasis(id:string,shop:Shop='magnit'):{packNetGrams?:number;weightBasis?:'drained';weightVerified?:boolean} {
+  if(!(id in CAN_NET))return {}
+  return {packNetGrams:id==='chickpeas'&&shop==='vkusvill'?375:CAN_NET[id],weightBasis:'drained',weightVerified:id==='beans'&&shop==='vkusvill'}
 }
-/** A pack of the product at the shop: [grams, rubles]. */
+/** A pack of the product at the shop: [usable grams, rubles]. */
 export function packOf(id: string, shop: Shop = 'magnit'): [number, number] {
  return (shop !== 'magnit' && SHOP_PRICES[shop][id]) || [INGREDIENTS[id].packGrams, INGREDIENTS[id].packRub]
 }
@@ -162,10 +48,7 @@ export function packOf(id: string, shop: Shop = 'magnit'): [number, number] {
 export const shopCoverage = (shop: Exclude<Shop,'magnit'>,ids:readonly string[]=Object.keys(PRICES)) => ids.length ? ids.filter(id=>Object.prototype.hasOwnProperty.call(SHOP_PRICES[shop],id)).length/ids.length:0
 /** Recipes weigh some things cooked («куриное филе отварное»); the shop sells them raw: what to buy and how many grams
  * of it make a gram of the cooked one. */
-export const BUY: Record<string, [string, number]> = {
- chicken: ['rawChicken', 1.33], potato: ['rawPotato', 1.05], fish: ['pollock', 1.25], cod: ['rawCod', 1.25],
- turkey: ['rawTurkey', 1.35], carrot: ['rawCarrot', 1.05], broccoli: ['rawBroccoli', 1],
-}
+export const BUY = core.buy as unknown as Record<string,[string,number]>
 /** The name on the shopping list where the catalog's one describes a portion or a state. */
 export const SHOP_NAME: Record<string, string> = {
  trout: 'Форель (филе)', cherryFruit: 'Вишня (можно замороженную)', cranberry: 'Клюква (можно замороженную)', creamCheese: 'Сыр творожный', bread: 'Батон или хлеб пшеничный', chickpeas: 'Нут консервированный', oil: 'Масло оливковое', beans: 'Фасоль красная консервированная', tuna: 'Тунец консервированный', egg: 'Яйца', rawCarrot: 'Морковь', rawPotato: 'Картофель',
@@ -189,7 +72,8 @@ export const INGREDIENTS = Object.fromEntries(Object.entries(names).map(([id, [n
  const item = products.find(product => product.name === name)
  if (!item) throw new Error(`Нет данных КБЖУ: ${name}`)
  const [packGrams, packRub] = PRICES[id] ?? [100, 0]
- return [id, { ...item, tags, packGrams, packRub }]
+ const nutrition=(core.nutrients as Record<string,{kcal:number;protein_g:number;fat_g:number;carbs_g:number}>)[id]
+ return [id,{...item,...nutrition,tags,packGrams,packRub}]
 }))
 const recipe = (id: string, name: string, meal: 'breakfast' | 'lunch' | 'dinner' | 'main' | 'snack', items: [string, number][], instructions: string) => ({ id, name, meal, ingredients: items.map(([product, grams]) => ({ product, grams })), instructions })
 /** About how long a dish takes, hands and stove together, minutes. */

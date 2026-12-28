@@ -1,0 +1,7584 @@
+{
+  "recipes": {
+    "syrniki": {
+      "name": "Сырники со смородиной и йогуртом",
+      "meal": "breakfast",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "curd",
+        "egg",
+        "flour",
+        "oil",
+        "berries",
+        "yogurt"
+      ],
+      "instructionsHash": "ee6109130b331c99ec4e0a0f31944c3159ecccf6ef2b0fdce6b98440026471ab"
+    },
+    "shakshuka": {
+      "name": "Шакшука с тостом",
+      "meal": "breakfast",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "egg",
+        "tomato",
+        "pepper",
+        "onion",
+        "tomatoPaste",
+        "oil",
+        "bread"
+      ],
+      "instructionsHash": "2ee271a18a67ee5f6e09171284f75bb89bd2a6b2a6e41632dff3edcff824ce41"
+    },
+    "millet-pumpkin": {
+      "name": "Пшённая каша на молоке с тыквой",
+      "meal": "breakfast",
+      "minutes": 35,
+      "needs": [],
+      "ingredients": [
+        "millet",
+        "pumpkin",
+        "milk",
+        "butter"
+      ],
+      "instructionsHash": "ff575bf30707cebd62ebcaec0eb1dfa89e12c4debaa1737b8d55c432d600c821"
+    },
+    "curd-casserole": {
+      "name": "Творожная запеканка с изюмом",
+      "meal": "breakfast",
+      "minutes": 50,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "curd",
+        "egg",
+        "semolina",
+        "milk",
+        "raisins",
+        "sourCream"
+      ],
+      "instructionsHash": "9438e5cdeb41b7719334805a8c6c591953625fee458e1288058151fdbbe70dbb"
+    },
+    "apple-pancakes": {
+      "name": "Яблочные оладьи с йогуртом",
+      "meal": "breakfast",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "apple",
+        "egg",
+        "flour",
+        "yogurt",
+        "oil"
+      ],
+      "instructionsHash": "4b31922c524aa0dc78ede7fbefa8ca8f1599734f8b2a3bcd2f3d6b93105de649"
+    },
+    "cheese-omelette": {
+      "name": "Омлет с сыром, помидором и тостом",
+      "meal": "breakfast",
+      "minutes": 15,
+      "needs": [],
+      "ingredients": [
+        "egg",
+        "milk",
+        "cheese",
+        "butter",
+        "tomato",
+        "bread"
+      ],
+      "instructionsHash": "8870c50197bf9d75b14ddc8ab6f9c303965bc705eb4939ccf63d1eeb41f5bee4"
+    },
+    "hummus-toast": {
+      "name": "Тосты с домашним хумусом и огурцом",
+      "meal": "breakfast",
+      "minutes": 15,
+      "needs": [],
+      "ingredients": [
+        "chickpeas",
+        "sesame",
+        "lemon",
+        "oil",
+        "bread",
+        "cucumber"
+      ],
+      "instructionsHash": "50bb485f1443d9b02025de2cced5abfbac26ce2d853e2e46bc8cdc560787eaa2"
+    },
+    "banana-oat-pancakes": {
+      "name": "Банановые панкейки на овсяных хлопьях",
+      "meal": "breakfast",
+      "minutes": 20,
+      "needs": [],
+      "ingredients": [
+        "banana",
+        "oats",
+        "oatMilk",
+        "peanut",
+        "oil"
+      ],
+      "instructionsHash": "230373f0471b250e51011613a921a4e20f0c76d6e83649bc0b53d8c7fabd7de1"
+    },
+    "chicken-pilaf": {
+      "name": "Домашний плов с курицей",
+      "meal": "main",
+      "minutes": 60,
+      "needs": [],
+      "ingredients": [
+        "rawChicken",
+        "rice",
+        "rawCarrot",
+        "onion",
+        "garlic",
+        "oil"
+      ],
+      "instructionsHash": "30fb83f9d0cef5134d3d0f4c323d249f469189beff268b122e5dfb4864436d0a"
+    },
+    "navy-pasta": {
+      "name": "Макароны по-флотски",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "pasta",
+        "mince",
+        "onion",
+        "oil"
+      ],
+      "instructionsHash": "d703026e61bd2f1e22931ab3c8df22ce3ad32fe569f618734f9e14ccfc8e6544"
+    },
+    "stuffed-peppers": {
+      "name": "Перцы, фаршированные мясом и рисом",
+      "meal": "main",
+      "minutes": 60,
+      "needs": [],
+      "ingredients": [
+        "pepper",
+        "mince",
+        "rice",
+        "onion",
+        "tomatoPaste",
+        "oil"
+      ],
+      "instructionsHash": "6f72848fa406e611aeee21e4ea165f5621ed5a7fb1b57f8789582f62c63d361a"
+    },
+    "beef-goulash": {
+      "name": "Гуляш из говядины с гречкой",
+      "meal": "main",
+      "minutes": 90,
+      "needs": [],
+      "ingredients": [
+        "beef",
+        "buckwheat",
+        "onion",
+        "tomatoPaste",
+        "flour",
+        "oil"
+      ],
+      "instructionsHash": "1ada1bbbfb7e354b4d4a0363aac29f1c4e5d19a1e768593adb33ab33ca956bcc"
+    },
+    "lentil-soup": {
+      "name": "Томатный суп-пюре из красной чечевицы с гренками",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [
+        [
+          "blender"
+        ]
+      ],
+      "ingredients": [
+        "lentils",
+        "rawCarrot",
+        "onion",
+        "tomatoPaste",
+        "oil",
+        "bread"
+      ],
+      "instructionsHash": "f94345c356bdcbcc0430ed7d7c8ab8735e69df2f6d33b7c6fb04891f0eacd699"
+    },
+    "bean-chili": {
+      "name": "Чили из красной фасоли с рисом",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [],
+      "ingredients": [
+        "beans",
+        "chili",
+        "rice",
+        "pepper",
+        "tomato",
+        "tomatoPaste",
+        "onion",
+        "oil"
+      ],
+      "instructionsHash": "1fca9017cdae36d2c1cae0b2ffdce15825537eb1cb3defd765dc7d9208c72bfa"
+    },
+    "chickpea-curry": {
+      "name": "Карри из нута с томатами и рисом басмати",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "chickpeas",
+        "rice",
+        "tomato",
+        "onion",
+        "garlic",
+        "oil"
+      ],
+      "instructionsHash": "e232940deb2874bf94149f434799d337470ed3a49f7d5413d879f12163aa3904"
+    },
+    "pea-soup": {
+      "name": "Густой гороховый суп с сухариками",
+      "meal": "main",
+      "minutes": 70,
+      "needs": [],
+      "ingredients": [
+        "peas",
+        "rawPotato",
+        "rawCarrot",
+        "onion",
+        "oil",
+        "bread"
+      ],
+      "instructionsHash": "4a37c7fb85167efe6897574ef95958fc518a4e7733c65b2a41bb90631df90c19"
+    },
+    "lentil-pasta": {
+      "name": "Паста с томатным рагу из чечевицы",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [],
+      "ingredients": [
+        "pasta",
+        "lentils",
+        "tomato",
+        "tomatoPaste",
+        "onion",
+        "rawCarrot",
+        "oil"
+      ],
+      "instructionsHash": "e60df873219f8a6b296f474121c0124e19e5c8e47e96a008a0b38b0b9488b92d"
+    },
+    "mujadara": {
+      "name": "Муджадара — рис с чечевицей и золотистым луком",
+      "meal": "main",
+      "minutes": 45,
+      "needs": [],
+      "ingredients": [
+        "greenLentils",
+        "rice",
+        "onion",
+        "oil"
+      ],
+      "instructionsHash": "d643a6e77005f86b3c2b2f4f8f8eb723ed905e4e0c35c3973fcbc9d094d4103f"
+    },
+    "potato-mince-bake": {
+      "name": "Картофельная запеканка с мясным фаршем",
+      "meal": "main",
+      "minutes": 60,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "rawPotato",
+        "mince",
+        "milk",
+        "butter",
+        "onion",
+        "rawCarrot"
+      ],
+      "instructionsHash": "059d3a33796cd6489e25e1998247788905e3e041d730083cad7a0f44fc8e56fc"
+    },
+    "chicken-noodle-soup": {
+      "name": "Куриный суп с лапшой и морковью",
+      "meal": "lunch",
+      "minutes": 45,
+      "needs": [],
+      "ingredients": [
+        "rawChicken",
+        "pasta",
+        "rawCarrot",
+        "onion",
+        "oil",
+        "bread"
+      ],
+      "instructionsHash": "27b07682629be23bcbd34d68677ba89174a63e7a9ea3b93396e7f399c0ecbe8b"
+    },
+    "fish-chowder": {
+      "name": "Рыбный суп с картофелем и укропом",
+      "meal": "lunch",
+      "minutes": 40,
+      "needs": [],
+      "ingredients": [
+        "pollock",
+        "rawPotato",
+        "rawCarrot",
+        "onion",
+        "dill",
+        "oil",
+        "bread"
+      ],
+      "instructionsHash": "781378efb74076464b036bc37cf71eb216584b6f0047f361822fc506400b8184"
+    },
+    "tuna-pasta": {
+      "name": "Паста с тунцом в томатном соусе",
+      "meal": "main",
+      "minutes": 20,
+      "needs": [],
+      "ingredients": [
+        "pasta",
+        "tuna",
+        "tomato",
+        "tomatoPaste",
+        "garlic",
+        "oil"
+      ],
+      "instructionsHash": "2d585827391860afd17d398ed29f037e20c779149dedbb599d23446034b6d27a"
+    },
+    "lazy-cabbage-rolls": {
+      "name": "Ленивые голубцы в томатном соусе",
+      "meal": "main",
+      "minutes": 60,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "mince",
+        "rice",
+        "cabbage",
+        "onion",
+        "tomatoPaste",
+        "oil"
+      ],
+      "instructionsHash": "6c8ef99a35be0f7896d6919ea236abe9267cfe57ffc1aff8bf1e4eb08927674a"
+    },
+    "chicken-stroganoff": {
+      "name": "Курица по-строгановски с картофельным пюре",
+      "meal": "main",
+      "minutes": 40,
+      "needs": [],
+      "ingredients": [
+        "rawChicken",
+        "rawPotato",
+        "onion",
+        "sourCream",
+        "milk",
+        "butter",
+        "flour"
+      ],
+      "instructionsHash": "68a18ec3ba0b032ea9f217701b4a41274bc34a3edcfa761777bbdddc4e573ecc"
+    },
+    "oats-apple": {
+      "name": "Овсянка с фруктами",
+      "meal": "breakfast",
+      "minutes": 10,
+      "needs": [],
+      "ingredients": [
+        "oats",
+        "apple",
+        "banana"
+      ],
+      "instructionsHash": "b5c737505aa7067a1dd8e788288e830b95ba64864a4a3ff8cd23e7ae7113646c"
+    },
+    "curd-banana": {
+      "name": "Творог с фруктами",
+      "meal": "breakfast",
+      "minutes": 5,
+      "needs": [],
+      "ingredients": [
+        "curd",
+        "banana",
+        "apple"
+      ],
+      "instructionsHash": "53f619a7d970e53195e169597eb7ac3be29319daf60156337dcd21e9192c078e"
+    },
+    "eggs-potato": {
+      "name": "Яйца с картофелем",
+      "meal": "breakfast",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "egg",
+        "potato",
+        "tomato",
+        "oil"
+      ],
+      "instructionsHash": "c1523bd03f83cb0c2d5074f0eee3617a6c13e5570677b244ebb6bd821626fb89"
+    },
+    "chicken-rice": {
+      "name": "Курица с рисом",
+      "meal": "lunch",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "chicken",
+        "rice",
+        "tomato",
+        "oil"
+      ],
+      "instructionsHash": "8a9e033aac550df671bcbcef148ed02708a055445a98719e80ccc55c2b5b9b75"
+    },
+    "fish-rice": {
+      "name": "Минтай с рисом",
+      "meal": "lunch",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "fish",
+        "rice",
+        "cucumber",
+        "oil"
+      ],
+      "instructionsHash": "511c94446a8e890c23e8ed2d36fe098c35cb0fbfd3fc041d193c5174dc8466d4"
+    },
+    "turkey-potato": {
+      "name": "Индейка с картофелем",
+      "meal": "lunch",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "turkey",
+        "potato",
+        "cucumber",
+        "oil"
+      ],
+      "instructionsHash": "f599127147f2d756c978532e4ae331b41829e391fc7a8b6ae8fb579465c43dfc"
+    },
+    "chicken-broccoli": {
+      "name": "Курица с брокколи",
+      "meal": "dinner",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "chicken",
+        "broccoli",
+        "potato",
+        "oil"
+      ],
+      "instructionsHash": "007146cc81006df2ecf86fdf39cd1e9e42fd78120e3467576969ebcda9a24be8"
+    },
+    "fish-potato": {
+      "name": "Треска с картофелем",
+      "meal": "dinner",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "cod",
+        "potato",
+        "tomato",
+        "oil"
+      ],
+      "instructionsHash": "79c343a6043a516c8d72a8c923cf1f4305db6d6b46972982bf5fa7e99ed6459f"
+    },
+    "turkey-rice": {
+      "name": "Индейка с рисом",
+      "meal": "dinner",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "turkey",
+        "rice",
+        "broccoli",
+        "oil"
+      ],
+      "instructionsHash": "6c314d89f699ae5d713e544481138841e40efd24608530e48897e8b40585ec63"
+    },
+    "cod-broccoli": {
+      "name": "Треска с брокколи и рисом",
+      "meal": "dinner",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "cod",
+        "rice",
+        "broccoli",
+        "oil"
+      ],
+      "instructionsHash": "4133e99a9fcac1d7cecca2887334be107a823743adfe83ebc09b966091f7e432"
+    },
+    "oats-banana-peanut": {
+      "name": "Овсянка с бананом и арахисом",
+      "meal": "breakfast",
+      "minutes": 10,
+      "needs": [],
+      "ingredients": [
+        "oats",
+        "banana",
+        "peanut"
+      ],
+      "instructionsHash": "060dd64cc90498c8c3c7bde7e2af8f5faa5a9282e3f43947a7204d579a196179"
+    },
+    "chicken-buckwheat": {
+      "name": "Курица с гречкой и морковью",
+      "meal": "lunch",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "chicken",
+        "buckwheat",
+        "carrot",
+        "oil"
+      ],
+      "instructionsHash": "9dc789e33c21ce10f050ba6dc8c4939ab11a5a1f77d9e0da21badd3b150bc196"
+    },
+    "buckwheat-apple-peanut": {
+      "name": "Гречка с яблоком и арахисом",
+      "meal": "breakfast",
+      "minutes": 20,
+      "needs": [],
+      "ingredients": [
+        "buckwheat",
+        "apple",
+        "peanut",
+        "honey"
+      ],
+      "instructionsHash": "4a7bf3a80c32ca5bb27e47dd4f85ec79770583a2aa5a7cac5cca4dd05df03653"
+    },
+    "oats-apple-peanut": {
+      "name": "Овсянка с яблоком и арахисом",
+      "meal": "breakfast",
+      "minutes": 10,
+      "needs": [],
+      "ingredients": [
+        "oats",
+        "apple",
+        "peanut"
+      ],
+      "instructionsHash": "6c3570a2d245cfbc93422dd94e2389dc021d84bf08cd1a85d6823a7bd3b15c81"
+    },
+    "curd-apple-peanut": {
+      "name": "Творог с яблоком и арахисом",
+      "meal": "breakfast",
+      "minutes": 5,
+      "needs": [],
+      "ingredients": [
+        "curd",
+        "apple",
+        "peanut",
+        "honey"
+      ],
+      "instructionsHash": "db6de75a60c81d6cd8d7f0f9954997cda31cda6aad2022f0fa1492cd1a71a998"
+    },
+    "egg-buckwheat-tomato": {
+      "name": "Гречка с яйцами и помидорами",
+      "meal": "breakfast",
+      "minutes": 20,
+      "needs": [],
+      "ingredients": [
+        "buckwheat",
+        "egg",
+        "tomato",
+        "oil"
+      ],
+      "instructionsHash": "1896a39294aeba0a3b25d115edbc1358882ef62c0b75117ed8e58a91297d022d"
+    },
+    "buckwheat-vegetables-peanut": {
+      "name": "Гречка с брокколи, морковью и арахисом",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "buckwheat",
+        "broccoli",
+        "carrot",
+        "peanut",
+        "oil"
+      ],
+      "instructionsHash": "975bdd4124aba551a0ab16bda4fe9d84a2ae6883685a2534456c5b962597b517"
+    },
+    "chicken-potato-salad": {
+      "name": "Курица с картофелем и огурцом",
+      "meal": "lunch",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "chicken",
+        "potato",
+        "cucumber",
+        "oil"
+      ],
+      "instructionsHash": "793027a691636c6353b681d75fdd47bb87e63c67c3b18c1bc6708cec495d2dc4"
+    },
+    "cod-potato-carrot": {
+      "name": "Треска с картофелем и морковью",
+      "meal": "dinner",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "cod",
+        "potato",
+        "carrot",
+        "oil"
+      ],
+      "instructionsHash": "ad7ba55893c3a7b7c631090a5c5606ac60a14663bb786683c8b6703929a98417"
+    },
+    "curd-potato-tomato": {
+      "name": "Картофель с творогом и помидорами",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "potato",
+        "curd",
+        "tomato",
+        "dill",
+        "oil"
+      ],
+      "instructionsHash": "766cca7201798103e765a58d5e034ea3b9a95ee7f1a5e685745200340a2b885d"
+    },
+    "egg-broccoli": {
+      "name": "Яйца с брокколи и картофелем",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "egg",
+        "broccoli",
+        "potato",
+        "oil"
+      ],
+      "instructionsHash": "d518e36ad3eb650c98dbfeeb541d33c3630c108b4039e8daaa7568dc17b87b80"
+    },
+    "egg-potato-cucumber": {
+      "name": "Картофельный салат с яйцом и огурцом",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "potato",
+        "egg",
+        "cucumber",
+        "sourCream",
+        "dill"
+      ],
+      "instructionsHash": "961078e4248090f7bd241172a4132c859ba5c0b28562b45676757575cd870570"
+    },
+    "egg-rice": {
+      "name": "Рис с яйцами и помидорами",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "rice",
+        "egg",
+        "tomato",
+        "oil"
+      ],
+      "instructionsHash": "19884ad47079480d7482604e1bb2fb1a3726063b6cf1aa2eb4d6a652fd61e76d"
+    },
+    "fish-buckwheat": {
+      "name": "Минтай с гречкой и брокколи",
+      "meal": "dinner",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "fish",
+        "buckwheat",
+        "broccoli",
+        "oil"
+      ],
+      "instructionsHash": "b9f99f475cc7a7829a3a0bd9c14d449a11a991a5e9b57c5ac235e13f8681a147"
+    },
+    "rice-broccoli-peanut": {
+      "name": "Рис с овощами и арахисом",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "rice",
+        "broccoli",
+        "carrot",
+        "peanut",
+        "oil"
+      ],
+      "instructionsHash": "2e3e7473f7a81d16a29af1a477a765b1b3ed747e4708281016ae31a729a01cd5"
+    },
+    "turkey-buckwheat": {
+      "name": "Индейка с гречкой и огурцом",
+      "meal": "lunch",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "turkey",
+        "buckwheat",
+        "cucumber",
+        "oil"
+      ],
+      "instructionsHash": "99d114a6184fcf23ac5a9df22d215730eca20efbf38f1e8c7a89553b67eacebc"
+    },
+    "tofu-buckwheat": {
+      "name": "Тофу с гречкой и брокколи",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "tofu",
+        "buckwheat",
+        "broccoli",
+        "oil",
+        "garlic"
+      ],
+      "instructionsHash": "6aabad492cdda99cc884560ddf8ebd3c7a3f2443cee3875cebe9ff285490bfe2"
+    },
+    "tofu-rice": {
+      "name": "Жареный тофу с рисом, перцем и морковью",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "tofu",
+        "rice",
+        "pepper",
+        "rawCarrot",
+        "oil"
+      ],
+      "instructionsHash": "f422f1b723dfa97e45e43272878aed5b15063380a3bbc47a8497100a3f1a5c99"
+    },
+    "yogurt-berries": {
+      "name": "Греческий йогурт с ягодами и орехами",
+      "meal": "snack",
+      "minutes": 3,
+      "needs": [],
+      "ingredients": [
+        "yogurt",
+        "berries",
+        "walnut"
+      ],
+      "instructionsHash": "2e1e351654539eaeb756003d9d9689a807830bc547c1944d41345d43a0eba146"
+    },
+    "kefir-banana": {
+      "name": "Кефир с бананом",
+      "meal": "snack",
+      "minutes": 3,
+      "needs": [],
+      "ingredients": [
+        "kefir",
+        "banana"
+      ],
+      "instructionsHash": "44e239a43e1591bd36ba76aea4f947dcc1a4726ec80f57d35f0626364d2751e3"
+    },
+    "cheese-sandwich": {
+      "name": "Бутерброд с сыром и огурцом",
+      "meal": "snack",
+      "minutes": 5,
+      "needs": [],
+      "ingredients": [
+        "bread",
+        "cheese",
+        "cucumber"
+      ],
+      "instructionsHash": "dfa7155863c8faa19d6be1f765e128f23d34a35e82139b7db11537c91477b4bb"
+    },
+    "apple-peanut": {
+      "name": "Яблоко с арахисом",
+      "meal": "snack",
+      "minutes": 2,
+      "needs": [],
+      "ingredients": [
+        "apple",
+        "peanut"
+      ],
+      "instructionsHash": "c0f28c1b078a616e955f6a4711c94387b94b63e42c67487d75ddbb5ab58f6522"
+    },
+    "hummus-crispbread": {
+      "name": "Хумус с хлебцами и огурцом",
+      "meal": "snack",
+      "minutes": 3,
+      "needs": [],
+      "ingredients": [
+        "hummus",
+        "crispbread",
+        "cucumber"
+      ],
+      "instructionsHash": "05b82e7338038b82848fd5db28a831efb0edd12ced822cd95e1b954bc87984a6"
+    },
+    "curd-honey": {
+      "name": "Творог с мёдом и орехами",
+      "meal": "snack",
+      "minutes": 3,
+      "needs": [],
+      "ingredients": [
+        "curd",
+        "honey",
+        "walnut"
+      ],
+      "instructionsHash": "560ccf7a3314f24826d2bf8454ae3b033a8285d4edb2f0c9a45108375aa824ff"
+    },
+    "peanut-crispbread": {
+      "name": "Хлебцы с арахисовой пастой и бананом",
+      "meal": "snack",
+      "minutes": 3,
+      "needs": [],
+      "ingredients": [
+        "crispbread",
+        "peanutPaste",
+        "banana"
+      ],
+      "instructionsHash": "f27b63c5b7eabf49652d59d209bfad25a9e11643766aeaeae78d66ee7162f5bf"
+    },
+    "eggs-cucumber": {
+      "name": "Яйца вкрутую с огурцом и хлебом",
+      "meal": "snack",
+      "minutes": 12,
+      "needs": [],
+      "ingredients": [
+        "egg",
+        "cucumber",
+        "bread"
+      ],
+      "instructionsHash": "c31f729e64b0ec3963d55cb61895552902023fef43e3f2304b00a1149bb4c43d"
+    },
+    "tofu-scramble": {
+      "name": "Скрэмбл из тофу с помидорами и тостом",
+      "meal": "breakfast",
+      "minutes": 15,
+      "needs": [],
+      "ingredients": [
+        "tofu",
+        "tomato",
+        "onion",
+        "oil",
+        "bread"
+      ],
+      "instructionsHash": "591b939b3bd5cce1681120fa5f7ecfc5402c3f62949a14cbb5ae3d7ee9bbc168"
+    },
+    "chickpea-salad": {
+      "name": "Салат с нутом, огурцом и помидорами",
+      "meal": "main",
+      "minutes": 10,
+      "needs": [],
+      "ingredients": [
+        "chickpeas",
+        "cucumber",
+        "tomato",
+        "oil",
+        "lemon",
+        "bread"
+      ],
+      "instructionsHash": "4ca477adbaf517b15d55c72c952fce8191ebc26a9cefb9fee8899510f4b20624"
+    },
+    "lavash-tofu": {
+      "name": "Лаваш с тофу, хумусом и овощами",
+      "meal": "lunch",
+      "minutes": 15,
+      "needs": [],
+      "ingredients": [
+        "lavash",
+        "tofu",
+        "hummus",
+        "cucumber",
+        "tomato"
+      ],
+      "instructionsHash": "f443c55b531841cd5da5365850abb9d0d18e7c18493aaa3e3c8a94f726c241d1"
+    },
+    "lentil-tofu": {
+      "name": "Красная чечевица с тофу и морковью",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "lentils",
+        "tofu",
+        "rawCarrot",
+        "onion",
+        "oil"
+      ],
+      "instructionsHash": "8f1dc7535ad776a42d014fddbe7315e768d761afa0e57ee7e9915776ad6987f0"
+    },
+    "liver-buckwheat": {
+      "name": "Куриная печень с луком и гречкой",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "liver",
+        "buckwheat",
+        "onion",
+        "rawCarrot",
+        "sourCream",
+        "oil"
+      ],
+      "instructionsHash": "f3dc6584f45c5ab3f540e67edea7a1f681d4b11f55395a72d9e6e10e6bb2fc01"
+    },
+    "lentil-egg": {
+      "name": "Красная чечевица с яйцом и жареным луком",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "lentils",
+        "egg",
+        "onion",
+        "tomato",
+        "oil"
+      ],
+      "instructionsHash": "2d71d61771a42db2e0778623850a53dbe64aa9ce145660486afe223878de9f59"
+    },
+    "chicken-lentils": {
+      "name": "Курица с зелёной чечевицей и морковью",
+      "meal": "main",
+      "minutes": 40,
+      "needs": [],
+      "ingredients": [
+        "chicken",
+        "greenLentils",
+        "rawCarrot",
+        "onion",
+        "oil"
+      ],
+      "instructionsHash": "40437c98f36ff441e3649e451a56d0c4239ff54e8efcfe610a9228eae6793c11"
+    },
+    "edamame": {
+      "name": "Эдамаме с солью",
+      "meal": "snack",
+      "minutes": 8,
+      "needs": [],
+      "ingredients": [
+        "edamame"
+      ],
+      "instructionsHash": "e4309be08b710692c6944f837d48de26abb65d12f50ab89c8e4d299ea0aefe05"
+    },
+    "soy-banana": {
+      "name": "Соевое молоко с бананом и арахисом",
+      "meal": "snack",
+      "minutes": 3,
+      "needs": [
+        [
+          "blender"
+        ]
+      ],
+      "ingredients": [
+        "soyMilk",
+        "banana",
+        "peanut"
+      ],
+      "instructionsHash": "dbabdbc5604f1bdd2288c54d07115838f175ae19de9f1e2910fab840fe1d2ef4"
+    },
+    "curd-omelette": {
+      "name": "Омлет с творогом и зеленью",
+      "meal": "breakfast",
+      "minutes": 15,
+      "needs": [],
+      "ingredients": [
+        "egg",
+        "curd",
+        "dill",
+        "oil",
+        "bread"
+      ],
+      "instructionsHash": "b6cf36f70ed37911c844e85a04d2013c66e814a9158f94d6502dff6a982cac5b"
+    },
+    "yogurt-oats": {
+      "name": "Овсянка с греческим йогуртом и ягодами",
+      "meal": "breakfast",
+      "minutes": 10,
+      "needs": [],
+      "ingredients": [
+        "oats",
+        "yogurt",
+        "berries",
+        "honey"
+      ],
+      "instructionsHash": "7a7ec02469a383437199d828e95b5932bd485d5c34268008943f96b8938c0c41"
+    },
+    "soy-protein-shake": {
+      "name": "Протеиновый коктейль на соевом молоке с бананом",
+      "meal": "snack",
+      "minutes": 3,
+      "needs": [
+        [
+          "blender"
+        ]
+      ],
+      "ingredients": [
+        "soyProtein",
+        "soyMilk",
+        "banana"
+      ],
+      "instructionsHash": "6746c13705f0d5276b21035e6ef17b4c0f2bf7ae625638d53fbd81fd5606d8ae"
+    },
+    "oats-soy-protein": {
+      "name": "Овсянка на соевом молоке с протеином и ягодами",
+      "meal": "breakfast",
+      "minutes": 10,
+      "needs": [],
+      "ingredients": [
+        "oats",
+        "soyMilk",
+        "soyProtein",
+        "berries"
+      ],
+      "instructionsHash": "b4aca9f749c8ab00b0f359f34dceca5e1d757d1bd3015479441184951de92d8e"
+    },
+    "mung-tofu": {
+      "name": "Маш с тофу и овощами",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [],
+      "ingredients": [
+        "mung",
+        "tofu",
+        "rawCarrot",
+        "onion",
+        "oil"
+      ],
+      "instructionsHash": "b472c7229cc610376eaab2fae875f12d46b30111ffad80468369aed3e53a584f"
+    },
+    "feta-chickpea-salad": {
+      "name": "Салат с фетой и нутом",
+      "meal": "main",
+      "minutes": 10,
+      "needs": [],
+      "ingredients": [
+        "feta",
+        "chickpeas",
+        "cucumber",
+        "tomato",
+        "oil",
+        "bread"
+      ],
+      "instructionsHash": "158197874a514d9e0fd37e4570cd2a416defc19ce590675aaf4aceecdde037d3"
+    },
+    "protein-bar-apple": {
+      "name": "Протеиновый батончик с яблоком",
+      "meal": "snack",
+      "minutes": 2,
+      "needs": [],
+      "ingredients": [
+        "proteinBar",
+        "apple"
+      ],
+      "instructionsHash": "79ab4af2b4311a88dc24377c418747c38fb8952d5ec2f639cc8a7b8922e5b4e4"
+    },
+    "protein-pudding-berries": {
+      "name": "Протеиновый пудинг с ягодами",
+      "meal": "snack",
+      "minutes": 2,
+      "needs": [],
+      "ingredients": [
+        "proteinPudding",
+        "berries"
+      ],
+      "instructionsHash": "1b18f229de7a0ffe503064c9ff9bc6ca91516c952e8b51361dfd1da86c9547b9"
+    },
+    "protein-yogurt-walnut": {
+      "name": "Высокобелковый йогурт с грецким орехом",
+      "meal": "snack",
+      "minutes": 2,
+      "needs": [],
+      "ingredients": [
+        "proteinYogurt",
+        "walnut"
+      ],
+      "instructionsHash": "88d1490d3233c6f6edf64738a9355855dc564e863709f2e719635be3fe50d292"
+    },
+    "protein-bar-kefir": {
+      "name": "Протеиновый батончик и кефир",
+      "meal": "snack",
+      "minutes": 1,
+      "needs": [],
+      "ingredients": [
+        "proteinBar",
+        "kefir"
+      ],
+      "instructionsHash": "affab680b135c26465e43712b0233dae05cc766c2d998decf42d19dd8a77b02f"
+    },
+    "curd-protein-pudding": {
+      "name": "Творог с протеиновым пудингом",
+      "meal": "snack",
+      "minutes": 3,
+      "needs": [],
+      "ingredients": [
+        "curd",
+        "proteinPudding"
+      ],
+      "instructionsHash": "eba2395d8f445c31dae68ab61d915b51911237d724ed3622d0c1552d8922b76d"
+    },
+    "protein-yogurt-oats": {
+      "name": "Овсянка с высокобелковым йогуртом и бананом",
+      "meal": "breakfast",
+      "minutes": 10,
+      "needs": [],
+      "ingredients": [
+        "oats",
+        "proteinYogurt",
+        "banana"
+      ],
+      "instructionsHash": "9bf97174ae1bdf199367551b54fb59f9ab0ca8bc22ff63cadeb1a6711f8feb52"
+    },
+    "egg-lavash-roll": {
+      "name": "Ролл из лаваша с яйцом, сыром и овощами",
+      "meal": "breakfast",
+      "minutes": 15,
+      "needs": [],
+      "ingredients": [
+        "lavash",
+        "egg",
+        "cheese",
+        "tomato",
+        "cucumber",
+        "oil"
+      ],
+      "instructionsHash": "0727f7f53c97355cba75a21eab34bd383eecc1d316cc844a2fdc9f3aacb2e9b5"
+    },
+    "irbit-yogurt-banana": {
+      "name": "Йогурт Ирбитский с коллагеном и бананом",
+      "meal": "snack",
+      "minutes": 2,
+      "needs": [],
+      "ingredients": [
+        "irbitYogurt",
+        "banana"
+      ],
+      "instructionsHash": "779039a164ad3844826d8fc14dbdeec00c6a3518aac4021b6222f5f3cd8df7b3"
+    },
+    "irbit-overnight-oats": {
+      "name": "Ленивая овсянка на йогурте с коллагеном и ягодами",
+      "meal": "breakfast",
+      "minutes": 5,
+      "needs": [],
+      "ingredients": [
+        "oats",
+        "irbitYogurt",
+        "berries"
+      ],
+      "instructionsHash": "fe38aac1273d54a40f3223762f4f9cf4f556527e29639498e66537e4fd7e2509"
+    },
+    "protein-curd-berries": {
+      "name": "Высокобелковый творожный продукт с ягодами",
+      "meal": "snack",
+      "minutes": 2,
+      "needs": [],
+      "ingredients": [
+        "proteinCurd",
+        "berries"
+      ],
+      "instructionsHash": "c733356a234dad59bc482863b3f66d1404c455bf2f67f31d1545f9d779282ba0"
+    },
+    "protein-curd-crispbread": {
+      "name": "Хлебцы с творожным кремом, огурцом и укропом",
+      "meal": "breakfast",
+      "minutes": 5,
+      "needs": [],
+      "ingredients": [
+        "crispbread",
+        "proteinCurd",
+        "cucumber",
+        "dill"
+      ],
+      "instructionsHash": "622b0a150cc5b03c1836167a43cb5264c31301246db31d2e8f2e1a424a44c7c3"
+    },
+    "skyr-honey-walnut": {
+      "name": "Скир с мёдом и грецким орехом",
+      "meal": "snack",
+      "minutes": 2,
+      "needs": [],
+      "ingredients": [
+        "skyr",
+        "honey",
+        "walnut"
+      ],
+      "instructionsHash": "e43f774e82dd31e120363b1809c23270bea67170e5ee65ea2ec739432d3a7f3c"
+    },
+    "skyr-oats-apple": {
+      "name": "Скир с овсянкой и печёным яблоком",
+      "meal": "breakfast",
+      "minutes": 8,
+      "needs": [
+        [
+          "microwave",
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "skyr",
+        "oats",
+        "apple"
+      ],
+      "instructionsHash": "2eed98b9a221e07eb034691c55deb0a351310698847081b5fc3fdea6c2794da1"
+    },
+    "protein-pancakes": {
+      "name": "Протеиновые панкейки с бананом",
+      "meal": "breakfast",
+      "minutes": 20,
+      "needs": [
+        [
+          "blender"
+        ]
+      ],
+      "ingredients": [
+        "oats",
+        "egg",
+        "whey",
+        "banana",
+        "milk",
+        "oil"
+      ],
+      "instructionsHash": "378865bc88ddf880cf8e5d235f470ec44af9a9f31051b17837cdc994d9a2377f"
+    },
+    "egg-white-omelette": {
+      "name": "Белковый омлет с индейкой и шпинатом",
+      "meal": "breakfast",
+      "minutes": 15,
+      "needs": [],
+      "ingredients": [
+        "eggWhite",
+        "egg",
+        "turkey",
+        "spinach",
+        "wholeBread",
+        "oil"
+      ],
+      "instructionsHash": "9ce7dcf0f243fee481c8c716e53722e72060bc16f4f5f49eb8e3e709a3c3181c"
+    },
+    "protein-syrniki": {
+      "name": "Сырники с протеином и йогуртом",
+      "meal": "breakfast",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "curd",
+        "egg",
+        "whey",
+        "flour",
+        "oil",
+        "yogurt"
+      ],
+      "instructionsHash": "b4dc45fcd20672e161d1ea255f285117cdc3e3cafbd86abda7f4e78bfb0a7b5f"
+    },
+    "protein-porridge": {
+      "name": "Овсянка на молоке с протеином и ягодами",
+      "meal": "breakfast",
+      "minutes": 10,
+      "needs": [],
+      "ingredients": [
+        "oats",
+        "milk",
+        "whey",
+        "berries"
+      ],
+      "instructionsHash": "c20e3c52567aabe4d69ebe9f48b20153c94a331f25f976f17cec0f76312ab1e0"
+    },
+    "curd-frittata": {
+      "name": "Фриттата с творогом, перцем и шпинатом",
+      "meal": "breakfast",
+      "minutes": 30,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "egg",
+        "curd",
+        "pepper",
+        "spinach",
+        "cheese",
+        "oil"
+      ],
+      "instructionsHash": "0383373b45612f9632f7d00ea86cb5a9470f0c6ebaee1760c3af6ac528cd09c0"
+    },
+    "turkey-cutlets": {
+      "name": "Котлеты из индейки с гречкой",
+      "meal": "main",
+      "minutes": 40,
+      "needs": [],
+      "ingredients": [
+        "turkeyMince",
+        "onion",
+        "egg",
+        "buckwheat",
+        "cucumber",
+        "oil"
+      ],
+      "instructionsHash": "2984f817f14b53f41514babef752a544793a37d8567c9146fd3e457cb92cfdfb"
+    },
+    "salmon-bulgur": {
+      "name": "Горбуша с булгуром и огурцом",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "salmon",
+        "bulgur",
+        "cucumber",
+        "lemon",
+        "oil",
+        "dill"
+      ],
+      "instructionsHash": "7d648a58e6328e6ff4a431a0ae42db58fc40c3872c198df9fe182875a64094e1"
+    },
+    "shrimp-pasta": {
+      "name": "Паста с креветками в томатном соусе",
+      "meal": "main",
+      "minutes": 20,
+      "needs": [],
+      "ingredients": [
+        "shrimp",
+        "pasta",
+        "tomato",
+        "garlic",
+        "oil"
+      ],
+      "instructionsHash": "a6e7a380f3ae9c0410b5480b7e4c59408be14c93e09478557b805e4868d5dbf5"
+    },
+    "squid-rice": {
+      "name": "Кальмары, тушённые со сметаной, и рис",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "squid",
+        "rice",
+        "onion",
+        "rawCarrot",
+        "sourCream",
+        "oil"
+      ],
+      "instructionsHash": "ca0611637631e1e933bd7effb46295a0cc17788e6b956ed5717f0d86d670e4b0"
+    },
+    "beef-beans": {
+      "name": "Говядина с фасолью и перцем",
+      "meal": "main",
+      "minutes": 60,
+      "needs": [],
+      "ingredients": [
+        "beef",
+        "beans",
+        "pepper",
+        "onion",
+        "tomatoPaste",
+        "oil"
+      ],
+      "instructionsHash": "de130c6c19dc47bde1c7e56e4e03677a12d048e54d8338b16a427a85aa85385b"
+    },
+    "chicken-shawarma": {
+      "name": "Шаурма с курицей и йогуртовым соусом",
+      "meal": "main",
+      "minutes": 15,
+      "needs": [],
+      "ingredients": [
+        "chicken",
+        "lavash",
+        "yogurt",
+        "cucumber",
+        "tomato",
+        "garlic"
+      ],
+      "instructionsHash": "3226c9b6741837d3abe87b72acd361802fe89504579c1997707ad4c3c3b96a75"
+    },
+    "tuna-egg-salad": {
+      "name": "Салат с тунцом, яйцом и фасолью",
+      "meal": "main",
+      "minutes": 15,
+      "needs": [],
+      "ingredients": [
+        "tuna",
+        "egg",
+        "beans",
+        "cucumber",
+        "oil",
+        "wholeBread"
+      ],
+      "instructionsHash": "30ef79f3dd7d6a85c4e49c1fcc2591eb5f03f7b173861ac54543fd3fdf16c750"
+    },
+    "protein-cocoa-cream": {
+      "name": "Творожный крем с протеином и какао",
+      "meal": "snack",
+      "minutes": 3,
+      "needs": [],
+      "ingredients": [
+        "curd",
+        "whey",
+        "cocoa",
+        "milk"
+      ],
+      "instructionsHash": "61f227fef0c5684c4b579402309c3a773df7aa5d2cec90e9dcf8a2a69010dc21"
+    },
+    "tuna-sandwich": {
+      "name": "Сэндвич с тунцом и огурцом",
+      "meal": "snack",
+      "minutes": 5,
+      "needs": [],
+      "ingredients": [
+        "wholeBread",
+        "tuna",
+        "cucumber",
+        "yogurt"
+      ],
+      "instructionsHash": "7611721b30c8002c6bc309557de4b185bccce04fa8865a45e9d746e8224bac1f"
+    },
+    "protein-nice-cream": {
+      "name": "Протеиновое мороженое из банана",
+      "meal": "snack",
+      "minutes": 5,
+      "needs": [
+        [
+          "blender"
+        ]
+      ],
+      "ingredients": [
+        "banana",
+        "whey",
+        "milk"
+      ],
+      "instructionsHash": "3ebdec31f20bafd6080435f31d9063119553e59495272d45012f58bf59d81ab1"
+    },
+    "mug-curd-cake": {
+      "name": "Творожный кекс в кружке",
+      "meal": "snack",
+      "minutes": 5,
+      "needs": [
+        [
+          "microwave"
+        ]
+      ],
+      "ingredients": [
+        "curd",
+        "egg",
+        "whey",
+        "cocoa"
+      ],
+      "instructionsHash": "061a37eb287de0eaa054f4257eaae932a978dc554a8facfc69fd86b33fd802b9"
+    },
+    "eggs-hummus": {
+      "name": "Яйца с хумусом и хлебцами",
+      "meal": "snack",
+      "minutes": 12,
+      "needs": [],
+      "ingredients": [
+        "egg",
+        "hummus",
+        "crispbread",
+        "cucumber"
+      ],
+      "instructionsHash": "18ecf4dc3724545941f37c7c79e84474992de4bcbb45605f3d111192df9431d6"
+    },
+    "protein-peanut-shake": {
+      "name": "Протеиновый коктейль с арахисовой пастой и бананом",
+      "meal": "snack",
+      "minutes": 3,
+      "needs": [
+        [
+          "blender"
+        ]
+      ],
+      "ingredients": [
+        "milk",
+        "whey",
+        "peanutPaste",
+        "oats",
+        "banana"
+      ],
+      "instructionsHash": "3dd83033c36399cc6f7826aae060e6ef071c6232a81a546b9759abb3659f0b6e"
+    },
+    "grain-curd-toast": {
+      "name": "Тост с зернёным творогом и помидором",
+      "meal": "breakfast",
+      "minutes": 5,
+      "needs": [],
+      "ingredients": [
+        "wholeBread",
+        "grainCurd",
+        "tomato",
+        "dill"
+      ],
+      "instructionsHash": "04bf92bd1404dfaa3f2c2a1ab73167784c0a4b3e2fcb67d74ec5e402bf4e338e"
+    },
+    "ricotta-pancakes": {
+      "name": "Оладьи из рикотты с ягодами",
+      "meal": "breakfast",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "ricotta",
+        "egg",
+        "flour",
+        "oil",
+        "berries"
+      ],
+      "instructionsHash": "6e2080c35e95211dcd6c6bb00bc9613992301f9e0cb4206bd1c24a0dfe65d3e9"
+    },
+    "egg-tortilla-wrap": {
+      "name": "Буррито с яйцом, сыром и шпинатом",
+      "meal": "breakfast",
+      "minutes": 12,
+      "needs": [],
+      "ingredients": [
+        "tortilla",
+        "egg",
+        "cheese",
+        "spinach",
+        "oil"
+      ],
+      "instructionsHash": "6b86b4e7e1992a352b2690040c2baeee1b5437696b2a0240ab23edd151bd74c1"
+    },
+    "quinoa-yogurt-bowl": {
+      "name": "Киноа с греческим йогуртом и ягодами",
+      "meal": "breakfast",
+      "minutes": 20,
+      "needs": [],
+      "ingredients": [
+        "quinoa",
+        "yogurt",
+        "berries",
+        "honey"
+      ],
+      "instructionsHash": "11c0da3986b11e5924bfa4e3a14dfeab9330a8cc6c94ffc15cd256061e67e4dd"
+    },
+    "ham-omelette": {
+      "name": "Омлет с куриной ветчиной и помидором",
+      "meal": "breakfast",
+      "minutes": 12,
+      "needs": [],
+      "ingredients": [
+        "egg",
+        "hamChicken",
+        "tomato",
+        "wholeBread",
+        "oil"
+      ],
+      "instructionsHash": "b4a6fd0352ae7287c9bdea9c02ccf5eb930b56e6d2a72ece85628a7acd2c20bf"
+    },
+    "curd-oats-casserole": {
+      "name": "Творожная запеканка с овсянкой и яблоком",
+      "meal": "breakfast",
+      "minutes": 45,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "curd5",
+        "oats",
+        "egg",
+        "apple",
+        "oil"
+      ],
+      "instructionsHash": "b4176bdbbb17a6c184d108fb534c52a5b2e944c7f20560385e4ce9c48e8e987d"
+    },
+    "mushroom-omelette": {
+      "name": "Омлет с шампиньонами и сыром",
+      "meal": "breakfast",
+      "minutes": 15,
+      "needs": [],
+      "ingredients": [
+        "egg",
+        "eggWhite",
+        "mushrooms",
+        "cheese",
+        "oil",
+        "bread"
+      ],
+      "instructionsHash": "9825ab6bea65f8e56947570b1350feb3f1e90b69a934bc6dcc64fbfaeb2d1c24"
+    },
+    "protein-oat-muffins": {
+      "name": "Овсяные маффины с протеином и бананом",
+      "meal": "breakfast",
+      "minutes": 30,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "oats",
+        "whey",
+        "egg",
+        "banana",
+        "milk"
+      ],
+      "instructionsHash": "2c351bc79a399a957ec0c08469cf3566842a42ae00a98b9550fc20444012cc1f"
+    },
+    "egg-mozzarella-toast": {
+      "name": "Тост с яйцом, моцареллой и помидором",
+      "meal": "breakfast",
+      "minutes": 12,
+      "needs": [],
+      "ingredients": [
+        "wholeBread",
+        "egg",
+        "mozzarella",
+        "tomato"
+      ],
+      "instructionsHash": "e64edc16089b3e7fd7bdee92e7f8527089d25504840c2dbbd24ffda944ef5de7"
+    },
+    "adygei-crispbread": {
+      "name": "Хлебцы с адыгейским сыром, яйцом и огурцом",
+      "meal": "breakfast",
+      "minutes": 12,
+      "needs": [],
+      "ingredients": [
+        "crispbread",
+        "adygei",
+        "egg",
+        "cucumber"
+      ],
+      "instructionsHash": "e5cccdc432458eeea48520cd063f5072d846603165ee4f04b4fcc22edd193e3b"
+    },
+    "chicken-quinoa-salad": {
+      "name": "Киноа с курицей и овощами",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "chicken",
+        "quinoa",
+        "cucumber",
+        "tomato",
+        "oil",
+        "lemon"
+      ],
+      "instructionsHash": "4e48cf1fee337708303076109477607adea2411613a2f252c63a7061f90c01ee"
+    },
+    "thigh-rice-broccoli": {
+      "name": "Куриные бёдра с рисом и брокколи",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [],
+      "ingredients": [
+        "chickenThigh",
+        "rice",
+        "rawBroccoli",
+        "oil",
+        "garlic"
+      ],
+      "instructionsHash": "56bc690d9f019449405b33a41600d576f79d809efb6901f9ffa54814c1fedf80"
+    },
+    "mackerel-potato": {
+      "name": "Скумбрия, запечённая с картофелем",
+      "meal": "main",
+      "minutes": 45,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "mackerel",
+        "rawPotato",
+        "onion",
+        "lemon",
+        "oil"
+      ],
+      "instructionsHash": "769bb41caeb1b265567812cab1c6c36c850db2e308381d4e3669f117aa2f72c1"
+    },
+    "beef-liver-mash": {
+      "name": "Говяжья печень с луком и картофельным пюре",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [],
+      "ingredients": [
+        "beefLiver",
+        "onion",
+        "rawPotato",
+        "milk",
+        "oil"
+      ],
+      "instructionsHash": "4ec77b65ecf3e99ff8a52b5511927d5b19b43f610e1b8810e094d20a6c245efa"
+    },
+    "turkey-white-beans": {
+      "name": "Рагу из индейки с белой фасолью",
+      "meal": "main",
+      "minutes": 90,
+      "needs": [],
+      "ingredients": [
+        "rawTurkey",
+        "whiteBeans",
+        "rawCarrot",
+        "tomato",
+        "onion",
+        "oil"
+      ],
+      "instructionsHash": "eaec1dc4a4526db9f317f00bc1bbc69ad4a9328e69faf11771f8004bc075ef5a"
+    },
+    "chicken-mushroom-buckwheat": {
+      "name": "Гречка с курицей и грибами",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "rawChicken",
+        "buckwheat",
+        "mushrooms",
+        "onion",
+        "oil"
+      ],
+      "instructionsHash": "c78fb3d3d179042ef9e63aea34a6fa08e4e1c01586393f0f5f9a90dc5bb0677d"
+    },
+    "beef-bulgur": {
+      "name": "Булгур с говядиной и перцем",
+      "meal": "main",
+      "minutes": 50,
+      "needs": [],
+      "ingredients": [
+        "beef",
+        "bulgur",
+        "pepper",
+        "onion",
+        "oil"
+      ],
+      "instructionsHash": "063c47e1114c64bf4a4696eca785001245a53cb06d7c6d12d459630b05063655"
+    },
+    "tuna-rice-bowl": {
+      "name": "Боул с тунцом, рисом, яйцом и огурцом",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "tuna",
+        "rice",
+        "cucumber",
+        "egg",
+        "sesame",
+        "oil"
+      ],
+      "instructionsHash": "5c7df4eb1ac244ac4d2d6d9312568cd96c9d281ac234fdba21e0d4b4ca8a4804"
+    },
+    "chicken-quesadilla": {
+      "name": "Кесадилья с курицей и сыром",
+      "meal": "main",
+      "minutes": 15,
+      "needs": [],
+      "ingredients": [
+        "tortilla",
+        "chicken",
+        "cheese",
+        "pepper",
+        "tomato"
+      ],
+      "instructionsHash": "ba1c6770568329d6e299b98580cb4fa785f04cbcbfd7258b83f640a1724dfded"
+    },
+    "cod-curd-crust": {
+      "name": "Треска под творожно-сырной корочкой с булгуром",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "rawCod",
+        "curd",
+        "cheese",
+        "bulgur",
+        "dill",
+        "oil"
+      ],
+      "instructionsHash": "405e1b40306cfdcf0785da0b051c54a4a907cc71b94c4fc59e8d6c7de0eac193"
+    },
+    "turkey-meatball-soup": {
+      "name": "Суп с фрикадельками из индейки",
+      "meal": "main",
+      "minutes": 45,
+      "needs": [],
+      "ingredients": [
+        "turkeyMince",
+        "rawPotato",
+        "rawCarrot",
+        "onion",
+        "egg",
+        "dill"
+      ],
+      "instructionsHash": "058fe35a835e5ae7d4954cc781178274bd72dc2973ea9cf849104d0bf3e60a7d"
+    },
+    "shrimp-fried-rice": {
+      "name": "Жареный рис с креветками и яйцом",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "shrimp",
+        "rice",
+        "egg",
+        "pepper",
+        "oil",
+        "garlic"
+      ],
+      "instructionsHash": "526a0f6de788fdb9d4638496b2f0ce50d00a570039835aa9b3550a811dd6ebb8"
+    },
+    "squid-egg-salad": {
+      "name": "Салат с кальмаром, яйцом и огурцом",
+      "meal": "main",
+      "minutes": 20,
+      "needs": [],
+      "ingredients": [
+        "squid",
+        "egg",
+        "cucumber",
+        "yogurt",
+        "wholeBread"
+      ],
+      "instructionsHash": "7a25476d38cbe4470f90e31a2ccd78e03b7fea01943e96351c9c98fc08edb91d"
+    },
+    "beef-meatballs-pasta": {
+      "name": "Тефтели из говядины в томатном соусе с пастой",
+      "meal": "main",
+      "minutes": 40,
+      "needs": [],
+      "ingredients": [
+        "mince",
+        "pasta",
+        "tomato",
+        "onion",
+        "oil"
+      ],
+      "instructionsHash": "b20837fa771806a4555eaf58d830d7e596c711e53d491e04a13a981d18be8e08"
+    },
+    "grain-curd-berries": {
+      "name": "Зернёный творог с ягодами",
+      "meal": "snack",
+      "minutes": 2,
+      "needs": [],
+      "ingredients": [
+        "grainCurd",
+        "berries"
+      ],
+      "instructionsHash": "ec1c665552fcbf2fb4c924cfaf03825caa7454c464117b31c0f52035c41dba4c"
+    },
+    "ricotta-protein-berries": {
+      "name": "Рикотта с протеином и ягодами",
+      "meal": "snack",
+      "minutes": 3,
+      "needs": [],
+      "ingredients": [
+        "ricotta",
+        "whey",
+        "berries"
+      ],
+      "instructionsHash": "bc29f2fc35bac2b106ab6ee8e79b3d3b07a0d7f54689bc80e93b24d06d49f567"
+    },
+    "mozzarella-tomato": {
+      "name": "Моцарелла с помидорами и хлебцами",
+      "meal": "snack",
+      "minutes": 5,
+      "needs": [],
+      "ingredients": [
+        "mozzarella",
+        "tomato",
+        "crispbread"
+      ],
+      "instructionsHash": "86c76dbeae4b041c396ba18f3ec475e48ecbab87577090f776ceb010342aebba"
+    },
+    "ham-lavash-roll": {
+      "name": "Ролл из лаваша с куриной ветчиной и творожным кремом",
+      "meal": "snack",
+      "minutes": 5,
+      "needs": [],
+      "ingredients": [
+        "lavash",
+        "hamChicken",
+        "proteinCurd",
+        "cucumber"
+      ],
+      "instructionsHash": "cf32b6ef1556591114793c325e67ecfdf146391750d2e33b323251faba8bbffb"
+    },
+    "kefir-protein-shake": {
+      "name": "Кефирный коктейль с протеином и ягодами",
+      "meal": "snack",
+      "minutes": 3,
+      "needs": [
+        [
+          "blender"
+        ]
+      ],
+      "ingredients": [
+        "kefir",
+        "whey",
+        "berries"
+      ],
+      "instructionsHash": "86cb416fb844f33e2c539b6f44b8d3449f5bc6da5fbf3e5dde12385f6e459806"
+    },
+    "curd-banana-cocoa": {
+      "name": "Творог с бананом и какао",
+      "meal": "snack",
+      "minutes": 3,
+      "needs": [],
+      "ingredients": [
+        "curd5",
+        "banana",
+        "cocoa"
+      ],
+      "instructionsHash": "b15060ca0f2cbdcb04ab74a2d78877db4826cca7ad6087c4c4f0fdfffd5f9bd8"
+    },
+    "egg-white-muffins": {
+      "name": "Белковые маффины с сыром и перцем",
+      "meal": "snack",
+      "minutes": 25,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "eggWhite",
+        "egg",
+        "cheese",
+        "pepper",
+        "spinach"
+      ],
+      "instructionsHash": "f284d729d6b643f65564226d334bc1824e7a96401947c2f075c540863a60c374"
+    },
+    "tuna-egg-crispbread": {
+      "name": "Хлебцы с паштетом из тунца и яйца",
+      "meal": "snack",
+      "minutes": 15,
+      "needs": [],
+      "ingredients": [
+        "crispbread",
+        "tuna",
+        "egg",
+        "yogurt",
+        "cucumber"
+      ],
+      "instructionsHash": "b185dec2eac15d50c9af60486821ff766a0425611b98b72b1eecba594eb1c085"
+    },
+    "buckwheat-pancakes": {
+      "name": "Гречневые блины с творогом",
+      "meal": "breakfast",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "buckwheatFlour",
+        "egg",
+        "milk",
+        "oil",
+        "curd"
+      ],
+      "instructionsHash": "dd9125459e16d9d7fc4d93d85c1d7b3d17cd5b2bc99abc3b12b6ec3655cedf5b"
+    },
+    "rice-flour-syrniki": {
+      "name": "Сырники на рисовой муке со сметаной",
+      "meal": "breakfast",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "curd",
+        "egg",
+        "riceFlour",
+        "oil",
+        "sourCream"
+      ],
+      "instructionsHash": "b151b57721298d55f300b5e9412b6eb29e1d96bc3643f1071c193e2c5ca6268f"
+    },
+    "quinoa-almond-porridge": {
+      "name": "Киноа на миндальном молоке с бананом",
+      "meal": "breakfast",
+      "minutes": 20,
+      "needs": [],
+      "ingredients": [
+        "quinoa",
+        "almondMilk",
+        "banana",
+        "almond"
+      ],
+      "instructionsHash": "ad4296d7facccb0ce7e1d4bedb531984dba13734d1d4fceeec3ef8fb9b45eceb"
+    },
+    "chia-pudding": {
+      "name": "Чиа-пудинг на миндальном молоке с ягодами",
+      "meal": "breakfast",
+      "minutes": 5,
+      "needs": [],
+      "ingredients": [
+        "chia",
+        "almondMilk",
+        "berries",
+        "banana"
+      ],
+      "instructionsHash": "c93721e51bb0154d7c98dde844c6c6cbc92969fc52395a2ae3405ba0166b4bf1"
+    },
+    "zucchini-omelette": {
+      "name": "Омлет с кабачком и зеленью",
+      "meal": "breakfast",
+      "minutes": 12,
+      "needs": [],
+      "ingredients": [
+        "egg",
+        "zucchini",
+        "dill",
+        "oil"
+      ],
+      "instructionsHash": "01e6293fd6ef3240ac9e4e958c155277830126b28f8c69a9299fd766bfbb435f"
+    },
+    "potato-draniki-egg": {
+      "name": "Драники с яйцом и сметаной",
+      "meal": "breakfast",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "rawPotato",
+        "egg",
+        "onion",
+        "oil",
+        "sourCream"
+      ],
+      "instructionsHash": "2898b2c8a05f6acff6a02dc5054776c91452902ed11e2f38bdac9ad47be8423b"
+    },
+    "rice-pumpkin-porridge": {
+      "name": "Рисовая каша с тыквой на миндальном молоке",
+      "meal": "breakfast",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "rice",
+        "pumpkin",
+        "almondMilk",
+        "honey"
+      ],
+      "instructionsHash": "ef0ae16eb2e6710a64415f2ac9152376ab8f3b2c7e4e9020e67d5a818b360267"
+    },
+    "buckwheat-milk": {
+      "name": "Гречка с молоком",
+      "meal": "breakfast",
+      "minutes": 20,
+      "needs": [],
+      "ingredients": [
+        "buckwheat",
+        "milk",
+        "butter"
+      ],
+      "instructionsHash": "95ab347ad5a7c28abbc016f2d4576177ba682d2de2b124a547b778b49854779a"
+    },
+    "eggs-avocado-potato": {
+      "name": "Яйца с авокадо и печёным картофелем",
+      "meal": "breakfast",
+      "minutes": 30,
+      "needs": [
+        [
+          "oven",
+          "microwave"
+        ]
+      ],
+      "ingredients": [
+        "egg",
+        "avocado",
+        "rawPotato",
+        "oil"
+      ],
+      "instructionsHash": "8d376ade54c058e137c2a3e496524746ef37704fb0197b8568c97d073907c4c2"
+    },
+    "corn-porridge": {
+      "name": "Кукурузная каша с яблоком",
+      "meal": "breakfast",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "cornGrits",
+        "milk",
+        "butter",
+        "apple"
+      ],
+      "instructionsHash": "ccd71b774305aa7a5bbf77099bca4555a9d1d794c5014fcb4eeec3b11f8d2ee8"
+    },
+    "curd-berries-almond": {
+      "name": "Творог с ягодами и миндалём",
+      "meal": "breakfast",
+      "minutes": 3,
+      "needs": [],
+      "ingredients": [
+        "curd5",
+        "berries",
+        "almond"
+      ],
+      "instructionsHash": "872c45e6cc5422742dcfe70dfad9535d4ac0139e2b2e7fbebe3b16ef376fd15e"
+    },
+    "rice-banana-fritters": {
+      "name": "Рисовые оладьи с бананом",
+      "meal": "breakfast",
+      "minutes": 20,
+      "needs": [],
+      "ingredients": [
+        "riceFlour",
+        "egg",
+        "banana",
+        "milk",
+        "oil"
+      ],
+      "instructionsHash": "38311a9b2d32f438b2d5e056c21b49be44267e4a97334cf6dc290c711003057f"
+    },
+    "oats-soy-apricot": {
+      "name": "Овсянка на соевом молоке с орехами и курагой",
+      "meal": "breakfast",
+      "minutes": 10,
+      "needs": [],
+      "ingredients": [
+        "oats",
+        "soyMilk",
+        "walnut",
+        "driedApricot"
+      ],
+      "instructionsHash": "21c4aea9214443feff4f06f0aae07fcad100303bfb0acd5fd7eabc1932e5e06b"
+    },
+    "hummus-avocado-toast": {
+      "name": "Тост с хумусом и авокадо",
+      "meal": "breakfast",
+      "minutes": 5,
+      "needs": [],
+      "ingredients": [
+        "wholeBread",
+        "hummus",
+        "avocado",
+        "tomato"
+      ],
+      "instructionsHash": "9268eeb04e25cc443f31a4e13909310986ae0d461c3f9059656236a6495ad190"
+    },
+    "millet-oatmilk-apple": {
+      "name": "Пшённая каша на овсяном молоке с яблоком",
+      "meal": "breakfast",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "millet",
+        "oatMilk",
+        "apple",
+        "walnut"
+      ],
+      "instructionsHash": "2ced00718143baa2885ab9dfce71879602e6c9ed8c0653ebb14baa592def62ba"
+    },
+    "bean-pate-toast": {
+      "name": "Бутерброды с паштетом из фасоли и огурцом",
+      "meal": "breakfast",
+      "minutes": 7,
+      "needs": [],
+      "ingredients": [
+        "wholeBread",
+        "beans",
+        "garlic",
+        "oil",
+        "cucumber"
+      ],
+      "instructionsHash": "bf90f630dd37290641cdac5fcca5a022aacb01fdfb645b77f9645910cfc42730"
+    },
+    "date-energy-balls": {
+      "name": "Энергетические шарики из фиников и орехов",
+      "meal": "snack",
+      "minutes": 15,
+      "needs": [
+        [
+          "blender"
+        ]
+      ],
+      "ingredients": [
+        "dates",
+        "walnut",
+        "oats",
+        "cocoa"
+      ],
+      "instructionsHash": "28224aca2c27c6162a4af51f237d5b81cb4565c0ad265cd5fd87650e41e3bb70"
+    },
+    "hummus-veggies": {
+      "name": "Хумус с морковью и огурцом",
+      "meal": "snack",
+      "minutes": 5,
+      "needs": [],
+      "ingredients": [
+        "hummus",
+        "rawCarrot",
+        "cucumber"
+      ],
+      "instructionsHash": "db0206bd7eac74ae2409381890b9753d938b1476857b0c792d17b66d21cf1939"
+    },
+    "apple-almond": {
+      "name": "Яблоко с миндалём",
+      "meal": "snack",
+      "minutes": 2,
+      "needs": [],
+      "ingredients": [
+        "apple",
+        "almond"
+      ],
+      "instructionsHash": "8fac1e5812f6e569dd4ea2a1ce1350e35deec410c61f3f6f5826c5b2002ce607"
+    },
+    "apricot-almond": {
+      "name": "Курага с миндалём",
+      "meal": "snack",
+      "minutes": 2,
+      "needs": [],
+      "ingredients": [
+        "driedApricot",
+        "almond"
+      ],
+      "instructionsHash": "9cb95aca4bc85482d104c9053274631b1c88b50303d19dd57711647556c0facf"
+    },
+    "avocado-crispbread": {
+      "name": "Хлебцы с авокадо и помидором",
+      "meal": "snack",
+      "minutes": 5,
+      "needs": [],
+      "ingredients": [
+        "crispbread",
+        "avocado",
+        "tomato"
+      ],
+      "instructionsHash": "ce2d992793f064ca72272cc912d2512b0757b5dec329289a65dc4586a104b814"
+    },
+    "banana-peanut": {
+      "name": "Банан с арахисовой пастой",
+      "meal": "snack",
+      "minutes": 2,
+      "needs": [],
+      "ingredients": [
+        "banana",
+        "peanutPaste"
+      ],
+      "instructionsHash": "de29d791a50a1a0f6c0f4bb7181cfee6ff248c4a5b93596ab608e7e199992677"
+    },
+    "baked-apple-walnut": {
+      "name": "Печёное яблоко с орехами и мёдом",
+      "meal": "snack",
+      "minutes": 20,
+      "needs": [
+        [
+          "oven",
+          "microwave"
+        ]
+      ],
+      "ingredients": [
+        "apple",
+        "walnut",
+        "honey"
+      ],
+      "instructionsHash": "0399e23799a7fb1a6c507238e6c33e43f0438fcea1890aa16c8b3519630a8713"
+    },
+    "spinach-banana-smoothie": {
+      "name": "Зелёный смузи со шпинатом и бананом",
+      "meal": "snack",
+      "minutes": 3,
+      "needs": [
+        [
+          "blender"
+        ]
+      ],
+      "ingredients": [
+        "spinach",
+        "banana",
+        "almondMilk",
+        "chia"
+      ],
+      "instructionsHash": "6fd34716dde8c97cc46070ca6896f46ad4839f919e98c047b3f8f58cd5390346"
+    },
+    "eggs-pickles": {
+      "name": "Яйца с солёным огурцом",
+      "meal": "snack",
+      "minutes": 12,
+      "needs": [],
+      "ingredients": [
+        "egg",
+        "pickles"
+      ],
+      "instructionsHash": "8a4157e6de83bb47aa7be214f798152e00b99876bed7c781e48b2f4ec671a6e8"
+    },
+    "borscht": {
+      "name": "Борщ с говядиной",
+      "meal": "main",
+      "minutes": 90,
+      "needs": [],
+      "ingredients": [
+        "beef",
+        "beet",
+        "cabbage",
+        "rawPotato",
+        "rawCarrot",
+        "onion",
+        "tomatoPaste",
+        "oil",
+        "sourCream"
+      ],
+      "instructionsHash": "fa9c30067826b7d1f623327b175e181148128bd59b66cd45e8121e51f75fdd2e"
+    },
+    "shchi-chicken": {
+      "name": "Щи из свежей капусты с курицей",
+      "meal": "main",
+      "minutes": 45,
+      "needs": [],
+      "ingredients": [
+        "rawChicken",
+        "cabbage",
+        "rawPotato",
+        "rawCarrot",
+        "onion",
+        "dill"
+      ],
+      "instructionsHash": "9ee49861e25cdacb822623a9143b6b728c094852ee2ed53d3dc8cfa187f5c25f"
+    },
+    "sour-shchi-beef": {
+      "name": "Щи из квашеной капусты с говядиной",
+      "meal": "main",
+      "minutes": 90,
+      "needs": [],
+      "ingredients": [
+        "beef",
+        "sauerkraut",
+        "rawPotato",
+        "rawCarrot",
+        "onion",
+        "oil"
+      ],
+      "instructionsHash": "9a9d4828db89890fc6dddd095f14ab1c53e412ce0005ff27a779c4bd39ceb478"
+    },
+    "rassolnik": {
+      "name": "Рассольник с перловкой и курицей",
+      "meal": "main",
+      "minutes": 60,
+      "needs": [],
+      "ingredients": [
+        "rawChicken",
+        "pearlBarley",
+        "pickles",
+        "rawPotato",
+        "rawCarrot",
+        "onion"
+      ],
+      "instructionsHash": "5f349ded6ca11b016746e088dcb4be40ab96073b707681da0ff898368be608e2"
+    },
+    "ukha": {
+      "name": "Уха из трески",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "rawCod",
+        "rawPotato",
+        "rawCarrot",
+        "onion",
+        "dill"
+      ],
+      "instructionsHash": "5f555d6b786fdf72d888d0491769dfbf8b32986699fc20ddc6d19d3dfbdbd19b"
+    },
+    "solyanka-chicken": {
+      "name": "Сборная солянка с курицей и ветчиной",
+      "meal": "main",
+      "minutes": 20,
+      "needs": [],
+      "ingredients": [
+        "chicken",
+        "hamChicken",
+        "pickles",
+        "tomatoPaste",
+        "onion",
+        "lemon"
+      ],
+      "instructionsHash": "7c245e771dd6d1442a242985f6d6ddad00e779d445842b1846bf9ac666445fdf"
+    },
+    "cheese-chicken-soup": {
+      "name": "Сырный суп с курицей",
+      "meal": "main",
+      "minutes": 40,
+      "needs": [],
+      "ingredients": [
+        "rawChicken",
+        "rawPotato",
+        "rawCarrot",
+        "onion",
+        "processedCheese"
+      ],
+      "instructionsHash": "d5eb43ff1f69162aeff7576ec69e622eaca062ffe8a977f92d09ac286120af89"
+    },
+    "pumpkin-chickpea-soup": {
+      "name": "Суп-пюре из тыквы с нутом",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [
+        [
+          "blender"
+        ]
+      ],
+      "ingredients": [
+        "pumpkin",
+        "chickpeas",
+        "onion",
+        "oil"
+      ],
+      "instructionsHash": "6386d2557618809dc9474c2deb2e84655b61dcd53204bb6e5ef6afa3d0eb6ef1"
+    },
+    "cauliflower-chicken-soup": {
+      "name": "Суп-пюре из цветной капусты с курицей",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [
+        [
+          "blender"
+        ]
+      ],
+      "ingredients": [
+        "cauliflower",
+        "chicken",
+        "rawPotato",
+        "milk"
+      ],
+      "instructionsHash": "afb8e7fa32c91b4621d26d0359dcad7ca188280076923d77e12c2461f01aebac"
+    },
+    "white-bean-soup": {
+      "name": "Суп с белой фасолью и овощами",
+      "meal": "main",
+      "minutes": 90,
+      "needs": [],
+      "ingredients": [
+        "whiteBeans",
+        "rawCarrot",
+        "tomato",
+        "onion",
+        "rawPotato",
+        "oil"
+      ],
+      "instructionsHash": "1ccb8d8ae92afa1f3317865b2d1cec9af0ab3b3237216c1acce996cfb768d392"
+    },
+    "chicken-rice-egg-soup": {
+      "name": "Куриный суп с рисом и яйцом",
+      "meal": "main",
+      "minutes": 40,
+      "needs": [],
+      "ingredients": [
+        "rawChicken",
+        "rice",
+        "egg",
+        "rawCarrot",
+        "onion",
+        "dill"
+      ],
+      "instructionsHash": "9c33bc142989ee007ef909ec82be575bdbefccd25ff9655cd325507e607cfc86"
+    },
+    "mushroom-barley-soup": {
+      "name": "Грибной суп с перловкой",
+      "meal": "main",
+      "minutes": 60,
+      "needs": [],
+      "ingredients": [
+        "mushrooms",
+        "pearlBarley",
+        "rawPotato",
+        "rawCarrot",
+        "onion",
+        "sourCream"
+      ],
+      "instructionsHash": "5be34103ef508e8afa1aba8b5d87e2b782e4ac6a952604a6b7544e71bcc999b9"
+    },
+    "olivier-light": {
+      "name": "Оливье с курицей и йогуртом",
+      "meal": "main",
+      "minutes": 40,
+      "needs": [],
+      "ingredients": [
+        "chicken",
+        "rawPotato",
+        "egg",
+        "pickles",
+        "greenPeas",
+        "rawCarrot",
+        "greek0"
+      ],
+      "instructionsHash": "85f1c588bcf0324384d29914f393881fec73a9abbc69588045d5abbc3695f5d2"
+    },
+    "shuba-light": {
+      "name": "Сельдь под шубой с йогуртом",
+      "meal": "main",
+      "minutes": 90,
+      "needs": [],
+      "ingredients": [
+        "herring",
+        "rawPotato",
+        "beet",
+        "rawCarrot",
+        "egg",
+        "greek0"
+      ],
+      "instructionsHash": "5901b44b8836807d1d05856305f1ca8655bc2a42076da9ca29dc1e32ce2d7143"
+    },
+    "vinaigrette": {
+      "name": "Винегрет с фасолью",
+      "meal": "main",
+      "minutes": 50,
+      "needs": [],
+      "ingredients": [
+        "beet",
+        "rawPotato",
+        "rawCarrot",
+        "pickles",
+        "sauerkraut",
+        "beans",
+        "oil"
+      ],
+      "instructionsHash": "6887ae20fc476ad292ab70e757f0b1ecd4ccafde44e980b7a60af7f98bdfc1b2"
+    },
+    "beet-prune-salad": {
+      "name": "Свёкла с черносливом, орехами и йогуртом",
+      "meal": "snack",
+      "minutes": 10,
+      "needs": [],
+      "ingredients": [
+        "beet",
+        "prunes",
+        "walnut",
+        "greek0"
+      ],
+      "instructionsHash": "8cd7b1e72b67419167a0a8af7b673b027c1d7484d9c421c59a202b984bd4d5b9"
+    },
+    "chicken-egg-cucumber-salad": {
+      "name": "Салат с курицей, яйцом и огурцом",
+      "meal": "main",
+      "minutes": 12,
+      "needs": [],
+      "ingredients": [
+        "chicken",
+        "egg",
+        "cucumber",
+        "greek0",
+        "dill"
+      ],
+      "instructionsHash": "5c465af13064df3e011f34cd8e26fee082ea962d948db531d93bdcd08fc8ae70"
+    },
+    "tuna-corn-salad": {
+      "name": "Салат с тунцом и кукурузой",
+      "meal": "main",
+      "minutes": 12,
+      "needs": [],
+      "ingredients": [
+        "tuna",
+        "cornTin",
+        "egg",
+        "cucumber",
+        "greek0"
+      ],
+      "instructionsHash": "7d35d746b15761225aee5d7a41ee66f31899708239b9d1840af9d0595050b040"
+    },
+    "greek-salad": {
+      "name": "Греческий салат с фетой",
+      "meal": "main",
+      "minutes": 10,
+      "needs": [],
+      "ingredients": [
+        "feta",
+        "tomato",
+        "cucumber",
+        "pepper",
+        "oil"
+      ],
+      "instructionsHash": "cfc995336b1dc6512ea1ea814cb256c21eaaa08112b1d01fa4abb0b2e6cd2e3f"
+    },
+    "beef-green-beans": {
+      "name": "Тёплый салат с говядиной и стручковой фасолью",
+      "meal": "main",
+      "minutes": 15,
+      "needs": [],
+      "ingredients": [
+        "beef",
+        "greenBeansV",
+        "pepper",
+        "oil",
+        "garlic"
+      ],
+      "instructionsHash": "6636e3a6a2dae25ca74465e8731e0159dae697678844cbeb7e9c6edc39e8b1ab"
+    },
+    "cabbage-chicken-salad": {
+      "name": "Салат из капусты с морковью и курицей",
+      "meal": "main",
+      "minutes": 10,
+      "needs": [],
+      "ingredients": [
+        "cabbage",
+        "rawCarrot",
+        "chicken",
+        "oil",
+        "lemon"
+      ],
+      "instructionsHash": "ed9c0febf16bfb65352cfc510bd64c19276917594e1f74e567682aadf566fc6e"
+    },
+    "mimosa-light": {
+      "name": "Салат «Мимоза» с горбушей и йогуртом",
+      "meal": "main",
+      "minutes": 40,
+      "needs": [],
+      "ingredients": [
+        "salmonTin",
+        "egg",
+        "rawPotato",
+        "rawCarrot",
+        "greek0",
+        "onion"
+      ],
+      "instructionsHash": "d649bc8f42bfad71fada242e62df654d18dc9dfb529b1ff4adc2f66fcb049668"
+    },
+    "pork-baked-vegetables": {
+      "name": "Свиная вырезка, запечённая с овощами",
+      "meal": "main",
+      "minutes": 45,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "pork",
+        "rawPotato",
+        "pepper",
+        "onion",
+        "oil"
+      ],
+      "instructionsHash": "84dd45ff8907a3cf7bbd0792d32aa078b2237597d89bebbe41fdee2d9bb50f97"
+    },
+    "pork-goulash-buckwheat": {
+      "name": "Гуляш из свинины с гречкой",
+      "meal": "main",
+      "minutes": 45,
+      "needs": [],
+      "ingredients": [
+        "pork",
+        "onion",
+        "tomatoPaste",
+        "buckwheat",
+        "oil",
+        "sourCream"
+      ],
+      "instructionsHash": "154571d0c80e01c3ed5e13c14f6e48ebe7d5f3235f4bf63d3195028e892c7bd5"
+    },
+    "pork-rice-skillet": {
+      "name": "Свинина с рисом и овощами в сковороде",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "pork",
+        "rice",
+        "pepper",
+        "rawCarrot",
+        "oil",
+        "garlic"
+      ],
+      "instructionsHash": "5037d0667199bf312fe2185bcdbe129b0741ca47f786f59e187b3bd7bec170e6"
+    },
+    "pork-braised-cabbage": {
+      "name": "Свинина с тушёной капустой",
+      "meal": "main",
+      "minutes": 45,
+      "needs": [],
+      "ingredients": [
+        "pork",
+        "cabbage",
+        "rawCarrot",
+        "onion",
+        "tomatoPaste",
+        "oil"
+      ],
+      "instructionsHash": "b6ea1b441267c9789fbb8beed2db823d87c860bf225f14330c987980ea0d0119"
+    },
+    "pork-chop-cauliflower": {
+      "name": "Отбивные из вырезки с пюре из цветной капусты",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [
+        [
+          "blender"
+        ]
+      ],
+      "ingredients": [
+        "pork",
+        "cauliflower",
+        "milk",
+        "oil"
+      ],
+      "instructionsHash": "86637093ecba4fb4881e719dbb5e691c800e9f1d0d0b9185fea796f021292fd5"
+    },
+    "pork-green-beans-bulgur": {
+      "name": "Свинина со стручковой фасолью и булгуром",
+      "meal": "main",
+      "minutes": 20,
+      "needs": [],
+      "ingredients": [
+        "pork",
+        "greenBeansV",
+        "bulgur",
+        "oil"
+      ],
+      "instructionsHash": "3a7c1134a148535bf2e7da46b5ffd0a9b52cb4450b04a077968ae238aec218c6"
+    },
+    "pork-french-light": {
+      "name": "Свинина по-французски с картофелем",
+      "meal": "main",
+      "minutes": 45,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "pork",
+        "tomato",
+        "cheese",
+        "onion",
+        "rawPotato",
+        "greek0"
+      ],
+      "instructionsHash": "d7e7a31b485fcdf7fa79042083100d9d2e2c9ab93d484c5d86a2c73779cafbf8"
+    },
+    "pork-rice-noodles": {
+      "name": "Рисовая лапша со свининой и овощами",
+      "meal": "main",
+      "minutes": 15,
+      "needs": [],
+      "ingredients": [
+        "pork",
+        "riceNoodles",
+        "pepper",
+        "rawCarrot",
+        "cabbage",
+        "oil"
+      ],
+      "instructionsHash": "2296fe174abb115fd5fa804298f9e7dc983ff6bec1c229295d6da74679fb38ec"
+    },
+    "egg-noodles-chicken": {
+      "name": "Яичная лапша с курицей и овощами",
+      "meal": "main",
+      "minutes": 12,
+      "needs": [],
+      "ingredients": [
+        "chicken",
+        "eggNoodles",
+        "pepper",
+        "rawCarrot",
+        "oil"
+      ],
+      "instructionsHash": "ee2ca097feb32bc89e59641c34a0e5dd54f4189ce1f0641842e0d0f7cfd0b34b"
+    },
+    "tuna-spinach-pasta": {
+      "name": "Паста с тунцом и шпинатом",
+      "meal": "main",
+      "minutes": 15,
+      "needs": [],
+      "ingredients": [
+        "pasta",
+        "tuna",
+        "spinach",
+        "garlic",
+        "oil"
+      ],
+      "instructionsHash": "5a2f27c5d8daa7f6ef79fe39f274a40d5a772865530fe87fb3014ab241b44993"
+    },
+    "bulgur-beans-tomato": {
+      "name": "Булгур с фасолью и помидорами",
+      "meal": "main",
+      "minutes": 15,
+      "needs": [],
+      "ingredients": [
+        "bulgur",
+        "beans",
+        "tomato",
+        "oil"
+      ],
+      "instructionsHash": "04c296afcc9583879a9f202ea98f84c5e2c734dad4be4e642840b18ce3a3cb5f"
+    },
+    "shrimp-rice-noodles": {
+      "name": "Креветки с рисовой лапшой и стручковой фасолью",
+      "meal": "main",
+      "minutes": 12,
+      "needs": [],
+      "ingredients": [
+        "shrimp",
+        "riceNoodles",
+        "greenBeansV",
+        "garlic",
+        "oil"
+      ],
+      "instructionsHash": "1418cc182b4c9414802772b4ab5198cd3f9b31e136570d5ca8bde1b86e2ceed7"
+    },
+    "chicken-omelette-roll": {
+      "name": "Омлет-рулет с курицей и сыром",
+      "meal": "main",
+      "minutes": 10,
+      "needs": [],
+      "ingredients": [
+        "chicken",
+        "egg",
+        "cheese",
+        "tomato"
+      ],
+      "instructionsHash": "ea946619bd92b5ae8e0b23e66960261584c580a3cf398ba173b1480dd8a56f28"
+    },
+    "turkey-stirfry-rice": {
+      "name": "Индейка с овощами и рисом в сковороде",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "rawTurkey",
+        "rice",
+        "pepper",
+        "rawBroccoli",
+        "oil"
+      ],
+      "instructionsHash": "0eac7b4ceffc14e0ce1bab72fdd000c120bcd4f1eb25515d53a3980d435cc9b7"
+    },
+    "salmon-tin-potato": {
+      "name": "Горбуша из банки с картофелем и огурцом",
+      "meal": "main",
+      "minutes": 10,
+      "needs": [],
+      "ingredients": [
+        "salmonTin",
+        "potato",
+        "cucumber",
+        "dill"
+      ],
+      "instructionsHash": "ace199b53e19d69906a3515ecfaf1cc05b4d1a01d18e0e00e640c15c4e268bdc"
+    },
+    "bean-cheese-tortilla": {
+      "name": "Тортилья с фасолью и сыром",
+      "meal": "main",
+      "minutes": 10,
+      "needs": [],
+      "ingredients": [
+        "tortilla",
+        "beans",
+        "cheese",
+        "tomato",
+        "pepper"
+      ],
+      "instructionsHash": "7ea65dfdf00f952566e9d1369e1ac21927fd3f73cc5d1495891cba0003dfa95b"
+    },
+    "zucchini-eggplant-chicken": {
+      "name": "Рагу из кабачков и баклажанов с курицей",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [],
+      "ingredients": [
+        "rawChicken",
+        "zucchini",
+        "eggplant",
+        "tomato",
+        "onion",
+        "oil"
+      ],
+      "instructionsHash": "f357a348b7732963baa32cbc2e6abfd6baf0fc4aa7ea1e5f31f1e44fe3a58c5a"
+    },
+    "cod-cauliflower": {
+      "name": "Треска, запечённая с цветной капустой",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "rawCod",
+        "cauliflower",
+        "oil",
+        "lemon"
+      ],
+      "instructionsHash": "f561b8cce77c569bc02b9bf50775325a95ba726f435f1c1475234401db85379e"
+    },
+    "turkey-vegetable-ragout": {
+      "name": "Овощное рагу с индейкой",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [],
+      "ingredients": [
+        "rawTurkey",
+        "zucchini",
+        "pepper",
+        "rawCarrot",
+        "tomato",
+        "oil"
+      ],
+      "instructionsHash": "a29252685216125e0d221197b0af8f18d18be3a8772142690955665136e1116d"
+    },
+    "steamed-chicken-cutlets": {
+      "name": "Куриные котлеты на пару с брокколи",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [],
+      "ingredients": [
+        "rawChicken",
+        "onion",
+        "egg",
+        "rawBroccoli"
+      ],
+      "instructionsHash": "c4c1b8097ac817bacc666c8445073bbfe9f3151a19bcbbcac5684fa867a738b5"
+    },
+    "stuffed-zucchini-turkey": {
+      "name": "Кабачок, фаршированный индейкой",
+      "meal": "main",
+      "minutes": 45,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "zucchini",
+        "turkeyMince",
+        "tomato",
+        "cheese"
+      ],
+      "instructionsHash": "cc719212a9f20f3d21a013c63a7ddc058698d393a89e2ff62cf89d2e0750c02e"
+    },
+    "green-beans-egg-chicken": {
+      "name": "Стручковая фасоль с яйцом и курицей",
+      "meal": "main",
+      "minutes": 15,
+      "needs": [],
+      "ingredients": [
+        "greenBeansV",
+        "egg",
+        "chicken",
+        "oil"
+      ],
+      "instructionsHash": "c85c5371c58380a0210000569a4390bb265609fae5942c530f8fd5c6f1f837f6"
+    },
+    "eggplant-mince-bake": {
+      "name": "Баклажаны, запечённые с фаршем и помидором",
+      "meal": "main",
+      "minutes": 50,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "eggplant",
+        "mince",
+        "tomato",
+        "cheese"
+      ],
+      "instructionsHash": "fb33d8cfe84599a1ebd9667bc61316cab19b3c82fdc37e46129349c8d42bc94e"
+    },
+    "baked-apple-curd": {
+      "name": "Запечённое яблоко с творогом",
+      "meal": "snack",
+      "minutes": 25,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "apple",
+        "curd",
+        "honey",
+        "walnut"
+      ],
+      "instructionsHash": "69d37184072a0f5a34c2675e7edce6d570987c88124ea77628ef06db9a8c3572"
+    },
+    "berry-kissel": {
+      "name": "Ягодный кисель",
+      "meal": "snack",
+      "minutes": 10,
+      "needs": [],
+      "ingredients": [
+        "berries",
+        "starch",
+        "honey"
+      ],
+      "instructionsHash": "3f6bf3df7d8a09398e739989b7dac468215e3886971482f5292cd2794aadbe6c"
+    },
+    "banana-cocoa-icecream": {
+      "name": "Банановое мороженое с какао",
+      "meal": "snack",
+      "minutes": 5,
+      "needs": [
+        [
+          "blender"
+        ]
+      ],
+      "ingredients": [
+        "banana",
+        "cocoa",
+        "milk"
+      ],
+      "instructionsHash": "062836a9d763eb9d93b0e601df2cb600603cc7ac7e1355690ed2cfc014267187"
+    },
+    "oat-banana-cookies": {
+      "name": "Овсяное печенье с бананом без сахара",
+      "meal": "snack",
+      "minutes": 20,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "oats",
+        "banana",
+        "raisins",
+        "walnut"
+      ],
+      "instructionsHash": "2591d87402ae3def055c6573e1c1d5e7a944316dd98efb1281b327fbb7a8afa4"
+    },
+    "curd-apricot-dessert": {
+      "name": "Творожный десерт с курагой",
+      "meal": "snack",
+      "minutes": 5,
+      "needs": [],
+      "ingredients": [
+        "curd",
+        "driedApricot",
+        "greek0"
+      ],
+      "instructionsHash": "3320afef5528d8c0c418681ae28b5e1b80d370288887b7adb9d7742a749939b4"
+    },
+    "avocado-chocolate-pudding": {
+      "name": "Шоколадный пудинг из авокадо",
+      "meal": "snack",
+      "minutes": 5,
+      "needs": [
+        [
+          "blender"
+        ]
+      ],
+      "ingredients": [
+        "avocado",
+        "banana",
+        "cocoa",
+        "honey"
+      ],
+      "instructionsHash": "87f79de637fcfea0cdb9443cb7f2c66c39171fe200caba84d2f868a0037b6258"
+    },
+    "baked-chicken-apples": {
+      "name": "Курица, запечённая с яблоками и картофелем",
+      "meal": "main",
+      "minutes": 50,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "chickenThigh",
+        "apple",
+        "rawPotato",
+        "oil"
+      ],
+      "instructionsHash": "83fbdb075ebd392b4c51aacaff7a5b90b517d406ad249808c7b9e6922670d01c"
+    },
+    "turkey-buzhenina": {
+      "name": "Буженина из индейки с овощами",
+      "meal": "main",
+      "minutes": 55,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "rawTurkey",
+        "garlic",
+        "rawCarrot",
+        "rawBroccoli",
+        "oil"
+      ],
+      "instructionsHash": "568ad51f350b918d51d922693918bb3d28ed6bfe92ea01edae12fca9146ffaf2"
+    },
+    "caesar-chicken": {
+      "name": "Цезарь с курицей и йогуртовой заправкой",
+      "meal": "main",
+      "minutes": 15,
+      "needs": [],
+      "ingredients": [
+        "chicken",
+        "lettuce",
+        "cherry",
+        "parmesan",
+        "wholeBread",
+        "greek0",
+        "garlic"
+      ],
+      "instructionsHash": "9af22f0cbe3f8cb84ba13991ca81505de148cb6d0072d90569f39ff1ee8a3c95"
+    },
+    "crab-salad-light": {
+      "name": "Крабовый салат с йогуртом",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "crabSticks",
+        "egg",
+        "cornTin",
+        "cucumber",
+        "rice",
+        "greek0"
+      ],
+      "instructionsHash": "623b7d1f9e59c174015f5ca550cb3d65f0b021ca60bc99d25540697a2c4f0be4"
+    },
+    "cod-liver-salad": {
+      "name": "Салат с печенью трески и яйцом",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "codLiver",
+        "egg",
+        "rawPotato",
+        "cucumber",
+        "greenOnion"
+      ],
+      "instructionsHash": "36b8403d835a7e0aa50e0a34dab79b4479969a26566842737c82d75021548d27"
+    },
+    "seaweed-egg-salad": {
+      "name": "Морская капуста с яйцом и кукурузой",
+      "meal": "snack",
+      "minutes": 12,
+      "needs": [],
+      "ingredients": [
+        "seaweed",
+        "egg",
+        "cornTin"
+      ],
+      "instructionsHash": "fdf34bd621aef49f7af3bfac8dcd86aad8f387d5ffced11c6daab0ccdd4e36fa"
+    },
+    "radish-egg-salad": {
+      "name": "Весенний салат с редисом, огурцом и яйцом",
+      "meal": "snack",
+      "minutes": 12,
+      "needs": [],
+      "ingredients": [
+        "radish",
+        "cucumber",
+        "egg",
+        "greenOnion",
+        "sourCream"
+      ],
+      "instructionsHash": "c9bfaa422bb4722a8e0b330748e405c62251458e46a90cdd1fa63e4632827478"
+    },
+    "chinese-cabbage-chicken": {
+      "name": "Салат из пекинской капусты с курицей и огурцом",
+      "meal": "main",
+      "minutes": 10,
+      "needs": [],
+      "ingredients": [
+        "chineseCabbage",
+        "chicken",
+        "cucumber",
+        "greek0",
+        "dill"
+      ],
+      "instructionsHash": "ef469d5b029ae5273d287d7e0493a4138e444416c6a686d2a14e60e76d20402c"
+    },
+    "beef-cherry-salad": {
+      "name": "Салат с говядиной, черри и красным луком",
+      "meal": "main",
+      "minutes": 20,
+      "needs": [],
+      "ingredients": [
+        "beef",
+        "cherry",
+        "redOnion",
+        "lettuce",
+        "oil",
+        "lemon"
+      ],
+      "instructionsHash": "8f5ebb5c6d9c29a9b38814f1983f8b4b54876988341211c9cadec681726db983"
+    },
+    "shrimp-avocado-salad": {
+      "name": "Салат с креветками и авокадо",
+      "meal": "main",
+      "minutes": 15,
+      "needs": [],
+      "ingredients": [
+        "shrimp",
+        "avocado",
+        "cherry",
+        "lettuce",
+        "oil",
+        "lemon"
+      ],
+      "instructionsHash": "5e528938f8c05cef2db32e93db698927bc3a840f674482fd0a24c3a9702920f0"
+    },
+    "nicoise-tuna": {
+      "name": "Нисуаз с тунцом и стручковой фасолью",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "tuna",
+        "egg",
+        "greenBeansV",
+        "rawPotato",
+        "cherry",
+        "olives",
+        "oil"
+      ],
+      "instructionsHash": "7082c9bd9afa8ccc99efab3324cc738c1b400ed86118418d5feed3f84f07c412"
+    },
+    "salmon-rice-salad": {
+      "name": "Салат с горбушей, рисом и огурцом",
+      "meal": "main",
+      "minutes": 15,
+      "needs": [],
+      "ingredients": [
+        "salmonTin",
+        "rice",
+        "egg",
+        "cucumber",
+        "greenOnion",
+        "greek0"
+      ],
+      "instructionsHash": "07f951a3929452c83e4bffdd46369fdcba099cf01b855a4cabcdaf9f492633f3"
+    },
+    "turkey-orange-salad": {
+      "name": "Салат с индейкой, апельсином и шпинатом",
+      "meal": "main",
+      "minutes": 12,
+      "needs": [],
+      "ingredients": [
+        "turkey",
+        "orange",
+        "spinach",
+        "walnut",
+        "oil"
+      ],
+      "instructionsHash": "3d25cebb4c1ea7e2b5e5d95e9bf2609a83c5109ef38f5cebb39abdb2158193b4"
+    },
+    "beet-brynza": {
+      "name": "Свёкла с брынзой и чесноком",
+      "meal": "snack",
+      "minutes": 10,
+      "needs": [],
+      "ingredients": [
+        "beet",
+        "brynza",
+        "garlic",
+        "walnut"
+      ],
+      "instructionsHash": "abb468cc9b02bd7b9b51d7c9eb7571abf6c688e9504a0cf0f47b5d1fb88cc32b"
+    },
+    "carrot-cheese-salad": {
+      "name": "Морковный салат с сыром и чесноком",
+      "meal": "snack",
+      "minutes": 10,
+      "needs": [],
+      "ingredients": [
+        "rawCarrot",
+        "cheese",
+        "garlic",
+        "greek0"
+      ],
+      "instructionsHash": "56ca37059f883441e400285e7ced097c0c86ebc4e891c893e81d9b753cf4693d"
+    },
+    "cabbage-apple-salad": {
+      "name": "Капустный салат с яблоком",
+      "meal": "snack",
+      "minutes": 10,
+      "needs": [],
+      "ingredients": [
+        "cabbage",
+        "apple",
+        "rawCarrot",
+        "oil",
+        "lemon"
+      ],
+      "instructionsHash": "e2592b631344a326a99011162ca8e237f35326f15c19e83041af6e0970c625e8"
+    },
+    "cucumber-tomato-sourcream": {
+      "name": "Салат из огурцов и помидоров со сметаной",
+      "meal": "snack",
+      "minutes": 7,
+      "needs": [],
+      "ingredients": [
+        "tomato",
+        "cucumber",
+        "redOnion",
+        "sourCream",
+        "dill"
+      ],
+      "instructionsHash": "9777b88d415d69ecf153da6e97b79ea5915423a35add38eb7ee390634620658a"
+    },
+    "lentil-chicken-salad": {
+      "name": "Тёплый салат с чечевицей и курицей",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "lentils",
+        "chicken",
+        "pepper",
+        "redOnion",
+        "oil",
+        "lemon"
+      ],
+      "instructionsHash": "a183fb4fda6b4b57d38405a9cdd5a232ca15138ca776cf890c3fa010ec5ce623"
+    },
+    "quinoa-avocado-salad": {
+      "name": "Салат с киноа, авокадо и нутом",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "quinoa",
+        "avocado",
+        "chickpeas",
+        "cherry",
+        "oil",
+        "lemon"
+      ],
+      "instructionsHash": "26f449569c1204502d3269f16c3bac06ec1220c77626a5a22f4ac0a37cc86657"
+    },
+    "chicken-mushroom-salad": {
+      "name": "Салат с курицей, грибами и яйцом",
+      "meal": "main",
+      "minutes": 20,
+      "needs": [],
+      "ingredients": [
+        "chicken",
+        "mushrooms",
+        "egg",
+        "cucumber",
+        "greek0",
+        "oil"
+      ],
+      "instructionsHash": "27dbd72564eda7bce60f8c9786f85526176a73b2651c3fe9134c2ce9f3b14584"
+    },
+    "liver-onion-salad": {
+      "name": "Тёплый салат с куриной печенью",
+      "meal": "main",
+      "minutes": 15,
+      "needs": [],
+      "ingredients": [
+        "liver",
+        "redOnion",
+        "cucumber",
+        "lettuce",
+        "oil"
+      ],
+      "instructionsHash": "e258e41ea411e6a9be0d242a830b436c327bdf75ce29f6738272f921bcd627ac"
+    },
+    "pork-chinese-cabbage-salad": {
+      "name": "Тёплый салат со свининой и пекинской капустой",
+      "meal": "main",
+      "minutes": 20,
+      "needs": [],
+      "ingredients": [
+        "pork",
+        "chineseCabbage",
+        "pepper",
+        "soySauce",
+        "oil",
+        "sesame"
+      ],
+      "instructionsHash": "a2f20602965a96e034376ebd68d7e7b0b5ce3a547be2966e6a7c54dfbd0b33f0"
+    },
+    "egg-green-onion-salad": {
+      "name": "Яичный салат с зелёным луком на тосте",
+      "meal": "snack",
+      "minutes": 12,
+      "needs": [],
+      "ingredients": [
+        "egg",
+        "greenOnion",
+        "greek0",
+        "wholeBread"
+      ],
+      "instructionsHash": "60d55c0dfd0cbc10fb9f3c8f1276b164e40c8b9c7ecb8214d0ff6e171e05d3f1"
+    },
+    "caprese": {
+      "name": "Капрезе с моцареллой и черри",
+      "meal": "snack",
+      "minutes": 3,
+      "needs": [],
+      "ingredients": [
+        "mozzarella",
+        "cherry",
+        "oil"
+      ],
+      "instructionsHash": "623fe719c28fdbf9489e20d526a5d43f8e7d6919068c6733659f851da5d4e0eb"
+    },
+    "bean-chicken-croutons": {
+      "name": "Салат с фасолью, курицей и сухариками",
+      "meal": "main",
+      "minutes": 12,
+      "needs": [],
+      "ingredients": [
+        "beans",
+        "chicken",
+        "wholeBread",
+        "cucumber",
+        "greek0"
+      ],
+      "instructionsHash": "d2883528bfd3c7fa050cbf886911df4e0a14876f91dea7ee7fad86ce7880cf24"
+    },
+    "celery-apple-chicken": {
+      "name": "Салат с сельдереем, яблоком и курицей",
+      "meal": "main",
+      "minutes": 15,
+      "needs": [],
+      "ingredients": [
+        "celery",
+        "apple",
+        "chicken",
+        "walnut",
+        "greek0"
+      ],
+      "instructionsHash": "220e98135c288ade48510877d3640541ddf05d4f9fd38d51a9ba26dc554fec4e"
+    },
+    "tuna-red-pepper-salad": {
+      "name": "Салат с тунцом и печёным перцем",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "tuna",
+        "redPepper",
+        "cherry",
+        "lettuce",
+        "oil",
+        "wholeBread"
+      ],
+      "instructionsHash": "396d4247b5248dfdeb47d5e2b813639114deee956b4de1234848f1d2015f423c"
+    },
+    "broccoli-egg-salad": {
+      "name": "Салат из брокколи с яйцом и сыром",
+      "meal": "snack",
+      "minutes": 15,
+      "needs": [],
+      "ingredients": [
+        "rawBroccoli",
+        "egg",
+        "cheese",
+        "greek0"
+      ],
+      "instructionsHash": "6dc7c780aea655e93fab55fb4e101c560c21ffc95f12d9ccab33dd986a078313"
+    },
+    "baked-eggplant-salad": {
+      "name": "Салат из печёных баклажанов с помидорами",
+      "meal": "snack",
+      "minutes": 40,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "eggplant",
+        "tomato",
+        "garlic",
+        "oil",
+        "parsley"
+      ],
+      "instructionsHash": "09381070af33ef43c50a3d2f398587db9f1815b8c5c750b5f41e8ccfdca9e53d"
+    },
+    "beet-pomegranate-salad": {
+      "name": "Свёкла с гранатом и грецким орехом",
+      "meal": "snack",
+      "minutes": 10,
+      "needs": [],
+      "ingredients": [
+        "beet",
+        "pomegranate",
+        "walnut"
+      ],
+      "instructionsHash": "b8c8d4f05b3562567995c9515fb83c4a14cccc7b0c8231dd1ff477f697c1458a"
+    },
+    "herring-potato-salad": {
+      "name": "Салат с сельдью, картофелем и красным луком",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "herring",
+        "rawPotato",
+        "redOnion",
+        "pickles",
+        "oil"
+      ],
+      "instructionsHash": "2fb906548071bb6b2d0f1ee067d57de82eac7ea5d0373ae0568e10e117a28b52"
+    },
+    "chicken-mandarin-salad": {
+      "name": "Салат с курицей и мандаринами",
+      "meal": "main",
+      "minutes": 10,
+      "needs": [],
+      "ingredients": [
+        "chicken",
+        "mandarin",
+        "lettuce",
+        "walnut",
+        "greek0"
+      ],
+      "instructionsHash": "6d5327a76983ec5d9999b8cb3be789feb6cf38b62add0e7613d05a5314f3be17"
+    },
+    "okroshka-kefir": {
+      "name": "Окрошка на кефире",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "kefir",
+        "chicken",
+        "rawPotato",
+        "egg",
+        "cucumber",
+        "radish",
+        "dill"
+      ],
+      "instructionsHash": "f89e36703f90b0879867f9d0a0ff3d279636e6b8f518cae2888ace26914510d7"
+    },
+    "sorrel-shchi": {
+      "name": "Зелёные щи со щавелем и яйцом",
+      "meal": "main",
+      "minutes": 40,
+      "needs": [],
+      "ingredients": [
+        "sorrel",
+        "rawPotato",
+        "egg",
+        "rawChicken",
+        "onion",
+        "sourCream"
+      ],
+      "instructionsHash": "812c49217826ae810cd719ec64fa3c8f0faee0b4d538eb039c791d826985a43f"
+    },
+    "lentil-chicken-soup": {
+      "name": "Чечевичный суп с курицей",
+      "meal": "main",
+      "minutes": 40,
+      "needs": [],
+      "ingredients": [
+        "lentils",
+        "rawChicken",
+        "rawCarrot",
+        "onion",
+        "tomato"
+      ],
+      "instructionsHash": "506660ad8dc03447476e0e5f430777ec189821103f58554b40c652f87c0e6d1f"
+    },
+    "kharcho": {
+      "name": "Харчо с говядиной и рисом",
+      "meal": "main",
+      "minutes": 90,
+      "needs": [],
+      "ingredients": [
+        "beef",
+        "rice",
+        "tomatoPaste",
+        "onion",
+        "garlic",
+        "parsley"
+      ],
+      "instructionsHash": "e0a22cc2206f443f904ab7854415b57c37cdb97c0eb8ce327aa864bb58b2157e"
+    },
+    "beef-meatball-soup": {
+      "name": "Суп с фрикадельками из говядины и рисом",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [],
+      "ingredients": [
+        "mince",
+        "rice",
+        "rawPotato",
+        "rawCarrot",
+        "onion"
+      ],
+      "instructionsHash": "d705f1c11400c2be8c5d202730173d8a844a902bb8948a63ab417dbac6bc8fc8"
+    },
+    "broccoli-cheese-soup": {
+      "name": "Суп-пюре из брокколи с сыром и курицей",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [
+        [
+          "blender"
+        ]
+      ],
+      "ingredients": [
+        "rawBroccoli",
+        "rawPotato",
+        "processedCheese",
+        "onion",
+        "chicken"
+      ],
+      "instructionsHash": "3f5fbc4fa5513febce5207853ca5cb153a74e9d0bf39dc38c12fc7220d84e8e6"
+    },
+    "beef-bean-soup": {
+      "name": "Суп с фасолью и говядиной",
+      "meal": "main",
+      "minutes": 90,
+      "needs": [],
+      "ingredients": [
+        "beef",
+        "beans",
+        "rawPotato",
+        "rawCarrot",
+        "onion",
+        "tomatoPaste"
+      ],
+      "instructionsHash": "9a9a07618e35257909bd6973d1b5ca90a265ed6edf94f01b31a840a6f4aab6f6"
+    },
+    "tomato-bean-chicken-soup": {
+      "name": "Томатный суп с фасолью и курицей",
+      "meal": "main",
+      "minutes": 20,
+      "needs": [
+        [
+          "blender"
+        ]
+      ],
+      "ingredients": [
+        "tomato",
+        "beans",
+        "chicken",
+        "onion",
+        "garlic",
+        "oil"
+      ],
+      "instructionsHash": "cd3c4b5bb32657a98dba8560719512950e37af6d6342e8b6ebf6b48d91b9810f"
+    },
+    "vegetable-zucchini-soup": {
+      "name": "Овощной суп с кабачком и цветной капустой",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "zucchini",
+        "cauliflower",
+        "rawPotato",
+        "rawCarrot",
+        "onion",
+        "oil"
+      ],
+      "instructionsHash": "ab1cbcd8c7c29ed6e17edcc412f5f21f941d4a15d0224c2eb4e779c433468e26"
+    },
+    "salmon-soup": {
+      "name": "Суп из горбуши с картофелем",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "salmon",
+        "rawPotato",
+        "rawCarrot",
+        "onion",
+        "dill",
+        "tomato"
+      ],
+      "instructionsHash": "7b0ff49e509ef8581cec984409d18a05b67dfc1d8d15696a6e6790fb3f3d11be"
+    },
+    "mushroom-cream-soup": {
+      "name": "Грибной крем-суп с курицей",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [
+        [
+          "blender"
+        ]
+      ],
+      "ingredients": [
+        "mushrooms",
+        "rawPotato",
+        "onion",
+        "milk",
+        "chicken"
+      ],
+      "instructionsHash": "1dfdd8c99dbe80900dc6bbed07bbaadf7ce5c3b75ed3131bb8724f87848673bf"
+    },
+    "turkey-noodle-soup": {
+      "name": "Суп-лапша с индейкой",
+      "meal": "main",
+      "minutes": 40,
+      "needs": [],
+      "ingredients": [
+        "rawTurkey",
+        "eggNoodles",
+        "rawCarrot",
+        "onion",
+        "dill"
+      ],
+      "instructionsHash": "6d4e639258df9bc4c480740f0d878c215923ed022ec37ad27e1a376123b4dfc6"
+    },
+    "lenten-shchi-mushroom": {
+      "name": "Постные щи с грибами",
+      "meal": "main",
+      "minutes": 45,
+      "needs": [],
+      "ingredients": [
+        "sauerkraut",
+        "mushrooms",
+        "rawPotato",
+        "rawCarrot",
+        "onion",
+        "oil"
+      ],
+      "instructionsHash": "c83a695b470991a6a6d7d9e8890796ee3bfe22e50d8cec53367c03182ddfe675"
+    },
+    "pork-medallions-buckwheat": {
+      "name": "Свиные медальоны с гречкой и грибами",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "pork",
+        "buckwheat",
+        "mushrooms",
+        "onion",
+        "oil"
+      ],
+      "instructionsHash": "90be77ff02603919bac6ba3d3178256abf3a0f4bbd4ce39cae75204c7181945f"
+    },
+    "pork-sweet-sour": {
+      "name": "Свинина в кисло-сладком соусе с рисом",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [],
+      "ingredients": [
+        "pork",
+        "rice",
+        "pepper",
+        "orange",
+        "soySauce",
+        "starch",
+        "oil"
+      ],
+      "instructionsHash": "32eb85d828394aaa03814212cb7757e87366b3dd045e5e8708b31862d633970d"
+    },
+    "pork-plov": {
+      "name": "Плов со свининой",
+      "meal": "main",
+      "minutes": 45,
+      "needs": [],
+      "ingredients": [
+        "pork",
+        "rice",
+        "rawCarrot",
+        "onion",
+        "garlic",
+        "oil"
+      ],
+      "instructionsHash": "f68d041878bc532137017339de19abd70050c50566e62fd07a0430c4659fac76"
+    },
+    "pork-loin-apples-bulgur": {
+      "name": "Корейка, запечённая с яблоками, и булгур",
+      "meal": "main",
+      "minutes": 40,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "porkLoin",
+        "apple",
+        "bulgur",
+        "oil"
+      ],
+      "instructionsHash": "75ce25d8f77aa1f30593a784d26e5b33744afba9ef445b4c25d3eb56884e08ca"
+    },
+    "pork-prunes-mash": {
+      "name": "Свинина, тушённая с черносливом, и пюре",
+      "meal": "main",
+      "minutes": 45,
+      "needs": [],
+      "ingredients": [
+        "pork",
+        "prunes",
+        "onion",
+        "rawPotato",
+        "milk"
+      ],
+      "instructionsHash": "dae62dc37d6eac87b0378ca67307206cda012f87d1c50920aa76dff14c33fc8e"
+    },
+    "pork-skewers-grill": {
+      "name": "Шашлычки из вырезки с овощами гриль",
+      "meal": "main",
+      "minutes": 60,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "pork",
+        "pepper",
+        "zucchini",
+        "redOnion",
+        "oil"
+      ],
+      "instructionsHash": "efd0f89562257fc12a71fa9c04fda673e93ced8cd6c12e2d3c7179acda63f505"
+    },
+    "home-cutlets-buckwheat": {
+      "name": "Котлеты домашние с гречкой",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [],
+      "ingredients": [
+        "porkBeefMince",
+        "onion",
+        "egg",
+        "buckwheat",
+        "cucumber",
+        "oil"
+      ],
+      "instructionsHash": "c69986027c478e82a2c8a976d670211025630461a66838870e4a9b939990535a"
+    },
+    "pork-broccoli-noodles": {
+      "name": "Свинина с брокколи и рисовой лапшой",
+      "meal": "main",
+      "minutes": 20,
+      "needs": [],
+      "ingredients": [
+        "pork",
+        "rawBroccoli",
+        "riceNoodles",
+        "soySauce",
+        "garlic",
+        "oil"
+      ],
+      "instructionsHash": "880de9078db3c70f3634880aa4daeeed7de608b3e69dffaee399975385f3005e"
+    },
+    "pork-beans-tomato": {
+      "name": "Свинина с фасолью в томатном соусе",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [],
+      "ingredients": [
+        "pork",
+        "beans",
+        "tomato",
+        "onion",
+        "oil"
+      ],
+      "instructionsHash": "e0f59ef434b11506d5752fbbb94e3b329e6efe5faa16e6b68f3e0bcfdec80b4e"
+    },
+    "pork-rolls-spinach": {
+      "name": "Рулетики из вырезки с сыром и шпинатом",
+      "meal": "main",
+      "minutes": 45,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "pork",
+        "cheese",
+        "spinach",
+        "rawPotato",
+        "oil"
+      ],
+      "instructionsHash": "839a4c6aa6fc8d7a0dd69e45b081ed4075b1aefed840c0059162b24aa05caead"
+    },
+    "pork-barley-stew": {
+      "name": "Тушёная свинина с перловкой и морковью",
+      "meal": "main",
+      "minutes": 60,
+      "needs": [],
+      "ingredients": [
+        "pork",
+        "pearlBarley",
+        "rawCarrot",
+        "onion",
+        "oil"
+      ],
+      "instructionsHash": "9b607290a6bf10f622c5cd222d6ed7381de7e90aa4dd3fc4e5be3c6535fb066c"
+    },
+    "pork-loin-fresh-salad": {
+      "name": "Корейка на гриле со свежими овощами",
+      "meal": "main",
+      "minutes": 20,
+      "needs": [],
+      "ingredients": [
+        "porkLoin",
+        "tomato",
+        "cucumber",
+        "lettuce",
+        "oil"
+      ],
+      "instructionsHash": "b1082047acfc260f945bd64c1b895e81e1801c557c58d80acb9d2456a4afbfc2"
+    },
+    "oats-almondmilk-apple": {
+      "name": "Овсянка на миндальном молоке с яблоком и миндалём",
+      "meal": "breakfast",
+      "minutes": 10,
+      "needs": [],
+      "ingredients": [
+        "oats",
+        "almondMilk",
+        "apple",
+        "almond"
+      ],
+      "instructionsHash": "574b27626f8c209f9867e74f6db37e3cc1ea909a97354426177254840e26e8a2"
+    },
+    "tofu-veg-toast": {
+      "name": "Тофу с помидорами и зелёным луком на тосте",
+      "meal": "breakfast",
+      "minutes": 7,
+      "needs": [],
+      "ingredients": [
+        "tofu",
+        "tomato",
+        "greenOnion",
+        "oil",
+        "wholeBread"
+      ],
+      "instructionsHash": "b80a0bdd259e68b24db9f4cb37985ffc080e0d025cf1d4885d2a98616add614d"
+    },
+    "buckwheat-mushrooms-onion": {
+      "name": "Гречка с грибами и луком",
+      "meal": "breakfast",
+      "minutes": 20,
+      "needs": [],
+      "ingredients": [
+        "buckwheat",
+        "mushrooms",
+        "onion",
+        "oil"
+      ],
+      "instructionsHash": "4d29de0d1ac2cf98e45c587ffdcca27f016ceb22ca650ec8cd461f21c1641026"
+    },
+    "chia-soy-apricot": {
+      "name": "Чиа-пудинг на соевом молоке с курагой",
+      "meal": "breakfast",
+      "minutes": 5,
+      "needs": [],
+      "ingredients": [
+        "chia",
+        "soyMilk",
+        "driedApricot"
+      ],
+      "instructionsHash": "5fa5b046bf5d817cadf70e53dd6e5b7b74238affe8c97ab4f013d6875b669148"
+    },
+    "smoothie-bowl-seeds": {
+      "name": "Смузи-боул с бананом, ягодами и семечками",
+      "meal": "breakfast",
+      "minutes": 7,
+      "needs": [],
+      "ingredients": [
+        "banana",
+        "berries",
+        "soyMilk",
+        "pumpkinSeeds",
+        "oats"
+      ],
+      "instructionsHash": "31ac48e6e7c897c17c1bd9ee049ddc51701be293ca485806be511166948ad053"
+    },
+    "lavash-hummus-veggies": {
+      "name": "Лаваш с хумусом, овощами и семечками",
+      "meal": "breakfast",
+      "minutes": 10,
+      "needs": [],
+      "ingredients": [
+        "lavash",
+        "hummus",
+        "cucumber",
+        "tomato",
+        "pumpkinSeeds"
+      ],
+      "instructionsHash": "7bc6517f3e97dfd3784af4ca86df306b80160cae70f3818e3c2e73913c9adb58"
+    },
+    "cashew-mandarin": {
+      "name": "Кешью и мандарины",
+      "meal": "snack",
+      "minutes": 2,
+      "needs": [],
+      "ingredients": [
+        "cashew",
+        "mandarin"
+      ],
+      "instructionsHash": "f1d0ea9e3c06380354d7e51c9268eef0eece1de390abb63e97fa1d7825705ded"
+    },
+    "carrot-peanut-dip": {
+      "name": "Морковные палочки с арахисовой пастой",
+      "meal": "snack",
+      "minutes": 5,
+      "needs": [],
+      "ingredients": [
+        "rawCarrot",
+        "peanutPaste"
+      ],
+      "instructionsHash": "8caf9f0a9308b3591f4df9d7729c40d0f31800bbca24bb3f941062595ecd6405"
+    },
+    "crispy-chickpeas": {
+      "name": "Хрустящий нут из духовки",
+      "meal": "snack",
+      "minutes": 30,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "chickpeas",
+        "oil"
+      ],
+      "instructionsHash": "9b00ce57fee014eeb4412e9e8cc74b96b566ed7a5e9f976d9947c96ee72edc6f"
+    },
+    "pumpkin-seeds-apple": {
+      "name": "Тыквенные семечки с яблоком",
+      "meal": "snack",
+      "minutes": 2,
+      "needs": [],
+      "ingredients": [
+        "pumpkinSeeds",
+        "apple"
+      ],
+      "instructionsHash": "f7898831b37f790889a4a97695a527641474d3d9b39de22c4ccd264b2292559c"
+    },
+    "protein-drink-banana": {
+      "name": "Высокобелковый кисломолочный напиток и банан",
+      "meal": "snack",
+      "minutes": 1,
+      "needs": [],
+      "ingredients": [
+        "proteinDrink",
+        "banana"
+      ],
+      "instructionsHash": "59969310933dcc1234bc173cb6ef85aa60afc976ac0cbaa3edf0bd2ccbeecdca"
+    },
+    "turkey-pasta": {
+      "name": "Паста с индейкой и томатами",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "pasta",
+        "turkey",
+        "tomato",
+        "onion",
+        "oil"
+      ],
+      "instructionsHash": "a0d0f4a4a3832989b3ab03bd1bbac964275e74ea7251359448bd6de382c936cd"
+    },
+    "chicken-cabbage": {
+      "name": "Тушёная капуста с курицей",
+      "meal": "main",
+      "minutes": 45,
+      "needs": [],
+      "ingredients": [
+        "chicken",
+        "cabbage",
+        "rawCarrot",
+        "onion",
+        "tomatoPaste",
+        "oil"
+      ],
+      "instructionsHash": "dfdf4e0f96a6ebdcccb4a2680d37a2f908cdc4393dc9bfc6f66f942e6a54d5fd"
+    },
+    "cod-rice-pepper": {
+      "name": "Треска с рисом и болгарским перцем",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "cod",
+        "rice",
+        "pepper",
+        "oil",
+        "lemon"
+      ],
+      "instructionsHash": "a269567b43ed09d9c45dc7043a3d3aa5487038032302c795c144f76906cd696c"
+    },
+    "beef-buckwheat": {
+      "name": "Говядина, тушённая с гречкой и морковью",
+      "meal": "main",
+      "minutes": 80,
+      "needs": [],
+      "ingredients": [
+        "beef",
+        "buckwheat",
+        "onion",
+        "rawCarrot",
+        "oil"
+      ],
+      "instructionsHash": "d96b0c13286c4d7ae406aad5fad211d572d5f7d2c6906ebfe93bedf7717ef81a"
+    },
+    "lazy-vareniki": {
+      "name": "Ленивые вареники со сметаной",
+      "meal": "breakfast",
+      "minutes": 15,
+      "needs": [],
+      "ingredients": [
+        "curd",
+        "flour",
+        "egg",
+        "sourCream"
+      ],
+      "instructionsHash": "ed73a01c831d2ae79804eb8d541ec0d229a75e3cc4e13f35f8dfbb1e72b8b1a7"
+    },
+    "curd-filled-crepes": {
+      "name": "Блины с творожной начинкой и мёдом",
+      "meal": "breakfast",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "flour",
+        "milk",
+        "egg",
+        "oil",
+        "curd5",
+        "honey"
+      ],
+      "instructionsHash": "10546245243c716e4b743440c67ec2bc7a16071b2264b70a9c32baab4131dbf8"
+    },
+    "oat-crepe-ham": {
+      "name": "Овсяноблин с ветчиной, сыром и огурцом",
+      "meal": "breakfast",
+      "minutes": 12,
+      "needs": [],
+      "ingredients": [
+        "oats",
+        "egg",
+        "milk",
+        "hamChicken",
+        "cheese",
+        "cucumber"
+      ],
+      "instructionsHash": "ed470fdfdb127281d4654ce6804c09628554dfffc25d317370a82958d4c9ac76"
+    },
+    "baked-eggs-tomato": {
+      "name": "Яйца, запечённые в помидорах",
+      "meal": "breakfast",
+      "minutes": 25,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "tomato",
+        "egg",
+        "cheese",
+        "wholeBread"
+      ],
+      "instructionsHash": "2b62e2d2bf1133288d838df028ca9c7972126666973a78238f3c7d881bb27e9f"
+    },
+    "lavash-khachapuri": {
+      "name": "Ленивое хачапури из лаваша",
+      "meal": "breakfast",
+      "minutes": 15,
+      "needs": [],
+      "ingredients": [
+        "lavash",
+        "suluguni",
+        "egg",
+        "naturalYogurt"
+      ],
+      "instructionsHash": "3b5444bb7bb1ebb112d8d27a93b4c9af45e3d600d394ee8c30506a95eb045ed7"
+    },
+    "ryazhenka-oats-pear": {
+      "name": "Ленивая овсянка на ряженке с грушей и орехами",
+      "meal": "breakfast",
+      "minutes": 5,
+      "needs": [],
+      "ingredients": [
+        "oats",
+        "ryazhenka",
+        "pear",
+        "walnut"
+      ],
+      "instructionsHash": "5f1f612f4291a24152c49533849578104862f001908cbfa4818b3d3a91a76ac5"
+    },
+    "batat-egg-spinach": {
+      "name": "Батат с яйцами и шпинатом на сковороде",
+      "meal": "breakfast",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "batat",
+        "egg",
+        "spinach",
+        "oil"
+      ],
+      "instructionsHash": "c06fb13c662a625f5161425db8e507ebf03998622d4b882beaec349994d1f342"
+    },
+    "cream-cheese-egg-toast": {
+      "name": "Тост с творожным сыром, огурцом и яйцом",
+      "meal": "breakfast",
+      "minutes": 12,
+      "needs": [],
+      "ingredients": [
+        "wholeBread",
+        "creamCheese",
+        "egg",
+        "cucumber",
+        "dill"
+      ],
+      "instructionsHash": "ecb65b0676d19a3ae858860b43d3624e792b63270e0928c810d89359a19ff181"
+    },
+    "grain-curd-cherry-oats": {
+      "name": "Зернёный творог с вишней и поджаренной овсянкой",
+      "meal": "breakfast",
+      "minutes": 7,
+      "needs": [],
+      "ingredients": [
+        "grainCurd",
+        "cherryFruit",
+        "oats",
+        "honey"
+      ],
+      "instructionsHash": "938dc9ab7350511a7d9a19dfc3a8953364b8c7c9ac9a865180c8f630c1a0b995"
+    },
+    "semolina-cherry-curd": {
+      "name": "Манная каша с вишней и творогом",
+      "meal": "breakfast",
+      "minutes": 10,
+      "needs": [],
+      "ingredients": [
+        "semolina",
+        "milk",
+        "cherryFruit",
+        "grainCurd",
+        "butter"
+      ],
+      "instructionsHash": "1922c93fe491f5a05e2da050a171ab1db07a56689ebbb0ff161a75c2391a013e"
+    },
+    "broccoli-omelette-oven": {
+      "name": "Омлет с брокколи и сыром в духовке",
+      "meal": "breakfast",
+      "minutes": 30,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "egg",
+        "milk",
+        "rawBroccoli",
+        "cheese"
+      ],
+      "instructionsHash": "80a166af78045dd2f299315804e67e32828e2531ac75030dabb51df676aa19e4"
+    },
+    "potato-pepper-frittata": {
+      "name": "Фриттата с картофелем и перцем",
+      "meal": "breakfast",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "rawPotato",
+        "egg",
+        "redPepper",
+        "oil",
+        "parsley"
+      ],
+      "instructionsHash": "8572aa72b01443d59c8bed508742813b75864eef32466acc79a5270549df161d"
+    },
+    "banana-syrniki-oven": {
+      "name": "Сырники с бананом из духовки",
+      "meal": "breakfast",
+      "minutes": 30,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "curd",
+        "banana",
+        "oats",
+        "egg"
+      ],
+      "instructionsHash": "fd23e79ad6ecbbe0c10ef3ef107ecef3fb2b10241be1640255a7d2ab4462ace2"
+    },
+    "avocado-poached-toast": {
+      "name": "Тост с авокадо и яйцами пашот",
+      "meal": "breakfast",
+      "minutes": 12,
+      "needs": [],
+      "ingredients": [
+        "wholeBread",
+        "avocado",
+        "egg",
+        "cherry"
+      ],
+      "instructionsHash": "64017658b607cb34820bc9d327475c60f54d614691698512f8b49b9b55cf9bf2"
+    },
+    "zucchini-cheese-fritters": {
+      "name": "Кабачковые оладьи с сыром и сметаной",
+      "meal": "breakfast",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "zucchini",
+        "egg",
+        "flour",
+        "cheese",
+        "oil",
+        "sourCream"
+      ],
+      "instructionsHash": "5b5c4957af7425d7863cc3326c72bd61ccffcad8402c1691245075fe0fd2873e"
+    },
+    "tofu-tomato-pepper": {
+      "name": "Тофу в томатах с перцем и тостом",
+      "meal": "breakfast",
+      "minutes": 20,
+      "needs": [],
+      "ingredients": [
+        "tofu",
+        "tomato",
+        "pepper",
+        "onion",
+        "oil",
+        "wholeBread"
+      ],
+      "instructionsHash": "ecb2b42409a78a7bb5bdf9148e5ce0ffcf02d344c17bd3196ea62ea67b9c6171"
+    },
+    "chia-ryazhenka-cherry": {
+      "name": "Чиа-пудинг на ряженке с вишней",
+      "meal": "breakfast",
+      "minutes": 5,
+      "needs": [],
+      "ingredients": [
+        "chia",
+        "ryazhenka",
+        "cherryFruit"
+      ],
+      "instructionsHash": "6a48d6f4557676260d8e6b3c25071eefd557561d5794b8444bd98865b7e91199"
+    },
+    "pear-curd-casserole": {
+      "name": "Творожная запеканка с грушей",
+      "meal": "breakfast",
+      "minutes": 45,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "curd5",
+        "egg",
+        "semolina",
+        "pear",
+        "naturalYogurt"
+      ],
+      "instructionsHash": "07fec983a4767edbb776b4321937ca1deeb7aa683bcff764258f4d8e4d486bcb"
+    },
+    "bran-oats-banana-peanut": {
+      "name": "Овсянка с отрубями, бананом и арахисовой пастой",
+      "meal": "breakfast",
+      "minutes": 10,
+      "needs": [],
+      "ingredients": [
+        "oats",
+        "oatBran",
+        "milk",
+        "banana",
+        "peanutPaste"
+      ],
+      "instructionsHash": "4d9db302a506f7870488657e15c1de12031f9f90f5aba3acd8bd258a87b837eb"
+    },
+    "borodinsky-hot-egg": {
+      "name": "Горячий бутерброд с яйцом и сыром на бородинском",
+      "meal": "breakfast",
+      "minutes": 15,
+      "needs": [],
+      "ingredients": [
+        "borodinsky",
+        "egg",
+        "cheese",
+        "tomato"
+      ],
+      "instructionsHash": "5958029e6bc8ea94642977f663244f05efd3b8aa1998aeb4c1de925766cb273d"
+    },
+    "trout-spinach-scramble": {
+      "name": "Скрэмбл с форелью и шпинатом",
+      "meal": "breakfast",
+      "minutes": 12,
+      "needs": [],
+      "ingredients": [
+        "egg",
+        "trout",
+        "spinach",
+        "butter",
+        "wholeBread"
+      ],
+      "instructionsHash": "1f1471c74d50c5d45f28f3e13fd201e2bc6d7145cde6dc485f3e308da18cf644"
+    },
+    "yogurt-parfait-bran": {
+      "name": "Йогуртовый парфе с ягодами, отрубями и миндалём",
+      "meal": "breakfast",
+      "minutes": 5,
+      "needs": [],
+      "ingredients": [
+        "naturalYogurt",
+        "berries",
+        "oatBran",
+        "honey",
+        "almond"
+      ],
+      "instructionsHash": "95a3a1fe1295f3ac68d5196888a0ec0f519f39548d23cf69c7ecad5472e2a78c"
+    },
+    "buckwheat-egg-onion": {
+      "name": "Гречка с яйцом и жареным луком",
+      "meal": "breakfast",
+      "minutes": 20,
+      "needs": [],
+      "ingredients": [
+        "buckwheat",
+        "egg",
+        "onion",
+        "butter"
+      ],
+      "instructionsHash": "fd88a082467a61c2425b40bd534456eaeeda3584fb0186cc76c19919be88beb3"
+    },
+    "english-breakfast-light": {
+      "name": "Завтрак по-английски: яйца, фасоль, грибы и помидоры",
+      "meal": "breakfast",
+      "minutes": 15,
+      "needs": [],
+      "ingredients": [
+        "egg",
+        "beans",
+        "tomato",
+        "mushrooms",
+        "wholeBread",
+        "oil"
+      ],
+      "instructionsHash": "e6b04bb5dcb29a6777cd706618c6588bc8e80b4984402479e7b8053675f366d0"
+    },
+    "oats-pumpkin-seeds": {
+      "name": "Овсянка с тыквой и тыквенными семечками",
+      "meal": "breakfast",
+      "minutes": 15,
+      "needs": [],
+      "ingredients": [
+        "oats",
+        "pumpkin",
+        "milk",
+        "pumpkinSeeds"
+      ],
+      "instructionsHash": "e2688f1fa37fa19c15b18c955dfd2c2fe12d436b79a48252e1e0dfe833a2809b"
+    },
+    "lagman-beef": {
+      "name": "Лагман с говядиной",
+      "meal": "main",
+      "minutes": 50,
+      "needs": [],
+      "ingredients": [
+        "beef",
+        "eggNoodles",
+        "redPepper",
+        "onion",
+        "rawCarrot",
+        "tomato",
+        "oil",
+        "garlic"
+      ],
+      "instructionsHash": "8ec3a3dc7a92ca6fd2f3617ea32ebea3b5c462ee04598282ad46edecaf945226"
+    },
+    "paella-chicken-shrimp": {
+      "name": "Паэлья с курицей и креветками",
+      "meal": "main",
+      "minutes": 40,
+      "needs": [],
+      "ingredients": [
+        "rice",
+        "rawChicken",
+        "shrimp",
+        "redPepper",
+        "greenPeas",
+        "onion",
+        "tomato",
+        "oil"
+      ],
+      "instructionsHash": "5474d98f0732d082eb95d04c5f0ebed79c7f56fdd6739580fc08476e9b923a5c"
+    },
+    "chicken-mushroom-risotto": {
+      "name": "Ризотто с грибами, курицей и пармезаном",
+      "meal": "main",
+      "minutes": 40,
+      "needs": [],
+      "ingredients": [
+        "rice",
+        "mushrooms",
+        "onion",
+        "parmesan",
+        "butter",
+        "chicken"
+      ],
+      "instructionsHash": "a6fb0ced1b6bbfa060a7231ade802d9294241e7cf912fb86adfb1e5bc86e1ef2"
+    },
+    "carbonara-ham": {
+      "name": "Карбонара с куриной ветчиной",
+      "meal": "main",
+      "minutes": 20,
+      "needs": [],
+      "ingredients": [
+        "pasta",
+        "egg",
+        "hamChicken",
+        "parmesan"
+      ],
+      "instructionsHash": "498125a35db1d3a890f6d448577215871b78cf6e894866204cd9c6abff0ad831"
+    },
+    "lavash-lasagna": {
+      "name": "Лазанья из лаваша с фаршем",
+      "meal": "main",
+      "minutes": 45,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "lavash",
+        "mince",
+        "tomato",
+        "onion",
+        "tomatoPaste",
+        "cheese",
+        "sourCream"
+      ],
+      "instructionsHash": "37afe697b0d76d78b86211053d880469d93ce3d3a58fc18e3420e8ab000f178b"
+    },
+    "chicken-fajitas": {
+      "name": "Фахитос с курицей и перцем",
+      "meal": "main",
+      "minutes": 20,
+      "needs": [],
+      "ingredients": [
+        "tortilla",
+        "rawChicken",
+        "redPepper",
+        "pepper",
+        "onion",
+        "oil",
+        "naturalYogurt"
+      ],
+      "instructionsHash": "8d899dc28086772d23a80ec9815f7c5b6102fe11b8d558f89e4be187ffa23153"
+    },
+    "bean-rice-burrito": {
+      "name": "Буррито с фасолью, рисом и курицей",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "tortilla",
+        "beans",
+        "rice",
+        "chicken",
+        "tomato",
+        "cheese"
+      ],
+      "instructionsHash": "e1116c1a0a321b7f458c79ab0060044eb8c0748900421c8cc5ceb09952af5413"
+    },
+    "chicken-teriyaki-rice": {
+      "name": "Курица терияки с рисом и брокколи",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "rawChicken",
+        "rice",
+        "rawBroccoli",
+        "soySauce",
+        "honey",
+        "sesame",
+        "oil"
+      ],
+      "instructionsHash": "1c52c5c26d417424bd72008bca7611ac3920a2b266d2ecb5ade69b93dd101b2e"
+    },
+    "chicken-curry-yogurt": {
+      "name": "Карри из курицы с йогуртом и рисом",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [],
+      "ingredients": [
+        "chickenThigh",
+        "rice",
+        "onion",
+        "tomato",
+        "naturalYogurt",
+        "oil"
+      ],
+      "instructionsHash": "16701b66c036ec7d64208f5e64b715688cdf56e305e62d0ca255439bcf713b5f"
+    },
+    "chakhokhbili": {
+      "name": "Чахохбили из курицы с рисом",
+      "meal": "main",
+      "minutes": 50,
+      "needs": [],
+      "ingredients": [
+        "chickenThigh",
+        "tomato",
+        "onion",
+        "redPepper",
+        "garlic",
+        "parsley",
+        "oil",
+        "rice"
+      ],
+      "instructionsHash": "0feeba8bbdd07d7d4734248b7445473df1d09a3e8cfc3ee6f10fb19f65af0384"
+    },
+    "beef-stroganoff-mash": {
+      "name": "Бефстроганов с картофельным пюре",
+      "meal": "main",
+      "minutes": 50,
+      "needs": [],
+      "ingredients": [
+        "beef",
+        "onion",
+        "mushrooms",
+        "sourCream",
+        "rawPotato",
+        "milk",
+        "oil"
+      ],
+      "instructionsHash": "fd2e723728cfd8d9e2247a5490a43c7c45640057fbbee720612114db36ae885f"
+    },
+    "pork-zharkoe": {
+      "name": "Жаркое по-домашнему со свининой",
+      "meal": "main",
+      "minutes": 60,
+      "needs": [],
+      "ingredients": [
+        "pork",
+        "rawPotato",
+        "rawCarrot",
+        "onion",
+        "oil",
+        "dill"
+      ],
+      "instructionsHash": "db4cd05056a0244993b92897d2d84709a56264f179ef9ded3948fb444aed3478"
+    },
+    "zrazy-egg-buckwheat": {
+      "name": "Зразы с яйцом и гречкой",
+      "meal": "main",
+      "minutes": 45,
+      "needs": [],
+      "ingredients": [
+        "porkBeefMince",
+        "egg",
+        "onion",
+        "buckwheat",
+        "oil",
+        "cucumber"
+      ],
+      "instructionsHash": "c3ebb7b4f6d06f09f3d269337406bb45a84832343d268843257b991490dd1aa6"
+    },
+    "grechaniki": {
+      "name": "Гречаники с томатным соусом",
+      "meal": "main",
+      "minutes": 40,
+      "needs": [],
+      "ingredients": [
+        "buckwheat",
+        "mince",
+        "onion",
+        "egg",
+        "tomatoPaste",
+        "sourCream",
+        "oil"
+      ],
+      "instructionsHash": "40c0555c381cde6381a49169df4bddf9cd825fb86cdb707ce782ba196560fdae"
+    },
+    "pollock-polish": {
+      "name": "Минтай по-польски с яйцом и картофелем",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [],
+      "ingredients": [
+        "pollock",
+        "egg",
+        "butter",
+        "rawPotato",
+        "dill",
+        "lemon"
+      ],
+      "instructionsHash": "806e077c49d4897fe14885b3e1385dbd5c2ca01a1e584817d83f699af13f17d5"
+    },
+    "cod-tomato-bulgur": {
+      "name": "Треска, тушённая в томатах, с булгуром",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "rawCod",
+        "tomato",
+        "onion",
+        "bulgur",
+        "oil",
+        "parsley"
+      ],
+      "instructionsHash": "e74fdaa33824f4f02ee0497c55ddd8dd97b5ed918480ae3d080aef285bbc1272"
+    },
+    "salmon-teriyaki-rice": {
+      "name": "Горбуша терияки с рисом и огурцом",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "salmon",
+        "rice",
+        "soySauce",
+        "honey",
+        "cucumber",
+        "sesame"
+      ],
+      "instructionsHash": "0890334c03a62bc81903aaee73ba030124840c33f7314df914169a49fc284277"
+    },
+    "trout-couscous-oven": {
+      "name": "Форель в духовке с кускусом и овощами",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "trout",
+        "couscous",
+        "zucchini",
+        "cherry",
+        "oil",
+        "lemon"
+      ],
+      "instructionsHash": "1b6d11ff38248ab962918506092b8994fa1aa67c4ed3ef175b0d725df7f0069d"
+    },
+    "shrimp-garlic-noodles": {
+      "name": "Креветки с чесноком, брокколи и рисовой лапшой",
+      "meal": "main",
+      "minutes": 20,
+      "needs": [],
+      "ingredients": [
+        "shrimp",
+        "rawBroccoli",
+        "riceNoodles",
+        "garlic",
+        "soySauce",
+        "oil"
+      ],
+      "instructionsHash": "3e623325d8edf630ac46f271cecdedea218ab2bc2074ebc6d7d343911d8e4545"
+    },
+    "squid-sourcream-rice": {
+      "name": "Кальмары в сметане с рисом",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "squid",
+        "onion",
+        "sourCream",
+        "rice",
+        "oil"
+      ],
+      "instructionsHash": "63e560efb6895b690450b06e62ff65bca2523613d56457b28e40c52479ddd36e"
+    },
+    "pollock-cutlets-mash": {
+      "name": "Котлеты из минтая с картофельным пюре",
+      "meal": "main",
+      "minutes": 45,
+      "needs": [],
+      "ingredients": [
+        "pollock",
+        "onion",
+        "egg",
+        "oats",
+        "rawPotato",
+        "milk",
+        "oil"
+      ],
+      "instructionsHash": "8293916f6535678402556b684807c0cb645d01e57a1483f0bf822d55d7c4d701"
+    },
+    "mackerel-baked-vegetables": {
+      "name": "Скумбрия, запечённая с овощами",
+      "meal": "main",
+      "minutes": 40,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "mackerel",
+        "zucchini",
+        "redPepper",
+        "onion",
+        "rawPotato",
+        "oil"
+      ],
+      "instructionsHash": "dbbbb50482184987c3acf3d98de4cfb9b70dd8b73425bb8b968bfc3350406e02"
+    },
+    "pasta-bolognese": {
+      "name": "Паста болоньезе",
+      "meal": "main",
+      "minutes": 40,
+      "needs": [],
+      "ingredients": [
+        "pasta",
+        "mince",
+        "tomato",
+        "onion",
+        "rawCarrot",
+        "tomatoPaste",
+        "parmesan",
+        "oil"
+      ],
+      "instructionsHash": "77c30fdd5fffb7bc98a1536c53bc4bb6ee8b63b2164b93ce93edf2c830a46c9f"
+    },
+    "minestrone": {
+      "name": "Минестроне с фасолью и макаронами",
+      "meal": "main",
+      "minutes": 40,
+      "needs": [],
+      "ingredients": [
+        "beans",
+        "pasta",
+        "zucchini",
+        "tomato",
+        "rawCarrot",
+        "onion",
+        "rawPotato",
+        "oil",
+        "parmesan"
+      ],
+      "instructionsHash": "e98bd5a614a00e75a84c74d10686b1d20363611e7d9d07a2f88e96179574f10e"
+    },
+    "chicken-meatball-soup": {
+      "name": "Суп с куриными фрикадельками",
+      "meal": "main",
+      "minutes": 40,
+      "needs": [],
+      "ingredients": [
+        "rawChicken",
+        "rawPotato",
+        "rawCarrot",
+        "onion",
+        "rice",
+        "dill"
+      ],
+      "instructionsHash": "d4a989ca7775a237c209474b468d0bce303f3ae05a0624155a2bafb1f48f9d44"
+    },
+    "gazpacho-chicken": {
+      "name": "Гаспачо с курицей и хлебом",
+      "meal": "main",
+      "minutes": 15,
+      "needs": [
+        [
+          "blender"
+        ]
+      ],
+      "ingredients": [
+        "tomato",
+        "cucumber",
+        "redPepper",
+        "garlic",
+        "oil",
+        "chicken",
+        "wholeBread"
+      ],
+      "instructionsHash": "718610c3c9e0bbecec1a4e88b13c66223c4c56bd06f693b3e58f3be7b30601ed"
+    },
+    "tabbouleh-chicken": {
+      "name": "Табуле с курицей",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "bulgur",
+        "parsley",
+        "tomato",
+        "cucumber",
+        "lemon",
+        "oil",
+        "chicken"
+      ],
+      "instructionsHash": "cd8b6a4a9ccf05ca8c1ba026bfffa66f90e3dc503681820821d93a16051a34bb"
+    },
+    "shopska-chicken": {
+      "name": "Шопский салат с курицей и брынзой",
+      "meal": "main",
+      "minutes": 15,
+      "needs": [],
+      "ingredients": [
+        "tomato",
+        "cucumber",
+        "redPepper",
+        "redOnion",
+        "brynza",
+        "chicken",
+        "oil"
+      ],
+      "instructionsHash": "ecb1b008420f9ad8ba390e093bce2446fac20e3211363f9fd4a6314b1a65c6b0"
+    },
+    "warm-squid-salad": {
+      "name": "Тёплый салат с кальмаром и овощами",
+      "meal": "main",
+      "minutes": 20,
+      "needs": [],
+      "ingredients": [
+        "squid",
+        "lettuce",
+        "cherry",
+        "cucumber",
+        "soySauce",
+        "oil",
+        "sesame"
+      ],
+      "instructionsHash": "14dd0774c47438973718307b2d524a36337ee9cdd6b617ea02ed966902983376"
+    },
+    "bulgur-chickpea-bowl": {
+      "name": "Булгур с нутом, шпинатом и йогуртом",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "bulgur",
+        "chickpeas",
+        "spinach",
+        "tomato",
+        "naturalYogurt",
+        "oil"
+      ],
+      "instructionsHash": "9cff7af5b52515ed3289bf9d4fbeac81f08b3842e14db217ac1c32a938a9afd3"
+    },
+    "turkey-meatballs-cream": {
+      "name": "Тефтели из индейки в томатно-сливочном соусе с гречкой",
+      "meal": "main",
+      "minutes": 45,
+      "needs": [],
+      "ingredients": [
+        "turkeyMince",
+        "rice",
+        "onion",
+        "tomato",
+        "cream10",
+        "buckwheat"
+      ],
+      "instructionsHash": "5659f6e03276f0dd0c9998787f91990e605817024583f026d05809be25d70524"
+    },
+    "chicken-julienne": {
+      "name": "Жюльен с курицей и грибами",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "rawChicken",
+        "mushrooms",
+        "onion",
+        "sourCream",
+        "cheese",
+        "wholeBread"
+      ],
+      "instructionsHash": "9a4b417c3f4f6bb08256398a573683d7b4a689f408c4be21f28e0410ad51d6d2"
+    },
+    "chicken-batat-brussels": {
+      "name": "Курица с бататом и брюссельской капустой в духовке",
+      "meal": "main",
+      "minutes": 45,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "chickenThigh",
+        "batat",
+        "brussels",
+        "oil",
+        "garlic"
+      ],
+      "instructionsHash": "0991f58933a8598968db5ce039637ab5d20a9d23d1c45b264b15a4286b428418"
+    },
+    "beef-batat-chickpea": {
+      "name": "Говядина с бататом и нутом по-мароккански",
+      "meal": "main",
+      "minutes": 70,
+      "needs": [],
+      "ingredients": [
+        "beef",
+        "batat",
+        "chickpeas",
+        "tomato",
+        "onion",
+        "oil"
+      ],
+      "instructionsHash": "ce417343fc088233db5e2fcca119f54b1988d7c75a5ddf8e8e00d3b025e96315"
+    },
+    "couscous-chicken-veg": {
+      "name": "Кускус с курицей и овощами",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "couscous",
+        "rawChicken",
+        "zucchini",
+        "redPepper",
+        "onion",
+        "oil"
+      ],
+      "instructionsHash": "dc9a15132655a6de2e6bd4ee5967fd287ab9d127a535fd20b6cd5837c1f2fa3a"
+    },
+    "chicken-leek-pasta": {
+      "name": "Паста с курицей и луком-пореем в сливочном соусе",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "rawChicken",
+        "leek",
+        "cream10",
+        "pasta",
+        "parmesan"
+      ],
+      "instructionsHash": "6c620f26e022496f818f310a99af697f6db08da4e4a78a7bbd4f4a638655cd62"
+    },
+    "leek-potato-soup": {
+      "name": "Суп с луком-пореем, картофелем и курицей",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [],
+      "ingredients": [
+        "leek",
+        "rawPotato",
+        "chicken",
+        "cream10",
+        "butter"
+      ],
+      "instructionsHash": "db54e99824622e3d6ee99e60bac39ee1c7b9f4693e9f314e11658240bcb911f2"
+    },
+    "pumpkin-soup-chicken": {
+      "name": "Тыквенный крем-суп с курицей и семечками",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [
+        [
+          "blender"
+        ]
+      ],
+      "ingredients": [
+        "pumpkin",
+        "onion",
+        "cream10",
+        "chicken",
+        "pumpkinSeeds",
+        "oil"
+      ],
+      "instructionsHash": "e0acc2151d8d29ad2610ecfe6dd8b47116fb5cc049a91d6b70012ae14bc1f7af"
+    },
+    "kholodnik-chicken": {
+      "name": "Холодник на кефире с яйцом и курицей",
+      "meal": "main",
+      "minutes": 40,
+      "needs": [],
+      "ingredients": [
+        "beet",
+        "kefir",
+        "cucumber",
+        "egg",
+        "chicken",
+        "dill",
+        "greenOnion"
+      ],
+      "instructionsHash": "7018e5237d56a21f40ede180d5b62d6917ec7677c081b6e33bff76afcca7e6c3"
+    },
+    "lentil-pumpkin-soup": {
+      "name": "Суп из красной чечевицы с тыквой",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [
+        [
+          "blender"
+        ]
+      ],
+      "ingredients": [
+        "lentils",
+        "pumpkin",
+        "onion",
+        "rawCarrot",
+        "oil",
+        "naturalYogurt"
+      ],
+      "instructionsHash": "703c94ed6cbdcca6c11e3355195b2a53493cb28fe4b696cc2f21a66c954303a4"
+    },
+    "trout-cream-soup": {
+      "name": "Сливочный суп с форелью",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "trout",
+        "rawPotato",
+        "rawCarrot",
+        "onion",
+        "cream10",
+        "dill"
+      ],
+      "instructionsHash": "e3b9b63cd7a6bee123e54cb24bd9a4cdd8c7b1fb55a5c9e5cca4b6409aea08de"
+    },
+    "shurpa-beef": {
+      "name": "Шурпа с говядиной",
+      "meal": "main",
+      "minutes": 90,
+      "needs": [],
+      "ingredients": [
+        "beef",
+        "rawPotato",
+        "rawCarrot",
+        "onion",
+        "redPepper",
+        "tomato",
+        "parsley"
+      ],
+      "instructionsHash": "5ecaecca513fa389969f2cc3e7acb50d0be22a85ee7537a459b60679dcb5abf3"
+    },
+    "cabbage-lavash-pie": {
+      "name": "Капустный пирог из лаваша с яйцом",
+      "meal": "main",
+      "minutes": 50,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "lavash",
+        "cabbage",
+        "egg",
+        "onion",
+        "kefir",
+        "cheese",
+        "oil"
+      ],
+      "instructionsHash": "23d026928f30872651174445b2ab80e9447d50902bafd90075633ba0e1af2328"
+    },
+    "turkey-schnitzel-slaw": {
+      "name": "Шницель из индейки с капустным салатом",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "rawTurkey",
+        "egg",
+        "flour",
+        "oil",
+        "cabbage",
+        "rawCarrot",
+        "lemon"
+      ],
+      "instructionsHash": "5b31be9fc5517399e1e74be87df9a8a86c5a5aee18422f747117f755ccd469ec"
+    },
+    "chicken-ham-rolls": {
+      "name": "Куриные рулетики с сыром и ветчиной",
+      "meal": "main",
+      "minutes": 45,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "rawChicken",
+        "hamChicken",
+        "cheese",
+        "rawPotato",
+        "oil"
+      ],
+      "instructionsHash": "de02930fcfdcc9507e6b108de49d7ee5c2ce720404d3ad0cc40cc6cc3309d83a"
+    },
+    "chinese-cabbage-rolls": {
+      "name": "Голубцы из пекинской капусты",
+      "meal": "main",
+      "minutes": 60,
+      "needs": [],
+      "ingredients": [
+        "chineseCabbage",
+        "porkBeefMince",
+        "rice",
+        "rawCarrot",
+        "onion",
+        "tomatoPaste",
+        "sourCream"
+      ],
+      "instructionsHash": "b39610c390aa2b1e39c74f5b9adba2bf6d43616364b5086c2fddf7c28870f157"
+    },
+    "eggplant-chicken-rolls": {
+      "name": "Рулетики из баклажанов с творожным сыром и курицей",
+      "meal": "main",
+      "minutes": 40,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "eggplant",
+        "creamCheese",
+        "chicken",
+        "tomato",
+        "garlic",
+        "oil"
+      ],
+      "instructionsHash": "58890805c2956b1adf387bbc3fa786420dd4dd6a1bc379aeaf5e341b05b80333"
+    },
+    "ratatouille-chicken": {
+      "name": "Рататуй с куриным бедром",
+      "meal": "main",
+      "minutes": 60,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "zucchini",
+        "eggplant",
+        "tomato",
+        "redPepper",
+        "chickenThigh",
+        "oil",
+        "garlic"
+      ],
+      "instructionsHash": "3b535774b279d2a4224489cb8440160ef71769fbd608e15162afa220e7b02873"
+    },
+    "rice-noodles-peanut-chicken": {
+      "name": "Рисовая лапша с курицей и арахисом",
+      "meal": "main",
+      "minutes": 20,
+      "needs": [],
+      "ingredients": [
+        "riceNoodles",
+        "rawChicken",
+        "chineseCabbage",
+        "rawCarrot",
+        "peanut",
+        "soySauce",
+        "lemon",
+        "oil"
+      ],
+      "instructionsHash": "55f5b869b260c2a6437ebd65fd25a00417fd5c6644fca87faebf2515be7a010d"
+    },
+    "beef-egg-noodles-wok": {
+      "name": "Яичная лапша с говядиной и овощами",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "eggNoodles",
+        "beef",
+        "redPepper",
+        "zucchini",
+        "soySauce",
+        "garlic",
+        "oil"
+      ],
+      "instructionsHash": "aebd82973c2bd8b7caa259b6f07152ad8e5763365a286aa7a7496e91fefa4d79"
+    },
+    "turkey-chili": {
+      "name": "Чили кон карне с индейкой и рисом",
+      "meal": "main",
+      "minutes": 40,
+      "needs": [],
+      "ingredients": [
+        "turkeyMince",
+        "beans",
+        "tomato",
+        "onion",
+        "redPepper",
+        "rice",
+        "oil"
+      ],
+      "instructionsHash": "c8dbbddea42dd3d2a7d54c7d88950b4eb39e86acccae532c6368ab1c589d6dcb"
+    },
+    "chicken-cabbage-cutlets": {
+      "name": "Куриные котлеты с капустой и пюре",
+      "meal": "main",
+      "minutes": 45,
+      "needs": [],
+      "ingredients": [
+        "rawChicken",
+        "cabbage",
+        "egg",
+        "onion",
+        "rawPotato",
+        "milk",
+        "oil"
+      ],
+      "instructionsHash": "0a3db0c17c6e3bac6e1f6d59bcdc982b65501c6099797d08e73cfe0c74e98bbd"
+    },
+    "pork-pear-bulgur": {
+      "name": "Свинина с грушей и булгуром",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [],
+      "ingredients": [
+        "pork",
+        "pear",
+        "bulgur",
+        "onion",
+        "honey",
+        "oil"
+      ],
+      "instructionsHash": "ff9fd5c48ac793ea5c81e9752ab2df840ba473ad496c84a2f0b3144a2ccd16c4"
+    },
+    "beef-chickpea-plov": {
+      "name": "Плов с говядиной и нутом",
+      "meal": "main",
+      "minutes": 70,
+      "needs": [],
+      "ingredients": [
+        "beef",
+        "rice",
+        "chickpeas",
+        "rawCarrot",
+        "onion",
+        "oil",
+        "garlic"
+      ],
+      "instructionsHash": "5fd883188b829c391e109b8d03fd5b8f49e7a343591ba2e52fa6fcbcab88400f"
+    },
+    "chicken-yogurt-skewers": {
+      "name": "Шашлычки из курицы в йогурте с овощами",
+      "meal": "main",
+      "minutes": 40,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "chickenThigh",
+        "naturalYogurt",
+        "zucchini",
+        "redPepper",
+        "lavash",
+        "oil"
+      ],
+      "instructionsHash": "fe75a7c7e003d2b5ef1328e0965a8aa96d3f040c7a4db79f314d0b42b15f819f"
+    },
+    "tuna-potato-pie": {
+      "name": "Запеканка с тунцом и картофелем",
+      "meal": "main",
+      "minutes": 50,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "tuna",
+        "rawPotato",
+        "egg",
+        "sourCream",
+        "cheese",
+        "onion"
+      ],
+      "instructionsHash": "505c4f0770a59c61c85c6e074f434985b97618871f963622458ffbd00db274f6"
+    },
+    "quinoa-shrimp-avocado": {
+      "name": "Киноа с креветками, авокадо и огурцом",
+      "meal": "main",
+      "minutes": 20,
+      "needs": [],
+      "ingredients": [
+        "quinoa",
+        "shrimp",
+        "avocado",
+        "cucumber",
+        "lemon",
+        "soySauce"
+      ],
+      "instructionsHash": "69766f14cf4b396265154f10e73d60f72ca5ec3b63b17d6d25a4458f7ef4442a"
+    },
+    "lentil-bolognese": {
+      "name": "Паста с чечевичным болоньезе",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [],
+      "ingredients": [
+        "pasta",
+        "lentils",
+        "tomato",
+        "onion",
+        "rawCarrot",
+        "tomatoPaste",
+        "oil"
+      ],
+      "instructionsHash": "ca7ecb5fd842c0647fd4848e825a2db5987f03642403900c137305c989918fd8"
+    },
+    "tofu-teriyaki-rice": {
+      "name": "Тофу терияки с рисом и брокколи",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "tofu",
+        "rice",
+        "rawBroccoli",
+        "soySauce",
+        "honey",
+        "sesame",
+        "oil"
+      ],
+      "instructionsHash": "033fca221e0caf02852635550de5495feedc20f2ff571efe6349ce2ece98ef9b"
+    },
+    "chickpea-tikka": {
+      "name": "Нут тикка масала с рисом",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "chickpeas",
+        "tomato",
+        "onion",
+        "soyMilk",
+        "rice",
+        "oil",
+        "garlic"
+      ],
+      "instructionsHash": "f56783e8bab5cb821b4b22e8b390ad151c4b528b96ba8c69f3d9aaf5b6847c70"
+    },
+    "mushroom-stroganoff-buckwheat": {
+      "name": "Грибной строганов с гречкой",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "mushrooms",
+        "onion",
+        "sourCream",
+        "buckwheat",
+        "oil"
+      ],
+      "instructionsHash": "7550823f233d210dde625ffebddaac2d4d1e04902726d40a18a8aed6dfdb9038"
+    },
+    "falafel-lavash": {
+      "name": "Фалафель из духовки в лаваше",
+      "meal": "main",
+      "minutes": 40,
+      "needs": [
+        [
+          "oven"
+        ],
+        [
+          "blender"
+        ]
+      ],
+      "ingredients": [
+        "chickpeas",
+        "parsley",
+        "garlic",
+        "flour",
+        "lavash",
+        "naturalYogurt",
+        "cucumber",
+        "tomato"
+      ],
+      "instructionsHash": "f3aabbaf6e32953025a3d2e1771a14e170d2c1458dd14350daf6529aeeaaf194"
+    },
+    "potato-chicken-casserole": {
+      "name": "Картофельная запеканка с курицей и сыром",
+      "meal": "main",
+      "minutes": 50,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "rawPotato",
+        "chicken",
+        "milk",
+        "egg",
+        "cheese"
+      ],
+      "instructionsHash": "a91c530e168327a0f4b66a45d6b6eb513286a6d13074cfa2985d449479c492d6"
+    },
+    "turkey-shawarma-plate": {
+      "name": "Тарелка шаурмы с индейкой и булгуром",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "rawTurkey",
+        "bulgur",
+        "cabbage",
+        "cucumber",
+        "tomato",
+        "naturalYogurt",
+        "garlic",
+        "oil"
+      ],
+      "instructionsHash": "2079fd5651cab97cb56c6fc34ad16633874559feee5a8dd52bb5d8264b817e30"
+    },
+    "cod-batat-spinach": {
+      "name": "Треска с бататом и шпинатом в духовке",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "rawCod",
+        "batat",
+        "spinach",
+        "oil",
+        "lemon"
+      ],
+      "instructionsHash": "96d5e55b1c8e454e5ec88c4e7d0cd94f28c11fd4b1d8e7fc90542856b90e04e1"
+    },
+    "beef-broccoli-rice": {
+      "name": "Говядина с брокколи по-азиатски и рисом",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "beef",
+        "rawBroccoli",
+        "rice",
+        "soySauce",
+        "garlic",
+        "sesame",
+        "oil"
+      ],
+      "instructionsHash": "a670060138f593b1e355af4ba861d74df38c7459b2ce58fdc6f84ef16650bbf6"
+    },
+    "chicken-pumpkin-bulgur": {
+      "name": "Курица с тыквой и булгуром в духовке",
+      "meal": "main",
+      "minutes": 45,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "chickenThigh",
+        "pumpkin",
+        "bulgur",
+        "oil",
+        "honey"
+      ],
+      "instructionsHash": "76d7e5a2ca5e648b60c29da39458efa1156d9dcbe3f14c25884a50ce765c574e"
+    },
+    "stuffed-batat-beans": {
+      "name": "Батат, фаршированный фасолью и сыром",
+      "meal": "main",
+      "minutes": 50,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "batat",
+        "beans",
+        "cheese",
+        "tomato",
+        "naturalYogurt"
+      ],
+      "instructionsHash": "cdb0d9b23ba925e05f2fc9bc3d9e538881bee95eae75957723a173f1dd9d042f"
+    },
+    "suluguni-grill-bulgur": {
+      "name": "Сулугуни с овощами-гриль и булгуром",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "suluguni",
+        "zucchini",
+        "tomato",
+        "bulgur",
+        "oil"
+      ],
+      "instructionsHash": "1ec6099e4ccc515141b779902006efa361e7c274a079f1c0f548138118edaf60"
+    },
+    "ryazhenka-bran-berries": {
+      "name": "Ряженка с отрубями и ягодами",
+      "meal": "snack",
+      "minutes": 3,
+      "needs": [],
+      "ingredients": [
+        "ryazhenka",
+        "oatBran",
+        "berries"
+      ],
+      "instructionsHash": "c31c40e83c01db32c6903f365344113b53307f4ef613d63877eff2950746a1a7"
+    },
+    "pear-cream-cheese-walnut": {
+      "name": "Груша с творожным сыром и орехами",
+      "meal": "snack",
+      "minutes": 3,
+      "needs": [],
+      "ingredients": [
+        "pear",
+        "creamCheese",
+        "walnut"
+      ],
+      "instructionsHash": "a021de15bb4779360b76071e222b54debbc62892dbc42a0f3df74e8d555006c2"
+    },
+    "baked-pear-curd": {
+      "name": "Печёная груша с творогом и мёдом",
+      "meal": "snack",
+      "minutes": 25,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "pear",
+        "curd5",
+        "honey"
+      ],
+      "instructionsHash": "3efeebbb0b54426e029843363cc59af97d126ae289a6db295ddc47864fd8220e"
+    },
+    "kefir-cherry-smoothie": {
+      "name": "Смузи из кефира с вишней и овсянкой",
+      "meal": "snack",
+      "minutes": 3,
+      "needs": [
+        [
+          "blender"
+        ]
+      ],
+      "ingredients": [
+        "kefir",
+        "cherryFruit",
+        "oats"
+      ],
+      "instructionsHash": "9a86249840a1c0165c72e7cfacec6a7e3a5a98aef28fd54c82d56d2b9ff7989e"
+    },
+    "yogurt-cranberry-almond": {
+      "name": "Йогурт с клюквой и миндалём",
+      "meal": "snack",
+      "minutes": 2,
+      "needs": [],
+      "ingredients": [
+        "naturalYogurt",
+        "cranberry",
+        "almond",
+        "honey"
+      ],
+      "instructionsHash": "4a95fa417f5d34c4157778b4484522c5b586e71352c84fef840336863f279a17"
+    },
+    "borodinsky-egg-sandwich": {
+      "name": "Бородинский хлеб с яйцом и огурцом",
+      "meal": "snack",
+      "minutes": 12,
+      "needs": [],
+      "ingredients": [
+        "borodinsky",
+        "egg",
+        "cucumber",
+        "creamCheese"
+      ],
+      "instructionsHash": "d29b9c21e48c18449b36102f4e0c84c41a02e48534f62cb876d9bc081a701aff"
+    },
+    "crispbread-salmon-tin": {
+      "name": "Хлебцы с горбушей и творожным сыром",
+      "meal": "snack",
+      "minutes": 5,
+      "needs": [],
+      "ingredients": [
+        "crispbread",
+        "salmonTin",
+        "creamCheese",
+        "cucumber"
+      ],
+      "instructionsHash": "518106234aeb84ec083e76820da13792096afa19e4773e2d5588caaaf2721b08"
+    },
+    "tahini-yogurt-dip": {
+      "name": "Дип из тахини с йогуртом и овощами",
+      "meal": "snack",
+      "minutes": 7,
+      "needs": [],
+      "ingredients": [
+        "tahini",
+        "naturalYogurt",
+        "cucumber",
+        "rawCarrot",
+        "redPepper"
+      ],
+      "instructionsHash": "c0a3df4defdb905992bd6389fb16e49695b06249322561bd644960296cfa773b"
+    },
+    "suluguni-veggies": {
+      "name": "Сулугуни с огурцом и черри",
+      "meal": "snack",
+      "minutes": 3,
+      "needs": [],
+      "ingredients": [
+        "suluguni",
+        "cucumber",
+        "cherry"
+      ],
+      "instructionsHash": "5f6ccd1ccd3308e6c7a17075b7c434f488989c779b47737503315c518f8788b2"
+    },
+    "baked-pumpkin-honey": {
+      "name": "Печёная тыква с мёдом и орехами",
+      "meal": "snack",
+      "minutes": 30,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "pumpkin",
+        "honey",
+        "walnut"
+      ],
+      "instructionsHash": "3abfb808f9a7941d4537ff0efa0ba86f1b174f15f312921b6a8fcfdca28baff7"
+    },
+    "oat-raisin-bars": {
+      "name": "Овсяные батончики с изюмом",
+      "meal": "snack",
+      "minutes": 30,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "oats",
+        "banana",
+        "raisins",
+        "peanutPaste"
+      ],
+      "instructionsHash": "805c9a723e23c170a6bdb6ab0ad17d7e5df457d450e641127ca64c99aca8119a"
+    },
+    "brynza-tomato-crispbread": {
+      "name": "Брынза с помидором на хлебцах",
+      "meal": "snack",
+      "minutes": 3,
+      "needs": [],
+      "ingredients": [
+        "brynza",
+        "tomato",
+        "crispbread"
+      ],
+      "instructionsHash": "c27545100f6b75bcc231af4fad2b0ca9a12e460b851878bcf4b7a45dd0c5a69a"
+    },
+    "curd-herb-dip": {
+      "name": "Творожный дип с зеленью и овощами",
+      "meal": "snack",
+      "minutes": 7,
+      "needs": [],
+      "ingredients": [
+        "curd5",
+        "naturalYogurt",
+        "dill",
+        "garlic",
+        "cucumber",
+        "radish"
+      ],
+      "instructionsHash": "d46ab74834d55693d663597341fe5737bb9bc1e4f9fde6b99d94f4c8ea396181"
+    },
+    "cherry-curd-mousse": {
+      "name": "Творожный мусс с вишней",
+      "meal": "snack",
+      "minutes": 5,
+      "needs": [
+        [
+          "blender"
+        ]
+      ],
+      "ingredients": [
+        "curd5",
+        "cherryFruit",
+        "honey"
+      ],
+      "instructionsHash": "d1d35c64e102bb01b9e25e710e7904fc7efff21054618edfefb90a290b9eb6ae"
+    },
+    "nuts-dried-fruit": {
+      "name": "Миндаль с курагой и изюмом",
+      "meal": "snack",
+      "minutes": 2,
+      "needs": [],
+      "ingredients": [
+        "almond",
+        "driedApricot",
+        "raisins"
+      ],
+      "instructionsHash": "02b359cc5f779955130f24a084f866d3f6cb126f15b08298117762dfbd4dfdfc"
+    },
+    "menemen": {
+      "name": "Менемен — турецкая яичница с перцем, помидорами и брынзой",
+      "meal": "breakfast",
+      "minutes": 15,
+      "needs": [],
+      "ingredients": [
+        "egg",
+        "tomato",
+        "redPepper",
+        "greenOnion",
+        "brynza",
+        "oil",
+        "wholeBread"
+      ],
+      "instructionsHash": "433fbe1da012199772f7ec64f17cf9cb9a54a7f37792634de078e866bed68f9a"
+    },
+    "galette-ham-egg": {
+      "name": "Гречневая галета с ветчиной, яйцом и сыром",
+      "meal": "breakfast",
+      "minutes": 20,
+      "needs": [],
+      "ingredients": [
+        "buckwheatFlour",
+        "milk",
+        "egg",
+        "hamChicken",
+        "cheese",
+        "butter"
+      ],
+      "instructionsHash": "05349104ee2bbcb59fee79c5041d1ce3615efb0b5c1aad2d33507ff304f83ff0"
+    },
+    "french-toast-berries": {
+      "name": "Французские тосты с ягодами и йогуртом",
+      "meal": "breakfast",
+      "minutes": 15,
+      "needs": [],
+      "ingredients": [
+        "bread",
+        "egg",
+        "milk",
+        "butter",
+        "berries",
+        "naturalYogurt",
+        "honey"
+      ],
+      "instructionsHash": "671145f00928842c3f1d910468293e67ef4bac70bda5dd49980163a00059b99e"
+    },
+    "pumpkin-fritters": {
+      "name": "Тыквенные оладьи со сметаной и мёдом",
+      "meal": "breakfast",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "pumpkin",
+        "egg",
+        "flour",
+        "oil",
+        "sourCream",
+        "honey"
+      ],
+      "instructionsHash": "922311daf44c11a725211fb26acff0eaa827e28c6f5313d3767ba79defc3fc8e"
+    },
+    "cilbir-eggs-yogurt": {
+      "name": "Чылбыр — яйца пашот на чесночном йогурте",
+      "meal": "breakfast",
+      "minutes": 15,
+      "needs": [],
+      "ingredients": [
+        "egg",
+        "naturalYogurt",
+        "garlic",
+        "butter",
+        "chili",
+        "wholeBread"
+      ],
+      "instructionsHash": "52e05035046086ad4c2f471caafd95a54b2ff6b302e7ad025c19d202ff27fc69"
+    },
+    "savory-oats-egg-cheese": {
+      "name": "Солёная овсянка с яйцом, сыром и зелёным луком",
+      "meal": "breakfast",
+      "minutes": 12,
+      "needs": [],
+      "ingredients": [
+        "oats",
+        "egg",
+        "cheese",
+        "greenOnion",
+        "butter"
+      ],
+      "instructionsHash": "ff8b1d16f8177f4786e0cb6b71c075f1974b190b30a2654afe95a3ef465c4fef"
+    },
+    "baked-oats-apple-cranberry": {
+      "name": "Запечённая овсянка с яблоком и клюквой",
+      "meal": "breakfast",
+      "minutes": 35,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "oats",
+        "milk",
+        "egg",
+        "apple",
+        "cranberry",
+        "honey"
+      ],
+      "instructionsHash": "f83696291891be9683d9a6080e2db9f74b8e8bc47deee9b69a744fa42fff165b"
+    },
+    "curd-herb-flatbread": {
+      "name": "Лепёшка на кефире с творогом и зеленью",
+      "meal": "breakfast",
+      "minutes": 20,
+      "needs": [],
+      "ingredients": [
+        "flour",
+        "kefir",
+        "curd",
+        "egg",
+        "dill",
+        "greenOnion",
+        "oil"
+      ],
+      "instructionsHash": "7e1864f59f80c4e250a79159b0b0ac4ba96c4346882f03e2b1f6924d501ff9ee"
+    },
+    "ricotta-pear-toast": {
+      "name": "Тост с рикоттой, грушей, мёдом и орехами",
+      "meal": "breakfast",
+      "minutes": 7,
+      "needs": [],
+      "ingredients": [
+        "wholeBread",
+        "ricotta",
+        "pear",
+        "honey",
+        "walnut"
+      ],
+      "instructionsHash": "684c901fd0efd76c98ac6c5fa8080f2a78f5ad4454fa999c2cbfb6f0c0b433b9"
+    },
+    "mushroom-toast-poached": {
+      "name": "Тост с жареными шампиньонами и яйцом пашот",
+      "meal": "breakfast",
+      "minutes": 15,
+      "needs": [],
+      "ingredients": [
+        "wholeBread",
+        "mushrooms",
+        "egg",
+        "garlic",
+        "butter",
+        "parsley"
+      ],
+      "instructionsHash": "689edc7b17a8903d86b06daeeff4dfd40cc471d718b58eac16b6c1cda4cfae03"
+    },
+    "omelette-spinach-feta-wrap": {
+      "name": "Омлет со шпинатом и фетой в лаваше",
+      "meal": "breakfast",
+      "minutes": 12,
+      "needs": [],
+      "ingredients": [
+        "egg",
+        "spinach",
+        "feta",
+        "lavash",
+        "oil"
+      ],
+      "instructionsHash": "256dfcb8c4170156d1aaf2d025ab52eb41eecf826db50a7486d0be3df848fedd"
+    },
+    "oat-banana-bread": {
+      "name": "Банановый хлеб на овсянке с орехами",
+      "meal": "breakfast",
+      "minutes": 45,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "banana",
+        "oats",
+        "egg",
+        "kefir",
+        "walnut",
+        "honey"
+      ],
+      "instructionsHash": "fbd821dd303a40d1821f4d071dcb183897faf5a1876c30969d4f1bd4d59a0c51"
+    },
+    "cocoa-oats-banana": {
+      "name": "Шоколадная овсянка с бананом и арахисовой пастой",
+      "meal": "breakfast",
+      "minutes": 10,
+      "needs": [],
+      "ingredients": [
+        "oats",
+        "milk",
+        "cocoa",
+        "banana",
+        "peanutPaste"
+      ],
+      "instructionsHash": "f51ab1b04409dea0956500466672687a5d2607b9693a748bd67d15ee5da7b596"
+    },
+    "couscous-apricot-porridge": {
+      "name": "Сладкий кускус на молоке с курагой и миндалём",
+      "meal": "breakfast",
+      "minutes": 10,
+      "needs": [],
+      "ingredients": [
+        "couscous",
+        "milk",
+        "driedApricot",
+        "almond",
+        "honey"
+      ],
+      "instructionsHash": "130a42770fbdf3e9980b16a5d8eca0d4f40e2849750b3a2e344188ff9a0601d7"
+    },
+    "cheesy-polenta-egg": {
+      "name": "Сырная кукурузная каша с яйцом и черри",
+      "meal": "breakfast",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "cornGrits",
+        "cheese",
+        "egg",
+        "butter",
+        "cherry"
+      ],
+      "instructionsHash": "4c87a14fa7c80900001219beed4a93f92bf3a926b13c2685b6b5ec058f8c5369"
+    },
+    "curd-radish-borodinsky": {
+      "name": "Творог с редисом и зеленью на бородинском",
+      "meal": "breakfast",
+      "minutes": 7,
+      "needs": [],
+      "ingredients": [
+        "curd5",
+        "radish",
+        "cucumber",
+        "dill",
+        "greenOnion",
+        "borodinsky"
+      ],
+      "instructionsHash": "beb0f32050439a22ccfa9e510e37132a83208eabb030d39049344676f922540e"
+    },
+    "green-shakshuka": {
+      "name": "Зелёная шакшука со шпинатом, кабачком и фетой",
+      "meal": "breakfast",
+      "minutes": 20,
+      "needs": [],
+      "ingredients": [
+        "spinach",
+        "zucchini",
+        "leek",
+        "egg",
+        "feta",
+        "oil",
+        "wholeBread"
+      ],
+      "instructionsHash": "de21b639e01902239f5660b286d85c2c41d9e9812386fae9e32959dc94a16572"
+    },
+    "granola-yogurt-berries": {
+      "name": "Домашняя гранола с йогуртом и ягодами",
+      "meal": "breakfast",
+      "minutes": 25,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "oats",
+        "almond",
+        "pumpkinSeeds",
+        "honey",
+        "naturalYogurt",
+        "berries"
+      ],
+      "instructionsHash": "4d71d4cbbe74c88bb48b4b5b15753ce4423f827a48b180b467557d575a1c007a"
+    },
+    "kefir-pancakes-berries": {
+      "name": "Оладьи на кефире с ягодами и сметаной",
+      "meal": "breakfast",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "flour",
+        "kefir",
+        "egg",
+        "oil",
+        "berries",
+        "sourCream"
+      ],
+      "instructionsHash": "cbed3d173f41afd9516f48712d3a53909a38ca52096b73dfaec6a36a4fa3af91"
+    },
+    "avocado-baked-eggs": {
+      "name": "Авокадо, запечённое с яйцом и сыром",
+      "meal": "breakfast",
+      "minutes": 20,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "avocado",
+        "egg",
+        "cheese",
+        "wholeBread"
+      ],
+      "instructionsHash": "33b2b4d02348e935c60b86b0ea48c8852ae3cab053f35d988b0248ee8b86ecc1"
+    },
+    "croque-monsieur": {
+      "name": "Крок-месье с куриной ветчиной",
+      "meal": "breakfast",
+      "minutes": 20,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "bread",
+        "hamChicken",
+        "cheese",
+        "milk",
+        "flour",
+        "butter"
+      ],
+      "instructionsHash": "c2c41a920351b822a108aae11d057e16de1504718a40e620fdab2e4aa117ef5e"
+    },
+    "rice-milk-porridge-raisins": {
+      "name": "Рисовая каша на молоке с изюмом",
+      "meal": "breakfast",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "rice",
+        "milk",
+        "raisins",
+        "butter"
+      ],
+      "instructionsHash": "b43aa78e614d3a0771749f204249a5176b8058d756b37fea83a11ecab7a90a24"
+    },
+    "chinese-tomato-eggs": {
+      "name": "Яичница с помидорами по-китайски с рисом",
+      "meal": "breakfast",
+      "minutes": 20,
+      "needs": [],
+      "ingredients": [
+        "egg",
+        "tomato",
+        "greenOnion",
+        "soySauce",
+        "oil",
+        "rice"
+      ],
+      "instructionsHash": "41727c3cc6ee30edeeaa1ec7fb260156bd5afc3c3381fa370f08971a116fe79e"
+    },
+    "carrot-cake-oats": {
+      "name": "Овсянка «морковный пирог» с изюмом и орехами",
+      "meal": "breakfast",
+      "minutes": 12,
+      "needs": [],
+      "ingredients": [
+        "oats",
+        "milk",
+        "rawCarrot",
+        "raisins",
+        "walnut",
+        "honey"
+      ],
+      "instructionsHash": "d27072cc00c3effe92f56c8fabc024e8ba7cf2fe8516517e0a9abec662cc1274"
+    },
+    "quinoa-egg-avocado": {
+      "name": "Киноа с яйцом, авокадо и черри",
+      "meal": "breakfast",
+      "minutes": 20,
+      "needs": [],
+      "ingredients": [
+        "quinoa",
+        "egg",
+        "avocado",
+        "cherry",
+        "lemon",
+        "oil"
+      ],
+      "instructionsHash": "55a049770c6869c57a65bd5adc785336f9469ad2990e60a8c64be573cc7b773f"
+    },
+    "chicken-satay-rice": {
+      "name": "Курица сатай в арахисовом соусе с рисом и огурцом",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "rawChicken",
+        "peanutPaste",
+        "soySauce",
+        "lemon",
+        "garlic",
+        "rice",
+        "cucumber",
+        "oil"
+      ],
+      "instructionsHash": "218bb5196a488b9e92f893e868680d7b656afbcf3d3d86cc1b0ac7bb59a9782b"
+    },
+    "beef-bulgogi-rice": {
+      "name": "Говядина пулькоги с рисом и морковью",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "beef",
+        "soySauce",
+        "honey",
+        "garlic",
+        "sesame",
+        "greenOnion",
+        "rice",
+        "rawCarrot",
+        "oil"
+      ],
+      "instructionsHash": "fca4f7f330e19ad56cfe49fb9095c655101c41a316324cf0fcd01a12f8424741"
+    },
+    "chicken-tikka-cauliflower": {
+      "name": "Курица тикка с запечённой цветной капустой",
+      "meal": "main",
+      "minutes": 45,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "rawChicken",
+        "naturalYogurt",
+        "tomatoPaste",
+        "garlic",
+        "cauliflower",
+        "oil",
+        "rice"
+      ],
+      "instructionsHash": "314e5f12fed11dc6f5b80ce68a508f404b4532df53ad62dbda8ad4b567c96a03"
+    },
+    "lavash-manty-pumpkin": {
+      "name": "Ленивые манты из лаваша с фаршем и тыквой",
+      "meal": "main",
+      "minutes": 50,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "lavash",
+        "porkBeefMince",
+        "pumpkin",
+        "onion",
+        "sourCream",
+        "oil"
+      ],
+      "instructionsHash": "7115a26be82bb38b11b734746fb3b805ac101d490d868e8c26c84145bb2e4e18"
+    },
+    "chicken-pomegranate-bulgur": {
+      "name": "Курица с гранатом и булгуром с зеленью",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [],
+      "ingredients": [
+        "chickenThigh",
+        "pomegranate",
+        "bulgur",
+        "parsley",
+        "redOnion",
+        "lemon",
+        "oil"
+      ],
+      "instructionsHash": "af3b0a0b2bbd633d08f8e70f03a616ca4eb8e48d38df466d4d105f964cb9cc9e"
+    },
+    "turkey-apricot-tagine": {
+      "name": "Индейка с курагой и нутом по-мароккански с кускусом",
+      "meal": "main",
+      "minutes": 40,
+      "needs": [],
+      "ingredients": [
+        "rawTurkey",
+        "driedApricot",
+        "chickpeas",
+        "onion",
+        "tomato",
+        "couscous",
+        "oil"
+      ],
+      "instructionsHash": "ba62dadf117c8787fe826a259848301d3197340190bc8bbaba3d5a3117122aee"
+    },
+    "salmon-spinach-pasta": {
+      "name": "Паста с горбушей и шпинатом в сливочном соусе",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "pasta",
+        "salmon",
+        "spinach",
+        "cream10",
+        "garlic",
+        "lemon"
+      ],
+      "instructionsHash": "7b6d9c07df9d0086de42040547ffd47c74cf4d8ec984be081c1310c3158b8854"
+    },
+    "cod-fish-tacos": {
+      "name": "Тако с треской, капустой и йогуртовым соусом",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "tortilla",
+        "rawCod",
+        "cabbage",
+        "naturalYogurt",
+        "lemon",
+        "avocado",
+        "oil"
+      ],
+      "instructionsHash": "384bd7fb2580532be9db664a03a1a4f73cfba2356c9708fbdd6de120c73582ff"
+    },
+    "shrimp-saganaki-bulgur": {
+      "name": "Креветки, запечённые с томатами и фетой, с булгуром",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "shrimp",
+        "tomato",
+        "feta",
+        "garlic",
+        "oil",
+        "bulgur",
+        "parsley"
+      ],
+      "instructionsHash": "59eeaf65d52ad012d131517f35bc5f6c4f755333ad7cfbb65842fd0f8ee562dd"
+    },
+    "chicken-paprikash": {
+      "name": "Курица паприкаш с яичной лапшой",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [],
+      "ingredients": [
+        "chickenThigh",
+        "onion",
+        "redPepper",
+        "sourCream",
+        "tomatoPaste",
+        "eggNoodles",
+        "oil"
+      ],
+      "instructionsHash": "42e03415dde31e9cbda764d5b5865423c067c3581f8f51afcebe57d54a1599d1"
+    },
+    "beef-mushroom-barley-pot": {
+      "name": "Говядина с грибами и перловкой в горшочке",
+      "meal": "main",
+      "minutes": 90,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "beef",
+        "mushrooms",
+        "pearlBarley",
+        "onion",
+        "rawCarrot",
+        "sourCream"
+      ],
+      "instructionsHash": "12da47333b2e5d05e8453b84e498703a0343733c2c82d12c8671354d05b16bcf"
+    },
+    "kiev-cutlet-oven": {
+      "name": "Котлета по-киевски из духовки с пюре",
+      "meal": "main",
+      "minutes": 50,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "rawChicken",
+        "butter",
+        "dill",
+        "egg",
+        "bread",
+        "rawPotato",
+        "milk"
+      ],
+      "instructionsHash": "69f937de3acae615ab9c2c04f4bce0254fbf71e2bc8d3e39cae5a1860a16db84"
+    },
+    "okonomiyaki-chicken": {
+      "name": "Окономияки — капустная лепёшка с курицей",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "cabbage",
+        "egg",
+        "flour",
+        "chicken",
+        "greenOnion",
+        "soySauce",
+        "oil"
+      ],
+      "instructionsHash": "2546f3ffc5bf6273bd34ca83078e94bccea81bc4cd5b5bd05605ed6ce1c9eed6"
+    },
+    "bigos": {
+      "name": "Бигос со свининой, квашеной капустой и черносливом",
+      "meal": "main",
+      "minutes": 60,
+      "needs": [],
+      "ingredients": [
+        "pork",
+        "sauerkraut",
+        "cabbage",
+        "prunes",
+        "tomatoPaste",
+        "onion",
+        "rawPotato"
+      ],
+      "instructionsHash": "1f292b6d1621092edd8483e5980d85041a2f4c012c4af731a38d1039f66ce96f"
+    },
+    "moussaka": {
+      "name": "Мусака с фаршем и баклажаном",
+      "meal": "main",
+      "minutes": 70,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "eggplant",
+        "mince",
+        "tomato",
+        "onion",
+        "milk",
+        "flour",
+        "cheese",
+        "oil"
+      ],
+      "instructionsHash": "c2113961a0f6ca7c37dd3101f9133aac8fe3d6ef3c5db2986353efaf16d43722"
+    },
+    "tuna-patties-cucumber": {
+      "name": "Котлеты из тунца с картофелем и огуречным салатом",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "tuna",
+        "egg",
+        "oats",
+        "greenOnion",
+        "rawPotato",
+        "cucumber",
+        "naturalYogurt",
+        "dill",
+        "oil"
+      ],
+      "instructionsHash": "895d1056fbeaf9b930eface2d484df6c4d55f8d8c90afe7eec61cb0ffdc890f0"
+    },
+    "turkey-burger-batat": {
+      "name": "Бургер из индейки с картошкой фри из батата",
+      "meal": "main",
+      "minutes": 40,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "turkeyMince",
+        "wholeBread",
+        "lettuce",
+        "tomato",
+        "cheese",
+        "batat",
+        "oil"
+      ],
+      "instructionsHash": "f6fdd1659fec1996ff783ec29f9d1e154d0bf2b54ee81e95d5d6f279bbec91a4"
+    },
+    "dal-spinach-rice": {
+      "name": "Чечевичный дал со шпинатом и рисом",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [],
+      "ingredients": [
+        "lentils",
+        "spinach",
+        "tomato",
+        "onion",
+        "garlic",
+        "oil",
+        "rice",
+        "naturalYogurt"
+      ],
+      "instructionsHash": "874be35321838abf26fac4f0112a45e8dd8438bda3d1ad5c7ea031e5077d8534"
+    },
+    "chicken-enchiladas": {
+      "name": "Энчилада с курицей и фасолью",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "tortilla",
+        "chicken",
+        "beans",
+        "tomato",
+        "cheese",
+        "onion"
+      ],
+      "instructionsHash": "c5fe8cbdbac9acb3ee524017261bf885e1b29dc95ddb718de0e6c8db80800c5e"
+    },
+    "pork-ramen-egg": {
+      "name": "Рамен со свининой, яйцом и шпинатом",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [],
+      "ingredients": [
+        "eggNoodles",
+        "pork",
+        "egg",
+        "soySauce",
+        "spinach",
+        "greenOnion",
+        "mushrooms",
+        "garlic"
+      ],
+      "instructionsHash": "d722424acdb92698d78c82ca9a0a012c5e96b0845135209b6a47547b7567354e"
+    },
+    "chicken-pho": {
+      "name": "Суп фо с курицей и рисовой лапшой",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [],
+      "ingredients": [
+        "riceNoodles",
+        "rawChicken",
+        "onion",
+        "greenOnion",
+        "lemon",
+        "chili",
+        "soySauce",
+        "mushrooms"
+      ],
+      "instructionsHash": "d48f80dd8168a2649af13247f6c2bd9bf55f106d6126e4f0dda669e98b2f8ebc"
+    },
+    "fish-solyanka": {
+      "name": "Рыбная солянка с маслинами и лимоном",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [],
+      "ingredients": [
+        "rawCod",
+        "salmon",
+        "pickles",
+        "olives",
+        "tomatoPaste",
+        "onion",
+        "lemon",
+        "rawPotato"
+      ],
+      "instructionsHash": "8b90a49b2242ddc470761d415d6657b076c0edb4d2ef239472911b02a095bd76"
+    },
+    "chicken-dumpling-soup": {
+      "name": "Куриный суп с клёцками",
+      "meal": "main",
+      "minutes": 40,
+      "needs": [],
+      "ingredients": [
+        "rawChicken",
+        "rawPotato",
+        "rawCarrot",
+        "onion",
+        "flour",
+        "egg",
+        "dill"
+      ],
+      "instructionsHash": "07d2bfd23405377ea1e190a06538fef8cf01ec9126957d2509ac649cca178d27"
+    },
+    "pollock-meatball-soup": {
+      "name": "Суп с фрикадельками из минтая",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [],
+      "ingredients": [
+        "pollock",
+        "rawPotato",
+        "rawCarrot",
+        "onion",
+        "egg",
+        "dill"
+      ],
+      "instructionsHash": "38cb988875d59ac7a8dab623782bce2ecbe92fd0f5f080cd5dcb7576ca7be59b"
+    },
+    "perlotto-mushroom-chicken": {
+      "name": "Перлотто — перловка с грибами, курицей и пармезаном",
+      "meal": "main",
+      "minutes": 60,
+      "needs": [],
+      "ingredients": [
+        "pearlBarley",
+        "mushrooms",
+        "chicken",
+        "onion",
+        "parmesan",
+        "butter"
+      ],
+      "instructionsHash": "71c56349f382b2317763f7929e32dce29072d7e96adbff1708cd30c2aaa12e72"
+    },
+    "buckwheat-kupecheski": {
+      "name": "Гречка по-купечески со свининой",
+      "meal": "main",
+      "minutes": 40,
+      "needs": [],
+      "ingredients": [
+        "pork",
+        "onion",
+        "rawCarrot",
+        "tomatoPaste",
+        "oil",
+        "buckwheat"
+      ],
+      "instructionsHash": "783fa330e1d37816d82306f4a0c658d23af3480e38b7e4ef9392eb7a7934ea44"
+    },
+    "chicken-broccoli-cheese-pasta": {
+      "name": "Паста с курицей и брокколи в сырном соусе",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "pasta",
+        "rawChicken",
+        "rawBroccoli",
+        "cream10",
+        "parmesan",
+        "garlic"
+      ],
+      "instructionsHash": "99c1a19bf0bf3e6feaabe0e4a6fa231e3eef48a86be786717b7c420228f6b0f5"
+    },
+    "shrimp-zucchini-lemon-pasta": {
+      "name": "Паста с креветками, кабачком и лимоном",
+      "meal": "main",
+      "minutes": 20,
+      "needs": [],
+      "ingredients": [
+        "pasta",
+        "shrimp",
+        "zucchini",
+        "lemon",
+        "garlic",
+        "oil",
+        "parmesan"
+      ],
+      "instructionsHash": "b923fe6ce1e1bfcc4be455e402ca0f184237c988de50015d7717a7cfeba3da34"
+    },
+    "mac-cheese-ham-broccoli": {
+      "name": "Макароны с сыром, ветчиной и брокколи в духовке",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "pasta",
+        "milk",
+        "cheese",
+        "flour",
+        "hamChicken",
+        "rawBroccoli",
+        "butter"
+      ],
+      "instructionsHash": "5cd27a6ca213561a86b63a36fe0156e3558d01789a31431494df1c22d3f5cf7d"
+    },
+    "potato-gnocchi-tomato": {
+      "name": "Картофельные ньокки в томатном соусе с моцареллой",
+      "meal": "main",
+      "minutes": 50,
+      "needs": [],
+      "ingredients": [
+        "rawPotato",
+        "flour",
+        "egg",
+        "tomato",
+        "mozzarella",
+        "garlic",
+        "oil"
+      ],
+      "instructionsHash": "67f78d69c48b7f3dbf037ae5c75160083f0fb7953a68f4ce14efb6c94a14548e"
+    },
+    "lavash-pizza-chicken": {
+      "name": "Пицца на лаваше с курицей и грибами",
+      "meal": "main",
+      "minutes": 20,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "lavash",
+        "tomatoPaste",
+        "mozzarella",
+        "chicken",
+        "mushrooms",
+        "redPepper"
+      ],
+      "instructionsHash": "612087db6b0142908f77f7f1339e767d95f5eaf522df36712dadf2051a166eab"
+    },
+    "honey-soy-chicken-buckwheat": {
+      "name": "Курица в медово-соевом соусе с кунжутом и гречкой",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [],
+      "ingredients": [
+        "chickenThigh",
+        "honey",
+        "soySauce",
+        "garlic",
+        "sesame",
+        "buckwheat",
+        "cucumber"
+      ],
+      "instructionsHash": "dcbfd07dfe44a7d2d05b70a0e51257720a7a7acb63ce9b71eca5d7859ca1140d"
+    },
+    "greek-lemon-chicken": {
+      "name": "Курица по-гречески с лимоном и картофелем",
+      "meal": "main",
+      "minutes": 55,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "chickenThigh",
+        "rawPotato",
+        "lemon",
+        "garlic",
+        "oil",
+        "parsley"
+      ],
+      "instructionsHash": "092c8cda52a45fb69816123606ecdd4774e69736b3cf8f2b05711a1d2a706a41"
+    },
+    "turkey-kofta-couscous": {
+      "name": "Кофта из индейки с йогуртовым соусом и кускусом",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "turkeyMince",
+        "onion",
+        "parsley",
+        "naturalYogurt",
+        "cucumber",
+        "couscous",
+        "garlic"
+      ],
+      "instructionsHash": "7c2a29c81e948f3e6e5358a4600d665ad96c32cf198506a71956d7719e247f75"
+    },
+    "lula-kebab-lavash": {
+      "name": "Люля-кебаб с лавашем и маринованным луком",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [],
+      "ingredients": [
+        "mince",
+        "redOnion",
+        "lavash",
+        "tomato",
+        "parsley",
+        "lemon"
+      ],
+      "instructionsHash": "119cfe31f68fd8fbff5917a11ae222b085a936a2ab433e51b6dd2de9633abb8c"
+    },
+    "chicken-tabaka-salad": {
+      "name": "Курица табака с овощным салатом",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [],
+      "ingredients": [
+        "chickenThigh",
+        "garlic",
+        "tomato",
+        "cucumber",
+        "oil",
+        "wholeBread"
+      ],
+      "instructionsHash": "4841a17b52cf6c5d41698cd9c66ec565ddc43a8e56ada03da2ba2fcdf613bf0c"
+    },
+    "cod-spinach-cream-rice": {
+      "name": "Треска в сливочно-шпинатном соусе с рисом",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "rawCod",
+        "spinach",
+        "cream10",
+        "garlic",
+        "rice",
+        "lemon"
+      ],
+      "instructionsHash": "cb5faa0996d4720efd4e2824fe2027fa6c1e767b9b78d7dbfdf92608218f52e8"
+    },
+    "mackerel-sauerkraut-apple": {
+      "name": "Скумбрия, запечённая с квашеной капустой и яблоком",
+      "meal": "main",
+      "minutes": 45,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "mackerel",
+        "sauerkraut",
+        "apple",
+        "rawPotato",
+        "oil",
+        "dill"
+      ],
+      "instructionsHash": "44bbc584974c3171593d88a01cfaf2f2a843e1244d387105ff2ac67630428309"
+    },
+    "trout-beet-quinoa": {
+      "name": "Форель с печёной свёклой и киноа",
+      "meal": "main",
+      "minutes": 60,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "trout",
+        "beet",
+        "quinoa",
+        "naturalYogurt",
+        "dill",
+        "oil"
+      ],
+      "instructionsHash": "3577dabe396a43cdb343eed2a78c93ba4c53ba179496a27fd7ab5c4cec8b767d"
+    },
+    "salmon-cakes-rice": {
+      "name": "Котлеты из горбуши с рисом и огурцом",
+      "meal": "main",
+      "minutes": 35,
+      "needs": [],
+      "ingredients": [
+        "salmon",
+        "egg",
+        "oats",
+        "dill",
+        "rice",
+        "cucumber",
+        "naturalYogurt",
+        "oil"
+      ],
+      "instructionsHash": "5a6d3e32a57cc6c0c2005a3805c99eef2d286858793dd551b935abd3442d2f68"
+    },
+    "stuffed-squid-rice": {
+      "name": "Кальмары, фаршированные рисом и грибами",
+      "meal": "main",
+      "minutes": 45,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "squid",
+        "rice",
+        "mushrooms",
+        "onion",
+        "egg",
+        "sourCream"
+      ],
+      "instructionsHash": "45728029d1a1250996235df3214f6ea9988605a4241bc294185df949e78343f9"
+    },
+    "shrimp-tomato-cream-rice": {
+      "name": "Креветки в томатно-сливочном соусе с рисом",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "shrimp",
+        "tomato",
+        "cream10",
+        "garlic",
+        "rice",
+        "parsley",
+        "oil"
+      ],
+      "instructionsHash": "321ba38efc98e95465ef27fdf89b06d0491812acb3a138af6cf84ba5a93b7349"
+    },
+    "pollock-vegetable-marinade": {
+      "name": "Минтай под овощным маринадом с пюре",
+      "meal": "main",
+      "minutes": 40,
+      "needs": [],
+      "ingredients": [
+        "pollock",
+        "rawCarrot",
+        "onion",
+        "tomatoPaste",
+        "oil",
+        "rawPotato"
+      ],
+      "instructionsHash": "276a25684d91200e6d556817c427fa25d13403912af854768ee06b00a90b73d5"
+    },
+    "mapo-tofu-rice": {
+      "name": "Мапо тофу с говяжьим фаршем и рисом",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "tofu",
+        "mince",
+        "garlic",
+        "chili",
+        "soySauce",
+        "greenOnion",
+        "starch",
+        "rice"
+      ],
+      "instructionsHash": "e0448f9c6242846470c07e422078383c775f63907376879d2b4e6f7e4d0838d2"
+    },
+    "soy-eggplant-chicken-rice": {
+      "name": "Баклажаны в соевом соусе с курицей и рисом",
+      "meal": "main",
+      "minutes": 30,
+      "needs": [],
+      "ingredients": [
+        "eggplant",
+        "rawChicken",
+        "soySauce",
+        "garlic",
+        "honey",
+        "sesame",
+        "rice",
+        "oil"
+      ],
+      "instructionsHash": "6df4e842982c515c4017cd65402783434f717b1762d4483fa3beea33739aa174"
+    },
+    "cashew-chicken-rice": {
+      "name": "Курица с кешью и перцем по-китайски с рисом",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "rawChicken",
+        "cashew",
+        "redPepper",
+        "onion",
+        "soySauce",
+        "starch",
+        "rice",
+        "oil"
+      ],
+      "instructionsHash": "d6613aa43b57cdb5b2f4d70e4bc39561bce7a486714b16a98b1032c2999331cb"
+    },
+    "pork-mushroom-cream-pasta": {
+      "name": "Паста со свининой в сливочно-грибном соусе",
+      "meal": "main",
+      "minutes": 25,
+      "needs": [],
+      "ingredients": [
+        "pork",
+        "mushrooms",
+        "cream10",
+        "pasta",
+        "garlic"
+      ],
+      "instructionsHash": "c85eee9bb3c3525f7e7c12b44474e04342ab8cbc4bb2bbc0a28e019425433ec7"
+    },
+    "pork-loin-pumpkin-pomegranate": {
+      "name": "Корейка с печёной тыквой и гранатом",
+      "meal": "main",
+      "minutes": 40,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "porkLoin",
+        "pumpkin",
+        "pomegranate",
+        "oil",
+        "garlic",
+        "parsley"
+      ],
+      "instructionsHash": "bf4cda768b068843f62f602f462a4a4075bed453cdbdbf67a1b03b5a32ac1d14"
+    },
+    "beef-tacos-corn-avocado": {
+      "name": "Тако с говяжьим фаршем, кукурузой и авокадо",
+      "meal": "main",
+      "minutes": 20,
+      "needs": [],
+      "ingredients": [
+        "tortilla",
+        "mince",
+        "cornTin",
+        "tomato",
+        "avocado",
+        "lettuce",
+        "lemon"
+      ],
+      "instructionsHash": "c55d97759b59c4bee49342a3e93499b604ead5f7861ccf6b54a9cf93a666ed28"
+    },
+    "chickpea-batat-tahini": {
+      "name": "Нут с бататом и шпинатом под соусом тахини",
+      "meal": "main",
+      "minutes": 40,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "chickpeas",
+        "batat",
+        "spinach",
+        "tahini",
+        "lemon",
+        "oil"
+      ],
+      "instructionsHash": "ab10352d86e51c15949bcd88a24114d76e926b7eb878a641c18ff40296ec5b0c"
+    },
+    "lentil-patties-yogurt": {
+      "name": "Чечевичные котлеты с йогуртовым соусом и салатом",
+      "meal": "main",
+      "minutes": 50,
+      "needs": [],
+      "ingredients": [
+        "greenLentils",
+        "onion",
+        "rawCarrot",
+        "oats",
+        "naturalYogurt",
+        "cucumber",
+        "oil"
+      ],
+      "instructionsHash": "6584968f115e8a4f0b96f89b30c9f9c95cdd6a9ee76a5c35897a878e88ed56f4"
+    },
+    "lentil-shepherds-pie": {
+      "name": "Пастуший пирог с чечевицей и грибами",
+      "meal": "main",
+      "minutes": 70,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "greenLentils",
+        "mushrooms",
+        "onion",
+        "rawCarrot",
+        "tomatoPaste",
+        "rawPotato",
+        "milk",
+        "butter"
+      ],
+      "instructionsHash": "e3c2fab0daac136ad9b1b36101f34c886bcd466c90f379e871ab8a65300d8a3c"
+    },
+    "quinoa-stuffed-peppers": {
+      "name": "Перцы, фаршированные киноа, фасолью и сыром",
+      "meal": "main",
+      "minutes": 50,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "redPepper",
+        "quinoa",
+        "cornTin",
+        "beans",
+        "cheese",
+        "tomato"
+      ],
+      "instructionsHash": "98850260d23cab1709ed13e87a8c2ca5a488ebd5e9da9f5b6b65839a782b7d30"
+    },
+    "apple-cheese-walnut": {
+      "name": "Яблоко с сыром и грецким орехом",
+      "meal": "snack",
+      "minutes": 3,
+      "needs": [],
+      "ingredients": [
+        "apple",
+        "cheese",
+        "walnut"
+      ],
+      "instructionsHash": "52f3c65b43db5236423ab0035ba514ae6c3e7cf434b36acbaf5cce3ef9f04c13"
+    },
+    "tzatziki-crispbread": {
+      "name": "Дзадзики с хлебцами",
+      "meal": "snack",
+      "minutes": 7,
+      "needs": [],
+      "ingredients": [
+        "naturalYogurt",
+        "cucumber",
+        "garlic",
+        "dill",
+        "crispbread"
+      ],
+      "instructionsHash": "14e3e18c343be86f9dbd64a2c139e52ce3ea53dfac96b4a3272f8ac07b0b0405"
+    },
+    "liver-pate-borodinsky": {
+      "name": "Паштет из куриной печени на бородинском",
+      "meal": "snack",
+      "minutes": 25,
+      "needs": [
+        [
+          "blender"
+        ]
+      ],
+      "ingredients": [
+        "liver",
+        "onion",
+        "rawCarrot",
+        "butter",
+        "borodinsky"
+      ],
+      "instructionsHash": "d86708a2701a104de1674dc29e79085d31576b3407d98ae7e7d730994cc0cca9"
+    },
+    "tuna-stuffed-eggs": {
+      "name": "Яйца, фаршированные тунцом",
+      "meal": "snack",
+      "minutes": 15,
+      "needs": [],
+      "ingredients": [
+        "egg",
+        "tuna",
+        "naturalYogurt",
+        "greenOnion"
+      ],
+      "instructionsHash": "d88341d8cebe411963fbcbf375e793721552c8fce03c47afd35e0788fe751975"
+    },
+    "grain-curd-cranberry-seeds": {
+      "name": "Зернёный творог с клюквой и тыквенными семечками",
+      "meal": "snack",
+      "minutes": 2,
+      "needs": [],
+      "ingredients": [
+        "grainCurd",
+        "cranberry",
+        "pumpkinSeeds",
+        "honey"
+      ],
+      "instructionsHash": "ba397dac26e232350daaea151e0428a0d0ef5da9f545660b63370be03b53a8a6"
+    },
+    "yogurt-mandarin-almond": {
+      "name": "Йогурт с мандарином и миндалём",
+      "meal": "snack",
+      "minutes": 3,
+      "needs": [],
+      "ingredients": [
+        "naturalYogurt",
+        "mandarin",
+        "almond"
+      ],
+      "instructionsHash": "eabc622eeb544c0f96d1b4ef03f3b61619045240e824f61c1ca835afedc9dd4b"
+    },
+    "dates-peanut-stuffed": {
+      "name": "Финики с арахисовой пастой и какао",
+      "meal": "snack",
+      "minutes": 5,
+      "needs": [],
+      "ingredients": [
+        "dates",
+        "peanutPaste",
+        "cocoa"
+      ],
+      "instructionsHash": "622070a6a10111db3ef279f30463e9930c1c68a6374464cb34e0a0dc7577a5b5"
+    },
+    "kefir-ayran-cucumber": {
+      "name": "Айран на кефире с огурцом и укропом",
+      "meal": "snack",
+      "minutes": 5,
+      "needs": [],
+      "ingredients": [
+        "kefir",
+        "cucumber",
+        "dill"
+      ],
+      "instructionsHash": "bd6b0da160c9a92ed47947ba830d8c0952d74bc59463925b96c79b87ab283e07"
+    },
+    "beet-hummus-crispbread": {
+      "name": "Свекольный хумус с хлебцами",
+      "meal": "snack",
+      "minutes": 50,
+      "needs": [
+        [
+          "blender"
+        ]
+      ],
+      "ingredients": [
+        "chickpeas",
+        "beet",
+        "tahini",
+        "lemon",
+        "garlic",
+        "crispbread"
+      ],
+      "instructionsHash": "d1b84cf3bf4900b9600f91e7c16050935edf9b9756e0b081ddb1067002376028"
+    },
+    "guacamole-tortilla-chips": {
+      "name": "Гуакамоле с тортилья-чипсами",
+      "meal": "snack",
+      "minutes": 15,
+      "needs": [
+        [
+          "oven"
+        ]
+      ],
+      "ingredients": [
+        "avocado",
+        "tomato",
+        "redOnion",
+        "lemon",
+        "tortilla"
+      ],
+      "instructionsHash": "b8b0017ebcf4ea1318de602055e93029d1b1feba05d8430948d9801e2048b3d2"
+    },
+    "ricotta-berry-toast": {
+      "name": "Тост с рикоттой и ягодами",
+      "meal": "snack",
+      "minutes": 5,
+      "needs": [],
+      "ingredients": [
+        "wholeBread",
+        "ricotta",
+        "berries",
+        "honey"
+      ],
+      "instructionsHash": "a92d7ddfc2115f7a35654d78b5408e93f3967446f457d3d1bfca3d2359540519"
+    },
+    "cheesecake-cup-berries": {
+      "name": "Чизкейк в стакане из творога с ягодами",
+      "meal": "snack",
+      "minutes": 7,
+      "needs": [],
+      "ingredients": [
+        "curd5",
+        "creamCheese",
+        "honey",
+        "oats",
+        "berries"
+      ],
+      "instructionsHash": "9ead2827aa98f0dd201ae9586150871e07ac4399d791302a82fba9b3b21bf10c"
+    },
+    "no-bake-cocoa-oat-bites": {
+      "name": "Шоколадные овсяные конфеты без выпечки",
+      "meal": "snack",
+      "minutes": 10,
+      "needs": [],
+      "ingredients": [
+        "oats",
+        "peanutPaste",
+        "cocoa",
+        "honey"
+      ],
+      "instructionsHash": "e03e7e09dee7c2471b46432f2c9dcedef60787144fd091f63493e65790db3849"
+    },
+    "ryazhenka-banana-cocoa": {
+      "name": "Смузи из ряженки с бананом и какао",
+      "meal": "snack",
+      "minutes": 3,
+      "needs": [
+        [
+          "blender"
+        ]
+      ],
+      "ingredients": [
+        "ryazhenka",
+        "banana",
+        "cocoa"
+      ],
+      "instructionsHash": "a1ef38630226029fa01d4e081ab00ac6dc46d05a4cb106cafb1c1f1b3992bfe0"
+    },
+    "carrot-apple-raisin-salad": {
+      "name": "Салат из моркови, яблока и изюма",
+      "meal": "snack",
+      "minutes": 7,
+      "needs": [],
+      "ingredients": [
+        "rawCarrot",
+        "apple",
+        "raisins",
+        "naturalYogurt"
+      ],
+      "instructionsHash": "b84d0e7a7b6f34a8424d972fa84376c54d72a8cd98c00b2ddbb43aa2455a73ab"
+    },
+    "borodinsky-cream-cheese-radish": {
+      "name": "Бородинский с творожным сыром и редисом",
+      "meal": "snack",
+      "minutes": 5,
+      "needs": [],
+      "ingredients": [
+        "borodinsky",
+        "creamCheese",
+        "radish",
+        "greenOnion"
+      ],
+      "instructionsHash": "70cd375172e4d68db7cc767560888b10fcc2bbabbb3e3e830256e7dbc094c6ae"
+    },
+    "fried-adygei-tomato": {
+      "name": "Жареный адыгейский сыр с помидором",
+      "meal": "snack",
+      "minutes": 8,
+      "needs": [],
+      "ingredients": [
+        "adygei",
+        "tomato",
+        "oil",
+        "parsley"
+      ],
+      "instructionsHash": "8f001f91286274c9c4deb9db2064b3cdbb9cdf3f845d1c64be5fddec657902d4"
+    },
+    "orange-yogurt-almond": {
+      "name": "Апельсин с греческим йогуртом и миндалём",
+      "meal": "snack",
+      "minutes": 3,
+      "needs": [],
+      "ingredients": [
+        "orange",
+        "greek0",
+        "almond",
+        "honey"
+      ],
+      "instructionsHash": "0293c8610a8a9dcb4633aa47c16bc2f23938ac4c2d9a4390bcfb4ef02e9a4fbe"
+    },
+    "skyr-pomegranate-seeds": {
+      "name": "Скир с гранатом и тыквенными семечками",
+      "meal": "snack",
+      "minutes": 3,
+      "needs": [],
+      "ingredients": [
+        "skyr",
+        "pomegranate",
+        "pumpkinSeeds"
+      ],
+      "instructionsHash": "6c689638368c7c2af6b6a35e00505de9d776d92195d9e8b195045db26cf16bb7"
+    },
+    "herring-borodinsky": {
+      "name": "Бутерброд с сельдью, огурцом и красным луком",
+      "meal": "snack",
+      "minutes": 5,
+      "needs": [],
+      "ingredients": [
+        "borodinsky",
+        "herring",
+        "redOnion",
+        "cucumber"
+      ],
+      "instructionsHash": "cfd310143cd5324df7079c414748a4f148a37949d373a550a444845084915a3c"
+    },
+    "cucumber-tuna-boats": {
+      "name": "Огуречные лодочки с тунцом и кукурузой",
+      "meal": "snack",
+      "minutes": 7,
+      "needs": [],
+      "ingredients": [
+        "cucumber",
+        "tuna",
+        "naturalYogurt",
+        "dill",
+        "cornTin"
+      ],
+      "instructionsHash": "837d74b11ddadb59c1aa291e2d57e316cb59b9e15eaef1add60554e0ba0e16c7"
+    },
+    "mushroom-walnut-pate": {
+      "name": "Грибной паштет с орехами на хлебцах",
+      "meal": "snack",
+      "minutes": 20,
+      "needs": [
+        [
+          "blender"
+        ]
+      ],
+      "ingredients": [
+        "mushrooms",
+        "onion",
+        "oil",
+        "walnut",
+        "crispbread"
+      ],
+      "instructionsHash": "3a25f8417c6dbb9c72c21061f1050eb95556f90049cad938995ab705a94d5e15"
+    }
+  },
+  "swapGroups": [
+    [
+      "chicken",
+      "turkey"
+    ],
+    [
+      "rawChicken",
+      "rawTurkey",
+      "chickenThigh",
+      "pork"
+    ],
+    [
+      "fish",
+      "cod"
+    ],
+    [
+      "pollock",
+      "rawCod"
+    ],
+    [
+      "rice",
+      "buckwheat",
+      "millet",
+      "bulgur",
+      "quinoa"
+    ],
+    [
+      "milk",
+      "soyMilk",
+      "oatMilk",
+      "almondMilk"
+    ],
+    [
+      "apple",
+      "banana"
+    ],
+    [
+      "peanut",
+      "walnut",
+      "almond"
+    ],
+    [
+      "curd",
+      "curd5",
+      "grainCurd"
+    ],
+    [
+      "yogurt",
+      "greek0"
+    ],
+    [
+      "tuna",
+      "salmonTin"
+    ],
+    [
+      "pasta",
+      "eggNoodles"
+    ],
+    [
+      "zucchini",
+      "eggplant"
+    ],
+    [
+      "cauliflower",
+      "rawBroccoli"
+    ]
+  ],
+  "packWeight": {
+    "magnit": {
+      "chickpeas": {
+        "packNetGrams": 400,
+        "weightBasis": "drained",
+        "weightVerified": false
+      },
+      "beans": {
+        "packNetGrams": 400,
+        "weightBasis": "drained",
+        "weightVerified": false
+      },
+      "tuna": {
+        "packNetGrams": 185,
+        "weightBasis": "drained",
+        "weightVerified": false
+      },
+      "cornTin": {
+        "packNetGrams": 340,
+        "weightBasis": "drained",
+        "weightVerified": false
+      },
+      "greenPeas": {
+        "packNetGrams": 400,
+        "weightBasis": "drained",
+        "weightVerified": false
+      },
+      "salmonTin": {
+        "packNetGrams": 245,
+        "weightBasis": "drained",
+        "weightVerified": false
+      }
+    },
+    "auchan": {
+      "chickpeas": {
+        "packNetGrams": 400,
+        "weightBasis": "drained",
+        "weightVerified": false
+      },
+      "beans": {
+        "packNetGrams": 400,
+        "weightBasis": "drained",
+        "weightVerified": false
+      },
+      "tuna": {
+        "packNetGrams": 185,
+        "weightBasis": "drained",
+        "weightVerified": false
+      },
+      "cornTin": {
+        "packNetGrams": 340,
+        "weightBasis": "drained",
+        "weightVerified": false
+      },
+      "greenPeas": {
+        "packNetGrams": 400,
+        "weightBasis": "drained",
+        "weightVerified": false
+      },
+      "salmonTin": {
+        "packNetGrams": 245,
+        "weightBasis": "drained",
+        "weightVerified": false
+      }
+    },
+    "vkusvill": {
+      "chickpeas": {
+        "packNetGrams": 375,
+        "weightBasis": "drained",
+        "weightVerified": false
+      },
+      "beans": {
+        "packNetGrams": 400,
+        "weightBasis": "drained",
+        "weightVerified": true
+      },
+      "tuna": {
+        "packNetGrams": 185,
+        "weightBasis": "drained",
+        "weightVerified": false
+      },
+      "cornTin": {
+        "packNetGrams": 340,
+        "weightBasis": "drained",
+        "weightVerified": false
+      },
+      "greenPeas": {
+        "packNetGrams": 400,
+        "weightBasis": "drained",
+        "weightVerified": false
+      },
+      "salmonTin": {
+        "packNetGrams": 245,
+        "weightBasis": "drained",
+        "weightVerified": false
+      }
+    }
+  }
+}

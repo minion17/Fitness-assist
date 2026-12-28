@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 
 from sqlalchemy import func, select
 
+from backend.api import legal
 from backend.api.social import bot_username, name
 from backend.database.db import AsyncSession
 from backend.database.models import GroupChat, GroupMember, Outbox, Profile, User, WorkoutLog, XpEvent
@@ -39,7 +40,8 @@ def join_link(g: GroupChat) -> str | None:
 
 
 def post(session: AsyncSession, g: GroupChat, text: str) -> None:
-    session.add(Outbox(telegram_id=g.chat_id, kind="group", text=text))
+    if not legal.ready():
+        session.add(Outbox(telegram_id=g.chat_id, kind="group", text=text))  # raw text has no revocable subject IDs
 
 
 async def added(session: AsyncSession, chat_id: int, title: str, adder: User | None) -> GroupChat:
@@ -62,6 +64,8 @@ async def added(session: AsyncSession, chat_id: int, title: str, adder: User | N
 
 async def join(session: AsyncSession, g: GroupChat, user: User) -> bool:
     """False when they're already in."""
+    if legal.ready() and not legal.agreed(user):
+        return False
     if await session.get(GroupMember, (g.id, user.id)):
         return False
     session.add(GroupMember(group_id=g.id, user_id=user.id))
@@ -76,6 +80,7 @@ async def week(session: AsyncSession, g: GroupChat, monday: date, until: datetim
     end = until or start + timedelta(days=7)
     users = list(await session.scalars(select(User).join(GroupMember, GroupMember.user_id == User.id)
                                        .where(GroupMember.group_id == g.id).order_by(GroupMember.joined_at)))
+    users = [u for u in users if not legal.ready() or legal.agreed(u)]
     ids = [u.id for u in users]
     xp = dict((await session.execute(select(XpEvent.user_id, func.sum(XpEvent.xp)).where(
         XpEvent.user_id.in_(ids), XpEvent.created_at >= start, XpEvent.created_at < end,
@@ -133,6 +138,8 @@ def tease_text(rows: list[tuple[User, int, int]]) -> str | None:
 
 async def group_posts(session: AsyncSession) -> int:
     """Monday results and the Thursday post, once per week per chat. Run by the bot every minute."""
+    if legal.ready():
+        return 0  # publishing pre-rendered group summaries is disabled until per-member reauthorization exists
     posted = 0
     for g in await session.scalars(select(GroupChat).where(GroupChat.active.is_(True))):
         now = datetime.now(zone(g))
@@ -155,6 +162,8 @@ async def group_posts(session: AsyncSession) -> int:
 
 async def on_workout(session: AsyncSession, user: User, w: WorkoutLog) -> None:
     """"💪 Аня закончила тренировку" in each of their chats, once a day per chat."""
+    if legal.ready():
+        return  # no automatic group disclosure in the published beta
     members = list(await session.execute(select(GroupMember, GroupChat).join(GroupChat, GroupChat.id == GroupMember.group_id)
                                          .where(GroupMember.user_id == user.id, GroupChat.active.is_(True))))
     p = await session.get(Profile, user.id)

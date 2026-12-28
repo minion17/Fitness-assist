@@ -5,6 +5,7 @@ import logging
 
 from sqlalchemy import func, select
 
+from backend.api import legal
 from backend.api.challenges import finish_challenges
 from backend.api.coach import weekly_summaries
 from backend.api.groups import group_posts
@@ -21,7 +22,7 @@ from backend.api.teams import team_results
 from backend.bot import cards
 from backend.core import alerts, barcode_misses, clock
 from backend.database.db import SessionLocal
-from backend.database.models import User
+from backend.database.models import CoachLink, GroupChat, GroupMember, User
 
 log = logging.getLogger("outbox")
 
@@ -50,12 +51,30 @@ def shopping_markup(rows):
     return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=t, callback_data=d) for t, d in row] for row in rows])
 
 
+async def family_allowed(session, user_id: int, chat_id: int) -> bool:
+    """Author must still control the original destination and have current consent."""
+    user = await session.get(User, user_id)
+    if user is None or (legal.ready() and not legal.agreed(user)):
+        return False
+    if user.telegram_id == chat_id:
+        return True
+    group = await session.scalar(select(GroupChat).where(GroupChat.chat_id == chat_id, GroupChat.active.is_(True)))
+    return bool(group and await session.get(GroupMember, (group.id, user.id)))
+
+
+async def family_actor_allowed(session, telegram_id: int) -> bool:
+    if not legal.ready():
+        return True  # legacy preview; published mode never accepts unconsented names or voting IDs
+    user = await session.scalar(select(User).where(User.telegram_id == telegram_id))
+    return bool(user and legal.agreed(user))
+
+
 async def send_shopping(bot, session, m) -> None:
     from backend.api.shopping import render
     from backend.database.models import ShoppingList
 
     sl = await session.get(ShoppingList, int(m.text))
-    if sl is None:
+    if sl is None or sl.user_id != m.user_id or sl.chat_id != m.telegram_id or not await family_allowed(session, sl.user_id, sl.chat_id):
         return
     text, rows = render(sl, name(await session.get(User, sl.user_id)))
     sent = await bot.send_message(m.telegram_id, text, parse_mode="HTML", reply_markup=shopping_markup(rows))
@@ -68,7 +87,7 @@ async def send_poll(bot, session, m) -> None:
     from backend.database.models import MenuPoll
 
     poll = await session.get(MenuPoll, int(m.text))
-    if poll is None:
+    if poll is None or poll.user_id != m.user_id or poll.chat_id != m.telegram_id or not await family_allowed(session, poll.user_id, poll.chat_id):
         return
     text, rows = render_poll(poll, name(await session.get(User, poll.user_id)))
     sent = await bot.send_message(m.telegram_id, text, parse_mode="HTML", reply_markup=shopping_markup(rows))
@@ -83,8 +102,10 @@ async def send_group(bot, session, m) -> None:
     from backend.api.groups import join_link
     from backend.database.models import GroupChat
 
-    g = await session.scalar(select(GroupChat).where(GroupChat.chat_id == m.telegram_id))
-    link = g and join_link(g)
+    g = await session.scalar(select(GroupChat).where(GroupChat.chat_id == m.telegram_id, GroupChat.active.is_(True)))
+    if g is None or legal.ready():
+        return  # unstructured public text has no subject/member provenance; fail closed
+    link = join_link(g)
     markup = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="Открыть Nextly", url=link)]]) if link else None
     try:
         await bot.send_message(m.telegram_id, m.text, reply_markup=markup)
@@ -95,6 +116,19 @@ async def send_group(bot, session, m) -> None:
             await session.commit()
 
 
+async def pdf_allowed(session, user: User | None, telegram_id: int) -> bool:
+    """Re-check authorization at delivery, not only when the request was queued."""
+    if user is None or (legal.ready() and not legal.agreed(user)):
+        return False
+    if user.telegram_id == telegram_id:
+        return True
+    coach = await session.scalar(select(User).where(User.telegram_id == telegram_id))
+    if coach is None or (legal.ready() and not legal.agreed(coach)):
+        return False
+    return bool(await session.scalar(select(CoachLink.id).where(
+        CoachLink.client_id == user.id, CoachLink.coach_id == coach.id)))
+
+
 async def send_report(bot, session, m) -> None:
     from aiogram.types import BufferedInputFile
 
@@ -103,6 +137,8 @@ async def send_report(bot, session, m) -> None:
     from backend.database.models import ClientIntake
 
     user = await session.get(User, m.user_id)
+    if not await pdf_allowed(session, user, m.telegram_id):
+        return
     clock.use_tz(user.device_tz)
     try:
         # a coach gets allergies and injuries only if the client shared the health questionnaire
@@ -126,7 +162,9 @@ async def send_intake(bot, session, m) -> None:
     from backend.database.models import ClientIntake, Profile
 
     user, row = await session.get(User, m.user_id), await session.get(ClientIntake, m.user_id)
-    if not row or not user.health_consent_at:
+    if not await pdf_allowed(session, user, m.telegram_id):
+        return
+    if not row or not user.health_consent_at or (m.telegram_id != user.telegram_id and not row.share_with_coach):
         return  # withdrawn in the meantime
     p, person = await session.get(Profile, user.id), []
     if p:
@@ -143,6 +181,8 @@ async def send_export(bot, session, m) -> None:
     from backend.api.feedback import build_export
 
     user = await session.get(User, m.user_id)
+    if user is None or user.telegram_id != m.telegram_id:
+        return
     clock.use_tz(user.device_tz)
     try:
         data = await build_export(session, user)
@@ -196,6 +236,16 @@ async def send_pending(bot, keyboard) -> None:
             m.sent_at = func.now()  # marked even if sending fails: a broken message must not block the queue
             await session.commit()
             try:
+                if legal.ready() and m.kind not in ("alert", "export", "shoplist", "menupoll", "group"):
+                    recipient = await session.scalar(select(User).where(User.telegram_id == m.telegram_id))
+                    if recipient is None or not legal.agreed(recipient):
+                        continue
+                    if m.kind in ("share", "month_card", "month_end", "shoptip", "plan") and m.user_id != recipient.id:
+                        continue
+                    if m.kind == "text" and m.text != "🔔 Проверка: напоминания Nextly приходят в этот чат.":
+                        # No source/membership IDs are stored with social text; never publish its old payload.
+                        # Leave details in the app; do not send a hint for obsolete relationships either.
+                        continue
                 if m.kind == "share" and m.user_id:
                     png = await share_card(session, await session.get(User, m.user_id))
                     await bot.send_photo(m.telegram_id, BufferedInputFile(png, "nextly.png"), caption=m.text)
@@ -214,7 +264,15 @@ async def send_pending(bot, keyboard) -> None:
                         await bot.send_message(m.telegram_id, "☝️ Перешли карточку другу или сохрани и выложи в истории.")
                 elif m.kind == "coach":  # the coach's Monday summary: opens the clients screen
                     from backend.bot.chat import app_button, kb
-                    await bot.send_message(m.telegram_id, m.text, reply_markup=kb([app_button("📋 Мои клиенты", "open=coach")]))
+                    if legal.ready():
+                        from backend.api.coach import current_clients
+                        if not await current_clients(session, recipient):
+                            continue
+                        # Never send cached health/activity figures. The clients screen checks access live.
+                        await bot.send_message(m.telegram_id, "📋 Твоя еженедельная сводка доступна в Nextly.",
+                                               reply_markup=kb([app_button("📋 Мои клиенты", "open=coach")]))
+                    else:
+                        await bot.send_message(m.telegram_id, m.text, reply_markup=kb([app_button("📋 Мои клиенты", "open=coach")]))
                 elif m.kind == "shoptip":  # the family-plan tip: opens the saved plan
                     from backend.bot.chat import app_button, kb
                     button = app_button("🛒 Открыть рацион", "open=plan")

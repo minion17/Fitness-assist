@@ -48,7 +48,7 @@ def day_start(d: date) -> datetime:
 
 def allowed(user: User) -> bool:
     """The AI is abroad: once the documents are published, nothing goes there without a consent of its own (152-ФЗ ст. 12)."""
-    return user.ai_consent_at is not None or not legal.ready()
+    return legal.ai_agreed(user)
 
 
 async def use_quota(session: AsyncSession, user: User, kind: str) -> None:
@@ -376,6 +376,8 @@ async def summary(
     tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session),
 ):
     user = await get_or_create_user(tg, session)
+    if not allowed(user):
+        raise HTTPException(403, "Для этого нужно твоё согласие на передачу данных сервису ИИ: Профиль → «Данные и конфиденциальность»")
     today = clock.today()
     cached = await session.scalar(
         select(AiSummary).where(AiSummary.user_id == user.id, AiSummary.period == period, AiSummary.day == today)
@@ -406,7 +408,7 @@ async def status(tg: dict = Depends(telegram_user), session: AsyncSession = Depe
     used = await session.scalar(
         select(func.count(AiRequest.id)).where(AiRequest.user_id == user.id, AiRequest.created_at >= day_start(clock.today()))
     )
-    return {"enabled": bool(settings.anthropic_api_key), "used_today": used, "daily_limit": settings.ai_daily_limit}
+    return {"enabled": bool(settings.anthropic_api_key) and allowed(user), "used_today": used, "daily_limit": settings.ai_daily_limit}
 
 
 # ---- Nutrition label (for products missing from every database) ----

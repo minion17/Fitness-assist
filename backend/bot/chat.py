@@ -1103,13 +1103,13 @@ async def shopping_tick(call: CallbackQuery) -> None:
     """A tap on an item of a shared shopping list (a family group or the private chat): bought / not bought, redrawn."""
     from backend.api.shopping import render, toggle
     from backend.api.social import name
-    from backend.bot.outbox import shopping_markup
+    from backend.bot.outbox import family_actor_allowed, family_allowed, shopping_markup
     from backend.database.models import ShoppingList
 
     _, list_id, index = (call.data.split(":") + ["", ""])[:3]
     async with SessionLocal() as session:
         sl = await session.get(ShoppingList, int(list_id)) if list_id.isdigit() else None
-        if sl is None or sl.chat_id != call.message.chat.id or not index.isdigit() or not toggle(sl, int(index), (call.from_user.first_name or "кто-то")[:30]):
+        if sl is None or sl.chat_id != call.message.chat.id or not index.isdigit() or not await family_allowed(session, sl.user_id, sl.chat_id) or not await family_actor_allowed(session, getattr(call.from_user, "id", 0)) or not toggle(sl, int(index), (call.from_user.first_name or "кто-то")[:30]):
             await call.answer("Этот список уже не найти")
             return
         await session.commit()
@@ -1127,13 +1127,13 @@ async def menu_vote(call: CallbackQuery) -> None:
     """👍 / 👎 under a dish of a menu sent to the family chat: counted, redrawn, and the sender's tastes follow."""
     from backend.api.saved_meal_plan import cast, render_poll
     from backend.api.social import name
-    from backend.bot.outbox import shopping_markup
+    from backend.bot.outbox import family_actor_allowed, family_allowed, shopping_markup
     from backend.database.models import MenuPoll
 
     _, poll_id, index, vote = (call.data.split(":") + ["", "", ""])[:4]
     async with SessionLocal() as session:
         poll = await session.get(MenuPoll, int(poll_id)) if poll_id.isdigit() else None
-        if poll is None or poll.chat_id != call.message.chat.id or not index.isdigit() or not await cast(session, poll, int(index), call.from_user.id, vote):
+        if poll is None or poll.chat_id != call.message.chat.id or not index.isdigit() or not await family_allowed(session, poll.user_id, poll.chat_id) or not await family_actor_allowed(session, call.from_user.id) or not await cast(session, poll, int(index), call.from_user.id, vote):
             await call.answer("Это голосование уже не найти")
             return
         await session.commit()

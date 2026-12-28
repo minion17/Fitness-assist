@@ -17,6 +17,7 @@ from functools import partial
 
 from backend.database.food_history import nutrient_col
 from backend.api import fasting
+from backend.api import legal
 from backend.api.daily import local_start
 from backend.bot import cards, effects, posters, supplements, tidy, todo
 from backend.core import alerts, clock
@@ -304,6 +305,8 @@ async def nudges(session, now: datetime) -> list[tuple[User, str, str]]:
                                  .where(Profile.user_id.is_(None), User.created_at > now - timedelta(hours=48)))
     out = []
     for user in rows:
+        if legal.ready() and not legal.agreed(user):
+            continue
         clock.use_tz(user.device_tz)
         local, age = clock.local(now), now - user.created_at
         if timedelta(hours=3) <= age < timedelta(hours=20) and 9 <= local.hour < 21:
@@ -391,6 +394,8 @@ async def collect(session, now: datetime) -> list[tuple[int, str, Render, Button
     )
     messages = []
     for user, cfg in rows.all():
+        if legal.ready() and not legal.agreed(user):
+            continue
         clock.use_tz(user.device_tz)
         cfg = todo.settings_of(cfg)
         day = clock.local(now).date()

@@ -13,6 +13,7 @@ type WebApp = {
   setBackgroundColor?(color: string): void
   setBottomBarColor?(color: string): void
   openTelegramLink?(url: string): void
+  openInvoice?(url: string, cb: (status: "paid" | "cancelled" | "failed" | "pending") => void): void
   isVersionAtLeast?(version: string): boolean
   close?(): void
   shareToStory?(mediaUrl: string, params?: { text?: string; widget_link?: { url: string; name?: string } }): void

@@ -35,8 +35,17 @@ CACHE = Path(__file__).resolve().parents[2] / "cache" / "exercise-images"
 # the camera moved between the two photos: photo 1 onto photo 0 as [scale, dx, dy], the shift in widths of the photo
 SHIFT: dict[str, list[float]] = json.loads((Path(__file__).resolve().parents[2] / "content" / "exercises" / "photo_shift.json").read_text())
 NAME = re.compile(r"^[A-Za-z0-9_\-(),.']{1,90}$")
+# Source metadata is committed and versioned with the training library. The public
+# <img> endpoint must not let arbitrary IDs trigger outbound requests or grow locks.
+_SOURCE_CATALOG = Path(__file__).resolve().parents[2] / "content" / "exercises" / "sources" / "free-exercise-db.json"
+PHOTO_KEYS = frozenset(
+    (item["id"], n)
+    for item in json.loads(_SOURCE_CATALOG.read_text(encoding="utf-8"))
+    for n in (0, 1)
+    if f'{item["id"]}/{n}.jpg' in item.get("images", [])
+)
 _slots = asyncio.Semaphore(4)  # a list of thumbnails must not hit GitHub with 40 requests at once
-_locks: dict[str, asyncio.Lock] = {}  # one download per photo even if asked twice at once
+_locks: dict[str, asyncio.Lock] = {}  # bounded by PHOTO_KEYS; retain locks to avoid replacing them while waiters exist
 
 
 def hold_still(img: Image.Image, n: int, scale: float, dx: float, dy: float) -> Image.Image:
@@ -60,7 +69,7 @@ def hold_still(img: Image.Image, n: int, scale: float, dx: float, dy: float) -> 
 @router.get("/exercise-image/{folder}/{n}.webp")
 async def exercise_image(folder: str, n: int):
     """The photo once from GitHub, then from disk: smaller WebP, the phone keeps it for a year. No sign-in: plain <img>."""
-    if not NAME.match(folder) or n not in (0, 1):
+    if not NAME.fullmatch(folder) or (folder, n) not in PHOTO_KEYS:
         raise HTTPException(404, "Нет такого фото")
     path = CACHE / folder / (f"{n}-still.webp" if folder in SHIFT else f"{n}.webp")
     if not path.exists():
@@ -81,7 +90,6 @@ async def exercise_image(folder: str, n: int):
                 tmp = path.with_suffix(".tmp")
                 img.save(tmp, "WEBP", quality=72)
                 tmp.replace(path)
-        _locks.pop(f"{folder}/{n}", None)
     return Response(path.read_bytes(), media_type="image/webp", headers={"Cache-Control": "public, max-age=31536000, immutable"})
 
 

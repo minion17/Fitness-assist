@@ -12,6 +12,7 @@ const OLD_FOOD_KEY = 'setly-food-queue' // owner unknown: do not replay automati
 const IDS = 'setly-offline-ids'
 const REJECTED_FOOD = 'setly-offline-rejected-food'
 const REJECTED_WORKOUT = 'setly-offline-rejected-workout'
+const REJECTED_WATER = 'setly-offline-rejected-water'
 const KEEP_IDS_MS = 3 * 24 * 3600_000
 
 export type Job = {
@@ -99,6 +100,28 @@ export function dismissRejectedWorkout(key:string){
   if(q.some(j=>j.queueKey===key)&&!save(q.filter(j=>j.queueKey!==key),owner))return false
   return saveRejectedWorkouts(rejectedWorkouts(owner).filter(r=>r.key!==key),owner)
 }
+export type RejectedWater={key:string;day:string|null;deltaMl:number;status:number;reason:string}
+export function rejectedWater(owner=accountOwner()):RejectedWater[]{
+  const rows=readPrivate<RejectedWater[]>(REJECTED_WATER,[],owner)
+  return Array.isArray(rows)?rows:[]
+}
+function saveRejectedWater(rows:RejectedWater[],owner=accountOwner()){
+  if(!write(REJECTED_WATER,rows,rows.length>0,owner))return false
+  try{window.dispatchEvent(new Event(CHANGED))}catch{/* tests */}
+  return true
+}
+function archiveWater(job:Job,e:ApiError,owner:number){
+  const key=job.queueKey!,rows=rejectedWater(owner)
+  if(rows.some(r=>r.key===key))return true
+  return saveRejectedWater([...rows,{key,day:typeof job.body?.day==='string'?job.body.day:null,
+    deltaMl:Number(job.body?.delta_ml)||0,status:e.status,reason:e.message.slice(0,300)||'Сервер отклонил запись'}],owner)
+}
+export function dismissRejectedWater(key:string){
+  const owner=accountOwner(),q=pending(owner)
+  if(q.some(j=>j.queueKey===key)&&!save(q.filter(j=>j.queueKey!==key),owner))return false
+  return saveRejectedWater(rejectedWater(owner).filter(r=>r.key!==key),owner)
+}
+
 const queueKey=()=>globalThis.crypto?.randomUUID?.()??String(localId())
 const bulkUuid=()=>globalThis.crypto?.randomUUID?.()??'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{
   const v=Math.floor(Math.random()*16);return (c==='x'?v:(v&3)|8).toString(16)
@@ -106,6 +129,49 @@ const bulkUuid=()=>globalThis.crypto?.randomUUID?.()??'xxxxxxxx-xxxx-4xxx-yxxx-x
 const canonical=(value:unknown):string=>JSON.stringify(value,(_key,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v)
 const bulkPath=(path:string)=>path==='/api/food-logs/batch'||path==='/api/food-logs/copy'||path==='/api/ai/meal/confirm'||/^\/api\/meal-sets\/\d+\/log$/.test(path)
 const bulkRetryable=(e:unknown)=>unreachable(e)||(e instanceof ApiError&&(e.status>=500||e.status===408||(e.status===404&&e.message.startsWith('Нет связи с сервером'))))
+// Only widen retries for workout creates protected by a request UUID, or known idempotent updates.
+// Water deltas and legacy creates are not safe to retry blindly on additional HTTP failures.
+const workoutRetryable=(job:Job,e:unknown)=>{
+  const method=job.method??'POST'
+  const idempotent=typeof job.body?.client_request_id==='string'||
+    (method==='DELETE'&&job.path.startsWith('/api/workout-logs/'))||
+    (method==='POST'&&/^\/api\/workout-logs\/-?\d+\/(?:complete|effort|sets\/-?\d+\/effort)$/.test(job.path))
+  return job.kind==='workout'&&idempotent?bulkRetryable(e):unreachable(e)
+}
+export type WaterReceipt={ml:number;goal_ml:number;xp_awarded:number;xp_revoked:number}
+function validWaterReceipt(r:unknown):r is WaterReceipt{
+  const v=r as WaterReceipt|null
+  return !!v&&Number.isInteger(v.ml)&&v.ml>=0&&v.ml<=6000&&Number.isInteger(v.goal_ml)&&v.goal_ml>0&&
+    Number.isInteger(v.xp_awarded)&&v.xp_awarded>=0&&Number.isInteger(v.xp_revoked)&&v.xp_revoked>=0
+}
+const postingWater=new Set<number>()
+const waterUuid=(job:Job)=>job.kind==='water'&&job.path==='/api/water'&&typeof job.body?.client_request_id==='string'
+
+/** One deliberate tap = one new durable UUID and frozen local day. A lost acknowledgement must not add another glass. */
+export async function submitWater(delta:number,day:string,send:(path:string,init:RequestInit)=>Promise<unknown>,
+  onPersist?:()=>void):Promise<{queued:true}|{queued:false;value:WaterReceipt}>{
+  const owner=accountOwner()
+  if(owner===null||!Number.isInteger(delta)||delta===0||Math.abs(delta)>1000||!/^\d{4}-\d{2}-\d{2}$/.test(day))throw new Error('Войди в аккаунт и укажи объём воды.')
+  const job:Job={path:'/api/water',kind:'water',name:`${delta>0?'+':''}${delta} мл воды`,queueKey:queueKey(),
+    body:{delta_ml:delta,day,client_request_id:bulkUuid()}}
+  if(!save([...pending(owner),job],owner))throw new Error('Не удалось сохранить воду на устройстве. Проверь свободное место.')
+  onPersist?.()
+  if(pending(owner)[0]?.queueKey!==job.queueKey||postingWater.has(owner)||activeFlush.has(owner))return {queued:true}
+  postingWater.add(owner)
+  try{
+    const r=await send(job.path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(job.body)})
+    if(!validWaterReceipt(r))throw new Error('Нет подтверждения записи воды')
+    if(!save(pending(owner).filter(j=>j.queueKey!==job.queueKey),owner))return {queued:true}
+    if(accountOwner()!==owner)throw new Error('Аккаунт изменился')
+    return {queued:false,value:r}
+  }catch(e){
+    if(accountOwner()!==owner)throw e
+    if(bulkRetryable(e))return {queued:true}
+    if(e instanceof ApiError&&archiveWater(job,e,owner))save(pending(owner).filter(j=>j.queueKey!==job.queueKey),owner)
+    throw e
+  }finally{postingWater.delete(owner)}
+}
+
 export type BulkFoodReceipt={ids:number[];xp_awarded:number;logged?:number;copied?:number;added?:number}
 function validBulkReceipt(path:string,r:unknown):r is BulkFoodReceipt{
   const receipt=r as BulkFoodReceipt|null
@@ -199,7 +265,11 @@ export function real(id: number): number {
 
 /** Anything still queued for this object (its own creation, or records that point at it)? Then new records for it
  * queue up behind instead of overtaking: a set must not reach the server before its workout. */
-export const waitingOn = (id: number) => pending().some((j) => j.local === id || j.path.split('/').includes(String(id)))
+export const waitingOn = (id: number) => {
+  const target=real(id)
+  return pending().some(j=>(j.local!==undefined&&real(j.local)===target)||
+    j.path.split('/').some(segment=>/^-?\d+$/.test(segment)&&real(Number(segment))===target))
+}
 // shortcut: a numeric path segment is taken as an object id (/api/habits/7/check): fine for this API's paths
 
 /** An unsent record taken back (a set undone before it ever left the phone): true if it was still in the queue. */
@@ -225,27 +295,37 @@ async function flushJobs(send:(path:string,init:RequestInit)=>Promise<unknown>,o
   if(legacy.some(j=>!j.queueKey)&&!save(legacy.map(j=>({...j,queueKey:j.queueKey??queueKey()})),owner))return 0
   let sent=0
   const ids=readPrivate<Record<string,[number,number]>>(IDS,{},owner)
-  for(const [k,[,at]] of Object.entries(ids))if(Date.now()-at>KEEP_IDS_MS)delete ids[k]
+  // Keep mappings needed by unsent children even after several days offline.
+  const referenced=new Set(pending(owner).flatMap(j=>[...(j.local!==undefined?[String(j.local)]:[]),...j.path.split('/')]))
+  for(const [k,[,at]] of Object.entries(ids))if(Date.now()-at>KEEP_IDS_MS&&!referenced.has(k))delete ids[k]
   const keep=()=>write(IDS,ids,Object.keys(ids).length>0,owner)
   while(accountOwner()===owner){
     const job=pending(owner)[0]
     if(!job)break
-    if(rejectedFood(owner).some(r=>r.key===job.queueKey)||rejectedWorkouts(owner).some(r=>r.key===job.queueKey)){
+    if(rejectedFood(owner).some(r=>r.key===job.queueKey)||rejectedWorkouts(owner).some(r=>r.key===job.queueKey)||rejectedWater(owner).some(r=>r.key===job.queueKey)){
       if(!save(pending(owner).filter(j=>j.queueKey!==job.queueKey),owner))break
       continue
     }
     const path=job.path.split('/').map(s=>/^-\d+$/.test(s)?String(ids[s]?.[0]??s):s).join('/')
     if((job.bulkIntent||job.bulkCancel)&&postingBulk.has(bulkId(owner,job)))break
+    if(job.kind==='water'&&postingWater.has(owner))break
     if(!/\/-\d+(\/|$)/.test(path)){
       try{
         const r=await send(path,{method:job.method??'POST',...(job.body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(job.body)}:{})})
         if((job.bulkIntent||job.bulkCancel)&&!bulkAck(path,job,r))throw new Error('Нет подтверждения записи')
+        if(waterUuid(job)&&!validWaterReceipt(r))throw new Error('Нет подтверждения записи воды')
         if(job.kind==='workout'&&job.local&&!(typeof (r as {id?:unknown}|null)?.id==='number'&&Number((r as {id:number}).id)>0))throw new Error('Нет подтверждения тренировочной записи')
-        sent++
         const id=(r as {id?:unknown}|null)?.id
-        if(job.local&&typeof id==='number')ids[job.local]=[id,Date.now()]
+        if(job.local&&typeof id==='number'){
+          ids[job.local]=[id,Date.now()]
+          // Persist the mapping before deleting the creator or sending children. If storage is full,
+          // keep the creator (with the request UUID) for safe replay instead of losing its server id.
+          if(!keep())break
+        }
+        sent++
       }catch(e){
-        if((job.bulkIntent||job.bulkCancel)?bulkRetryable(e):unreachable(e))break
+        if((job.bulkIntent||job.bulkCancel||waterUuid(job))?bulkRetryable(e):workoutRetryable(job,e))break
+        if(e instanceof ApiError&&job.kind==='water'&&!archiveWater(job,e,owner))break
         if(e instanceof ApiError&&job.kind==='workout'&&e.status!==410&&!archiveWorkout(job,e.status,e.message||'Сервер отклонил запись',owner))break
         if(e instanceof ApiError&&job.kind==='food'){
           const uuid=job.body?.client_request_id
@@ -279,7 +359,7 @@ export async function sendOrQueue<T>(job: Job, send: (path: string, init: Reques
       if(job.kind==='workout'&&job.local&&!(typeof (value as {id?:unknown}|null)?.id==='number'&&Number((value as {id:number}).id)>0))throw new Error('Нет подтверждения тренировочной записи')
       return { queued: false, value }
     } catch (e) {
-      if (!unreachable(e)) throw e
+      if (!workoutRetryable(job,e)) throw e
     }
   }
   if(!enqueue({...job,path},owner))throw new Error('Не удалось сохранить офлайн. Попробуй освободить место на устройстве.')

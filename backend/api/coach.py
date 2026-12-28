@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import func, select
 
+from backend.api import legal
 from backend.api.daily import SLEEP_HOURS, checkin_insight
 from backend.api.deps import get_or_create_user, telegram_user
 from backend.api.social import bot_username, name
@@ -35,7 +36,10 @@ def link(code: str) -> str | None:
 async def client_of(session: AsyncSession, coach: User, client_id: int) -> User:
     if not await session.scalar(select(CoachLink.id).where(CoachLink.coach_id == coach.id, CoachLink.client_id == client_id)):
         raise HTTPException(404, "Этот человек не давал тебе доступ")
-    return await session.get(User, client_id)
+    client = await session.get(User, client_id)
+    if client is None or (legal.ready() and not legal.agreed(client)):
+        raise HTTPException(404, "Этот человек не давал тебе доступ")
+    return client
 
 
 # ---- the client's side
@@ -86,6 +90,8 @@ async def accept(session: AsyncSession, code: str, coach: User) -> tuple[User | 
     if cl is None:
         return None, "Ссылка устарела — попроси клиента прислать новую из Nextly: Профиль → Тренер."
     client = await session.get(User, cl.client_id)
+    if legal.ready() and (not legal.agreed(client) or not legal.agreed(coach)):
+        return None, "Сначала подтвердите актуальное согласие в Nextly."
     if cl.client_id == coach.id:
         return None, "Это ссылка для твоего тренера — перешли её ему."
     if cl.coach_id == coach.id:
@@ -172,7 +178,7 @@ async def clients(tg: dict = Depends(telegram_user), session: AsyncSession = Dep
     rows = list(await session.execute(select(CoachLink.id, User).join(User, User.id == CoachLink.client_id)
                                       .where(CoachLink.coach_id == coach.id)))
     today = clock.today()
-    out = [{**await week_of(session, u, today), "link_id": link_id} for link_id, u in rows]
+    out = [{**await week_of(session, u, today), "link_id": link_id} for link_id, u in rows if not legal.ready() or legal.agreed(u)]
     return sorted(out, key=lambda c: (-len(c["flags"]), c["name"]))
 
 
@@ -246,29 +252,41 @@ def summary_line(c: dict) -> str:
     return "\n".join(lines)
 
 
+async def current_clients(session: AsyncSession, coach: User) -> list[User]:
+    if legal.ready() and not legal.agreed(coach):
+        return []
+    rows = await session.scalars(select(User).join(CoachLink, CoachLink.client_id == User.id)
+                                 .where(CoachLink.coach_id == coach.id))
+    return [u for u in rows if not legal.ready() or legal.agreed(u)]
+
+
 async def weekly_summaries(session: AsyncSession) -> int:
     """Monday 09:00 in each coach's zone: one message with every client's last week. Run by the bot every minute."""
     sent = 0
     coach_ids = list(await session.scalars(select(CoachLink.coach_id).where(CoachLink.coach_id.is_not(None)).distinct()))
     for coach_id in coach_ids:
         coach = await session.get(User, coach_id)
+        eligible = {u.id: u for u in await current_clients(session, coach)} if coach else {}
+        if not eligible:
+            continue
         clock.use_tz(coach.device_tz)
         try:
             now = clock.now()
         finally:
             clock.use_tz(None)
         monday = now.date() - timedelta(days=now.weekday())
-        links = list(await session.scalars(select(CoachLink).where(CoachLink.coach_id == coach_id)))
+        links = list(await session.scalars(select(CoachLink).where(CoachLink.coach_id == coach_id, CoachLink.client_id.in_(eligible))))
         if (now.weekday(), now.hour) < SUMMARY_AT or all(cl.summary_for == monday for cl in links):
             continue
         week = []
         for cl in links:
             cl.summary_for = monday
-            week.append(await week_of(session, await session.get(User, cl.client_id), monday - timedelta(days=1)))
+            if not legal.ready():
+                week.append(await week_of(session, eligible[cl.client_id], monday - timedelta(days=1)))
         week.sort(key=lambda c: (-len(c["flags"]), c["name"]))
         text = f"📋 Неделя твоих клиентов ({len(week)})\n\n" + "\n\n".join(summary_line(c) for c in week)
         text += "\n\nПодробно по каждому — в приложении: Профиль → Мои клиенты."
-        session.add(Outbox(telegram_id=coach.telegram_id, kind="coach", text=text[:4000]))
+        session.add(Outbox(telegram_id=coach.telegram_id, kind="coach", text="Сводка в Nextly" if legal.ready() else text[:4000]))
         sent += 1
     await session.commit()
     return sent

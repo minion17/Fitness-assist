@@ -110,3 +110,28 @@ def set_pro_until(client, headers, until):
 
 def grant_pro(client, headers):
     set_pro_until(client, headers, datetime.now(timezone.utc) + timedelta(days=30))
+
+
+def versioned_meal_fixture(index=2):
+    """Reference snapshot produced by the real frontend, not synthetic nutrient arithmetic."""
+    from pathlib import Path
+    return json.loads((Path(__file__).parent / "fixtures/meal_catalog_snapshots_v1.json").read_text())[index]
+
+
+def seed_legacy_meal_plan(client, headers, body, start=None):
+    """Simulate historical pre-catalog data without reopening unchecked API writes."""
+    from sqlalchemy.dialects.postgresql import insert
+
+    from backend.core import clock
+    from backend.database.db import SessionLocal
+    from backend.database.models import SavedMealPlan
+
+    uid = client.post('/api/auth', headers=headers).json()["id"]
+
+    async def apply():
+        payload = {**body, "_tracking": {"start": (start or clock.today()).isoformat(), "logs": {}}}
+        async with SessionLocal() as s:
+            stmt = insert(SavedMealPlan).values(user_id=uid, payload=payload)
+            await s.execute(stmt.on_conflict_do_update(index_elements=[SavedMealPlan.user_id], set_={"payload": stmt.excluded.payload}))
+            await s.commit()
+    client.portal.call(apply)

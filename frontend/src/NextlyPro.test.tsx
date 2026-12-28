@@ -1,10 +1,10 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import NextlyPro from './NextlyPro'
-const fake = vi.hoisted(()=>({ api:vi.fn(), owner:101 as number|null }))
-vi.mock('./telegram',()=>({api:fake.api}))
+const fake = vi.hoisted(()=>({ api:vi.fn(), openInvoice:vi.fn(), owner:101 as number|null }))
+vi.mock('./telegram',()=>({api:fake.api,tg:{openInvoice:fake.openInvoice}}))
 vi.mock('./accountCache',()=>({accountOwner:()=>fake.owner}))
-beforeEach(()=>{fake.api.mockReset();fake.owner=101;window.scrollTo=()=>{}})
+beforeEach(()=>{fake.api.mockReset();fake.openInvoice.mockReset();fake.owner=101;window.scrollTo=()=>{}})
 afterEach(cleanup)
 
 it('renders the actual paid access and term, without inventing a next payment',async()=>{
@@ -88,4 +88,24 @@ it('refreshes real access with a stable action and comparison that distinguishes
   expect(table.textContent).toContain('Персональная программа')
   expect(table.querySelectorAll('tbody tr')).toHaveLength(6)
   expect(fake.api).toHaveBeenCalledTimes(2)
+})
+
+it('opens only a server-marked test Stars invoice and never grants access from paid callback',async()=>{
+  const status={active:false,expires_at:null,checkout_available:true,test_mode:true,offers:[{sku:'pro_30',stars:170,days:30}]}
+  fake.api.mockResolvedValueOnce(status).mockResolvedValueOnce({test_mode:true,invoice_link:'https://t.me/$test'}).mockResolvedValueOnce(status)
+  render(<NextlyPro canEdit onBack={()=>{}}/>)
+  fireEvent.click(await screen.findByRole('button',{name:'Тестовый счёт · 170 ★'}))
+  await waitFor(()=>expect(fake.openInvoice).toHaveBeenCalledOnce())
+  expect(fake.api).toHaveBeenNthCalledWith(2,'/api/subscription/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sku:'pro_30'})})
+  fake.openInvoice.mock.calls[0][1]('paid')
+  await waitFor(()=>expect(fake.api).toHaveBeenCalledTimes(3))
+  expect(screen.queryByText('Доступ активен')).toBeNull()
+})
+it('does not open malformed or non-test invoice links',async()=>{
+  fake.api.mockResolvedValueOnce({active:false,expires_at:null,checkout_available:true,test_mode:true,offers:[{sku:'pro_30',stars:170,days:30}]})
+    .mockResolvedValueOnce({test_mode:true,invoice_link:'https://evil.test/$test'})
+  render(<NextlyPro canEdit onBack={()=>{}}/>)
+  fireEvent.click(await screen.findByRole('button',{name:'Тестовый счёт · 170 ★'}))
+  await screen.findByText('Не удалось открыть тестовый счёт. Попробуйте ещё раз.')
+  expect(fake.openInvoice).not.toHaveBeenCalled()
 })

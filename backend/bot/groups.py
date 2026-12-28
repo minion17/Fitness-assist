@@ -9,7 +9,7 @@ from aiogram.filters import Command
 from aiogram.types import CallbackQuery, ChatMemberUpdated, InlineKeyboardButton, InlineKeyboardMarkup, Message
 from sqlalchemy import func, select
 
-from backend.api import groups
+from backend.api import groups, legal
 from backend.api.social import name
 from backend.database.db import SessionLocal
 from backend.database.models import GroupChat, GroupMember, User
@@ -78,7 +78,7 @@ async def migrated(message: Message) -> None:
 async def enter(s, g: GroupChat, tg_user) -> tuple[User | None, bool]:
     """(user, joined now). None: not a Nextly user yet."""
     user = await s.scalar(select(User).where(User.telegram_id == tg_user.id))
-    if user is None:
+    if user is None or (legal.ready() and not legal.agreed(user)):
         return None, False
     new = await groups.join(s, g, user)
     await s.commit()

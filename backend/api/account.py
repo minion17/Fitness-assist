@@ -1,13 +1,14 @@
 """Consent to data processing (152-ФЗ) and deleting the account with all its data."""
 import time
+from typing import Literal
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, StrictBool
 from sqlalchemy import delete, select, update
 
 from backend.api import legal
-from backend.api.deps import get_or_create_user, telegram_user
+from backend.api.deps import authenticated_telegram_user, get_or_create_user, telegram_user
 from backend.core import clock
 from backend.core.config import settings
 from backend.database.db import AsyncSession, get_session
@@ -19,33 +20,68 @@ router = APIRouter(prefix="/api")
 class ConsentIn(BaseModel):
     health: bool  # the separate, optional consent to allergies and injuries
     ai: bool | None = None  # the separate, optional one to a foreign AI; None = as it was
+    documents_version: str | None = Field(default=None, max_length=32)
+    terms: StrictBool | None = None
+    main: StrictBool | None = None
 
 
 @router.post("/consent")
-async def consent(body: ConsentIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+async def consent(body: ConsentIn, tg: dict = Depends(authenticated_telegram_user), session: AsyncSession = Depends(get_session)):
     """Give consent, or change the health part later. Taking the health consent back erases those answers."""
+    if body.ai is True and not legal.ready():
+        raise HTTPException(503, "Документы передачи данных сервису ИИ ещё не опубликованы")
     user = await get_or_create_user(tg, session)
     user = await session.scalar(select(User).where(User.id == user.id).with_for_update().execution_options(populate_existing=True))
     now = clock.now()
-    if not legal.agreed(user):
-        legal.note(session, user, "terms", True)  # the screen has a tick of its own for each
-        legal.note(session, user, "main", True)
-        user.consent_at, user.consent_version = now, legal.VERSION
-    if body.health != (user.health_consent_at is not None):
-        legal.note(session, user, "health", body.health)
-    user.health_consent_at = (user.health_consent_at or now) if body.health else None
-    if body.ai is not None:
-        if body.ai != (user.ai_consent_at is not None):
-            legal.note(session, user, "ai", body.ai)
-        user.ai_consent_at = (user.ai_consent_at or now) if body.ai else None
+    needs_consent = not legal.agreed(user)
+    if needs_consent:
+        version = legal.version()
+        if legal.ready() and (body.documents_version != version or body.terms is not True or body.main is not True):
+            raise HTTPException(409, "Соглашение и согласие необходимо подтвердить по актуальным документам. Обнови приложение.")
+        legal.note(session, user, "terms", True, version)
+        legal.note(session, user, "main", True, version)
+        user.consent_at, user.consent_version = now, version
+    if body.health != (user.health_consent_at is not None) or (needs_consent and body.health):
+        legal.note(session, user, "health", body.health, legal.version())
+    user.health_consent_at = (now if needs_consent else user.health_consent_at or now) if body.health else None
+    ai_choice = body.ai if body.ai is not None else (False if needs_consent else None)
+    if ai_choice is not None:
+        if ai_choice != (user.ai_consent_at is not None) or (needs_consent and ai_choice):
+            legal.note(session, user, "ai", ai_choice, legal.version())
+        user.ai_consent_at = (now if needs_consent else user.ai_consent_at or now) if ai_choice else None
     if not body.health:
-        await session.execute(update(Profile).where(Profile.user_id == user.id).values(allergies=None, injury=None))
-        await session.execute(delete(SavedMealPlan).where(SavedMealPlan.user_id == user.id))
-        await session.execute(delete(ClientIntake).where(ClientIntake.user_id == user.id))  # the questionnaire is health data
-        await session.execute(delete(HealthDiaryRecord).where(HealthDiaryRecord.user_id == user.id))  # supplements from the chat
-        await session.execute(update(MealPreferences).where(MealPreferences.user_id == user.id).values(allergies=""))
+        await erase_health(session, user.id)
     await session.commit()
-    return {"consent": True, "health_consent": body.health, "ai_consent": user.ai_consent_at is not None}
+    return {"consent": True, "health_consent": body.health, "ai_consent": legal.ai_agreed(user)}
+
+
+
+async def erase_health(session: AsyncSession, user_id: int) -> None:
+    await session.execute(update(Profile).where(Profile.user_id == user_id).values(allergies=None, injury=None))
+    await session.execute(delete(SavedMealPlan).where(SavedMealPlan.user_id == user_id))
+    await session.execute(delete(ClientIntake).where(ClientIntake.user_id == user_id))
+    await session.execute(delete(HealthDiaryRecord).where(HealthDiaryRecord.user_id == user_id))
+    await session.execute(update(MealPreferences).where(MealPreferences.user_id == user_id).values(allergies=""))
+
+
+@router.delete("/consent/{kind}", status_code=204)
+async def withdraw_optional_consent(kind: Literal["ai", "health"],
+                                    tg: dict = Depends(authenticated_telegram_user),
+                                    session: AsyncSession = Depends(get_session)):
+    """Withdrawal is allowed independently of agreeing to new main documents."""
+    user = await session.scalar(select(User).where(User.telegram_id == tg["id"]).with_for_update())
+    if user:
+        if kind == "ai":
+            if user.ai_consent_at:
+                legal.note(session, user, "ai", False)
+            user.ai_consent_at = None
+        else:
+            if user.health_consent_at:
+                legal.note(session, user, "health", False)
+            user.health_consent_at = None
+            await erase_health(session, user.id)
+        await session.commit()
+    return Response(status_code=204)
 
 
 async def delete_account(session: AsyncSession, telegram_id: int) -> bool:
@@ -73,7 +109,7 @@ async def delete_account(session: AsyncSession, telegram_id: int) -> bool:
 
 
 @router.delete("/account", status_code=204)
-async def delete_me(tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+async def delete_me(tg: dict = Depends(authenticated_telegram_user), session: AsyncSession = Depends(get_session)):
     await delete_account(session, tg["id"])
     return Response(status_code=204)
 

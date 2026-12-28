@@ -688,7 +688,7 @@ def test_user_products_become_shared_after_three_confirmations(client):
     assert client.post("/api/products", headers=users[0], json={**plain, "name": "Странный", "ml_g": 7}).status_code == 422
 
 
-NEW_CONSENT = {"consent": False, "health_consent": False, "ai_consent": False, "documents": False, "privacy_url": None}
+NEW_CONSENT = {"consent": False, "health_consent": False, "ai_consent": False, "documents": False, "documents_version": None, "privacy_url": None}
 
 
 def test_settings_are_kept_on_the_account(client, seeded):
@@ -2228,7 +2228,7 @@ def test_library_photos_hold_the_scene_still():
     assert all(len(v) == 3 and 0.7 < v[0] < 1.4 for v in SHIFT.values())
 
 
-def test_library_list_photos_and_muscle_week(client, seeded):
+def test_library_list_photos_and_muscle_week(client, seeded, tmp_path, monkeypatch):
     from backend.api import library
 
     h = new_user_headers()
@@ -2240,10 +2240,12 @@ def test_library_list_photos_and_muscle_week(client, seeded):
     # photos: only well-formed names; a cached one is served without going out
     assert client.get("/api/exercise-image/..%2F..%2Fetc/0.webp").status_code == 404
     assert client.get("/api/exercise-image/Abc/7.webp").status_code == 404
-    cached = library.CACHE / "Test_Cached" / "0.webp"
+    monkeypatch.setattr(library, "CACHE", tmp_path)
+    folder = "3_4_Sit-Up"
+    cached = library.CACHE / folder / ("0-still.webp" if folder in library.SHIFT else "0.webp")
     cached.parent.mkdir(parents=True, exist_ok=True)
     cached.write_bytes(b"RIFF....WEBP")
-    r = client.get("/api/exercise-image/Test_Cached/0.webp")
+    r = client.get(f"/api/exercise-image/{folder}/0.webp")
     assert r.status_code == 200 and r.content == b"RIFF....WEBP" and "immutable" in r.headers["cache-control"]
 
     # muscle load: bench press (chest main; shoulders, triceps helpers) x 2 sets
@@ -4005,6 +4007,9 @@ def test_nex_answers_a_question_knowing_the_day_and_counts_it_as_an_ai_request(c
     from backend.core import ai
     from backend.core.config import settings
 
+    for k, v in {"operator_name": "Test operator", "operator_address": "Test address",
+                 "operator_email": "privacy@example.test", "hosting": "Test host"}.items():
+        monkeypatch.setattr(settings, k, v)
     monkeypatch.setattr(settings, "anthropic_api_key", "test")
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test")  # chat.py re-reads Settings() on every message
     seen: list = []
@@ -4016,6 +4021,8 @@ def test_nex_answers_a_question_knowing_the_day_and_counts_it_as_an_ai_request(c
     monkeypatch.setattr(ai, "call_text", fake)
     tg_id = random.randint(3 * 10**9, 4 * 10**9)
     h = {"Authorization": f"tma {make_init_data({**USER, 'id': tg_id})}"}
+    from backend.api import legal
+    client.post("/api/consent", headers=h, json={"health": False, "ai": True, "terms": True, "main": True, "documents_version": legal.version()})
     client.put("/api/profile", headers=h, json=PROFILE)
     log: list = []
     client.portal.call(chat.any_text, FakeMsg(tg_id, "чем заменить гречку?", log))
@@ -4026,6 +4033,11 @@ def test_nex_answers_a_question_knowing_the_day_and_counts_it_as_an_ai_request(c
     assert client.get("/api/ai/status", headers=h).json()["used_today"] == 2
 
     n = len(seen)
+    # This branch can use the meal recognizer when the local match is ambiguous.
+    # Do not let a routing unit test make a real network call with a dummy key.
+    async def unavailable_meal_tool(*args, **kwargs):
+        raise ai.AIUnavailable("test meal recognition unavailable")
+    monkeypatch.setattr(ai, "call_tool", unavailable_meal_tool)
     client.portal.call(chat.any_text, FakeMsg(tg_id, "гречка 50 г", log))  # food stays food
     assert len(seen) == n or "Вопрос:" not in seen[-1][1]
 

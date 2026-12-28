@@ -12,7 +12,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
 
 from backend.api.daily import SLEEP
-from backend.api.deps import get_or_create_user, telegram_user
+from backend.api.deps import authenticated_telegram_user, get_or_create_user, telegram_user
 from backend.core import alerts, clock
 from backend.database.db import AsyncSession, get_session
 from backend.database.models import (
@@ -82,7 +82,7 @@ async def build_export(session: AsyncSession, user: User) -> bytes:
 
 
 @router.post("/export")
-async def order_export(tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+async def order_export(tg: dict = Depends(authenticated_telegram_user), session: AsyncSession = Depends(get_session)):
     """The bot builds the file and sends it to the chat (a Mini App can't save files on every phone)."""
     user = await get_or_create_user(tg, session)
     recent = await session.scalar(select(func.count()).where(

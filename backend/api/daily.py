@@ -1,7 +1,8 @@
 """Water tracker and the last-7-days overview (week rings + streak)."""
 from datetime import date, datetime, timedelta
+from uuid import UUID
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
@@ -11,7 +12,7 @@ from backend.api.deps import get_or_create_user, telegram_user
 from backend.core import body_facts, clock
 from backend.core.nutrition import daily_targets, day_goals
 from backend.database.db import AsyncSession, get_session
-from backend.database.models import DailyCheckin, FoodLog, FrozenDay, HabitCheck, Outbox, Product, Profile, ReminderSettings, User, WaterIntake, WorkoutLog
+from backend.database.models import DailyCheckin, FoodLog, FrozenDay, HabitCheck, Outbox, Product, Profile, ReminderSettings, User, WaterIntake, WaterRequest, WorkoutLog
 from backend.database.rewards import award_xp, revoke_xp, sync_evolution
 
 router = APIRouter(prefix="/api")
@@ -40,13 +41,33 @@ async def get_water(tg: dict = Depends(telegram_user), session: AsyncSession = D
 
 class WaterIn(BaseModel):
     delta_ml: int = Field(ge=-1000, le=1000)  # +250 a glass, -250 to undo
-    day: date | None = None  # a glass logged offline goes to the day it was drunk (today or yesterday)
+    day: date | None = None
+    client_request_id: UUID | None = None  # new Mini App requests; legacy bot/client deltas still work
 
 
 @router.post("/water")
 async def add_water(body: WaterIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     user = await get_or_create_user(tg, session)
-    today = clock.recent_day(body.day)
+    # Serialize water deltas and reward settlement (including bot/legacy writes) per account.
+    # This transaction also contains the request receipt; no commit gap after the delta.
+    await session.scalar(select(User.id).where(User.id == user.id).with_for_update())
+    request_id = str(body.client_request_id) if body.client_request_id else None
+    goal = water_goal(await session.get(Profile, user.id))
+    if request_id:
+        previous = await session.get(WaterRequest, (user.id, request_id))
+        if previous is not None:
+            if previous.day != body.day or previous.delta_ml != body.delta_ml:
+                raise HTTPException(409, "Запрос уже использован для другой записи воды")
+            ml = await session.scalar(select(WaterIntake.ml).where(
+                WaterIntake.user_id == user.id, WaterIntake.day == previous.day))
+            return {"ml": ml or 0, "goal_ml": goal, "xp_awarded": 0, "xp_revoked": 0}
+        # Keep the tap's original calendar day. Never silently move a stale UUID to today.
+        if body.day is None or not clock.today() - timedelta(days=30) <= body.day <= clock.today():
+            raise HTTPException(422, "Можно записать воду только за последние 30 дней")
+        today = body.day
+        session.add(WaterRequest(user_id=user.id, request_id=request_id, day=today, delta_ml=body.delta_ml))
+    else:
+        today = clock.recent_day(body.day)
     # atomic upsert so two quick taps can't lose a glass; result clamped to 0..MAX_ML
     ml = await session.scalar(
         insert(WaterIntake)
@@ -57,12 +78,10 @@ async def add_water(body: WaterIn, tg: dict = Depends(telegram_user), session: A
         )
         .returning(WaterIntake.ml)
     )
-    await session.commit()
-    goal = water_goal(await session.get(Profile, user.id))
     xp = revoked = 0
-    if ml >= goal:
-        xp = await award_xp(session, user.id, "water_goal", f"water:{today}")
-    else:  # poured back below the goal: "+3 l, undo" doesn't pay, and the app says so (else a new "+10 XP" looks like a farm)
+    if ml >= goal and today >= clock.today() - timedelta(days=1):
+        xp = await award_xp(session, user.id, "water_goal", f"water:{today}", commit=False)
+    elif ml < goal:  # poured back below the goal: "+3 l, undo" doesn't pay
         revoked = await revoke_xp(session, user.id, f"water:{today}", commit=False)
     await sync_evolution(session, user.id, "like_water")
     await session.commit()

@@ -12,7 +12,10 @@ from backend.database.models import ConsentEvent, User
 
 router = APIRouter()
 DIR = Path(__file__).resolve().parents[2] / "content" / "legal"
-VERSION = "2026-12-26"  # change with the meaning of any text: everyone is asked to agree again
+# Old releases could stamp the published version before documents were available.
+# Force a new explicit consent once for all existing accounts at rollout.
+VERSION = "2026-12-27"
+LEGACY_VERSION = "app-v1"
 DOCS = {"privacy": "Политика обработки персональных данных", "consent": "Согласие на обработку персональных данных",
         "health": "Согласие на обработку данных о здоровье", "ai": "Согласие на передачу данных сервису ИИ за рубеж", "terms": "Пользовательское соглашение"}
 PAGE = """<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · Nextly</title>
@@ -23,7 +26,22 @@ h2{{font-size:1.15rem;margin-top:2rem}}table{{border-collapse:collapse;width:100
 
 
 def ready() -> bool:
-    return all((settings.operator_name, settings.operator_address, settings.operator_email, settings.hosting))
+    return all(v.strip() for v in (settings.operator_name, settings.operator_address,
+                                    settings.operator_email, settings.hosting))
+
+
+def check_startup() -> None:
+    if settings.require_legal_documents and not ready():
+        raise RuntimeError("required legal documents are not configured")
+
+
+def version() -> str:
+    return VERSION if ready() else LEGACY_VERSION
+
+
+def ai_agreed(user: User) -> bool:
+    # No external processing without published documents and current main + explicit AI consent.
+    return ready() and agreed(user) and user.ai_consent_at is not None
 
 
 def privacy_url() -> str | None:
@@ -37,7 +55,7 @@ def agreed(user: User) -> bool:
 
 def note(session: AsyncSession, user: User, kind: str, granted: bool, version: str = VERSION) -> None:
     """The proof the law asks the operator for (152-ФЗ ст. 9 ч. 3): who agreed to what text and when, or took it back."""
-    session.add(ConsentEvent(user_id=user.id, kind=kind, granted=granted, version=version if ready() or version != VERSION else "app-v1"))
+    session.add(ConsentEvent(user_id=user.id, kind=kind, granted=granted, version=version if ready() or version != VERSION else LEGACY_VERSION))
 
 
 def page(name: str) -> str:

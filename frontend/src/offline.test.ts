@@ -1,6 +1,6 @@
 import { beforeEach, expect, test, vi } from 'vitest'
 import { ApiError } from './telegram'
-import { cancel, enqueue, flush, localId, pending, real, unreachable, waitingOn, hasUnownedQueue, rejectedFood, dismissRejectedFood, pendingFoodEntries } from './offline'
+import { cancel, enqueue, flush, localId, pending, real, unreachable, waitingOn, hasUnownedQueue, rejectedFood, dismissRejectedFood, pendingFoodEntries, sendOrQueue } from './offline'
 
 const owner=vi.hoisted(()=>({id:101 as number|null}))
 vi.mock('./telegram',async orig=>{const actual=await orig<typeof import('./telegram')>();return {...actual,get tgUser(){return owner.id===null?undefined:{id:owner.id}}}})
@@ -136,4 +136,67 @@ test('terminal workout failures keep an account-scoped review record including o
   const refused=rejectedWorkouts();expect(refused).toHaveLength(2);expect(refused[1].body).toMatchObject({reps:8,weight_kg:80})
   owner.id=102;expect(rejectedWorkouts()).toEqual([]);owner.id=101
   expect(dismissRejectedWorkout(refused[0].key)).toBe(true);expect(rejectedWorkouts()).toHaveLength(1)
+})
+
+
+test('workout completion cannot overtake sets still queued under the mapped local workout id',async()=>{
+  const w=-101, set=-102
+  enqueue({path:'/api/workout-logs',local:w,kind:'workout',body:{client_request_id:'11111111-1111-4111-8111-111111111111'}})
+  enqueue({path:`/api/workout-logs/${w}/sets`,local:set,kind:'workout',body:{client_request_id:'22222222-2222-4222-8222-222222222222',reps:8}})
+  await flush(async(path)=>{if(path==='/api/workout-logs')return {id:500};throw new TypeError('network lost')})
+  expect(real(w)).toBe(500)
+  const send=vi.fn().mockResolvedValue({ok:true})
+  expect(await sendOrQueue({path:'/api/workout-logs/500/complete',kind:'workout'},send)).toEqual({queued:true})
+  expect(send).not.toHaveBeenCalled()
+  const calls:string[]=[]
+  await flush(async(path)=>{calls.push(path);return path.endsWith('/sets')?{id:501}:{ok:true}})
+  expect(calls).toEqual(['/api/workout-logs/500/sets','/api/workout-logs/500/complete'])
+  expect(pending()).toEqual([])
+})
+
+test('queued dependent workout entries survive connection loss longer than the id mapping retention window',async()=>{
+  const w=-101, set=-102
+  localStorage.setItem('setly-offline-ids:101',JSON.stringify({[w]:[500,Date.now()-4*24*3600_000]}))
+  enqueue({path:`/api/workout-logs/${w}/sets`,local:set,kind:'workout',body:{client_request_id:'22222222-2222-4222-8222-222222222222',reps:8}})
+  const send=vi.fn().mockResolvedValue({id:501})
+  expect(await flush(send)).toBe(1)
+  expect(send.mock.calls[0]?.[0]).toBe('/api/workout-logs/500/sets')
+  expect(pending()).toEqual([])
+})
+
+test('a failed durable workout id mapping write retains the creator and blocks dependent sends',async()=>{
+  const w=-101, set=-102
+  const body={client_request_id:'11111111-1111-4111-8111-111111111111'}
+  enqueue({path:'/api/workout-logs',local:w,kind:'workout',body})
+  enqueue({path:`/api/workout-logs/${w}/sets`,local:set,kind:'workout',body:{client_request_id:'22222222-2222-4222-8222-222222222222',reps:8}})
+  // A full/quota-constrained WebView can fail a localStorage write after the network request was accepted.
+  const original=Storage.prototype.setItem
+  const spy=vi.spyOn(Storage.prototype,'setItem').mockImplementation(function(this:Storage,key,value){
+    if(key==='setly-offline-ids:101')throw new Error('full')
+    original.call(this,key,value)
+  })
+  const send=vi.fn(async(path:string,_init:RequestInit)=>({id:path==='/api/workout-logs'?500:501}))
+  try{
+    await flush(send)
+    expect(pending().map(j=>j.path)).toEqual(['/api/workout-logs',`/api/workout-logs/${w}/sets`])
+    expect(send.mock.calls.map(([path])=>path)).toEqual(['/api/workout-logs'])
+  }finally{spy.mockRestore()}
+  expect(await flush(send)).toBe(2)
+  expect(send.mock.calls.map(([path])=>path)).toEqual(['/api/workout-logs','/api/workout-logs','/api/workout-logs/500/sets'])
+  expect(JSON.parse(String(send.mock.calls[0][1].body))).toEqual(body)
+  expect(JSON.parse(String(send.mock.calls[1][1].body))).toEqual(body)
+  expect(real(w)).toBe(500)
+  expect(pending()).toEqual([])
+})
+
+test('transient HTTP 500 keeps an idempotent workout entry and its request id across replay',async()=>{
+  const body={client_request_id:'11111111-1111-4111-8111-111111111111'}
+  const w=-101
+  const offlineSend=vi.fn().mockRejectedValue(new ApiError(500,'Server error'))
+  expect(await sendOrQueue({path:'/api/workout-logs',local:w,kind:'workout',body},offlineSend)).toEqual({queued:true})
+  expect(await flush(offlineSend)).toBe(0)
+  expect(pending().map(j=>j.body)).toEqual([body])
+  expect(await flush(async()=>({id:500}))).toBe(1)
+  expect(real(w)).toBe(500)
+  expect(pending()).toEqual([])
 })

@@ -307,9 +307,9 @@ it('аллергии и «не ем» отмечаются кнопками, н�
   fireEvent.click(screen.getByRole('button', { name: 'Посмотреть ответы' }))
   expect(screen.getByRole('alert').textContent).toMatch(/подтверди, что её нет/)
   fireEvent.click(within(screen.getByRole('group', { name: 'Аллергия' })).getByRole('button', { name: 'Орехи' }))
-  fireEvent.change(screen.getByLabelText('Другая аллергия'), { target: { value: 'казеин' } })
+  fireEvent.change(screen.getByLabelText('Другая аллергия'), { target: { value: 'неизвестный' } })
   fireEvent.click(screen.getByRole('button', { name: 'Посмотреть ответы' }))
-  expect(screen.getByRole('alert').textContent).toMatch(/казеин/)
+  expect(screen.getByRole('alert').textContent).toMatch(/неизвестный/)
   fireEvent.change(screen.getByLabelText('Другая аллергия'), { target: { value: '' } })
   fireEvent.click(within(screen.getByRole('group', { name: 'Не ем' })).getByRole('button', { name: 'Рыба' }))
   fireEvent.click(screen.getByRole('button', { name: 'Посмотреть ответы' }))
@@ -364,7 +364,7 @@ it('отмеченное «есть дома» уходит из суммы, о�
 it('дни тренировок из профиля помечены, порции на них больше', () => {
   render(<MealPlan onClose={vi.fn()} profile={{ sex: 'male', birth_year: 1995, height_cm: 180, weight_kg: 80, activity: 'moderate', goal: 'maintenance', training_days: [0, 2, 4] }} />)
   build()
-  expect(screen.getByText(/В дни тренировок порции на 10% больше/)).toBeTruthy()
+  expect(screen.getByText(/В дни тренировок ориентир углеводов выше на 60 г/)).toBeTruthy()
   expect(screen.getAllByText(/· тренировка/)).toHaveLength(3)
 })
 
@@ -386,7 +386,7 @@ it('рассчитывает базовую норму, если сервер п
 it('показывает уменьшенную прибавку при шести тренировках в неделю', () => {
   render(<MealPlan onClose={vi.fn()} profile={{ sex: 'male', birth_year: 1995, height_cm: 180, weight_kg: 80, activity: 'moderate', goal: 'maintenance', training_days: [0, 1, 2, 3, 4, 5] }} />)
   build()
-  expect(screen.getByText(/В дни тренировок порции на 2% больше/)).toBeTruthy()
+  expect(screen.getByText(/В дни тренировок ориентир углеводов выше на \d+ г/)).toBeTruthy()
 })
 
 it('следующий рацион берёт норму, обновлённую по весу', async () => {
@@ -481,4 +481,51 @@ it('рацион пересобирается: дешевле, больше бе
   expect(dishes()).toEqual(before)
   fireEvent.click(screen.getByRole('button', { name: 'Больше белка' }))
   expect(screen.getByRole('status').textContent).toMatch(/белок \+\d+ г в день|лучше уже не собрать/)
+})
+
+it('renewal preserves the goal selected in the saved meal plan instead of switching to the profile goal', async () => {
+  const profile:ProfileData={sex:'male',birth_year:1995,height_cm:180,weight_kg:80,activity:'moderate',goal:'maintenance'}
+  const target=calculateTargets(profile,'weight_loss')
+  const input={days:1,calories:target.calories,allergies:'',liked:'',disliked:'',goalLabel:'Снизить вес',macros:{protein_g:target.protein,fat_g:target.fat,carbs_g:target.carbs}}
+  const plan=(await import('./mealPrototype')).createMealPlan(input)
+  vi.mocked(api).mockImplementation(async url=>url==='/api/meal-plan'?{input,plan}:null)
+  render(<MealPlan onClose={vi.fn()} canEdit renew profile={profile}/>)
+  expect(await screen.findByText(`Ориентир — ${target.calories} ккал в день`)).toBeTruthy()
+})
+
+it('unsupported minor profile cannot generate a calorie-prescribed meal plan from the real form', () => {
+  render(<MealPlan onClose={vi.fn()} profile={{sex:'female',birth_year:new Date().getFullYear()-16,height_cm:165,weight_kg:50,activity:'light',goal:'maintenance'}}/>)
+  fireEvent.click(screen.getByRole('button',{name:'1 день'})); toReview()
+  fireEvent.click(screen.getByRole('button',{name:'Составить рацион'}))
+  expect(screen.getByText(/доступен с 18 лет/)).toBeTruthy()
+  expect(screen.queryByText('Список продуктов')).toBeNull()
+})
+
+it('старый сохранённый рацион явно отмечен как непроверенный новой версией', async () => {
+  const input={days:1,calories:2000,allergies:'',liked:'',disliked:''}
+  const generated=(await import('./mealPrototype')).createMealPlan(input)
+  const {catalogVersion: _version,quality: _quality,...plan}=generated
+  vi.mocked(api).mockImplementation(async url=>url==='/api/meal-plan'?{input,plan}:null)
+  render(<MealPlan onClose={vi.fn()} canEdit showSaved />)
+  expect(await screen.findByText(/Старый рацион: расчёты ещё не проверены по актуальной базе/)).toBeTruthy()
+  expect(screen.getByRole('button',{name:'Открыть день 1'})).toBeTruthy()
+})
+
+it('не скрывает сумму превышения бюджета даже если предупреждения отсутствуют', async () => {
+  const input={days:1,calories:2000,allergies:'',liked:'',disliked:'',budget:0}
+  const plan=(await import('./mealPrototype')).createMealPlan(input)
+  expect(plan.quality?.budget).toBe('estimated_over')
+  vi.mocked(api).mockImplementation(async url=>url==='/api/meal-plan'?{input,plan:{...plan,warnings:[]}}:null)
+  render(<MealPlan onClose={vi.fn()} canEdit showSaved />)
+  expect(await screen.findByText(/Смета выше заданного бюджета примерно на .* ₽/)).toBeTruthy()
+})
+
+it('короткий рацион показывает пропорциональный бюджет и не выдаёт закупку упаковок за недельную экономию', async()=>{
+ const input={days:1,calories:2000,allergies:'',liked:'',disliked:'',budget:2800}
+ const plan=(await import('./mealPrototype')).createMealPlan(input)
+ vi.mocked(api).mockImplementation(async url=>url==='/api/meal-plan'?{input,plan}:url==='/api/meal-preferences'?{days:1,goal:'maintenance',allergies:'',liked:'',disliked:'',budget:2800,current_spend:99999}:null)
+ render(<MealPlan onClose={vi.fn()} canEdit showSaved />)
+ expect(await screen.findByText(/Бюджет на выбранный срок ≈ 400 ₽/)).toBeTruthy()
+ expect(screen.getByText(/остатки упаковок можно использовать в следующие дни/)).toBeTruthy()
+ expect(screen.queryByText(/в неделю меньше, чем сейчас/)).toBeNull()
 })

@@ -13,6 +13,7 @@ Expenditure: Mifflin–St Jeor × activity. On top of it, the goal is a rate of 
   required": glycogen is what a hard session uses; Impey et al. 2018, Burke et al. 2011).
 """
 from datetime import date
+from math import floor
 
 ACTIVITY = {"low": 1.2, "light": 1.375, "moderate": 1.55, "high": 1.725, "very_high": 1.9}
 # The weekly change of body weight each goal aims for, % of body weight (negative = losing)
@@ -74,16 +75,16 @@ def daily_targets(sex: str, birth_year: int, height_cm: int, weight_kg: float, a
     return {"calories": calories, **macros(calories, height_cm, weight_kg, goal)}
 
 
-def cycle(t: dict, height_cm: int, weight_kg: float, training_days: list[int] | None, weekday: int, trained: bool) -> dict:
+def cycle(t: dict, height_cm: int, weight_kg: float, training_days: list[int] | None, weekday: int, trained: bool, *, minimum_calories: int = 1200) -> dict:
     """The day's norm: up to +0.75 g/kg carbs on a training day (planned, or a workout done today); planned rest days give
     the same carbs back, so the week's calories stay as before. A low-carb norm (rest days would drop under 2 g/kg)
     shifts less or not at all. No plan and no workout: the norm as is."""
     ref = reference_weight(height_cm, weight_kg)
-    plan = set(training_days or [])
+    plan = {d for d in (training_days or []) if type(d) is int and 0 <= d <= 6}
     if len(plan) == 7:  # training every day: nothing to balance against
         return {**t, "day": None, "carbs_shift": 0}
     n = len(plan)
-    room = max(0.0, t["carbs"] - CARBS_FLOOR_G_PER_KG * ref)  # what a rest day can give up
+    room = max(0.0, min(t["carbs"] - CARBS_FLOOR_G_PER_KG * ref, floor((t["calories"] - minimum_calories)/4)))  # what a rest day can give up
     up = min(CARB_SHIFT_G_PER_KG * ref, room * (7 - n) / n) if n else CARB_SHIFT_G_PER_KG * ref
     if trained or weekday in plan and n:
         day, shift = "training", up
@@ -106,4 +107,4 @@ def day_goals(t: dict | None, profile, rows: list[dict]) -> None:
 
     for r in rows:
         d = date.fromisoformat(r["date"])
-        r["goal"] = cycle(t, profile.height_cm, profile.weight_kg, profile.training_days, d.weekday(), r["workouts"] > 0)["calories"]
+        r["goal"] = cycle(t, profile.height_cm, profile.weight_kg, profile.training_days, d.weekday(), r["workouts"] > 0, minimum_calories=MIN_CALORIES.get(getattr(profile, "sex", None), 1200))["calories"]

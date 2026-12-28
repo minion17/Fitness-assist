@@ -572,7 +572,8 @@ test('consent: nothing goes on without the main tick; health is a separate, opti
 
 test('consent with published documents: the agreement and the data are separate ticks, the AI is asked on its own, nothing is pre-ticked', async () => {
   const onDone = vi.fn()
-  render(<Consent url="/legal/privacy" docs hadHealth onDone={onDone} />)
+  apiMock.mockResolvedValueOnce({ consent: true })
+  render(<Consent url="/legal/privacy" docs version="2026-12-27" hadHealth onDone={onDone} />)
   const go = screen.getByRole('button', { name: 'Продолжить' }) as HTMLButtonElement
   expect(screen.getAllByRole('checkbox').map((x) => (x as HTMLInputElement).checked)).toEqual([false, false, false, false])
   fireEvent.click(screen.getByRole('checkbox', { name: /Согласен на обработку/ }))
@@ -584,7 +585,7 @@ test('consent with published documents: the agreement and the data are separate 
   fireEvent.click(screen.getByRole('checkbox', { name: /Разрешить ИИ/ }))
   fireEvent.click(go)
   await waitFor(() => expect(onDone).toHaveBeenCalledWith(true, true))
-  expect(apiMock).toHaveBeenCalledWith('/api/consent', expect.objectContaining({ body: JSON.stringify({ health: true, ai: true }) }))
+  expect(apiMock).toHaveBeenCalledWith('/api/consent', expect.objectContaining({ body: JSON.stringify({ health: true, ai: true, terms: true, main: true, documents_version: "2026-12-27" }) }))
 })
 
 test('privacy export reports failures and allows retrying', async () => {
@@ -1025,4 +1026,13 @@ test('food diary: eaten meals are collapsed until tapped, independent by meal an
  rerender(<Food {...props} day={{...day,date:'2026-12-23'}} date="2026-12-23"/>)
  expect(screen.queryByText('В обед')).toBeNull()
  expect(screen.getByRole('button',{name:/^Обед 100 ккал/}).getAttribute('aria-expanded')).toBe('false')
+})
+
+test('published consent cannot submit without the version from auth', async () => {
+  render(<Consent url="/legal/privacy" docs onDone={vi.fn()} />)
+  fireEvent.click(screen.getByRole('checkbox', { name: /Принимаю соглашение/ }))
+  fireEvent.click(screen.getByRole('checkbox', { name: /Согласен на обработку/ }))
+  expect((screen.getByRole('button', { name: 'Продолжить' }) as HTMLButtonElement).disabled).toBe(true)
+  expect(screen.getByRole('alert').textContent).toContain('актуальные документы')
+  expect(apiMock).not.toHaveBeenCalled()
 })

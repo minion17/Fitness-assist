@@ -10,41 +10,42 @@
 .week-poster::after{right:-15%;top:-9%;width:65%}
 .week-poster-brand{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .week-poster-brand b{font-family:var(--font-display);font-size:4.8cqw;letter-spacing:.03em;display:flex;align-items:center;gap:2cqw}
-.week-poster-brand i{width:3.4cqw;height:1.15cqw;border-radius:4px;background:var(--accent);box-shadow:0 0 2cqw var(--accent)}
-.week-poster-brand time{font-size:3.4cqw;color:var(--muted);font-weight:600;white-space:nowrap}
+.week-poster-brand i{width:3.4cqw;height:1.15cqw;border-radius:4px;background:var(--accent);box-shadow:0 0 2.7cqw var(--accent),0 0 5cqw color-mix(in srgb,var(--accent) 55%,transparent)}
+.week-poster-brand time{font-size:clamp(12px,4cqw,17px);color:var(--text);font-weight:800;line-height:1.15;text-align:right;padding:1.9cqw 2.7cqw;border:1px solid color-mix(in srgb,var(--accent) 48%,transparent);border-radius:3cqw;background:color-mix(in srgb,var(--bg) 90%,transparent);box-shadow:0 0 3cqw color-mix(in srgb,var(--accent) 20%,transparent);max-width:64%}
 .week-poster-hero{position:relative;min-height:34cqw;display:flex;align-items:center;isolation:isolate}
 .week-poster-hero h1{font-family:var(--font-display);font-size:9cqw;font-weight:800;letter-spacing:-.06em;line-height:1.02;margin:0}
-.week-poster-hero em{color:var(--accent-display,var(--accent-text));font-style:normal;text-shadow:0 0 2.8cqw color-mix(in srgb,var(--accent) 26%,transparent)}
+.week-poster-hero em{color:var(--accent-display,var(--accent-text));font-style:normal;text-shadow:0 0 1.8cqw color-mix(in srgb,var(--accent) 60%,transparent),0 0 5.2cqw color-mix(in srgb,var(--accent) 23%,transparent)}
 .week-poster-hero p{font-size:3.6cqw;line-height:1.25;color:var(--muted);margin:2cqw 0 0}
 .week-poster-nex{position:absolute;right:-1cqw;top:1cqw;width:36cqw;height:36cqw;z-index:-1}
 .week-poster-nex .day-mascot,.week-poster-nex .mascot-art,.week-poster-nex .mascot-figure{width:100%;height:100%;min-width:0;min-height:0;display:block;background:none;box-shadow:none;position:relative;margin:0;inset:auto;transform:none}
 .week-poster-nex img{width:100%;height:100%;object-fit:contain;filter:none}
-.week-poster-main{background:color-mix(in srgb,var(--card) 88%,transparent);border-radius:4cqw;padding:4cqw;display:flex;align-items:center;gap:4cqw}
-.week-poster-ring{width:27cqw;aspect-ratio:1;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) var(--recap-progress),var(--line) 0);box-shadow:0 0 4cqw color-mix(in srgb,var(--accent) 14%,transparent)}
-.week-poster-ring>div{height:85%;width:85%;border-radius:50%;background:var(--bg);display:grid;align-content:center;justify-items:center;line-height:1.15}
-.week-poster-ring b,.week-poster-metrics b{font-family:var(--font-display);font-weight:800;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums}
-.week-poster-ring b{font-size:10cqw;color:var(--accent-display,var(--accent-text))}
-.week-poster-ring small{font-size:3.4cqw;color:var(--muted);margin-top:1.5cqw}
-.week-poster-norm{min-width:0;flex:1}
-.week-poster-norm h2{font-size:4.9cqw;margin:0;font-weight:800;line-height:1.15}
-.week-poster-norm p{color:var(--muted);font-size:3.5cqw;line-height:1.2;margin:1cqw 0}
-.week-poster-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1.15cqw;margin-top:2.5cqw}
-.week-poster-days span{font-size:2.5cqw;display:grid;gap:1cqw;text-transform:uppercase;text-align:center;color:var(--muted);font-weight:600}
-.week-poster-days i{height:1.35cqw;border-radius:5px;background:var(--line)}
-.week-poster-days [data-status=logged] i{background:var(--muted)}
-.week-poster-days [data-status=norm] i{background:var(--accent)}
+/* Separate lanes show recorded activity rather than a synthetic combined score. */
+.week-poster-activity{padding:3.6cqw 4cqw 3cqw;border-radius:4cqw;background:color-mix(in srgb,var(--card) 90%,transparent);border:1px solid color-mix(in srgb,var(--accent) 15%,transparent)}
+.week-chart-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:2.5cqw}
+.week-chart-heading h2{font-size:4.7cqw;font-weight:800;letter-spacing:-.03em}
+.week-chart-heading span{color:var(--accent-text);font-size:3.4cqw;font-weight:800}
+.week-chart{display:grid;grid-template-columns:24% repeat(7,minmax(0,1fr));gap:1.9cqw 1cqw;align-items:center;text-align:center}
+.week-chart-day{font-size:clamp(9px,2.8cqw,13px);text-transform:uppercase;font-weight:700;color:var(--muted)}
+.week-chart-label{text-align:left;font-size:clamp(9.5px,3.2cqw,14px);line-height:1.2;font-weight:700}
+.week-chart-workout,.week-chart-food{height:5.7cqw;display:grid;place-items:center;border-radius:1.5cqw;font-family:var(--font-display);font-size:clamp(10px,3.6cqw,15px);font-weight:800;background:var(--line);color:var(--muted)}
+.week-chart-workout[data-active]{background:color-mix(in srgb,var(--accent) 19%,var(--bg));color:var(--accent-text);box-shadow:0 0 2.6cqw color-mix(in srgb,var(--accent) 26%,transparent)}
+.week-chart-water{height:7cqw;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--line);padding-bottom:1px}
+.week-chart-water i{width:3.1cqw;min-height:1px;background:var(--line);border-radius:1.1cqw}
+.week-chart-water i[data-active]{background:var(--water);box-shadow:0 0 2cqw color-mix(in srgb,var(--water) 46%,transparent)}
+.week-chart-food[data-status=norm]{color:var(--accent-text);background:color-mix(in srgb,var(--accent) 18%,var(--bg));box-shadow:0 0 2cqw color-mix(in srgb,var(--accent) 22%,transparent)}
+.week-chart-food[data-status=logged]{color:var(--muted);background:var(--card-2)}
+.week-poster-activity p{font-size:2.8cqw;color:var(--muted);margin:2.8cqw 0 0}
+[data-theme='light'] .week-chart-workout[data-active],[data-theme='light'] .week-chart-food[data-status=norm],[data-theme='light'] .week-chart-water i[data-active]{box-shadow:none}
 .week-poster-metrics{display:grid;grid-template-columns:1fr 1fr;background:color-mix(in srgb,var(--card) 90%,transparent);padding:1.5cqw 4cqw;border-radius:4cqw}
 .week-poster-metrics>div{min-width:0;display:flex;flex-direction:column;gap:1.5cqw;padding:4cqw 0;min-height:25cqw}
 .week-poster-metrics>div:nth-child(even){padding-left:4cqw;border-left:1px solid var(--line)}
 .week-poster-metrics>div:nth-child(-n+2){border-bottom:1px solid var(--line)}
-.week-poster-metrics b{font-size:7.8cqw;color:var(--text)}
-.week-poster-metrics [data-accent] b{color:var(--accent-display,var(--accent-text))}
+.week-poster-metrics b{font-family:var(--font-display);font-weight:800;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums;font-size:9.2cqw;color:var(--muted)}
+.week-poster-metrics [data-accent] b{color:var(--accent-display,var(--accent-text));text-shadow:0 0 2cqw color-mix(in srgb,var(--accent) 55%,transparent),0 0 4.4cqw color-mix(in srgb,var(--accent) 22%,transparent)}
 .week-poster-metrics span{font-size:3.8cqw;font-weight:700}
 .week-poster-metrics small{font-size:3.1cqw;color:var(--muted);line-height:1.18}
-.week-poster-best{font-size:3.5cqw;color:var(--muted);margin:0;line-height:1.25}
-.week-poster-best b{display:block;color:var(--accent-text);font-size:2.8cqw;letter-spacing:.03em;text-transform:uppercase;margin-bottom:1cqw}
 [data-theme='light'] .week-poster{background:radial-gradient(ellipse at 84% 22%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 40%),linear-gradient(180deg,transparent 0%,color-mix(in srgb,var(--bg) 25%,transparent) 35%,var(--bg) 84%),linear-gradient(90deg,color-mix(in srgb,var(--bg) 97%,transparent),color-mix(in srgb,var(--bg) 77%,transparent)),var(--week-gym) center/cover no-repeat,var(--bg);box-shadow:0 10px 36px -25px #27303d45}
-[data-theme='light'] .week-poster-hero em,[data-theme='light'] .week-poster-brand i,[data-theme='light'] .week-poster-ring{text-shadow:none;box-shadow:none}
+[data-theme='light'] .week-poster-hero em,[data-theme='light'] .week-poster-brand i,[data-theme='light'] .week-poster-brand time,[data-theme='light'] .week-poster-metrics [data-accent] b{text-shadow:none;box-shadow:none}
 .week-poster footer{font-size:2.55cqw;letter-spacing:.02em;color:var(--muted);font-weight:700;margin-top:auto}
 .week-poster-controls{width:min(100%,440px);display:grid;gap:8px}
 .week-poster-motion{display:flex;justify-content:space-between;align-items:center;padding:8px 5px;font-size:14px;font-weight:700}

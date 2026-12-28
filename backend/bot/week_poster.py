@@ -6,9 +6,9 @@ import logging
 import shutil
 import subprocess
 
-from PIL import Image, ImageDraw, ImageOps
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
-from backend.bot.cards import Card, K, SW, SH, num
+from backend.bot.cards import Card, K, SW, SH, font
 
 log = logging.getLogger(__name__)
 NEX_ART = Path(__file__).resolve().parents[2] / "frontend/public/images/nex"
@@ -52,6 +52,21 @@ def _gym_background(c: Card, skin: str, theme: str | None) -> None:
         log.warning("Weekly gym art unavailable; using themed backdrop")
 
 
+def _neon(c: Card, xy, text: str, size: int, theme: str | None,
+          weight=800, family="Unbounded", anchor="la") -> None:
+    """A crisp number/word on top of a local color halo, not a blurred glyph."""
+    if theme != "light":
+        f = font(family, size, weight)
+        x, y = (v*K for v in xy)
+        left, top, right, bottom = c.d.textbbox((x,y), text, font=f, anchor=anchor)
+        pad = 27*K
+        mask = Image.new("L", (right-left+2*pad, bottom-top+2*pad))
+        ImageDraw.Draw(mask).text((x-left+pad,y-top+pad),text,font=f,anchor=anchor,fill=235)
+        glow = mask.filter(ImageFilter.GaussianBlur(8*K))
+        c.img.paste(c.p["accent"], (left-pad,top-pad,right+pad,bottom+pad), glow)
+    c.text(xy,text,size,"accent_text",weight,family,anchor)
+
+
 def _art(s: dict, theme: str | None, accent: str | None, skin: str = "original") -> Card:
     c = Card(theme, accent, glow=None, size=(SW, SH))
     _gym_background(c, skin, theme)
@@ -66,26 +81,46 @@ def _art(s: dict, theme: str | None, accent: str | None, skin: str = "original")
                 fill=c.p["track"], width=2*K)
     c.d.rounded_rectangle((78*K,260*K,115*K,271*K),radius=5*K,fill=c.p["accent"])
     c.text((130,243),"NEXTLY",35,"text",800,"Unbounded")
-    c.text((1000,247),period(s),29,"muted",600,anchor="ra")
+    date_label = period(s)
+    date_size = 35
+    while c.width(date_label,date_size,800) > 445 and date_size > 23:
+        date_size -= 1
+    date_left = 1002-c.width(date_label,date_size,800)-44
+    c.rect((date_left,231,1002,301),22,"card")
+    c.d.rounded_rectangle((round(date_left*K),231*K,1002*K,301*K),radius=22*K,outline=c.p["accent"],width=2*K)
+    c.text((980,247),date_label,date_size,"text",800,anchor="ra")
     c.text((78,335),"ИТОГИ",83,"text",800,"Unbounded")
-    c.text((78,440),"НЕДЕЛИ",83,"accent_text",800,"Unbounded")
+    _neon(c,(78,440),"НЕДЕЛИ",83,theme)
     c.text((80,554),"Движение вперёд, шаг за шагом",31,"muted",600)
-    # One hierarchy: large ring and seven days; no oversized boxed grid.
+    # Three independent activity lanes; no made-up combined score.
     c.rect((78,658,1002,998),42,"card")
-    cx,cy=259,825
-    ratio=(s["norm_days"] or 0)/max(s["days"],1)
-    c.ring(cx,cy,126,18,ratio,"accent")
-    c.text((cx,cy-14),value(s["norm_days"]),102,"accent_text",800,"Unbounded",anchor="mm")
-    c.text((cx,cy+70),f"из {s['days']}",32,"muted",600,anchor="mm")
-    c.text((430,715),"Дней в норме",39,"text",800)
-    c.text((430,778),"калорий (±10%)",31,"muted",600)
-    c.text((430,835),f"Питание записано: {s['food_days']} из {s['days']}",29,"muted",600)
-    start=date.fromisoformat(s["start"])
-    for i,status in enumerate(s["statuses"]):
-        x=450+i*76
-        color={"norm":"accent","logged":"muted","empty":"track"}[status]
-        c.rect((x,901,x+47,916),7,color)
-        c.text((x+23,928),WEEKDAYS[(start.weekday()+i)%7],21,"muted",700,anchor="ma")
+    c.text((122,684),"Ритм недели",39,"text",800)
+    _neon(c,(958,698),"7 дней",28,theme,700,"Manrope",anchor="ra")
+    series=s["activity"]
+    max_water=max(1,*(r["water_ml"] for r in series))
+    for label,y in (("Тренировки",786),("Вода",852),("Питание",920)):
+        c.text((122,y),label,27,"text",700)
+    for i,r in enumerate(series):
+        x=372+i*90
+        c.text((x+34,750),WEEKDAYS[date.fromisoformat(r["date"]).weekday()],23,"muted",700,anchor="ma")
+        c.rect((x,784,x+68,831),14,"track")
+        if r["workouts"]>0:
+            _neon(c,(x+34,807),str(r["workouts"]),36,theme,800,"Manrope",anchor="mm")
+        else:
+            c.text((x+34,807),"·",30,"muted",700,anchor="mm")
+        c.d.line((x*K,906*K,(x+68)*K,906*K),fill=c.p["track"],width=2*K)
+        if r["water_ml"]>0:
+            h=max(8,round(56*r["water_ml"]/max_water))
+            c.rect((x+17,906-h,x+51,906),9,"water")
+        else:
+            c.rect((x+24,901,x+44,906),2,"track")
+        c.rect((x,921,x+68,966),14,"track")
+        if r["food"]=="norm":
+            c.d.line(((x+18)*K,943*K,(x+30)*K,955*K,(x+51)*K,932*K),fill=c.p["accent_text"],width=5*K,joint="curve")
+        elif r["food"]=="logged":
+            c.d.ellipse(((x+24)*K,933*K,(x+44)*K,953*K),fill=c.p["muted"])
+        else:
+            c.d.ellipse(((x+31)*K,940*K,(x+37)*K,946*K),fill=c.p["muted"])
     # Four metrics in a single quiet surface, with thin internal dividers.
     c.rect((78,1036,1002,1466),42,"card")
     c.d.line((540*K,1073*K,540*K,1429*K),fill=c.p["track"],width=2*K)
@@ -97,15 +132,17 @@ def _art(s: dict, theme: str | None, accent: str | None, skin: str = "original")
              (weight_text,"Кг за неделю","Первый и последний замер" if weight is not None else "Нужны 2 замера"))
     for i,(val,label,note) in enumerate(metrics):
         x=122+(i%2)*462;y=1065+(i//2)*215
-        c.text((x,y),val if isinstance(val,str) else value(val),64,"accent_text" if i==1 else "text",800,"Unbounded")
-        c.text((x,y+82),label,30,"text",700)
-        c.text((x,y+130),note,25,"muted",500)
-    if s["best"]:
-        b=s["best"]
-        c.text((78,1504),"БЛИЖЕ ВСЕГО К НОРМЕ",25,"accent_text",700)
-        c.text((78,1550),f"{WEEKDAYS[date.fromisoformat(b['date']).weekday()]} · {num(b['kcal'])} из {num(b['goal'])} ккал",34,"text",700)
-    else:
-        c.text((78,1518),"Каждая запись помогает видеть картину.",31,"muted",600)
+        shown=val if isinstance(val,str) else value(val)
+        if shown == "—":
+            c.text((x,y),shown,78,"muted",800,"Unbounded")
+        else:
+            _neon(c,(x,y),shown,78,theme)
+        c.text((x,y+95),label,30,"text",700)
+        c.text((x,y+143),note,25,"muted",500)
+    c.d.line((80*K,1535*K,91*K,1546*K,109*K,1525*K),fill=c.p["accent_text"],width=4*K,joint="curve")
+    c.text((122,1518),"питание в норме",27,"text",600)
+    c.d.ellipse((425*K,1530*K,440*K,1545*K),fill=c.p["muted"])
+    c.text((454,1518),"есть запись",27,"muted",600)
     c.text((78,1630),"ДНЕВНИК  /  ТРЕНИРОВКИ  /  ПРОГРЕСС",24,"muted",700)
     return c
 

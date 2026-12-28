@@ -91,3 +91,10 @@ def test_gym_background_survives_export_and_theme_changes():
     light = _art(sample(), "light", "#a98bff", "black").img.crop((1400, 100, 2050, 440))
     assert ImageChops.difference(a,b).getbbox() is not None
     assert ImageChops.difference(b,light).getbbox() is not None
+
+
+def test_activity_series_preserves_real_workout_water_and_food_per_day():
+    s = sample()
+    assert len(s["activity"]) == 7
+    assert s["activity"][1] == {"date": "2026-12-22", "workouts": 1, "water_ml": 2000, "food": "logged"}
+    assert s["activity"][0] == {"date": "2026-12-21", "workouts": 0, "water_ml": 0, "food": "empty"}

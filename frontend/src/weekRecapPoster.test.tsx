@@ -46,3 +46,21 @@ test.each(['original','lime','black'])('weekly poster uses the chosen mascot bac
   expect(poster.style.getPropertyValue('--week-gym')).toContain('/images/week-posters/'+skin+'.webp')
   localStorage.removeItem('setly-mascot-skin')
 })
+
+test('actual metrics have an accent but unknown weight is neutral, date remains explicit',()=>{
+  render(<WeekRecap days={rows} goal={2145} streak={5} weightDelta={null} onClose={vi.fn()}/>)
+  const poster=screen.getByLabelText('Постер итогов недели')
+  expect(poster.querySelector('time')?.textContent).toMatch(/21–27.*2026/)
+  expect([...poster.querySelectorAll('.week-poster-metrics > div[data-accent] b')].map(e=>e.textContent)).toEqual(['2','5','2,1'])
+  expect(poster.querySelector('.week-poster-metrics > div:last-child')?.hasAttribute('data-accent')).toBe(false)
+})
+
+test('weekly chart represents three independent recorded activities without a dominant calorie ring',()=>{
+  render(<WeekRecap days={rows} goal={2145} streak={5} weightDelta={null} onClose={vi.fn()}/>)
+  const chart=screen.getByRole('group',{name:'Тренировки, вода и питание по дням'})
+  expect(chart.querySelectorAll('.week-chart-day')).toHaveLength(7)
+  expect(chart.querySelectorAll('.week-chart-workout[data-active]')).toHaveLength(2)
+  expect(chart.querySelectorAll('.week-chart-water i[data-active]')).toHaveLength(2)
+  expect(chart.querySelectorAll('.week-chart-food[data-status="logged"]')).toHaveLength(2)
+  expect(screen.queryByText('Дней в норме')).toBeNull()
+})

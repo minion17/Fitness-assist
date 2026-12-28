@@ -21,4 +21,6 @@ def summarize(rows: list[dict], streak: int, weights: list[float]) -> dict:
         "weight_delta": one_decimal(weights[-1] - weights[0]) if len(weights) >= 2 else None,
         "best": {"date": best["date"], "kcal": round(best["kcal"]), "goal": best["goal"]} if best else None,
         "statuses": ["norm" if r in good else "logged" if r in logged else "empty" for r in rows],
+        "activity": [{"date": r["date"], "workouts": r["workouts"], "water_ml": r["water_ml"],
+                      "food": "norm" if r in good else "logged" if r in logged else "empty"} for r in rows],
     }

@@ -34,6 +34,7 @@ export default function WeekRecap({days,goal,streak,weightDelta,onClose}:{
       setError(e instanceof Error?e.message:'Не удалось подготовить файл. Попробуй ещё раз.')
     } finally {locked.current=false;setBusy(null)}
   }
+  const maxWater=Math.max(1,...days.map(d=>d.water_ml))
   const metrics=[
     {value:fmt(s.workouts,0),label:'Тренировок',note:'За 7 дней'},
     {value:fmt(s.streak,0),label:'Дней подряд',note:'Серия активности'},
@@ -47,14 +48,18 @@ export default function WeekRecap({days,goal,streak,weightDelta,onClose}:{
       <div className="week-poster-hero"><div><h1>Итоги<br/><em>недели</em></h1><p>Движение вперёд,<br/>шаг за шагом</p></div>
         <div className="week-poster-nex">{motion?<Mascot skin={skin} decorative emotion="happy"/>:<img src={mascotImage(skin,"happy")} alt=""/>}</div>
       </div>
-      <section className="week-poster-main">
-        <div className="week-poster-ring" style={{'--recap-progress':`${(s.norm??0)/Math.max(1,days.length)*100}%`} as React.CSSProperties}><div><b>{fmt(s.norm,0)}</b><small>из {days.length}</small></div></div>
-        <div className="week-poster-norm"><h2>Дней в норме</h2><p>калорий (±10%)</p><p>Питание: {s.foodDays} из {days.length}</p>
-          <div className="week-poster-days" aria-label="Питание по дням">{days.map((d,i)=><span key={d.date} data-status={s.statuses[i]} title={s.statuses[i]==='norm'?'В норме':s.statuses[i]==='logged'?'Есть запись':'Нет записи'}><i/>{weekDay(d.date)}</span>)}</div>
+      <section className="week-poster-activity" aria-label="Ритм недели">
+        <div className="week-chart-heading"><h2>Ритм недели</h2><span>7 дней</span></div>
+        <div className="week-chart" role="group" aria-label="Тренировки, вода и питание по дням">
+          <span/>{days.map(d=><span className="week-chart-day" key={d.date}>{weekDay(d.date)}</span>)}
+          <span className="week-chart-label">Тренировки</span>{days.map(d=><span key={d.date+'-training'} className="week-chart-workout" data-active={d.workouts>0||undefined} aria-label={weekDay(d.date)+': '+d.workouts+' тренировок'}>{d.workouts||'·'}</span>)}
+          <span className="week-chart-label">Вода</span>{days.map(d=><span key={d.date+'-water'} className="week-chart-water" aria-label={weekDay(d.date)+': '+(d.water_ml?fmt(d.water_ml/1000)+' л':'нет записи')}><i style={{height:`${d.water_ml>0?Math.max(14,d.water_ml/maxWater*100):8}%`}} data-active={d.water_ml>0||undefined}/></span>)}
+          <span className="week-chart-label">Питание</span>{days.map((d,i)=><span key={d.date+'-food'} className="week-chart-food" data-status={s.statuses[i]} aria-label={weekDay(d.date)+': '+(s.statuses[i]==='norm'?'калории в норме':s.statuses[i]==='logged'?'есть запись':'нет записи')}>{s.statuses[i]==='norm'?'✓':s.statuses[i]==='logged'?'●':'·'}</span>)}
         </div>
+        <p>✓ питание в норме · пусто — нет записи</p>
       </section>
-      <section className="week-poster-metrics">{metrics.map((m,i)=><div key={m.label} data-accent={i===1||undefined}><b>{m.value}</b><span>{m.label}</span><small>{m.note}</small></div>)}</section>
-      {s.best?<p className="week-poster-best"><b>Ближе всего к норме</b>{weekDay(s.best.date)} · {fmt(s.best.kcal,0)} из {fmt(s.best.target!,0)} ккал</p>:<p className="week-poster-best">Каждая запись помогает видеть картину.</p>}
+      <section className="week-poster-metrics">{metrics.map((m)=><div key={m.label} data-accent={m.value!=='—'||undefined}><b>{m.value}</b><span>{m.label}</span><small>{m.note}</small></div>)}</section>
+
       <footer>ДНЕВНИК / ТРЕНИРОВКИ / ПРОГРЕСС</footer>
     </article>
     <div className="week-poster-controls">

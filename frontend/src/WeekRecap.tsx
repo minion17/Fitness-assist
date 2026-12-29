@@ -37,7 +37,7 @@ export default function WeekRecap({days,goal,streak,weightDelta,onClose}:{
   }
   const metrics: Metric[]=[
     {value:s.workouts,tone:'training',places:0,label:'Тренировок',note:'За 7 дней'},
-    {value:s.streak,tone:'streak',places:0,label:'Дней подряд',note:'Серия активности'},
+    {value:s.strikeDays,tone:'streak',places:0,label:'Ударных дней',note:'За 7 дней'},
     {value:s.water,tone:'water',places:1,label:'Л воды в среднем',note:s.waterDays?`По записям: ${s.waterDays} дн.`:'Нет записей'},
     {value:s.weightDelta,tone:'weight',places:1,signed:true,label:'Кг за неделю',note:s.weightDelta===null?'Нужны 2 замера':'Первый и последний замер'}
   ]
@@ -83,7 +83,7 @@ function WeekMetrics({metrics,motion}:{metrics:Metric[];motion:boolean}) {
       const final=countWeekMetric(m.value,WEEK_COUNT_END_MS,index,m.places,m.signed)
       const shown=animate?countWeekMetric(m.value,elapsed,index,m.places,m.signed):final
       return <div key={m.label} data-tone={m.tone} data-accent={m.value!==null||undefined}>
-        <b aria-label={final} data-wide={final.length>4||undefined}>{shown}</b><span>{m.label}</span><small>{m.note}</small>
+        <b aria-label={final} data-wide={final.length>4||undefined}>{shown}</b><span className="week-metric-label"><Icon name={m.tone==='training'?'dumbbell':m.tone==='streak'?'flame':m.tone==='water'?'drop':'scale'} size={19}/>{m.label}</span><small>{m.note}</small>
       </div>
     })}
   </section>

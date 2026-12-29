@@ -97,3 +97,11 @@
 .week-poster-date b{font-family:var(--font-display);font-size:4.8cqw;letter-spacing:-.045em;line-height:1.05;color:var(--text);font-weight:800;white-space:nowrap}
 .week-poster-date span{font-size:clamp(11px,3.6cqw,16px);color:var(--text);font-weight:600;text-transform:uppercase}
 .week-poster-date .week-date-cross{text-transform:none}
+
+
+/* Tiny outline pictograms share the poster's single accent. */
+.week-metric-label{display:flex;align-items:center;gap:1.5cqw;min-width:0}
+.week-metric-label .icon{flex:none;width:5cqw;height:5cqw;color:var(--accent-text);stroke-width:1.9}
+.week-poster[data-motion=on] [data-tone=streak] .week-metric-label .icon{transform-origin:50% 86%;animation:week-flame-breathe 1.6s 1.13s ease-in-out infinite}
+@keyframes week-flame-breathe{0%,100%{transform:scale(1) rotate(0)}35%{transform:scale(.94,1.12) rotate(-5deg)}68%{transform:scale(1.04,.96) rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){.week-poster[data-motion=on] .week-metric-label .icon{animation:none!important;transform:none}}

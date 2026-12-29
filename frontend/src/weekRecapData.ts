@@ -18,6 +18,7 @@ export function summarizeWeek(days:WeekDay[],goal:number|null,streak:number,weig
   const best=good.reduce<(typeof rows)[number]|null>((a,d)=>!a||Math.abs(d.kcal-d.target!)/d.target!<Math.abs(a.kcal-a.target!)/a.target!?d:a,null)
   const water=rows.filter(d=>d.water_ml>0)
   return {norm:target.length?good.length:null, foodDays:logged.length, workouts:rows.reduce((n,d)=>n+d.workouts,0),streak,
+    strikeDays:rows.filter(d=>d.strike??(d.kcal>0||d.water_ml>0||d.workouts>0||(d.habits??0)>0)).length,
     water:water.length?round(water.reduce((n,d)=>n+d.water_ml,0)/water.length/1000):null, waterDays:water.length, weightDelta,
     best, statuses:rows.map(d=>good.includes(d)?'norm':logged.includes(d)?'logged':'empty')}
 }

@@ -6,6 +6,12 @@ def one_decimal(value: float) -> float:
     return float(Decimal(str(value)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
 
 
+def is_strike_day(row: dict) -> bool:
+    """Real activity, not a freeze spent to preserve a streak."""
+    return bool((row.get("kcal") or 0)>0 or (row.get("water_ml") or 0)>0 or
+                (row.get("workouts") or 0)>0 or (row.get("habits") or 0)>0)
+
+
 def summarize(rows: list[dict], streak: int, weights: list[float]) -> dict:
     logged = [r for r in rows if r["kcal"] > 0]
     with_target = [r for r in logged if r.get("goal", 0) > 0]
@@ -16,6 +22,7 @@ def summarize(rows: list[dict], streak: int, weights: list[float]) -> dict:
         "start": rows[0]["date"], "end": rows[-1]["date"], "days": len(rows),
         "food_days": len(logged), "norm_days": len(good) if with_target else None,
         "workouts": sum(r["workouts"] for r in rows), "streak": max(0, streak),
+        "strike_days": sum(bool(r.get("strike", is_strike_day(r))) for r in rows),
         "water_l": one_decimal(sum(water) / len(water) / 1000) if water else None,
         "water_days": len(water),
         "weight_delta": one_decimal(weights[-1] - weights[0]) if len(weights) >= 2 else None,

@@ -443,7 +443,7 @@ async def story(body: StoryIn, tg: dict = Depends(telegram_user), session: Async
     else:
         from backend.api import week_poster
         data, fmt, recap = await week_poster.make_media(session,user,body.week_end,body.skin,body.motion,body.theme)
-        text = f"Моя неделя в Nextly · {recap['streak']} {cards.plural_days(recap['streak'])} подряд"
+        text = f"Моя неделя в Nextly · Ударных дней: {recap['strike_days']}"
         # Generic bot launch, not a user-identifying referral created just for a poster.
         link = f"https://t.me/{bot}?start=week" if bot else None
         return {"url":week_poster.remember(user.id,data,fmt), "text":f"{text}\n{link}" if link else text,

@@ -128,3 +128,24 @@ def test_metrics_use_only_neutral_ink_and_the_selected_accent():
         for accent in ("#ff8a5b","#a98bff","#c8f169"):
             p=palette(theme,accent)
             assert [metric_color(i,p) for i in range(4)]==[p["text"],p["accent_text"],p["text"],p["text"]]
+
+def test_strike_days_are_real_activity_within_period_not_streak_or_freezes():
+    data=rows([(0,2145,0,0),(600,2145,0,0),(0,2145,2000,0),(0,2145,0,1),(0,2145,0,0),(0,2145,0,0),(0,2145,0,0)])
+    data[0]["frozen"]=True
+    data[4]["habits"]=1
+    data[5]["strike"]=True  # authoritative unrounded activity
+    s=summarize(data,55,[])
+    assert s["strike_days"]==5 and s["streak"]==55
+
+def test_flame_keeps_moving_after_the_counters_finish():
+    from PIL import ImageChops
+    from backend.bot.week_poster import _art, entrance_frame, _metric_xy
+    s=sample()
+    c=_art(s,"dark","#ff8a5b",capture_base=True)
+    base=c.entrance_base.resize((720,1280))
+    final=c.img.resize((720,1280))
+    frames=[entrance_frame(base,final,c,s,"dark",t,{}) for t in (3.0,3.4)]
+    x,y=_metric_xy(1)
+    box=tuple(round(v*2/3) for v in (x-5,y+137,x+41,y+188))
+    diff=ImageChops.difference(*frames).getbbox()
+    assert diff and diff[0]>=box[0] and diff[1]>=box[1] and diff[2]<=box[2] and diff[3]<=box[3]

@@ -75,3 +75,16 @@ def test_published_consent_required_to_export_or_fetch(client,monkeypatch):
     assert client.get(doc["url"]).status_code==404
     assert client.post("/api/story",headers=h,json={"kind":"week"}).status_code==403
     assert client.get("/api/story/week-download",headers=h).status_code==403
+
+def test_week_share_caption_matches_real_active_days_with_gaps(client):
+    from backend.core import clock
+    from uuid import uuid4
+    h=new_user_headers()
+    assert client.put("/api/profile",headers=h,json=PROFILE).status_code==200
+    for offset in (4,2):
+        day=(clock.today()-timedelta(days=offset)).isoformat()
+        assert client.post("/api/water",headers=h,json={"delta_ml":250,"day":day,"client_request_id":str(uuid4())}).status_code==200
+    week=client.get("/api/week",headers=h).json()
+    assert sum(row["strike"] for row in week["days"])==2
+    doc=client.post("/api/story",headers=h,json={"kind":"week"}).json()
+    assert "Ударных дней: 2" in doc["text"] and "подряд" not in doc["text"]

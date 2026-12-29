@@ -22,7 +22,7 @@ import type { Habit } from './Habits'
 import { isSupplementHabitTitle, useHealthPreview } from './healthPreviewState'
 
 export type Water = { ml: number; goal_ml: number }
-export type WeekDay = { date: string; kcal: number; water_ml: number; workouts: number; goal?: number } // goal: that day's norm
+export type WeekDay = { date: string; kcal: number; water_ml: number; workouts: number; goal?: number; habits?: number; frozen?: boolean; strike?: boolean } // goal: that day's norm
 export type FoodIntent = 'photo' | 'text' | 'search'
 
 const fmt = (n: number) => Math.round(n).toLocaleString('ru-RU')

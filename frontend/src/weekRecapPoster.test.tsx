@@ -51,7 +51,7 @@ test('actual metrics have an accent but unknown weight is neutral, date remains 
   render(<WeekRecap days={rows} goal={2145} streak={5} weightDelta={null} onClose={vi.fn()}/>)
   const poster=screen.getByLabelText('Постер итогов недели')
   expect(poster.querySelector('time')?.textContent).toMatch(/21–27.*2026/)
-  expect([...poster.querySelectorAll('.week-poster-metrics > div[data-accent] b')].map(e=>e.getAttribute('aria-label'))).toEqual(['2','5','2,1'])
+  expect([...poster.querySelectorAll('.week-poster-metrics > div[data-accent] b')].map(e=>e.getAttribute('aria-label'))).toEqual(['2','2','2,1'])
   expect(poster.querySelector('.week-poster-metrics > div:last-child')?.hasAttribute('data-accent')).toBe(false)
 })
 
@@ -59,13 +59,16 @@ test('cinematic poster removes the weekly rhythm and counts actual metrics from 
   render(<WeekRecap days={rows} goal={2145} streak={5} weightDelta={-.2} onClose={vi.fn()}/>)
   const poster=screen.getByLabelText('Постер итогов недели')
   expect(screen.queryByText('Ритм недели')).toBeNull()
+  expect(screen.getByText('Ударных дней')).toBeTruthy()
+  expect(screen.queryByText('Дней подряд')).toBeNull()
+  expect(poster.querySelectorAll('.week-metric-label .icon')).toHaveLength(4)
   expect(poster.querySelector('.week-chart')).toBeNull()
   expect([...poster.querySelectorAll('.week-poster-metrics > div')].map(e=>e.getAttribute('data-tone'))).toEqual(['training','streak','water','weight'])
   expect([...poster.querySelectorAll('.week-poster-metrics b')].map(e=>e.textContent)).toEqual(['0','0','0','0'])
   expect(poster.querySelector('.week-poster-hero time')?.textContent).toMatch(/21–27.*2026/)
   expect(poster.querySelector('.week-poster-brand time')).toBeNull()
   fireEvent.click(screen.getByRole('checkbox'))
-  expect([...poster.querySelectorAll('.week-poster-metrics b')].map(e=>e.textContent)).toEqual(['2','5','2,1','-0,2'])
+  expect([...poster.querySelectorAll('.week-poster-metrics b')].map(e=>e.textContent)).toEqual(['2','2','2,1','-0,2'])
 })
 test('counter is staggered, monotonic, formats decimals/sign and never invents missing values',()=>{
   expect(countWeekMetric(12,0,0,0)).toBe('0')
@@ -84,4 +87,10 @@ test('entrance animation is opt-out and poster remains available without motion'
   fireEvent.click(screen.getByRole('checkbox'))
   expect(poster.dataset.motion).toBe('off')
   expect(screen.getByText('2,1')).toBeTruthy()
+})
+
+test('counts active days inside the selected week, not an ongoing streak or freeze-only day',()=>{
+  const partial=rows.map((r,i)=>({...r,habits:i===2?1:0,frozen:i===0||i===2}))
+  expect(summarizeWeek(partial,2145,55,null).strikeDays).toBe(3)
+  expect(summarizeWeek(partial.map(r=>({...r,strike:false})),2145,55,null).strikeDays).toBe(0)
 })

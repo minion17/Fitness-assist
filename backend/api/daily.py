@@ -11,6 +11,7 @@ from backend.database.food_history import nutrient_col
 from backend.api.deps import get_or_create_user, telegram_user
 from backend.core import body_facts, clock
 from backend.core.nutrition import daily_targets, day_goals
+from backend.core.week_recap import is_strike_day
 from backend.database.db import AsyncSession, get_session
 from backend.database.models import DailyCheckin, FoodLog, FrozenDay, HabitCheck, Outbox, Product, Profile, ReminderSettings, User, WaterIntake, WaterRequest, WorkoutLog
 from backend.database.rewards import award_xp, revoke_xp, sync_evolution
@@ -115,7 +116,7 @@ async def active_days(session: AsyncSession, user: User, since: date) -> dict[da
 
 
 def is_active(v: dict) -> bool:
-    return bool(v.get("frozen") or v["kcal"] > 0 or v["water_ml"] > 0 or v["workouts"] > 0 or v.get("habits"))
+    return bool(v.get("frozen") or is_strike_day(v))
 
 
 def streak(days: dict[date, dict], today: date) -> int:
@@ -168,7 +169,8 @@ async def week(tg: dict = Depends(telegram_user), session: AsyncSession = Depend
     last7 = [today - timedelta(days=i) for i in range(6, -1, -1)]
     empty = {"kcal": 0.0, "water_ml": 0, "workouts": 0}
     rows = [{"date": d.isoformat(), **{**empty, **days.get(d, {})}, "kcal": round(days.get(d, empty)["kcal"]),
-             "frozen": bool(days.get(d, {}).get("frozen"))} for d in last7]
+             "frozen": bool(days.get(d, {}).get("frozen")),
+             "strike": is_strike_day(days.get(d, empty))} for d in last7]
     profile = await session.get(Profile, user.id)
     if profile:
         day_goals(daily_targets(profile.sex, profile.birth_year, profile.height_cm, profile.weight_kg, profile.activity,

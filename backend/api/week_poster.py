@@ -13,7 +13,7 @@ from backend.api.daily import active_days, streak
 from backend.api.stats import daily_series, targets
 from backend.core import clock
 from backend.core.nutrition import day_goals
-from backend.core.week_recap import summarize
+from backend.core.week_recap import summarize, is_strike_day
 from backend.database.models import BodyMeasurement, FrozenDay, Profile
 
 TTL = 600
@@ -39,6 +39,8 @@ async def week_metrics(session, user, end: date | None):
     days=await active_days(session,user,end-timedelta(days=365))
     for d in await session.scalars(select(FrozenDay.day).where(FrozenDay.user_id==user.id,FrozenDay.day>=end-timedelta(days=365),FrozenDay.day<=end)):
         days.setdefault(d,{"kcal":0,"water_ml":0,"workouts":0})["frozen"]=True
+    for row in rows:
+        row["strike"]=is_strike_day(days.get(date.fromisoformat(row["date"]), {}))
     weights=list(await session.scalars(select(BodyMeasurement.weight_kg).where(BodyMeasurement.user_id==user.id,
                        BodyMeasurement.weight_kg.is_not(None),BodyMeasurement.measured_on>=start,BodyMeasurement.measured_on<=end)
                        .order_by(BodyMeasurement.measured_on)))

@@ -94,7 +94,7 @@ def metric_count(n, t: float, index: int, places: int=1, signed: bool=False) -> 
 def _metrics(s: dict):
     weight=s["weight_delta"]
     return ((s["workouts"],0,False,"Тренировок","За 7 дней"),
-            (s["streak"],0,False,"Дней подряд","Серия активности"),
+            (s["strike_days"],0,False,"Ударных дней","За 7 дней"),
             (s["water_l"],1,False,"Л воды в среднем",f"По записям: {s['water_days']} дн." if s["water_days"] else "Нет записей"),
             (weight,1,True,"Кг за неделю","Первый и последний замер" if weight is not None else "Нужны 2 замера"))
 
@@ -118,6 +118,27 @@ def _metric_number(c: Card, xy, shown: str, theme: str | None, index: int) -> No
         _neon(c,xy,shown,size,theme,color=metric_color(index,c.p))
     else:
         c.text(xy,shown,size,metric_color(index,c.p),800,"Unbounded")
+
+
+# Small native line icons; deliberately use the same accent as the heading.
+_ICON_PATHS=(
+    (((3,9),(3,15)),((7,6),(7,18)),((7,12),(17,12)),((17,6),(17,18)),((21,9),(21,15))),
+    (((12,21),(8,20),(6,17),(6,13),(8,10),(10,7),(10,3),(13,6),(14,10),(13,13),(16,10),(18,14),(18,17),(16,20),(12,21)),
+     ((12,20),(10,18),(11,15),(13,17),(14,19))),
+    (((12,3),(8,9),(5,14),(5,17),(8,20),(12,21),(16,20),(19,17),(19,14),(16,9),(12,3)),((8,15),(9,18),(12,19))),
+    (((5,4),(19,4),(20,5),(20,19),(19,20),(5,20),(4,19),(4,5),(5,4)),((8,10),(10,8),(14,8),(16,10)),((12,12),(14,9))),
+)
+
+
+def _metric_icon(c: Card, index: int, xy, phase: float=0) -> None:
+    x,y=xy
+    scale=33/24
+    wobble=math.sin(phase) if index==1 else 0
+    yscale=1+.10*wobble
+    for path in _ICON_PATHS[index]:
+        points=[(round((x+(px+(21-py)*.065*wobble)*scale)*K),
+                 round((y+(21+(py-21)*yscale)*scale)*K)) for px,py in path]
+        c.d.line(points,fill=c.p["accent_text"],width=3*K,joint="curve")
 
 
 def _art(s: dict, theme: str | None, accent: str | None, skin: str = "original", *, capture_base: bool = False) -> Card:
@@ -156,10 +177,12 @@ def _art(s: dict, theme: str | None, accent: str | None, skin: str = "original",
         line=y-48
         c.d.line((x*K,line*K,(x+430)*K,line*K),fill=c.p["track"],width=2*K)
         c.d.rounded_rectangle((x*K,(line-1)*K,(x+56)*K,(line+3)*K),radius=2*K,fill=metric_color(i,c.p) if val is not None else c.p["muted"])
-        c.text((x,y+143),label,32,"text",700)
+        if i!=1: _metric_icon(c,i,(x,y+145))
+        c.text((x+45,y+143),label,32,"text",700)
         c.text((x,y+192),note,25,"muted",500)
     if capture_base:
         c.metric_base = c.img.copy()
+    _metric_icon(c,1,(_metric_xy(1)[0],_metric_xy(1)[1]+145))
     for i,(val,places,signed,_,_) in enumerate(_metrics(s)):
         _metric_number(c,_metric_xy(i),metric_count(val,3,i,places,signed),theme,i)
     return c
@@ -196,10 +219,28 @@ def _metric_patch(c: Card, i: int, shown: str, theme: str | None, size: tuple[in
     return dst,patch.img.resize((dst[2]-dst[0],dst[3]-dst[1]),Image.Resampling.LANCZOS)
 
 
+def _animate_flame(out: Image.Image, base: Image.Image, c: Card, t: float) -> None:
+    alpha=metric_stage(t,1)
+    if alpha<=0: return
+    x,y=_metric_xy(1)
+    box=(x-5,y+137,x+41,y+188)
+    patch=object.__new__(Card)
+    patch.p=c.p
+    patch.img=c.metric_base.crop(tuple(v*K for v in box))
+    patch.d=ImageDraw.Draw(patch.img)
+    _metric_icon(patch,1,(x-box[0],y+145-box[1]),2*math.pi*(t-1.13)/1.6)
+    ratio=base.width/SW
+    dst=tuple(round(v*ratio) for v in box)
+    pic=patch.img.resize((dst[2]-dst[0],dst[3]-dst[1]),Image.Resampling.LANCZOS)
+    out.paste(Image.blend(base.crop(dst),pic,alpha) if alpha<1 else pic,dst[:2])
+
+
 def entrance_frame(base: Image.Image, final: Image.Image, c: Card, s: dict, theme: str|None, t: float, cache: dict) -> Image.Image:
     _,title=entrance_opacity(t)
     if t>=2.65:
-        return final.copy()
+        out=final.copy()
+        _animate_flame(out,base,c,t)
+        return out
     out=base.copy()
     ratio=base.width/SW
     box=(0,round(312*ratio),base.width,round(720*ratio))
@@ -216,6 +257,7 @@ def entrance_frame(base: Image.Image, final: Image.Image, c: Card, s: dict, them
             if len(cache)>24: cache.pop(next(iter(cache)))
         dst,patch=cache[key]
         out.paste(Image.blend(base.crop(dst),patch,a) if a<1 else patch,dst[:2])
+    _animate_flame(out,base,c,t)
     return out
 
 

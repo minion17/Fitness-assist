@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import TrainingIntentPreview from './TrainingIntentPreview'
 import { api } from './telegram'
@@ -29,7 +29,9 @@ it('retains workload when changing priority and includes it in preview and verif
   await waitFor(()=>expect(save).toHaveBeenCalledWith(expect.objectContaining({
     training_request:request,training_intake:expect.objectContaining({athlete_load})
   })))
-  expect(await screen.findByText(/Бег: 3/)).toBeTruthy()
+  const row=(await screen.findByText('Текущая нагрузка')).closest('div')!
+  expect(within(row).getByLabelText('Учтено')).toBeTruthy()
+  expect(screen.queryByText(/Бег: 3/)).toBeNull()
 })
 
 it('reopens saved answers without forcing unreported values',()=>{

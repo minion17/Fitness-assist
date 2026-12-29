@@ -33,6 +33,7 @@ def test_answers_follow_the_profile_and_the_diary(client, seeded):
     silent = {k for k, v in lines.items() if not v}
     assert has and silent == {*faq_personal.WOMEN, 266, 267, 281, *HABITS}  # a new person already gets a line nearly everywhere; 266 needs a workout, 267 is for a doctor, 281 is about privacy
     assert f"{norm['protein']} г" in lines[213] and "6,5 ч" in lines[230] and "3 тренировки" in lines[221]
+    assert "3 тренировки" in lines[510]
     assert "0 из 10" in lines[244] and "взвешиваний пока нет" in lines[248]
 
     # the diary: 60 g of protein today, two weigh-ins, a waist

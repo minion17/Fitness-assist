@@ -1997,7 +1997,7 @@ def test_group_challenges(client, seeded):
     assert client.post(f"/api/challenges/{cid}/join", headers=c).status_code == 404  # not invited
 
     async def finish():
-        async with SessionLocal() as s:  # move it a week back and give Anya 6 of 7 days, Borya 1
+        async with SessionLocal() as s:  # move it a week back and give Anya 6 of 7 days, Borya 4
             await s.execute(update(Challenge).where(Challenge.id == cid).values(start_day=Challenge.start_day - timedelta(days=9)))
             await s.execute(update(ChallengeCheck).where(ChallengeCheck.challenge_id == cid).values(day=ChallengeCheck.day - timedelta(days=9)))
             ua = await s.scalar(select(User.id).where(User.telegram_id == ids[0]))
@@ -2005,7 +2005,8 @@ def test_group_challenges(client, seeded):
             start = (await s.get(Challenge, cid)).start_day
             for d in range(1, 6):
                 s.add(ChallengeCheck(challenge_id=cid, user_id=ua, day=start + timedelta(days=d)))
-            s.add(ChallengeCheck(challenge_id=cid, user_id=ub, day=start + timedelta(days=3)))
+            for d in range(4):  # half the days: enough for Anya to be paid, not enough for him
+                s.add(ChallengeCheck(challenge_id=cid, user_id=ub, day=start + timedelta(days=d)))
             await s.commit()
             n = await finish_challenges(s)
             texts = {i: list(await s.scalars(select(Outbox.text).where(Outbox.telegram_id == i, Outbox.text.like("%завершён%")))) for i in ids[:2]}
@@ -2013,7 +2014,7 @@ def test_group_challenges(client, seeded):
             return n, texts, xa
     n, texts, xp = client.portal.call(finish)
     assert n >= 1 and "цель выполнена: 6 из 7" in texts[ids[0]][0] and "+50 XP" in texts[ids[0]][0]
-    assert "1 из 7" in texts[ids[1]][0] and "Аня 6/7" in texts[ids[1]][0]
+    assert "4 из 7" in texts[ids[1]][0] and "Аня 6/7" in texts[ids[1]][0]
     assert client.get("/api/challenges", headers=a).json()[0]["finished"] is True
 
 
@@ -3343,8 +3344,8 @@ def test_workout_xp_cannot_be_farmed(client, seeded):
     assert one["xp_awarded"] == 0 and "от 3 подходов" in one["xp_note"]
     quick = workout(3, aged=False)  # three sets tapped in a minute
     assert quick["xp_awarded"] == 0 and "от 10 минут" in quick["xp_note"]
-    assert [workout(3)["xp_awarded"] for _ in range(3)] == [50, 50, 0]
-    assert "две тренировки в сутки" in workout(3)["xp_note"]
+    assert [workout(3)["xp_awarded"] for _ in range(3)] == [50, 0, 0]
+    assert "одну тренировку в сутки" in workout(3)["xp_note"]
 
 
 

@@ -120,7 +120,7 @@ async def friends(tg: dict = Depends(telegram_user), session: AsyncSession = Dep
             WorkoutLog.user_id == u.id, WorkoutLog.completed_at.is_not(None), WorkoutLog.completed_at >= clock.local_start(clock.today())).limit(1))
         board.append({"id": u.id, "name": name(u), "me": u.id == user.id, "level": level_progress(u.xp)["level"],
                       "week_xp": xp.get(u.id, 0), "streak": streak, "trained_today": trained is not None,
-                      "cheered": u.id in cheered, "registered": await session.get(Profile, u.id) is not None})
+                      "cheered": u.id in cheered, "registered": await session.get(Profile, u.id) is not None, "style": u.name_style})
     clock.use_tz(user.device_tz)
     board.sort(key=lambda r: (-r["week_xp"], -r["streak"], not r["me"]))
     code, bot = await invite_code(session, user), bot_username()

@@ -71,6 +71,7 @@ from backend.api.feedback import router as feedback_router
 from backend.api.quick_food import product_out, validate_counted, router as quick_food_router
 from backend.database.food_history import amount_nutrients, day_totals, snapshot_of, snapshot_product
 from backend.api.quests import router as quests_router
+from backend.api.shop import available, router as shop_router
 from backend.api.social import router as social_router
 from backend.api.speech import router as speech_router
 from backend.api.stats import for_day, router as stats_router, trained_today
@@ -218,7 +219,7 @@ async def auth(tg: dict = Depends(telegram_user), session: AsyncSession = Depend
         "telegram_id": user.telegram_id,
         "first_name": user.first_name,
         "username": user.username,
-        "progress": level_progress(user.xp),
+        "progress": {**level_progress(user.xp), "available": available(user), "style": user.name_style},
         "profile": profile_out(profile := await session.get(Profile, user.id), await trained_today(session, user.id)),
         "recommended_program": await recommended_program(session, profile),
         "settings": settings_out(user),
@@ -1838,7 +1839,7 @@ async def complete_workout(log_id: int, body: CompleteIn | None = None, tg: dict
     await session.commit()
     note = (None if xp or not first else f"XP за тренировку — от {MIN_WORKOUT_SETS} подходов" if sets < MIN_WORKOUT_SETS
             else f"XP за тренировку — от {MIN_WORKOUT_MINUTES} минут" if minutes < MIN_WORKOUT_MINUTES
-            else "XP начисляется за две тренировки в сутки — эта сохранена без XP")
+            else "XP дают за одну тренировку в сутки и до 6 в неделю. Эта сохранена без XP")
     profile = await session.get(Profile, user.id)
     tip = profile and body_facts.workout_tip(profile.sex, w.id, profile.weight_kg, profile.height_cm)
     items = snapshot_items(w.plan_snapshot) if w.plan_snapshot is not None else (await session.scalars(select(ProgramExercise).where(ProgramExercise.program_day_id==w.program_day_id))).all() if w.program_day_id is not None else []
@@ -2088,6 +2089,7 @@ app.include_router(quick_food_router)
 app.include_router(stats_router)
 app.include_router(social_router)
 app.include_router(quests_router)
+app.include_router(shop_router)
 app.include_router(habits_router)
 app.include_router(kitchen_router)
 app.include_router(energy_router)

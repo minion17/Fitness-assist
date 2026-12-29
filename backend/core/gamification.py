@@ -3,7 +3,7 @@
 # event_type -> XP. Add rules here; unknown event types are rejected.
 RULES: dict[str, int] = {
     "meal_logged": 10,
-    "daily_nutrition_goal": 30,
+    "daily_nutrition_goal": 30,  # a finished day within ±10% of the calorie norm (api/quests.py settle_norm)
     "workout_completed": 50,
     "workout_logged": 25,  # written in afterwards: nothing proves it happened, so half, once a day, not in duels/group ratings
     "body_measurement": 15,
@@ -28,15 +28,27 @@ BOOST_HOURS = 24
 BOOST_MAX_BONUS = 50  # the most a boost adds in all: a won duel can't be turned into a day of x1.5 farming
 NOT_BOOSTED = {"workout_logged", "duel_win", "friend_invited", "quest_30", "quest_50", "quest_80", "quests_all", "product_shared", "personal_record", "challenge_done", "month_done"}
 MAX_INVITE_REWARDS = 10
-# Daily rewards are keyed by the user's local date, and the timezone can be changed: these caps (per rolling
-# 20 hours) stop "travelling" through timezones to collect the same day's XP twice.
-# Workouts: XP for at most 2 a day (and only with MIN_WORKOUT_SETS sets) — otherwise "start, one set, finish" repeated
-# farms 50 XP a go, and group-chat ratings, leagues and quests all run on XP.
-ROLLING_CAPS = {"meal_logged": 4, "water_goal": 1, "daily_nutrition_goal": 1, "product_shared": 5, "personal_record": 3,
-                "workout_completed": 2, "workout_logged": 1, "body_measurement": 1, "streak_week": 1}  # streak: backfilled days can't pay out weeks at once
+CAP_WINDOW_HOURS = 20
+DAY, WEEK, MONTH = CAP_WINDOW_HOURS, 24 * 7, 24 * 30
+# XP buys things (SHOP) and runs leagues, ratings and quests, so nothing may be farmed: event_type -> (how many, per how many
+# rolling hours). A day is 20 hours: rewards are keyed by the local date, and changing the timezone must not pay a day twice.
+CAPS: dict[str, tuple[tuple[int, int], ...]] = {
+    "meal_logged": ((4, DAY),), "water_goal": ((1, DAY),), "daily_nutrition_goal": ((7, WEEK),), "product_shared": ((5, DAY),),
+    "personal_record": ((2, DAY), (5, WEEK)),  # half a kilo more every day is a tap, not five records
+    "workout_completed": ((1, DAY), (6, WEEK)), "workout_logged": ((1, DAY),),
+    "body_measurement": ((1, DAY), (3, WEEK)),  # and no reason to step on the scales every morning
+    "streak_week": ((1, DAY),),  # backfilled days can't pay out weeks at once
+    "challenge_done": ((2, MONTH),),  # ticked on trust
+}
 MIN_WORKOUT_SETS = 3
 MIN_WORKOUT_MINUTES = 10  # from start to finish: three sets in a minute is a tap, not a workout
-CAP_WINDOW_HOURS = 20
+
+# What XP can buy. The level, leagues and ratings count all XP ever earned: spending never lowers them (User.xp_spent).
+# A normal user makes ~600 XP a week, a diligent one ~1000. level: a style is free from this level on.
+FREEZE_PRICE, FREEZE_EVERY_DAYS = 300, 7
+STYLES = {  # how your name looks in ratings, and the ring around your picture: code -> (title, price, level)
+    "neon": ("Неон", 800, 10), "flame": ("Пламя", 1000, 15), "aurora": ("Сияние", 1200, 20), "gold": ("Золото", 1500, 30),
+}
 
 # XP needed to go from level n to n+1: 100, 150, 200, ...
 BASE_STEP = 100

@@ -73,7 +73,7 @@ async def league(tg: dict = Depends(telegram_user), session: AsyncSession = Depe
         "tier": lg.tier, "tier_name": TIERS[lg.tier], "next_tier": TIERS[lg.tier + 1] if lg.tier < len(TIERS) - 1 else None,
         "ends_at": bounds(lg.week_start)[1].isoformat(), "promote": MOVE if lg.tier < len(TIERS) - 1 else 0,
         "demote": MOVE if lg.tier > 0 and n >= MIN_TO_DEMOTE else 0,
-        "members": [{"rank": i + 1, "name": short(u) if u.id != user.id else "Ты", "xp": x, "me": u.id == user.id}
+        "members": [{"rank": i + 1, "name": short(u) if u.id != user.id else "Ты", "xp": x, "me": u.id == user.id, "style": u.name_style}
                     for i, (u, x) in enumerate(rows)],
     }
 

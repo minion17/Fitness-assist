@@ -4,7 +4,7 @@ from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 
 from backend.database.food_history import nutrient_col
-from backend.core.gamification import (BOOST, BOOST_HOURS, BOOST_MAX_BONUS, CAP_WINDOW_HOURS, EVOLUTIONS, NOT_BOOSTED, ROLLING_CAPS,
+from backend.core.gamification import (BOOST, BOOST_HOURS, BOOST_MAX_BONUS, CAPS, EVOLUTIONS, NOT_BOOSTED,
                                        level_progress, xp_for_rule)
 from backend.database.db import AsyncSession
 from backend.database.models import User, UserAchievement, XpEvent
@@ -17,11 +17,10 @@ async def award_xp(session: AsyncSession, user_id: int, event_type: str, event_k
     The unique constraint makes this safe under retries and concurrent requests.
     """
     amount = xp_for_rule(event_type)
-    if event_type in ROLLING_CAPS and await session.scalar(
-        select(func.count()).where(XpEvent.user_id == user_id, XpEvent.event_type == event_type,
-                                   XpEvent.created_at > func.now() - timedelta(hours=CAP_WINDOW_HOURS))
-    ) >= ROLLING_CAPS[event_type]:
-        return 0
+    for most, hours in CAPS.get(event_type, ()):
+        if await session.scalar(select(func.count()).where(XpEvent.user_id == user_id, XpEvent.event_type == event_type,
+                                                           XpEvent.created_at > func.now() - timedelta(hours=hours))) >= most:
+            return 0
     inserted = await session.scalar(
         insert(XpEvent)
         .values(user_id=user_id, event_type=event_type, event_key=event_key, xp=amount)

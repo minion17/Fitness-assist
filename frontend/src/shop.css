@@ -1,0 +1,29 @@
+.style-neon{--s1:#5ef2b0;--s2:#7cc4ff}
+.style-flame{--s1:#ffb35c;--s2:#ff5f4a}
+.style-aurora{--s1:#c79bff;--s2:#5ee0e6}
+.style-gold{--s1:#ffe08a;--s2:#f0a429}
+[data-theme='light'] .style-neon{--s1:#007a59;--s2:#1f6fc4}
+[data-theme='light'] .style-flame{--s1:#b85a00;--s2:#cc2f1c}
+[data-theme='light'] .style-aurora{--s1:#7746db;--s2:#007c86}
+[data-theme='light'] .style-gold{--s1:#8a6100;--s2:#a84f00}
+.name-style{background:linear-gradient(90deg,var(--s1),var(--s2));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;width:fit-content}
+.avatar-ring{flex:none;display:grid;border-radius:50%;padding:3px;background:linear-gradient(135deg,var(--s1),var(--s2));box-shadow:0 0 18px color-mix(in srgb,var(--s1) 40%,transparent)}
+.shop-balance strong{display:block;font:800 34px/1.2 var(--font-display);letter-spacing:-.03em;color:var(--accent-text)}
+.shop-balance p{margin:6px 0 0}
+.shop-item,.card.shop-item{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px}
+.shop-item>.icon{color:var(--accent-text);flex:none}
+.shop-item>div:not(.shop-sure){flex:1;min-width:0}
+.shop-item b,.shop-item small{display:block}
+.shop-item b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.shop-item small{color:var(--muted);line-height:1.35}
+.shop-styles>.shop-item{padding:12px 0;border-top:1px solid var(--line)}
+.shop-ring{flex:none;width:34px;height:34px;border-radius:50%;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,var(--s1),var(--s2)) border-box;border:4px solid transparent}
+.shop-price{min-height:44px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--card-2);color:var(--text);font:inherit;font-weight:700;white-space:nowrap}
+.shop-price:disabled{opacity:.5}
+.shop-price[aria-pressed=true]{border-color:var(--accent)}
+.shop-sure{flex:1 1 100%;display:flex;align-items:center;gap:14px}
+.shop-sure .btn{flex:1}
+.shop-earn ul{list-style:none;margin:0;padding:0}
+.shop-earn li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.shop-earn li:first-child{border:0}
+.shop-earn b{color:var(--accent-text);white-space:nowrap}

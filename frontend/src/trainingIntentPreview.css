@@ -263,3 +263,24 @@
 .intent-summary-check{display:grid;place-items:center;width:27px;height:27px;border-radius:9px;color:var(--accent-text);background:color-mix(in srgb,var(--accent) 15%,transparent)}
 .intent-summary-dash{color:var(--muted);font-size:22px;line-height:1;text-align:center;width:27px}
 .intent-summary-source{margin:4px 4px 0;font-size:11px;line-height:1.35;color:var(--muted)}
+
+/* A short, manually controlled next-step story. The free questionnaire remains visible above it. */
+.intent-path{display:grid;gap:8px;min-width:0;margin:3px 0 0;padding:14px 14px 2px;border-radius:20px;background:linear-gradient(130deg,color-mix(in srgb,var(--accent) 10%,var(--card)),var(--card) 90%)}
+.intent-path-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0}
+.intent-path-kicker{display:block;color:var(--accent-text);font:800 9px/1.2 var(--font);letter-spacing:.12em;margin-bottom:5px}
+.intent-path-heading h2{font:850 clamp(18px,5.5vw,25px)/1.13 var(--font-display);letter-spacing:-.04em;color:var(--text);margin:0}
+.intent-path-heading h2 em{font-style:italic;color:var(--accent-text)}
+.intent-path-pro{flex:none;padding:5px 8px;border-radius:7px;background:var(--accent);color:#16121e;font:850 10px/1 var(--font);letter-spacing:.08em}
+.intent-path>p,.intent-path-slide p{margin:0;color:var(--muted);font:550 12px/1.45 var(--font)}
+.intent-path-slide{position:relative;display:grid;grid-template-columns:minmax(0,1fr) clamp(44px,17vw,80px);gap:10px;align-items:center;min-height:110px;padding:12px 0 6px;touch-action:pan-y;user-select:none;isolation:isolate;border-top:1px solid color-mix(in srgb,var(--accent) 14%,transparent)}
+.intent-path-slide-copy{min-width:0;display:grid;gap:5px}
+.intent-path-slide-copy small{color:var(--accent-text);font:800 9px/1.2 var(--font);letter-spacing:.08em}
+.intent-path-slide h3{margin:0;font:800 18px/1.15 var(--font-display);letter-spacing:-.025em;color:var(--text);overflow-wrap:anywhere}
+.intent-path-art{display:grid;place-items:center;aspect-ratio:1;border-radius:18px;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 23%,transparent),color-mix(in srgb,var(--accent) 5%,transparent));color:var(--accent-text)}
+.intent-path-art .icon{width:clamp(28px,10vw,38px);height:clamp(28px,10vw,38px)}
+.intent-path-pagination{display:flex;align-items:center;justify-content:center;gap:3px;margin:-3px 0 0}
+.intent-path-pagination button{display:grid;place-items:center;width:44px;min-height:40px;padding:0;cursor:pointer;background:transparent;border:0;border-radius:8px}
+.intent-path-pagination button span{width:7px;height:7px;background:var(--muted);opacity:.5;border-radius:9px;transition:width .18s ease,background .18s ease}
+.intent-path-pagination button[aria-pressed=true] span{width:22px;background:var(--accent-text);opacity:1}
+.intent-path-pagination button:focus-visible{outline:2px solid var(--accent-text);outline-offset:1px}
+@media (prefers-reduced-motion:reduce){.intent-path-pagination button span{transition:none}}

@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { api, postJson } from './telegram'
 import { ProOffer, useProAccess } from './ProAccess'
 import TrainingProIntro from './TrainingProIntro'
+import NextlyPro from './NextlyPro'
 import { Icon } from './icons'
 import { Mascot } from './Mascot'
 import type { ProfileData } from './profile'
@@ -63,6 +64,30 @@ const PROFILE_GEAR_LABELS: Record<string,string> = {
   bodyweight:'Собственный вес',pullup_bar:'Турник / брусья',cable_machine:'Блочный тренажёр',
   machine:'Силовые тренажёры',treadmill:'Беговая дорожка',exercise_bike:'Велотренажёр'
 }
+const PATH_BENEFITS = [
+  {icon:'target',title:'План под твою цель',label:'01 / ТВОЯ ЦЕЛЬ',copy:'Выберем силовой акцент и составим программу под твой уровень, инвентарь и время.'},
+  {icon:'progress',title:'Прогрессия нагрузки',label:'02 / ТВОЙ ПРОГРЕСС',copy:'По записанным подходам предложу, когда увеличить вес или повторы, а когда дать себе паузу.'},
+  {icon:'repeat',title:'Адаптация программы',label:'03 / ТВОЙ ПУТЬ',copy:'Учту реальный ритм тренировок. После блока сверим результаты и подберём следующий шаг.'},
+] as const
+
+function GoalPathCarousel({index,onSelect}:{index:number;onSelect:(index:number)=>void}) {
+  const start = useRef<{x:number;y:number}|null>(null)
+  const item=PATH_BENEFITS[index]
+  return <section className="intent-path" aria-label="Персональный путь" aria-roledescription="карусель">
+    <div className="intent-path-heading"><div><span className="intent-path-kicker">СЛЕДУЮЩИЙ ШАГ</span><h2>Твой <em>персональный путь</em></h2></div><b className="intent-path-pro">PRO</b></div>
+    <p>Я уже знаю твою базовую цель. Давай превратим её в индивидуальный план тренировок.</p>
+    <div className="intent-path-slide" aria-live="polite" onPointerDown={e=>{if(e.isPrimary)start.current={x:e.clientX,y:e.clientY}}} onPointerCancel={()=>{start.current=null}} onPointerUp={e=>{
+      const from=start.current;start.current=null;if(!from)return
+      const dx=e.clientX-from.x,dy=e.clientY-from.y
+      if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.25)onSelect(Math.max(0,Math.min(PATH_BENEFITS.length-1,index+(dx<0?1:-1))))
+    }}>
+      <div className="intent-path-slide-copy"><small>{item.label}</small><h3>{item.title}</h3><p>{item.copy}</p></div>
+      <div className="intent-path-art" aria-hidden="true"><Icon name={item.icon} size={38}/></div>
+    </div>
+    <div className="intent-path-pagination" role="group" aria-label="Преимущества персонального пути">{PATH_BENEFITS.map((benefit,i)=><button type="button" key={benefit.title} aria-label={benefit.title} aria-pressed={i===index} onClick={()=>onSelect(i)}><span/></button>)}</div>
+  </section>
+}
+
 const EQUIPMENT_LABELS: Record<string,string> = {
   kettlebell:'Гиря', dumbbells:'Гантели', barbell:'Штанга', bench:'Скамья',
 }
@@ -85,6 +110,7 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
   const gate=useProAccess(canChange)
   const [view,setView] = useState<'summary'|'intro'|'edit'|'preview'>(startEditing && canChange ? proGated && !accessConfirmed ? 'intro' : 'edit' : 'summary')
   const [question,setQuestion] = useState(0)
+  const [pathSlide,setPathSlide] = useState(0)
   const [committed,setCommitted] = useState(false)
   const [goal, setGoal] = useState(originalGoal)
   const [intake, setIntake] = useState(originalIntake)
@@ -120,7 +146,7 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
   const [saving, setSaving] = useState(false)
   const clear = () => { setResult(null); setError('') }
   const begin = () => { clear();setQuestion(0);setView('edit') }
-  const edit = () => { clear();setQuestion(0);if(proGated)setView('intro');else begin() }
+  const edit = () => { if(!canChange)return; clear();setQuestion(0);if(proGated)void gate.check(begin);else begin() }
   function discard() {
     const saved=savedAnswers.current
     setGoal(saved.goal);setIntake(saved.intake);setMode(saved.mode);setAnchor(saved.anchor);
@@ -203,6 +229,7 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
   ]
   const ambiguousGear = !initialRequest && (profileEquipment ?? []).filter(k=>k==='band'||k==='pullup_bar').map(k=>PROFILE_GEAR_LABELS[k])
 
+  if(view==='summary'&&gate.offer)return <><NextlyPro canEdit={canChange} onBack={gate.close} backLabel="Назад к цели" onContinue={edit}/>{gate.error&&<p className="error" role="alert">{gate.error}</p>}</>
   if(view==='intro')return <><TrainingProIntro onBack={()=>setView('summary')} onStart={()=>void gate.check(begin)} checking={gate.checking} error={gate.error}/><ProOffer gate={gate} canEdit={canChange} feature="training"/></>
   const content = <div ref={pageRef} className="intent-flow">
     {view==='summary' && <>
@@ -221,8 +248,9 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
         </dl>
         <p className="intent-summary-source">{initialRequest||committed?'Данные взяты из сохранённого плана.':'Данные взяты из анкеты.'}</p>
       </section>
-      <p className="intent-hint">Цель тренировок не меняет питание автоматически. Текущая программа и история тренировок сохранятся, пока ты не подтвердишь новый план.</p>
-      {canChange ? <button type="button" className="btn intent-cta intent-edit-cta" onClick={edit}><span>Уточнить цели</span><span aria-hidden="true">→</span></button> : <p className="sub">{readOnlyReason ?? "Изменение ответов доступно после подключения к аккаунту."}</p>}
+      {proGated&&canChange&&!initialRequest&&!committed&&<GoalPathCarousel index={pathSlide} onSelect={setPathSlide}/>}
+      {canChange ? <button type="button" className="btn intent-cta intent-edit-cta" onClick={edit} disabled={gate.checking}><span>{gate.checking?'Проверяем доступ…':proGated&&!initialRequest&&!committed?'Выбрать персональный путь':'Уточнить цели'}</span><span aria-hidden="true">→</span></button> : <p className="sub">{readOnlyReason ?? "Изменение ответов доступно после подключения к аккаунту."}</p>}
+      <p className="intent-hint">Текущая программа и история сохранятся, пока ты не подтвердишь новый план. Цель тренировок не меняет питание автоматически.</p>
     </>}
     {view==='edit' && <>
       <header className="intent-wizard-head">

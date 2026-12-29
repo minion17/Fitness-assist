@@ -4026,6 +4026,11 @@ def test_nex_answers_a_question_knowing_the_day_and_counts_it_as_an_ai_request(c
     assert client.get("/api/ai/status", headers=h).json()["used_today"] == 2
 
     n = len(seen)
+    # This branch can use the meal recognizer when the local match is ambiguous.
+    # Do not let a routing unit test make a real network call with a dummy key.
+    async def unavailable_meal_tool(*args, **kwargs):
+        raise ai.AIUnavailable("test meal recognition unavailable")
+    monkeypatch.setattr(ai, "call_tool", unavailable_meal_tool)
     client.portal.call(chat.any_text, FakeMsg(tg_id, "гречка 50 г", log))  # food stays food
     assert len(seen) == n or "Вопрос:" not in seen[-1][1]
 

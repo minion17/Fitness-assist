@@ -10,7 +10,7 @@ from backend.database.food_history import day_totals, nutrient_col
 from backend.api.daily import is_active, local_start, streak_state, water_goal
 from backend.api.deps import get_or_create_user, telegram_user
 from backend.api.saved_meal_plan import adherence
-from backend.core.nutrition import cycle, daily_targets, day_goals
+from backend.core.nutrition import MIN_CALORIES, cycle, daily_targets, day_goals
 from backend.core.gamification import EVOLUTIONS, level_progress
 from backend.core.streetlift_records import STREETLIFT_IDS, valid_mass
 from backend.core import clock
@@ -39,7 +39,7 @@ def for_day(profile: Profile | None, t: dict | None, trained: bool) -> dict | No
     """Today's norm: more carbs on a training day, a bit less on a rest day (backend.core.nutrition.cycle)."""
     if profile is None or t is None:
         return t
-    return cycle(t, profile.height_cm, profile.weight_kg, profile.training_days, clock.today().weekday(), trained)
+    return cycle(t, profile.height_cm, profile.weight_kg, profile.training_days, clock.today().weekday(), trained, minimum_calories=MIN_CALORIES[profile.sex])
 
 
 async def today_targets(session: AsyncSession, user: User, profile: Profile | None) -> dict | None:

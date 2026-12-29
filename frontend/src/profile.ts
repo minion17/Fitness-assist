@@ -79,3 +79,25 @@ export function calculateTargets(profile: ProfileData, goal: Goal = profile.goal
   }
   return { calories, protein, fat: Math.round(fat), carbs: Math.max(0, Math.round(carbs)) }
 }
+
+/** Same substrate shift as backend/core/nutrition.py cycle(): no change to the protein or fat goal.
+ * Only planned sessions are known when constructing a future menu. */
+export function trainingCarbShifts(target: Targets, heightCm: number, weightKg: number, weekdays: readonly number[], training: readonly number[], minimumCalories=1200): number[] | undefined {
+  const valid = new Set(training.filter(d=>Number.isInteger(d)&&d>=0&&d<=6))
+  const n = valid.size
+  if (!n || n >= 7) return undefined
+  const lean = 25 * (heightCm / 100) ** 2
+  const ref = weightKg <= lean ? weightKg : lean + .25 * (weightKg - lean)
+  const room = Math.max(0,Math.min(target.carbs-2*ref,Math.floor((target.calories-minimumCalories)/4)))
+  const up = Math.min(.75*ref, room*(7-n)/n)
+  const shifts=weekdays.map(d=>Math.round(valid.has(d)?up:-up*n/(7-n)))
+  return shifts.some(Boolean)?shifts:undefined
+}
+
+/** Meal plan is an adult general nutrition calculator, not a medical diet. */
+export function mealProfileGuard(profile: ProfileData, goal: Goal): string | null {
+  if (new Date().getFullYear()-profile.birth_year<18) return 'Автоматический подбор рациона доступен с 18 лет. Детям и подросткам нужен индивидуальный подход специалиста.'
+  const bmi=profile.weight_kg/(profile.height_cm/100)**2
+  if ((goal==='weight_loss'||goal==='fat_loss') && bmi<18.5) return 'По данным анкеты вес уже ниже общего взрослого ориентира. Автоматический дефицит не составляем; обсуди цель со специалистом.'
+  return null
+}

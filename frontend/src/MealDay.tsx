@@ -6,6 +6,7 @@ import './MealDay.css'
 import { useBack } from './back'
 import { Chevron } from './ui'
 import DishPhoto from './DishPhoto'
+import RecipePhoto from './RecipePhoto'
 
 type Day = MealPlan['days'][number]
 type Meal = Day['meals'][number]
@@ -45,11 +46,11 @@ export function RecipeCard({ meal, batch = false, error, onClose, options, onPic
     onClick={event => { if (event.target === dialog.current) onClose() }}>
     <div className="plan-recipe-scroll">
       <button autoFocus className="plan-recipe-close" aria-label="Закрыть рецепт" onClick={onClose}>×</button>
-      <DishPhoto className="plan-recipe-cover" id={meal.id} name={meal.name} alt={`Пример блюда: ${meal.name}`} />
       <div className="plan-recipe-body">
+        <div className="plan-recipe-header"><RecipePhoto id={meal.id} name={meal.name}/><div>
         <span className="plan-slot">{labels[meal.meal]}{forWhom(meal) && ` · ${forWhom(meal)}`}{meal.minutes ? ` · ${meal.minutes} мин` : ''}</span>
         {meal.repeat && <p className="sub">{meal.meal === 'lunch' && !batch ? 'Это блюдо из вчерашней готовки.' : 'Приготовлено заранее, вместе с партией.'}</p>}
-        <h2 id="plan-recipe-title">{meal.name}</h2>
+        <h2 id="plan-recipe-title">{meal.name}</h2></div></div>
         <dl className="plan-nutrients" aria-label="КБЖУ одной порции">
           {[[meal.nutrition.kcal, 'ккал'], [meal.nutrition.protein_g, 'белки, г'], [meal.nutrition.fat_g, 'жиры, г'], [meal.nutrition.carbs_g, 'углеводы, г']].map(([value, label]) =>
             <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}

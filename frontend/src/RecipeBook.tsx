@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, useEffect, type ReactNode } from 'react'
 import { INGREDIENTS, RECIPES, ingredientWeightState } from './mealCatalog'
 import DishPhoto, { dishPhoto } from './DishPhoto'
+import RecipePhoto from './RecipePhoto'
 import { Icon, type IconName } from './icons'
 import { Chevron } from './ui'
 import { useBack } from './back'
@@ -68,7 +69,7 @@ export default function RecipeBook({onBack,ideas}:{onBack:()=>void;ideas?:ReactN
     const nutrition=recipeNutrition(selected,portions),steps=selected.instructions.split(/(?:^|\s)\d+\.\s+/).filter(Boolean)
     return <div className="recipe-book" ref={top}>
       <button className="rb-back" onClick={goBack} type="button"><Chevron dir="left"/> К рецептам</button>
-      <div className="rb-hero rb-poster-detail"><DishPhoto className="rb-detail-photo" id={selected.id} name={selected.name} alt={`Пример блюда: ${selected.name}`}/><div className="rb-hero-copy"><span className="rb-kicker"><Icon name="book" size={14}/> NEX · КНИГА РЕЦЕПТОВ</span><h1>{selected.name}</h1><div className="rb-detail-meta"><span className="rb-time"><Icon name="clock" size={15}/> ≈ {selected.minutes} мин</span><span className="rb-time"><Icon name="utensils" size={15}/> {selected.ingredients.length} ингредиентов</span></div></div></div>
+      <div className="rb-hero rb-poster-detail"><RecipePhoto id={selected.id} name={selected.name}/><div className="rb-hero-copy"><span className="rb-kicker"><Icon name="book" size={14}/> NEX · КНИГА РЕЦЕПТОВ</span><h1>{selected.name}</h1><div className="rb-detail-meta"><span className="rb-time"><Icon name="clock" size={15}/> ≈ {selected.minutes} мин</span><span className="rb-time"><Icon name="utensils" size={15}/> {selected.ingredients.length} ингредиентов</span></div></div></div>
       <section className="rb-panel"><div className="rb-portion-row"><div><h2>Порции</h2></div><div className="rb-stepper"><button aria-label="Убрать порцию" disabled={portions===1} onClick={()=>setPortions(p=>Math.max(1,p-1))}>−</button><strong>{portionLabel(portions)}</strong><button aria-label="Добавить порцию" disabled={portions===12} onClick={()=>setPortions(p=>Math.min(12,p+1))}>+</button></div></div><dl className="rb-macros" aria-label="Примерный КБЖУ всех порций">{keys.map((key,i)=><div key={key}><dt>{['ккал','белки, г','жиры, г','углеводы, г'][i]}</dt><dd>{number(nutrition[key]).toLocaleString('ru-RU')}</dd></div>)}</dl><p>≈ Расчёт по ингредиентам; фактическое КБЖУ зависит от продуктов и приготовления.</p></section>
       <section className="rb-panel rb-ingredients"><h2>Ингредиенты <em>на {portions===1?'1 порцию':portionLabel(portions)}</em></h2>{selected.ingredients.map((item,i)=><div className="rb-ingredient" key={`${item.product}-${i}`}><span>{INGREDIENTS[item.product].name}{ingredientWeightState(item.product)&&<small>{ingredientWeightState(item.product)}</small>}</span><b>{number(item.grams*portions).toLocaleString('ru-RU')} г</b></div>)}</section>
       <section className="rb-panel rb-directions"><h2>Как приготовить</h2><ol className="rb-steps">{steps.map((step,i)=><li key={i}><span>{i+1}</span><p>{step}</p></li>)}</ol>{portions>1&&<p>В шагах могут быть указаны количества на одну порцию. При увеличении объёма готовки время может измениться.</p>}</section>

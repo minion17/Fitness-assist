@@ -237,6 +237,7 @@ test('кулинарная библиотека информативна, а с�
   vi.mocked(api).mockResolvedValue(null as never)
   render(<Food day={{date:'',items:[],totals:{kcal:0,protein_g:0,fat_g:0,carbs_g:0}}} canEdit={false} onAdd={vi.fn()} onDelete={vi.fn()}/>)
   const plan=screen.getByRole('button',{name:/Подбор рациона/})
+  expect(plan.textContent).toContain('Мой персональный рацион')
   expect(plan.textContent).toContain('Задать цель')
   expect(plan.querySelector('.nutrition-library-action')).toBeTruthy()
   const book=screen.getByRole('button',{name:/Книга рецептов/})

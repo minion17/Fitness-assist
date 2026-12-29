@@ -27,3 +27,14 @@ export function weightChange(measurements:{measured_on:string;weight_kg:number|n
     .sort((a,b)=>a.measured_on.localeCompare(b.measured_on))
   return w.length>1?round(w.at(-1)!.weight_kg!-w[0].weight_kg!):null
 }
+
+// One shared timeline for the UI and exported story: staggered, no overshoot.
+export const WEEK_COUNT_END_MS = 2640
+export function countWeekMetric(value:number|null,elapsed:number,index:number,places=1,signed=false) {
+  if(value===null) return '—'
+  const progress=Math.min(1,Math.max(0,(elapsed-(950+index*180))/1150))
+  const factor=10**places
+  const n=Math.sign(value)*Math.round(Math.abs(value)*(1-(1-progress)**3)*factor)/factor
+  const result=progress===1?value:n
+  return (signed&&result>0?'+':'')+fmt(result===0?0:result,places)
+}

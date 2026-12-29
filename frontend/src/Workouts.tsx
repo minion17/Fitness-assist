@@ -58,10 +58,11 @@ const programLabel = (program: Program) => program.is_personal ? program.name : 
 const firstNumber = (s: string) => s.match(/\d+/)?.[0] ?? ''
 const dateRu = (iso: string) => new Date(iso).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })
 
-/** One visible row per previously logged set, without grouping identical results or guessing loads. */
+/** Compact expandable previous results; keep one row for every recorded set. */
 function PreviousWorkoutSets({ date, sets, weighted, loadLabel, assisted, support }: {
   date: string; sets: LastSet[]; weighted: boolean; loadLabel: string; assisted: boolean; support: boolean
 }) {
+  const [expanded,setExpanded]=useState(false)
   const hasAssistance = assisted || support || sets.some(s=>Boolean(s.assistance))
   const showLoad = weighted || hasAssistance
   const timeOnly = sets.every(s=>s.duration_seconds!=null)
@@ -69,7 +70,8 @@ function PreviousWorkoutSets({ date, sets, weighted, loadLabel, assisted, suppor
   const resultLabel = timeOnly?'Время':repOnly?'Повторы':'Результат'
   const fmt = (n: number) => n.toLocaleString('ru-RU',{maximumFractionDigits:2})
   return <section className="session-history" role="group" aria-label="Прошлый результат">
-    <div className="session-history-head"><h3>Прошлый <em>результат</em></h3><time dateTime={date}>{new Date(date+'T12:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}</time></div>
+    <button type="button" className="session-history-head" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}><span className="session-history-title">Прошлый <em>результат</em></span><span className="session-history-side"><time dateTime={date}>{new Date(date+'T12:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}</time><Chevron/></span></button>
+    {expanded&&<div className="session-history-content">
     <div className={`session-history-labels${showLoad?' has-load':''}`} aria-hidden="true"><span>Подход</span>{showLoad&&<span>{support?'Опора':hasAssistance&&weighted?'Вес / помощь':hasAssistance?'Помощь':loadLabel}</span>}<span>{resultLabel}</span></div>
     <ol className={`session-history-sets${showLoad?' has-load':''}`}>
       {sets.map((set,i)=><li key={i} aria-label={`Подход ${i+1}`}>
@@ -78,6 +80,7 @@ function PreviousWorkoutSets({ date, sets, weighted, loadLabel, assisted, suppor
         <span className="session-history-result">{set.duration_seconds!=null?<>{fmt(set.duration_seconds)}<small> с</small></>:set.reps!=null?<>{fmt(set.reps)}<small> повт.</small></>:'—'}</span>
       </li>)}
     </ol>
+    </div>}
   </section>
 }
 
@@ -881,7 +884,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
               && !program.days.some(d=>d.exercises.some(x=>x.exercise_id === program.strength_target?.exercise_id))
               && !sets[ei].some(s=>s.saved) && <><button className="link" disabled={busy} onClick={()=>tryFirstPullup(ei)}>Попробовать одно подтягивание без резинки</button>
               <small className="sub">Только если уверен в чистом повторе после разминки. Не получилось — верни резинку.</small></>}
-            {last[e.exercise_id]?.sets.length ? <PreviousWorkoutSets date={last[e.exercise_id].date} sets={last[e.exercise_id].sets}
+            {last[e.exercise_id]?.sets.length ? <PreviousWorkoutSets key={e.exercise_id+":"+ei} date={last[e.exercise_id].date} sets={last[e.exercise_id].sets}
               weighted={weighted} loadLabel={weightLabel(e)} assisted={bandAssisted(e)} support={Boolean(skill)}/> : null}
             {weighted && !bandAssisted(e) && !explicitAddedLoad(e) && program.goal !== 'nextly_adaptive_v1' && last[e.exercise_id]?.sets.length > 0 && (diary?.short_sleep
               ? <div className="session-up">Ты спал меньше 6 часов — вес не подставляем автоматически. Оцени готовность.</div>

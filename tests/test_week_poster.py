@@ -105,13 +105,24 @@ def test_food_graph_reports_actual_percent_without_inventing_a_target():
     assert [r["food_pct"] for r in s["activity"]] == [28,35,None,None,None,None,None]
 
 
-def test_export_entrance_has_independent_monotonic_stages():
-    from backend.bot.week_poster import entrance_opacity
-    assert entrance_opacity(0.0) == (0,0,0,0)
-    assert entrance_opacity(.28)[0] == 1
-    assert entrance_opacity(.28)[1:] == (0,0,0)
-    assert entrance_opacity(.8)[1] == 1
-    assert entrance_opacity(.8)[2:] == (0,0)
-    assert entrance_opacity(1.25)[2] == 1
-    assert entrance_opacity(1.25)[3] == 0
-    assert entrance_opacity(2.0) == (1,1,1,1)
+def test_export_entrance_has_staggered_counters_and_no_graph():
+    from backend.bot.week_poster import entrance_opacity, metric_count, metric_stage
+    assert entrance_opacity(0.0) == (0,0)
+    assert entrance_opacity(.65)[0] == 1
+    assert entrance_opacity(1.0) == (1,1)
+    assert metric_stage(.95,0) == 0
+    assert metric_stage(1.1,0) > metric_stage(1.1,3)
+    assert metric_count(12,0,0,0) == "0"
+    assert 0 < int(metric_count(12,1.4,0,0)) < 12
+    assert metric_count(12,3,0,0) == "12"
+    assert metric_count(12,1.05,3,0) == "0"
+    assert metric_count(None,3,3,1,True) == "—"
+    assert metric_count(-.2,0,3,1,True) == "0"
+    assert metric_count(-.2,3,3,1,True) == "-0,2"
+    assert metric_count(.2,3,3,1,True) == "+0,2"
+
+def test_metric_colors_are_distinct_across_themes():
+    from backend.bot.week_poster import metric_color
+    for theme in ("dark","light","green"):
+        assert len({metric_color(i,theme) for i in range(4)})==4
+    assert metric_color(2,"light")!=metric_color(2,"dark")

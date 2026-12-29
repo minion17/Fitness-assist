@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import WeekRecap from './WeekRecap'
-import { summarizeWeek, weightChange } from './weekRecapData'
+import { summarizeWeek, weightChange, countWeekMetric } from './weekRecapData'
 import { shareStory, saveWeekStory } from './story'
 
 vi.mock('./story',()=>({canStory:()=>true,shareStory:vi.fn(),saveWeekStory:vi.fn()}))
@@ -19,7 +19,7 @@ test('preview has no outward request; click asks only for chosen period and form
   vi.mocked(shareStory).mockResolvedValue('png')
   render(<WeekRecap days={rows} goal={2145} streak={5} weightDelta={null} onClose={vi.fn()}/>)
   expect(screen.queryByText(/Ближе всего к норме/)).toBeNull()
-  expect(screen.getByText('2,1')).toBeTruthy()
+  expect(screen.getByLabelText('Постер итогов недели').querySelector('[aria-label="2,1"]')).toBeTruthy()
   expect(screen.getByLabelText('Постер итогов недели').querySelector('.week-poster-metrics > div:last-child b')?.textContent).toBe('—')
   expect(shareStory).not.toHaveBeenCalled()
   expect(saveWeekStory).not.toHaveBeenCalled()
@@ -51,30 +51,31 @@ test('actual metrics have an accent but unknown weight is neutral, date remains 
   render(<WeekRecap days={rows} goal={2145} streak={5} weightDelta={null} onClose={vi.fn()}/>)
   const poster=screen.getByLabelText('Постер итогов недели')
   expect(poster.querySelector('time')?.textContent).toMatch(/21–27.*2026/)
-  expect([...poster.querySelectorAll('.week-poster-metrics > div[data-accent] b')].map(e=>e.textContent)).toEqual(['2','5','2,1'])
+  expect([...poster.querySelectorAll('.week-poster-metrics > div[data-accent] b')].map(e=>e.getAttribute('aria-label'))).toEqual(['2','5','2,1'])
   expect(poster.querySelector('.week-poster-metrics > div:last-child')?.hasAttribute('data-accent')).toBe(false)
 })
 
-test('weekly chart represents three independent recorded activities without a dominant calorie ring',()=>{
-  render(<WeekRecap days={rows} goal={2145} streak={5} weightDelta={null} onClose={vi.fn()}/>)
-  const chart=screen.getByRole('group',{name:'Тренировки, вода и питание по дням'})
-  expect(chart.querySelectorAll('.week-chart-day')).toHaveLength(7)
-  expect(chart.querySelectorAll('.week-chart-workout[data-active]')).toHaveLength(2)
-  expect(chart.querySelectorAll('.week-chart-water i[data-active]')).toHaveLength(2)
-  expect(chart.querySelectorAll('.week-chart-food[data-status="logged"]')).toHaveLength(2)
-  expect(screen.queryByText('Дней в норме')).toBeNull()
-})
-
-test('date belongs to the headline, graph identifies values directly and old legend is absent',()=>{
-  render(<WeekRecap days={rows} goal={2145} streak={5} weightDelta={null} onClose={vi.fn()}/>)
+test('cinematic poster removes the weekly rhythm and counts actual metrics from zero',()=>{
+  render(<WeekRecap days={rows} goal={2145} streak={5} weightDelta={-.2} onClose={vi.fn()}/>)
   const poster=screen.getByLabelText('Постер итогов недели')
+  expect(screen.queryByText('Ритм недели')).toBeNull()
+  expect(poster.querySelector('.week-chart')).toBeNull()
+  expect([...poster.querySelectorAll('.week-poster-metrics > div')].map(e=>e.getAttribute('data-tone'))).toEqual(['training','streak','water','weight'])
+  expect([...poster.querySelectorAll('.week-poster-metrics b')].map(e=>e.textContent)).toEqual(['0','0','0','0'])
   expect(poster.querySelector('.week-poster-hero time')?.textContent).toMatch(/21–27.*2026/)
   expect(poster.querySelector('.week-poster-brand time')).toBeNull()
-  expect(screen.getByText('% цели')).toBeTruthy()
-  expect(screen.getByText('28%')).toBeTruthy()
-  expect(screen.getByText('35%')).toBeTruthy()
-  expect(screen.queryByText(/питание в норме/i)).toBeNull()
-  expect(screen.queryByText(/ДНЕВНИК \/ ТРЕНИРОВКИ/)).toBeNull()
+  fireEvent.click(screen.getByRole('checkbox'))
+  expect([...poster.querySelectorAll('.week-poster-metrics b')].map(e=>e.textContent)).toEqual(['2','5','2,1','-0,2'])
+})
+test('counter is staggered, monotonic, formats decimals/sign and never invents missing values',()=>{
+  expect(countWeekMetric(12,0,0,0)).toBe('0')
+  expect(countWeekMetric(12,1400,0,0)).not.toBe('0')
+  expect(countWeekMetric(12,3000,0,0)).toBe('12')
+  expect(countWeekMetric(12,1050,3,0)).toBe('0')
+  expect(countWeekMetric(null,3000,3,1,true)).toBe('—')
+  expect(countWeekMetric(-.2,0,3,1,true)).toBe('0')
+  expect(countWeekMetric(-.2,3000,3,1,true)).toBe('-0,2')
+  expect(countWeekMetric(.2,3000,3,1,true)).toBe('+0,2')
 })
 test('entrance animation is opt-out and poster remains available without motion',()=>{
   render(<WeekRecap days={rows} goal={2145} streak={5} weightDelta={null} onClose={vi.fn()}/>)

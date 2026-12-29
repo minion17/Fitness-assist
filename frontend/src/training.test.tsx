@@ -258,6 +258,7 @@ test.each(['Подтягивания широким хватом', 'Подъём
   render(<Workouts programs={[plan]} logs={[]} programId={1} onSelectProgram={() => {}} canEdit onChanged={() => {}} />)
   fireEvent.click(screen.getByRole('button', { name: 'Начать тренировку' }))
   const previous = await screen.findByRole('group',{name:'Прошлый результат'})
+  fireEvent.click(within(previous).getByRole('button',{name:/Прошлый результат/}))
   expect(previous.textContent).not.toContain('50 кг')
   expect(screen.queryByLabelText(`${name}, подход 1, вес`)).toBeNull()
   expect(screen.queryByText(/сегодня попробуй.*кг/)).toBeNull()

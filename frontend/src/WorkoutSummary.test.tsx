@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import WorkoutSummary from './WorkoutSummary'
 import { createWorkoutCard, downloadWorkoutCard, resultFromHistory, workoutCaption, workoutMetrics, workoutPresentationTitle, type WorkoutResult } from './workoutShare'
@@ -26,13 +26,16 @@ test('shows real completion and repeats instead of zero kilograms; details remai
   expect(progress.getAttribute('aria-valuemax')).toBe('3')
   expect(screen.getByRole('region',{name:'Итоги тренировки'}).classList.contains('card')).toBe(false)
   expect(screen.getByRole('region',{name:'Итоги тренировки'}).querySelectorAll('.workout-summary-grid > div')).toHaveLength(2)
-  expect(screen.getByText('24')).toBeTruthy()
+  expect(within(screen.getByRole('article',{name:'Постер тренировки'})).getByText('24')).toBeTruthy()
   expect(screen.queryByText('кг объёма')).toBeNull()
   expect(screen.getByRole('button', { name: 'Некс: помахать' })).toBeTruthy()
   const details = screen.getByText('Что получилось').closest('details')!
   expect(details.open).toBe(false)
   fireEvent.click(screen.getByText('Что получилось'))
   expect(details.open).toBe(true)
+  expect(details.querySelector('.workout-exercise-index')?.textContent).toBe('01')
+  expect(details.querySelectorAll('.workout-exercise-stats > span')).toHaveLength(2)
+  expect(details.querySelector('.workout-exercise-stats')?.textContent).toContain('2 / 3')
   await screen.findByRole('button', { name: 'Поделиться результатом' })
   fireEvent.click(screen.getByRole('button', { name: 'Готово' }))
   expect(exit).toHaveBeenCalledOnce()

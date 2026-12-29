@@ -90,3 +90,16 @@
 .workout-summary-page .workout-program-title{display:flex;flex-direction:column;align-items:flex-start;gap:4px;color:var(--poster-ink);font-weight:750;margin:15px 0 0}
 .workout-summary-page .workout-day-tag{font-size:clamp(10px,2.9cqw,14px);line-height:1.15;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--poster-accent)}
 .workout-summary-page .workout-program-title strong{font:800 clamp(16px,5.1cqw,28px)/1.2 var(--font-display);letter-spacing:-.02em;color:var(--poster-ink);overflow-wrap:anywhere}
+
+
+/* Expanded journal: compact number strip and truthful per-exercise metrics. */
+.workout-summary-page .workout-exercise-list{padding:0 0 2px}
+.workout-summary-page .workout-result-exercise{display:grid;grid-template-columns:29px minmax(0,1fr);gap:8px;align-items:start;padding:9px 0 10px}
+.workout-summary-page .workout-exercise-index{font:800 13px/1.35 var(--font-display);font-variant-numeric:tabular-nums;color:var(--accent-text);padding-top:2px;letter-spacing:-.03em}
+.workout-summary-page .workout-exercise-copy{display:grid;gap:6px;min-width:0}
+.workout-summary-page .workout-exercise-copy>b{font:750 clamp(13px,3.8vw,16px)/1.25 var(--font);color:var(--text);overflow-wrap:anywhere}
+.workout-summary-page .workout-exercise-stats{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;min-width:0}
+.workout-summary-page .workout-exercise-stats>span{display:inline-flex;align-items:baseline;gap:4px;line-height:1.2}
+.workout-summary-page .workout-exercise-stats strong{font:750 clamp(13px,3.65vw,15px)/1.25 var(--font-display);font-variant-numeric:tabular-nums;color:var(--text);letter-spacing:-.025em;white-space:nowrap}
+.workout-summary-page .workout-exercise-stats>span:first-child strong{color:var(--accent-text)}
+.workout-summary-page .workout-exercise-stats small{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap}

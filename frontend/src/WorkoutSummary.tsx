@@ -74,7 +74,18 @@ export default function WorkoutSummary({ result, records, effort, recovery, onEx
     {result.note && <p className="sub workout-result-note"><Icon name="sparkles" size={16}/>{result.note}</p>}
     {records.length > 0 && <div className="workout-result-records"><Icon name="trophy" /><div><b>Личные рекорды</b>{records.map(record => <p key={record}>{record}</p>)}</div></div>}
     <details className="workout-result-details"><summary><span className="workout-disclosure-title"><Icon name="list" size={19}/> <b>Что получилось</b></span><span>{result.exercises.length} упр. <Chevron /></span></summary>
-      <div>{result.exercises.map((exercise, i) => <div className="workout-result-exercise" key={i}><b>{exercise.name}</b><span>{exercise.sets}{result.plannedSets == null ? '' : ` из ${exercise.plannedSets}`} подх. · {exercise.seconds ? `${exercise.seconds} сек` : `${exercise.reps} повт.`}{exercise.maxWeight > 0 ? ` · до ${exercise.maxWeight.toLocaleString('ru-RU')} кг` : ''}</span></div>)}</div>
+      <div className="workout-exercise-list">{result.exercises.map((exercise,i)=>{
+        const stats=[{value:progress.planned!==null&&exercise.plannedSets>0?`${exercise.sets} / ${exercise.plannedSets}`:String(exercise.sets),label:'подх.'},
+          ...(exercise.reps>0?[{value:exercise.reps.toLocaleString('ru-RU'),label:'повт.'}]:[]),
+          ...(exercise.seconds>0?[{value:exercise.seconds.toLocaleString('ru-RU'),label:'сек'}]:[]),
+          ...(exercise.maxWeight>0?[{value:exercise.maxWeight.toLocaleString('ru-RU',{maximumFractionDigits:2}),label:'кг макс.'}]:[])]
+        return <div className="workout-result-exercise" key={i}>
+          <span className="workout-exercise-index" aria-hidden="true">{String(i+1).padStart(2,'0')}</span>
+          <div className="workout-exercise-copy"><b>{exercise.name}</b>
+            <div className="workout-exercise-stats">{stats.map(stat=><span key={stat.label}><strong>{stat.value}</strong><small>{stat.label}</small></span>)}</div>
+          </div>
+        </div>
+      })}</div>
     </details>
     {effort}
     {(result.tip || recovery) && <details className="workout-result-advice"><summary><span className="workout-disclosure-title"><Icon name="heart" size={19}/> <b>Восстановление</b></span><Chevron/></summary><NexInsight title="После тренировки" items={[result.tip, recovery].filter((x): x is string => Boolean(x))} nested/></details>}

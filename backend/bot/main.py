@@ -26,7 +26,7 @@ from sqlalchemy.dialects.postgresql import insert
 from backend.api.account import delete_account
 from backend.api.habits import tick_from_bot
 from backend.api.social import USERNAME_FILE, befriend, name
-from backend.bot import admin, cards, chat, consent, daycard, groups, habits, icons, keyboard as quick_keyboard, moved, outbox, posters, profile, progress, reminders, sleep, stickers, supplements, tidy, todo
+from backend.bot import admin, chat, consent, daycard, groups, habits, icons, keyboard as quick_keyboard, moved, outbox, posters, profile, progress, reminders, sleep, stickers, supplements, tidy, todo
 from backend.core import alerts, speech
 from backend.database.db import SessionLocal
 from backend.database.models import ReminderSent, User
@@ -104,7 +104,6 @@ async def welcome(message: Message, command: CommandObject | None, as_new: bool 
             if prof:  # a coach who already uses Nextly needs no onboarding here
                 return
         day = await chat.day_greeting(s, user, prof, hello_name) if prof and not as_new else None
-    theme = user.theme
     if day:
         caption, card, workout_due = day
         keyboard = chat.kb([chat.app_button("💪 Начать тренировку", "open=workout") if workout_due else None],
@@ -115,7 +114,7 @@ async def welcome(message: Message, command: CommandObject | None, as_new: bool 
         caption = (UNFINISHED if unfinished else WELCOME).format(name=hello_name)
         keyboard = open_app_keyboard(url, "Продолжить анкету →" if unfinished else "Начать — 2 минуты")
         keyboard.inline_keyboard.append([InlineKeyboardButton(text="Что ты умеешь?", callback_data="tour")])
-        render = lambda: cards.welcome(theme)  # noqa: E731 - the brand colour, like the avatar: the first thing a new person sees
+        render = posters.welcome
     try:
         png = await asyncio.to_thread(render)
         await message.answer_photo(BufferedInputFile(png, "welcome.png"), caption=caption, reply_markup=keyboard, parse_mode="HTML")
@@ -176,7 +175,9 @@ async def broadcast(message: Message, command: CommandObject) -> None:
     _drafts[uid] = text
     async with SessionLocal() as s:
         n = await admin.broadcast_size(s)
-    await message.answer(text)  # exactly what people will see
+    from backend.bot.outbox import send_poster
+
+    await send_poster(message.bot, message.chat.id, text, {"kind": "update", "text": text})  # exactly what people will see
     await message.answer(f"☝️ Так увидят сообщение. Отправить {n} пользователям?", reply_markup=InlineKeyboardMarkup(inline_keyboard=[[
         InlineKeyboardButton(text=f"Отправить ({n})", callback_data="bc:send"), InlineKeyboardButton(text="Отмена", callback_data="bc:cancel")]]))
 

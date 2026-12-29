@@ -742,18 +742,17 @@ def test_bot_profile_synced_only_when_changed(tmp_path, monkeypatch):
 
 
 def test_cards_render_in_every_theme():
-    from backend.bot import cards
+    from backend.bot import cards, posters
 
     for theme in (None, "dark", "light", "green"):
         for png in (
-            cards.welcome(theme, "#a98bff"),
-            cards.share("Егор", 21, 1340, 4, 7, theme, "#a98bff"),
             cards.story_week("Константин Константинопольский", 365, 123456, 21, 40, "setly_bot", theme, "#a98bff"),
             cards.story_duel("Егор", "Александра", 12345, 9999, "xp", 7, True, "", theme),
             cards.story_duel("Егор", "Саша", 3, 1, "workouts", 3, False, "setly_bot", theme),
         ):
             assert png[:8] == b"\x89PNG\r\n\x1a\n" and len(png) < 400_000
-    for jpg in (cards.workout(3, 4, 37, 320, "Сплит А"), cards.workout(9, 7, 120, 1250, "Очень длинное название дня программы")):
+    for jpg in (posters.workout(3, 4, 37, 320, "Сплит А"), posters.workout(9, 7, 120, 1250, "Очень длинное название дня программы"),
+                posters.welcome(), posters.share("Константин Константинопольский", 365, 123456, 21, 40)):
         assert jpg[:3] == b"\xff\xd8\xff" and len(jpg) < 300_000  # the poster has a photo in it: JPEG
 
 
@@ -1428,7 +1427,7 @@ def test_broadcast_reaches_everyone_after_confirmation(client, seeded, monkeypat
     text = f"Новое в Nextly {owner}"
 
     def msg(uid):
-        return SimpleNamespace(from_user=SimpleNamespace(id=uid), answer=AsyncMock())
+        return SimpleNamespace(from_user=SimpleNamespace(id=uid), chat=SimpleNamespace(id=uid), bot=SimpleNamespace(send_photo=AsyncMock()), answer=AsyncMock())
 
     stranger = msg(owner + 1)
     client.portal.call(bot.broadcast, stranger, SimpleNamespace(args=text))
@@ -1436,7 +1435,7 @@ def test_broadcast_reaches_everyone_after_confirmation(client, seeded, monkeypat
 
     m = msg(owner)
     client.portal.call(bot.broadcast, m, SimpleNamespace(args=text))
-    assert m.answer.call_args_list[0].args[0] == text and "Отправить" in m.answer.call_args_list[1].args[0]
+    assert m.bot.send_photo.call_args.kwargs["caption"] == text and "Отправить" in m.answer.call_args.args[0]
 
     async def counts():
         async with SessionLocal() as s:

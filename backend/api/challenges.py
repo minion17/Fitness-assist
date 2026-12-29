@@ -162,11 +162,15 @@ async def finish_challenges(session: AsyncSession) -> int:
             .where(ChallengeMember.challenge_id == c.id, ChallengeMember.joined.is_(True)).group_by(User.id))).all()
         board = ", ".join(f"{name(u)} {n}/{c.days}" for u, n in sorted(rows, key=lambda r: -r[1]))
         for u, n in rows:
+            card = {"kind": "result", "scene": "stats", "icon": "flame", "title": "Челлендж", "word": "завершён", "right": "Челлендж", "big": str(n),
+                    "unit": f"из {c.days} дн.", "note": c.title, "share": n / c.days,
+                    "items": [["check", f"{m}/{c.days}", name(o)] for o, m in sorted(rows, key=lambda r: -r[1])[:3]]}
             if n >= DONE_SHARE * c.days:
                 xp = await award_xp(session, u.id, "challenge_done", f"challenge:{c.id}")
-                notify(session, u, f"{c.emoji} Челлендж «{c.title}» завершён, цель выполнена: {n} из {c.days} {'дня' if c.days % 10 == 1 and c.days % 100 != 11 else 'дней'}! +{xp} XP\nИтоги: {board}")
+                notify(session, u, f"{c.emoji} Челлендж «{c.title}» завершён, цель выполнена: {n} из {c.days} {'дня' if c.days % 10 == 1 and c.days % 100 != 11 else 'дней'}! +{xp} XP\nИтоги: {board}",
+                       card=card | {"scene": "award", "word": "выполнен!", "right": f"+{xp} XP"})
             else:
-                notify(session, u, f"{c.emoji} Челлендж «{c.title}» завершён: {n} из {c.days} {'дня' if c.days % 10 == 1 and c.days % 100 != 11 else 'дней'}. Итоги: {board}. Попробуем ещё раз?")
+                notify(session, u, f"{c.emoji} Челлендж «{c.title}» завершён: {n} из {c.days} {'дня' if c.days % 10 == 1 and c.days % 100 != 11 else 'дней'}. Итоги: {board}. Попробуем ещё раз?", card=card)
         c.closed = True
         await session.commit()
         done += 1

@@ -168,7 +168,7 @@ async def workout_card(session, user: User, p: Profile, today: date) -> Render:
     day = await next_workout(session, user, p)
     minutes = day_minutes(day) if day else p.session_minutes or 45
     kcal = round(5 * float(p.weight_kg or 70) * minutes / 60)  # rough strength estimate, not measured
-    return Render(cards.workout, done, planned, minutes, kcal, day.day_name if day else "Своя")
+    return Render(posters.workout, done, planned, minutes, kcal, day.day_name if day else "Своя")
 
 
 async def day_one(session, user: User, today) -> tuple[str, str, Render, Buttons]:

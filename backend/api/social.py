@@ -60,8 +60,9 @@ async def invite_code(session: AsyncSession, user: User) -> str:
     return user.invite_code
 
 
-def notify(session: AsyncSession, user: User, text: str, kind: str = "text") -> None:
-    session.add(Outbox(telegram_id=user.telegram_id, text=text, kind=kind, user_id=user.id))
+def notify(session: AsyncSession, user: User, text: str, kind: str = "text", card: dict | None = None) -> None:
+    """card: the poster the text goes under (bot/posters.py queued()); without it, or if it fails, plain text."""
+    session.add(Outbox(telegram_id=user.telegram_id, text=text, kind=kind, user_id=user.id, card=card))
 
 
 async def befriend(session: AsyncSession, code: str, telegram_id: int, first_name: str | None) -> User | None:
@@ -182,7 +183,9 @@ async def reward_invites(session: AsyncSession) -> int:
         ) >= MAX_INVITE_REWARDS:
             continue
         if await award_xp(session, inviter.id, "friend_invited", key):
-            notify(session, inviter, f"🎉 {name(user)} уже {INVITE_ACTIVE_DAYS} дня с Nextly по твоему приглашению — +50 XP!")
+            notify(session, inviter, f"🎉 {name(user)} уже {INVITE_ACTIVE_DAYS} дня с Nextly по твоему приглашению — +50 XP!", card={
+                "kind": "result", "scene": "award", "icon": "flame", "title": "Друг", "word": "с Nextly", "right": "Приглашение", "big": "+50", "unit": "XP",
+                "note": f"{name(user)} уже {INVITE_ACTIVE_DAYS} дня ведёт дневник по твоему приглашению", "items": []})
             await session.commit()
             given += 1
     return given
@@ -260,7 +263,12 @@ async def finish_duels(session: AsyncSession) -> int:
             result = ("Ничья — оба молодцы." if mine == theirs else f"В этот раз победа за {name(other)}. Реванш?" if mine < theirs
                       else f"🏆 Победа! +40 XP и бустер ×1,5 XP на {BOOST_HOURS} часа (до +{BOOST_MAX_BONUS} XP)." if d.rewarded
                       else f"🏆 Победа! Без награды: {why}.")
-            notify(session, me, f"⚔️ Дуэль с {name(other)} окончена: {mine} : {theirs} {METRICS[d.metric]}. {result}")
+            won = mine > theirs
+            notify(session, me, f"⚔️ Дуэль с {name(other)} окончена: {mine} : {theirs} {METRICS[d.metric]}. {result}", card={
+                "kind": "result", "scene": "award" if won else "stats", "icon": "flame", "title": "Дуэль:", "right": "Дуэль",
+                "word": "победа!" if won else "ничья" if mine == theirs else "реванш?", "big": f"{mine} : {theirs}", "unit": METRICS[d.metric],
+                "note": f"Соперник: {name(other)}", "items": [["check", str(mine), "у тебя"], ["bars", str(theirs), "у соперника"],
+                    ["flame", "+40 XP" if won and d.rewarded else "0 XP", "награда"]]})
         await session.commit()
         if d.rewarded and await award_xp(session, d.winner_id, "duel_win", f"duel:{d.id}"):
             winner = await session.get(User, d.winner_id)

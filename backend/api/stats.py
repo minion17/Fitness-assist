@@ -10,14 +10,15 @@ from backend.database.food_history import day_totals, nutrient_col
 from backend.api.daily import is_active, local_start, streak_state, water_goal
 from backend.api.deps import get_or_create_user, telegram_user
 from backend.api.saved_meal_plan import adherence
+from backend.api.social import notify
 from backend.core.nutrition import MIN_CALORIES, cycle, daily_targets, day_goals
-from backend.core.gamification import EVOLUTIONS, level_progress
+from backend.core.gamification import EVOLUTIONS, level_progress, xp_for_rule
 from backend.core.streetlift_records import STREETLIFT_IDS, valid_mass
 from backend.core import clock
 from backend.database.db import AsyncSession, get_session
 from backend.database.rewards import award_xp, sync_evolution
 from backend.database.models import (
-    BodyMeasurement, Exercise, FoodLog, Product, Profile, User, UserAchievement, WaterIntake, WorkoutLog, WorkoutSet, XpEvent,
+    BodyMeasurement, Exercise, FoodLog, Product, Profile, ReminderSent, User, UserAchievement, WaterIntake, WorkoutLog, WorkoutSet, XpEvent,
 )
 
 router = APIRouter(prefix="/api")
@@ -198,17 +199,72 @@ async def metrics(session: AsyncSession, user: User) -> dict[str, int]:
     }
 
 
-@router.get("/achievements")
-async def achievements(tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
-    """All badges with progress. `new` lists ones unlocked but not celebrated yet; POST /achievements/seen clears it."""
-    user = await get_or_create_user(tg, session)
-    await session.scalar(select(User.id).where(User.id == user.id).with_for_update())
+async def unlock(session: AsyncSession, user: User) -> dict[str, int]:
+    """Store the simple badges the numbers have reached (+25 XP each, once) and return the numbers."""
     m = await metrics(session, user)
     for code, *_, metric, target in ACHIEVEMENTS:
         if m[metric] >= target:
             if await session.scalar(insert(UserAchievement).values(user_id=user.id, code=code).on_conflict_do_nothing()
                                     .returning(UserAchievement.code)):
                 await award_xp(session, user.id, "achievement", f"achievement:{code}", commit=False)
+    return m
+
+
+async def badge_posters(session: AsyncSession) -> int:
+    """New badges and round levels as posters in the chat, for people active right now. Run by the bot every minute.
+    At most one badge poster in 20 hours: the next one takes the badges that came in between."""
+    now, sent = clock.now(), 0
+    recent = (await session.execute(select(XpEvent.user_id, func.sum(XpEvent.xp)).where(
+        XpEvent.created_at >= now - timedelta(minutes=5)).group_by(XpEvent.user_id))).all()
+    for user_id, gained in recent:
+        user = await session.scalar(select(User).where(User.id == user_id).with_for_update())
+        clock.use_tz(user.device_tz)
+        try:
+            await unlock(session, user)
+            for code in EVOLUTIONS:
+                await sync_evolution(session, user_id, code)
+        finally:
+            clock.use_tz(None)
+        level = level_progress(user.xp)["level"]
+        round_level = level // 5 * 5
+        # level 5 has its own badge; an old level is not news
+        if round_level >= 10 and level_progress(max(0, user.xp - gained))["level"] < round_level and await remember(session, user_id, f"level:{round_level}"):
+            notify(session, user, f"⭐ Новый уровень: {round_level}! Так держать.", card={
+                "kind": "result", "scene": "award", "icon": "bars", "title": "Новый", "word": "уровень!", "right": "Уровень", "big": str(round_level),
+                "unit": "уровень", "note": "Каждая запись и тренировка приближали к нему", "items": [["flame", f"{user.xp:,}".replace(",", " "), "всего XP"]]})
+            sent += 1
+        last = await session.scalar(select(func.max(ReminderSent.sent_at)).where(ReminderSent.user_id == user_id, ReminderSent.key.like("badge:%")))
+        if last and last > now - timedelta(hours=20):
+            await session.commit()
+            continue
+        rows = list(await session.scalars(select(UserAchievement).where(
+            UserAchievement.user_id == user_id, UserAchievement.unlocked_at > max(last or now - timedelta(days=2), now - timedelta(days=2)))))
+        if rows:
+            best = max(rows, key=lambda r: (r.code.partition(":")[2] or "0", r.unlocked_at, r.code))
+            code, _, stage = best.code.partition(":")
+            simple = next((a for a in ACHIEVEMENTS if a[0] == code), None)
+            title, hint = (simple[2], simple[3]) if simple else (EVOLUTIONS[code][0], f"{EVOLUTIONS[code][3]}: {EVOLUTIONS[code][2][int(stage) - 1]}")
+            have = await session.scalar(select(func.count()).select_from(UserAchievement).where(UserAchievement.user_id == user_id))
+            await remember(session, user_id, f"badge:{now:%Y-%m-%d-%H%M}")
+            xp = xp_for_rule("achievement") * len(rows)
+            notify(session, user, f"🏅 Новое достижение: «{title}». {hint}. +{xp} XP", card={
+                "kind": "badge", "code": code if simple else f"{code}_1", "title": title, "hint": hint, "xp": xp, "have": have, "more": len(rows) - 1})
+            sent += 1
+        await session.commit()
+    return sent
+
+
+async def remember(session: AsyncSession, user_id: int, key: str) -> bool:
+    """True the first time: this message has not been sent yet."""
+    return bool(await session.scalar(insert(ReminderSent).values(user_id=user_id, key=key).on_conflict_do_nothing().returning(ReminderSent.key)))
+
+
+@router.get("/achievements")
+async def achievements(tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+    """All badges with progress. `new` lists ones unlocked but not celebrated yet; POST /achievements/seen clears it."""
+    user = await get_or_create_user(tg, session)
+    await session.scalar(select(User.id).where(User.id == user.id).with_for_update())
+    m = await unlock(session, user)
     got = {a.code: a for a in await session.scalars(select(UserAchievement).where(UserAchievement.user_id == user.id))}
     items = [{"code": code, "icon": icon, "title": title, "hint": hint, "progress": min(m[metric], target), "target": target,
               "unlocked_at": got[code].unlocked_at.isoformat() if code in got else None}

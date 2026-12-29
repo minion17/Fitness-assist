@@ -1,26 +1,30 @@
-"""The bot's statistics and reminder posters, in the designers' workout poster's look (cards.workout): dark, one colour per subject,
-the person's numbers on the left, a 3D scene with Nex on the right (rendered by design/nex-3d-v3/posters.py)."""
+"""Every picture the bot sends to the chat, in one look: dark, one colour per subject, the person's numbers on the left, a 3D scene
+with Nex on the right (rendered by design/nex-3d-v3/posters.py). A new notification takes result(), or its own body on base()."""
 from functools import lru_cache
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter
 
-from backend.bot.cards import H, K, LINE, PANEL, W, Card, _icon, _italic, check, num, plural_days
+from backend.bot.cards import H, K, LINE, PANEL, W, Card, _icon, _italic, check, num, plural_days, wrap
 
 SCENES = Path(__file__).parent / "assets" / "posters"
-COLORS = {"list": "#ffc83d", "food": "#b4e636", "night": "#a78bff", "pills": "#3fe8a8", "stats": "#4fb2ff", "fire": "#ff7a3a"}
+BADGES = Path(__file__).resolve().parents[2] / "frontend/public/images/achievements/individual"  # the app's own badge art
+COLORS = {"list": "#ffc83d", "food": "#b4e636", "night": "#a78bff", "pills": "#3fe8a8", "stats": "#4fb2ff", "fire": "#ff7a3a",
+          "gym": "#ff7a3a", "award": "#ffbf3d", "news": "#b4e636"}
 TEXT, SOFT, GREY, TILE, OFF = "#f2f3f5", "#d8dbe2", "#a3a9b7", "#171923", "#2b2e3b"
 L, R = 44, 664  # the numbers' column; the scene starts right after it
 NAMES = ("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")
 
 
-@lru_cache(maxsize=6)
+@lru_cache(maxsize=9)
 def _scene(name: str) -> Image.Image:
     im = Image.open(SCENES / f"{name}.jpg").convert("RGBA")
     im = im.resize((round(im.width * H * K / im.height), H * K), Image.LANCZOS)
-    ramp = Image.linear_gradient("L").rotate(90).resize((120 * K, im.height)).point(lambda v: round(255 * (v / 255) ** .7))  # the wall melts into the card's background
+    wide = 300 * K  # the wall melts into the card's background long before Nex: no edge between the numbers and the picture
+    ramp = Image.new("L", (wide, 1))
+    ramp.putdata([round(255 * (t := x / wide) * t * (3 - 2 * t)) for x in range(wide)])
     mask = Image.new("L", im.size, 255)
-    mask.paste(ramp, (0, 0))
+    mask.paste(ramp.resize((wide, im.height)), (0, 0))
     im.putalpha(mask)
     return im
 
@@ -177,9 +181,9 @@ def todo(title: str, word: str, rows: list[tuple[str, str, str, float]], more: i
 
 def done() -> bytes:
     """Everything on the list is ticked."""
-    c = base("stats", "check", "Готово,", "всё сделано!")
+    c = base("award", "check", "Готово,", "всё сделано!")
     panel(c, 300, 480)
-    check(c, 130, 390, 44, COLORS["stats"])
+    check(c, 130, 390, 44, COLORS["award"])
     c.text((204, 384), "Список закрыт", 38, "#ffffff", 800, anchor="ls")
     c.text((204, 424), "Отличный темп, так держать", 25, GREY, 600, anchor="ls")
     return c.jpg()
@@ -275,3 +279,133 @@ def streak(days: int, week: list[bool], best: int, today_done: bool) -> bytes:
         c.text((cx, 598), NAMES[(now - 6 + i) % 7], 20, TEXT if last else GREY, 700 if last else 600, anchor="ms")
     c.text((L + 8, 664), "Сегодня уже засчитан" if today_done else "Сегодня хватит одной записи", 23, SOFT, 600, anchor="ls")
     return c.jpg()
+
+
+def workout(done: int, planned: int, minutes: int, kcal: int, plan: str) -> bytes:
+    """Workout day: the week's workouts as segments (today's outlined), the time, the burn and the day of the plan."""
+    c, color = base("gym", "dumbbell", "Не забывай про", "тренировку", "Напоминание"), COLORS["gym"]
+    panel(c, 268, 498)
+    c.text((70, 334), "Тренировки на неделе", 27, TEXT, 600, anchor="ls")
+    c.text((638, 340), f"{min(done, planned)}/{planned}", 48, "#ffffff", 800, anchor="rs")
+    n, x0, x1, gap = max(1, planned), 70, 638, 11
+    seg = (x1 - x0 - gap * (n - 1)) / n
+    for i in range(n):
+        a = x0 + i * (seg + gap)
+        if i < done:
+            glow_bar(c, (a, 388, a + seg, 416), 1, color)
+        else:
+            c.rect((a, 388, a + seg, 416), 14, color if i == done else "#5a5e6c")
+            c.rect((a + 2, 390, a + seg - 2, 414), 12, PANEL)
+        c.text((a + seg / 2, 460), str(i + 1), 20, SOFT, 700, anchor="ms")
+    tiles(c, [("stopwatch", f"~{minutes} мин", "время"), ("flame", f"≈ {num(kcal)}", "ккал"), ("dumbbell", str(max(0, planned - done)), "осталось")], 514, 88)
+    c.rect((L, 614, R, 702), 17, LINE)  # the day's name can be long: a row of its own
+    c.rect((L + 1, 615, R - 1, 701), 16, TILE)
+    _pic(c, "bars", L + 34, 658, 34)
+    c.text((L + 64, 655), _cut(c, plan, 27, R - L - 84, 800), 27, "#ffffff", 800, anchor="ls")
+    c.text((L + 64, 682), "сегодня по плану", 17, GREY, 500, anchor="ls")
+    return c.jpg()
+
+
+def result(scene: str, icon: str, title: str, word: str, big: str, unit: str, note: str, items: list, right: str = "Итоги", share: float | None = None) -> bytes:
+    """How something ended (a duel, a league week, a challenge, a friend's week): one big number, a line about it, up to six tiles.
+    share: the part of the goal reached, drawn as a bar."""
+    c, color = base(scene, icon, title, word, right), COLORS[scene]
+    size = _fit(c, big, 130, 590 - min(210, c.width(unit, 32, 700)), 800)
+    c.text((L + 4, 408), big, size, "#ffffff", 800, anchor="ls")
+    c.text((L + 4 + c.width(big, size, 800) + 20, 408), unit, 32, color, 700, anchor="ls")
+    lines = wrap(c, note, 25, R - L - 8, 600)[:2]
+    for i, line in enumerate(lines):
+        c.text((L + 6, 458 + i * 34), line, 25, SOFT, 600, anchor="ls")
+    if share is not None:
+        glow_bar(c, (L + 4, 440 + 34 * len(lines) + 14, R - 4, 440 + 34 * len(lines) + 34), share, color)
+    tiles(c, [tuple(i) for i in items], 540, 92)
+    return c.jpg()
+
+
+def badge(code: str, title: str, hint: str, xp: int, have: int, more: int = 0) -> bytes:
+    """An achievement: the app's own badge art, what it is for, and how many the person has."""
+    c, color = base("award", "check", "Новое", "достижение", "Награда"), COLORS["award"]
+    panel(c, 268, 524)
+    art = BADGES / f"{code}.png"
+    if art.exists():
+        im = Image.open(art).convert("RGBA")
+        im = im.crop(im.getchannel("A").point(lambda v: 255 * (v > 24)).getbbox())
+        k = min(220 * K / im.width, 224 * K / im.height)
+        im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+        c.img.paste(im, (175 * K - im.width // 2, 396 * K - im.height // 2), im)
+    else:
+        check(c, 175, 396, 70, color)
+    names = wrap(c, title, 36, 330, 800)[:2]
+    y = 396 - (len(names) * 44 + 40) // 2 + 34
+    for i, line in enumerate(names):
+        c.text((306, y + i * 44), line, 36, "#ffffff", 800, anchor="ls")
+    for i, line in enumerate(wrap(c, hint, 23, 330, 600)[:2]):
+        c.text((306, y + len(names) * 44 - 2 + i * 30), line, 23, GREY, 600, anchor="ls")
+    tiles(c, [("flame", f"+{xp} XP", "награда"), ("check", str(have), "всего наград"), *([("bars", f"+{more}", "ещё новых")] if more else [])], 540, 92)
+    return c.jpg()
+
+
+@lru_cache(maxsize=4)
+def update(text: str) -> bytes:
+    """What's new: the first line of the announcement, the other lines as a list."""
+    from backend.bot.cards import NO_EMOJI
+
+    c, color = base("news", "bars", "Новое", "в Nextly", "Обновление"), COLORS["news"]
+    head, *points = [line for raw in text.splitlines() if (line := NO_EMOJI.sub("", raw).strip(" •-–—*"))] or ["Обновление"]
+    if points and head.lower().rstrip(" :!.") == "новое в nextly":  # already the poster's title
+        head = "Что добавили"
+    y = 312
+    for line in wrap(c, head, 34, R - L - 8, 800)[:2 if points else 5]:
+        c.text((L + 6, y), line, 34, "#ffffff", 800, anchor="ls")
+        y += 44
+    y -= 14
+    for point in points[:5]:
+        lines = wrap(c, point, 24, 520, 600)[:2]
+        h = 26 + 30 * len(lines)
+        if y + h > 716:
+            break
+        panel(c, y, y + h, 16)
+        check(c, 82, y + h // 2, 15, color)
+        for i, line in enumerate(lines):
+            c.text((116, y + 37 + i * 30), line, 24, TEXT, 600, anchor="ls")
+        y += h + 9
+    return c.jpg()
+
+
+def share(name: str, streak: int, week_xp: int, workouts: int, level: int) -> bytes:
+    """«Моя неделя»: the card a person forwards to friends."""
+    return result("fire", "flame", name[:18], "моя неделя", str(streak), f"{plural_days(streak)} подряд", "Присоединяйся, вдвоём держать серию легче.",
+                  [("bars", f"{num(week_xp)} XP", "за неделю"), ("dumbbell", str(workouts), "тренировок"), ("check", str(level), "уровень")], "Неделя в Nextly")
+
+
+@lru_cache(maxsize=1)
+def welcome() -> bytes:
+    """The first picture a new person sees: a message and the bot's answer."""
+    c, color = base("food", "food", "Напиши, что ешь,", "остальное за мной"), COLORS["food"]
+    msg = "гречка 150 г, курица 120 г"
+    w = c.width(msg, 25, 700) + 48
+    c.rect((R - w, 268, R, 324), 26, color)
+    c.text((R - w + 24, 305), msg, 25, "#0e101b", 700, anchor="ls")
+    panel(c, 340, 580)
+    check(c, 88, 384, 18, color)
+    c.text((118, 393), "Записал в обед", 25, TEXT, 700, anchor="ls")
+    c.text((70, 466), "365", 60, "#ffffff", 800, anchor="ls")
+    c.text((70 + c.width("365", 60, 800) + 14, 466), "ккал", 26, GREY, 600, anchor="ls")
+    for i, (label, g, part, tone) in enumerate((("Белки", 41, .62, "#6fc0ff"), ("Жиры", 9, .3, "#ffc56b"), ("Углеводы", 33, .5, "#b79cff"))):
+        x = 70 + i * 196
+        c.text((x, 512), label, 20, GREY, 600, anchor="ls")
+        c.text((x + 172, 512), f"{g} г", 21, TEXT, 700, anchor="rs")
+        c.bar((x, 530, x + 172, 540), part, tone, OFF)
+    tiles(c, [("dumbbell", "План", "тренировок"), ("drop", "Вода", "и привычки"), ("moon", "Сон", "и прогресс")], 596, 88)
+    return c.jpg()
+
+
+CARDS = {"result": result, "badge": badge, "update": update}  # what a queued message (Outbox.card) may draw
+
+
+def queued(card: dict) -> bytes:
+    """Names and titles people typed lose their emoji: the poster's font has none."""
+    from backend.bot.cards import NO_EMOJI
+
+    clean = lambda v: [clean(i) for i in v] if isinstance(v, list) else NO_EMOJI.sub("", v).strip() if isinstance(v, str) else v  # noqa: E731
+    return CARDS[card["kind"]](**{k: v if k == "text" else clean(v) for k, v in card.items() if k != "kind"})

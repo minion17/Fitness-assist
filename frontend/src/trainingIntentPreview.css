@@ -257,3 +257,9 @@
 .intent-machine-types { display:grid;gap:8px;margin-top:7px; }
 .intent-machine-types .intent-field-caption { margin:0;font-size:13px;font-weight:700;color:var(--text); }
 .intent-machine-types .intent-hint { margin:0; }
+.intent-summary-nex{margin:14px 4px 2px;font:750 15px/1.35 var(--font);color:var(--text)}
+.intent-checklist>div{grid-template-columns:minmax(0,1fr) 32px;padding:11px 0;gap:8px}
+.intent-checklist dd{display:grid;justify-items:end;align-items:center}
+.intent-summary-check{display:grid;place-items:center;width:27px;height:27px;border-radius:9px;color:var(--accent-text);background:color-mix(in srgb,var(--accent) 15%,transparent)}
+.intent-summary-dash{color:var(--muted);font-size:22px;line-height:1;text-align:center;width:27px}
+.intent-summary-source{margin:4px 4px 0;font-size:11px;line-height:1.35;color:var(--muted)}

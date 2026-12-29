@@ -13,6 +13,8 @@ import TrainingBlockReview from './TrainingBlockReview'
 import ScheduleEditor from './ScheduleEditor'
 import TrainingAssignment from './TrainingAssignment'
 import ProgramPassport from './ProgramPassport'
+import NextlyPro from './NextlyPro'
+import {useProAccess} from './ProAccess'
 import { ProgramCatalogCard, ProgramGroupPoster, GroupMark, PROGRAM_GROUPS, CatalogBack, type GroupKey, PosterPhoto, isProgramModule, programPhoto, programFrequency, matchesProgram } from './programCatalogPoster'
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { repsLabel } from './reps'
@@ -110,6 +112,9 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   onProgramsChange?: (programs: Program[]) => void
 }) {
   const [coachOpen, setCoachOpen] = useState(false)
+  const goalGate=useProAccess(canEdit)
+  const [directGoal,setDirectGoal]=useState(false)
+  const [goalProfileError,setGoalProfileError]=useState('')
   const [extraView, setExtraView] = useState<'readiness' | 'days' | 'history' | 'program-info' | 'schedule' | null>(() => new URLSearchParams(window.location.search).get('open') === 'readiness' ? 'readiness' : null)
   const [historyLog, setHistoryLog] = useState<WorkoutLog | null>(null)
   const [historySets, setHistorySets] = useState<{ id: number; name: string; set_number: number; reps: number | null; duration_seconds: number | null; weight_kg: number; assistance?: string | null; planned_item_id?:number|null; effort?:Effort|null }[] | null>(null)
@@ -122,7 +127,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   const [openAdaptive, setOpenAdaptive] = useState(Boolean(openAdaptiveOnEntry))
   const [nextIntake,setNextIntake]=useState<TrainingIntake|undefined>()
   const [adaptiveSource,setAdaptiveSource]=useState<Program|null>(null)
-  function openPlan(source:Program|null, intake?:TrainingIntake){setAdaptiveSource(source);setNextIntake(intake);setOpenAdaptive(true);setExtraView(null)}
+  function openPlan(source:Program|null, intake?:TrainingIntake, direct=false){setDirectGoal(direct);setAdaptiveSource(source);setNextIntake(intake);setOpenAdaptive(true);setExtraView(null)}
   function closePlan(saved=false){if(saved)setCoachOpen(false);setOpenAdaptive(false);setNextIntake(undefined);setAdaptiveSource(null);if(openAdaptiveOnEntry)onAdaptiveEntryClose?.(!saved && openAdaptiveOnEntry==='profile')}
   function newAdaptiveGoal(intake?:TrainingIntake){openPlan(program??null,intake)}
   const [past, setPast] = useState<number | null>(null) // a program day being written in afterwards
@@ -221,12 +226,15 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   }
   if (programs === null) return <><h1>Тренировки</h1><p className="sub">Загружаем программы…</p></>
 
+  function beginContextGoal(){goalGate.close();if(!profile){setGoalProfileError('Сначала заполни анкету профиля.');return}openPlan(program??null,undefined,true)}
+  function checkContextGoal(){setGoalProfileError('');void goalGate.check(beginContextGoal)}
+  if(goalGate.offer)return <NextlyPro canEdit={canEdit} onBack={goalGate.close} backLabel="Назад к программе" onContinue={checkContextGoal}/>
   if (openAdaptive && profile) {
     const seed=adaptiveSource??(openAdaptiveOnEntry==='onboarding'?null:program)
     const request=seed?.training_context?.request
     const initialRequest:VerifiedTrainingRequest|undefined=request ? {...request,benchmarks:request.benchmarks??{},cycle_weeks:(seed?.cycle?.weeks??request.cycle_weeks??8) as 4|8|12,schedule:seed?.schedule??request.schedule,session_minutes:seed?.training_context?.session_minutes??request.session_minutes}:undefined
     return <div className="personal-programs intent-layout">
-      <TrainingIntentPreview proGated initiallyOpen startEditing={Boolean(nextIntake)} canChange={canEdit && !session && !loadActive()} readOnlyReason={session || loadActive() ? 'Заверши текущую тренировку, чтобы изменить её программу.' : undefined} initialRequest={initialRequest} profileGoal={profile.goal} profileSex={profile.sex} initialIntake={nextIntake??(initialRequest?undefined:profile.training_intake)} profileEquipment={profile.equipment} profileMinutes={profile.session_minutes} profileTrainingDays={profile.training_days} profileSessions={profile.sessions_per_week} replacing={!!seed} sourceName={seed?programLabel(seed):undefined} onCancel={()=>closePlan()} onSave={async draft=>{await saveProgram(draft,'new');closePlan(true);setPersonalList(false)}}/>
+      <TrainingIntentPreview proGated initiallyOpen startEditing={Boolean(nextIntake)||directGoal} accessConfirmed={directGoal} canChange={canEdit && !session && !loadActive()} readOnlyReason={session || loadActive() ? 'Заверши текущую тренировку, чтобы изменить её программу.' : undefined} initialRequest={initialRequest} profileGoal={profile.goal} profileSex={profile.sex} initialIntake={nextIntake??(initialRequest?undefined:profile.training_intake)} profileEquipment={profile.equipment} profileMinutes={profile.session_minutes} profileTrainingDays={profile.training_days} profileSessions={profile.sessions_per_week} replacing={!!seed} sourceName={seed?programLabel(seed):undefined} onCancel={()=>closePlan()} onSave={async draft=>{await saveProgram(draft,'new');closePlan(true);setPersonalList(false)}}/>
     </div>
   }
 
@@ -407,8 +415,8 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
             <ExercisePlan exercise={guideExercise} />
             <ExerciseNote text={guideExercise.notes} />
           </Sheet>)}
-      {extraView && <Sheet smooth title={extraView === 'readiness' ? 'Готовность мышц' : extraView === 'days' ? 'Дни программы' : extraView === 'program-info' ? 'О программе' : extraView === 'schedule' ? 'График тренировок' : 'История тренировок'} onClose={() => setExtraView(null)}>
-      {extraView === 'program-info' && <ProgramPassport program={program} title={programLabel(program)} onSchedule={canEdit&&program.is_personal&&program.cycle&&!finishedCycle?()=>setExtraView('schedule'):undefined}/>}
+      {extraView && <Sheet smooth title={extraView === 'readiness' ? 'Готовность мышц' : extraView === 'days' ? 'Дни программы' : extraView === 'program-info' ? 'О программе' : extraView === 'schedule' ? 'График тренировок' : 'История тренировок'} onClose={() => {goalGate.close();setExtraView(null)}}>
+      {extraView === 'program-info' && <ProgramPassport program={program} title={programLabel(program)} onGoal={checkContextGoal} goalBusy={goalGate.checking} goalError={goalGate.error||goalProfileError} onSchedule={canEdit&&program.is_personal&&program.cycle&&!finishedCycle?()=>setExtraView('schedule'):undefined}/>}
       {extraView === 'schedule' && <ScheduleEditor key={program.id} program={program} onSaved={updated=>onProgramsChange?.((programs??[]).map(p=>p.id===updated.id?updated:p))}/>}
       {extraView === 'readiness' && canEdit && <MuscleReadiness upcoming={dayMuscles(next).primary} />}
 

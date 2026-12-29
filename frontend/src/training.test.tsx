@@ -397,9 +397,8 @@ test('onboarding entry shows fresh questionnaire answers in the same summary ins
     profile={{goal:'maintenance',equipment:['kettlebell'],training_days:[1,3],session_minutes:30,training_intake:{priority:'pushups',benchmarks:{pushups:{reps:5,mode:'wall'}}}} as any}/>)
   const answers=screen.getByRole('region',{name:'Текущие ответы'})
   expect(answers.textContent).toContain('Поддержать форму')
-  expect(answers.textContent).toContain('Гиря')
-  expect(answers.textContent).toContain('Отжимания: 5 повт.')
-  expect(answers.textContent).toContain('Вт, Чт')
+  expect(within(answers).getAllByLabelText('Учтено')).toHaveLength(4)
+  expect(answers.textContent).toContain('Данные взяты из анкеты.')
   fireEvent.click(screen.getByRole('button',{name:'Уточнить цели'}))
   fireEvent.click(screen.getByRole('button',{name:'Далее'}))
   await screen.findByRole('radio',{name:'Поддерживать форму'})
@@ -444,4 +443,14 @@ test('adaptive workout summary rates the actual last working set, not the whole 
   fireEvent.click(within(rating).getByRole('button',{name:'Легко'}))
   await waitFor(()=>expect(apiMock).toHaveBeenCalledWith('/api/workout-logs/99/sets/72/effort',expect.objectContaining({body:JSON.stringify({effort:'easy'})})))
   expect(apiMock.mock.calls.some(([u])=>u==='/api/workout-logs/99/sets/71/effort')).toBe(false)
+})
+
+test('active PRO user opens the goal wizard straight from the program passport',async()=>{
+ apiMock.mockImplementation(async url=>url==='/api/subscription'?{active:true,expires_at:null,checkout_available:false}:null)
+ const p={...program,goal:''}
+ render(<Workouts programs={[p]} logs={[]} programId={1} onSelectProgram={vi.fn()} canEdit onChanged={()=>{}} profile={{sex:'male',goal:'maintenance',birth_year:1995,height_cm:180,weight_kg:80,activity:'moderate'}}/>)
+ fireEvent.click(screen.getByRole('button',{name:'О программе'}))
+ fireEvent.click(within(screen.getByRole('dialog',{name:'О программе'})).getByRole('button',{name:/Задать цель/}))
+ expect(await screen.findByRole('heading',{name:'Цель',level:1})).toBeTruthy()
+ expect(screen.queryByRole('region',{name:'Подписка NEXTLY PRO'})).toBeNull()
 })

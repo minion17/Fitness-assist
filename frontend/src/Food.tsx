@@ -30,6 +30,8 @@ import { Icon } from './icons'
 import DishPhoto, { dishPhoto } from './DishPhoto'
 import { haptic } from './haptics'
 import { useBack } from './back'
+import NextlyPro from './NextlyPro'
+import {useProAccess} from './ProAccess'
 import { repeatSaved, restOfDay } from './planDay'
 
 const DEFAULT_GOALS: Targets = { calories: 2000, protein: 120, fat: 70, carbs: 230 }
@@ -339,7 +341,8 @@ export default function Food({ day, date = today(), onDate, queued = 0, legacyQu
   const savingTotals = savingRows.reduce((a,i) => ({ kcal:a.kcal+i.kcal, protein_g:a.protein_g+i.protein_g, fat_g:a.fat_g+i.fat_g, carbs_g:a.carbs_g+i.carbs_g }),{kcal:0,protein_g:0,fat_g:0,carbs_g:0})
   const savingQueued = savingItems.some(i => i.id <= 0)
   // ?open=plan (the bot's "send the list to the family chat" tip): straight to the saved plan
-  const [planning, setPlanning] = useState<'new' | 'saved' | 'renew' | 'repeat' | null>(() => ({ plan: 'saved', renew: 'renew' } as const)[new URLSearchParams(window.location.search).get('open') as 'plan' | 'renew'] ?? null)
+  const goalGate=useProAccess(canEdit)
+  const [planning, setPlanning] = useState<'new' | 'goal' | 'saved' | 'renew' | 'repeat' | null>(() => ({ plan: 'saved', renew: 'renew' } as const)[new URLSearchParams(window.location.search).get('open') as 'plan' | 'renew'] ?? null)
   const [recipeBook, setRecipeBook] = useState(false)
   const [recipe, setRecipe] = useState<Meal | null>(null)
   // the last answer is kept between tab switches: the plan rows and cards don't pop in (and out) while it reloads
@@ -420,18 +423,20 @@ export default function Food({ day, date = today(), onDate, queued = 0, legacyQu
     return () => { active = false }
   }, [canEdit, planning, day])
 
+  const checkGoal=()=>void goalGate.check(()=>{goalGate.close();setPlanning('goal')})
   const openPlanner = async () => {
-    if (openingPlan) return
-    if (planReady || !canEdit) { setPlanning(todayPlan ? 'saved' : 'new'); return }
+    if (openingPlan||goalGate.checking) return
+    if (planReady || !canEdit) { if(todayPlan)setPlanning('saved');else checkGoal();return }
     const intent=++openingPlanIntent.current
     setOpeningPlan(true)
     try {
       const result=await (planRequest.current ?? api<TodayPlan>('/api/meal-plan/today'))
       if(accountOwner()!==planOwner||openingPlanIntent.current!==intent)return
       const saved=result && Array.isArray(result.meals) ? result : null
-      setTodayPlan(saved);setPlanReady(true);setPlanError('');setPlanning(saved?'saved':'new')
+      setTodayPlan(saved);setPlanReady(true);setPlanError('');if(saved)setPlanning('saved');else checkGoal()
     }catch{if(openingPlanIntent.current===intent)setPlanError('Нет связи. Попробуй открыть рацион ещё раз')}finally{if(openingPlanIntent.current===intent)setOpeningPlan(false)}
   }
+  if(goalGate.offer)return <NextlyPro canEdit={canEdit} onBack={goalGate.close} backLabel="Назад к питанию" onContinue={checkGoal}/>
   if (planning) return <Suspense fallback={<p className="sub" role="status">Открываем рацион…</p>}><MealPlanAccess mode={planning} onClose={() => setPlanning(null)} onRepeat={repeatPlan} canEdit={canEdit} healthConsent={healthConsent || !canEdit} profile={profile} /></Suspense>
 
   const groups = mealGroups(day)
@@ -540,6 +545,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, legacyQu
       </div>}
       {isToday && repeated && <p className="sub plan-day-label" role="status">Рацион повторили, начало — {planDay(repeated)}.</p>}
       {planError && <Offline text={planError} />}
+      {goalGate.error&&<p className="error" role="alert">{goalGate.error}</p>}
       {groups.map(({ key, meal, slot, title, items }) => {
         const kcal = items.reduce((s, i) => s + i.kcal, 0)
         const main = meal !== 'snack'
@@ -597,8 +603,8 @@ export default function Food({ day, date = today(), onDate, queued = 0, legacyQu
         {extrasOpen && <div id="nutrition-extras"><Fasting protein={targets?.protein} refresh={day.items.length} /></div>}
       </div>}
       <div className="nutrition-library" aria-label="Рацион и рецепты">
-        <button className="card meal-plan-entry nutrition-plan-entry" onClick={()=>void openPlanner()} disabled={openingPlan} aria-busy={openingPlan}><span className="meal-plan-icon" aria-hidden="true"><Icon name="leaf" size={26}/></span><span className="meal-plan-text"><span className="nutrition-library-eyebrow">{todayPlan ? 'Твоё меню' : 'Подбор рациона'}</span><strong>{todayPlan ? 'Весь рацион' : 'Составить рацион'}</strong><small>{openingPlan?'Открываем…':todayPlan?'Блюда и покупки по дням':'Под твою цель и предпочтения'}</small></span><span className="nutrition-library-action" aria-hidden="true"><Chevron dir="right"/></span></button>
-        <button className="card meal-plan-entry rb-entry nutrition-book-entry" onClick={() => {openingPlanIntent.current++;setOpeningPlan(false);setAskNex(false);setRecipeBook(true)}}><span className="rb-entry-art meal-plan-icon" aria-hidden="true"><Icon name="cookbook" size={30}/></span><span className="rb-entry-copy"><span className="rb-entry-kicker">NEX · КУХНЯ</span><strong>Книга <em>рецептов</em></strong><small>Завтраки, обеды, ужины<br/>Фото, ингредиенты и КБЖУ</small></span><span className="nutrition-library-action" aria-hidden="true"><Chevron dir="right"/></span></button>
+        <button className="card meal-plan-entry nutrition-plan-entry" onClick={()=>void openPlanner()} disabled={openingPlan||goalGate.checking} aria-busy={openingPlan||goalGate.checking}><span className="meal-plan-icon" aria-hidden="true"><Icon name="leaf" size={26}/></span><span className="meal-plan-text"><span className="nutrition-library-eyebrow">{todayPlan ? 'Твоё меню' : 'Подбор рациона'}{!todayPlan&&<b className="nutrition-pro-tag">PRO</b>}</span><strong>{todayPlan ? 'Весь рацион' : 'Задать цель'}</strong><small>{openingPlan||goalGate.checking?'Открываем…':todayPlan?'Блюда и покупки по дням':'Персональное меню под твою цель'}</small></span><span className="nutrition-library-action" aria-hidden="true"><Chevron dir="right"/></span></button>
+        <button className="card meal-plan-entry rb-entry nutrition-book-entry" onClick={() => {openingPlanIntent.current++;goalGate.close();setOpeningPlan(false);setAskNex(false);setRecipeBook(true)}}><span className="rb-entry-art meal-plan-icon" aria-hidden="true"><Icon name="cookbook" size={30}/></span><span className="rb-entry-copy"><span className="rb-entry-kicker">NEX · КУХНЯ</span><strong>Книга <em>рецептов</em></strong><small>Завтраки, обеды, ужины<br/>Фото, ингредиенты и КБЖУ</small></span><span className="nutrition-library-action" aria-hidden="true"><Chevron dir="right"/></span></button>
       </div>
       {!canEdit && <p className="sub">Демо-режим: чтобы вести дневник, открой приложение из Telegram.</p>}
       {planMenu && todayPlan && <Sheet title={planMenu.name} onClose={() => setPlanMenu(null)}>

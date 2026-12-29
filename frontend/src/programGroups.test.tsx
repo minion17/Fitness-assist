@@ -205,3 +205,13 @@ test('streetlifting stock picker exposes prerequisite before selection and keeps
  fireEvent.click(screen.getByRole('button',{name:'Выбрать программу'}))
  expect(select).toHaveBeenCalledWith(p.id)
 })
+
+test('a ready program with no personal goal opens the contextual subscription directly and returns to the passport',async()=>{
+ const p=makeProgram(1,'PPL','intermediate')
+ render(<Workouts programs={[p]} logs={[]} programId={1} onSelectProgram={vi.fn()} canEdit={false} onChanged={()=>{}}/>)
+ fireEvent.click(screen.getByRole('button',{name:'О программе'}))
+ fireEvent.click(within(screen.getByRole('dialog',{name:'О программе'})).getByRole('button',{name:/Задать цель/}))
+ expect(await screen.findByRole('region',{name:'Подписка NEXTLY PRO'})).toBeTruthy()
+ fireEvent.click(screen.getByRole('button',{name:'Назад к программе'}))
+ expect(within(screen.getByRole('dialog',{name:'О программе'})).getByRole('button',{name:/Задать цель/})).toBeTruthy()
+})

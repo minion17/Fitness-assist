@@ -7,9 +7,9 @@ import { Mascot } from './Mascot'
 import type { ProfileData } from './profile'
 import type { EquipmentSteps, MachineAccess, ProgramDraft, VerifiedTrainingRequest } from './ProgramBuilder'
 import {formatTrainingDate, type TrainingSchedule, type TrainingPhase} from './types'
-import TrainingFocusFields, { EMPTY_FOCUS, PRIORITIES, LOAD_ACTIVITIES, checkTrainingFocus, trainingPayload, type TrainingIntake } from './TrainingFocusFields'
+import TrainingFocusFields, { EMPTY_FOCUS, checkTrainingFocus, trainingPayload, type TrainingIntake } from './TrainingFocusFields'
 import { GOAL_POSTERS as GOALS, defaultTrainingGoal, trainingGoalPhoto, trainingGoalTitle } from './trainingGoals'
-import { MACHINE_LEVELS, MACHINES, machineAccessLabel } from './trainingMachines'
+import { MACHINE_LEVELS, MACHINES } from './trainingMachines'
 import { getExerciseGuideImage } from './KettlebellExercise'
 
 import { BlockCalendar, ROLE_LABELS, type CalendarDose } from './TrainingCalendarVolume'
@@ -58,8 +58,6 @@ function ExercisePreviewThumb({name,index}:{name:string;index:number}) {
 
 const WEEKDAYS = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс']
 const STEP_NAMES = ['Цель','Силовой акцент','Инвентарь','Твой ритм']
-const BENCHMARK_NAMES: Record<string,string> = {bench:'Жим лёжа',squat:'Присед',deadlift:'Становая тяга',pullups:'Подтягивания',pushups:'Отжимания',dips:'Брусья'}
-const BENCHMARK_MODES: Record<string,string> = {bodyweight:'с собственным весом',weighted:'с доп. весом',band:'с резиной',wall:'от стены',incline:'от опоры'}
 const PROFILE_GEAR_LABELS: Record<string,string> = {
   kettlebell:'Гиря',dumbbells:'Гантели',barbell:'Штанга',bench:'Скамья',band:'Резина / эспандер',
   bodyweight:'Собственный вес',pullup_bar:'Турник / брусья',cable_machine:'Блочный тренажёр',
@@ -68,8 +66,8 @@ const PROFILE_GEAR_LABELS: Record<string,string> = {
 const EQUIPMENT_LABELS: Record<string,string> = {
   kettlebell:'Гиря', dumbbells:'Гантели', barbell:'Штанга', bench:'Скамья',
 }
-export default function TrainingIntentPreview({ profileGoal, profileSex, initialIntake, profileEquipment, initiallyOpen, initialRequest, profileMinutes, profileTrainingDays, profileSessions, replacing, onCancel, onSave, startEditing = false, canChange = true, readOnlyReason, proGated = false }: {
-  profileGoal: string; profileSex?: ProfileData['sex']; initiallyOpen?: boolean; initialIntake?: TrainingIntake | null; profileEquipment?: string[] | null; initialRequest?:VerifiedTrainingRequest; profileMinutes?:number|null; profileTrainingDays?:number[]|null; profileSessions?:number|null; replacing?:boolean; sourceName?:string; startEditing?:boolean; canChange?:boolean; readOnlyReason?:string; proGated?:boolean
+export default function TrainingIntentPreview({ profileGoal, profileSex, initialIntake, profileEquipment, initiallyOpen, initialRequest, profileMinutes, profileTrainingDays, profileSessions, replacing, onCancel, onSave, startEditing = false, canChange = true, readOnlyReason, proGated = false, accessConfirmed = false }: {
+  profileGoal: string; profileSex?: ProfileData['sex']; initiallyOpen?: boolean; initialIntake?: TrainingIntake | null; profileEquipment?: string[] | null; initialRequest?:VerifiedTrainingRequest; profileMinutes?:number|null; profileTrainingDays?:number[]|null; profileSessions?:number|null; replacing?:boolean; sourceName?:string; startEditing?:boolean; canChange?:boolean; readOnlyReason?:string; proGated?:boolean; accessConfirmed?:boolean
   onCancel?:()=>void; onSave: (draft: ProgramDraft) => Promise<void>
 }) {
   const uid = useId()
@@ -85,7 +83,7 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
   const legacyMachine = !initialRequest?.machine_access && (initialRequest?.equipment.some(x=>x==='Блок'||x==='Тренажёр') || (profileEquipment ?? []).some(x=>x==='machine'||x==='cable_machine'))
   const originalGear = initialRequest ? GEAR.filter(([,names])=>names.some(name=>initialRequest.equipment.includes(name))).map(([label])=>label) : (profileEquipment ?? []).flatMap(k=>EQUIPMENT_LABELS[k] ? [EQUIPMENT_LABELS[k]] : [])
   const gate=useProAccess(canChange)
-  const [view,setView] = useState<'summary'|'intro'|'edit'|'preview'>(startEditing && canChange ? proGated ? 'intro' : 'edit' : 'summary')
+  const [view,setView] = useState<'summary'|'intro'|'edit'|'preview'>(startEditing && canChange ? proGated && !accessConfirmed ? 'intro' : 'edit' : 'summary')
   const [question,setQuestion] = useState(0)
   const [committed,setCommitted] = useState(false)
   const [goal, setGoal] = useState(originalGoal)
@@ -194,25 +192,15 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
   const savedTitle = trainingGoalTitle(profileGoal, (initialRequest || committed) ? goal : null)
   const posterTitle = goal==='maintain' ? 'Поддержать форму' : savedTitle
   const [goalAction, ...goalRest] = posterTitle.split(' ')
-  const savedGear = initialRequest || committed
-    ? (gear.length ? gear.join(', ') : 'Без инвентаря')
-    : profileEquipment?.length ? profileEquipment.map(k=>PROFILE_GEAR_LABELS[k]).filter(Boolean).join(', ') || 'Не указано'
-      : 'Не указано'
-  const machineSummary = legacyMachine && !committed ? 'Тренажёры: уточнить' : machineAccessLabel(machineAccess)
-  const scheduleTitle = mode==='weekly' ? weekdays.map(d=>WEEKDAYS[d]).join(', ')+' · '+weekdays.length+' в неделю'
-    : free ? sessions+' в неделю · свободный график'
-    : rotating ? RHYTHMS.find(x=>x.id===mode)?.name+' · с '+formatTrainingDate(anchor)
-    : profileTrainingDays?.length ? profileTrainingDays.map(d=>WEEKDAYS[d]).join(', ')+' · по анкете'
-      : profileSessions ? profileSessions+' в неделю · по анкете' : 'По анкете'
-  const benchmarkLines = Object.entries(trainingPayload(intake).benchmarks).map(([id,b]) => {
-    if (!b || b.reps == null) return null
-    return (BENCHMARK_NAMES[id] ?? id)+': '+(b.weight_kg != null ? b.weight_kg.toLocaleString('ru-RU')+' кг × ' : '')+b.reps+' повт.'+(b.mode && BENCHMARK_MODES[b.mode] ? ' · '+BENCHMARK_MODES[b.mode] : '')
-  }).filter(Boolean)
   const workload=intake.athlete_load
-  const workloadLines=LOAD_ACTIVITIES.flatMap(([id,,label])=>workload?.hard_sessions?.[id]!=null?[label+': '+workload.hard_sessions[id]+' / нед.']:[])
-  if(workload?.recent_strength_days!=null)workloadLines.push('Силовые: '+workload.recent_strength_days+' / нед.')
-  if(workload?.recent_working_sets!=null)workloadLines.push('Рабочие подходы: '+workload.recent_working_sets+' / нед.')
-  const targetLine = intake.target_reps ? 'Цель: '+(intake.target_weight_kg ? intake.target_weight_kg.toLocaleString('ru-RU')+' кг × ' : '')+intake.target_reps+' повт.' : null
+  const hasWorkload=!!workload&&(Object.values(workload.hard_sessions??{}).some(v=>v!=null)||workload.recent_strength_days!=null||workload.recent_working_sets!=null)
+  const summaryRows=[
+    {label:'Силовой акцент',icon:'target' as const,known:priority!=='none'},
+    ...(hasWorkload?[{label:'Текущая нагрузка',icon:'list' as const,known:true}]:[]),
+    {label:'Инвентарь',icon:'dumbbell' as const,known:!!initialRequest||committed||Array.isArray(profileEquipment)},
+    {label:'График',icon:'list' as const,known:mode!=='profile'||!!profileTrainingDays?.length||!!profileSessions},
+    {label:'Длительность',icon:'clock' as const,known:!!(minutes||profileMinutes)},
+  ]
   const ambiguousGear = !initialRequest && (profileEquipment ?? []).filter(k=>k==='band'||k==='pullup_bar').map(k=>PROFILE_GEAR_LABELS[k])
 
   if(view==='intro')return <><TrainingProIntro onBack={()=>setView('summary')} onStart={()=>void gate.check(begin)} checking={gate.checking} error={gate.error}/><ProOffer gate={gate} canEdit={canChange} feature="training"/></>
@@ -227,14 +215,11 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
           </div>
           <div className="intent-hero-next"><Mascot decorative emotion="encouraging"/></div>
         </header>
-        <dl className="intent-answer-list">
-          <div><dt><Icon name="target" size={21}/> Силовой акцент</dt><dd>{PRIORITIES.find(([id])=>id===priority)?.[1] ?? 'Без дополнительной цели'}
-            {benchmarkLines.map(line=><small key={String(line)}>{line}</small>)}{targetLine && <small>{targetLine}</small>}</dd></div>
-          {workloadLines.length>0&&<div><dt><Icon name="list" size={21}/> Текущая нагрузка</dt><dd>{workloadLines.map(line=><small key={line}>{line}</small>)}</dd></div>}
-          <div><dt><Icon name="dumbbell" size={21}/> Инвентарь</dt><dd>{savedGear==='Без инвентаря' && machineSummary ? '' : savedGear}{machineSummary && <small>{machineSummary}</small>}{step && gear.includes('Штанга') && <small>Шаг веса штанги: {step} кг</small>}</dd></div>
-          <div><dt><Icon name="list" size={21}/> График</dt><dd>{scheduleTitle}</dd></div>
-          <div><dt><Icon name="clock" size={21}/> Длительность</dt><dd>{minutes || profileMinutes ? <span className="intent-duration"><b>{minutes || profileMinutes}</b>{' мин'}</span> : 'Не указана · по умолчанию 45 мин'}</dd></div>
+        <p className="intent-summary-nex">Я уже учёл твои данные:</p>
+        <dl className="intent-answer-list intent-checklist">
+          {summaryRows.map(row=><div key={row.label}><dt><Icon name={row.icon} size={21}/>{row.label}</dt><dd>{row.known?<span className="intent-summary-check" aria-label="Учтено" role="img"><Icon name="tick" size={20}/></span>:<span aria-label="Не указано" role="img" className="intent-summary-dash">—</span>}</dd></div>)}
         </dl>
+        <p className="intent-summary-source">{initialRequest||committed?'Данные взяты из сохранённого плана.':'Данные взяты из анкеты.'}</p>
       </section>
       <p className="intent-hint">Цель тренировок не меняет питание автоматически. Текущая программа и история тренировок сохранятся, пока ты не подтвердишь новый план.</p>
       {canChange ? <button type="button" className="btn intent-cta intent-edit-cta" onClick={edit}><span>Уточнить цели</span><span aria-hidden="true">→</span></button> : <p className="sub">{readOnlyReason ?? "Изменение ответов доступно после подключения к аккаунту."}</p>}

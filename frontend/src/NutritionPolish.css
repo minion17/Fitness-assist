@@ -73,3 +73,4 @@
   .nutrition-ideas .nutrition-idea-copy, .nutrition-ideas.nex-choices b { grid-column: 2; }
   .nutrition-ideas.nex-choices b { justify-self: end; margin: 0; }
 }
+.nutrition-pro-tag{display:inline-block;margin-left:7px;padding:2px 5px;border:1px solid currentColor;border-radius:4px;font-size:9px;letter-spacing:.05em;vertical-align:1px}

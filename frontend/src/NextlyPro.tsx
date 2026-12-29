@@ -84,7 +84,7 @@ function ProArtwork() {
   </div>
 }
 
-export default function NextlyPro({ canEdit, onBack }: { canEdit: boolean; onBack: () => void }) {
+export default function NextlyPro({ canEdit, onBack, backLabel = 'Назад в настройки', onContinue }: { canEdit: boolean; onBack: () => void; backLabel?: string; onContinue?: () => void }) {
   const owner=accountOwner()
   const [status,setStatus]=useState<Status|null>(null)
   const [reload,setReload]=useState(0)
@@ -133,7 +133,7 @@ export default function NextlyPro({ canEdit, onBack }: { canEdit: boolean; onBac
   }
   const payment=payState?.owner===owner?payState:null
   return <section className="nextly-pro-page" aria-label="Подписка NEXTLY PRO">
-    <header className="nextly-pro-top"><button className="nextly-pro-back" onClick={onBack} aria-label="Назад в настройки"><Icon name="close" size={22}/></button><span>NEXTLY / ПОДПИСКА</span></header>
+    <header className="nextly-pro-top"><button className="nextly-pro-back" onClick={onBack} aria-label={backLabel}><Icon name="close" size={22}/></button><span>NEXTLY / ПОДПИСКА</span></header>
     <section className="card nextly-pro-hero">
       <div className="nextly-pro-hero-body">
         <div className="nextly-pro-hero-copy"><span className="nextly-pro-hero-kicker"><Icon name="sparkles" size={16}/>ПЕРСОНАЛЬНЫЙ ПОДХОД</span><h1>NEXTLY <em>PRO</em></h1><p className="nextly-pro-tagline">Твой план.<br/>Твой результат.</p><p className="nextly-pro-promise">Тренировки и питание, которые подстраиваются под тебя.</p></div>
@@ -143,6 +143,7 @@ export default function NextlyPro({ canEdit, onBack }: { canEdit: boolean; onBac
         {!canEdit?<><Icon name="lock" size={17}/><span>Войди через Telegram, чтобы проверить доступ.</span></>:checking||!current?<><Icon name="clock" size={17}/><span>Проверяем подписку…</span></>:current.error?<><span>Не удалось проверить подписку.</span><button className="link" onClick={()=>setReload(n=>n+1)}>Повторить</button></>:active?<><Icon name="tick" size={17}/><span><b>Доступ активен</b><small>{expiry?`Действует до ${expiry}`:'Дата окончания не указана'}</small></span></>:<><Icon name="star" size={17}/><span>Бесплатный тариф</span></>}
       </div>
     </section>
+    {active&&onContinue&&<button className="btn nextly-pro-cta" onClick={onContinue}>Задать цель</button>}
     <ProPillars/>
     {!active && <section className="card nextly-pro-plans" aria-label="Варианты подписки">
       <h2>Выбери формат</h2><p className="sub">Оба варианта предусматривают один набор возможностей.</p>

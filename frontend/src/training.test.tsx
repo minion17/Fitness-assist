@@ -454,3 +454,16 @@ test('active PRO user opens the goal wizard straight from the program passport',
  expect(await screen.findByRole('heading',{name:'Цель',level:1})).toBeTruthy()
  expect(screen.queryByRole('region',{name:'Подписка NEXTLY PRO'})).toBeNull()
 })
+
+test('the program guidance card opens the exact shared FAQ and back restores the same catalog program',async()=>{
+ apiMock.mockImplementation(async url=>url==='/api/faq'?{topics:[{id:'gym',title:'Тренировки'}],items:[{id:510,topic:'gym',q:'Как заниматься и прогрессировать?',a:'Начни с разминки.'}]}:null)
+ render(<Workouts programs={[program]} logs={[]} programId={null} onSelectProgram={vi.fn()} canEdit onChanged={()=>{}}/>)
+ fireEvent.click(screen.getByRole('button',{name:'Программы'}))
+ fireEvent.click(screen.getByRole('button',{name:'Средний уровень'}))
+ fireEvent.click(screen.getByRole('button',{name:'Посмотреть тренировки'}))
+ fireEvent.click(screen.getByRole('button',{name:/Как заниматься и прогрессировать/}))
+ expect(await screen.findByText('Начни с разминки.')).toBeTruthy()
+ fireEvent.click(screen.getByRole('button',{name:/Назад/}))
+ expect(screen.getByRole('heading',{name:'PPL'})).toBeTruthy()
+ expect(screen.getByRole('button',{name:/Как заниматься и прогрессировать/})).toBeTruthy()
+})

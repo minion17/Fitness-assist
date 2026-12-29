@@ -72,3 +72,11 @@ def test_change_habits_articles_are_source_backed_and_not_personal_medication_pr
     assert 'не доказывает' in items[507]['a'].lower()
     assert all('мг' not in i['a'] for i in items.values())
     assert items[502]['src_url'] in faq.render(items[502])
+
+
+def test_training_guidance_is_in_the_shared_faq():
+    answer = next(i for i in faq.shown() if i['id'] == 510)
+    assert answer['topic'] == 'gym'
+    assert answer['q'] == 'Как заниматься и прогрессировать?'
+    assert 'размин' in answer['a'].lower() and 'нагрузк' in answer['a'].lower()
+    assert faq.find(answer['q'])['id'] == 510

@@ -6,7 +6,8 @@ import { Mascot } from './Mascot'
 import TrainingFeedback, { type Feedback } from './TrainingFeedback'
 import { fillTrainingTargets } from './trainingTargets'
 import CoachMenu, { CoachEntry } from './CoachMenu'
-import TrainingGuidance from './TrainingGuidance'
+import TrainingGuidance, {TRAINING_GUIDANCE_FAQ_ID} from './TrainingGuidance'
+import Faq from './Faq'
 import type { TrainingIntake } from './TrainingFocusFields'
 import TrainingIntentPreview from './TrainingIntentPreview'
 import TrainingBlockReview from './TrainingBlockReview'
@@ -112,6 +113,8 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   onProgramsChange?: (programs: Program[]) => void
 }) {
   const [coachOpen, setCoachOpen] = useState(false)
+  const [guidanceFaq,setGuidanceFaq]=useState(false)
+  const guidanceScroll=useRef(0)
   const goalGate=useProAccess(canEdit)
   const [directGoal,setDirectGoal]=useState(false)
   const [goalProfileError,setGoalProfileError]=useState('')
@@ -244,6 +247,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
 
   if (past !== null && program) return <PastWorkout program={program} dayId={past} onDone={onChanged} onClose={() => setPast(null)} />
 
+  if(guidanceFaq)return <Faq initialTopic="gym" initialQuestionId={TRAINING_GUIDANCE_FAQ_ID} onBack={()=>{setGuidanceFaq(false);requestAnimationFrame(()=>window.scrollTo(0,guidanceScroll.current))}}/>
   if (personalList && previewProgramId !== null) {
     const preview = programs.find(item => item.id === previewProgramId)
     if (preview) return <div className="ready-program-page">
@@ -258,7 +262,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
         {preview.cycle?.weeks&&<div><strong>{preview.cycle.weeks}</strong><span>недель</span></div>}
       </div>
       {preview.description && <section className="catalog-preview-section"><h2>О программе</h2><p>{preview.description}</p></section>}
-      <TrainingGuidance module={isProgramModule(preview)} weeks={preview.cycle?.weeks}/>
+      <TrainingGuidance onOpen={()=>{guidanceScroll.current=window.scrollY;setGuidanceFaq(true);window.scrollTo(0,0)}}/>
       <h2 className="catalog-preview-days-heading">Состав тренировок</h2>
       {preview.days.map(day => <details className="card ready-program-day catalog-preview-day" key={day.id}>
         <summary><strong>{day.day_name}</strong><span>{day.exercises.length} упр. <Chevron /></span></summary>

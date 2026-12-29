@@ -1,49 +1,42 @@
-/* Poster hierarchy mirrors the exported 9:16: one accent, soft surfaces, real Nex art. */
+/* The exported 9:16 poster (backend/bot/week_poster.py) in CSS: 1cqw = 10.8 px of it. Always dark, tinted in the accent. */
 .week-recap.recap {
   align-items:center; gap:10px; padding:calc(8px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));
   background:var(--bg); scrollbar-width:thin;
 }
 .week-recap-top{width:min(100%,440px);display:flex;justify-content:space-between;align-items:center;min-height:40px;color:var(--muted);font-size:13px;font-weight:700}
 .week-recap .recap-close{position:static;width:36px;height:36px;background:transparent;border:0;border-radius:50%;color:var(--muted)}
-.week-poster{position:relative;container-type:inline-size;isolation:isolate;width:min(100%,440px);aspect-ratio:9/16;overflow:hidden;display:flex;flex-direction:column;gap:clamp(10px,3vw,15px);padding:clamp(17px,5vw,29px) clamp(16px,4vw,25px);border-radius:26px;border:1px solid var(--card-edge);background:radial-gradient(ellipse at 85% 20%,color-mix(in srgb,var(--accent) 15%,var(--bg)) 0%,transparent 47%),var(--bg);box-shadow:0 12px 40px -25px #000b}
-.week-poster::before,.week-poster::after{content:"";position:absolute;pointer-events:none;z-index:-1;right:-24%;top:-13%;width:83%;aspect-ratio:1;border:1px solid color-mix(in srgb,var(--accent) 13%,transparent);border-radius:50%}
-.week-poster::after{right:-15%;top:-9%;width:65%}
-.week-poster-brand{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.week-poster-brand b{font-family:var(--font-display);font-size:4.8cqw;letter-spacing:.03em;display:flex;align-items:center;gap:2cqw}
-.week-poster-brand i{width:3.4cqw;height:1.15cqw;border-radius:4px;background:var(--accent)}
-.week-poster-brand time{font-size:3.4cqw;color:var(--muted);font-weight:600;white-space:nowrap}
-.week-poster-hero{position:relative;min-height:28cqw;display:flex;align-items:center;isolation:isolate}
-.week-poster-hero h1{font-family:var(--font-display);font-size:9cqw;font-weight:800;letter-spacing:-.06em;line-height:1.02;margin:0}
-.week-poster-hero em{color:var(--accent-display,var(--accent-text));font-style:normal}
-.week-poster-hero p{font-size:3.6cqw;line-height:1.25;color:var(--muted);margin:2cqw 0 0}
-.week-poster-nex{position:absolute;right:-1cqw;top:0;width:34cqw;height:34cqw;z-index:-1}
+@font-face{font-family:'Unbounded Poster';src:url('/fonts/unbounded-poster.woff2') format('woff2');font-weight:800;font-display:swap} /* only the poster's own letters and digits */
+.week-poster{--font-display:'Unbounded Poster',var(--font);flex:none;--bg:#0e0f12;--text:#f2f3f5;--muted:#9aa0a8;--line:#24272c;position:relative;container-type:inline-size;isolation:isolate;width:min(100%,440px);aspect-ratio:9/16;overflow:hidden;border-radius:26px;background:var(--bg);color:var(--text);box-shadow:0 12px 40px -25px #000b}
+.week-poster-hall{position:absolute;inset:0 0 auto;aspect-ratio:9/10;z-index:-1;background:linear-gradient(color-mix(in srgb,var(--accent) 75%,#fff),color-mix(in srgb,var(--accent) 75%,#fff)),url('/images/nex/hall.webp') center/cover;background-blend-mode:multiply;mask:linear-gradient(90deg,#0002 20%,#0008 52%,#000 86%),linear-gradient(#000e 36%,#0007 64%,#0000 96%);mask-composite:intersect}
+.week-poster-brand{position:absolute;left:7.2cqw;top:22.4cqw;display:flex;align-items:center;gap:1.4cqw;font:800 3.2cqw/1.3 var(--font-display)}
+.week-poster-brand i{width:3.4cqw;height:1cqw;border-radius:4px;background:var(--accent)}
+.week-poster h1{position:absolute;left:7.2cqw;top:31.2cqw;margin:0;font:800 7.7cqw/9.75cqw var(--font-display);text-transform:uppercase}
+.week-poster h1 em{display:block;font-style:normal;color:var(--accent);text-shadow:0 0 2.4cqw color-mix(in srgb,var(--accent) 60%,transparent)}
+.week-poster time{position:absolute;left:7.2cqw;top:52.3cqw;display:flex;align-items:baseline;gap:1.7cqw;padding-left:1.3cqw;border-left:.5cqw solid var(--accent);font-size:2.8cqw;line-height:4.7cqw;font-weight:700;text-transform:uppercase}
+.week-poster time b{font:800 4.26cqw/4.7cqw var(--font-display)}
+.week-poster-nex{position:absolute;left:52.4cqw;top:25.5cqw;width:44cqw;height:44cqw}
 .week-poster-nex .day-mascot,.week-poster-nex .mascot-art,.week-poster-nex .mascot-figure{width:100%;height:100%;min-width:0;min-height:0;display:block;background:none;box-shadow:none;position:relative;margin:0;inset:auto;transform:none}
 .week-poster-nex img{width:100%;height:100%;object-fit:contain;filter:none}
-.week-poster-main{background:color-mix(in srgb,var(--card) 88%,transparent);border-radius:4cqw;padding:4cqw;display:flex;align-items:center;gap:4cqw}
-.week-poster-ring{width:27cqw;aspect-ratio:1;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) var(--recap-progress),var(--line) 0)}
-.week-poster-ring>div{height:85%;width:85%;border-radius:50%;background:var(--bg);display:grid;align-content:center;justify-items:center;line-height:1.15}
-.week-poster-ring b,.week-poster-metrics b{font-family:var(--font-display);font-weight:800;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums}
-.week-poster-ring b{font-size:10cqw;color:var(--accent-display,var(--accent-text))}
-.week-poster-ring small{font-size:3.4cqw;color:var(--muted);margin-top:1.5cqw}
-.week-poster-norm{min-width:0;flex:1}
-.week-poster-norm h2{font-size:4.9cqw;margin:0;font-weight:800;line-height:1.15}
-.week-poster-norm p{color:var(--muted);font-size:3.5cqw;line-height:1.2;margin:1cqw 0}
-.week-poster-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1.15cqw;margin-top:2.5cqw}
-.week-poster-days span{font-size:2.5cqw;display:grid;gap:1cqw;text-transform:uppercase;text-align:center;color:var(--muted);font-weight:600}
-.week-poster-days i{height:1.35cqw;border-radius:5px;background:var(--line)}
-.week-poster-days [data-status=logged] i{background:var(--muted)}
-.week-poster-days [data-status=norm] i{background:var(--accent)}
-.week-poster-metrics{display:grid;grid-template-columns:1fr 1fr;background:color-mix(in srgb,var(--card) 90%,transparent);padding:1.5cqw 4cqw;border-radius:4cqw}
-.week-poster-metrics>div{min-width:0;display:flex;flex-direction:column;gap:1.5cqw;padding:3.5cqw 0;min-height:20cqw}
-.week-poster-metrics>div:nth-child(even){padding-left:4cqw;border-left:1px solid var(--line)}
-.week-poster-metrics>div:nth-child(-n+2){border-bottom:1px solid var(--line)}
-.week-poster-metrics b{font-size:7.8cqw;color:var(--text)}
-.week-poster-metrics [data-accent] b{color:var(--accent-display,var(--accent-text))}
-.week-poster-metrics span{font-size:3.8cqw;font-weight:700}
-.week-poster-metrics small{font-size:3.1cqw;color:var(--muted);line-height:1.18}
-.week-poster-best{font-size:3.5cqw;color:var(--muted);margin:0;line-height:1.25}
-.week-poster-best b{display:block;color:var(--accent-text);font-size:2.8cqw;letter-spacing:.03em;text-transform:uppercase;margin-bottom:1cqw}
-.week-poster footer{font-size:2.55cqw;letter-spacing:.02em;color:var(--muted);font-weight:700;margin-top:auto}
+.week-poster-metrics{position:absolute;inset:69.6cqw 7.2cqw auto;display:grid;grid-template-columns:1fr 1fr;column-gap:6cqw}
+.week-poster-metrics>div,.week-poster-kcal{position:relative;border-top:.2cqw solid var(--line)}
+.week-poster-metrics>div{height:26.85cqw;padding-top:5.4cqw;display:flex;flex-direction:column;min-width:0}
+.week-poster-metrics>div::before,.week-poster-kcal::before{content:"";position:absolute;left:0;top:-.3cqw;width:5.2cqw;height:.4cqw;border-radius:2px;background:var(--text)}
+.week-poster-metrics [data-accent]::before{background:var(--accent)}
+.week-poster-metrics b{display:flex;align-items:center;gap:2cqw;font:800 9.6cqw/10cqw var(--font-display);white-space:nowrap}
+.week-poster-metrics b .icon{width:5.8cqw;height:5.8cqw;color:var(--accent);flex:none}
+.week-poster-metrics [data-accent] b{color:var(--accent);text-shadow:0 0 2.4cqw color-mix(in srgb,var(--accent) 60%,transparent)}
+.week-poster-metrics span{font-size:3.15cqw;line-height:4.3cqw;font-weight:700;margin-top:.6cqw}
+.week-poster-metrics small,.week-poster-kcal p{font-size:2.6cqw;line-height:3.6cqw;color:var(--muted)}
+.week-poster-kcal{position:absolute;inset:123.3cqw 7.2cqw auto;padding-top:2.9cqw}
+.week-poster-kcal h2{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 2.2cqw;font-size:3.15cqw;line-height:4cqw;font-weight:700}
+.week-poster-kcal em{font-style:normal;font-size:2.8cqw;color:var(--accent)}
+.week-poster-days{display:grid;grid-template-columns:repeat(7,1fr);gap:1.85cqw}
+.week-poster-days span{display:grid;gap:.8cqw;text-align:center;text-transform:uppercase;font-size:2.3cqw;line-height:3cqw;font-weight:700;color:var(--muted)}
+.week-poster-days i{position:relative;height:13.9cqw;border-radius:1.3cqw;overflow:hidden;background:#1b1d22}
+.week-poster-days u{position:absolute;inset:auto 0 0;border-radius:1.3cqw;background:#70747e}
+.week-poster-days [data-status=norm] u{background:var(--accent)}
+.week-poster-days s{position:absolute;inset-inline:0;height:.3cqw;background:var(--text)}
+.week-poster-kcal p{margin:1.6cqw 0 0;font-weight:600}
 .week-poster-controls{width:min(100%,440px);display:grid;gap:8px}
 .week-poster-motion{display:flex;justify-content:space-between;align-items:center;padding:8px 5px;font-size:14px;font-weight:700}
 .week-poster-motion>span{display:flex;align-items:center;gap:6px}

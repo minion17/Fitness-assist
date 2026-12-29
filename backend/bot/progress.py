@@ -67,8 +67,15 @@ async def sleep_line(session, user: User, since, until) -> str | None:
 
 
 async def period_poster(session, user: User, profile: Profile, since, until, word: str) -> partial:
-    """The period's poster: calories by day against the norm, and what the diary holds besides food."""
+    """The period's poster: calories by day against the norm, and what the diary holds besides food.
+    A week gets the tall poster people also post to stories."""
     from backend.api.stats import daily_series, targets
+
+    if word == "недели":
+        from backend.api.week_poster import collect
+        from backend.bot.week_poster import week_still
+
+        return partial(week_still, await collect(session, user, since, until), user.theme, user.accent)
 
     days = await daily_series(session, user, since, until)
     day_goals(targets(profile), profile, days)

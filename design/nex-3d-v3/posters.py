@@ -186,10 +186,53 @@ def news(N):
         stroke([p, p + d * .2], .033, mat('ray', hexc(COLORS['news']), .4, emit=1.6))
 
 
+def hall(N):
+    """The empty gym behind the weekly 9:16 poster (backend/bot/week_poster.py lays a separate, moving Nex over it).
+    Grey on purpose: the poster is tinted in the person's accent colour."""
+    for o in nex.sc.objects:
+        if o.type == 'MESH' and o.name.split('.')[0] not in ('floor', 'wall'): o.hide_render = True
+        if o.type == 'LIGHT': o.data.energy *= .22
+    steel, dark, rubber = mat('frame', hexc('3A3A3E'), .42, .7), mat('hole', hexc('0A0A0B'), .8), mat('rubber', hexc('232326'), .5, coat=.3)
+    chrome, lamp = mat('chrome', (.6, .6, .62), .22, .95), mat('lamp', hexc('FFFFFF'), .5, emit=16, coat=0)
+
+    def beam(x, y, z, w, d, h):
+        b = slab('beam', w, h, d, steel, .015); b.location = (x, y, z)
+
+    for x in (-.35, 1.45):        # the rack: four posts with holes, tied together
+        for y in (.9, 2.3):
+            beam(x, y, 1.75, .17, .17, 3.5)
+            for k in range(22):
+                h = S.cyl('hole', .03, .03, dark, bevel=.002); h.rotation_euler.x = math.pi / 2; h.location = (x, y - .09, .5 + k * .13)
+        beam(x, 1.6, 3.4, .14, 1.4, .14); beam(x, 1.6, .08, .17, 1.7, .16)
+    for y in (.9, 2.3): beam(.55, y, 3.42, 1.8, .14, .14)
+    pull = S.cyl('pull', .035, 1.8, chrome, 'X'); pull.location = (.55, .8, 3.18)
+    bar = [S.cyl('bar', .032, 3.9, chrome, 'X')]
+    for side in (-1, 1):
+        for x, rad, w in ((1.32, .56, .12), (1.46, .56, .12), (1.59, .40, .09), (1.69, .27, .07)):
+            q = S.cyl('disc', rad, w, rubber, 'X', .03); q.location.x = side * x; bar.append(q)
+        q = S.cyl('collar', .06, .1, chrome, 'X', .01); q.location.x = side * 1.78; bar.append(q)
+    S.put(S.group('bar', bar), (.55, .72, 1.95))
+    for z in (.42, .95):          # dumbbells on a stand by the wall
+        beam(-2.5, 3.3, z - .2, 2.5, .5, .06)
+        for k in range(7):
+            for off in (-.13, .13):
+                q = S.cyl('dumb', .16, .15, rubber, bevel=.03); q.rotation_euler.x = math.pi / 2; q.location = (-3.55 + k * .35, 3.2 + off, z)
+    for x in (-5.4, -3.6, -1.8, 0, 1.8, 3.6):  # panel joints on the wall
+        j = slab('joint', .025, 9, .02, dark, .005); j.location = (x, 4.18, 4)
+    t = S.cyl('tube', .05, 2.3, lamp, 'X', .02); S.put(t, (.35, .9, 4.35), (0, .0, .35))
+    case = slab('case', 2.5, .1, .2, dark, .02); S.put(case, (.35, .9, 4.45), (0, 0, .35))
+    light((.35, .9, 4.2), (.5, 1.6, 0), 420, 'FFFFFF', 1.8)
+    light((2.6, -.8, 3.6), (.6, 1.6, 1.4), 260, 'FFFFFF', 1.2)
+
+
 if __name__ == '__main__':
     args = [a for a in sys.argv[1:] if a != '--draft']; out = Path(args[0]); out.mkdir(parents=True, exist_ok=True); draft = '--draft' in sys.argv
-    for name in args[1:] or COLORS:
-        N = Nex(); room(COLORS[name]); globals()['list_' if name == 'list' else name](N)
+    for name in args[1:] or [*COLORS, 'hall']:
+        N = Nex(); room(COLORS.get(name, 'FFFFFF')); globals()['list_' if name == 'list' else name](N)
         N.frame_camera(-.7, 1.72, 5.6, .55); r = nex.sc.render; r.film_transparent = False
         nex.sc.cycles.samples = 12 if draft else 48
-        r.resolution_x, r.resolution_y = (400, 400) if draft else (1000, 1000); r.filepath = str(out / f'{name}.png'); bpy.ops.render.render(write_still=True)
+        r.resolution_x, r.resolution_y = (400, 400) if draft else (1000, 1000)
+        if name == 'hall':
+            c = N.cam; c.location = (-4.6, -7.2, 1.35); c.rotation_euler = (Vector((-.95, 1.2, 2.2)) - c.location).to_track_quat('-Z', 'Y').to_euler()
+            c.data.lens *= .86; r.resolution_x, r.resolution_y = (432, 480) if draft else (1080, 1200)
+        r.filepath = str(out / f'{name}.png'); bpy.ops.render.render(write_still=True)

@@ -3,7 +3,7 @@ with Nex on the right (rendered by design/nex-3d-v3/posters.py). A new notificat
 from functools import lru_cache
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 from backend.bot.cards import H, K, LINE, PANEL, W, Card, _icon, _italic, check, num, plural_days, wrap
 
@@ -19,14 +19,20 @@ NAMES = ("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")
 @lru_cache(maxsize=9)
 def _scene(name: str) -> Image.Image:
     im = Image.open(SCENES / f"{name}.jpg").convert("RGBA")
-    im = im.resize((round(im.width * H * K / im.height), H * K), Image.LANCZOS)
-    wide = 300 * K  # the wall melts into the card's background long before Nex: no edge between the numbers and the picture
-    ramp = Image.new("L", (wide, 1))
-    ramp.putdata([round(255 * (t := x / wide) * t * (3 - 2 * t)) for x in range(wide)])
+    im = im.resize((round(im.width * H * K / im.height), H * K), Image.LANCZOS).convert("RGB")
+    # The scene's light goes on to the card's left edge and slowly dies out there: no dark half next to a bright one.
+    left, melt = W * K - im.width, 340 * K
+    side = im.crop((0, 0, melt // 4, im.height)).resize((1, 24), Image.BOX).resize((W * K, H * K), Image.BICUBIC)
+    side = side.filter(ImageFilter.GaussianBlur(60 * K))
+    dark = Image.new("L", (W, 1))
+    dark.putdata([round(255 * min(1, .52 + .48 * x / (left / K + 90))) for x in range(W)])
+    card = ImageChops.multiply(side, Image.merge("RGB", [dark.resize(side.size, Image.BICUBIC)] * 3))
+    ramp = Image.new("L", (melt // K, 1))
+    ramp.putdata([round(255 * (t := x * K / melt) * t * (3 - 2 * t)) for x in range(melt // K)])
     mask = Image.new("L", im.size, 255)
-    mask.paste(ramp.resize((wide, im.height)), (0, 0))
-    im.putalpha(mask)
-    return im
+    mask.paste(ramp.resize((melt, im.height), Image.BICUBIC), (0, 0))
+    card.paste(im, (left, 0), mask)
+    return card
 
 
 def _pic(c: Card, kind: str, cx: int, cy: int, s: int, color: str = TEXT) -> None:
@@ -69,10 +75,7 @@ def _pic(c: Card, kind: str, cx: int, cy: int, s: int, color: str = TEXT) -> Non
 def base(scene: str, icon: str, title: str, word: str, right: str = "") -> Card:
     """Background, scene, header: an icon, a white line and a slanted coloured one."""
     c = Card("dark", COLORS[scene], glow=None)
-    bg = Image.linear_gradient("L").resize((W * K, H * K))
-    c.img = Image.composite(Image.new("RGB", c.img.size, "#13131d"), Image.new("RGB", c.img.size, "#0e101b"), bg)
-    im = _scene(scene)
-    c.img.paste(im, (W * K - im.width, 0), im)
+    c.img = _scene(scene).copy()
     c.d = ImageDraw.Draw(c.img)
     c.d.ellipse([55 * K, 47 * K, 77 * K, 69 * K], fill=COLORS[scene])
     c.text((91, 40), "Nextly", 27, TEXT, 700)

@@ -5,7 +5,8 @@ import { canStory, shareStory, saveWeekStory, type WeekStory } from './story'
 import { fmt, period, summarizeWeek, weekDay } from './weekRecapData'
 import { Mascot } from './Mascot'
 import { readMascotSkin, mascotImage } from './mascotSkins'
-import { Icon } from './icons'
+import { Icon, type IconName } from './icons'
+import { storedAccent } from './theme'
 import './weekRecapPoster.css'
 
 export default function WeekRecap({days,goal,streak,weightDelta,onClose}:{
@@ -19,7 +20,7 @@ export default function WeekRecap({days,goal,streak,weightDelta,onClose}:{
   const s=summarizeWeek(days,goal,streak,weightDelta)
   const end=days.at(-1)?.date
   const skin=readMascotSkin()
-  const title=period(days[0]?.date??'',end??'')
+  const [dates,month]=period(days[0]?.date??'',end??'')
   const theme=document.documentElement.dataset.theme
   const body:WeekStory={kind:'week',week_end:end,motion,skin:skin.id as WeekStory['skin'],theme:(theme==='green'||theme==='light'||theme==='dark')?theme:undefined}
   const full=days.length===7
@@ -34,28 +35,27 @@ export default function WeekRecap({days,goal,streak,weightDelta,onClose}:{
       setError(e instanceof Error?e.message:'Не удалось подготовить файл. Попробуй ещё раз.')
     } finally {locked.current=false;setBusy(null)}
   }
-  const metrics=[
-    {value:fmt(s.workouts,0),label:'Тренировок',note:'За 7 дней'},
-    {value:fmt(s.streak,0),label:'Дней подряд',note:'Серия активности'},
-    {value:fmt(s.water),label:'Л воды в среднем',note:s.waterDays?`По записям: ${s.waterDays} дн.`:'Нет записей'},
-    {value:(s.weightDelta!==null&&s.weightDelta>0?'+':'')+fmt(s.weightDelta),label:'Кг за неделю',note:s.weightDelta===null?'Нужны 2 замера':'Первый и последний замер'}
+  const metrics:{icon:IconName;value:string;label:string;note:string}[]=[
+    {icon:'dumbbell',value:fmt(s.workouts,0),label:'Тренировок',note:'За 7 дней'},
+    {icon:'flame',value:fmt(s.activeDays,0),label:'Ударных дней',note:s.streak?`Серия сейчас: ${s.streak} дн.`:'За 7 дней'},
+    {icon:'drop',value:fmt(s.water),label:'Л воды в среднем',note:s.waterDays?`По записям: ${s.waterDays} дн.`:'Нет записей'},
+    {icon:'scale',value:(s.weightDelta!==null&&s.weightDelta>0?'+':'')+fmt(s.weightDelta),label:'Кг за неделю',note:s.weightDelta===null?'Нужны 2 замера':'Первый и последний замер'}
   ]
+  const peak=Math.max(1,...days.map((d,i)=>Math.max(d.kcal,s.targets[i]*1.1)))
   return <div className="recap week-recap" role="dialog" aria-modal="true" aria-label="Итоги недели">
     <header className="week-recap-top"><span>Твой отчёт</span><button className="recap-close" aria-label="Закрыть" disabled={busy!==null} onClick={onClose}>✕</button></header>
-    <article className="week-poster" aria-label="Постер итогов недели">
-      <div className="week-poster-brand"><b><i/>NEXTLY</b><time>{title}</time></div>
-      <div className="week-poster-hero"><div><h1>Итоги<br/><em>недели</em></h1><p>Движение вперёд,<br/>шаг за шагом</p></div>
-        <div className="week-poster-nex">{motion?<Mascot skin={skin} decorative emotion="happy"/>:<img src={mascotImage(skin,"happy")} alt=""/>}</div>
-      </div>
-      <section className="week-poster-main">
-        <div className="week-poster-ring" style={{'--recap-progress':`${(s.norm??0)/Math.max(1,days.length)*100}%`} as React.CSSProperties}><div><b>{fmt(s.norm,0)}</b><small>из {days.length}</small></div></div>
-        <div className="week-poster-norm"><h2>Дней в норме</h2><p>калорий (±10%)</p><p>Питание: {s.foodDays} из {days.length}</p>
-          <div className="week-poster-days" aria-label="Питание по дням">{days.map((d,i)=><span key={d.date} data-status={s.statuses[i]} title={s.statuses[i]==='norm'?'В норме':s.statuses[i]==='logged'?'Есть запись':'Нет записи'}><i/>{weekDay(d.date)}</span>)}</div>
-        </div>
+    <article className="week-poster" style={theme==='light'?{'--accent':storedAccent()} as React.CSSProperties:undefined} aria-label="Постер итогов недели">
+      <div className="week-poster-hall" aria-hidden="true"/>
+      <div className="week-poster-brand"><i/>NEXTLY</div>
+      <h1>Итоги<em>недели</em></h1>
+      <time><b>{dates}</b>{month}</time>
+      <div className="week-poster-nex">{motion?<Mascot skin={skin} decorative emotion="happy"/>:<img src={mascotImage(skin,"happy")} alt=""/>}</div>
+      <section className="week-poster-metrics">{metrics.map((m,i)=><div key={m.label} data-accent={i===1||undefined}><b><Icon name={m.icon}/>{m.value}</b><span>{m.label}</span><small>{m.note}</small></div>)}</section>
+      <section className="week-poster-kcal"><h2>Калории по дням<em>{s.norm===null?'пока нет записей':`в норме ${s.norm} из ${days.length}`}</em></h2>
+        <div className="week-poster-days">{days.map((d,i)=><span key={d.date} data-status={s.statuses[i]} title={`${Math.round(d.kcal)} ккал`}>
+          <i><u style={{height:d.kcal?`max(19%, ${d.kcal/peak*100}%)`:0}}/>{s.targets[i]>0&&<s style={{bottom:`${s.targets[i]/peak*100}%`}}/>}</i>{weekDay(d.date)}</span>)}</div>
+        <p>{s.avgKcal===null?'Запиши еду, и здесь появится картина недели':`В среднем ${fmt(s.avgKcal,0)} ккал в день${s.best?` · ближе всего к норме ${weekDay(s.best.date)}`:''}`}</p>
       </section>
-      <section className="week-poster-metrics">{metrics.map((m,i)=><div key={m.label} data-accent={i===1||undefined}><b>{m.value}</b><span>{m.label}</span><small>{m.note}</small></div>)}</section>
-      {s.best?<p className="week-poster-best"><b>Ближе всего к норме</b>{weekDay(s.best.date)} · {fmt(s.best.kcal,0)} из {fmt(s.best.target!,0)} ккал</p>:<p className="week-poster-best">Каждая запись помогает видеть картину.</p>}
-      <footer>ДНЕВНИК / ТРЕНИРОВКИ / ПРОГРЕСС</footer>
     </article>
     <div className="week-poster-controls">
       <label className="week-poster-motion"><span><Icon name="sparkles" size={18}/> Живой Некс <small>{motion?'Видео MP4':'Постер PNG'}</small></span><input type="checkbox" checked={motion} onChange={e=>setMotion(e.target.checked)} disabled={busy!==null}/></label>

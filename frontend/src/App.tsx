@@ -24,7 +24,7 @@ import Confetti from './Confetti'
 import FirstSteps from './FirstSteps'
 import Quests, { type QuestWeek } from './Quests'
 import Faq, { FaqEntry } from './Faq'
-import Habits, { type Habit } from './Habits'
+import Habits, { habitReceipt, overlayHabitChecks, type Habit, type HabitReceipt } from './Habits'
 import HealthPreview from './HealthPreview'
 import { isLocalSleepDev } from './SleepDiary'
 import { markAppSleepPrompt } from './sleepPromptWindow'
@@ -81,7 +81,7 @@ type Bootstrap = {
     settings: ThemeSettings & { program_id: number | null; boost_until?: string | null; consent?: boolean; health_consent?: boolean; ai_consent?: boolean; documents?: boolean; documents_version?: string | null; privacy_url?: string | null } }
   food_day: FoodDay; water: Water; week: { streak: number; days: WeekDay[] }; workout_logs: WorkoutLog[]; measurements: Measurement[]
   achievements: { items: Achievement[]; new: Achievement[]; freezes: number }; ai: { enabled: boolean } | null
-  programs: Program[] | null; quests: QuestWeek | null; habits?: Habit[]
+  programs: Program[] | null; quests: QuestWeek | null; habits?: Habit[]; habit_reward_xp?:number
   yesterday?: { date: string; meals: Partial<Record<MealType, { kcal: number; items: number }>> }
   fasting?: FastingStatus; usual?: Usual | null // what Home would ask for right after (meal_type in the query)
   invites?: Invites
@@ -98,7 +98,7 @@ const localDay = () => new Date().toLocaleDateString('sv-SE')
 /** A kept answer from an earlier day still has the right profile, programs and history, but not today's food and water. */
 const fresh = (b: Bootstrap): Bootstrap => b.food_day.date === localDay() ? { ...b, quests: b.quests && { ...b.quests, xp_awarded: 0 } } : {
   ...b, food_day: { date: '', items: [], totals: { kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0 } }, water: { ml: 0, goal_ml: b.water.goal_ml }, yesterday: undefined,
-  habits: b.habits?.map((h) => ({ ...h, done: false })),
+  habits: b.habits?.map((h) => ({ ...h, done: false })), habit_reward_xp:0,
   quests: b.quests && { ...b.quests, xp_awarded: 0 },
 }
 const NEW_USER: Progress = { xp: 0, level: 1, level_xp: 0, level_xp_needed: 100 }
@@ -397,7 +397,8 @@ function NextlyApp() {
   const [yesterday, setYesterday] = useState(boot?.yesterday)
   const [faqOpen, setFaqOpen] = useState(false)
   const [habitsOpen, setHabitsOpen] = useState(() => new URLSearchParams(window.location.search).get('open') === 'habits')
-  const [habits, setHabits] = useState<Habit[]>(boot?.habits ?? [])
+  const [habits, setHabits] = useState<Habit[]>(()=>overlayHabitChecks(boot?.habits??[],localDay()))
+  const [habitRewardXp,setHabitRewardXp]=useState(boot?.habit_reward_xp??0)
   const [consent, setConsent] = useState<ConsentState | null>(boot ? consentOf(boot) : null)
   // the bot's Sunday summary opens the app with ?open=story: offer the week card for Stories (it needs a tap)
   const [storyOffer, setStoryOffer] = useState(() => new URLSearchParams(window.location.search).get('open') === 'story')
@@ -434,7 +435,7 @@ function NextlyApp() {
     // calories just came into the norm (90–110%) with this refresh: worth a cheer
     const goal = u.profile?.targets?.calories, before = kcalRef.current, now = b.food_day.totals.kcal
     kcalRef.current = now
-    setFoodDay(withOptimistic(b.food_day, localDay())); setWater(b.water); setQuests(b.quests); setYesterday(b.yesterday); setHabits(b.habits ?? [])
+    setFoodDay(withOptimistic(b.food_day, localDay())); setWater(b.water); setQuests(b.quests); setYesterday(b.yesterday); setHabits(overlayHabitChecks(b.habits??[],localDay(),owner));setHabitRewardXp(b.habit_reward_xp??0)
     if (b.fasting) primeFasting(b.fasting)
     if (b.invites) setInvites(b.invites)
     if ('usual' in b) { setUsual(b.usual ?? null); usualFor.current = b.food_day.items.length }
@@ -738,8 +739,10 @@ function NextlyApp() {
       const before=pending().map(j=>j.queueKey).join('|')
       const confirmed: {date:string;item:FoodItem}[]=[]
       const removed=new Set<string>()
+      let habitXp=0
       const n=await flush(async(path,init)=>{
         const r=await api<FoodItem>(path,init)
+        if(path.startsWith('/api/habits/')&&habitReceipt(r))habitXp+=r.xp_awarded-r.xp_revoked
         if(path==='/api/food-logs'){if(!r?.id)throw new Error('Нет подтверждения записи');if(r.product){const body=JSON.parse(String(init.body));confirmed.push({date:body.day??localDay(),item:r})}}
         if(path.startsWith('/api/food-logs/by-request/')&&init.method==='DELETE')removed.add(path.split('/').at(-1)!)
         return r
@@ -760,6 +763,8 @@ function NextlyApp() {
         await refreshJournal().catch(()=>{});if(foodDateRef.current)await loadPast(foodDateRef.current).catch(()=>{})
         if(refused)flash(`Не удалось обработать записей питания: ${refused}. Причины в Питании`)
         else if(refusedWater)flash(`Не удалось обработать записей воды: ${refusedWater}. Причины на Главной`)
+        else if(habitXp>0)celebrate(`Все привычки выполнены, +${habitXp} XP`)
+        else if(habitXp<0)flash(`Отметка привычки снята · −${-habitXp} XP`)
         else if(n)flash(`Отправлено записей: ${n}`)
       }
     }
@@ -848,10 +853,14 @@ function NextlyApp() {
     }
   }
 
-  function habitsChanged(list: Habit[]) {
-    if (list.length && list.every((h) => h.done) && !habits.every((h) => h.done)) celebrate('Все привычки на сегодня ✓')
-    setHabits(list)
-    api<{ streak: number; days: WeekDay[] }>('/api/week').then((wk) => wk && setWeek(wk)).catch(() => {}) // a tick can start today's streak
+  function habitsChanged(list: Habit[], receipt?:HabitReceipt) {
+    setHabits(receipt?overlayHabitChecks(list,localDay(),owner):list)
+    if(!receipt)return // optimistic tick: no XP toast or server refresh yet
+    setHabitRewardXp(receipt.reward_xp)
+    if(receipt.xp_awarded)celebrate(`Все привычки выполнены, +${receipt.xp_awarded} XP`)
+    if(receipt.xp_revoked)flash(`Дневная цель по привычкам не выполнена · −${receipt.xp_revoked} XP`)
+    if(receipt.xp_awarded||receipt.xp_revoked)void refreshJournal().catch(()=>{})
+    else api<{ streak: number; days: WeekDay[] }>('/api/week').then((wk) => wk && setWeek(wk)).catch(() => {})
   }
 
   function selectProgram(id: number | null, sync = true) {
@@ -976,7 +985,7 @@ function NextlyApp() {
           </div>)}
         </section>}
         {tab === 'home' && habitsOpen && canEdit && (
-          <Habits habits={habits} onChange={habitsChanged} onQueued={() => setQueued(pending().length)} onBack={() => setHabitsOpen(false)} />
+          <Habits habits={habits} rewardXp={habitRewardXp} onChange={habitsChanged} onQueued={() => setQueued(pending().length)} onBack={() => setHabitsOpen(false)} />
         )}
         {tab === 'profile' && faqOpen && <Faq onBack={() => { setFaqOpen(false); window.scrollTo(0, 0) }} />}
         {tab === 'home' && !(habitsOpen && canEdit) && <UpdateNotice />}

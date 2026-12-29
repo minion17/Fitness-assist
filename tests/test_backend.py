@@ -1276,7 +1276,7 @@ def test_bootstrap_has_the_whole_first_screen(client, seeded):
     h = new_user_headers()
     client.put("/api/profile", headers=h, json=PROFILE)
     b = client.post("/api/bootstrap", headers=h).json()
-    assert set(b) == {"auth", "food_day", "water", "week", "workout_logs", "measurements", "achievements", "ai", "programs", "quests", "yesterday", "habits", "fasting", "usual", "invites"}
+    assert set(b) == {"auth", "food_day", "water", "week", "workout_logs", "measurements", "achievements", "ai", "programs", "quests", "yesterday", "habits", "habit_reward_xp", "fasting", "usual", "invites"}
     assert b["yesterday"]["meals"] == {}
     assert b["auth"]["profile"] and len(b["quests"]["items"]) == 3 and b["programs"]
     assert client.post("/api/bootstrap", headers=h).headers.get("content-encoding") == "gzip"  # big JSON is compressed

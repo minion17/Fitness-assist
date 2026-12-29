@@ -2049,11 +2049,12 @@ async def bootstrap(meal_type: str | None = None, tg: dict = Depends(authenticat
                          "totals": {"kcal": 0, "protein_g": 0, "fat_g": 0, "carbs_g": 0}},
             "water": {"ml": 0, "goal_ml": 0}, "week": {"streak": 0, "days": []},
             "workout_logs": [], "measurements": [], "achievements": {"items": [], "new": [], "freezes": 0},
-            "ai": {"enabled": False}, "programs": [], "quests": None, "habits": [],
+            "ai": {"enabled": False}, "programs": [], "quests": None, "habits": [], "habit_reward_xp": 0,
             "usual": None, "invites": {"teams": 0, "challenges": 0, "duels": 0},
         }
     week_tasks = await quests(tg, session) if await session.get(Profile, user.id) else None
     me = await auth(tg, session)  # after the tasks: their XP is already in the level shown
+    habit_snapshot = await habit_list(session, await get_or_create_user(tg, session), with_xp=True)
     return {
         "auth": me,
         "food_day": await get_food_logs(None, tg, session),
@@ -2066,7 +2067,7 @@ async def bootstrap(meal_type: str | None = None, tg: dict = Depends(authenticat
         "programs": await list_programs(tg, session),
         "quests": week_tasks,
         "yesterday": await yesterday_meals(tg, session),
-        "habits": await habit_list(session, await get_or_create_user(tg, session)),
+        "habits": habit_snapshot["habits"], "habit_reward_xp": habit_snapshot["reward_xp"],
         # what Home asked for in two more requests right after this one
         "fasting": await get_fasting(tg, session),
         "usual": await usual_for(session, await get_or_create_user(tg, session), meal_type) if meal_type in MEALS else None,

@@ -535,7 +535,7 @@ test('habits: one tap ticks today, a server error puts it back', async () => {
   expect(screen.getByRole('heading', { name: 'Мои привычки' })).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: /Сон 8 часов/ }))
   expect(onChange).toHaveBeenNthCalledWith(1, [{ ...sleep, done: true }]) // instantly, before the server answers
-  expect(apiMock).toHaveBeenCalledWith('/api/habits/1/check', expect.objectContaining({ body: JSON.stringify({ done: true, day: new Date().toLocaleDateString('sv') }) }))
+  expect(apiMock).toHaveBeenCalledWith('/api/habits/1/check?with_xp=true', expect.objectContaining({ body: JSON.stringify({ done: true, day: new Date().toLocaleDateString('sv') }) }))
   await waitFor(() => expect(onChange).toHaveBeenLastCalledWith([{ ...sleep, done: true, streak: 4 }]))
 
   onChange.mockReset()
@@ -553,7 +553,23 @@ test('habits: one tap ticks today, a server error puts it back', async () => {
   fireEvent.click(screen.getByRole('button', { name: /Растяжка/ }))
   await waitFor(() => expect(onQueued).toHaveBeenCalled())
   expect(onChange).toHaveBeenCalledTimes(1) // only the instant tick, not taken back
-  expect(JSON.parse(localStorage.getItem('setly-offline-queue:731')!)[0].path).toBe('/api/habits/5/check')
+  expect(JSON.parse(localStorage.getItem('setly-offline-queue:731')!)[0].path).toBe('/api/habits/5/check?with_xp=true')
+})
+
+test('habits: XP is only announced from a confirmed server reward', async () => {
+  const habit: Habit = { id: 8, title: 'Чтение', emoji: '📖', done: false, streak: 0 }
+  const onChange = vi.fn()
+  localStorage.removeItem('setly-offline-queue:731')
+  let resolve!: (value: unknown) => void
+  apiMock.mockImplementationOnce(() => new Promise(r=>{resolve=r}))
+  const {rerender}=render(<Habits onBack={vi.fn()} habits={[habit]} onChange={onChange} rewardXp={0}/>)
+  fireEvent.click(screen.getByRole('button',{name:/Чтение/}))
+  expect(screen.queryByText(/начислено/i)).toBeNull()
+  const receipt={habits:[{...habit,done:true}],xp_awarded:20,xp_revoked:0,reward_xp:20,target_xp:20}
+  resolve(receipt)
+  await waitFor(()=>expect(onChange).toHaveBeenLastCalledWith(receipt.habits,receipt))
+  rerender(<Habits onBack={vi.fn()} habits={receipt.habits} onChange={onChange} rewardXp={20}/>)
+  expect(screen.getByText('Начислено +20 XP')).toBeTruthy()
 })
 
 test('habits: empty list offers to set them up with presets', async () => {
@@ -562,7 +578,7 @@ test('habits: empty list offers to set them up with presets', async () => {
   render(<Habits onBack={vi.fn()} habits={[]} onChange={onChange} />)
   fireEvent.click(screen.getByRole('button', { name: /Витамины/ }))
   await waitFor(() => expect(onChange).toHaveBeenCalled())
-  expect(apiMock).toHaveBeenCalledWith('/api/habits', expect.objectContaining({ body: JSON.stringify({ emoji: '💊', title: 'Витамины' }) }))
+  expect(apiMock).toHaveBeenCalledWith('/api/habits?with_xp=true', expect.objectContaining({ body: JSON.stringify({ emoji: '💊', title: 'Витамины' }) }))
 })
 
 

@@ -1,9 +1,11 @@
 // Home: the user's own daily checks (sleep, steps, no sweets...). One tap ticks today; a tick keeps the streak.
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api, postJson, tgUser } from './telegram'
 import { isSupplementHabitTitle, useHealthPreview } from './healthPreviewState'
 import './SupplementToday.css'
-import { enqueue, unreachable } from './offline'
+import { enqueue, pending, unreachable } from './offline'
+import {accountOwner} from './accountCache'
+import './HabitReward.css'
 import { Chevron } from './ui'
 import { Icon } from './icons'
 import { Mascot } from './Mascot'
@@ -13,13 +15,24 @@ import Faq from './Faq'
 
 export type Habit = { id: number; title: string; emoji: string; done: boolean; streak: number; remind_at?: string | null }
 
+export type HabitReceipt = {habits: Habit[]; xp_awarded: number; xp_revoked: number; reward_xp: number; target_xp: number}
+export function habitReceipt(value: unknown): value is HabitReceipt {
+  if(!value || typeof value!=='object')return false
+  const r=value as HabitReceipt
+  return Array.isArray(r.habits) && [r.xp_awarded,r.xp_revoked,r.reward_xp,r.target_xp].every(n=>Number.isSafeInteger(n)&&n>=0)
+}
+export function overlayHabitChecks(habits: Habit[], day: string, owner=accountOwner()): Habit[] {
+  const ticks=pending(owner).filter(j=>j.kind==='habit' && j.body?.day===day && typeof j.body.done==='boolean')
+  return habits.map(h=>{const last=[...ticks].reverse().find(j=>j.path.split('/')[3]===String(h.id));return last?{...h,done:last.body!.done as boolean}:h})
+}
+
 const PRESETS = [
   { emoji: '😴', title: 'Сон 8 часов' }, { emoji: '👟', title: '10 000 шагов' }, { emoji: '🍬', title: 'Без сладкого' },
   { emoji: '💊', title: 'Витамины' }, { emoji: '🧘', title: 'Растяжка' }, { emoji: '📖', title: 'Чтение 20 минут' },
 ]
 const MAX = 8
 
-export default function Habits({ habits, onChange, onQueued, onBack }: { onBack: () => void; habits: Habit[]; onChange: (list: Habit[]) => void; onQueued?: () => void }) {
+export default function Habits({ habits, onChange, onQueued, onBack, rewardXp=0 }: { onBack: () => void; habits: Habit[]; onChange: (list: Habit[], receipt?: HabitReceipt) => void; onQueued?: () => void; rewardXp?:number }) {
   const [editing, setEditing] = useState(false)
   const [changeHelp,setChangeHelp]=useState(false)
   const supplement=useHealthPreview(tgUser?.id)
@@ -36,27 +49,52 @@ export default function Habits({ habits, onChange, onQueued, onBack }: { onBack:
     return () => clearTimeout(t)
   }, [removed])
 
+  const locked=useRef(false)
+  const [busy,setBusy]=useState(false)
+  function applyReceipt(value:HabitReceipt|Habit[]|null) {
+    if(habitReceipt(value))onChange(value.habits,value)
+    else if(Array.isArray(value))onChange(value) // older server never confirms XP
+  }
   async function send(path: string, init: RequestInit) {
-    setError('')
+    if(locked.current)return false
+    const owner=accountOwner()
+    locked.current=true;setBusy(true);setError('')
     try {
-      const list = await api<Habit[]>(path, init)
-      if (list) onChange(list)
+      const result = await api<HabitReceipt|Habit[]>(path+'?with_xp=true', init)
+      if(accountOwner()!==owner)return false
+      applyReceipt(result)
       return true
     } catch (e) {
       setError(e instanceof Error && e.message ? e.message : 'Не получилось. Попробуй ещё раз.')
       return false
-    }
+    } finally {locked.current=false;setBusy(false)}
   }
 
-  function tick(h: Habit) {
+  async function tick(h: Habit) {
+    if(locked.current)return
+    const owner=accountOwner()
+    locked.current=true;setBusy(true);setError('')
     haptic('light')
-    onChange(habits.map((x) => (x.id === h.id ? { ...x, done: !h.done } : x))) // instant; the server answer replaces it
-    const body = { done: !h.done, day: new Date().toLocaleDateString('sv') } // the day it was ticked, even if sent tomorrow
-    api<Habit[]>(`/api/habits/${h.id}/check`, postJson(body)).then((list) => { if (list) onChange(list) }).catch((e) => {
-      if (!unreachable(e)) { onChange(habits); setError(e instanceof Error && e.message ? e.message : 'Не получилось. Попробуй ещё раз.'); return }
-      enqueue({ path: `/api/habits/${h.id}/check`, kind: 'habit', name: h.title, body }) // no network: the tick stays and goes out later
+    onChange(habits.map((x) => (x.id === h.id ? { ...x, done: !h.done } : x))) // instant; only the server can award
+    const body = { done: !h.done, day: new Date().toLocaleDateString('sv') }
+    const path = `/api/habits/${h.id}/check?with_xp=true`
+    const queue=()=>{
+      if(!enqueue({path,kind:'habit',name:h.title,body},owner)){
+        onChange(habits);setError('Не удалось сохранить отметку на устройстве. Попробуй ещё раз.');return
+      }
       onQueued?.()
-    })
+    }
+    try {
+      // Keep old offline checks ordered before later taps, especially an undo.
+      if(pending(owner).some(j=>j.kind==='habit')){queue();return}
+      const result=await api<HabitReceipt|Habit[]>(path,postJson(body))
+      if(accountOwner()!==owner)return
+      applyReceipt(result)
+    } catch(e) {
+      if(accountOwner()!==owner)return
+      if(!unreachable(e)){onChange(habits);setError(e instanceof Error && e.message ? e.message : 'Не получилось. Попробуй ещё раз.');return}
+      queue()
+    } finally {locked.current=false;setBusy(false)}
   }
 
   const add = async (emoji: string, t: string) => {
@@ -90,6 +128,10 @@ export default function Habits({ habits, onChange, onQueued, onBack }: { onBack:
           <span>Сегодня</span><b>{done} из {total}</b>
           <div aria-hidden="true">{Array.from({length:total},(_,i)=><i key={i} className={i < done ? 'lit' : undefined}/>)}</div>
         </div>}
+        {habits.length>0&&<div className="habit-reward" aria-live="polite">
+          <span>Опыт за все привычки</span>
+          <strong>{rewardXp>0&&habits.every(h=>h.done)?`Начислено +${rewardXp} XP`:'+20 XP'}</strong>
+        </div>}
       </section>
       <div className="card-head">
         <h2>{showEditor ? 'Выбери привычки' : 'На сегодня'}</h2>
@@ -102,7 +144,7 @@ export default function Habits({ habits, onChange, onQueued, onBack }: { onBack:
             <span className="supplement-habit-progress">{supplement.done}/{supplement.total}</span><span className="habit-tick" aria-hidden="true">{supplement.habitDone&&<Icon name="tick" size={18}/>}</span>
           </div>}
           {visibleHabits.map((h) => (
-            <button key={h.id} type="button" className="habit-task" aria-pressed={h.done} onClick={() => tick(h)}>
+            <button key={h.id} type="button" className="habit-task" aria-pressed={h.done} disabled={busy} onClick={() => tick(h)}>
               <span className="habit-symbol" aria-hidden="true">{h.emoji}</span>
               <span className="habit-title">{h.title}</span>
               {h.streak > 1 && <small aria-label={`Серия дней: ${h.streak}`}><Icon name="flame" size={16} />{h.streak}</small>}

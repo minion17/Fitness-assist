@@ -807,7 +807,8 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
         const weighted = usesWeight(e) && !bandAssisted(e)
         const skill = program.goal==='nextly_adaptive_v1' && supportSkill(e)
         const loadField = weighted || bandAssisted(e) || Boolean(skill)
-        const separateWeight=explicitAddedLoad(e)||(program.goal === "nextly_adaptive_v1"&&!bandAssisted(e)&&exerciseLoad(e)==="external")
+        // The validation can require a real external load in any program, not just adaptive plans.
+        const separateWeight=weighted&&!timed&&!skill
         // Priority movement prescriptions remain in the exercise information. Keep calibration/safety text here.
         const activeNote=hasExerciseGuide(e.name)?e.notes?.replace(/^Приоритетное движение:[^.]*\.?\s*/i, "").trim():e.notes?.trim()
         const activeRest = timer?.phase === 'rest' && (!list || timer.ei===ei) ? timer : null
@@ -911,13 +912,13 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
                       onChange={event=>update(ei,si,{assistance:event.target.value})} /><i>см</i></span>
                   </label>}
                 {separateWeight &&
-                  <label className="sub session-load-field"><span>{explicitAddedLoad(e)?'Доп. вес':'Рабочий вес'}</span>
+                  <label className="sub session-load-field"><span>{exerciseLoad(e)==='additional'?'Дополнительный вес':'Рабочий вес'}</span>
                     <span className="input-wrap"><input aria-label="Вес следующего подхода, кг" inputMode="decimal" placeholder="кг" value={s.weight}
                       onChange={event=>update(ei,si,{weight:event.target.value})} />
                     <i>кг</i></span>
                   </label>}
-                <button className="btn set-go" disabled={busy} onClick={() => saveSet(ei, si)} aria-label={`Отметить подход ${si + 1}: ${s.reps || '—'} ${timed ? 'с' : 'повт.'}${weighted && !separateWeight && !timed && s.weight && s.weight !== '0' ? ` × ${s.weight} кг` : ''}`}>
-                  <span>{s.reps || '—'} {timed ? 'секунд' : plural(Number(s.reps), 'повторение', 'повторения', 'повторений')}</span>{weighted && !separateWeight && s.weight && Number(s.weight.replace(',', '.')) > 0 && <small className="set-go-weight">{s.weight.replace('.', ',')} кг</small>}<span className="set-go-tick" aria-hidden="true">✓</span>
+                <button className="btn set-go" disabled={busy} onClick={() => saveSet(ei, si)} aria-label={`Отметить подход ${si + 1}: ${s.reps || '—'} ${timed ? 'с' : 'повт.'}`}>
+                  <span>{s.reps || '—'} {timed ? 'секунд' : plural(Number(s.reps), 'повторение', 'повторения', 'повторений')}</span><span className="set-go-tick" aria-hidden="true">✓</span>
                 </button>
               </div>
             )

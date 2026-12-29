@@ -14,7 +14,7 @@ from sqlalchemy import select
 
 from backend.api.daily import local_start, water_goal
 from backend.api.stats import today_targets
-from backend.bot import posters
+from backend.bot import posters, tidy
 from backend.core import clock
 from backend.database.db import SessionLocal
 from backend.database.models import DayCard, Profile, ReminderSettings, User, WaterIntake
@@ -79,7 +79,8 @@ async def refresh(bot, chat_id: int, create: bool = False) -> bool:
                         await bot.delete_message(chat_id, card.message_id)
                     except Exception:
                         log.info("old day card %s not deleted", card.message_id)
-            sent = await bot.send_photo(chat_id, photo, caption=text, parse_mode="HTML", reply_markup=markup, disable_notification=True)
+            with tidy.keep():
+                sent = await bot.send_photo(chat_id, photo, caption=text, parse_mode="HTML", reply_markup=markup, disable_notification=True)
             try:
                 await bot.pin_chat_message(chat_id, sent.message_id, disable_notification=True)
             except Exception:

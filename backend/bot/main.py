@@ -291,6 +291,8 @@ async def main() -> None:
     dp.message.outer_middleware(consent.gate)
     dp.callback_query.outer_middleware(consent.gate)
     dp.message.outer_middleware(quick_keyboard.middleware)
+    dp.message.outer_middleware(tidy.middleware)
+    dp.callback_query.outer_middleware(tidy.middleware)
     dp.include_router(groups.router)  # group chats only
     dp.include_router(router)
     dp.include_router(consent.router)
@@ -304,6 +306,7 @@ async def main() -> None:
     # Optional proxy for networks where api.telegram.org is blocked (http:// or socks5://).
     session = AiohttpSession(proxy=settings.bot_proxy) if settings.bot_proxy else None
     bot = Bot(settings.bot_token, session=session)
+    bot.session.middleware(tidy.Answers())
     bot.session.middleware(icons.Polish())  # every keyboard: stock emoji off the labels, our icons on (see icons.py)
 
     def reminder_keyboard() -> InlineKeyboardMarkup | None:

@@ -37,6 +37,7 @@ import ProgramBuilder, { type ExerciseOption, type ProgramDraft, type VerifiedTr
 import { advice, legacyWeightCarry, warmup } from './progression'
 import { trainingToday, type TrainingToday } from './trainingToday'
 import MuscleReadiness from './MuscleReadiness'
+import ProgramDays from './ProgramDays'
 import WorkoutImport from './WorkoutImport'
 import { Chevron, Sheet } from './ui'
 import { plural } from './plural'
@@ -360,6 +361,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   const next = nextDay(program, logs)
   const finishedCycle = program.cycle?.next_day_id === null
   if(extraView==='readiness'&&canEdit)return <MuscleReadiness upcoming={finishedCycle?[]:dayMuscles(next).primary} onBack={()=>{setExtraView(null);window.scrollTo(0,0)}}/>
+  if(extraView==='days'&&canEdit&&!finishedCycle&&program.days.length>1)return <ProgramDays title={programLabel(program).replace(/^Мой план · /,'')} days={program.days} nextId={next.id} onBack={()=>{setExtraView(null);window.scrollTo(0,0)}} onStart={day=>morph(()=>{setExtraView(null);setCoachOpen(false);setSession(day)})}/>
   return (
     <>
       <WorkoutSyncNotice />
@@ -420,23 +422,9 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
             <ExercisePlan exercise={guideExercise} />
             <ExerciseNote text={guideExercise.notes} />
           </Sheet>)}
-      {extraView && extraView!=='readiness' && <Sheet smooth title={extraView === 'days' ? 'Дни программы' : extraView === 'program-info' ? 'О программе' : extraView === 'schedule' ? 'График тренировок' : 'История тренировок'} onClose={() => {goalGate.close();setExtraView(null)}}>
+      {extraView && extraView!=='readiness' && extraView!=='days' && <Sheet smooth title={extraView === 'program-info' ? 'О программе' : extraView === 'schedule' ? 'График тренировок' : 'История тренировок'} onClose={() => {goalGate.close();setExtraView(null)}}>
       {extraView === 'program-info' && <ProgramPassport program={program} title={programLabel(program)} onGoal={checkContextGoal} goalBusy={goalGate.checking} goalError={goalGate.error||goalProfileError} onSchedule={canEdit&&program.is_personal&&program.cycle&&!finishedCycle?()=>setExtraView('schedule'):undefined}/>}
       {extraView === 'schedule' && <ScheduleEditor key={program.id} program={program} onSaved={updated=>onProgramsChange?.((programs??[]).map(p=>p.id===updated.id?updated:p))}/>}
-
-      {extraView === 'days' && canEdit && !finishedCycle && program.days.length > 1 && (
-        <section className="card">
-          <h2>Другие тренировки</h2><p className="sub">Следующая по плану: {next.day_name}. Здесь можно выбрать другой день.</p>
-          <div className="list">
-            {program.days.filter((d) => d.id !== next.id).map((d) => (
-              <button className="row row-btn" key={d.id} onClick={() => morph(() => {setExtraView(null);setCoachOpen(false);setSession(d)})}>
-                <div className="row-main"><div className="row-title">{d.day_name}</div><div className="row-sub">{d.exercises.length} {plural(d.exercises.length, 'упражнение', 'упражнения', 'упражнений')}</div></div>
-                <div className="row-end row-go">Начать</div>
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
 
       {extraView === 'history' && <section className="card">
         <div className="card-head"><h2>История</h2>{canEdit && !finishedCycle && <button className="link" onClick={() => setPast(next.id)}>+ Добавить тренировку</button>}</div>

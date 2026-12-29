@@ -57,3 +57,50 @@
 .week-poster-controls .btn{min-height:44px}
 .week-poster-next{padding:12px;color:var(--muted);font-size:14px;font-weight:700}
 @media(prefers-reduced-motion:reduce){.week-recap{animation:none}}
+
+/* The date is part of the typography; the chart is flush with the poster. */
+.week-poster-brand{justify-content:flex-start}
+.week-poster-hero{min-height:43cqw}
+.week-poster-title{position:relative;max-width:65%;z-index:1}
+.week-poster-title time{display:block;color:var(--text);font-size:clamp(11px,3.8cqw,17px);font-weight:700;line-height:1.28;margin-top:3cqw;font-variant-numeric:tabular-nums}
+.week-poster-nex{top:0;right:-2cqw;width:43cqw;height:43cqw;z-index:0}
+.week-poster-activity{padding:1cqw 0 2cqw;background:none;border:0;border-radius:0}
+.week-chart-heading{margin-bottom:3cqw}
+.week-chart-heading span{font-size:3.3cqw;color:var(--muted)}
+.week-chart{grid-template-columns:24% repeat(7,minmax(0,1fr));gap:2.4cqw 0.9cqw}
+.week-chart-label{font-size:clamp(9px,3cqw,13px)}
+.week-chart-label small{display:block;font-size:clamp(8px,2.5cqw,11px);font-weight:500;color:var(--muted);margin-top:.7cqw}
+.week-chart-workout,.week-chart-food{height:7cqw;background:none;border-radius:1.6cqw;font-size:clamp(8px,2.8cqw,12px);font-variant-numeric:tabular-nums}
+.week-chart-food[data-status=logged]{background:none;color:var(--text)}
+.week-chart-food[data-status=norm]{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.week-chart-water{height:9cqw;position:relative;border:0;isolation:isolate;align-items:flex-end}
+.week-chart-water i{width:7.8cqw;max-width:85%;border-radius:1.4cqw;opacity:.34}
+.week-chart-water b{font-size:clamp(8px,2.8cqw,12px);font-weight:800;position:absolute;inset:auto 0 1.2cqw;color:var(--text);font-variant-numeric:tabular-nums}
+.week-chart-water:not(:has(i[data-active])) b{color:var(--muted)}
+.week-poster-activity p{font-size:clamp(9px,2.8cqw,12px);margin:2cqw 0 0;text-align:right}
+.week-poster-metrics{padding:0 0 0;background:none;border-radius:0;gap:0 4cqw;margin-top:auto}
+.week-poster-metrics>div{min-height:24cqw;padding:4cqw 0;border-top:1px solid var(--line)}
+.week-poster-metrics>div:nth-child(even){padding-left:0;border-left:0}
+.week-poster-metrics>div:nth-child(-n+2){border-bottom:0}
+.week-poster-metrics small{font-size:3cqw}
+@keyframes week-enter{from{opacity:0;transform:translateY(9px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes week-nex-enter{from{opacity:0;transform:translateY(9px) scale(.93)}to{opacity:1;transform:none}}
+@keyframes week-bar-enter{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.week-poster[data-motion=on] .week-poster-nex{animation:week-nex-enter .28s ease-out both}
+.week-poster[data-motion=on] .week-poster-title{animation:week-enter .36s .32s cubic-bezier(.2,.8,.2,1) both}
+.week-poster[data-motion=on] .week-poster-activity{animation:week-enter .4s .82s cubic-bezier(.2,.8,.2,1) both}
+.week-poster[data-motion=on] .week-chart-water i{transform-origin:bottom;animation:week-bar-enter .45s 1s cubic-bezier(.2,.8,.2,1) both}
+.week-poster[data-motion=on] .week-poster-metrics>div{animation:week-enter .34s 1.34s cubic-bezier(.2,.8,.2,1) both}
+.week-poster[data-motion=on] .week-poster-metrics>div:nth-child(2){animation-delay:1.42s}
+.week-poster[data-motion=on] .week-poster-metrics>div:nth-child(3){animation-delay:1.5s}
+.week-poster[data-motion=on] .week-poster-metrics>div:nth-child(4){animation-delay:1.58s}
+@media(prefers-reduced-motion:reduce){.week-poster[data-motion=on] *{animation:none!important;transform:none}}
+.week-poster-title time{font-size:clamp(12px,4cqw,17px)}
+.week-chart{row-gap:2.8cqw}
+.week-chart-workout,.week-chart-food{height:8cqw;font-size:clamp(9px,3cqw,13px)}
+.week-chart-water{height:10cqw}
+.week-chart-water b{font-size:clamp(9px,3cqw,13px)}
+.week-poster-metrics{margin-top:0;flex:1;align-content:space-evenly}
+.week-poster-metrics>div{min-height:23cqw;padding:3.4cqw 0}
+.week-poster-metrics span{font-size:clamp(10px,4cqw,16px)}
+.week-poster-metrics small{font-size:clamp(9px,3.2cqw,13px)}

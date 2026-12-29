@@ -6,8 +6,8 @@ export const weekDay = (iso:string) => new Date(iso+'T12:00').toLocaleDateString
 export function period(start:string,end:string) {
   const a=new Date(start+'T12:00'), b=new Date(end+'T12:00')
   const month=(d:Date)=>d.toLocaleDateString('ru-RU',{month:'short'}).replace('.','')
-  return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth() ? `${a.getDate()}–${b.getDate()} ${month(b)} / ${b.getFullYear()}`
-    : `${a.getDate()} ${month(a)} — ${b.getDate()} ${month(b)} / ${b.getFullYear()}`
+  return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth() ? `${a.getDate()}–${b.getDate()} ${month(b)} ${b.getFullYear()}`
+    : `${a.getDate()} ${month(a)} — ${b.getDate()} ${month(b)} ${b.getFullYear()}`
 }
 
 export function summarizeWeek(days:WeekDay[],goal:number|null,streak:number,weightDelta:number|null) {

@@ -43,24 +43,28 @@ export default function WeekRecap({days,goal,streak,weightDelta,onClose}:{
   ]
   return <div className="recap week-recap" role="dialog" aria-modal="true" aria-label="Итоги недели">
     <header className="week-recap-top"><span>Твой отчёт</span><button className="recap-close" aria-label="Закрыть" disabled={busy!==null} onClick={onClose}>✕</button></header>
-    <article className="week-poster" aria-label="Постер итогов недели" data-skin={skin.id} style={{'--week-gym': `url("/images/week-posters/${skin.id}.webp")`} as React.CSSProperties}>
-      <div className="week-poster-brand"><b><i/>NEXTLY</b><time>{title}</time></div>
-      <div className="week-poster-hero"><div><h1>Итоги<br/><em>недели</em></h1><p>Движение вперёд,<br/>шаг за шагом</p></div>
+    <article className="week-poster" aria-label="Постер итогов недели" data-skin={skin.id} data-motion={motion?'on':'off'} style={{'--week-gym': `url("/images/week-posters/${skin.id}.webp")`} as React.CSSProperties}>
+      <div className="week-poster-brand"><b><i/>NEXTLY</b></div>
+      <div className="week-poster-hero"><div className="week-poster-title"><h1>Итоги<br/><em>недели</em></h1><time>{title}</time></div>
         <div className="week-poster-nex">{motion?<Mascot skin={skin} decorative emotion="happy"/>:<img src={mascotImage(skin,"happy")} alt=""/>}</div>
       </div>
       <section className="week-poster-activity" aria-label="Ритм недели">
         <div className="week-chart-heading"><h2>Ритм недели</h2><span>7 дней</span></div>
         <div className="week-chart" role="group" aria-label="Тренировки, вода и питание по дням">
           <span/>{days.map(d=><span className="week-chart-day" key={d.date}>{weekDay(d.date)}</span>)}
-          <span className="week-chart-label">Тренировки</span>{days.map(d=><span key={d.date+'-training'} className="week-chart-workout" data-active={d.workouts>0||undefined} aria-label={weekDay(d.date)+': '+d.workouts+' тренировок'}>{d.workouts||'·'}</span>)}
-          <span className="week-chart-label">Вода</span>{days.map(d=><span key={d.date+'-water'} className="week-chart-water" aria-label={weekDay(d.date)+': '+(d.water_ml?fmt(d.water_ml/1000)+' л':'нет записи')}><i style={{height:`${d.water_ml>0?Math.max(14,d.water_ml/maxWater*100):8}%`}} data-active={d.water_ml>0||undefined}/></span>)}
-          <span className="week-chart-label">Питание</span>{days.map((d,i)=><span key={d.date+'-food'} className="week-chart-food" data-status={s.statuses[i]} aria-label={weekDay(d.date)+': '+(s.statuses[i]==='norm'?'калории в норме':s.statuses[i]==='logged'?'есть запись':'нет записи')}>{s.statuses[i]==='norm'?'✓':s.statuses[i]==='logged'?'●':'·'}</span>)}
+          <span className="week-chart-label">Тренировки<small>кол-во</small></span>{days.map(d=><span key={d.date+'-training'} className="week-chart-workout" data-active={d.workouts>0||undefined} aria-label={weekDay(d.date)+': '+d.workouts+' тренировок'}>{d.workouts||'—'}</span>)}
+          <span className="week-chart-label">Вода<small>литры</small></span>{days.map(d=><span key={d.date+'-water'} className="week-chart-water" aria-label={weekDay(d.date)+': '+(d.water_ml?fmt(d.water_ml/1000)+' л':'нет записи')}><i style={{height:`${d.water_ml>0?Math.max(14,d.water_ml/maxWater*100):0}%`}} data-active={d.water_ml>0||undefined}/><b>{d.water_ml>0?fmt(d.water_ml/1000):'—'}</b></span>)}
+          <span className="week-chart-label">Калории<small>% цели</small></span>{days.map((d,i)=>{
+            const target=d.goal??goal
+            const pct=d.kcal>0&&target&&target>0?Math.round(d.kcal/target*100):null
+            return <span key={d.date+'-food'} className="week-chart-food" data-status={s.statuses[i]} aria-label={weekDay(d.date)+': '+(pct!==null?pct+'% цели':d.kcal>0?'записано, цель не задана':'нет записи')}>{pct!==null?pct+'%':d.kcal>0?'✓':'—'}</span>
+          })}
         </div>
-        <p>✓ питание в норме · пусто — нет записи</p>
+        <p>— нет записей{days.some(d=>d.kcal>0&&!(d.goal??goal))?' · ✓ записано без цели':''}</p>
       </section>
       <section className="week-poster-metrics">{metrics.map((m)=><div key={m.label} data-accent={m.value!=='—'||undefined}><b>{m.value}</b><span>{m.label}</span><small>{m.note}</small></div>)}</section>
 
-      <footer>ДНЕВНИК / ТРЕНИРОВКИ / ПРОГРЕСС</footer>
+
     </article>
     <div className="week-poster-controls">
       <label className="week-poster-motion"><span><Icon name="sparkles" size={18}/> Живой Некс <small>{motion?'Видео MP4':'Постер PNG'}</small></span><input type="checkbox" checked={motion} onChange={e=>setMotion(e.target.checked)} disabled={busy!==null}/></label>

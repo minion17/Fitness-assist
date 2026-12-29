@@ -96,5 +96,22 @@ def test_gym_background_survives_export_and_theme_changes():
 def test_activity_series_preserves_real_workout_water_and_food_per_day():
     s = sample()
     assert len(s["activity"]) == 7
-    assert s["activity"][1] == {"date": "2026-12-22", "workouts": 1, "water_ml": 2000, "food": "logged"}
-    assert s["activity"][0] == {"date": "2026-12-21", "workouts": 0, "water_ml": 0, "food": "empty"}
+    assert s["activity"][1] == {"date": "2026-12-22", "workouts": 1, "water_ml": 2000, "food": "logged", "food_pct": 28}
+    assert s["activity"][0] == {"date": "2026-12-21", "workouts": 0, "water_ml": 0, "food": "empty", "food_pct": None}
+
+
+def test_food_graph_reports_actual_percent_without_inventing_a_target():
+    s = summarize(rows([(600,2145,0,0),(743,2145,0,0),(1000,0,0,0),(0,2145,0,0)]+[(0,2145,0,0)]*3),0,[])
+    assert [r["food_pct"] for r in s["activity"]] == [28,35,None,None,None,None,None]
+
+
+def test_export_entrance_has_independent_monotonic_stages():
+    from backend.bot.week_poster import entrance_opacity
+    assert entrance_opacity(0.0) == (0,0,0,0)
+    assert entrance_opacity(.28)[0] == 1
+    assert entrance_opacity(.28)[1:] == (0,0,0)
+    assert entrance_opacity(.8)[1] == 1
+    assert entrance_opacity(.8)[2:] == (0,0)
+    assert entrance_opacity(1.25)[2] == 1
+    assert entrance_opacity(1.25)[3] == 0
+    assert entrance_opacity(2.0) == (1,1,1,1)

@@ -22,5 +22,6 @@ def summarize(rows: list[dict], streak: int, weights: list[float]) -> dict:
         "best": {"date": best["date"], "kcal": round(best["kcal"]), "goal": best["goal"]} if best else None,
         "statuses": ["norm" if r in good else "logged" if r in logged else "empty" for r in rows],
         "activity": [{"date": r["date"], "workouts": r["workouts"], "water_ml": r["water_ml"],
-                      "food": "norm" if r in good else "logged" if r in logged else "empty"} for r in rows],
+                      "food": "norm" if r in good else "logged" if r in logged else "empty",
+                      "food_pct": int(Decimal(str(r["kcal"] / r["goal"] * 100)).quantize(Decimal("1"), rounding=ROUND_HALF_UP)) if r in with_target else None} for r in rows],
     }

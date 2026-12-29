@@ -21,7 +21,7 @@ WEEKDAYS = ("ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ", "ВС")
 def period(s: dict) -> str:
     a, b = date.fromisoformat(s["start"]), date.fromisoformat(s["end"])
     return (f"{a.day}–{b.day} {MONTHS[b.month-1]}" if (a.year,a.month)==(b.year,b.month) else
-            f"{a.day} {MONTHS[a.month-1]} — {b.day} {MONTHS[b.month-1]}") + f"  /  {b.year}"
+            f"{a.day} {MONTHS[a.month-1]} — {b.day} {MONTHS[b.month-1]}") + f" {b.year}"
 
 
 def value(n) -> str:
@@ -67,7 +67,7 @@ def _neon(c: Card, xy, text: str, size: int, theme: str | None,
     c.text(xy,text,size,"accent_text",weight,family,anchor)
 
 
-def _art(s: dict, theme: str | None, accent: str | None, skin: str = "original") -> Card:
+def _art(s: dict, theme: str | None, accent: str | None, skin: str = "original", *, capture_base: bool = False) -> Card:
     c = Card(theme, accent, glow=None, size=(SW, SH))
     _gym_background(c, skin, theme)
     # Restrained accent halo and technical linework; story safe area y=240..1670.
@@ -81,57 +81,64 @@ def _art(s: dict, theme: str | None, accent: str | None, skin: str = "original")
                 fill=c.p["track"], width=2*K)
     c.d.rounded_rectangle((78*K,260*K,115*K,271*K),radius=5*K,fill=c.p["accent"])
     c.text((130,243),"NEXTLY",35,"text",800,"Unbounded")
-    date_label = period(s)
-    date_size = 35
-    while c.width(date_label,date_size,800) > 445 and date_size > 23:
-        date_size -= 1
-    date_left = 1002-c.width(date_label,date_size,800)-44
-    c.rect((date_left,231,1002,301),22,"card")
-    c.d.rounded_rectangle((round(date_left*K),231*K,1002*K,301*K),radius=22*K,outline=c.p["accent"],width=2*K)
-    c.text((980,247),date_label,date_size,"text",800,anchor="ra")
+    if capture_base:
+        c.entrance_base = c.img.copy()
     c.text((78,335),"ИТОГИ",83,"text",800,"Unbounded")
     _neon(c,(78,440),"НЕДЕЛИ",83,theme)
-    c.text((80,554),"Движение вперёд, шаг за шагом",31,"muted",600)
-    # Three independent activity lanes; no made-up combined score.
-    c.rect((78,658,1002,998),42,"card")
-    c.text((122,684),"Ритм недели",39,"text",800)
-    _neon(c,(958,698),"7 дней",28,theme,700,"Manrope",anchor="ra")
+    date_label=period(s)
+    date_size=38
+    while c.width(date_label,date_size,700)>560 and date_size>25:
+        date_size-=1
+    c.text((80,561),date_label,date_size,"text",700)
+    # Clean, unboxed graph; units are next to the row, not in a separate legend.
+    c.text((78,705),"Ритм недели",39,"text",800)
+    c.text((1002,715),"7 дней",28,"muted",700,anchor="ra")
     series=s["activity"]
     max_water=max(1,*(r["water_ml"] for r in series))
-    for label,y in (("Тренировки",786),("Вода",852),("Питание",920)):
-        c.text((122,y),label,27,"text",700)
+    for label,unit,y in (("Тренировки","кол-во",809),("Вода","литры",897),("Калории","% цели",990)):
+        c.text((78,y),label,27,"text",700)
+        c.text((78,y+37),unit,23,"muted",500)
     for i,r in enumerate(series):
-        x=372+i*90
-        c.text((x+34,750),WEEKDAYS[date.fromisoformat(r["date"]).weekday()],23,"muted",700,anchor="ma")
-        c.rect((x,784,x+68,831),14,"track")
+        x=322+i*96
+        cx=x+42
+        c.text((cx,771),WEEKDAYS[date.fromisoformat(r["date"]).weekday()],23,"muted",700,anchor="ma")
         if r["workouts"]>0:
-            _neon(c,(x+34,807),str(r["workouts"]),36,theme,800,"Manrope",anchor="mm")
+            c.rect((x+4,809,x+80,866),13,"track")
+            _neon(c,(cx,838),str(r["workouts"]),32,theme,800,"Manrope",anchor="mm")
         else:
-            c.text((x+34,807),"·",30,"muted",700,anchor="mm")
-        c.d.line((x*K,906*K,(x+68)*K,906*K),fill=c.p["track"],width=2*K)
+            c.text((cx,838),"—",27,"muted",600,anchor="mm")
         if r["water_ml"]>0:
-            h=max(8,round(56*r["water_ml"]/max_water))
-            c.rect((x+17,906-h,x+51,906),9,"water")
+            h=max(8,round(75*r["water_ml"]/max_water))
+            c.rect((x+11,964-h,x+73,964),12,"water_soft")
+            c.d.line(((x+18)*K, (964-h)*K,(x+66)*K,(964-h)*K),fill=c.p["water"],width=3*K)
+            c.text((cx,941),value(round(r["water_ml"]/1000,1)),28,"text",800,anchor="mm")
         else:
-            c.rect((x+24,901,x+44,906),2,"track")
-        c.rect((x,921,x+68,966),14,"track")
+            c.text((cx,941),"—",27,"muted",600,anchor="mm")
+        pct=r.get("food_pct")
+        shown=f"{pct}%" if pct is not None else "✓" if r["food"]!="empty" else "—"
         if r["food"]=="norm":
-            c.d.line(((x+18)*K,943*K,(x+30)*K,955*K,(x+51)*K,932*K),fill=c.p["accent_text"],width=5*K,joint="curve")
-        elif r["food"]=="logged":
-            c.d.ellipse(((x+24)*K,933*K,(x+44)*K,953*K),fill=c.p["muted"])
+            c.rect((x+1,993,x+83,1049),13,"track")
+        if pct is None and r["food"]!="empty":
+            c.d.line(((cx-13)*K,1019*K,(cx-2)*K,1031*K,(cx+18)*K,1007*K),fill=c.p["accent_text"],width=4*K,joint="curve")
         else:
-            c.d.ellipse(((x+31)*K,940*K,(x+37)*K,946*K),fill=c.p["muted"])
-    # Four metrics in a single quiet surface, with thin internal dividers.
-    c.rect((78,1036,1002,1466),42,"card")
-    c.d.line((540*K,1073*K,540*K,1429*K),fill=c.p["track"],width=2*K)
-    c.d.line((115*K,1251*K,965*K,1251*K),fill=c.p["track"],width=2*K)
+            size=26
+            while c.width(shown,size,700)>78 and size>18:
+                size-=1
+            c.text((cx,1021),shown,size,"accent_text" if r["food"]=="norm" else "text" if pct is not None else "muted",700,anchor="mm")
+    hint="— нет записей"
+    if any(r["food"]!="empty" and r.get("food_pct") is None for r in series):
+        hint += "   ·   записано без цели"
+    c.text((1002,1072),hint,23,"muted",500,anchor="ra")
+    # Open metric grid with restrained hairlines; no enclosing card or footer labels.
+    c.d.line((78*K,1150*K,1002*K,1150*K),fill=c.p["track"],width=2*K)
+    c.d.line((78*K,1388*K,1002*K,1388*K),fill=c.p["track"],width=2*K)
     weight=s["weight_delta"]
     weight_text=("+" if weight and weight>0 else "")+value(weight)
     metrics=((s["workouts"],"Тренировок","За 7 дней"),(s["streak"],"Дней подряд","Серия активности"),
              (s["water_l"],"Л воды в среднем",f"По записям: {s['water_days']} дн." if s["water_days"] else "Нет записей"),
              (weight_text,"Кг за неделю","Первый и последний замер" if weight is not None else "Нужны 2 замера"))
     for i,(val,label,note) in enumerate(metrics):
-        x=122+(i%2)*462;y=1065+(i//2)*215
+        x=78+(i%2)*495;y=1180+(i//2)*238
         shown=val if isinstance(val,str) else value(val)
         if shown == "—":
             c.text((x,y),shown,78,"muted",800,"Unbounded")
@@ -139,26 +146,46 @@ def _art(s: dict, theme: str | None, accent: str | None, skin: str = "original")
             _neon(c,(x,y),shown,78,theme)
         c.text((x,y+95),label,30,"text",700)
         c.text((x,y+143),note,25,"muted",500)
-    c.d.line((80*K,1535*K,91*K,1546*K,109*K,1525*K),fill=c.p["accent_text"],width=4*K,joint="curve")
-    c.text((122,1518),"питание в норме",27,"text",600)
-    c.d.ellipse((425*K,1530*K,440*K,1545*K),fill=c.p["muted"])
-    c.text((454,1518),"есть запись",27,"muted",600)
-    c.text((78,1630),"ДНЕВНИК  /  ТРЕНИРОВКИ  /  ПРОГРЕСС",24,"muted",700)
     return c
 
 
-def _mascot(base: Image.Image, frame: Image.Image, size: tuple[int,int]) -> Image.Image:
+def _mascot(base: Image.Image, frame: Image.Image, size: tuple[int,int], opacity: float = 1.0) -> Image.Image:
     out=base.copy()
     # Same placement in static and animated media, relative to 1080x1920.
     scale=size[0]/SW
-    side=round(350*scale)
+    side=round(400*scale)
     im=frame.convert("RGBA").resize((side,side),Image.LANCZOS)
-    out.paste(im,(round(650*scale),round(300*scale)),im)
+    if opacity < 1:
+        im.putalpha(im.getchannel("A").point(lambda x: round(x*opacity)))
+    out.paste(im,(round(608*scale),round(296*scale)),im)
+    return out
+
+
+def entrance_opacity(t: float) -> tuple[float,float,float,float]:
+    def ease(start: float, duration: float) -> float:
+        x=max(0.0,min(1.0,(t-start)/duration))
+        return 1-(1-x)**3
+    return ease(0,.27),ease(.32,.36),ease(.82,.40),ease(1.34,.42)
+
+
+def entrance_frame(base: Image.Image, final: Image.Image, t: float) -> Image.Image:
+    # Composite only the changed bands, once per frame. The decorative backdrop
+    # never flashes or moves; no repeated expensive text/gradient rendering.
+    _,title,chart,metrics=entrance_opacity(t)
+    out=base.copy()
+    ratio=base.width/SW
+    for a,b,alpha in ((312,680,title),(680,1135,chart),(1135,1690,metrics)):
+        box=(0,round(a*ratio),base.width,round(b*ratio))
+        if alpha>0:
+            crop=final.crop(box)
+            if alpha<1:
+                crop=Image.blend(base.crop(box),crop,alpha)
+            out.paste(crop,box[:2])
     return out
 
 
 def render_week(s: dict, theme: str|None, accent: str|None, skin: str="original", motion: bool=False) -> tuple[bytes,str]:
-    c=_art(s,theme,accent,skin)
+    c=_art(s,theme,accent,skin,capture_base=motion)
     folder=NEX_ART/SKINS.get(skin,"white")
     still_path=folder/"happy-still.webp"
     animated_path=folder/"happy.webp"
@@ -168,16 +195,19 @@ def render_week(s: dict, theme: str|None, accent: str|None, skin: str="original"
     if motion and shutil.which("ffmpeg"):
         try:
             size=(720,1280)
-            base=c.img.resize(size,Image.LANCZOS)
+            final=c.img.resize(size,Image.LANCZOS)
+            base=c.entrance_base.resize(size,Image.LANCZOS)
             with Image.open(animated_path) as animation, TemporaryDirectory(prefix="nextly-week-") as directory:
                 if animation.n_frames < 2:
                     raise ValueError("mascot wave has no animation")
                 tmp=Path(directory)
-                # Existing wave is 2.6 s / 78 frames. Sample to 24 fps; keep actual image motion.
-                frames=62
+                # First reveal the actual waving Nex; then the title, graph and numbers.
+                # Hold the finished poster for reading before the video ends.
+                frames=96
                 for i in range(frames):
-                    animation.seek(min(animation.n_frames-1,round(i*(animation.n_frames-1)/(frames-1))))
-                    _mascot(base,animation,size).save(tmp/f"{i:03d}.jpg",quality=92)
+                    t=i/24
+                    animation.seek(min(animation.n_frames-1,round(min(t/2.6,1)*(animation.n_frames-1))))
+                    _mascot(entrance_frame(base,final,t),animation,size,entrance_opacity(t)[0]).save(tmp/f"{i:03d}.jpg",quality=92)
                 out=tmp/"poster.mp4"
                 subprocess.run(["ffmpeg","-nostdin","-v","error","-framerate","24","-i",str(tmp/"%03d.jpg"),
                                 "-c:v","libx264","-pix_fmt","yuv420p","-preset","veryfast","-crf","22",

@@ -5,7 +5,7 @@ import { mascotImage, readMascotSkin } from './mascotSkins'
 import { Icon } from './icons'
 import { Chevron } from './ui'
 import { NexInsight } from './NexNote'
-import { createWorkoutCard, downloadWorkoutCard, workoutCaption, workoutMetrics, workoutCompletion, type WorkoutResult } from './workoutShare'
+import { createWorkoutCard, downloadWorkoutCard, workoutCaption, workoutMetrics, workoutCompletion, workoutPresentationTitle, type WorkoutResult } from './workoutShare'
 
 export default function WorkoutSummary({ result, records, effort, recovery, onExit, celebrate=false }: {
   result: WorkoutResult; records: string[]; effort?: ReactNode; recovery?: string; onExit: () => void; celebrate?: boolean
@@ -44,6 +44,7 @@ export default function WorkoutSummary({ result, records, effort, recovery, onEx
     } finally { setSharing(false) }
   }
   const progress=workoutCompletion(result)
+  const presented=workoutPresentationTitle(result.title)
   const metrics=workoutMetrics(result)
   const date=new Date(result.completedAt)
   const dateLabel=date.toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'}).replace('.', '').replace(' г.','')
@@ -55,7 +56,7 @@ export default function WorkoutSummary({ result, records, effort, recovery, onEx
       <header className="workout-result-head">
         <div><h1>Итоги <em>тренировки</em></h1>
           <time className="workout-poster-date" dateTime={result.completedAt}><b>{day}</b>{' '}<span>{rest.join(' ')}</span></time>
-          <p className="sub workout-program-title">{result.title}</p>
+          <p className="workout-program-title" title={result.title}>{presented.day&&<span className="workout-day-tag">{presented.day}</span>}<strong>{presented.name}</strong></p>
         </div>
         <Mascot emotion="workout-done" progress={100} skin={skin} />
       </header>

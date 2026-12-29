@@ -82,3 +82,11 @@
 .workout-summary-page .workout-poster-enter .workout-summary-grid>div:nth-child(2){animation-delay:.75s}
 @keyframes workout-reveal{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.workout-summary-page .workout-poster-enter :is(.day-mascot,.workout-result-head>div,.workout-result-progress,.workout-summary-grid>div){animation:none!important}}
+
+
+/* Light finish is a deliberate elevated graphite-tinted glass surface, not
+   the same pale background as the page. Stronger art on the mascot side. */
+[data-theme=light] .workout-summary-page .workout-poster{background:radial-gradient(ellipse at 86% 22%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 58%),linear-gradient(180deg,transparent 25%,#e1e5eb55 54%,#e1e5eb 100%),linear-gradient(90deg,#e1e5ebf5,#e1e5eba8 60%,#e1e5eb55),var(--workout-gym) center/cover no-repeat,#e1e5eb;box-shadow:0 12px 30px -20px #34444f60;outline:1px solid #cbd2dc;outline-offset:-1px}
+.workout-summary-page .workout-program-title{display:flex;flex-direction:column;align-items:flex-start;gap:4px;color:var(--poster-ink);font-weight:750;margin:15px 0 0}
+.workout-summary-page .workout-day-tag{font-size:clamp(10px,2.9cqw,14px);line-height:1.15;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--poster-accent)}
+.workout-summary-page .workout-program-title strong{font:800 clamp(16px,5.1cqw,28px)/1.2 var(--font-display);letter-spacing:-.02em;color:var(--poster-ink);overflow-wrap:anywhere}

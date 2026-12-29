@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import WorkoutSummary from './WorkoutSummary'
-import { createWorkoutCard, downloadWorkoutCard, resultFromHistory, workoutCaption, workoutMetrics, type WorkoutResult } from './workoutShare'
+import { createWorkoutCard, downloadWorkoutCard, resultFromHistory, workoutCaption, workoutMetrics, workoutPresentationTitle, type WorkoutResult } from './workoutShare'
 
 vi.mock('./workoutShare', async original => ({ ...await original<typeof import('./workoutShare')>(), createWorkoutCard: vi.fn(), downloadWorkoutCard: vi.fn() }))
 const result: WorkoutResult = { title: 'День 1: Всё тело', completedAt: '2026-12-12T10:00:00Z', minutes: 35, sets: 2, plannedSets: 3, tonnage: 0, xp: 50,
@@ -82,4 +82,15 @@ test('historical poster does not invent a completion rail',()=>{
   const view=render(<WorkoutSummary result={past} records={[]} onExit={()=>{}}/>)
   expect(screen.queryByRole('progressbar',{name:'Выполнено подходов'})).toBeNull()
   expect(view.container.querySelector('.workout-result-progress')).toBeTruthy()
+})
+
+test('poster presents a compact readable Russian workout name without deleting the original title',()=>{
+  const title='День 3: Legs (Ноги, Пресс) · Тяни-Толкай-Ноги (PPL)'
+  expect(workoutPresentationTitle(title)).toEqual({day:'День 3',name:'Ноги, пресс'})
+  expect(workoutPresentationTitle('День 1: Всё тело')).toEqual({day:'День 1',name:'Всё тело'})
+  expect(workoutPresentationTitle('Моя тренировка · Спина')).toEqual({day:null,name:'Моя тренировка · Спина'})
+  render(<WorkoutSummary result={{...result,title}} records={[]} onExit={()=>{}}/>)
+  expect(screen.getByText('Ноги, пресс')).toBeTruthy()
+  expect(screen.getByText('День 3')).toBeTruthy()
+  expect(workoutCaption({...result,title})).toContain(title)
 })

@@ -17,6 +17,15 @@ export function workoutMetrics(result: WorkoutResult) {
         : { value: fmt(seconds), label: 'сек работы' },
   ]
 }
+/** Display the actual workout, not the database's concatenated day/program name. */
+export function workoutPresentationTitle(title: string): {day:string|null;name:string} {
+  const match=title.match(/^(День\s+\d+)\s*:\s*(.+)$/iu)
+  if(!match)return {day:null,name:title}
+  const day=match[1]
+  const known=match[2].match(/^(?:Push|Pull|Legs)\s*\(([^()]+)\)(?:\s*·.*)?$/i)
+  const name=known?known[1].replace(/,\s*([А-ЯЁ])/gu,(_,letter:string)=>', '+letter.toLowerCase()):match[2]
+  return {day,name}
+}
 export function workoutCompletion(result: WorkoutResult) {
   const planned = result.plannedSets != null && result.plannedSets > 0 ? result.plannedSets : null
   return { planned, percent: planned!==null ? Math.max(0,Math.min(100,result.sets/planned*100)) : null,
@@ -42,14 +51,14 @@ export async function createWorkoutCard(result: WorkoutResult, mascotSrc: string
   const text=style.getPropertyValue('--text').trim()||(light?'#252934':'#f4f4f8'),
     muted=style.getPropertyValue('--muted').trim()||(light?'#626a78':'#b7bac8'),
     accent=style.getPropertyValue('--accent-text').trim()||'#ff8a5b',
-    bg=style.getPropertyValue('--bg').trim()||(light?'#f4f5f8':'#101119')
+    bg=light?'#e1e5eb':style.getPropertyValue('--bg').trim()||'#101119'
   ctx.fillStyle=bg;ctx.fillRect(0,0,W,H)
   if(background){
     const scale=Math.max(W/background.width,H/background.height)
-    ctx.save();ctx.globalAlpha=light ? .24 : .8
+    ctx.save();ctx.globalAlpha=light ? .58 : .8
     ctx.drawImage(background,(W-background.width*scale)/2,(H-background.height*scale)/2,background.width*scale,background.height*scale);ctx.restore()
   }
-  const bgHex=light?'#f3f4f7':root.dataset.theme==='green'?'#0e1510':'#101119'
+  const bgHex=light?'#e1e5eb':root.dataset.theme==='green'?'#0e1510':'#101119'
   const shade=ctx.createLinearGradient(0,0,W,0)
   shade.addColorStop(0,bgHex);shade.addColorStop(.55,bgHex+'70');shade.addColorStop(1,bgHex+'18')
   ctx.fillStyle=shade;ctx.fillRect(0,0,W,H)
@@ -66,18 +75,18 @@ export async function createWorkoutCard(result: WorkoutResult, mascotSrc: string
     while(size>20){ctx.font=`${weight} ${size}px "Onest Variable", Onest, sans-serif`;if(ctx.measureText(content).width<=maxWidth)break;size-=2}
     write(content,x,y,size,ink,weight)
   }
-  const wrap=(content:string,x:number,y:number,width:number,size:number)=>{
-    ctx.font=`600 ${size}px "Onest Variable", Onest, sans-serif`
+  const wrap=(content:string,x:number,y:number,width:number,size:number,ink=text,weight=750)=>{
+    ctx.font=`${weight} ${size}px "Onest Variable", Onest, sans-serif`
     let line='',row=0
     for(const word of content.split(/\s+/)){
       const candidate=line?`${line} ${word}`:word
       if(ctx.measureText(candidate).width>width&&line){
-        if(row===1){while(ctx.measureText(line+'…').width>width&&line.length)line=line.slice(0,-1);write(line+'…',x,y+row*size*1.35,size,muted,600);return}
-        write(line,x,y+row*size*1.35,size,muted,600);row++;line=word
+        if(row===1){while(ctx.measureText(line+'…').width>width&&line.length)line=line.slice(0,-1);write(line+'…',x,y+row*size*1.35,size,ink,weight);return}
+        write(line,x,y+row*size*1.35,size,ink,weight);row++;line=word
       }else line=candidate
     }
     if(ctx.measureText(line).width>width){while(ctx.measureText(line+'…').width>width&&line.length)line=line.slice(0,-1);line+='…'}
-    write(line,x,y+row*size*1.35,size,muted,600)
+    write(line,x,y+row*size*1.35,size,ink,weight)
   }
   const rule=(x:number,y:number,w:number,highlight=false)=>{
     ctx.save();ctx.globalAlpha=.18;ctx.fillStyle=text;ctx.fillRect(x,y,w,2);ctx.restore()
@@ -103,7 +112,9 @@ export async function createWorkoutCard(result: WorkoutResult, mascotSrc: string
   ctx.fillStyle=accent;ctx.fillRect(68,421,5,50)
   write(dd,86,466,52,text,800);ctx.font='800 52px "Onest Variable", Onest, sans-serif'
   write(mm,86+ctx.measureText(dd).width+18,465,32,text,650)
-  wrap(result.title,68,533,545,33)
+  const presented=workoutPresentationTitle(result.title)
+  if(presented.day){write(presented.day.toUpperCase(),68,524,27,accent,800);wrap(presented.name,68,577,510,37)}
+  else wrap(presented.name,68,546,525,37)
   const progress=workoutCompletion(result)
   rule(68,690,944,true)
   icon('check',68,730,40);write('Выполнено подходов',124,762,34,text,700)

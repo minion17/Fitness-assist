@@ -31,6 +31,7 @@ it('real locked and changed group snapshots are stable fixtures for server verif
  const locked=reshuffle(input,changed,new Set([`${d}:${changed.days[d].meals[m].meal}`]))
  expect(locked.days[d].meals[m].ingredients).toEqual(changed.days[d].meals[m].ingredients)
  const moved=retime(input,changed,[1.025,.95,1.025])
+ for(const day of plan.days)for(const meal of day.meals)expect(meal.instructions).toBe(RECIPES.find(r=>r.id===meal.id)?.instructions)
  const cases=[{input,plan},{input,plan:changed},{input,plan:locked},{input:moved.input,plan:moved.plan}].map(x=>JSON.parse(JSON.stringify(x)))
  const fixture=resolve(import.meta.dirname,'../../tests/fixtures/meal_recipe_mutations.json')
  if(process.env.NEXTLY_EXPORT_RECIPE_CONTRACT==='1')writeFileSync(fixture,JSON.stringify(cases)+'\n')

@@ -89,6 +89,29 @@ class RecipeMetadataContract(unittest.TestCase):
         for case in cases:
             validate_catalog_snapshot(case["plan"],case["input"])
 
+    def test_exact_previous_instruction_hashes_are_compatible_but_not_forged_edits(self):
+        from hashlib import sha256
+        from backend.core.meal_snapshot import _previous_instruction_hashes, _recipe_contract
+        previous = _previous_instruction_hashes()
+        current = _recipe_contract()["recipes"]
+        changed = []
+        for case in self.cases:
+            for day in case["plan"]["days"]:
+                for meal in day["meals"]:
+                    rid = meal["id"]
+                    h = sha256(meal["instructions"].encode()).hexdigest()
+                    if h != current[rid]["instructionsHash"]:
+                        self.assertIn(h, previous[rid])
+                        changed.append((case, rid))
+            validate_catalog_snapshot(case["plan"], case["input"])
+        self.assertTrue(changed)
+        case, rid = changed[0]
+        candidate = copy.deepcopy(case)
+        meal = next(m for day in candidate["plan"]["days"] for m in day["meals"] if m["id"] == rid)
+        meal["instructions"] += "!"
+        with self.assertRaises(ValueError):
+            validate_catalog_snapshot(candidate["plan"], candidate["input"])
+
     def test_reject_false_instructions_and_pack_metadata(self):
         case=copy.deepcopy(self.cases[0])
         case["plan"]["days"][0]["meals"][0]["instructions"]="Другая инструкция"

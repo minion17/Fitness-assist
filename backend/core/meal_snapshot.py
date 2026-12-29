@@ -29,6 +29,14 @@ def _recipe_contract():
     return json.loads((CONTENT / "recipes" / "meal_recipe_contract.json").read_text())
 
 
+@lru_cache(maxsize=1)
+def _previous_instruction_hashes():
+    # Editorial-only versions from the actual preceding catalog. Existing
+    # saved menus and cached clients retain exact previous approved text,
+    # never arbitrary client-supplied instructions.
+    return json.loads((CONTENT / "recipes" / "meal_recipe_previous_hashes.json").read_text())
+
+
 def _number(value):
     return type(value) in (float,int) and isfinite(value)
 
@@ -157,7 +165,7 @@ def validate_catalog_snapshot(plan, inputs):
             _assert(reference["meal"]==slot or slot in ("lunch","dinner") and reference["meal"]=="main" or shared_main)
             _assert(meal.get("name")==reference["name"] and type(meal.get("minutes")) is int and meal["minutes"]==reference["minutes"])
             instructions=meal.get("instructions")
-            _assert(isinstance(instructions,str) and sha256(instructions.encode()).hexdigest()==reference["instructionsHash"])
+            _assert(isinstance(instructions,str) and sha256(instructions.encode()).hexdigest() in {reference["instructionsHash"], *_previous_instruction_hashes().get(rid, [])})
             _assert(not quick or reference["minutes"]<=30)
             _assert(kitchen is None or all(any(a in kitchen for a in options) for options in reference["needs"]))
             group=None

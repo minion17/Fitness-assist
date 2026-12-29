@@ -13,7 +13,7 @@
         "berries",
         "yogurt"
       ],
-      "instructionsHash": "ee6109130b331c99ec4e0a0f31944c3159ecccf6ef2b0fdce6b98440026471ab"
+      "instructionsHash": "74f2cf8ef8246baa5684c9adb654aebb357a95b239306e998dab532b01e9dbe9"
     },
     "shakshuka": {
       "name": "Шакшука с тостом",
@@ -29,7 +29,7 @@
         "oil",
         "bread"
       ],
-      "instructionsHash": "2ee271a18a67ee5f6e09171284f75bb89bd2a6b2a6e41632dff3edcff824ce41"
+      "instructionsHash": "59a0ae5ff2f6918dd5efe54d5b14342c80bcf928ad6b15633c60c9ed821bec81"
     },
     "millet-pumpkin": {
       "name": "Пшённая каша на молоке с тыквой",
@@ -162,7 +162,7 @@
         "tomatoPaste",
         "oil"
       ],
-      "instructionsHash": "6f72848fa406e611aeee21e4ea165f5621ed5a7fb1b57f8789582f62c63d361a"
+      "instructionsHash": "d8ce4c198c673356ace816f0acc1a3b49d20dd417fc708dd61385909e43b435e"
     },
     "beef-goulash": {
       "name": "Гуляш из говядины с гречкой",
@@ -213,7 +213,7 @@
         "onion",
         "oil"
       ],
-      "instructionsHash": "1fca9017cdae36d2c1cae0b2ffdce15825537eb1cb3defd765dc7d9208c72bfa"
+      "instructionsHash": "517bf1144913a2340ba12aac398804ecc35e37981154d9c1234a98802e883d24"
     },
     "chickpea-curry": {
       "name": "Карри из нута с томатами и рисом басмати",
@@ -259,7 +259,7 @@
         "rawCarrot",
         "oil"
       ],
-      "instructionsHash": "e60df873219f8a6b296f474121c0124e19e5c8e47e96a008a0b38b0b9488b92d"
+      "instructionsHash": "f5c05bca0c044b05d08ad6b363aaa0f0df7bf5e977b4ba50bc27a23d9bb503eb"
     },
     "mujadara": {
       "name": "Муджадара — рис с чечевицей и золотистым луком",
@@ -291,7 +291,7 @@
         "onion",
         "rawCarrot"
       ],
-      "instructionsHash": "059d3a33796cd6489e25e1998247788905e3e041d730083cad7a0f44fc8e56fc"
+      "instructionsHash": "08b248de7ef85aa72b5bba598119ccae37784f39d5889512a4aa40686222ad96"
     },
     "chicken-noodle-soup": {
       "name": "Куриный суп с лапшой и морковью",
@@ -306,7 +306,7 @@
         "oil",
         "bread"
       ],
-      "instructionsHash": "27b07682629be23bcbd34d68677ba89174a63e7a9ea3b93396e7f399c0ecbe8b"
+      "instructionsHash": "7597c8da0872adf28e4de1b91dbb363746f363a65833da5a03b5d915d161ae24"
     },
     "fish-chowder": {
       "name": "Рыбный суп с картофелем и укропом",
@@ -322,7 +322,7 @@
         "oil",
         "bread"
       ],
-      "instructionsHash": "781378efb74076464b036bc37cf71eb216584b6f0047f361822fc506400b8184"
+      "instructionsHash": "dc2f11f28917357ad89cfa6c0abe750cc1d07b0a0c943c8f5afa4ab922fb5687"
     },
     "tuna-pasta": {
       "name": "Паста с тунцом в томатном соусе",
@@ -337,7 +337,7 @@
         "garlic",
         "oil"
       ],
-      "instructionsHash": "2d585827391860afd17d398ed29f037e20c779149dedbb599d23446034b6d27a"
+      "instructionsHash": "c2ed14d5707f74ed1f016baba7f7745abfc38aa6d5f92ff2f016db6fda9d80d3"
     },
     "lazy-cabbage-rolls": {
       "name": "Ленивые голубцы в томатном соусе",
@@ -356,7 +356,7 @@
         "tomatoPaste",
         "oil"
       ],
-      "instructionsHash": "6c8ef99a35be0f7896d6919ea236abe9267cfe57ffc1aff8bf1e4eb08927674a"
+      "instructionsHash": "1f686b51c0e4c4893cf0614fb73bc91d91ffe31162119c8372337efad042bf05"
     },
     "chicken-stroganoff": {
       "name": "Курица по-строгановски с картофельным пюре",
@@ -384,7 +384,7 @@
         "apple",
         "banana"
       ],
-      "instructionsHash": "b5c737505aa7067a1dd8e788288e830b95ba64864a4a3ff8cd23e7ae7113646c"
+      "instructionsHash": "569a07ef73aa52c115d2f91012f1666a713a5dee0d56c4a622870b1f387b3264"
     },
     "curd-banana": {
       "name": "Творог с фруктами",
@@ -409,7 +409,7 @@
         "tomato",
         "oil"
       ],
-      "instructionsHash": "c1523bd03f83cb0c2d5074f0eee3617a6c13e5570677b244ebb6bd821626fb89"
+      "instructionsHash": "5db61ee07f647fe20cceb3c9120187e832e4c009fb10764e067407d3d85b9fdd"
     },
     "chicken-rice": {
       "name": "Курица с рисом",
@@ -422,7 +422,7 @@
         "tomato",
         "oil"
       ],
-      "instructionsHash": "8a9e033aac550df671bcbcef148ed02708a055445a98719e80ccc55c2b5b9b75"
+      "instructionsHash": "03fc2eb4f72f362a6adfcab69fd293cebc78036c394ffda8d3849061bc76f0d2"
     },
     "fish-rice": {
       "name": "Минтай с рисом",
@@ -435,7 +435,7 @@
         "cucumber",
         "oil"
       ],
-      "instructionsHash": "511c94446a8e890c23e8ed2d36fe098c35cb0fbfd3fc041d193c5174dc8466d4"
+      "instructionsHash": "20c0b7fba8aee03487bef07f07bab65aad263113013205ec970ca94e549c828f"
     },
     "turkey-potato": {
       "name": "Индейка с картофелем",
@@ -448,7 +448,7 @@
         "cucumber",
         "oil"
       ],
-      "instructionsHash": "f599127147f2d756c978532e4ae331b41829e391fc7a8b6ae8fb579465c43dfc"
+      "instructionsHash": "2c3af34f6fe2cc86b6d06f9ad89b6a8f35aaebe662f3413c7a10c796c587da07"
     },
     "chicken-broccoli": {
       "name": "Курица с брокколи",
@@ -461,7 +461,7 @@
         "potato",
         "oil"
       ],
-      "instructionsHash": "007146cc81006df2ecf86fdf39cd1e9e42fd78120e3467576969ebcda9a24be8"
+      "instructionsHash": "97b518e4cf6ca271ed003e71e7fc5300cacb4bfd4eec7452aee41a32209775a9"
     },
     "fish-potato": {
       "name": "Треска с картофелем",
@@ -474,7 +474,7 @@
         "tomato",
         "oil"
       ],
-      "instructionsHash": "79c343a6043a516c8d72a8c923cf1f4305db6d6b46972982bf5fa7e99ed6459f"
+      "instructionsHash": "23a5b6a98ea58530b51632115574b78729e20db63b79c5487d985f23dfbd4077"
     },
     "turkey-rice": {
       "name": "Индейка с рисом",
@@ -487,7 +487,7 @@
         "broccoli",
         "oil"
       ],
-      "instructionsHash": "6c314d89f699ae5d713e544481138841e40efd24608530e48897e8b40585ec63"
+      "instructionsHash": "25b58ae8a5317928c24229552ec765573f4dca5ee3676cb444b3fa31dac79204"
     },
     "cod-broccoli": {
       "name": "Треска с брокколи и рисом",
@@ -500,7 +500,7 @@
         "broccoli",
         "oil"
       ],
-      "instructionsHash": "4133e99a9fcac1d7cecca2887334be107a823743adfe83ebc09b966091f7e432"
+      "instructionsHash": "8cd890b74a6884ee7078780a72edac3b58ff25de2b73e02632ce9bfda271b828"
     },
     "oats-banana-peanut": {
       "name": "Овсянка с бананом и арахисом",
@@ -512,7 +512,7 @@
         "banana",
         "peanut"
       ],
-      "instructionsHash": "060dd64cc90498c8c3c7bde7e2af8f5faa5a9282e3f43947a7204d579a196179"
+      "instructionsHash": "298fbe04d1e174673527a3a796261c8218344ef86dcd84842a122d47bdeacfec"
     },
     "chicken-buckwheat": {
       "name": "Курица с гречкой и морковью",
@@ -525,7 +525,7 @@
         "carrot",
         "oil"
       ],
-      "instructionsHash": "9dc789e33c21ce10f050ba6dc8c4939ab11a5a1f77d9e0da21badd3b150bc196"
+      "instructionsHash": "b4ccca3b98053fadfbfe0c74d140d91a9bc23498bd4db12c1e867e5867521294"
     },
     "buckwheat-apple-peanut": {
       "name": "Гречка с яблоком и арахисом",
@@ -538,7 +538,7 @@
         "peanut",
         "honey"
       ],
-      "instructionsHash": "4a7bf3a80c32ca5bb27e47dd4f85ec79770583a2aa5a7cac5cca4dd05df03653"
+      "instructionsHash": "857f7dfb0379e1375d4b76563df2f284c2dcaf05232dadda9e60e876e019c20b"
     },
     "oats-apple-peanut": {
       "name": "Овсянка с яблоком и арахисом",
@@ -550,7 +550,7 @@
         "apple",
         "peanut"
       ],
-      "instructionsHash": "6c3570a2d245cfbc93422dd94e2389dc021d84bf08cd1a85d6823a7bd3b15c81"
+      "instructionsHash": "eb8211df036c041af270c6995d9e704042b7d88a1544ecb337e563c86ba5257c"
     },
     "curd-apple-peanut": {
       "name": "Творог с яблоком и арахисом",
@@ -576,7 +576,7 @@
         "tomato",
         "oil"
       ],
-      "instructionsHash": "1896a39294aeba0a3b25d115edbc1358882ef62c0b75117ed8e58a91297d022d"
+      "instructionsHash": "e3b3254d5c5037732a332f5a1d281162bab4c5e3f0ce32474797882d5a31dc39"
     },
     "buckwheat-vegetables-peanut": {
       "name": "Гречка с брокколи, морковью и арахисом",
@@ -590,7 +590,7 @@
         "peanut",
         "oil"
       ],
-      "instructionsHash": "975bdd4124aba551a0ab16bda4fe9d84a2ae6883685a2534456c5b962597b517"
+      "instructionsHash": "54bccf46ab6038593270dc0ed953e31c9bab3ce6f0faeb19b73c16d3fe290848"
     },
     "chicken-potato-salad": {
       "name": "Курица с картофелем и огурцом",
@@ -603,7 +603,7 @@
         "cucumber",
         "oil"
       ],
-      "instructionsHash": "793027a691636c6353b681d75fdd47bb87e63c67c3b18c1bc6708cec495d2dc4"
+      "instructionsHash": "c6c407a923c4f8087b4337942ced578938d0c1f990891993965b1d77f55e344e"
     },
     "cod-potato-carrot": {
       "name": "Треска с картофелем и морковью",
@@ -616,7 +616,7 @@
         "carrot",
         "oil"
       ],
-      "instructionsHash": "ad7ba55893c3a7b7c631090a5c5606ac60a14663bb786683c8b6703929a98417"
+      "instructionsHash": "c6798323a20f1b4e25004882070bb1172fdfb0a084c6538891dedb4f03a3c907"
     },
     "curd-potato-tomato": {
       "name": "Картофель с творогом и помидорами",
@@ -630,7 +630,7 @@
         "dill",
         "oil"
       ],
-      "instructionsHash": "766cca7201798103e765a58d5e034ea3b9a95ee7f1a5e685745200340a2b885d"
+      "instructionsHash": "1468225da25f04abdc7176f59facf092046c1c90e4f40969187e20cd219117ab"
     },
     "egg-broccoli": {
       "name": "Яйца с брокколи и картофелем",
@@ -643,7 +643,7 @@
         "potato",
         "oil"
       ],
-      "instructionsHash": "d518e36ad3eb650c98dbfeeb541d33c3630c108b4039e8daaa7568dc17b87b80"
+      "instructionsHash": "0503cd02d2000b85bab47c9ab0e8efa8bcd8936d08e3c9e19cdb9e61c4660ab2"
     },
     "egg-potato-cucumber": {
       "name": "Картофельный салат с яйцом и огурцом",
@@ -657,7 +657,7 @@
         "sourCream",
         "dill"
       ],
-      "instructionsHash": "961078e4248090f7bd241172a4132c859ba5c0b28562b45676757575cd870570"
+      "instructionsHash": "9858dadb6fd6b19bbf35bd4c21238b310dbeaba21067ec9679abebfa12acbf09"
     },
     "egg-rice": {
       "name": "Рис с яйцами и помидорами",
@@ -670,7 +670,7 @@
         "tomato",
         "oil"
       ],
-      "instructionsHash": "19884ad47079480d7482604e1bb2fb1a3726063b6cf1aa2eb4d6a652fd61e76d"
+      "instructionsHash": "4e3a83b697d1cd09572c84ef0a8c5bdc6d0d709fab9296fa31f1ec46153e0cef"
     },
     "fish-buckwheat": {
       "name": "Минтай с гречкой и брокколи",
@@ -683,7 +683,7 @@
         "broccoli",
         "oil"
       ],
-      "instructionsHash": "b9f99f475cc7a7829a3a0bd9c14d449a11a991a5e9b57c5ac235e13f8681a147"
+      "instructionsHash": "6c17b4fdc09d7f176e098f6cdf508252209bf925effc0eb0880a5edfb8da502f"
     },
     "rice-broccoli-peanut": {
       "name": "Рис с овощами и арахисом",
@@ -697,7 +697,7 @@
         "peanut",
         "oil"
       ],
-      "instructionsHash": "2e3e7473f7a81d16a29af1a477a765b1b3ed747e4708281016ae31a729a01cd5"
+      "instructionsHash": "27ea206ee223068061162ce7d97c73799a29265050affb117d252eb52d0f35d5"
     },
     "turkey-buckwheat": {
       "name": "Индейка с гречкой и огурцом",
@@ -710,7 +710,7 @@
         "cucumber",
         "oil"
       ],
-      "instructionsHash": "99d114a6184fcf23ac5a9df22d215730eca20efbf38f1e8c7a89553b67eacebc"
+      "instructionsHash": "2417b19d3d325404cb0687709f8923f519b10d81fe447c3eb5895519e8f4614a"
     },
     "tofu-buckwheat": {
       "name": "Тофу с гречкой и брокколи",
@@ -724,7 +724,7 @@
         "oil",
         "garlic"
       ],
-      "instructionsHash": "6aabad492cdda99cc884560ddf8ebd3c7a3f2443cee3875cebe9ff285490bfe2"
+      "instructionsHash": "aabbb6d6c089f390fb80f9d93dd2211234b81e45281cfb83a7f0ceb0759ef59b"
     },
     "tofu-rice": {
       "name": "Жареный тофу с рисом, перцем и морковью",
@@ -738,7 +738,7 @@
         "rawCarrot",
         "oil"
       ],
-      "instructionsHash": "f422f1b723dfa97e45e43272878aed5b15063380a3bbc47a8497100a3f1a5c99"
+      "instructionsHash": "85bf885101771e879189e92db7f3025b3479470834aa4414881083ff43ab3526"
     },
     "yogurt-berries": {
       "name": "Греческий йогурт с ягодами и орехами",
@@ -750,7 +750,7 @@
         "berries",
         "walnut"
       ],
-      "instructionsHash": "2e1e351654539eaeb756003d9d9689a807830bc547c1944d41345d43a0eba146"
+      "instructionsHash": "169f5d1ab4aba611798265457418d2d8f75894b89de043f2fec4eb5460ddca32"
     },
     "kefir-banana": {
       "name": "Кефир с бананом",
@@ -761,7 +761,7 @@
         "kefir",
         "banana"
       ],
-      "instructionsHash": "44e239a43e1591bd36ba76aea4f947dcc1a4726ec80f57d35f0626364d2751e3"
+      "instructionsHash": "ccb7ea75c871bb94c51abd357da98f711746a3acfddc2bff579746c50ec18a64"
     },
     "cheese-sandwich": {
       "name": "Бутерброд с сыром и огурцом",
@@ -784,7 +784,7 @@
         "apple",
         "peanut"
       ],
-      "instructionsHash": "c0f28c1b078a616e955f6a4711c94387b94b63e42c67487d75ddbb5ab58f6522"
+      "instructionsHash": "16b912bcc9a31939d801b348a92c6e197a357ccb160ec19f73e13ef42501db57"
     },
     "hummus-crispbread": {
       "name": "Хумус с хлебцами и огурцом",
@@ -796,7 +796,7 @@
         "crispbread",
         "cucumber"
       ],
-      "instructionsHash": "05b82e7338038b82848fd5db28a831efb0edd12ced822cd95e1b954bc87984a6"
+      "instructionsHash": "aeb92add01a38bf5d8b3027a4c429944ccce9fca51eb4d563406dfe2794fc5aa"
     },
     "curd-honey": {
       "name": "Творог с мёдом и орехами",
@@ -808,7 +808,7 @@
         "honey",
         "walnut"
       ],
-      "instructionsHash": "560ccf7a3314f24826d2bf8454ae3b033a8285d4edb2f0c9a45108375aa824ff"
+      "instructionsHash": "8f279276a83494273a19816922412f82cff98c31293c83b13197c7cdf9504c5c"
     },
     "peanut-crispbread": {
       "name": "Хлебцы с арахисовой пастой и бананом",
@@ -832,7 +832,7 @@
         "cucumber",
         "bread"
       ],
-      "instructionsHash": "c31f729e64b0ec3963d55cb61895552902023fef43e3f2304b00a1149bb4c43d"
+      "instructionsHash": "2c166563e6f91cec24a9161e3879f99d0276b8487655353d127196ff97b66c3b"
     },
     "tofu-scramble": {
       "name": "Скрэмбл из тофу с помидорами и тостом",
@@ -904,7 +904,7 @@
         "sourCream",
         "oil"
       ],
-      "instructionsHash": "f3dc6584f45c5ab3f540e67edea7a1f681d4b11f55395a72d9e6e10e6bb2fc01"
+      "instructionsHash": "2042b386fa225c212662cf8bfaf5c0bf2d52254c78d43576f18b7e9760eba127"
     },
     "lentil-egg": {
       "name": "Красная чечевица с яйцом и жареным луком",
@@ -918,7 +918,7 @@
         "tomato",
         "oil"
       ],
-      "instructionsHash": "2d71d61771a42db2e0778623850a53dbe64aa9ce145660486afe223878de9f59"
+      "instructionsHash": "f87160ed3958b01347c3d2303f6d6913fe011fec2c61655264e38eeed1bbb0d9"
     },
     "chicken-lentils": {
       "name": "Курица с зелёной чечевицей и морковью",
@@ -932,7 +932,7 @@
         "onion",
         "oil"
       ],
-      "instructionsHash": "40437c98f36ff441e3649e451a56d0c4239ff54e8efcfe610a9228eae6793c11"
+      "instructionsHash": "633dfc6ddb0cea9dc95e2f57c3b832d87ca005ff13065b180c61224287c54d80"
     },
     "edamame": {
       "name": "Эдамаме с солью",
@@ -942,7 +942,7 @@
       "ingredients": [
         "edamame"
       ],
-      "instructionsHash": "e4309be08b710692c6944f837d48de26abb65d12f50ab89c8e4d299ea0aefe05"
+      "instructionsHash": "9337625ef0cb7dff06a4d8e352daa792f881646cfc36f278b8dad89fd22b6889"
     },
     "soy-banana": {
       "name": "Соевое молоко с бананом и арахисом",
@@ -985,7 +985,7 @@
         "berries",
         "honey"
       ],
-      "instructionsHash": "7a7ec02469a383437199d828e95b5932bd485d5c34268008943f96b8938c0c41"
+      "instructionsHash": "a17931c6f2cf31a7eda503b70c080409d52d26cc381b0552c862baf5b6319d48"
     },
     "soy-protein-shake": {
       "name": "Протеиновый коктейль на соевом молоке с бананом",
@@ -1014,7 +1014,7 @@
         "soyProtein",
         "berries"
       ],
-      "instructionsHash": "b4aca9f749c8ab00b0f359f34dceca5e1d757d1bd3015479441184951de92d8e"
+      "instructionsHash": "64e8609bae389469eb5a784fe7408e906c6588ffdad159d41d994d1bf5d75c91"
     },
     "mung-tofu": {
       "name": "Маш с тофу и овощами",
@@ -1054,7 +1054,7 @@
         "proteinBar",
         "apple"
       ],
-      "instructionsHash": "79ab4af2b4311a88dc24377c418747c38fb8952d5ec2f639cc8a7b8922e5b4e4"
+      "instructionsHash": "2d8ed4ad62dab25f572fa5ac432854f0d68b68413620b3271740ef83a2fcf4f6"
     },
     "protein-pudding-berries": {
       "name": "Протеиновый пудинг с ягодами",
@@ -1065,7 +1065,7 @@
         "proteinPudding",
         "berries"
       ],
-      "instructionsHash": "1b18f229de7a0ffe503064c9ff9bc6ca91516c952e8b51361dfd1da86c9547b9"
+      "instructionsHash": "a2c2535ce2861a316a5b3838f9c6e76daf9a2ee1f49828067f50c62788f0bf3a"
     },
     "protein-yogurt-walnut": {
       "name": "Высокобелковый йогурт с грецким орехом",
@@ -1087,7 +1087,7 @@
         "proteinBar",
         "kefir"
       ],
-      "instructionsHash": "affab680b135c26465e43712b0233dae05cc766c2d998decf42d19dd8a77b02f"
+      "instructionsHash": "6c75f1a71dfb42ae51a54a6b281acf3d311b8d3e7df41757be72cc00ed5deb87"
     },
     "curd-protein-pudding": {
       "name": "Творог с протеиновым пудингом",
@@ -1098,7 +1098,7 @@
         "curd",
         "proteinPudding"
       ],
-      "instructionsHash": "eba2395d8f445c31dae68ab61d915b51911237d724ed3622d0c1552d8922b76d"
+      "instructionsHash": "8beef46fae9034ac7da0423c0193c298b0f95f23b9e02249e4c969993a7cd224"
     },
     "protein-yogurt-oats": {
       "name": "Овсянка с высокобелковым йогуртом и бананом",
@@ -1136,7 +1136,7 @@
         "irbitYogurt",
         "banana"
       ],
-      "instructionsHash": "779039a164ad3844826d8fc14dbdeec00c6a3518aac4021b6222f5f3cd8df7b3"
+      "instructionsHash": "77163224ca657562f7c2bb95d5e2dc6f37c4391598c7717dd078e536523ee4da"
     },
     "irbit-overnight-oats": {
       "name": "Ленивая овсянка на йогурте с коллагеном и ягодами",
@@ -1159,7 +1159,7 @@
         "proteinCurd",
         "berries"
       ],
-      "instructionsHash": "c733356a234dad59bc482863b3f66d1404c455bf2f67f31d1545f9d779282ba0"
+      "instructionsHash": "9316fa713516e8e63cf1389aa4b2b960b626426858ba482ad8ccaab20af1a64b"
     },
     "protein-curd-crispbread": {
       "name": "Хлебцы с творожным кремом, огурцом и укропом",
@@ -1184,7 +1184,7 @@
         "honey",
         "walnut"
       ],
-      "instructionsHash": "e43f774e82dd31e120363b1809c23270bea67170e5ee65ea2ec739432d3a7f3c"
+      "instructionsHash": "bdd479f32af22e28dc1aba595466cdb9c1c94990abe77a3e6d0e7f7cdedf76e8"
     },
     "skyr-oats-apple": {
       "name": "Скир с овсянкой и печёным яблоком",
@@ -1220,7 +1220,7 @@
         "milk",
         "oil"
       ],
-      "instructionsHash": "378865bc88ddf880cf8e5d235f470ec44af9a9f31051b17837cdc994d9a2377f"
+      "instructionsHash": "a287bbdf06289c32411c9f81f036e2a939a1fd916f8de534b83c88f9783fb8d5"
     },
     "egg-white-omelette": {
       "name": "Белковый омлет с индейкой и шпинатом",
@@ -1250,7 +1250,7 @@
         "oil",
         "yogurt"
       ],
-      "instructionsHash": "b4dc45fcd20672e161d1ea255f285117cdc3e3cafbd86abda7f4e78bfb0a7b5f"
+      "instructionsHash": "fa15ae3cce05177ba943276c14bfadadd0ac34434a30b5875f5f0aac9d2a8794"
     },
     "protein-porridge": {
       "name": "Овсянка на молоке с протеином и ягодами",
@@ -1263,7 +1263,7 @@
         "whey",
         "berries"
       ],
-      "instructionsHash": "c20e3c52567aabe4d69ebe9f48b20153c94a331f25f976f17cec0f76312ab1e0"
+      "instructionsHash": "bd3351e3b11ff76f197362673fc4c12e73004ae6cce39aa0d33ff77397080fd4"
     },
     "curd-frittata": {
       "name": "Фриттата с творогом, перцем и шпинатом",
@@ -1282,7 +1282,7 @@
         "cheese",
         "oil"
       ],
-      "instructionsHash": "0383373b45612f9632f7d00ea86cb5a9470f0c6ebaee1760c3af6ac528cd09c0"
+      "instructionsHash": "9e1876ef86997d939f7210551764f81a86ef0960818ed993da259b01497cd9bf"
     },
     "turkey-cutlets": {
       "name": "Котлеты из индейки с гречкой",
@@ -1297,7 +1297,7 @@
         "cucumber",
         "oil"
       ],
-      "instructionsHash": "2984f817f14b53f41514babef752a544793a37d8567c9146fd3e457cb92cfdfb"
+      "instructionsHash": "50e206e2f57e0c13a2e3e06960db63aa3041070415262fcaf6f39032c5138d92"
     },
     "salmon-bulgur": {
       "name": "Горбуша с булгуром и огурцом",
@@ -1360,7 +1360,7 @@
         "tomatoPaste",
         "oil"
       ],
-      "instructionsHash": "de130c6c19dc47bde1c7e56e4e03677a12d048e54d8338b16a427a85aa85385b"
+      "instructionsHash": "65ae8f147a242756bbb0ec79f13506c246b4f348ed197fb98d84a5608b6d1a54"
     },
     "chicken-shawarma": {
       "name": "Шаурма с курицей и йогуртовым соусом",
@@ -1375,7 +1375,7 @@
         "tomato",
         "garlic"
       ],
-      "instructionsHash": "3226c9b6741837d3abe87b72acd361802fe89504579c1997707ad4c3c3b96a75"
+      "instructionsHash": "cd23ea83b0cd03039f59c34af99c7bd0569a2d2898fa81e83b0c3fe93bb5d241"
     },
     "tuna-egg-salad": {
       "name": "Салат с тунцом, яйцом и фасолью",
@@ -1403,7 +1403,7 @@
         "cocoa",
         "milk"
       ],
-      "instructionsHash": "61f227fef0c5684c4b579402309c3a773df7aa5d2cec90e9dcf8a2a69010dc21"
+      "instructionsHash": "5a8790a75a57898e7be2b0e07ecccd26cd3a336ae5ca166eb0448536aff962bc"
     },
     "tuna-sandwich": {
       "name": "Сэндвич с тунцом и огурцом",
@@ -1432,7 +1432,7 @@
         "whey",
         "milk"
       ],
-      "instructionsHash": "3ebdec31f20bafd6080435f31d9063119553e59495272d45012f58bf59d81ab1"
+      "instructionsHash": "cebda2264626745f3d41bb29717f5812f503ebff9e71992d0e2b445414853e25"
     },
     "mug-curd-cake": {
       "name": "Творожный кекс в кружке",
@@ -1449,7 +1449,7 @@
         "whey",
         "cocoa"
       ],
-      "instructionsHash": "061a37eb287de0eaa054f4257eaae932a978dc554a8facfc69fd86b33fd802b9"
+      "instructionsHash": "ed7a06514cae61de53fc487bfed7d3a1b366ef74481291d3d4ac4a588cdda1ca"
     },
     "eggs-hummus": {
       "name": "Яйца с хумусом и хлебцами",
@@ -1480,7 +1480,7 @@
         "oats",
         "banana"
       ],
-      "instructionsHash": "3dd83033c36399cc6f7826aae060e6ef071c6232a81a546b9759abb3659f0b6e"
+      "instructionsHash": "eec813a3250e927a8de41f30d798f5ceb1134290227da91f93a8de380b6c9653"
     },
     "grain-curd-toast": {
       "name": "Тост с зернёным творогом и помидором",
@@ -1521,7 +1521,7 @@
         "spinach",
         "oil"
       ],
-      "instructionsHash": "6b86b4e7e1992a352b2690040c2baeee1b5437696b2a0240ab23edd151bd74c1"
+      "instructionsHash": "dc2a175a1213e32064fd94e3572c604fe88d4237ff75433ac41945c36fce7842"
     },
     "quinoa-yogurt-bowl": {
       "name": "Киноа с греческим йогуртом и ягодами",
@@ -1534,7 +1534,7 @@
         "berries",
         "honey"
       ],
-      "instructionsHash": "11c0da3986b11e5924bfa4e3a14dfeab9330a8cc6c94ffc15cd256061e67e4dd"
+      "instructionsHash": "0af3473d45e28b4ae93e170747c039439784dea8236d0bf9b0cf24ef403b6139"
     },
     "ham-omelette": {
       "name": "Омлет с куриной ветчиной и помидором",
@@ -1566,7 +1566,7 @@
         "apple",
         "oil"
       ],
-      "instructionsHash": "b4176bdbbb17a6c184d108fb534c52a5b2e944c7f20560385e4ce9c48e8e987d"
+      "instructionsHash": "35599a2840016bfa9ad1d3fab85d3dc1441a4b9209f332d49ab0daf36398124e"
     },
     "mushroom-omelette": {
       "name": "Омлет с шампиньонами и сыром",
@@ -1686,7 +1686,7 @@
         "milk",
         "oil"
       ],
-      "instructionsHash": "4ec77b65ecf3e99ff8a52b5511927d5b19b43f610e1b8810e094d20a6c245efa"
+      "instructionsHash": "ac47b0feb4935ca9d3af9974329afeadcfeb8086ffd05bac58742169cf741d10"
     },
     "turkey-white-beans": {
       "name": "Рагу из индейки с белой фасолью",
@@ -1701,7 +1701,7 @@
         "onion",
         "oil"
       ],
-      "instructionsHash": "eaec1dc4a4526db9f317f00bc1bbc69ad4a9328e69faf11771f8004bc075ef5a"
+      "instructionsHash": "fdf27cdc646e1ba128fcfb301d6c4d4752b7692af9efb2e87f375f5eac4884e5"
     },
     "chicken-mushroom-buckwheat": {
       "name": "Гречка с курицей и грибами",
@@ -1744,7 +1744,7 @@
         "sesame",
         "oil"
       ],
-      "instructionsHash": "5c7df4eb1ac244ac4d2d6d9312568cd96c9d281ac234fdba21e0d4b4ca8a4804"
+      "instructionsHash": "989cf10f8624c8b842d1c290225aae1e87d3083ac0bcfc55e0ada42a5f5bcdd4"
     },
     "chicken-quesadilla": {
       "name": "Кесадилья с курицей и сыром",
@@ -1758,7 +1758,7 @@
         "pepper",
         "tomato"
       ],
-      "instructionsHash": "ba1c6770568329d6e299b98580cb4fa785f04cbcbfd7258b83f640a1724dfded"
+      "instructionsHash": "9b0f3462676d9b4727bc2bbcbb51903f3663d453ae4e4dd413986bbcc8a9e0cc"
     },
     "cod-curd-crust": {
       "name": "Треска под творожно-сырной корочкой с булгуром",
@@ -1777,7 +1777,7 @@
         "dill",
         "oil"
       ],
-      "instructionsHash": "405e1b40306cfdcf0785da0b051c54a4a907cc71b94c4fc59e8d6c7de0eac193"
+      "instructionsHash": "c5eba040f195535fbc82e0c107e9255f893603be37e7d62eac2b424a49d36d03"
     },
     "turkey-meatball-soup": {
       "name": "Суп с фрикадельками из индейки",
@@ -1807,7 +1807,7 @@
         "oil",
         "garlic"
       ],
-      "instructionsHash": "526a0f6de788fdb9d4638496b2f0ce50d00a570039835aa9b3550a811dd6ebb8"
+      "instructionsHash": "9486476ca605d3927c30e7481dd69961256cb9acd02c292b85b325c423504348"
     },
     "squid-egg-salad": {
       "name": "Салат с кальмаром, яйцом и огурцом",
@@ -1846,7 +1846,7 @@
         "grainCurd",
         "berries"
       ],
-      "instructionsHash": "ec1c665552fcbf2fb4c924cfaf03825caa7454c464117b31c0f52035c41dba4c"
+      "instructionsHash": "58d8115056ca31936505d75abe05d048303b41bb984940e294d53cd93a937c01"
     },
     "ricotta-protein-berries": {
       "name": "Рикотта с протеином и ягодами",
@@ -1899,7 +1899,7 @@
         "whey",
         "berries"
       ],
-      "instructionsHash": "86cb416fb844f33e2c539b6f44b8d3449f5bc6da5fbf3e5dde12385f6e459806"
+      "instructionsHash": "49a3f24b815643b141ad18a9ed60f14e41896ad6f1ff6e763b0abd20221217e8"
     },
     "curd-banana-cocoa": {
       "name": "Творог с бананом и какао",
@@ -1929,7 +1929,7 @@
         "pepper",
         "spinach"
       ],
-      "instructionsHash": "f284d729d6b643f65564226d334bc1824e7a96401947c2f075c540863a60c374"
+      "instructionsHash": "10d1c8a544480e333a93bb32415f706d62c1ef65901ec854b4c21464ba2eda9d"
     },
     "tuna-egg-crispbread": {
       "name": "Хлебцы с паштетом из тунца и яйца",
@@ -1957,7 +1957,7 @@
         "oil",
         "curd"
       ],
-      "instructionsHash": "dd9125459e16d9d7fc4d93d85c1d7b3d17cd5b2bc99abc3b12b6ec3655cedf5b"
+      "instructionsHash": "66ce6fcb16d275ee7d6e9ba1b311f67cbda9da1813041e1eecf096fa008a5d61"
     },
     "rice-flour-syrniki": {
       "name": "Сырники на рисовой муке со сметаной",
@@ -1971,7 +1971,7 @@
         "oil",
         "sourCream"
       ],
-      "instructionsHash": "b151b57721298d55f300b5e9412b6eb29e1d96bc3643f1071c193e2c5ca6268f"
+      "instructionsHash": "1354874474c1141966f75228ba29db6a3315bd3fe85970769b7b46610295640e"
     },
     "quinoa-almond-porridge": {
       "name": "Киноа на миндальном молоке с бананом",
@@ -1984,7 +1984,7 @@
         "banana",
         "almond"
       ],
-      "instructionsHash": "ad4296d7facccb0ce7e1d4bedb531984dba13734d1d4fceeec3ef8fb9b45eceb"
+      "instructionsHash": "610ee0186a426a0f40662130024f221b0f06be1261f7dffaf5d005bd808663e4"
     },
     "chia-pudding": {
       "name": "Чиа-пудинг на миндальном молоке с ягодами",
@@ -2049,7 +2049,7 @@
         "milk",
         "butter"
       ],
-      "instructionsHash": "95ab347ad5a7c28abbc016f2d4576177ba682d2de2b124a547b778b49854779a"
+      "instructionsHash": "624c98dadd6673a4c5860e297b3c32cc6583f2098da05a10575dd36d84dfa25e"
     },
     "eggs-avocado-potato": {
       "name": "Яйца с авокадо и печёным картофелем",
@@ -2080,7 +2080,7 @@
         "butter",
         "apple"
       ],
-      "instructionsHash": "ccd71b774305aa7a5bbf77099bca4555a9d1d794c5014fcb4eeec3b11f8d2ee8"
+      "instructionsHash": "7322a12521ce366b6dfe4c69047232caafd076d8a7800540659cb3b11d575806"
     },
     "curd-berries-almond": {
       "name": "Творог с ягодами и миндалём",
@@ -2092,7 +2092,7 @@
         "berries",
         "almond"
       ],
-      "instructionsHash": "872c45e6cc5422742dcfe70dfad9535d4ac0139e2b2e7fbebe3b16ef376fd15e"
+      "instructionsHash": "479bdd7b3697e40d7715187a7d390251c28b7cb240d5b0d3c91dff1b7cdd9c69"
     },
     "rice-banana-fritters": {
       "name": "Рисовые оладьи с бананом",
@@ -2106,7 +2106,7 @@
         "milk",
         "oil"
       ],
-      "instructionsHash": "38311a9b2d32f438b2d5e056c21b49be44267e4a97334cf6dc290c711003057f"
+      "instructionsHash": "8227ed9bb8d90b15dca7bc6552627a598f8f7edf098bc65718ab2390ef4bf687"
     },
     "oats-soy-apricot": {
       "name": "Овсянка на соевом молоке с орехами и курагой",
@@ -2119,7 +2119,7 @@
         "walnut",
         "driedApricot"
       ],
-      "instructionsHash": "21c4aea9214443feff4f06f0aae07fcad100303bfb0acd5fd7eabc1932e5e06b"
+      "instructionsHash": "efacb8f2113588eec277ea0f1cc821e1b12730fc66e6004efd196811c374399d"
     },
     "hummus-avocado-toast": {
       "name": "Тост с хумусом и авокадо",
@@ -2132,7 +2132,7 @@
         "avocado",
         "tomato"
       ],
-      "instructionsHash": "9268eeb04e25cc443f31a4e13909310986ae0d461c3f9059656236a6495ad190"
+      "instructionsHash": "bc710dd8322ba02cd2771ece7b6e7c7069b7276fa6a0f92396fb32e363461216"
     },
     "millet-oatmilk-apple": {
       "name": "Пшённая каша на овсяном молоке с яблоком",
@@ -2176,7 +2176,7 @@
         "oats",
         "cocoa"
       ],
-      "instructionsHash": "28224aca2c27c6162a4af51f237d5b81cb4565c0ad265cd5fd87650e41e3bb70"
+      "instructionsHash": "bd095e23731f5f787a3f32bede7d166029352854cee0a0433e133a950541de0e"
     },
     "hummus-veggies": {
       "name": "Хумус с морковью и огурцом",
@@ -2188,7 +2188,7 @@
         "rawCarrot",
         "cucumber"
       ],
-      "instructionsHash": "db0206bd7eac74ae2409381890b9753d938b1476857b0c792d17b66d21cf1939"
+      "instructionsHash": "3ffa5811dd3adc2233bf438398bb7c89d3b2ac47d9b3db2e99b3eecdcff5d540"
     },
     "apple-almond": {
       "name": "Яблоко с миндалём",
@@ -2199,7 +2199,7 @@
         "apple",
         "almond"
       ],
-      "instructionsHash": "8fac1e5812f6e569dd4ea2a1ce1350e35deec410c61f3f6f5826c5b2002ce607"
+      "instructionsHash": "7547d2dd0a5b28b9ecf4bad862cc24535825268a6f6599f0d04a850a1d73606c"
     },
     "apricot-almond": {
       "name": "Курага с миндалём",
@@ -2210,7 +2210,7 @@
         "driedApricot",
         "almond"
       ],
-      "instructionsHash": "9cb95aca4bc85482d104c9053274631b1c88b50303d19dd57711647556c0facf"
+      "instructionsHash": "403db7796a8d05fbda0ae19422266cf75971efb153b8653b5773e20ede8a5d1b"
     },
     "avocado-crispbread": {
       "name": "Хлебцы с авокадо и помидором",
@@ -2233,7 +2233,7 @@
         "banana",
         "peanutPaste"
       ],
-      "instructionsHash": "de29d791a50a1a0f6c0f4bb7181cfee6ff248c4a5b93596ab608e7e199992677"
+      "instructionsHash": "fb4f64b323782c9729ab68adf4395557ca459687e9bb9e7d980684f7651affc6"
     },
     "baked-apple-walnut": {
       "name": "Печёное яблоко с орехами и мёдом",
@@ -2267,7 +2267,7 @@
         "almondMilk",
         "chia"
       ],
-      "instructionsHash": "6fd34716dde8c97cc46070ca6896f46ad4839f919e98c047b3f8f58cd5390346"
+      "instructionsHash": "d058cec758a1386207a48fe1a61844204aea43cf1638e0ddbe238e6c23274e42"
     },
     "eggs-pickles": {
       "name": "Яйца с солёным огурцом",
@@ -2401,7 +2401,7 @@
         "onion",
         "oil"
       ],
-      "instructionsHash": "6386d2557618809dc9474c2deb2e84655b61dcd53204bb6e5ef6afa3d0eb6ef1"
+      "instructionsHash": "d0d6644d73d7878ed0d0e8f977876c34331bfcdef847fe3755d6befcf1022f5e"
     },
     "cauliflower-chicken-soup": {
       "name": "Суп-пюре из цветной капусты с курицей",
@@ -2418,7 +2418,7 @@
         "rawPotato",
         "milk"
       ],
-      "instructionsHash": "afb8e7fa32c91b4621d26d0359dcad7ca188280076923d77e12c2461f01aebac"
+      "instructionsHash": "259f1ddcbef6a36e7276817784b749b2be07d8077786194ca0d05a1bef24b7d1"
     },
     "white-bean-soup": {
       "name": "Суп с белой фасолью и овощами",
@@ -2433,7 +2433,7 @@
         "rawPotato",
         "oil"
       ],
-      "instructionsHash": "1ccb8d8ae92afa1f3317865b2d1cec9af0ab3b3237216c1acce996cfb768d392"
+      "instructionsHash": "2847a906fd2f63e966cd6c9afbdde15c9541515c0ac39bbbb89b215fe90fc235"
     },
     "chicken-rice-egg-soup": {
       "name": "Куриный суп с рисом и яйцом",
@@ -2448,7 +2448,7 @@
         "onion",
         "dill"
       ],
-      "instructionsHash": "9c33bc142989ee007ef909ec82be575bdbefccd25ff9655cd325507e607cfc86"
+      "instructionsHash": "ed6a3c12b7180ad8f843d3af868c81310cdacbe5314b97a05c3962652e51e592"
     },
     "mushroom-barley-soup": {
       "name": "Грибной суп с перловкой",
@@ -2510,7 +2510,7 @@
         "beans",
         "oil"
       ],
-      "instructionsHash": "6887ae20fc476ad292ab70e757f0b1ecd4ccafde44e980b7a60af7f98bdfc1b2"
+      "instructionsHash": "53a8dc555943c762ac72dbff659309a0e525be1dea26e74d7fa385bc21ef3208"
     },
     "beet-prune-salad": {
       "name": "Свёкла с черносливом, орехами и йогуртом",
@@ -2641,7 +2641,7 @@
         "oil",
         "sourCream"
       ],
-      "instructionsHash": "154571d0c80e01c3ed5e13c14f6e48ebe7d5f3235f4bf63d3195028e892c7bd5"
+      "instructionsHash": "2b5630303b75fdb4a5725faad7aaef2fb40097b42d55b18bbef5f7fed354c132"
     },
     "pork-rice-skillet": {
       "name": "Свинина с рисом и овощами в сковороде",
@@ -2688,7 +2688,7 @@
         "milk",
         "oil"
       ],
-      "instructionsHash": "86637093ecba4fb4881e719dbb5e691c800e9f1d0d0b9185fea796f021292fd5"
+      "instructionsHash": "e07611c945b2ea1b45169e8cd6cf0b887da8b4a8f1a5071c0cb234f3a45d2e31"
     },
     "pork-green-beans-bulgur": {
       "name": "Свинина со стручковой фасолью и булгуром",
@@ -2735,7 +2735,7 @@
         "cabbage",
         "oil"
       ],
-      "instructionsHash": "2296fe174abb115fd5fa804298f9e7dc983ff6bec1c229295d6da74679fb38ec"
+      "instructionsHash": "627439988ba3bca36f346aa1067a330a67f2b9840e4e28d4d516bec527234d22"
     },
     "egg-noodles-chicken": {
       "name": "Яичная лапша с курицей и овощами",
@@ -2776,7 +2776,7 @@
         "tomato",
         "oil"
       ],
-      "instructionsHash": "04c296afcc9583879a9f202ea98f84c5e2c734dad4be4e642840b18ce3a3cb5f"
+      "instructionsHash": "94a2056958a80032e4f7cda359a403bb6e2eff80bcac39bc11ab8e866621ea71"
     },
     "shrimp-rice-noodles": {
       "name": "Креветки с рисовой лапшой и стручковой фасолью",
@@ -2790,7 +2790,7 @@
         "garlic",
         "oil"
       ],
-      "instructionsHash": "1418cc182b4c9414802772b4ab5198cd3f9b31e136570d5ca8bde1b86e2ceed7"
+      "instructionsHash": "afeeb128ca85b502831b03a8dcced7a43288c9c15e109147056f572f640db0b4"
     },
     "chicken-omelette-roll": {
       "name": "Омлет-рулет с курицей и сыром",
@@ -2996,7 +2996,7 @@
         "cocoa",
         "milk"
       ],
-      "instructionsHash": "062836a9d763eb9d93b0e601df2cb600603cc7ac7e1355690ed2cfc014267187"
+      "instructionsHash": "38b5d664333d5d59c72b426b7c08ce6c0c22309cdde056062be774d05c699cbd"
     },
     "oat-banana-cookies": {
       "name": "Овсяное печенье с бананом без сахара",
@@ -3042,7 +3042,7 @@
         "cocoa",
         "honey"
       ],
-      "instructionsHash": "87f79de637fcfea0cdb9443cb7f2c66c39171fe200caba84d2f868a0037b6258"
+      "instructionsHash": "761893aab8589e4350614fce1e937da77b0400469f7cfc1e6f8de8220e680ef4"
     },
     "baked-chicken-apples": {
       "name": "Курица, запечённая с яблоками и картофелем",
@@ -3059,7 +3059,7 @@
         "rawPotato",
         "oil"
       ],
-      "instructionsHash": "83fbdb075ebd392b4c51aacaff7a5b90b517d406ad249808c7b9e6922670d01c"
+      "instructionsHash": "6a361450ed2192b21990cb52fccb0d805602d047eb0bd83b7c059088d07ae3c2"
     },
     "turkey-buzhenina": {
       "name": "Буженина из индейки с овощами",
@@ -3134,7 +3134,7 @@
         "egg",
         "cornTin"
       ],
-      "instructionsHash": "fdf34bd621aef49f7af3bfac8dcd86aad8f387d5ffced11c6daab0ccdd4e36fa"
+      "instructionsHash": "5be6227b4a27e102ed30dd5b94112236c47d5fba13aeea7929cbf646705f7c43"
     },
     "radish-egg-salad": {
       "name": "Весенний салат с редисом, огурцом и яйцом",
@@ -3321,7 +3321,7 @@
         "oil",
         "lemon"
       ],
-      "instructionsHash": "26f449569c1204502d3269f16c3bac06ec1220c77626a5a22f4ac0a37cc86657"
+      "instructionsHash": "fdbf835eb833017ce6f78deff4355d9c6a4939a5b2b8be3822d4e1e24a338509"
     },
     "chicken-mushroom-salad": {
       "name": "Салат с курицей, грибами и яйцом",
@@ -3350,7 +3350,7 @@
         "lettuce",
         "oil"
       ],
-      "instructionsHash": "e258e41ea411e6a9be0d242a830b436c327bdf75ce29f6738272f921bcd627ac"
+      "instructionsHash": "caf5be42458c422903743c5996740cebdcc3b32e90cc41f0a78ea99daf66b25b"
     },
     "pork-chinese-cabbage-salad": {
       "name": "Тёплый салат со свининой и пекинской капустой",
@@ -3468,7 +3468,7 @@
         "oil",
         "parsley"
       ],
-      "instructionsHash": "09381070af33ef43c50a3d2f398587db9f1815b8c5c750b5f41e8ccfdca9e53d"
+      "instructionsHash": "5eff55b34d642ec44fc96567b498f42deaabb984499fe6d726a1254dc6fae90c"
     },
     "beet-pomegranate-salad": {
       "name": "Свёкла с гранатом и грецким орехом",
@@ -3480,7 +3480,7 @@
         "pomegranate",
         "walnut"
       ],
-      "instructionsHash": "b8c8d4f05b3562567995c9515fb83c4a14cccc7b0c8231dd1ff477f697c1458a"
+      "instructionsHash": "983d017d121dd30c7bf2f400993598b94a51fab49963a90372978fb94658e259"
     },
     "herring-potato-salad": {
       "name": "Салат с сельдью, картофелем и красным луком",
@@ -3508,7 +3508,7 @@
         "walnut",
         "greek0"
       ],
-      "instructionsHash": "6d5327a76983ec5d9999b8cb3be789feb6cf38b62add0e7613d05a5314f3be17"
+      "instructionsHash": "f70e865e788050b421e123e6c01f904b86222f237108d83ccca9241eefa09d26"
     },
     "okroshka-kefir": {
       "name": "Окрошка на кефире",
@@ -3539,7 +3539,7 @@
         "onion",
         "sourCream"
       ],
-      "instructionsHash": "812c49217826ae810cd719ec64fa3c8f0faee0b4d538eb039c791d826985a43f"
+      "instructionsHash": "c8a6e0e7db5c64480832739d9d5247fc90cdc05394f537feab7e78e192ea0ea5"
     },
     "lentil-chicken-soup": {
       "name": "Чечевичный суп с курицей",
@@ -3600,7 +3600,7 @@
         "onion",
         "chicken"
       ],
-      "instructionsHash": "3f5fbc4fa5513febce5207853ca5cb153a74e9d0bf39dc38c12fc7220d84e8e6"
+      "instructionsHash": "98bf00abe5a08a79359a6ed341e37d3b10a3a6f81bd6d7aa7ddaba3f3d04010c"
     },
     "beef-bean-soup": {
       "name": "Суп с фасолью и говядиной",
@@ -3634,7 +3634,7 @@
         "garlic",
         "oil"
       ],
-      "instructionsHash": "cd3c4b5bb32657a98dba8560719512950e37af6d6342e8b6ebf6b48d91b9810f"
+      "instructionsHash": "5ed911ef56f481a9aa2ed5cb45b96770db905d07adfa9e6e833156d312709399"
     },
     "vegetable-zucchini-soup": {
       "name": "Овощной суп с кабачком и цветной капустой",
@@ -3649,7 +3649,7 @@
         "onion",
         "oil"
       ],
-      "instructionsHash": "ab1cbcd8c7c29ed6e17edcc412f5f21f941d4a15d0224c2eb4e779c433468e26"
+      "instructionsHash": "f22619eb09b6b4ccc8d1117f6768a92b62333e5861ae27840a939484752e1f74"
     },
     "salmon-soup": {
       "name": "Суп из горбуши с картофелем",
@@ -3682,7 +3682,7 @@
         "milk",
         "chicken"
       ],
-      "instructionsHash": "1dfdd8c99dbe80900dc6bbed07bbaadf7ce5c3b75ed3131bb8724f87848673bf"
+      "instructionsHash": "4b25842ed71234590664854d39a32dea2961a332176ac2f2414195be1b5480da"
     },
     "turkey-noodle-soup": {
       "name": "Суп-лапша с индейкой",
@@ -3711,7 +3711,7 @@
         "onion",
         "oil"
       ],
-      "instructionsHash": "c83a695b470991a6a6d7d9e8890796ee3bfe22e50d8cec53367c03182ddfe675"
+      "instructionsHash": "1dde5d24eacabfdda6b6eb62bf4297dd1deda936b22545ea32d96594f1c1f86c"
     },
     "pork-medallions-buckwheat": {
       "name": "Свиные медальоны с гречкой и грибами",
@@ -3756,7 +3756,7 @@
         "garlic",
         "oil"
       ],
-      "instructionsHash": "f68d041878bc532137017339de19abd70050c50566e62fd07a0430c4659fac76"
+      "instructionsHash": "b9e743ef295b498bb90e9ff1a18af3fdebb90325ecf20d25d808764d9f94e5e8"
     },
     "pork-loin-apples-bulgur": {
       "name": "Корейка, запечённая с яблоками, и булгур",
@@ -3881,7 +3881,7 @@
         "onion",
         "oil"
       ],
-      "instructionsHash": "9b607290a6bf10f622c5cd222d6ed7381de7e90aa4dd3fc4e5be3c6535fb066c"
+      "instructionsHash": "7f9e25ea83c869bb4d1551daee2b16d0c6bf5b289591d170b590581c518ee2ed"
     },
     "pork-loin-fresh-salad": {
       "name": "Корейка на гриле со свежими овощами",
@@ -3908,7 +3908,7 @@
         "apple",
         "almond"
       ],
-      "instructionsHash": "574b27626f8c209f9867e74f6db37e3cc1ea909a97354426177254840e26e8a2"
+      "instructionsHash": "1990bc4d3a0c8fcb7dcc56dfd25c55ba3dc78d89f7744922c7857e3487c734b3"
     },
     "tofu-veg-toast": {
       "name": "Тофу с помидорами и зелёным луком на тосте",
@@ -3961,7 +3961,7 @@
         "pumpkinSeeds",
         "oats"
       ],
-      "instructionsHash": "31ac48e6e7c897c17c1bd9ee049ddc51701be293ca485806be511166948ad053"
+      "instructionsHash": "58f82af6956ffc95013c33fdc5bd1457627e7f8bcf388bf60cc04fe637a0157b"
     },
     "lavash-hummus-veggies": {
       "name": "Лаваш с хумусом, овощами и семечками",
@@ -3986,7 +3986,7 @@
         "cashew",
         "mandarin"
       ],
-      "instructionsHash": "f1d0ea9e3c06380354d7e51c9268eef0eece1de390abb63e97fa1d7825705ded"
+      "instructionsHash": "ede2f1db03a17de6abe727bd116adba7779c4c9cfb31975d7640f4876e23278a"
     },
     "carrot-peanut-dip": {
       "name": "Морковные палочки с арахисовой пастой",
@@ -3997,7 +3997,7 @@
         "rawCarrot",
         "peanutPaste"
       ],
-      "instructionsHash": "8caf9f0a9308b3591f4df9d7729c40d0f31800bbca24bb3f941062595ecd6405"
+      "instructionsHash": "e98473c4a2583f032b608527652ade9ae44aa5335da9d250dea1c44622fcccec"
     },
     "crispy-chickpeas": {
       "name": "Хрустящий нут из духовки",
@@ -4012,7 +4012,7 @@
         "chickpeas",
         "oil"
       ],
-      "instructionsHash": "9b00ce57fee014eeb4412e9e8cc74b96b566ed7a5e9f976d9947c96ee72edc6f"
+      "instructionsHash": "2db6935bf3f5af9cc17142493771b09f39da0393d58009cbd3509985f16c3838"
     },
     "pumpkin-seeds-apple": {
       "name": "Тыквенные семечки с яблоком",
@@ -4023,7 +4023,7 @@
         "pumpkinSeeds",
         "apple"
       ],
-      "instructionsHash": "f7898831b37f790889a4a97695a527641474d3d9b39de22c4ccd264b2292559c"
+      "instructionsHash": "1738af0c48dc202fbd51bd43fcb3e8c557eb8d6ed9af43a3b9347de2f55b94c5"
     },
     "protein-drink-banana": {
       "name": "Высокобелковый кисломолочный напиток и банан",
@@ -4034,7 +4034,7 @@
         "proteinDrink",
         "banana"
       ],
-      "instructionsHash": "59969310933dcc1234bc173cb6ef85aa60afc976ac0cbaa3edf0bd2ccbeecdca"
+      "instructionsHash": "2b6440427a735c9a322f9b9d7149d94274b49c057c23709491d11db8884a808c"
     },
     "turkey-pasta": {
       "name": "Паста с индейкой и томатами",
@@ -4514,7 +4514,7 @@
         "hamChicken",
         "parmesan"
       ],
-      "instructionsHash": "498125a35db1d3a890f6d448577215871b78cf6e894866204cd9c6abff0ad831"
+      "instructionsHash": "2a6c89a0d89ca14da14b051af08b01a5cb8e0204c2b8865de9cbe2e885c62e61"
     },
     "lavash-lasagna": {
       "name": "Лазанья из лаваша с фаршем",
@@ -4565,7 +4565,7 @@
         "tomato",
         "cheese"
       ],
-      "instructionsHash": "e1116c1a0a321b7f458c79ab0060044eb8c0748900421c8cc5ceb09952af5413"
+      "instructionsHash": "7ca617cb3847f739a309c91cd49735fd4f806453a0cb0db0847e1608f1fd8355"
     },
     "chicken-teriyaki-rice": {
       "name": "Курица терияки с рисом и брокколи",
@@ -4873,7 +4873,7 @@
         "chicken",
         "wholeBread"
       ],
-      "instructionsHash": "718610c3c9e0bbecec1a4e88b13c66223c4c56bd06f693b3e58f3be7b30601ed"
+      "instructionsHash": "7745288b1b423094b611407b7ed2569018e6d643d61625844a2f0d03593ab5e6"
     },
     "tabbouleh-chicken": {
       "name": "Табуле с курицей",
@@ -4936,7 +4936,7 @@
         "naturalYogurt",
         "oil"
       ],
-      "instructionsHash": "9cff7af5b52515ed3289bf9d4fbeac81f08b3842e14db217ac1c32a938a9afd3"
+      "instructionsHash": "72123ff0532f63bb2a48fa15d3c0bf025227c32c54b773fce3c6e8dc5c8016d4"
     },
     "turkey-meatballs-cream": {
       "name": "Тефтели из индейки в томатно-сливочном соусе с гречкой",
@@ -4951,7 +4951,7 @@
         "cream10",
         "buckwheat"
       ],
-      "instructionsHash": "5659f6e03276f0dd0c9998787f91990e605817024583f026d05809be25d70524"
+      "instructionsHash": "995a6300aa08b4913219f75153833d35683d92f1680c958eddf81de7fa22a066"
     },
     "chicken-julienne": {
       "name": "Жюльен с курицей и грибами",
@@ -5065,7 +5065,7 @@
         "pumpkinSeeds",
         "oil"
       ],
-      "instructionsHash": "e0acc2151d8d29ad2610ecfe6dd8b47116fb5cc049a91d6b70012ae14bc1f7af"
+      "instructionsHash": "34fda92402430623631dc8ed21ff6b04e8d967383418f1227bb6e3fd5efe0a8f"
     },
     "kholodnik-chicken": {
       "name": "Холодник на кефире с яйцом и курицей",
@@ -5100,7 +5100,7 @@
         "oil",
         "naturalYogurt"
       ],
-      "instructionsHash": "703c94ed6cbdcca6c11e3355195b2a53493cb28fe4b696cc2f21a66c954303a4"
+      "instructionsHash": "8ff86e597e852782a4a579442bf5820240d29881cb07897352bbff29d56a8936"
     },
     "trout-cream-soup": {
       "name": "Сливочный суп с форелью",
@@ -5220,7 +5220,7 @@
         "garlic",
         "oil"
       ],
-      "instructionsHash": "58890805c2956b1adf387bbc3fa786420dd4dd6a1bc379aeaf5e341b05b80333"
+      "instructionsHash": "d1c178b1f86f21a0cc0f1077163ac7e067791f60dc5db7cda8eba6aeb8a36d69"
     },
     "ratatouille-chicken": {
       "name": "Рататуй с куриным бедром",
@@ -5336,7 +5336,7 @@
         "oil",
         "garlic"
       ],
-      "instructionsHash": "5fd883188b829c391e109b8d03fd5b8f49e7a343591ba2e52fa6fcbcab88400f"
+      "instructionsHash": "9197891b522c07da8507bb461d5a7ece4eb070d2428eb0af05173aec5761fca3"
     },
     "chicken-yogurt-skewers": {
       "name": "Шашлычки из курицы в йогурте с овощами",
@@ -5475,7 +5475,7 @@
         "cucumber",
         "tomato"
       ],
-      "instructionsHash": "f3aabbaf6e32953025a3d2e1771a14e170d2c1458dd14350daf6529aeeaaf194"
+      "instructionsHash": "bf6cd4cff76f63d697aa624a60992b86c1c0add56044a795e77a7300e39b5e3f"
     },
     "potato-chicken-casserole": {
       "name": "Картофельная запеканка с курицей и сыром",
@@ -5650,7 +5650,7 @@
         "cherryFruit",
         "oats"
       ],
-      "instructionsHash": "9a86249840a1c0165c72e7cfacec6a7e3a5a98aef28fd54c82d56d2b9ff7989e"
+      "instructionsHash": "e0b0e31bc45cb358005f012f1bd2b7dda9f3b576083b2a2ee1f8f7a6c539fbac"
     },
     "yogurt-cranberry-almond": {
       "name": "Йогурт с клюквой и миндалём",
@@ -5791,7 +5791,7 @@
         "cherryFruit",
         "honey"
       ],
-      "instructionsHash": "d1d35c64e102bb01b9e25e710e7904fc7efff21054618edfefb90a290b9eb6ae"
+      "instructionsHash": "c832eb48a8df68284493d2135f3879f32486dddc1f79196cfe08d7f88a788771"
     },
     "nuts-dried-fruit": {
       "name": "Миндаль с курагой и изюмом",
@@ -5803,7 +5803,7 @@
         "driedApricot",
         "raisins"
       ],
-      "instructionsHash": "02b359cc5f779955130f24a084f866d3f6cb126f15b08298117762dfbd4dfdfc"
+      "instructionsHash": "7fdd804a2461e54d09bc09c4f1eecff4663dba6afddb30979146541351e739c1"
     },
     "menemen": {
       "name": "Менемен — турецкая яичница с перцем, помидорами и брынзой",
@@ -5819,7 +5819,7 @@
         "oil",
         "wholeBread"
       ],
-      "instructionsHash": "433fbe1da012199772f7ec64f17cf9cb9a54a7f37792634de078e866bed68f9a"
+      "instructionsHash": "b90bf6e702ac2ec07107d92495ff604f977b34ef8793957bb58aeaf705fcda69"
     },
     "galette-ham-egg": {
       "name": "Гречневая галета с ветчиной, яйцом и сыром",
@@ -6019,7 +6019,7 @@
         "almond",
         "honey"
       ],
-      "instructionsHash": "130a42770fbdf3e9980b16a5d8eca0d4f40e2849750b3a2e344188ff9a0601d7"
+      "instructionsHash": "72598854d455b87c725111666694d66c4a3d8afccae0abfc43803f97bcdbe918"
     },
     "cheesy-polenta-egg": {
       "name": "Сырная кукурузная каша с яйцом и черри",
@@ -6064,7 +6064,7 @@
         "oil",
         "wholeBread"
       ],
-      "instructionsHash": "de21b639e01902239f5660b286d85c2c41d9e9812386fae9e32959dc94a16572"
+      "instructionsHash": "55e019c684dd8ad2d6e965e8b86de0b9f663f74d662ab33df3a32a00896f7c0b"
     },
     "granola-yogurt-berries": {
       "name": "Домашняя гранола с йогуртом и ягодами",
@@ -6548,7 +6548,7 @@
         "mushrooms",
         "garlic"
       ],
-      "instructionsHash": "d722424acdb92698d78c82ca9a0a012c5e96b0845135209b6a47547b7567354e"
+      "instructionsHash": "295a47c3e0a762a3812e1e9dcc092e133b0d227fc3a67536208d8076cf31f900"
     },
     "chicken-pho": {
       "name": "Суп фо с курицей и рисовой лапшой",
@@ -6565,7 +6565,7 @@
         "soySauce",
         "mushrooms"
       ],
-      "instructionsHash": "d48f80dd8168a2649af13247f6c2bd9bf55f106d6126e4f0dda669e98b2f8ebc"
+      "instructionsHash": "2e1c4585eca453df70e29245b869b56b1ecc1f92c7ce669674b521678736273b"
     },
     "fish-solyanka": {
       "name": "Рыбная солянка с маслинами и лимоном",
@@ -6628,7 +6628,7 @@
         "parmesan",
         "butter"
       ],
-      "instructionsHash": "71c56349f382b2317763f7929e32dce29072d7e96adbff1708cd30c2aaa12e72"
+      "instructionsHash": "d71654d2aac6bcba8d53b3d1a06130299dde45730b2ca7b830460a0c68eb9e4b"
     },
     "buckwheat-kupecheski": {
       "name": "Гречка по-купечески со свининой",
@@ -6729,7 +6729,7 @@
         "mushrooms",
         "redPepper"
       ],
-      "instructionsHash": "612087db6b0142908f77f7f1339e767d95f5eaf522df36712dadf2051a166eab"
+      "instructionsHash": "e4ac049ac6a683bce42c0d86eb4b8eb9e50b5fee0113a5e602cc624a92858d73"
     },
     "honey-soy-chicken-buckwheat": {
       "name": "Курица в медово-соевом соусе с кунжутом и гречкой",
@@ -6764,7 +6764,7 @@
         "oil",
         "parsley"
       ],
-      "instructionsHash": "092c8cda52a45fb69816123606ecdd4774e69736b3cf8f2b05711a1d2a706a41"
+      "instructionsHash": "df742c2b052dc1f9d46a177c0e86a9a9170ba6ab0f5d77702ad216fdd54741ac"
     },
     "turkey-kofta-couscous": {
       "name": "Кофта из индейки с йогуртовым соусом и кускусом",
@@ -6930,7 +6930,7 @@
         "oil",
         "rawPotato"
       ],
-      "instructionsHash": "276a25684d91200e6d556817c427fa25d13403912af854768ee06b00a90b73d5"
+      "instructionsHash": "74832a6a2d8fc25938a05ba84b0d64c2fd352d1331f0826b125e375014aa12ba"
     },
     "mapo-tofu-rice": {
       "name": "Мапо тофу с говяжьим фаршем и рисом",
@@ -7149,7 +7149,7 @@
         "butter",
         "borodinsky"
       ],
-      "instructionsHash": "d86708a2701a104de1674dc29e79085d31576b3407d98ae7e7d730994cc0cca9"
+      "instructionsHash": "16a05b36fba66d67ae750ed6b26cb8393ce49d8389bb5829c02eda5d421ddbd3"
     },
     "tuna-stuffed-eggs": {
       "name": "Яйца, фаршированные тунцом",
@@ -7175,7 +7175,7 @@
         "pumpkinSeeds",
         "honey"
       ],
-      "instructionsHash": "ba397dac26e232350daaea151e0428a0d0ef5da9f545660b63370be03b53a8a6"
+      "instructionsHash": "ee29acfcda418168fb3f1a850ff5ee88f4a5b6e36603741eebf42a03c6d784b2"
     },
     "yogurt-mandarin-almond": {
       "name": "Йогурт с мандарином и миндалём",
@@ -7199,7 +7199,7 @@
         "peanutPaste",
         "cocoa"
       ],
-      "instructionsHash": "622070a6a10111db3ef279f30463e9930c1c68a6374464cb34e0a0dc7577a5b5"
+      "instructionsHash": "27701faf4388a6f42af78f5a969ce4a5e5a2fb459e51d5f5f018aeba22a319c0"
     },
     "kefir-ayran-cucumber": {
       "name": "Айран на кефире с огурцом и укропом",
@@ -7230,7 +7230,7 @@
         "garlic",
         "crispbread"
       ],
-      "instructionsHash": "d1b84cf3bf4900b9600f91e7c16050935edf9b9756e0b081ddb1067002376028"
+      "instructionsHash": "0b0fec2a2ca60a72868587cbe1d7350c6e069aa237ff9ddcaced46a56c9eec4e"
     },
     "guacamole-tortilla-chips": {
       "name": "Гуакамоле с тортилья-чипсами",
@@ -7304,7 +7304,7 @@
         "banana",
         "cocoa"
       ],
-      "instructionsHash": "a1ef38630226029fa01d4e081ab00ac6dc46d05a4cb106cafb1c1f1b3992bfe0"
+      "instructionsHash": "26beb96b4d6f275f87411d289d4d136da2fa244c23afce8c73eaeedcf2baad1f"
     },
     "carrot-apple-raisin-salad": {
       "name": "Салат из моркови, яблока и изюма",
@@ -7368,7 +7368,7 @@
         "pomegranate",
         "pumpkinSeeds"
       ],
-      "instructionsHash": "6c689638368c7c2af6b6a35e00505de9d776d92195d9e8b195045db26cf16bb7"
+      "instructionsHash": "1cf562cd533dcb83db03f9e9c338734101d66c80101fa89ffec10f9450007a20"
     },
     "herring-borodinsky": {
       "name": "Бутерброд с сельдью, огурцом и красным луком",
@@ -7413,7 +7413,7 @@
         "walnut",
         "crispbread"
       ],
-      "instructionsHash": "3a25f8417c6dbb9c72c21061f1050eb95556f90049cad938995ab705a94d5e15"
+      "instructionsHash": "00b1b19d10cd69103c265ba51cd184ef3ac57d3423464142e8613e0cc15c95ba"
     }
   },
   "swapGroups": [

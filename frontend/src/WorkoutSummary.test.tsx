@@ -19,6 +19,12 @@ const show = () => {
 test('shows real completion and repeats instead of zero kilograms; details remain expandable', async () => {
   const exit = show()
   expect(screen.getByText('Выполнено 2 из 3 подходов')).toBeTruthy()
+  expect(screen.getByRole('heading',{name:'Итоги тренировки'})).toBeTruthy()
+  const progress=screen.getByRole('progressbar',{name:'Выполнено подходов'})
+  expect(progress.getAttribute('aria-valuenow')).toBe('2')
+  expect(progress.getAttribute('aria-valuemax')).toBe('3')
+  expect(screen.getByRole('region',{name:'Итоги тренировки'}).classList.contains('card')).toBe(false)
+  expect(screen.getByRole('region',{name:'Итоги тренировки'}).querySelectorAll('.workout-summary-grid > div')).toHaveLength(2)
   expect(screen.getByText('24')).toBeTruthy()
   expect(screen.queryByText('кг объёма')).toBeNull()
   expect(screen.getByRole('button', { name: 'Некс: помахать' })).toBeTruthy()
@@ -62,10 +68,18 @@ test('historical results separate timed work from volume and never invent the or
   expect(history.plannedSets).toBeNull()
   expect(workoutCaption(history)).not.toContain('из null')
   expect(workoutCaption(history)).not.toContain('XP')
+  expect(workoutCaption(history)).toContain('NEXTLY')
   expect(workoutMetrics({ ...result, exercises: [{ ...result.exercises[0], reps: 0, seconds: 60 }] })[2]).toEqual({ value: '60', label: 'сек работы' })
 })
 
 test('a historical result does not replay the one-shot completion reveal', () => {
   const view=render(<WorkoutSummary result={result} records={[]} onExit={()=>{}} />)
   expect(view.container.querySelector('.workout-poster-enter')).toBeNull()
+})
+
+test('historical poster does not invent a completion rail',()=>{
+  const past={...result,plannedSets:null}
+  const view=render(<WorkoutSummary result={past} records={[]} onExit={()=>{}}/>)
+  expect(screen.queryByRole('progressbar',{name:'Выполнено подходов'})).toBeNull()
+  expect(view.container.querySelector('.workout-result-progress')).toBeTruthy()
 })

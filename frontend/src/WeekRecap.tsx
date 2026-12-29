@@ -83,7 +83,7 @@ function WeekMetrics({metrics,motion}:{metrics:Metric[];motion:boolean}) {
       const final=countWeekMetric(m.value,WEEK_COUNT_END_MS,index,m.places,m.signed)
       const shown=animate?countWeekMetric(m.value,elapsed,index,m.places,m.signed):final
       return <div key={m.label} data-tone={m.tone} data-accent={m.value!==null||undefined}>
-        <b aria-label={final} data-wide={final.length>4||undefined}>{shown}</b><span className="week-metric-label"><Icon name={m.tone==='training'?'dumbbell':m.tone==='streak'?'flame':m.tone==='water'?'drop':'scale'} size={19}/>{m.label}</span><small>{m.note}</small>
+        <div className="week-metric-number"><Icon name={m.tone==='training'?'dumbbell':m.tone==='streak'?'flame':m.tone==='water'?'drop':'scale'} size={34} filled={m.tone==='streak'}/><b aria-label={final} data-wide={final.length>4||undefined}>{shown}</b></div><span className="week-metric-label">{m.label}</span><small>{m.note}</small>
       </div>
     })}
   </section>

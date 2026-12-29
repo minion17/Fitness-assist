@@ -99,9 +99,13 @@
 .week-poster-date .week-date-cross{text-transform:none}
 
 
-/* Tiny outline pictograms share the poster's single accent. */
-.week-metric-label{display:flex;align-items:center;gap:1.5cqw;min-width:0}
-.week-metric-label .icon{flex:none;width:5cqw;height:5cqw;color:var(--accent-text);stroke-width:1.9}
-.week-poster[data-motion=on] [data-tone=streak] .week-metric-label .icon{transform-origin:50% 86%;animation:week-flame-breathe 1.6s 1.13s ease-in-out infinite}
+
+/* Confident line symbols beside the numbers, not tiny labels. */
+.week-metric-number{display:flex;align-items:center;gap:2cqw;min-width:0}
+.week-metric-number .icon{flex:none;width:9cqw;height:9cqw;color:var(--accent-text);stroke-width:1.8;filter:drop-shadow(0 0 1cqw color-mix(in srgb,var(--accent) 34%,transparent))}
+.week-metric-number b{min-width:0;font-size:12cqw}
+.week-metric-number b[data-wide]{font-size:7.75cqw}
+[data-theme=light] .week-metric-number .icon{filter:none}
+.week-poster[data-motion=on] [data-tone=streak] .week-metric-number .icon{transform-origin:50% 86%;animation:week-flame-breathe 1.6s 1.13s ease-in-out infinite}
 @keyframes week-flame-breathe{0%,100%{transform:scale(1) rotate(0)}35%{transform:scale(.94,1.12) rotate(-5deg)}68%{transform:scale(1.04,.96) rotate(4deg)}}
-@media(prefers-reduced-motion:reduce){.week-poster[data-motion=on] .week-metric-label .icon{animation:none!important;transform:none}}
+@media(prefers-reduced-motion:reduce){.week-poster[data-motion=on] .week-metric-number .icon{animation:none!important;transform:none}}

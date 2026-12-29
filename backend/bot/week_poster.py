@@ -110,7 +110,7 @@ def metric_color(i: int, colors: dict) -> str:
 
 def _metric_number(c: Card, xy, shown: str, theme: str | None, index: int) -> None:
     size=114
-    while c.width(shown,size,800,"Unbounded")>412 and size>42:
+    while c.width(shown,size,800,"Unbounded")>335 and size>42:
         size-=2
     if shown=="—":
         c.text(xy,shown,size,"muted",800,"Unbounded")
@@ -120,25 +120,62 @@ def _metric_number(c: Card, xy, shown: str, theme: str | None, index: int) -> No
         c.text(xy,shown,size,metric_color(index,c.p),800,"Unbounded")
 
 
-# Small native line icons; deliberately use the same accent as the heading.
-_ICON_PATHS=(
-    (((3,9),(3,15)),((7,6),(7,18)),((7,12),(17,12)),((17,6),(17,18)),((21,9),(21,15))),
-    (((12,21),(8,20),(6,17),(6,13),(8,10),(10,7),(10,3),(13,6),(14,10),(13,13),(16,10),(18,14),(18,17),(16,20),(12,21)),
-     ((12,20),(10,18),(11,15),(13,17),(14,19))),
-    (((12,3),(8,9),(5,14),(5,17),(8,20),(12,21),(16,20),(19,17),(19,14),(16,9),(12,3)),((8,15),(9,18),(12,19))),
-    (((5,4),(19,4),(20,5),(20,19),(19,20),(5,20),(4,19),(4,5),(5,4)),((8,10),(10,8),(14,8),(16,10)),((12,12),(14,9))),
-)
+# Native supersampled rounded vector icons. Their curves mirror the Mini App;
+# each symbol is one accent color, with no extra palette or boxed frame.
+def _curve(points, controls):
+    start=points[-1]
+    p1,p2,p3=controls
+    for j in range(1,13):
+        t=j/12; q=1-t
+        points.append(tuple(q**3*start[k]+3*q*q*t*p1[k]+3*q*t*t*p2[k]+t**3*p3[k] for k in (0,1)))
+    return points
+
+
+def _drop_path():
+    p=[(12,3)]
+    for c in (((10,6),(5,11),(5,15)),((5,19),(8,21),(12,21)),((16,21),(19,19),(19,15)),((19,11),(14,6),(12,3))):
+        _curve(p,c)
+    return p
+
+
+def _flame_path():
+    p=[(12,21)]
+    for c in (((8.5,21),(6,18.6),(6,15.2)),((6,11),(9,8),(10,3.5)),((13,5.5),(14,9),(13,12)),((14.2,11),(15,10),(15,9.2)),((17,11),(18,13),(18,15.2)),((18,18.6),(15.5,21),(12,21))):
+        _curve(p,c)
+    return p
 
 
 def _metric_icon(c: Card, index: int, xy, phase: float=0) -> None:
     x,y=xy
-    scale=33/24
+    scale=64/24
     wobble=math.sin(phase) if index==1 else 0
     yscale=1+.10*wobble
-    for path in _ICON_PATHS[index]:
-        points=[(round((x+(px+(21-py)*.065*wobble)*scale)*K),
-                 round((y+(21+(py-21)*yscale)*scale)*K)) for px,py in path]
-        c.d.line(points,fill=c.p["accent_text"],width=3*K,joint="curve")
+    color=c.p["accent_text"]; width=5*K
+    def point(p):
+        px,py=p
+        return (round((x+(px+(21-py)*.065*wobble)*scale)*K),
+                round((y+(21+(py-21)*yscale)*scale)*K))
+    def line(path):
+        points=[point(p) for p in path]
+        c.d.line(points,fill=color,width=width,joint="curve")
+        r=width/2
+        for px,py in (points[0],points[-1]):
+            c.d.ellipse((px-r,py-r,px+r,py+r),fill=color)
+    def box(a,b,r=2):
+        c.d.rounded_rectangle((*point(a),*point(b)),radius=round(r*scale*K),outline=color,width=width)
+    if index==0:
+        box((4,5.5),(8,18.5),1.5)
+        box((16,5.5),(20,18.5),1.5)
+        line(((8,12),(16,12)));line(((1.8,9),(1.8,15)));line(((22.2,9),(22.2,15)))
+    elif index==1:
+        c.d.polygon([point(p) for p in _flame_path()], fill=color)
+    elif index==2:
+        line(_drop_path())
+        p=[(8,15)];_curve(p,((8,17),(10,18.5),(12,18.5)));line(p)
+    else:
+        box((3.5,4),(20.5,20),2)
+        p=[(8,10)];_curve(p,((10,7.6),(14,7.6),(16,10)));line(p)
+        line(((12,12.5),(14.5,9)))
 
 
 def _art(s: dict, theme: str | None, accent: str | None, skin: str = "original", *, capture_base: bool = False) -> Card:
@@ -177,14 +214,15 @@ def _art(s: dict, theme: str | None, accent: str | None, skin: str = "original",
         line=y-48
         c.d.line((x*K,line*K,(x+430)*K,line*K),fill=c.p["track"],width=2*K)
         c.d.rounded_rectangle((x*K,(line-1)*K,(x+56)*K,(line+3)*K),radius=2*K,fill=metric_color(i,c.p) if val is not None else c.p["muted"])
-        if i!=1: _metric_icon(c,i,(x,y+145))
-        c.text((x+45,y+143),label,32,"text",700)
+        if i!=1: _metric_icon(c,i,(x,y+43))
+        c.text((x,y+143),label,32,"text",700)
         c.text((x,y+192),note,25,"muted",500)
     if capture_base:
         c.metric_base = c.img.copy()
-    _metric_icon(c,1,(_metric_xy(1)[0],_metric_xy(1)[1]+145))
+    _metric_icon(c,1,(_metric_xy(1)[0],_metric_xy(1)[1]+43))
     for i,(val,places,signed,_,_) in enumerate(_metrics(s)):
-        _metric_number(c,_metric_xy(i),metric_count(val,3,i,places,signed),theme,i)
+        x,y=_metric_xy(i)
+        _metric_number(c,(x+83,y),metric_count(val,3,i,places,signed),theme,i)
     return c
 
 
@@ -213,7 +251,7 @@ def _metric_patch(c: Card, i: int, shown: str, theme: str | None, size: tuple[in
     patch.p=c.p
     patch.img=c.metric_base.crop(tuple(v*K for v in box))
     patch.d=ImageDraw.Draw(patch.img)
-    _metric_number(patch,(x-box[0],y-box[1]),shown,theme,i)
+    _metric_number(patch,(x+83-box[0],y-box[1]),shown,theme,i)
     scale=size[0]/SW
     dst=tuple(round(v*scale) for v in box)
     return dst,patch.img.resize((dst[2]-dst[0],dst[3]-dst[1]),Image.Resampling.LANCZOS)
@@ -223,12 +261,12 @@ def _animate_flame(out: Image.Image, base: Image.Image, c: Card, t: float) -> No
     alpha=metric_stage(t,1)
     if alpha<=0: return
     x,y=_metric_xy(1)
-    box=(x-5,y+137,x+41,y+188)
+    box=(x-7,y+32,x+72,y+118)
     patch=object.__new__(Card)
     patch.p=c.p
     patch.img=c.metric_base.crop(tuple(v*K for v in box))
     patch.d=ImageDraw.Draw(patch.img)
-    _metric_icon(patch,1,(x-box[0],y+145-box[1]),2*math.pi*(t-1.13)/1.6)
+    _metric_icon(patch,1,(x-box[0],y+43-box[1]),2*math.pi*(t-1.13)/1.6)
     ratio=base.width/SW
     dst=tuple(round(v*ratio) for v in box)
     pic=patch.img.resize((dst[2]-dst[0],dst[3]-dst[1]),Image.Resampling.LANCZOS)

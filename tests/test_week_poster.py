@@ -146,6 +146,6 @@ def test_flame_keeps_moving_after_the_counters_finish():
     final=c.img.resize((720,1280))
     frames=[entrance_frame(base,final,c,s,"dark",t,{}) for t in (3.0,3.4)]
     x,y=_metric_xy(1)
-    box=tuple(round(v*2/3) for v in (x-5,y+137,x+41,y+188))
+    box=tuple(round(v*2/3) for v in (x-7,y+32,x+72,y+118))
     diff=ImageChops.difference(*frames).getbbox()
     assert diff and diff[0]>=box[0] and diff[1]>=box[1] and diff[2]<=box[2] and diff[3]<=box[3]

@@ -5,9 +5,10 @@ import { FIGURE, type Side } from './muscleFigure'
 import { MUSCLES, type Muscle } from './muscles'
 import './MuscleMap.css'
 
-export default function MuscleMap({ primary = [], secondary = [], heat, onPick, compact = false, mini = false }: {
+export default function MuscleMap({ primary = [], secondary = [], heat, heatLabel, onPick, compact = false, mini = false }: {
   primary?: string[]
   secondary?: string[]
+  heatLabel?: string // custom meaning for non-weekly heat maps
   heat?: Partial<Record<string, number>> // 0..1 per muscle: the week's load
   onPick?: (m: Muscle) => void
   compact?: boolean
@@ -22,7 +23,7 @@ export default function MuscleMap({ primary = [], secondary = [], heat, onPick, 
     }
     return primary.includes(m) ? (mini ? 'var(--accent)' : '#ed6354') : secondary.includes(m) ? (mini ? 'color-mix(in srgb, var(--accent) 42%, var(--card))' : '#e4b94d') : undefined
   }
-  const label = heat ? 'Нагрузка на мышцы за неделю'
+  const label = heat ? heatLabel ?? 'Нагрузка на мышцы за неделю'
     : `Мышцы: ${[...primary, ...secondary].map((m) => MUSCLES[m as Muscle] ?? m).join(', ') || 'не указаны'}`
   const view = (side: Side) => (
     <svg viewBox={figure[side].box} className="muscle-view" aria-hidden={!onPick}>
@@ -42,7 +43,7 @@ export default function MuscleMap({ primary = [], secondary = [], heat, onPick, 
         {view('front')}{view('back')}
       </div>
       <div className="muscle-sides"><span>спереди</span><span>сзади</span></div>
-      {heat && <div className="muscle-scale" aria-label="Относительное количество подходов за неделю">
+      {heat && <div className="muscle-scale" aria-label={heatLabel ?? "Относительное количество подходов за неделю"}>
         <div className="muscle-scale-bar"><i /><i /><i /></div>
         <div className="muscle-scale-labels"><span>Меньше</span><span>Больше</span></div>
       </div>}

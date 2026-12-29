@@ -359,6 +359,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   }
   const next = nextDay(program, logs)
   const finishedCycle = program.cycle?.next_day_id === null
+  if(extraView==='readiness'&&canEdit)return <MuscleReadiness upcoming={finishedCycle?[]:dayMuscles(next).primary} onBack={()=>{setExtraView(null);window.scrollTo(0,0)}}/>
   return (
     <>
       <WorkoutSyncNotice />
@@ -419,10 +420,9 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
             <ExercisePlan exercise={guideExercise} />
             <ExerciseNote text={guideExercise.notes} />
           </Sheet>)}
-      {extraView && <Sheet smooth title={extraView === 'readiness' ? 'Готовность мышц' : extraView === 'days' ? 'Дни программы' : extraView === 'program-info' ? 'О программе' : extraView === 'schedule' ? 'График тренировок' : 'История тренировок'} onClose={() => {goalGate.close();setExtraView(null)}}>
+      {extraView && extraView!=='readiness' && <Sheet smooth title={extraView === 'days' ? 'Дни программы' : extraView === 'program-info' ? 'О программе' : extraView === 'schedule' ? 'График тренировок' : 'История тренировок'} onClose={() => {goalGate.close();setExtraView(null)}}>
       {extraView === 'program-info' && <ProgramPassport program={program} title={programLabel(program)} onGoal={checkContextGoal} goalBusy={goalGate.checking} goalError={goalGate.error||goalProfileError} onSchedule={canEdit&&program.is_personal&&program.cycle&&!finishedCycle?()=>setExtraView('schedule'):undefined}/>}
       {extraView === 'schedule' && <ScheduleEditor key={program.id} program={program} onSaved={updated=>onProgramsChange?.((programs??[]).map(p=>p.id===updated.id?updated:p))}/>}
-      {extraView === 'readiness' && canEdit && <MuscleReadiness upcoming={dayMuscles(next).primary} />}
 
       {extraView === 'days' && canEdit && !finishedCycle && program.days.length > 1 && (
         <section className="card">

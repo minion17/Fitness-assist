@@ -64,3 +64,8 @@ test('historical results separate timed work from volume and never invent the or
   expect(workoutCaption(history)).not.toContain('XP')
   expect(workoutMetrics({ ...result, exercises: [{ ...result.exercises[0], reps: 0, seconds: 60 }] })[2]).toEqual({ value: '60', label: 'сек работы' })
 })
+
+test('a historical result does not replay the one-shot completion reveal', () => {
+  const view=render(<WorkoutSummary result={result} records={[]} onExit={()=>{}} />)
+  expect(view.container.querySelector('.workout-poster-enter')).toBeNull()
+})

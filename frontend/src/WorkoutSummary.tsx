@@ -1,3 +1,4 @@
+import './WorkoutSummary.css'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Mascot } from './Mascot'
 import { mascotImage, readMascotSkin } from './mascotSkins'
@@ -6,8 +7,8 @@ import { Chevron } from './ui'
 import { NexInsight } from './NexNote'
 import { createWorkoutCard, downloadWorkoutCard, workoutCaption, workoutMetrics, type WorkoutResult } from './workoutShare'
 
-export default function WorkoutSummary({ result, records, effort, recovery, onExit }: {
-  result: WorkoutResult; records: string[]; effort?: ReactNode; recovery?: string; onExit: () => void
+export default function WorkoutSummary({ result, records, effort, recovery, onExit, celebrate=false }: {
+  result: WorkoutResult; records: string[]; effort?: ReactNode; recovery?: string; onExit: () => void; celebrate?: boolean
 }) {
   const [skin] = useState(readMascotSkin)
   const [card, setCard] = useState<File | null>(null)
@@ -41,10 +42,10 @@ export default function WorkoutSummary({ result, records, effort, recovery, onEx
     } finally { setSharing(false) }
   }
   return <section className="card workout-summary" aria-label="Итоги тренировки">
-    <div className="workout-poster">
-      <div className="workout-poster-brand"><span>● NEXTLY</span><time dateTime={result.completedAt}>{new Date(result.completedAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}</time></div>
+    <div className={`workout-poster${celebrate?" workout-poster-enter":""}`}>
+      <div className="workout-poster-brand"><span><i/> NEXTLY</span><time dateTime={result.completedAt}>{new Date(result.completedAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}</time></div>
       <header className="workout-result-head">
-        <div><span className="workout-result-kicker">Тренировка завершена</span><h1><span>Ещё одна</span><em>тренировка</em><span>позади.</span></h1><p className="sub">{result.title}</p></div>
+        <div><span className="workout-result-kicker"><Icon name="tick" size={15}/> Тренировка завершена</span><h1><span>Ещё одна</span><em>тренировка</em><span>позади.</span></h1><p className="sub">{result.title}</p></div>
         <Mascot emotion="workout-done" progress={100} skin={skin} />
       </header>
       <div className="workout-result-progress">

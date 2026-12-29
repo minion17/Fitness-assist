@@ -6,6 +6,7 @@ import Workouts from './Workouts'
 import Teams from './Teams'
 import { trainingToday } from './trainingToday'
 import * as device from './device'
+import * as feedback from './haptics'
 
 vi.mock('./trainingToday', () => ({ trainingToday: vi.fn(async () => null) }))
 
@@ -285,6 +286,7 @@ test('weighted pull-ups keep added kilograms and persist them', async () => {
 
 
 test('last planned set completes the workout once and opens the results automatically', async () => {
+  const haptics=vi.spyOn(feedback,'haptic')
   const plan: Program = { ...program, days: [{ ...program.days[0], exercises: [
     { exercise_id: 7, name: 'Жим штанги лежа', sets: 1, reps: '10', rest_seconds: 60, notes: null },
     { exercise_id: 8, name: 'Подтягивания широким хватом', sets: 1, reps: '8', rest_seconds: 60, notes: null },
@@ -299,6 +301,9 @@ test('last planned set completes the workout once and opens the results automati
   fireEvent.click(screen.getByRole('button', { name: /Отметить подход 1/ }))
   expect(await screen.findByText('Тренировка завершена')).toBeTruthy()
   expect(screen.getByText('Выполнено 2 из 2 подходов')).toBeTruthy()
+  expect(screen.getByRole('region',{name:'Итоги тренировки'}).querySelector('.workout-poster')?.classList.contains('workout-poster-enter')).toBe(true)
+  expect(haptics.mock.calls.filter(([kind])=>kind==='success')).toHaveLength(1)
+  haptics.mockRestore()
   expect(screen.getByRole('group', { name: 'Оцени тренировку' })).toBeTruthy()
   expect(apiMock.mock.calls.filter(([u]) => u.endsWith('/complete'))).toHaveLength(1)
   expect(localStorage.getItem('setly-active-workout:802')).toBeNull()
@@ -314,7 +319,12 @@ test('a skipped exercise: the last one done shows the finish button and the way 
   fireEvent.click(screen.getByRole('button', { name: 'Начать тренировку' }))
   fireEvent.click(await screen.findByRole('button', { name: 'Дальше →' }))
   fireEvent.click(screen.getByRole('button', { name: /Отметить подход 1/ }))
-  expect(await screen.findByRole('button', { name: 'Вернуться к «Жим штанги лежа»' })).toBeTruthy()
+  const back=await screen.findByRole('button', { name: 'Вернуться к «Жим штанги лежа»' })
+  expect(back.classList.contains('session-return')).toBe(true)
+  expect(back.textContent).toContain('1 подход')
+  fireEvent.click(back)
+  expect(screen.queryByRole('button', {name:'Вернуться к «Жим штанги лежа»'})).toBeNull()
+  fireEvent.click(screen.getByRole('button',{name:'Дальше →'}))
   expect(screen.queryByText('Тренировка завершена')).toBeNull()
   fireEvent.click(screen.getByText('Завершить тренировку', { selector: '.btn' }))
   expect(await screen.findByText('Тренировка завершена')).toBeTruthy()

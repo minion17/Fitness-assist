@@ -1,0 +1,49 @@
+/* Deliberate, one-shot reveal of a newly confirmed session. History never
+   receives the reveal class; the motion does not re-run when effort changes. */
+.workout-summary {animation:none}
+.workout-summary .workout-poster {padding:24px clamp(14px,4vw,24px) 20px}
+.workout-poster-brand > span {display:flex;align-items:center;gap:7px;letter-spacing:.07em;color:#f4f4f8;font-size:12px;font-weight:800}
+.workout-poster-brand i {display:block;width:12px;height:4px;border-radius:10px;background:var(--poster-accent)}
+.workout-poster-brand time {font-size:11px}
+.workout-result-kicker {display:flex;gap:5px;align-items:center;color:#e4e6ed;font-size:11px}
+.workout-result-kicker svg {color:var(--poster-accent)}
+.workout-summary .workout-result-head {min-height:clamp(204px,56vw,270px);padding:24px 0}
+.workout-summary .workout-result-head h1 {font-size:clamp(25px,7vw,46px)}
+.workout-result-head .day-mascot {right:4%}
+.workout-summary .workout-result-progress {background:#0d101946;border:0;border-top:1px solid #ffffff25;border-radius:0;padding:12px 0 6px}
+.workout-summary .workout-summary-grid {gap:8px}
+.workout-summary .workout-summary-grid > div {background:#12141d76;border:0;border-top:1px solid #ffffff25;border-radius:4px 4px 12px 12px}
+.workout-summary .workout-summary-grid b {color:#f4f4f8;font-size:clamp(23px,6vw,32px)}
+.workout-summary .workout-summary-grid span {font-size:11px;color:#cdd0db}
+.workout-summary .workout-result-note {font-size:12px;line-height:1.5}
+.workout-poster-enter .workout-result-head .day-mascot {animation:workout-reveal .38s cubic-bezier(.2,.8,.2,1) both}
+.workout-poster-enter .workout-result-head>div {animation:workout-reveal .42s .17s cubic-bezier(.2,.8,.2,1) both}
+.workout-poster-enter .workout-result-progress {animation:workout-reveal .36s .47s ease-out both}
+.workout-poster-enter .workout-summary-grid>div {animation:workout-reveal .36s .67s ease-out both}
+.workout-poster-enter .workout-summary-grid>div:nth-child(2){animation-delay:.75s}
+.workout-poster-enter .workout-summary-grid>div:nth-child(3){animation-delay:.83s}
+.workout-poster-enter .workout-poster-footer {animation:workout-reveal .28s .9s ease-out both}
+@keyframes workout-reveal {from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.workout-poster-enter :is(.day-mascot,.workout-result-head>div,.workout-result-progress,.workout-summary-grid>div,.workout-poster-footer){animation:none!important}}
+/* Keep exercise and whole-session rating distinct. Action choices are equal
+   width, calm outlined segments; active choices stay clearly visible. */
+.workout-summary .effort {display:grid;gap:10px;text-align:left;min-width:0}
+.workout-summary .effort h3 {font:800 clamp(16px,4.6vw,20px)/1.2 var(--font-display);margin:0}
+.workout-summary .effort > p.sub {margin:0;font-size:12px;line-height:1.45}
+.workout-summary .exercise-effort-item {border:1px solid var(--card-border);border-radius:14px;padding:12px;background:var(--card-2);gap:8px}
+.workout-summary .exercise-effort-item>b {font-size:14px;line-height:1.32}
+.workout-summary .exercise-effort-rating {gap:6px}
+.workout-summary .effort-row {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0}
+.workout-summary .effort-row .chip {padding:9px 3px;min-height:44px;font:650 clamp(11px,3.3vw,13px)/1.2 var(--font);text-align:center;min-width:0;white-space:normal;overflow-wrap:anywhere;color:var(--text);border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.workout-summary .effort-row .chip[aria-pressed=true] {border-color:var(--accent-text);color:var(--accent-text);background:color-mix(in srgb,var(--accent) 9%,var(--card))}
+.workout-summary .exercise-effort details summary {font-size:11px;padding:7px 0;color:var(--muted)}
+.workout-summary .exercise-effort details > div + div {margin-top:8px}
+.workout-summary .workout-overall-effort {padding-top:14px;border-top:1px solid var(--line)}
+.workout-overall-effort .chip {display:grid;gap:5px;align-content:center}
+.workout-overall-effort .chip b {font-weight:750}
+.workout-overall-effort .chip small {font-size:10px;font-weight:500;line-height:1.15;color:var(--muted)}
+.workout-overall-effort .effort-done {display:flex;align-items:center;gap:5px;color:var(--accent-text)}
+.workout-summary .workout-result-actions {gap:8px}
+.workout-summary .workout-result-done {display:flex;align-items:center;justify-content:center;min-height:48px;padding:10px 12px;border-radius:13px;font-size:14px;font-weight:800;background:var(--accent-text);color:var(--bg);text-align:center}
+.workout-summary .workout-result-done::after {display:none}
+.workout-summary .workout-result-download {text-align:center;font-size:12px;padding:8px;color:var(--muted)}

@@ -121,8 +121,10 @@ def test_export_entrance_has_staggered_counters_and_no_graph():
     assert metric_count(-.2,3,3,1,True) == "-0,2"
     assert metric_count(.2,3,3,1,True) == "+0,2"
 
-def test_metric_colors_are_distinct_across_themes():
+def test_metrics_use_only_neutral_ink_and_the_selected_accent():
     from backend.bot.week_poster import metric_color
+    from backend.bot.cards import palette
     for theme in ("dark","light","green"):
-        assert len({metric_color(i,theme) for i in range(4)})==4
-    assert metric_color(2,"light")!=metric_color(2,"dark")
+        for accent in ("#ff8a5b","#a98bff","#c8f169"):
+            p=palette(theme,accent)
+            assert [metric_color(i,p) for i in range(4)]==[p["text"],p["accent_text"],p["text"],p["text"]]

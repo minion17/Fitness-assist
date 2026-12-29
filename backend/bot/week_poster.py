@@ -103,9 +103,9 @@ def _metric_xy(i: int) -> tuple[int,int]:
     return 78+(i%2)*495, 850+(i//2)*400
 
 
-def metric_color(i: int, theme: str | None) -> str:
-    return (("#6646b5","#a65316","#1d679c","#157a68") if theme=="light" else
-            ("#b9a0ff","#ffbf79","#85cfff","#8ce0c7"))[i]
+def metric_color(i: int, colors: dict) -> str:
+    # One theme accent for the streak; all other metrics use neutral ink.
+    return colors["accent_text"] if i==1 else colors["text"]
 
 
 def _metric_number(c: Card, xy, shown: str, theme: str | None, index: int) -> None:
@@ -114,8 +114,10 @@ def _metric_number(c: Card, xy, shown: str, theme: str | None, index: int) -> No
         size-=2
     if shown=="—":
         c.text(xy,shown,size,"muted",800,"Unbounded")
+    elif index==1:
+        _neon(c,xy,shown,size,theme,color=metric_color(index,c.p))
     else:
-        _neon(c,xy,shown,size,theme,color=metric_color(index,theme))
+        c.text(xy,shown,size,metric_color(index,c.p),800,"Unbounded")
 
 
 def _art(s: dict, theme: str | None, accent: str | None, skin: str = "original", *, capture_base: bool = False) -> Card:
@@ -153,7 +155,7 @@ def _art(s: dict, theme: str | None, accent: str | None, skin: str = "original",
         x,y=_metric_xy(i)
         line=y-48
         c.d.line((x*K,line*K,(x+430)*K,line*K),fill=c.p["track"],width=2*K)
-        c.d.rounded_rectangle((x*K,(line-1)*K,(x+56)*K,(line+3)*K),radius=2*K,fill=metric_color(i,theme) if val is not None else c.p["muted"])
+        c.d.rounded_rectangle((x*K,(line-1)*K,(x+56)*K,(line+3)*K),radius=2*K,fill=metric_color(i,c.p) if val is not None else c.p["muted"])
         c.text((x,y+143),label,32,"text",700)
         c.text((x,y+192),note,25,"muted",500)
     if capture_base:

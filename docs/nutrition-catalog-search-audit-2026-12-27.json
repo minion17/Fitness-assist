@@ -1,0 +1,2001 @@
+{
+  "base": "2c0ed76724dbe83c38790cc59c93fcec46061ff3",
+  "scope": "Synthetic targeted catalog requests; not user telemetry",
+  "checked_at_utc": "2026-12-27",
+  "endpoint": "/api/products/search",
+  "before": {
+    "empty": 100,
+    "top3": 6,
+    "correct_empty": 9
+  },
+  "after": {
+    "top3": 106,
+    "correct_empty": 9
+  },
+  "cases": [
+    {
+      "group": "sku",
+      "query": "Черкашин и Партнёръ Сосиски Молочные ГОСТ",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Сосиски Молочные ГОСТ",
+            "Черкашин и Партнёръ"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Черкашин и Партнёръ Сосиски Классические с молоком",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Сосиски Классические с молоком",
+            "Черкашин и Партнёръ"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Черкашин и Партнёръ Колбаса Докторская ГОСТ категория А",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Колбаса Докторская ГОСТ категория А",
+            "Черкашин и Партнёръ"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Черкашин и Партнёръ Колбаса Краковская полукопчёная",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Колбаса Краковская полукопчёная",
+            "Черкашин и Партнёръ"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Черкашин и Партнёръ Колбаса Сервелат варёно-копчёная",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Колбаса Сервелат варёно-копчёная",
+            "Черкашин и Партнёръ"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Черкашин и Партнёръ Сардельки Свердловские с сыром",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Сардельки Свердловские с сыром",
+            "Черкашин и Партнёръ"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Черкашин и Партнёръ Сардельки Сочные категория Б",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Сардельки Сочные категория Б",
+            "Черкашин и Партнёръ"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Вкус & Польза Сосиски индейка со сливками варёные",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Сосиски индейка со сливками варёные",
+            "Вкус & Польза"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Вкус & Польза Творог рассыпчатый 5%",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Творог рассыпчатый 5%",
+            "Вкус & Польза"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Вкус & Польза Меренги яблочные с ягодами",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Меренги яблочные с ягодами",
+            "Вкус & Польза"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Вкус & Польза Меренги яблочные",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Меренги яблочные",
+            "Вкус & Польза"
+          ],
+          [
+            "Меренги яблочные с ягодами",
+            "Вкус & Польза"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Вкус & Польза Смесь сухая для блинов и оладий протеиновая",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Смесь сухая для блинов и оладий протеиновая",
+            "Вкус & Польза"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Вкус & Польза Сыр Моцарелла рассольный 18%",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Сыр Моцарелла рассольный 18%",
+            "Вкус & Польза"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Пятёрочка Круассан с шоколадно-ореховой начинкой",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Круассан с шоколадно-ореховой начинкой",
+            "Пятёрочка"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Пятёрочка Слойка с клубникой",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Слойка с клубникой",
+            "Пятёрочка"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Пятёрочка Кафе Слойка Лакомка с яблочной начинкой",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Слойка Лакомка с яблочной начинкой",
+            "Пятёрочка Кафе"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Пятёрочка Кафе Круассан с малиновой начинкой",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Круассан с малиновой начинкой",
+            "Пятёрочка Кафе"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Пятёрочка Сочник с творожной начинкой",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Сочник с творожной начинкой",
+            "Пятёрочка"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Пятёрочка Кафе Лепёшка с томатами и базиликом",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Лепёшка с томатами и базиликом",
+            "Пятёрочка Кафе"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Слойка Свердловская 100 г (Магнит)",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Слойка Свердловская 100 г (Магнит)",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Булочка Гавайская 140 г (Магнит)",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Булочка Гавайская 140 г (Магнит)",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Золотой колос Булочка Венская (Магнит)",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Булочка Венская (Магнит)",
+            "Золотой колос"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Слойка с творогом 70 г (Магнит)",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Слойка с творогом 70 г (Магнит)",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Слойка с яблоком дрожжевая 80 г (Магнит)",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Слойка с яблоком дрожжевая 80 г (Магнит)",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Краснодарский хлебозавод №6 Круассан с шоколадной начинкой (Магнит)",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Круассан с шоколадной начинкой (Магнит)",
+            "Краснодарский хлебозавод №6"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Краснодарский хлебозавод №6 Круассан с варёной сгущёнкой (Магнит)",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Круассан с варёной сгущёнкой (Магнит)",
+            "Краснодарский хлебозавод №6"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Увелка Крупа кукурузная сухая",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Крупа кукурузная сухая",
+            "Увелка"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Увелка Крупа пшеничная сухая в пакетиках",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Крупа пшеничная сухая в пакетиках",
+            "Увелка"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Увелка Рис длиннозёрный сухой в пакетиках",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Рис длиннозёрный сухой в пакетиках",
+            "Увелка"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Увелка Рис круглозёрный сухой в пакетиках",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Рис круглозёрный сухой в пакетиках",
+            "Увелка"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Увелка Перловка сухая в пакетиках",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Перловка сухая в пакетиках",
+            "Увелка"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Увелка Пшено сухое в пакетиках",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Пшено сухое в пакетиках",
+            "Увелка"
+          ],
+          [
+            "Крупа пшеничная сухая в пакетиках",
+            "Увелка"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Увелка Горох колотый сухой в пакетиках",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Горох колотый сухой в пакетиках",
+            "Увелка"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Увелка Гречка ядрица сухая 1500 г",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Гречка ядрица сухая 1500 г",
+            "Увелка"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Увелка Булгур сухой в пакетиках",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Булгур сухой в пакетиках",
+            "Увелка"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Макфа Спагетти №16 сухие",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Спагетти №16 сухие",
+            "Макфа"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Макфа Макароны №60 сухие",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Макароны №60 сухие",
+            "Макфа"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Макфа Лапша длинная №35 сухие",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Лапша длинная №35 сухие",
+            "Макфа"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Макфа Макароны Спирали сухие",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Макароны Спирали сухие",
+            "Макфа"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Макфа Макароны Перья сухие",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Макароны Перья сухие",
+            "Макфа"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Макфа Макароны Рожки сухие",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Макароны Рожки сухие",
+            "Макфа"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Макфа Макароны Бантики сухие",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Макароны Бантики сухие",
+            "Макфа"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Макфа Макароны Ракушки сухие",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Макароны Ракушки сухие",
+            "Макфа"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Макфа Макароны Косички сухие",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Макароны Косички сухие",
+            "Макфа"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Макфа Макароны Вьюнки сухие",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Макароны Вьюнки сухие",
+            "Макфа"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Макфа Макароны Цветочки сухие",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Макароны Цветочки сухие",
+            "Макфа"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Макфа Макароны Птитим сухие",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Макароны Птитим сухие",
+            "Макфа"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "ProteinRex Протеиновый батончик Extra Апельсин",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Протеиновый батончик Extra Апельсин",
+            "ProteinRex"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "ProteinRex Протеиновый батончик Strong Ягодный пай",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Протеиновый батончик Strong Ягодный пай",
+            "ProteinRex"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "ProteinRex Протеиновый батончик Strong Баноффи пай",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Протеиновый батончик Strong Баноффи пай",
+            "ProteinRex"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "ProteinRex Протеиновый батончик X-Fit Шоколадный",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Протеиновый батончик X-Fit Шоколадный",
+            "ProteinRex"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "ProteinRex Овсяный батончик Двойной шоколад",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Овсяный батончик Двойной шоколад",
+            "ProteinRex"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Take a Bite Протеиновый батончик Фундучное пралине в глазури",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Протеиновый батончик Фундучное пралине в глазури",
+            "Take a Bite"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "Take a Bite Протеиновый батончик Чизкейк с черникой в глазури",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Протеиновый батончик Чизкейк с черникой в глазури",
+            "Take a Bite"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "SmartBar Протеиновый батончик Protein Pro Груша",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Протеиновый батончик Protein Pro Груша",
+            "SmartBar"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "SmartBar Протеиновый батончик Protein Pro Кокос 41%",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Протеиновый батончик Protein Pro Кокос 41%",
+            "SmartBar"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "SmartBar Протеиновый батончик Protein Кокос в тёмной глазури",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Протеиновый батончик Protein Кокос в тёмной глазури",
+            "SmartBar"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "SmartBar Протеиновый батончик Protein Двойной шоколад в молочной глазури",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Протеиновый батончик Protein Двойной шоколад в молочной глазури",
+            "SmartBar"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "sku",
+      "query": "SmartBar Протеиновый батончик Protein Банан в молочной глазури",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Протеиновый батончик Protein Банан в молочной глазури",
+            "SmartBar"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "черкашинские сосиски молочные",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Сосиски Молочные ГОСТ",
+            "Черкашин и Партнёръ"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "сосиски черкашин классические",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Сосиски Классические с молоком",
+            "Черкашин и Партнёръ"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "черкашин докторская",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Колбаса Докторская ГОСТ категория А",
+            "Черкашин и Партнёръ"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "сардельки черкашина сыр",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Сардельки Свердловские с сыром",
+            "Черкашин и Партнёръ"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "cherkashin сервелат",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Колбаса Сервелат варёно-копчёная",
+            "Черкашин и Партнёръ"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "сосиски вкуспольза индейка",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Сосиски индейка со сливками варёные",
+            "Вкус & Польза"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "вкус и польза творог 5%",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Творог рассыпчатый 5%",
+            "Вкус & Польза"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "вкус&польза меренги ягодные",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Меренги яблочные с ягодами",
+            "Вкус & Польза"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "Вкус Польза моцарелла 18%",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Сыр Моцарелла рассольный 18%",
+            "Вкус & Польза"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "вкус-польза смесь блины",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Смесь сухая для блинов и оладий протеиновая",
+            "Вкус & Польза"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "слойка пятерочка клубника",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Слойка с клубникой",
+            "Пятёрочка"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "5ка слойка лакомка яблоко",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Слойка Лакомка с яблочной начинкой",
+            "Пятёрочка Кафе"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "пятерочка круассан малина",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Круассан с малиновой начинкой",
+            "Пятёрочка Кафе"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "сочник 5ка",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Сочник с творожной начинкой",
+            "Пятёрочка"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "лепешка пятерочка томаты",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Лепёшка с томатами и базиликом",
+            "Пятёрочка Кафе"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "магнит слойка свердловская",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Слойка Свердловская 100 г (Магнит)",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "магнит гавайская булочка",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Булочка Гавайская 140 г (Магнит)",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "слойка магнит яблоко",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Слойка с яблоком дрожжевая 80 г (Магнит)",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "магнит круассан сгущенка",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Круассан с варёной сгущёнкой (Магнит)",
+            "Краснодарский хлебозавод №6"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "круассан магнит шоколад",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Круассан с шоколадной начинкой (Магнит)",
+            "Краснодарский хлебозавод №6"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "макфа спагетти 16",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Спагетти №16 сухие",
+            "Макфа"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "makfa перья",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Макароны Перья сухие",
+            "Макфа"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "макфа рожки сухие",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Макароны Рожки сухие",
+            "Макфа"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "макфа макароны птитим",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Макароны Птитим сухие",
+            "Макфа"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "макфа лапша 35",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Лапша длинная №35 сухие",
+            "Макфа"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "увелка гречка сухая",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Гречка ядрица сухая 1500 г",
+            "Увелка"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "uvelka булгур",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Булгур сухой в пакетиках",
+            "Увелка"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "увелка перловка пакетики",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Перловка сухая в пакетиках",
+            "Увелка"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "увёлка рис длиннозерный",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Рис длиннозёрный сухой в пакетиках",
+            "Увелка"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "овсяный батончик протеин рекс",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Овсяный батончик Двойной шоколад",
+            "ProteinRex"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "протеинрекс экстра апельсин",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Протеиновый батончик Extra Апельсин",
+            "ProteinRex"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "protein rex strong ягодный пай",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Протеиновый батончик Strong Ягодный пай",
+            "ProteinRex"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "протеин рекс x-fit шоколад",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Протеиновый батончик X-Fit Шоколадный",
+            "ProteinRex"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "протеин рекс баноффи",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Протеиновый батончик Strong Баноффи пай",
+            "ProteinRex"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "смартбар кокос 41%",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Протеиновый батончик Protein Pro Кокос 41%",
+            "SmartBar"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "smart bar груша",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Протеиновый батончик Protein Pro Груша",
+            "SmartBar"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "смартбар банан молочная",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Протеиновый батончик Protein Банан в молочной глазури",
+            "SmartBar"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "байт чизкейк черника",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Протеиновый батончик Чизкейк с черникой в глазури",
+            "Take a Bite"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "bite фундучное пралине",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Протеиновый батончик Фундучное пралине в глазури",
+            "Take a Bite"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "протеиновый батончик бомббар тирамису",
+      "before": {
+        "status": "top3",
+        "top3": [
+          [
+            "Протеиновый батончик — Тирамису",
+            "Bombbar"
+          ]
+        ]
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Протеиновый батончик — Тирамису",
+            "Bombbar"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "чикалаб фисташковый крем батончик",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Протеиновый батончик Chikalab – Chikabar - Фисташковый крем",
+            "Chikalab"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "снак фабрик",
+      "before": {
+        "status": "empty",
+        "top3": []
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Овсяное печенье - С клюквой",
+            "Snaq Fabriq"
+          ],
+          [
+            "Овсяное печенье - С орехами",
+            "Snaq Fabriq"
+          ],
+          [
+            "Вафли Snaq Fabriq - Сливочные",
+            "Snaq Fabriq"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "гречка вареная",
+      "before": {
+        "status": "top3",
+        "top3": [
+          [
+            "Гречка варёная",
+            null
+          ],
+          [
+            "Гречка варёная (обжаренная ядрица, USDA)",
+            null
+          ]
+        ]
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Гречка варёная",
+            null
+          ],
+          [
+            "Гречка варёная (обжаренная ядрица, USDA)",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "макароны вареные",
+      "before": {
+        "status": "top3",
+        "top3": [
+          [
+            "Макароны варёные",
+            null
+          ],
+          [
+            "Макароны свежие варёные",
+            null
+          ],
+          [
+            "Макароны цельнозерновые варёные",
+            null
+          ]
+        ]
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Макароны варёные",
+            null
+          ],
+          [
+            "Макароны свежие варёные",
+            null
+          ],
+          [
+            "Макароны цельнозерновые варёные",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "перловка сухая",
+      "before": {
+        "status": "top3",
+        "top3": [
+          [
+            "Перловка сухая",
+            null
+          ]
+        ]
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Перловка сухая",
+            null
+          ],
+          [
+            "Перловка сухая в пакетиках",
+            "Увелка"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "пепси zero",
+      "before": {
+        "status": "top3",
+        "top3": [
+          [
+            "Pepsi Max без сахара (UK)",
+            "Pepsi"
+          ]
+        ]
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Pepsi Max без сахара (UK)",
+            "Pepsi"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "intent",
+      "query": "коллаген",
+      "before": {
+        "status": "top3",
+        "top3": [
+          [
+            "Коллаген морской Marine Collagen Plus",
+            "Maxler"
+          ]
+        ]
+      },
+      "after": {
+        "status": "top3",
+        "top3": [
+          [
+            "Коллаген морской Marine Collagen Plus",
+            "Maxler"
+          ]
+        ]
+      }
+    },
+    {
+      "group": "negative",
+      "query": "сосиски черкашин клубничные",
+      "before": {
+        "status": "correct_empty",
+        "top3": []
+      },
+      "after": {
+        "status": "correct_empty",
+        "top3": []
+      }
+    },
+    {
+      "group": "negative",
+      "query": "вкуспольза лазанья шоколадная",
+      "before": {
+        "status": "correct_empty",
+        "top3": []
+      },
+      "after": {
+        "status": "correct_empty",
+        "top3": []
+      }
+    },
+    {
+      "group": "negative",
+      "query": "макфа вареные",
+      "before": {
+        "status": "correct_empty",
+        "top3": []
+      },
+      "after": {
+        "status": "correct_empty",
+        "top3": []
+      }
+    },
+    {
+      "group": "negative",
+      "query": "увелка вареная гречка",
+      "before": {
+        "status": "correct_empty",
+        "top3": []
+      },
+      "after": {
+        "status": "correct_empty",
+        "top3": []
+      }
+    },
+    {
+      "group": "negative",
+      "query": "смартбар колбаса",
+      "before": {
+        "status": "correct_empty",
+        "top3": []
+      },
+      "after": {
+        "status": "correct_empty",
+        "top3": []
+      }
+    },
+    {
+      "group": "negative",
+      "query": "proteinrex сосиски",
+      "before": {
+        "status": "correct_empty",
+        "top3": []
+      },
+      "after": {
+        "status": "correct_empty",
+        "top3": []
+      }
+    },
+    {
+      "group": "negative",
+      "query": "пятерочка слойка ананас",
+      "before": {
+        "status": "correct_empty",
+        "top3": []
+      },
+      "after": {
+        "status": "correct_empty",
+        "top3": []
+      }
+    },
+    {
+      "group": "negative",
+      "query": "магнит круассан рыба",
+      "before": {
+        "status": "correct_empty",
+        "top3": []
+      },
+      "after": {
+        "status": "correct_empty",
+        "top3": []
+      }
+    },
+    {
+      "group": "negative",
+      "query": "пепси колбаса",
+      "before": {
+        "status": "correct_empty",
+        "top3": []
+      },
+      "after": {
+        "status": "correct_empty",
+        "top3": []
+      }
+    }
+  ]
+}

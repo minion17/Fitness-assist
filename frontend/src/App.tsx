@@ -53,6 +53,7 @@ import { MEALS, mealNow, type FoodDay, type FoodItem, type MealType, type Measur
 import { Bar, Chevron, Sheet, Skeletons } from './ui'
 import { ACTIVE_EVENT, loadActive } from './activeWorkout'
 import { markRecapSeen, recapDue } from './recap'
+import { weightChange } from './weekRecapData'
 import { haptic, hapticsOn, setHaptics, setSounds, sound, soundsOn } from './haptics'
 const WeekRecap = lazy(() => import('./WeekRecap'))
 const Workouts = lazy(() => import('./Workouts'))
@@ -1024,7 +1025,7 @@ function NextlyApp() {
       {queued > 0 && tab !== 'food' && <p className="queued offline-bar" role="status">Ждут связи: {queued} — отправим автоматически</p>}
       {recap && week.days.length > 0 && (
         <Suspense fallback={null}>
-          <WeekRecap days={week.days} goal={(me?.targets_base ?? me?.targets)?.calories ?? 2000} streak={week.streak} weightDelta={weekWeightDelta(measurements)}
+          <WeekRecap days={week.days} goal={(me?.targets_base ?? me?.targets)?.calories ?? null} streak={week.streak} weightDelta={weightChange(measurements,week.days[0].date,week.days.at(-1)!.date)}
             onClose={() => { markRecapSeen(); setRecapClosed(true); setRecapAsked(false) }} />
         </Suspense>
       )}
@@ -1084,11 +1085,4 @@ function ActiveWorkoutBar({ onOpen }: { onOpen: () => void }) {
       <span className="active-workout-go">Вернуться</span>
     </button>
   )
-}
-
-/** Weight change over the last 7 days of measurements (null with fewer than two). */
-function weekWeightDelta(ms: Measurement[]): number | null {
-  const since = new Date(Date.now() - 7 * 864e5).toLocaleDateString('sv-SE')
-  const w = ms.filter((m) => m.weight_kg != null && m.measured_on >= since).sort((a, b) => a.measured_on.localeCompare(b.measured_on))
-  return w.length > 1 ? Math.round((w[w.length - 1].weight_kg! - w[0].weight_kg!) * 10) / 10 : null
 }

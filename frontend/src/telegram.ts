@@ -16,6 +16,7 @@ type WebApp = {
   isVersionAtLeast?(version: string): boolean
   close?(): void
   shareToStory?(mediaUrl: string, params?: { text?: string; widget_link?: { url: string; name?: string } }): void
+  downloadFile?(params: {url:string; file_name:string}, callback?:(accepted:boolean)=>void):void
   disableVerticalSwipes?: () => void
   enableClosingConfirmation?: () => void
   disableClosingConfirmation?: () => void

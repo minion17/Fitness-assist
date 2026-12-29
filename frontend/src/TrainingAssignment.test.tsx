@@ -25,3 +25,16 @@ it('keeps the same request id after uncertain network failure',async()=>{
  fireEvent.click(action); await waitFor(()=>expect(api).toHaveBeenCalledTimes(2))
  expect(vi.mocked(api).mock.calls[0]).toEqual(vi.mocked(api).mock.calls[1])
 })
+
+it('makes schedule history compact and reveals clearly separated date and status on demand',()=>{
+ const program:Program={...p,schedule:{...p.schedule!,assignment:{...p.schedule!.assignment!,status:'upcoming',due_date:'2026-12-31',events:[{from:'2026-12-29',to:'2026-12-31',action:'rescheduled',round:1,day_id:10,recorded_on:'2026-12-29'}]}}}
+ render(<TrainingAssignment program={program} onSaved={vi.fn()}/>)
+ const summary=screen.getByText('История дат')
+ const details=summary.closest('details')!
+ expect(details.open).toBe(false)
+ expect(screen.queryByRole('button',{name:'Перенести на следующую дату'})).toBeNull()
+ fireEvent.click(summary.closest('summary')!)
+ expect(details.open).toBe(true)
+ expect(screen.getByText('Перенесена')).toBeTruthy()
+ expect(screen.getByText('29.12 → 31.12')).toBeTruthy()
+})

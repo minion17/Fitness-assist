@@ -17,6 +17,10 @@ export function workoutMetrics(result: WorkoutResult) {
         : { value: fmt(seconds), label: 'сек работы' },
   ]
 }
+export function workoutPosterDate(completedAt:string):string {
+  const d=new Date(completedAt)
+  return [d.getDate(),d.getMonth()+1,d.getFullYear()%100].map(n=>String(n).padStart(2,'0')).join('.')
+}
 /** Display the actual workout, not the database's concatenated day/program name. */
 export function workoutPresentationTitle(title: string): {day:string|null;name:string} {
   const match=title.match(/^(День\s+\d+)\s*:\s*(.+)$/iu)
@@ -106,12 +110,8 @@ export async function createWorkoutCard(result: WorkoutResult, mascotSrc: string
   write('ИТОГИ',68,282,99,text,850)
   ctx.save();if(!light){ctx.shadowColor=accent;ctx.shadowBlur=15}
   fit('ТРЕНИРОВКИ',68,377,82,565,accent,850);ctx.restore()
-  const d=new Date(result.completedAt)
-  const dd=d.toLocaleDateString('ru-RU',{day:'numeric'})
-  const mm=d.toLocaleDateString('ru-RU',{month:'short',year:'numeric'}).replace('.','').replace(' г.','').toUpperCase()
   ctx.fillStyle=accent;ctx.fillRect(68,421,5,50)
-  write(dd,86,466,52,text,800);ctx.font='800 52px "Onest Variable", Onest, sans-serif'
-  write(mm,86+ctx.measureText(dd).width+18,465,32,text,650)
+  write(workoutPosterDate(result.completedAt),86,466,52,text,800)
   const presented=workoutPresentationTitle(result.title)
   if(presented.day){write(presented.day.toUpperCase(),68,524,27,accent,800);wrap(presented.name,68,577,510,37)}
   else wrap(presented.name,68,546,525,37)

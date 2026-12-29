@@ -20,6 +20,7 @@ test('shows real completion and repeats instead of zero kilograms; details remai
   const exit = show()
   expect(screen.getByText('Выполнено 2 из 3 подходов')).toBeTruthy()
   expect(screen.getByRole('heading',{name:'Итоги тренировки'})).toBeTruthy()
+  expect(screen.getByText('12.12.26')).toBeTruthy()
   const progress=screen.getByRole('progressbar',{name:'Выполнено подходов'})
   expect(progress.getAttribute('aria-valuenow')).toBe('2')
   expect(progress.getAttribute('aria-valuemax')).toBe('3')

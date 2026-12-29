@@ -5,7 +5,7 @@ import { mascotImage, readMascotSkin } from './mascotSkins'
 import { Icon } from './icons'
 import { Chevron } from './ui'
 import { NexInsight } from './NexNote'
-import { createWorkoutCard, downloadWorkoutCard, workoutCaption, workoutMetrics, workoutCompletion, workoutPresentationTitle, type WorkoutResult } from './workoutShare'
+import { createWorkoutCard, downloadWorkoutCard, workoutCaption, workoutMetrics, workoutCompletion, workoutPresentationTitle, workoutPosterDate, type WorkoutResult } from './workoutShare'
 
 export default function WorkoutSummary({ result, records, effort, recovery, onExit, celebrate=false }: {
   result: WorkoutResult; records: string[]; effort?: ReactNode; recovery?: string; onExit: () => void; celebrate?: boolean
@@ -46,16 +46,13 @@ export default function WorkoutSummary({ result, records, effort, recovery, onEx
   const progress=workoutCompletion(result)
   const presented=workoutPresentationTitle(result.title)
   const metrics=workoutMetrics(result)
-  const date=new Date(result.completedAt)
-  const dateLabel=date.toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'}).replace('.', '').replace(' г.','')
-  const [day,...rest]=dateLabel.split(' ')
   const posterStyle={'--workout-gym':`url("/images/week-posters/${skin.id}.webp")`,'--poster-accent':getComputedStyle(document.documentElement).getPropertyValue('--accent-text').trim()||'var(--accent-display)'} as CSSProperties
   return <section className="workout-summary workout-summary-page" aria-label="Итоги тренировки">
     <article className={`workout-poster${celebrate?" workout-poster-enter":""}`} style={posterStyle} aria-label="Постер тренировки">
       <div className="workout-poster-brand"><span><i/> NEXTLY</span><span className="workout-result-kicker"><Icon name="tick" size={16}/> Тренировка завершена</span></div>
       <header className="workout-result-head">
         <div><h1>Итоги <em>тренировки</em></h1>
-          <time className="workout-poster-date" dateTime={result.completedAt}><b>{day}</b>{' '}<span>{rest.join(' ')}</span></time>
+          <time className="workout-poster-date" dateTime={result.completedAt}><b>{workoutPosterDate(result.completedAt)}</b></time>
           <p className="workout-program-title" title={result.title}>{presented.day&&<span className="workout-day-tag">{presented.day}</span>}<strong>{presented.name}</strong></p>
         </div>
         <Mascot emotion="workout-done" progress={100} skin={skin} />

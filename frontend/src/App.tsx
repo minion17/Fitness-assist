@@ -56,7 +56,7 @@ import { Bar, Chevron, Sheet, Skeletons } from './ui'
 import { ACTIVE_EVENT, loadActive } from './activeWorkout'
 import { markRecapSeen, recapDue } from './recap'
 import { weightChange } from './weekRecapData'
-import { haptic, hapticsOn, setHaptics, setSounds, sound, soundsOn } from './haptics'
+import { haptic, hapticsOn, restSoundOn, setHaptics, setRestSound, setSounds, sound, soundsOn } from './haptics'
 const Shop = lazy(() => import('./Shop'))
 const WeekRecap = lazy(() => import('./WeekRecap'))
 const Workouts = lazy(() => import('./Workouts'))
@@ -144,16 +144,19 @@ function ThemeCard({ t }: { t: ReturnType<typeof useTheme> }) {
   )
 }
 
-/** Vibration (on by default) and sounds (off): a saved set, the end of a rest, a record. */
+/** Vibration and the end-of-rest signal (on by default), the click of a saved set (off). */
 function FeelSwitches() {
   const [vib, setVib] = useState(hapticsOn)
+  const [rest, setRest] = useState(restSoundOn)
   const [snd, setSnd] = useState(soundsOn)
   return (
     <div className="feel">
       <div className="row"><div className="row-main"><div className="row-title">Вибрация</div><div className="row-sub">Сохранение, рекорд, конец отдыха</div></div>
         <button role="switch" className="switch" aria-checked={vib} aria-label="Вибрация" onClick={() => { setHaptics(!vib); setVib(!vib); if (!vib) haptic('save') }}><i /></button></div>
-      <div className="row"><div className="row-main"><div className="row-title">Звуки</div><div className="row-sub">Щелчок подхода и сигнал отдыха</div></div>
-        <button role="switch" className="switch" aria-checked={snd} aria-label="Звуки" onClick={() => { setSounds(!snd); setSnd(!snd); if (!snd) sound('chime') }}><i /></button></div>
+      <div className="row"><div className="row-main"><div className="row-title">Сигнал отдыха</div><div className="row-sub">Отсчёт «3, 2, 1» и звук в конце. В беззвучном режиме не слышен</div></div>
+        <button role="switch" className="switch" aria-checked={rest} aria-label="Сигнал отдыха" onClick={() => { setRestSound(!rest); setRest(!rest); if (!rest) sound('chime') }}><i /></button></div>
+      <div className="row"><div className="row-main"><div className="row-title">Щелчок подхода</div><div className="row-sub">Когда подход сохранён</div></div>
+        <button role="switch" className="switch" aria-checked={snd} aria-label="Щелчок подхода" onClick={() => { setRestSound(rest); setSounds(!snd); setSnd(!snd); if (!snd) sound('click') }}><i /></button></div>
     </div>
   )
 }

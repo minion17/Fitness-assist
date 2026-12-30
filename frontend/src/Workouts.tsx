@@ -47,7 +47,7 @@ import { loadActive, saveActive } from './activeWorkout'
 import { canFullscreen, isFullscreen, setFullscreen } from './device'
 import WorkoutOverview from './WorkoutOverview'
 import PastWorkout from './PastWorkout'
-import { haptic, sound } from './haptics'
+import { haptic, primeSound, sound } from './haptics'
 import { morph } from './motion'
 import { cancel, localId, real, sendOrQueue } from './offline'
 
@@ -517,13 +517,19 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
   }, [])
   useEffect(() => { // the tab bar hides for the workout: more room, no stray taps
     document.body.classList.add('in-session')
-    return () => document.body.classList.remove('in-session')
+    document.addEventListener('click', primeSound, true)
+    return () => { document.body.classList.remove('in-session'); document.removeEventListener('click', primeSound, true) }
   }, [])
   useEffect(() => {
     if (!rest) return
+    let ticked = 4
     const t = setInterval(() => {
       setNow(Date.now())
-      if (Date.now() < rest.until) return
+      const left = Math.ceil((rest.until - Date.now()) / 1000)
+      if (left > 0) {
+        if (left < ticked) { ticked = left; sound('tick') } // 3, 2, 1
+        return
+      }
       // over while the app is open: buzz here and drop the Telegram message queued for the background case
       haptic('success')
       sound('chime')

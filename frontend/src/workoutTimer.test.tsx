@@ -248,3 +248,23 @@ test('a standard weighted pull-up displays its additional load outside the set b
   fireEvent.click(confirm)
   await waitFor(()=>expect(savedBodies()).toEqual([{exercise_id:7,set_number:1,reps:5,weight_kg:12.5}]))
 })
+
+test('the end of a rest counts 3, 2, 1 and chimes once',async()=>{
+  const sounds=vi.spyOn(await import('./haptics'),'sound')
+  const start=Date.now(),clock=vi.spyOn(Date,'now').mockReturnValue(start)
+  show()
+  fireEvent.click(screen.getByRole('button',{name:'Начать тренировку'}))
+  fireEvent.click(screen.getByRole('button',{name:'Засечь время'}))
+  clock.mockReturnValue(start+30000)
+  fireEvent.click(screen.getByRole('button',{name:'Завершить подход'}))
+  await waitFor(()=>expect(screen.getByRole('group',{name:'Управление отдыхом'})).toBeTruthy())
+  const kinds=()=>sounds.mock.calls.map(([kind])=>kind).filter(kind=>kind!=='click')
+  const seconds=program.days[0].exercises[0].rest_seconds
+  for(const [left,heard] of [[10,[]],[2.9,['tick']],[1.9,['tick','tick']],[0.9,['tick','tick','tick']],[-0.1,['tick','tick','tick','chime']]] as [number,string[]][]){
+    clock.mockReturnValue(start+30000+(seconds-left)*1000)
+    await waitFor(()=>expect(kinds()).toEqual(heard),{timeout:2000})
+    await new Promise(done=>setTimeout(done,600)) // two more ticks of the interval add nothing
+    expect(kinds()).toEqual(heard)
+  }
+  sounds.mockRestore();clock.mockRestore()
+})

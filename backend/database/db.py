@@ -202,6 +202,7 @@ ADDED_COLUMNS = [
         "children INTEGER NOT NULL DEFAULT 0",
         "shop VARCHAR(16) NOT NULL DEFAULT 'magnit'",
         "protein_snacks BOOLEAN NOT NULL DEFAULT false",
+        "snack_policy VARCHAR(16) NOT NULL DEFAULT 'auto'",
         "kitchen VARCHAR[] NOT NULL DEFAULT ARRAY['oven','blender','microwave']::VARCHAR[]",
     )),
     # name+brand unique only among shared products (was: across all, which blocked users' own dishes)

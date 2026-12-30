@@ -87,3 +87,18 @@ details.plan-basket { padding: 0; }
 .plan-day-copy > .plan-day-deviation { color: var(--warn, #f8b86c); font-size: 12px; font-weight: 650; line-height: 1.4; }
 
 .plan-basket li .basket-pack-qty { display: block; color: var(--muted); font-size: 11px; font-weight: 400; white-space: normal; text-align: right; }
+
+/* One coherent surface in the existing Nextly theme, no nested frames. */
+.meal-personal-safety { margin: 12px 0 0; line-height: 1.45; }
+.meal-food-coverage {
+  padding: 18px; border-radius: 18px; color: var(--text); background: var(--card);
+  background: radial-gradient(ellipse at top right, color-mix(in srgb,var(--accent) 11%,transparent),transparent 64%), var(--card);
+}
+.meal-food-coverage h2 { margin: 0; font-size: 17px; }
+.meal-food-coverage-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin: 14px 0 12px; }
+.meal-food-coverage-grid > div { display: grid; gap: 4px; min-width: 0; }
+.meal-food-coverage-grid > div+div { padding-left: 13px; border-left: 1px solid var(--line); }
+.meal-food-coverage-grid strong { color: var(--accent-text); font-size: clamp(26px,8vw,34px); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.meal-food-coverage-grid strong small { font-size: 15px; color: var(--text); }
+.meal-food-coverage-grid span, .meal-food-coverage > p { font-size: 13px; line-height: 1.4; color: var(--text); margin: 0; }
+.meal-food-coverage > small { display: block; margin-top: 8px; font-size: 12px; line-height: 1.45; color: var(--muted); }

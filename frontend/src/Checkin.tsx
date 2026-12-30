@@ -33,7 +33,7 @@ function MorningSky({ sunrise }: { sunrise: boolean }) {
   )
 }
 
-export default function Checkin() {
+export default function Checkin({onChanged}:{onChanged?:()=>void}={}) {
   const [now, setNow] = useState(Date.now)
   const [s, setS] = useState<State | null>(null)
   const [detailOpen, setDetailOpen] = useState(false)
@@ -79,7 +79,7 @@ export default function Checkin() {
   const send = async (body: Partial<State>) => {
     if(!current||busy)return
     haptic('select');setBusy(true);setError(false)
-    try{ const r=await api<State>('/api/checkin', postJson(body));if(r)setS(r);else setError(true) }catch{setError(true)}finally{setBusy(false)}
+    try{ const r=await api<State>('/api/checkin', postJson(body));if(r){setS(r);if(r.complete)onChanged?.()}else setError(true) }catch{setError(true)}finally{setBusy(false)}
   }
   const step = !complete && current && startedInMorning ? QUESTIONS.findIndex(q => !current[q.field]) : -1
   const question = QUESTIONS[step]
@@ -114,6 +114,6 @@ export default function Checkin() {
       {error&&<p role="alert" className="sub">Не удалось сохранить. Попробуй ещё раз.</p>}
       {dev && show && !compact && <button type="button" className="link sleep-details-link" onClick={()=>setDetailOpen(true)}>{complete?'Уточнить запись →':'Записать сон подробнее →'}</button>}
     </section>}
-    {detailOpen && <SleepDiaryEditor onClose={()=>setDetailOpen(false)} onSaved={refresh}/>}
+    {detailOpen && <SleepDiaryEditor onClose={()=>setDetailOpen(false)} onSaved={()=>{refresh();onChanged?.()}}/>}
   </>
 }

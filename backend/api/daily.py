@@ -9,6 +9,7 @@ from sqlalchemy.dialects.postgresql import insert
 
 from backend.database.food_history import nutrient_col
 from backend.api.deps import get_or_create_user, telegram_user
+from backend.database import economy as economy_v2
 from backend.core import body_facts, clock
 from backend.core.nutrition import daily_targets, day_goals
 from backend.core.week_recap import is_strike_day
@@ -80,7 +81,9 @@ async def add_water(body: WaterIn, tg: dict = Depends(telegram_user), session: A
         .returning(WaterIntake.ml)
     )
     xp = revoked = 0
-    if ml >= goal and today >= clock.today() - timedelta(days=1):
+    if await economy_v2.managed(session,user.id):
+        xp,revoked=await economy_v2.water(session,user.id,today,ml,goal,body.day in (None,today))
+    elif ml >= goal and today >= clock.today() - timedelta(days=1):
         xp = await award_xp(session, user.id, "water_goal", f"water:{today}", commit=False)
     elif ml < goal:  # poured back below the goal: "+3 l, undo" doesn't pay
         revoked = await revoke_xp(session, user.id, f"water:{today}", commit=False)
@@ -139,6 +142,8 @@ async def streak_state(session: AsyncSession, user: User, today: date) -> tuple[
     days = await active_days(session, user, today - timedelta(days=365))
     for d in await session.scalars(select(FrozenDay.day).where(FrozenDay.user_id == user.id, FrozenDay.day >= today - timedelta(days=365))):
         days.setdefault(d, {"kcal": 0.0, "water_ml": 0, "workouts": 0})["frozen"] = True
+    if await economy_v2.managed(session,user.id):
+        return streak(days,today),days  # preview never consumes legacy paid freezes on GET
     # missed days right before today (today itself can still be filled) are covered if there are enough freezes
     gap, d = [], today - timedelta(days=1)
     while (d not in days or not is_active(days[d])) and len(gap) < user.streak_freezes:
@@ -346,6 +351,7 @@ async def write_checkin(session: AsyncSession, user, day: date, values: dict, *,
     Legacy completed records with no timestamp remain complete, with no grace window.
     The caller owns the transaction (a detailed diary is saved atomically with its quick fields).
     """
+    await economy_v2.lock_if_managed(session,user.id)
     await session.execute(insert(DailyCheckin).values(user_id=user.id, day=day).on_conflict_do_nothing())
     row = await session.scalar(select(DailyCheckin).where(DailyCheckin.user_id == user.id, DailyCheckin.day == day).with_for_update().execution_options(populate_existing=True))
     was_complete = checkin_complete(row)
@@ -354,6 +360,8 @@ async def write_checkin(session: AsyncSession, user, day: date, values: dict, *,
             setattr(row, key, value)
     if not was_complete and (detailed or checkin_complete(row)):
         row.completed_at = clock.now()
+    if checkin_complete(row):
+        await economy_v2.sleep(session,user.id,day)
 
 
 async def save_checkin(session: AsyncSession, user, sleep: int | None, energy: int | None, quality: int | None = None) -> None:

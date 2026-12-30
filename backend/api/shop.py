@@ -7,6 +7,7 @@ from sqlalchemy import select
 
 from backend.api.daily import MAX_FREEZES
 from backend.api.deps import get_or_create_user, telegram_user
+from backend.database import economy as economy_v2
 from backend.core import clock
 from backend.core.gamification import FREEZE_EVERY_DAYS, FREEZE_PRICE, RULES, STYLES, level_progress
 from backend.database.db import AsyncSession, get_session
@@ -41,7 +42,9 @@ async def state(session: AsyncSession, user: User) -> dict:
 
 @router.get("")
 async def shop(tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
-    return await state(session, await get_or_create_user(tg, session))
+    user=await get_or_create_user(tg,session)
+    if await economy_v2.managed(session,user.id):raise HTTPException(409,"Используй новый магазин")
+    return await state(session,user)
 
 
 class ItemIn(BaseModel):
@@ -52,6 +55,8 @@ class ItemIn(BaseModel):
 async def buy(body: ItemIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     """The user's row is locked: two taps at once can't spend the same XP. A second tap finds the thing owned or the freeze on hold."""
     user = await get_or_create_user(tg, session)
+    await economy_v2.lock_if_managed(session,user.id)
+    if await economy_v2.managed(session,user.id):raise HTTPException(409,"Используй новый магазин")
     await session.refresh(user, with_for_update=True)
     now = await state(session, user)
     style = next((s for s in now["styles"] if s["code"] == body.code), None)
@@ -81,6 +86,8 @@ async def buy(body: ItemIn, tg: dict = Depends(telegram_user), session: AsyncSes
 async def wear(body: ItemIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     """Put a style on; null takes it off."""
     user = await get_or_create_user(tg, session)
+    await economy_v2.lock_if_managed(session,user.id)
+    if await economy_v2.managed(session,user.id):raise HTTPException(409,"Используй новый магазин")
     now = await state(session, user)
     if body.code is not None and not any(s["code"] == body.code and s["owned"] for s in now["styles"]):
         raise HTTPException(409, "Сначала получи этот стиль")

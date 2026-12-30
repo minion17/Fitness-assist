@@ -9,6 +9,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from backend.api.deps import get_or_create_user, telegram_user
 from backend.api.daily import write_checkin
+from backend.database import economy as economy_v2
 from backend.core import clock
 from backend.core.config import settings
 from backend.database.db import Base, AsyncSession, get_session
@@ -106,6 +107,7 @@ async def save_diary(body: DiaryIn, tg: dict = Depends(telegram_user), session: 
     day = clock.local(body.wake_at).date()
     if body.wake_at > clock.now() + timedelta(minutes=1) or not clock.today() - timedelta(days=89) <= day <= clock.today():
         raise HTTPException(422, 'Дата пробуждения должна быть в пределах последних 90 дней, не в будущем')
+    await economy_v2.lock_if_managed(session,user.id)
     fields = body.model_dump(exclude={'quality', 'energy'})
     await session.execute(insert(SleepDiary).values(user_id=user.id, day=day, **fields).on_conflict_do_update(index_elements=['user_id', 'day'], set_=fields))
     mins = estimated_minutes(body.attempt_at, body.wake_at, body.latency_min, body.awake_min)

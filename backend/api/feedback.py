@@ -62,8 +62,13 @@ async def build_export(session: AsyncSession, user: User) -> bytes:
     consents = list(await session.scalars(select(ConsentEvent).where(ConsentEvent.user_id == user.id).order_by(ConsentEvent.id)))
     habits = (await session.execute(select(HabitCheck.day, Habit.title).join(Habit, Habit.id == HabitCheck.habit_id)
                                     .where(HabitCheck.user_id == user.id).order_by(HabitCheck.day))).all()
+    from backend.database import economy as economy_v2
+    a=await session.get(economy_v2.RewardAccount,user.id)
+    ledger=list(await session.scalars(select(economy_v2.RewardLedger).where(economy_v2.RewardLedger.user_id==user.id).order_by(economy_v2.RewardLedger.id))) if a else []
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        if a:
+            z.writestr("экономика.csv",_csv(["Дата","Основание","Валюта","Изменение","Версия"],[[l.day.isoformat(),l.key,l.currency,l.delta,l.revision] for l in ledger]))
         z.writestr("питание.csv", _csv(["Время", "Приём", "Продукт", "Бренд", "Граммы", "Ккал", "Белки", "Жиры", "Углеводы"], food_rows))
         z.writestr("вес_и_замеры.csv", _csv(["Дата", "Вес, кг", "Талия, см", "Грудь, см", "Бёдра, см", "% жира"], body_rows))
         z.writestr("вода.csv", _csv(["Дата", "Мл"], [[w.day.isoformat(), w.ml] for w in water]))

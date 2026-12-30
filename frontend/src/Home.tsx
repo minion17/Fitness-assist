@@ -179,6 +179,7 @@ export default function Home(props: {
   onWorkouts: () => void
   onWater: (delta: number) => void
   tTip?: string | null
+  onCheckin?:()=>void
   intro?: React.ReactNode
   quests?: React.ReactNode
   onHabits?: () => void
@@ -313,7 +314,7 @@ export default function Home(props: {
         {props.onHabits && <DayMenuRow label="Привычки" icon="check" value={hTotal ? <b>{hDone} / {hTotal}</b> : 'Добавить'} ratio={hTotal ? hDone / hTotal : undefined} onClick={props.onHabits} />}
       </section>
 
-      {props.canEdit && !props.loading && <Checkin />}
+      {props.canEdit && !props.loading && <Checkin onChanged={props.onCheckin}/>}
       {props.canEdit && !props.loading && props.tTip && <TestosteroneTip text={props.tTip} />}
       {props.canEdit && !props.loading && <Fasting home refresh={day.totals.kcal} />}
       {arranging && <Sheet smooth className="home-actions-sheet" title="Дополнительные действия" heading={<>Дополнительные <em>действия</em></>} onClose={() => setArranging(false)}>

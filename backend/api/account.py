@@ -137,6 +137,8 @@ async def fetch_photo(user_id: int) -> bytes | None:
 @router.get("/me/photo")
 async def my_photo(tg: dict = Depends(telegram_user)):
     uid = int(tg["id"])
+    if uid < 0 or not settings.bot_token:
+        raise HTTPException(404, "Нет фото профиля")  # local synthetic user cannot query Telegram
     hit = _photos.get(uid)
     if not hit or time.time() - hit[0] > PHOTO_TTL:
         try:

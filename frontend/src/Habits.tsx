@@ -32,7 +32,7 @@ const PRESETS = [
 ]
 const MAX = 8
 
-export default function Habits({ habits, onChange, onQueued, onBack, rewardXp=0 }: { onBack: () => void; habits: Habit[]; onChange: (list: Habit[], receipt?: HabitReceipt) => void; onQueued?: () => void; rewardXp?:number }) {
+export default function Habits({ habits, onChange, onQueued, onBack, rewardXp=0,targetXp=20 }: { onBack: () => void; habits: Habit[]; onChange: (list: Habit[], receipt?: HabitReceipt) => void; onQueued?: () => void; rewardXp?:number;targetXp?:number }) {
   const [editing, setEditing] = useState(false)
   const [changeHelp,setChangeHelp]=useState(false)
   const supplement=useHealthPreview(tgUser?.id)
@@ -130,7 +130,7 @@ export default function Habits({ habits, onChange, onQueued, onBack, rewardXp=0 
         </div>}
         {habits.length>0&&<div className="habit-reward" aria-live="polite">
           <span>Опыт за все привычки</span>
-          <strong>{rewardXp>0&&habits.every(h=>h.done)?`Начислено +${rewardXp} XP`:'+20 XP'}</strong>
+          <strong>{rewardXp>0&&habits.every(h=>h.done)?`Начислено +${rewardXp} XP`:`+${targetXp} XP`}</strong>
         </div>}
       </section>
       <div className="card-head">

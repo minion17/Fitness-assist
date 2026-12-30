@@ -1,0 +1,51 @@
+.economy-panel,.economy-shop{--economy-accent:var(--accent,#a98bff);margin:14px 0}
+.economy-panel{padding:18px;border-radius:26px;background:linear-gradient(145deg,color-mix(in srgb,var(--economy-accent) 9%,transparent),transparent 75%),var(--card,#20232a);box-shadow:0 12px 35px #0001}
+.economy-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;overflow:hidden;padding:18px 0 14px}
+.economy-banner small{font-weight:750;letter-spacing:.11em;font-size:10px;color:var(--economy-accent)}
+.economy-banner h1,.economy-banner h2{font-size:clamp(23px,6.6vw,35px);line-height:1.04;letter-spacing:-.045em;margin:8px 0}
+.economy-banner em,.economy-panel h3 em{color:var(--economy-accent)}
+.economy-banner p{font-size:13px;margin:6px 0;color:var(--muted)}
+.economy-gem{display:grid;place-items:center;flex:none;width:67px;height:67px;border-radius:24px;color:var(--economy-accent);background:radial-gradient(circle,color-mix(in srgb,var(--economy-accent) 24%,transparent),transparent 70%);transform:rotate(-8deg)}
+.economy-gem svg{width:53px;height:53px;filter:drop-shadow(0 0 9px color-mix(in srgb,var(--economy-accent) 55%,transparent))}
+.economy-balance{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0;padding:14px 0;border-top:1px solid color-mix(in srgb,currentColor 10%,transparent)}
+.economy-balance>div+div{border-left:1px solid color-mix(in srgb,currentColor 10%,transparent);padding-left:16px}
+.economy-balance small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.economy-balance svg{width:24px;height:24px;color:var(--economy-accent);vertical-align:baseline}
+.economy-number{font-size:32px;font-weight:850;font-style:italic;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.economy-number i{font-size:17px;font-weight:600;color:var(--muted);font-style:normal}
+.economy-meter{background:color-mix(in srgb,currentColor 10%,transparent);border-radius:8px;height:6px;overflow:hidden}
+.economy-meter i{display:block;height:100%;border-radius:inherit;background:var(--economy-accent);transition:width .4s}
+.economy-pending{margin-top:9px;font-size:11px;display:flex;justify-content:space-between;gap:12px;color:var(--muted)}
+.economy-panel h3{margin:18px 0 4px;font-size:20px}
+.economy-domains>div{display:grid;grid-template-columns:20px 1fr auto;align-items:center;gap:9px;padding:10px 0;font-size:13px;border-bottom:1px solid color-mix(in srgb,currentColor 7%,transparent)}
+.economy-domains b{font-size:12px;color:var(--economy-accent)}
+.economy-tick{display:grid;place-items:center;border-radius:7px;background:color-mix(in srgb,currentColor 8%,transparent);height:20px;color:var(--muted)}
+.economy-tick.done{background:color-mix(in srgb,var(--economy-accent) 18%,transparent);color:var(--economy-accent)}
+.economy-note{font-size:11px;color:var(--muted);line-height:1.55;margin:13px 0}
+.economy-cta,.economy-secondary{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;border-radius:15px;padding:13px 16px;font-weight:700;font-size:14px;margin-top:14px}
+.economy-cta{background:var(--economy-accent);color:var(--primary-fg,#15141a)}
+.economy-secondary{color:var(--economy-accent);background:color-mix(in srgb,var(--economy-accent) 10%,transparent);justify-content:center}
+.economy-tabs{display:grid;grid-template-columns:1fr 1fr;padding:5px;border-radius:16px;background:color-mix(in srgb,currentColor 6%,transparent);gap:4px;margin:14px 0}
+.economy-tabs button{border:0;background:transparent;color:inherit;padding:12px;font-weight:700;border-radius:12px}
+.economy-tabs button[aria-pressed=true]{background:color-mix(in srgb,var(--economy-accent) 17%,transparent);color:var(--economy-accent)}
+.economy-catalog{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.economy-item{background:color-mix(in srgb,currentColor 4%,transparent);border-radius:19px;padding:12px;min-width:0}
+.economy-item h3{font-size:13px;margin:10px 0;min-height:32px}
+.economy-swatch{display:grid;place-items:center;text-align:center;border-radius:12px;height:78px;background:linear-gradient(145deg,#28283b,#161c24);color:#fff;font-size:17px;letter-spacing:-.03em}
+.economy-item button{width:100%;padding:10px;border:0;border-radius:11px;background:color-mix(in srgb,var(--economy-accent) 14%,transparent);color:var(--economy-accent);font-weight:750;font-size:13px}
+.economy-item button:disabled{opacity:.72}
+.economy-shop>.link{align-self:flex-start;min-height:44px}
+.economy-item button{min-height:44px}
+.economy-cta,.economy-secondary{min-height:44px}
+[data-theme=light] .economy-cta{color:#fff}
+html[data-economy-theme=violet_theme]{--panel-gradient:linear-gradient(135deg,#8969ce1c,transparent 70%)}
+html[data-economy-theme=gold_theme]{--panel-gradient:linear-gradient(135deg,#d1a1531c,transparent 70%)}
+.economy-error{color:#e77b78;font-size:13px}
+.name-style.style-aurora_nick,.name-style.style-rose_nick{color:transparent;background-clip:text;-webkit-background-clip:text;font-weight:800}
+.name-style.style-aurora_nick{background-image:linear-gradient(105deg,#60e8d1,#927cff,#66d7ff)}
+.name-style.style-rose_nick{background-image:linear-gradient(110deg,#ff9cbf,#fff0cb,#c28dff)}
+.swatch-violet_theme{background:radial-gradient(ellipse at 70% 20%,#7458bd,#24213b 65%);color:#d8baff}
+.swatch-gold_theme{background:radial-gradient(ellipse at 70% 20%,#b58a4d,#382c25 65%);color:#ffdc9d}
+html[data-economy-theme=violet_theme] body{background-image:radial-gradient(ellipse at 50% 0%,#8c65c830,transparent 58%)}
+html[data-economy-theme=gold_theme] body{background-image:radial-gradient(ellipse at 50% 0%,#d1a15339,transparent 58%)}
+@media (prefers-reduced-motion:reduce){.economy-meter i{transition:none}}

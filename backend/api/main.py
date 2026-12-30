@@ -96,6 +96,7 @@ from backend.database.models import (
 )
 from backend.core import alerts, backup, barcode_misses, off_sync, popularity
 from backend.database import db as database
+from backend.database import economy as economy_v2
 from backend.database.rewards import award_xp, revoke_xp, settle_meal_xp, sync_evolution
 
 
@@ -230,7 +231,8 @@ async def auth(tg: dict = Depends(authenticated_telegram_user), session: AsyncSe
         "telegram_id": user.telegram_id,
         "first_name": user.first_name,
         "username": user.username,
-        "progress": {**level_progress(user.xp), "available": available(user), "style": user.name_style},
+        "progress": {**level_progress(user.xp), "level":max(user.level,level_progress(user.xp)["level"]), **({} if await economy_v2.managed(session,user.id) else {"available":available(user)}), "style": user.name_style},
+        "economy_preview": economy_v2.enabled(),
         "profile": profile_out(profile := await session.get(Profile, user.id), await trained_today(session, user.id)),
         "recommended_program": await recommended_program(session, profile),
         "settings": settings_out(user),
@@ -1329,6 +1331,7 @@ async def remember_food_cancel(session: AsyncSession, user_id: int, request_id: 
 @app.post("/api/food-logs")
 async def add_food_log(body: FoodLogIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     user = await get_or_create_user(tg, session)
+    await economy_v2.lock_if_managed(session,user.id)
     request_id = str(body.client_request_id) if body.client_request_id else None
     data = body.model_dump(exclude={"day", "client_request_id", "copy_from_log_id"})
     if request_id:
@@ -1399,6 +1402,7 @@ async def remove_food_log(session: AsyncSession, user: User, log: FoodLog) -> di
 @app.delete("/api/food-logs/by-request/{client_request_id}")
 async def delete_food_log_by_request(client_request_id: UUID, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     user = await get_or_create_user(tg, session)
+    await economy_v2.lock_if_managed(session,user.id)
     request_id = str(client_request_id)
     await lock_food_request(session, user.id, request_id)
     await remember_food_cancel(session, user.id, request_id)
@@ -1412,6 +1416,7 @@ async def delete_food_log_by_request(client_request_id: UUID, tg: dict = Depends
 @app.delete("/api/food-logs/{log_id}")
 async def delete_food_log(log_id: int, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     user = await get_or_create_user(tg, session)
+    await economy_v2.lock_if_managed(session,user.id)
     log = await session.get(FoodLog, log_id)
     if log is None or log.user_id != user.id:
         raise HTTPException(404, "Запись не найдена")
@@ -1437,6 +1442,7 @@ class FoodLogPatch(BaseModel):
 async def change_food_log(log_id: int, body: FoodLogPatch, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     """Fix the grams of an entry, or move it to another meal of the same day (diary menu)."""
     user = await get_or_create_user(tg, session)
+    await economy_v2.lock_if_managed(session,user.id)
     log = await session.scalar(select(FoodLog).options(selectinload(FoodLog.product)).where(FoodLog.id == log_id))
     if log is None or log.user_id != user.id:
         raise HTTPException(404, "Запись не найдена")
@@ -1449,10 +1455,11 @@ async def change_food_log(log_id: int, body: FoodLogPatch, tg: dict = Depends(te
     if body.meal_type and body.meal_type != log.meal_type:
         # a snack keeps to its day: the slot is the entry's own local time
         log.meal_type, log.snack_slot = body.meal_type, clock.local(log.logged_at).strftime("%H:%M") if body.meal_type == "snack" else None
-    await session.commit()
+    await session.flush()
     day = clock.local(log.logged_at).date()
     for meal in {was, log.meal_type}:  # grams down to nothing, or moved away: XP follows
-        await settle_meal_xp(session, user.id, day, meal)
+        await settle_meal_xp(session, user.id, day, meal, commit=False)
+    await session.commit()
     await session.refresh(log, ["product"])
     return food_log_out(log)
 
@@ -1831,21 +1838,26 @@ async def cancel_rest_timer(tg: dict = Depends(telegram_user), session: AsyncSes
 async def complete_workout(log_id: int, body: CompleteIn | None = None, tg: dict = Depends(telegram_user),
                            session: AsyncSession = Depends(get_session)):
     user = await get_or_create_user(tg, session)
+    await economy_v2.lock_if_managed(session,user.id)
     w = await own_workout(log_id, user, session, lock=True)
     if not await session.scalar(select(WorkoutSet.id).where(WorkoutSet.workout_log_id == w.id).limit(1)):
         raise HTTPException(400, "Добавь хотя бы один подход")  # no XP for empty workouts
     first = w.completed_at is None
     if first:
         w.completed_at = clock.client_time(body and body.completed_at, w.started_at)
-        await session.commit()
-        from backend.api.groups import on_workout
-
-        await on_workout(session, user, w)  # "💪 Аня закончила тренировку" in their group chats
+        if await economy_v2.managed(session,user.id):
+            await session.flush()
+        else:
+            await session.commit()
+            from backend.api.groups import on_workout
+            await on_workout(session,user,w)
     sets = await session.scalar(select(func.count()).where(WorkoutSet.workout_log_id == w.id))
     await session.refresh(w)
     minutes = (w.completed_at - w.started_at).total_seconds() / 60
     real = sets >= MIN_WORKOUT_SETS and minutes >= MIN_WORKOUT_MINUTES
-    xp = await award_xp(session, user.id, "workout_completed", f"workout:{w.id}") if real else 0
+    if await economy_v2.managed(session,user.id):
+        xp=await economy_v2.movement(session,user.id,w.completed_at) if real and first else 0
+    else: xp = await award_xp(session, user.id, "workout_completed", f"workout:{w.id}") if real else 0
     await sync_evolution(session, user.id, "iron_will")
     await session.commit()
     note = (None if xp or not first else f"XP за тренировку — от {MIN_WORKOUT_SETS} подходов" if sets < MIN_WORKOUT_SETS
@@ -1920,9 +1932,11 @@ async def past_workout(body: PastWorkoutIn, tg: dict = Depends(telegram_user), s
     w = WorkoutLog(user_id=user.id, program_day_id=body.program_day_id, title=body.title, started_at=started, completed_at=completed, after=True,planned_round=planned_round,plan_snapshot=snapshot,**body_mass)
     w.sets = [WorkoutSet(**s.model_dump(exclude={"client_request_id"})) for s in body.sets]
     session.add(w)
-    await session.commit()
+    await session.flush()
     real = len(body.sets) >= MIN_WORKOUT_SETS and body.minutes >= MIN_WORKOUT_MINUTES
-    xp = await award_xp(session, user.id, "workout_logged", f"workout:{w.id}") if real else 0
+    if await economy_v2.managed(session,user.id):
+        xp=await economy_v2.movement(session,user.id,w.completed_at) if real else 0
+    else: xp = await award_xp(session, user.id, "workout_logged", f"workout:{w.id}") if real else 0
     await sync_evolution(session, user.id, "iron_will")
     await session.commit()
     note = None if xp else (f"XP — от {MIN_WORKOUT_SETS} подходов и {MIN_WORKOUT_MINUTES} минут" if not real
@@ -2130,6 +2144,8 @@ app.include_router(account_router)
 app.include_router(meal_preferences_router)
 app.include_router(saved_meal_plan_router)
 app.include_router(subscription_router)
+from backend.api.economy import router as economy_router
+app.include_router(economy_router)
 
 
 # Serve the built Mini App from the same origin, so one HTTPS tunnel covers UI + API.

@@ -10,6 +10,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 
 from backend.api.deps import get_or_create_user, telegram_user
+from backend.database import economy as economy_v2
 from backend.core import clock
 from backend.core.gamification import xp_for_rule
 from backend.database.db import AsyncSession, get_session
@@ -85,6 +86,9 @@ def reward_key(day: date) -> str:
 
 
 async def reward_xp(session: AsyncSession, user_id: int, day: date) -> int:
+    if await economy_v2.managed(session,user_id):
+        c=await session.get(economy_v2.RewardClaim,(user_id,f"xp:habits:{day}"))
+        return c.amount if c and c.active else 0
     return await session.scalar(select(XpEvent.xp).where(XpEvent.user_id == user_id,
                                   XpEvent.event_key == reward_key(day))) or 0
 
@@ -92,6 +96,7 @@ async def reward_xp(session: AsyncSession, user_id: int, day: date) -> int:
 async def settle_habits(session: AsyncSession, user_id: int, day: date, *, allow_award: bool = False) -> tuple[int, int]:
     """Under the user's row lock. Changes to the schedule may revoke, never earn."""
     await session.flush()
+    if await economy_v2.managed(session,user_id):return await economy_v2.habits(session,user_id,day,allow_award)
     active = set(await session.scalars(select(Habit.id).where(Habit.user_id == user_id, Habit.archived.is_(False))))
     checked = set(await session.scalars(select(HabitCheck.habit_id).where(HabitCheck.user_id == user_id, HabitCheck.day == day)))
     if not active or not active.issubset(checked):
@@ -109,6 +114,8 @@ async def set_habit_check(session: AsyncSession, user_id: int, habit_id: int, da
     else:
         changed = await session.scalar(delete(HabitCheck).where(HabitCheck.habit_id == habit_id,
                     HabitCheck.user_id == user_id, HabitCheck.day == day).returning(HabitCheck.habit_id))
+    if await economy_v2.managed(session,user_id):
+        return await settle_habits(session,user_id,day,allow_award=award_eligible and done and changed is not None)
     if current:
         return await settle_habits(session, user_id, day, allow_award=award_eligible and done and changed is not None)
     # Yesterday's check can still be corrected, but its schedule cannot be inferred
@@ -132,7 +139,7 @@ async def habit_list(session: AsyncSession, user: User, *, with_xp: bool = False
                "streak": run(checks.get(h.id, set()), today), "remind_at": h.remind_at} for h in habits]
     if with_xp:
         result = {"habits": result, "xp_awarded": receipt[0], "xp_revoked": receipt[1],
-                  "reward_xp": await reward_xp(session, user.id, today), "target_xp": xp_for_rule(HABIT_REWARD)}
+                  "reward_xp": await reward_xp(session, user.id, today), "target_xp": 15 if await economy_v2.managed(session,user.id) else xp_for_rule(HABIT_REWARD)}
     await session.commit()
     return result
 

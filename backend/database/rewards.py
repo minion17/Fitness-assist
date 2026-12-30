@@ -3,6 +3,7 @@ from datetime import timedelta
 from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 
+from backend.database import economy as economy_v2
 from backend.database.food_history import nutrient_col
 from backend.core.gamification import (BOOST, BOOST_HOURS, BOOST_MAX_BONUS, CAPS, EVOLUTIONS, NOT_BOOSTED,
                                        level_progress, xp_for_rule)
@@ -16,6 +17,7 @@ async def award_xp(session: AsyncSession, user_id: int, event_type: str, event_k
     event_key identifies the source event, e.g. "meal:123" or "workout:2026-10-28".
     The unique constraint makes this safe under retries and concurrent requests.
     """
+    if await economy_v2.managed(session,user_id):return 0
     amount = xp_for_rule(event_type)
     for most, hours in CAPS.get(event_type, ()):
         if await session.scalar(select(func.count()).where(XpEvent.user_id == user_id, XpEvent.event_type == event_type,
@@ -51,6 +53,7 @@ async def revoke_xp(session: AsyncSession, user_id: int, event_key: str, *, comm
     """Take back an award whose reason is gone (the meal deleted, the water undone): log-and-delete must not pay.
     Returns the XP taken back (0 if there was none)."""
     from sqlalchemy import delete
+    if await economy_v2.managed(session,user_id):return 0
 
     xp = sum(await session.scalars(delete(XpEvent).where(XpEvent.user_id == user_id, XpEvent.event_key.in_((event_key, f"boost:{event_key}")))
                                    .returning(XpEvent.xp)))
@@ -68,6 +71,10 @@ MIN_MEAL_KCAL = 50  # a meal worth XP: not "1 g of cucumber"
 async def settle_meal_xp(session: AsyncSession, user_id: int, day, meal_type: str, *, commit: bool = True) -> int:
     """XP for a meal follows what's in it: awarded once it has MIN_MEAL_KCAL (today or yesterday — a forgotten dinner
     counts, older back-fills don't), taken back if it's emptied. Call after any add / delete / move / edit."""
+    if await economy_v2.managed(session,user_id):
+        await economy_v2.nutrition(session,user_id)
+        if commit: await session.commit()
+        return 0
     from datetime import timedelta
 
     from backend.core import clock

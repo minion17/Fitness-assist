@@ -26,7 +26,7 @@ trgm = False  # pg_trgm is there: search lets the index pick candidates and find
 
 async def init_db() -> None:
     # shortcut: create_all instead of migrations; switch to Alembic once the schema starts changing
-    from backend.database import models  # noqa: F401
+    from backend.database import models, economy  # noqa: F401
 
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)

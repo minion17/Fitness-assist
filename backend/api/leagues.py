@@ -94,14 +94,14 @@ async def finish_leagues(session: AsyncSession) -> int:
             if i < MOVE and lg.tier < top and x > 0:
                 u.league_tier = lg.tier + 1
                 notify(session, u, f"🏆 Неделя закончилась: {place}. Поднимаешься в лигу «{TIERS[lg.tier + 1]}»!",
-                       card=card("вверх!", "award", f"Поднимаешься в лигу «{TIERS[lg.tier + 1]}»", lg.tier + 1))
+                       card=card("вверх!", "award", f"Поднимаешься в лигу «{TIERS[lg.tier + 1]}»", lg.tier + 1), about=[])
             elif n >= MIN_TO_DEMOTE and i >= n - MOVE and lg.tier > 0:
                 u.league_tier = lg.tier - 1
                 notify(session, u, f"Неделя закончилась: {place}. Опускаешься в «{TIERS[lg.tier - 1]}» — на этой неделе можно вернуться.",
-                       card=card("итоги", "stats", f"Опускаешься в «{TIERS[lg.tier - 1]}», на этой неделе можно вернуться", lg.tier - 1))
+                       card=card("итоги", "stats", f"Опускаешься в «{TIERS[lg.tier - 1]}», на этой неделе можно вернуться", lg.tier - 1), about=[])
             elif x > 0:
                 notify(session, u, f"Неделя закончилась: {place}. Остаёшься в лиге — новая неделя уже началась.",
-                       card=card("итоги", "stats", "Остаёшься в лиге, новая неделя уже началась", lg.tier))
+                       card=card("итоги", "stats", "Остаёшься в лиге, новая неделя уже началась", lg.tier), about=[])
         lg.closed = True
         await session.commit()
         done += 1

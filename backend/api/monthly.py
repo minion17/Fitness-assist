@@ -246,6 +246,6 @@ async def finish_months(session: AsyncSession) -> int:
                 text += f" Цель {t['goal']} взята — +{xp} XP! 🎉"
             text += (f"\n\nПерешли эту карточку другу или выложи в истории — с телефона это проще всего из приложения: Прогресс → Челлендж."
                      f"\nНовый челлендж уже идёт: {new['emoji']} «{new['title']}», цель — {days(new['goal'], new)}.")
-            notify(session, u, text, kind="month_end")  # sent as a photo with the final card
+            notify(session, u, text, kind="month_end", about=[])  # sent as a photo with the final card
         await session.commit()
     return len(months)

@@ -85,7 +85,7 @@ async def create_challenge(body: ChallengeIn, tg: dict = Depends(telegram_user),
     session.add(ChallengeMember(challenge_id=c.id, user_id=user.id, joined=True))
     for f in invited:
         session.add(ChallengeMember(challenge_id=c.id, user_id=f.id, joined=False))
-        notify(session, f, f"{c.emoji} {name(user)} зовёт тебя в челлендж «{c.title}» на {plural_days(c.days)}. Принять — в Nextly: Прогресс → Друзья.")
+        notify(session, f, f"{c.emoji} {name(user)} зовёт тебя в челлендж «{c.title}» на {plural_days(c.days)}. Принять — в Nextly: Прогресс → Друзья.", about=[user.id])
     await session.commit()
     return await challenge_out(session, c, user)
 
@@ -110,7 +110,7 @@ async def join(cid: int, tg: dict = Depends(telegram_user), session: AsyncSessio
         m.joined = True
         creator = await session.get(User, c.creator_id)
         if creator:
-            notify(session, creator, f"{c.emoji} {name(user)} принял(а) челлендж «{c.title}»")
+            notify(session, creator, f"{c.emoji} {name(user)} принял(а) челлендж «{c.title}»", about=[user.id])
         await session.commit()
     return await challenge_out(session, c, user)
 
@@ -171,9 +171,9 @@ async def finish_challenges(session: AsyncSession) -> int:
                 xp = await award_xp(session, u.id, "challenge_done", f"challenge:{c.id}") if company else 0
                 bonus = f"+{xp} XP" if xp else "XP в этот раз нет: их дают за два челленджа в месяц" if company else "XP дают, когда хотя бы половину дней прошёл и друг"
                 notify(session, u, f"{c.emoji} Челлендж «{c.title}» завершён, цель выполнена: {n} из {c.days} {'дня' if c.days % 10 == 1 and c.days % 100 != 11 else 'дней'}! {bonus}\nИтоги: {board}",
-                       card=card | {"scene": "award", "word": "выполнен!", "right": f"+{xp} XP" if xp else "Челлендж"})
+                       card=card | {"scene": "award", "word": "выполнен!", "right": f"+{xp} XP" if xp else "Челлендж"}, about=[o.id for o, _ in rows])
             else:
-                notify(session, u, f"{c.emoji} Челлендж «{c.title}» завершён: {n} из {c.days} {'дня' if c.days % 10 == 1 and c.days % 100 != 11 else 'дней'}. Итоги: {board}. Попробуем ещё раз?", card=card)
+                notify(session, u, f"{c.emoji} Челлендж «{c.title}» завершён: {n} из {c.days} {'дня' if c.days % 10 == 1 and c.days % 100 != 11 else 'дней'}. Итоги: {board}. Попробуем ещё раз?", card=card, about=[o.id for o, _ in rows])
         c.closed = True
         await session.commit()
         done += 1

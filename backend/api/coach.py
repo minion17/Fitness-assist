@@ -77,7 +77,7 @@ async def end_link(link_id: int, tg: dict = Depends(telegram_user), session: Asy
     other = await session.get(User, cl.coach_id if user.id == cl.client_id else cl.client_id) if cl.coach_id else None
     await session.delete(cl)
     if other:
-        session.add(Outbox(telegram_id=other.telegram_id, text=(
+        session.add(Outbox(telegram_id=other.telegram_id, about=[user.id], text=(
             f"🔒 {name(user)} закрыл(а) тебе доступ к дневнику." if user.id == cl.client_id
             else f"🔒 Тренер {name(user)} больше не видит твой дневник.")))
     await session.commit()
@@ -105,7 +105,7 @@ async def accept(session: AsyncSession, code: str, coach: User) -> tuple[User | 
     if await session.scalar(select(func.count()).where(CoachLink.coach_id == coach.id)) >= MAX_CLIENTS:
         return None, f"У тебя уже {MAX_CLIENTS} клиентов — это предел."
     cl.coach_id, cl.accepted_at = coach.id, func.now()
-    session.add(Outbox(telegram_id=client.telegram_id, text=(
+    session.add(Outbox(telegram_id=client.telegram_id, about=[coach.id], text=(
         f"🤝 Тренер {name(coach)} подключился: теперь он видит твой дневник питания, тренировки, вес, замеры и сон и по понедельникам "
         "получает сводку твоей недели. Закрыть доступ можно в любой момент: Профиль → Тренер.")))
     await session.commit()

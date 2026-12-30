@@ -447,6 +447,38 @@ def test_unstructured_queued_social_group_and_coach_text_never_leaks(client, pub
     assert query(client,"SELECT count(*) FROM outbox WHERE text=:m AND sent_at IS NULL",m=marker)==[(0,)]
 
 
+def test_published_personal_messages_arrive_and_named_people_must_agree(client, published, monkeypatch):
+    from unittest.mock import AsyncMock
+
+    from backend.api.social import notify
+    from backend.bot import outbox
+    from backend.database.db import SessionLocal
+    from backend.database.models import Outbox, User
+    me, friend, stale = (someone(client)[0] for _ in range(3))
+    query(client, "UPDATE users SET consent_version='app-v1' WHERE telegram_id=:t", t=stale)
+    mark = f"личное-{me}"
+
+    async def queue():
+        async with SessionLocal() as s:
+            u = {t: await s.scalar(select(User).where(User.telegram_id == t)) for t in (me, friend, stale)}
+            notify(s, u[me], f"{mark} награда", about=[])
+            notify(s, u[me], f"{mark} дуэль", about=[u[friend].id, u[me].id])
+            notify(s, u[me], f"{mark} отозвал", about=[u[friend].id, u[stale].id])
+            notify(s, u[me], f"{mark} удалён", about=[2**31 - 1])
+            notify(s, u[stale], f"{mark} без согласия", about=[])
+            s.add(Outbox(telegram_id=me, text=f"{mark} рассылка", about=[], card={"kind": "update", "text": "Новое"}))
+            await s.commit()
+    client.portal.call(queue)
+
+    async def only_ours(s):
+        return list(await s.scalars(select(Outbox).where(Outbox.text.startswith(mark), Outbox.sent_at.is_(None)).order_by(Outbox.id)))
+    monkeypatch.setattr(outbox, "pending_messages", only_ours)
+    bot = SimpleNamespace(send_message=AsyncMock(), send_photo=AsyncMock())
+    client.portal.call(outbox.send_pending, bot, lambda: None)
+    assert [c.args[1] for c in bot.send_message.await_args_list] == [f"{mark} награда", f"{mark} дуэль"]
+    assert [c.kwargs["caption"] for c in bot.send_photo.await_args_list] == [f"{mark} рассылка"]
+
+
 def test_stale_group_member_not_in_rank_and_cannot_join(client, published):
     from datetime import date
     from backend.api import groups

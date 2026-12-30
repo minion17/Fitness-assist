@@ -80,7 +80,7 @@ async def invite(session: AsyncSession, t: Team, by: User, ids: list[int]) -> in
     new = [friends[i] for i in dict.fromkeys(ids) if i in friends and i not in inside][:MAX_MEMBERS - len(inside)]
     for f in new:
         session.add(TeamMember(team_id=t.id, user_id=f.id, joined=False))
-        notify(session, f, f"🤝 {name(by)} зовёт тебя в команду «{t.name}». Принять — в Nextly: Прогресс → Друзья.")
+        notify(session, f, f"🤝 {name(by)} зовёт тебя в команду «{t.name}». Принять — в Nextly: Прогресс → Друзья.", about=[by.id])
     return len(new)
 
 
@@ -117,7 +117,7 @@ async def join_team(tid: int, tg: dict = Depends(telegram_user), session: AsyncS
             raise HTTPException(409, f"Не больше {MAX_TEAMS} команд одновременно")
         m.joined = True
         if (creator := await session.get(User, t.creator_id)) and creator.id != user.id:
-            notify(session, creator, f"🤝 {name(user)} теперь в команде «{t.name}»")
+            notify(session, creator, f"🤝 {name(user)} теперь в команде «{t.name}»", about=[user.id])
         await session.commit()
     return await team_out(session, t, user)
 
@@ -186,7 +186,7 @@ async def team_results(session: AsyncSession) -> int:
             notify(session, users[uid], head + star, card={
                 "kind": "result", "scene": "award" if total >= t.goal else "stats", "icon": "bars", "title": "Команда:", "right": "Итоги недели",
                 "word": "цель взята!" if total >= t.goal else "итоги", "big": f"{total:,}".replace(",", " "), "unit": f"из {unit(t.goal)}", "note": f"«{t.name}»",
-                "share": total / t.goal if t.goal else 0, "items": [["check", unit(numbers[u][key]), name(users[u])] for u in top]})
+                "share": total / t.goal if t.goal else 0, "items": [["check", unit(numbers[u][key]), name(users[u])] for u in top]}, about=top)
         t.results_for = last
         sent += 1
     await session.commit()

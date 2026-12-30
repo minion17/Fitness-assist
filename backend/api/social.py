@@ -60,9 +60,11 @@ async def invite_code(session: AsyncSession, user: User) -> str:
     return user.invite_code
 
 
-def notify(session: AsyncSession, user: User, text: str, kind: str = "text", card: dict | None = None) -> None:
-    """card: the poster the text goes under (bot/posters.py queued()); without it, or if it fails, plain text."""
-    session.add(Outbox(telegram_id=user.telegram_id, text=text, kind=kind, user_id=user.id, card=card))
+def notify(session: AsyncSession, user: User, text: str, kind: str = "text", card: dict | None = None, *, about: list[int]) -> None:
+    """card: the poster the text goes under (bot/posters.py queued()); without it, or if it fails, plain text.
+    about: ids of the other people the text or the poster names, [] if nobody: it goes out only while each of them agrees to it."""
+    session.add(Outbox(telegram_id=user.telegram_id, text=text, kind=kind, user_id=user.id, card=card,
+                       about=sorted({i for i in about if i != user.id})))
 
 
 async def befriend(session: AsyncSession, code: str, telegram_id: int, first_name: str | None) -> User | None:
@@ -84,7 +86,7 @@ async def befriend(session: AsyncSession, code: str, telegram_id: int, first_nam
     session.add_all([Friendship(user_id=me.id, friend_id=inviter.id), Friendship(user_id=inviter.id, friend_id=me.id)])
     if new:  # only people who never used Nextly before count as invited (no re-inviting existing friends for XP)
         me.invited_by_id = inviter.id
-    notify(session, inviter, f"🤝 {name(me)} теперь у тебя в друзьях. Загляни в рейтинг недели или вызови на дуэль.")
+    notify(session, inviter, f"🤝 {name(me)} теперь у тебя в друзьях. Загляни в рейтинг недели или вызови на дуэль.", about=[me.id])
     await session.commit()
     return inviter
 
@@ -144,7 +146,7 @@ async def cheer(friend_id: int, body: CheerIn, tg: dict = Depends(telegram_user)
     fresh = await session.scalar(insert(Cheer).values(from_user_id=user.id, to_user_id=friend.id, day=clock.today(), emoji=body.emoji)
                                  .on_conflict_do_nothing().returning(Cheer.day))
     if fresh:
-        notify(session, friend, f"{body.emoji} {name(user)} отмечает твою тренировку сегодня.")
+        notify(session, friend, f"{body.emoji} {name(user)} отмечает твою тренировку сегодня.", about=[user.id])
     await session.commit()
     return {"ok": True, "sent": fresh is not None}
 
@@ -185,7 +187,7 @@ async def reward_invites(session: AsyncSession) -> int:
         if await award_xp(session, inviter.id, "friend_invited", key):
             notify(session, inviter, f"🎉 {name(user)} уже {INVITE_ACTIVE_DAYS} дня с Nextly по твоему приглашению — +50 XP!", card={
                 "kind": "result", "scene": "award", "icon": "flame", "title": "Друг", "word": "с Nextly", "right": "Приглашение", "big": "+50", "unit": "XP",
-                "note": f"{name(user)} уже {INVITE_ACTIVE_DAYS} дня ведёт дневник по твоему приглашению", "items": []})
+                "note": f"{name(user)} уже {INVITE_ACTIVE_DAYS} дня ведёт дневник по твоему приглашению", "items": []}, about=[user.id])
             await session.commit()
             given += 1
     return given
@@ -268,7 +270,7 @@ async def finish_duels(session: AsyncSession) -> int:
                 "kind": "result", "scene": "award" if won else "stats", "icon": "flame", "title": "Дуэль:", "right": "Дуэль",
                 "word": "победа!" if won else "ничья" if mine == theirs else "реванш?", "big": f"{mine} : {theirs}", "unit": METRICS[d.metric],
                 "note": f"Соперник: {name(other)}", "items": [["check", str(mine), "у тебя"], ["bars", str(theirs), "у соперника"],
-                    ["flame", "+40 XP" if won and d.rewarded else "0 XP", "награда"]]})
+                    ["flame", "+40 XP" if won and d.rewarded else "0 XP", "награда"]]}, about=[other.id])
         await session.commit()
         if d.rewarded and await award_xp(session, d.winner_id, "duel_win", f"duel:{d.id}"):
             winner = await session.get(User, d.winner_id)
@@ -328,7 +330,7 @@ async def challenge(body: DuelIn, tg: dict = Depends(telegram_user), session: As
     session.add(d)
     goal = "больше XP" if body.metric == "xp" else "больше тренировок"
     notify(session, await session.get(User, body.friend_id),
-           f"⚔️ {name(user)} вызывает тебя на дуэль: кто наберёт {goal} за {plural_days(body.days)}. Принять можно в приложении: Прогресс → Друзья.")
+           f"⚔️ {name(user)} вызывает тебя на дуэль: кто наберёт {goal} за {plural_days(body.days)}. Принять можно в приложении: Прогресс → Друзья.", about=[user.id])
     await session.commit()
     return await duel_out(session, d, user)
 
@@ -348,7 +350,7 @@ async def accept(duel_id: int, tg: dict = Depends(telegram_user), session: Async
     d = await incoming(session, duel_id, user)
     d.status, d.starts_at = "active", clock.now()
     d.ends_at = d.starts_at + timedelta(days=d.days)
-    notify(session, await session.get(User, d.challenger_id), f"⚔️ {name(user)} принял(а) вызов. Дуэль началась — {plural_days(d.days)}, вперёд!")
+    notify(session, await session.get(User, d.challenger_id), f"⚔️ {name(user)} принял(а) вызов. Дуэль началась — {plural_days(d.days)}, вперёд!", about=[user.id])
     await session.commit()
     return await duel_out(session, d, user)
 
@@ -383,7 +385,7 @@ async def share(body: ShareIn | None = None, tg: dict = Depends(telegram_user), 
     if not waiting:  # a double tap doesn't send two cards
         code, bot = await invite_code(session, user), bot_username()
         link = f"\n\nПрисоединяйся: https://t.me/{bot}?start=f{code}" if bot else ""
-        notify(session, user, text + link, kind=kind)
+        notify(session, user, text + link, kind=kind, about=[])
         await session.commit()
     return {"ok": True}
 

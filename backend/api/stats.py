@@ -231,7 +231,7 @@ async def badge_posters(session: AsyncSession) -> int:
         if round_level >= 10 and level_progress(max(0, user.xp - gained))["level"] < round_level and await remember(session, user_id, f"level:{round_level}"):
             notify(session, user, f"⭐ Новый уровень: {round_level}! Так держать.", card={
                 "kind": "result", "scene": "award", "icon": "bars", "title": "Новый", "word": "уровень!", "right": "Уровень", "big": str(round_level),
-                "unit": "уровень", "note": "Каждая запись и тренировка приближали к нему", "items": [["flame", f"{user.xp:,}".replace(",", " "), "всего XP"]]})
+                "unit": "уровень", "note": "Каждая запись и тренировка приближали к нему", "items": [["flame", f"{user.xp:,}".replace(",", " "), "всего XP"]]}, about=[])
             sent += 1
         last = await session.scalar(select(func.max(ReminderSent.sent_at)).where(ReminderSent.user_id == user_id, ReminderSent.key.like("badge:%")))
         if last and last > now - timedelta(hours=20):
@@ -248,7 +248,7 @@ async def badge_posters(session: AsyncSession) -> int:
             await remember(session, user_id, f"badge:{now:%Y-%m-%d-%H%M}")
             xp = xp_for_rule("achievement") * len(rows)
             notify(session, user, f"🏅 Новое достижение: «{title}». {hint}. +{xp} XP", card={
-                "kind": "badge", "code": code if simple else f"{code}_1", "title": title, "hint": hint, "xp": xp, "have": have, "more": len(rows) - 1})
+                "kind": "badge", "code": code if simple else f"{code}_1", "title": title, "hint": hint, "xp": xp, "have": have, "more": len(rows) - 1}, about=[])
             sent += 1
         await session.commit()
     return sent

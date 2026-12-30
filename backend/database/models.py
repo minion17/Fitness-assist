@@ -902,6 +902,8 @@ class Outbox(Base):
     text: Mapped[str] = mapped_column(Text)
     user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))  # whose card to draw
     card: Mapped[dict | None] = mapped_column(JSON)  # a poster over the text: bot/posters.py queued()
+    # other people the text names (user ids); null = nobody checked: such a text is not sent once the legal documents are published
+    about: Mapped[list | None] = mapped_column(JSON(none_as_null=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     send_after: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # a delayed message (rest timer)
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)

@@ -243,6 +243,13 @@ async def send_poster(bot, chat_id: int, text: str, card: dict, markup=None) -> 
         await bot.send_message(chat_id, text, reply_markup=markup)
 
 
+async def named_agreed(session, about: list[int] | None) -> bool:
+    if about is None:
+        return False
+    people = list(await session.scalars(select(User).where(User.id.in_(about)))) if about else []
+    return len(people) == len(about) and all(legal.agreed(u) for u in people)
+
+
 async def send_pending(bot, keyboard) -> None:
     from aiogram.exceptions import TelegramForbiddenError
     from aiogram.types import BufferedInputFile
@@ -258,9 +265,8 @@ async def send_pending(bot, keyboard) -> None:
                         continue
                     if m.kind in ("share", "month_card", "month_end", "shoptip", "plan") and m.user_id != recipient.id:
                         continue
-                    if m.kind == "text" and m.text != "🔔 Проверка: напоминания Nextly приходят в этот чат.":
-                        # No source/membership IDs are stored with social text; never publish its old payload.
-                        # Leave details in the app; do not send a hint for obsolete relationships either.
+                    # a text that names others goes out only while every one of them agrees; an unchecked one (null) never does
+                    if m.kind == "text" and not await named_agreed(session, m.about):
                         continue
                 if m.kind == "share" and m.user_id:
                     png = await share_card(session, await session.get(User, m.user_id))

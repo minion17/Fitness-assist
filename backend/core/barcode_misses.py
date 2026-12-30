@@ -77,6 +77,6 @@ async def weekly_report(session) -> bool:
     text = (f"🔎 Штрихкоды, которых нет в базе: {total}. Чаще всего искали:\n\n" + "\n".join(lines)
             + "\n\nКаждый такой товар появится у всех, как только кто-то добавит его по фото этикетки.")
     for admin in alerts.admin_ids():
-        session.add(Outbox(telegram_id=admin, text=text))
+        session.add(Outbox(telegram_id=admin, text=text, about=[]))
     await session.commit()
     return True

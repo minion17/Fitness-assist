@@ -286,9 +286,9 @@ function MyData({ data, weights, onEdit, onGoal, activeGoal }: {
   )
 }
 
-function Profile({ synced, progress, data, onEdit, onData, top, share, faq, help, privacy, theme, canEdit, onShopChanged, awards = [], onAwards, streak = 0, economy, onEconomyChanged, initialShop }: {
+function Profile({ synced, progress, data, onEdit, onData, top, share, faq, help, privacy, theme, canEdit, onShopChanged, awards = [], onAwards, streak = 0, economy, onEconomyChanged }: {
   synced: string; progress: Progress; data: ProfileData | null; onEdit: () => void; onData: () => void // the questionnaire; «Прогресс» → «Тело»
-  economy?: EconomyState|null; onEconomyChanged: (p:EconomyState)=>void; initialShop?:boolean
+  economy?: EconomyState|null; onEconomyChanged: (p:EconomyState)=>void
   streak?: number // days in a row
   top?: React.ReactNode; share?: React.ReactNode; faq?: React.ReactNode; help?: React.ReactNode; privacy?: React.ReactNode // coach board; coach + PDF; feedback; data
   onShopChanged?: () => void
@@ -299,7 +299,7 @@ function Profile({ synced, progress, data, onEdit, onData, top, share, faq, help
   const [settings, setSettings] = useState(false) // reminders, look, data: a screen of their own, not the profile's tail
   const [mascotSettings, setMascotSettings] = useState(false)
   const [proOpen, setProOpen] = useState(false)
-  const [shopOpen, setShopOpen] = useState(Boolean(initialShop))
+  const [shopOpen, setShopOpen] = useState(false)
   const [sequenceOpen,setSequenceOpen]=useState(false)
   const [healthOpen,setHealthOpen]=useState(false)
   const localHealth=canEdit && isLocalSleepDev()
@@ -381,10 +381,8 @@ function NextlyApp() {
   const [offline, setOffline] = useState<'saved' | 'demo' | null>(null)
   const [xp, setXp] = useState<Progress>(boot?.auth.progress ?? NEW_USER)
   const [economy,setEconomy]=useState<EconomyState|null>(null)
-  const [economyShop,setEconomyShop]=useState(false)
-  useEffect(()=>{if(tab!=='profile')setEconomyShop(false)},[tab])
   const economyChanged=useCallback((p:EconomyState)=>{setEconomy(p);setXp(old=>({...old,xp:p.xp,level:p.level,level_xp:p.level_xp,level_xp_needed:p.level_xp_needed,style:p.active_nick}))},[])
-  useEffect(()=>{if(economy?.active_theme)document.documentElement.dataset.economyTheme=economy.active_theme;else delete document.documentElement.dataset.economyTheme;return()=>{delete document.documentElement.dataset.economyTheme}},[economy?.active_theme])
+  useEffect(()=>{if(economy?.active_theme)document.documentElement.dataset.economyTheme=economy.active_theme;else delete document.documentElement.dataset.economyTheme;if(economy)document.documentElement.dataset.economyActive="true";else delete document.documentElement.dataset.economyActive;return()=>{delete document.documentElement.dataset.economyTheme;delete document.documentElement.dataset.economyActive}},[economy?.active_theme,economy?.enabled])
   const refreshEconomy=useCallback(async(enabled?:boolean)=>{if(!enabled){setEconomy(null);return}const p=await activateEconomy();if(p)economyChanged(p)},[economyChanged])
   const [boostUntil, setBoostUntil] = useState<string | null>(boot?.auth.settings.boost_until ?? null) // x2 XP after a duel win
   const [me, setMe] = useState<ProfileData | null>(boot?.auth.profile ?? null)
@@ -1042,7 +1040,7 @@ function NextlyApp() {
             weight={canEdit && <QuickWeight measurements={measurements} onSave={saveMeasurement} goal={me?.target_weight_kg} />}
             repeat={canEdit && !usual ? repeatOffer() : null}
             usual={canEdit && usual ? { meal: MEALS[usual.meal_type], title: usual.title, kcal: usual.kcal, run: () => logUsual(usual).catch(() => flash('Не записалось. Попробуй ещё раз')) } : null}
-            intro={canEdit && <><HomeScreenOffer />{economy&&<EconomyPanel compact state={economy} onChanged={economyChanged} onShop={()=>{setEconomyShop(true);go("profile")}}/>}{invites && invites.teams + invites.challenges + invites.duels > 0 && (
+            intro={canEdit && <><HomeScreenOffer />{economy&&<EconomyPanel compact state={economy} onChanged={economyChanged} onShop={()=>go("profile")}/>}{invites && invites.teams + invites.challenges + invites.duels > 0 && (
               <button className="card invite-card" onClick={() => { setInvites(null); setProgressView('friends'); go('progress') }}>
                 <b>Друзья ждут ответа</b>
                 <span className="sub">{[invites.teams && `в команду: ${invites.teams}`, invites.challenges && `в челлендж: ${invites.challenges}`, invites.duels && `на дуэль: ${invites.duels}`].filter(Boolean).join(', ')}</span>
@@ -1091,7 +1089,7 @@ function NextlyApp() {
             body={<Body measurements={canEdit ? measurements : demoMeasurements} canEdit={canEdit} hideWeight={canEdit} onSave={saveMeasurement} onDelete={deleteMeasurement} />} />
         )}
         {tab === 'profile' && !faqOpen && (
-          <Profile economy={economy} initialShop={economyShop} onEconomyChanged={economyChanged} synced={synced} progress={xp} onShopChanged={() => { refreshJournal().catch(() => {}) }} data={me} streak={week.streak}
+          <Profile economy={economy} onEconomyChanged={economyChanged} synced={synced} progress={xp} onShopChanged={() => { refreshJournal().catch(() => {}) }} data={me} streak={week.streak}
             onEdit={() => setEditing(true)} onData={() => { setProgressView('body'); go('progress') }} theme={theme} canEdit={canEdit}
             awards={ach.items} onAwards={() => { setProgressView('awards'); go('progress') }}
             top={canEdit && <CoachClients />} share={canEdit && <ShareProgress />} faq={canEdit && <FaqEntry onOpen={() => { setFaqOpen(true); window.scrollTo(0, 0) }} />} help={canEdit && <FeedbackCard />}

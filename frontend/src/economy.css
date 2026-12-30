@@ -49,3 +49,39 @@ html[data-economy-theme=gold_theme]{--panel-gradient:linear-gradient(135deg,#d1a
 html[data-economy-theme=violet_theme] body{background-image:radial-gradient(ellipse at 50% 0%,#8c65c830,transparent 58%)}
 html[data-economy-theme=gold_theme] body{background-image:radial-gradient(ellipse at 50% 0%,#d1a15339,transparent 58%)}
 @media (prefers-reduced-motion:reduce){.economy-meter i{transition:none}}
+
+/* One compact line on Home: the NEX daily dashboard keeps the primary visual role. */
+.economy-compact{--economy-accent:var(--accent-text,var(--accent,#a98bff));width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;background:var(--panel-gradient),var(--card);border-radius:18px;padding:13px 15px;min-height:84px;box-shadow:0 6px 18px #0001}
+.economy-compact-level{min-width:0}
+.economy-compact-level>div:first-child{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.economy-compact-level b{font-size:14px;font-weight:800;white-space:nowrap}
+.economy-compact-level span,.economy-compact small{font-size:11px;color:var(--muted);font-weight:550}
+.economy-compact small{display:block;margin-top:6px}
+.economy-compact-gems{display:grid;grid-template-columns:21px auto;grid-template-rows:auto auto;align-items:center;gap:2px 6px;border-left:1px solid var(--line);padding-left:12px}
+.economy-compact-gems svg{width:21px;height:21px;color:var(--economy-accent)}
+.economy-compact-gems strong{font-size:20px;font-style:italic;line-height:1;font-weight:850;font-variant-numeric:tabular-nums}
+.economy-compact-gems span{grid-column:1/-1;color:var(--muted);font-size:11px;text-align:right}
+.economy-tabs button{min-height:44px}
+html[data-economy-active] .economy-swatch .style-neon{--s1:#7dffd0;--s2:#9edbff}
+html[data-economy-active] .economy-swatch .style-flame{--s1:#ffe0a2;--s2:#ff927e}
+html[data-economy-active] .economy-swatch .style-aurora{--s1:#e5c4ff;--s2:#83ffff}
+html[data-economy-active] .economy-swatch .style-gold{--s1:#fff3b1;--s2:#ffc56a}
+.style-aurora_nick{--s1:#60e8d1;--s2:#b49aff}
+.style-rose_nick{--s1:#ff9cbf;--s2:#fff0cb}
+[data-theme=light] .style-aurora_nick{--s1:#087879;--s2:#6943ba}
+[data-theme=light] .style-rose_nick{--s1:#a13573;--s2:#99590b}
+html[data-economy-active] .economy-swatch .style-aurora_nick{--s1:#83ffe7;--s2:#c3a9ff}
+html[data-economy-active] .economy-swatch .style-rose_nick{--s1:#ffb6d2;--s2:#fff0cb}
+.economy-swatch .name-style,html[data-economy-active] .name-style{
+  background-image:linear-gradient(105deg,var(--s1) 0%,var(--s2) 42%,var(--s1) 70%,var(--s2) 100%);
+  background-size:240% 100%;
+  animation:economy-nick-shimmer 4s ease-in-out infinite alternate;
+  background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+}
+@keyframes economy-nick-shimmer{from{background-position:0% 50%}to{background-position:100% 50%}}
+@media(prefers-reduced-motion:reduce){.economy-swatch .name-style,html[data-economy-active] .name-style{animation:none}}
+
+main.screen > :is(.economy-shop,.nex-sequence).screen{padding:0;margin:0}
+/* The existing arcade uses an absolute illustration: leave a true text/art gap at mobile widths. */
+main.screen > .nex-sequence .nex-sequence-intro-copy{max-width:57%}
+main.screen > .nex-sequence .nex-sequence-art{width:36%;right:12px}

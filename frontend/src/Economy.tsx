@@ -15,6 +15,12 @@ export function EconomyPanel({state,onChanged,onShop,compact=false}:{state:Econo
  const [busy,setBusy]=useState(false),[error,setError]=useState('')
  async function diary(){setBusy(true);setError('');try{const p=await api<EconomyState>('/api/economy/complete-diary',{method:'POST'});if(p)onChanged(p)}catch{setError('Сначала добавь еду в дневник за сегодня.')}finally{setBusy(false)}}
  async function rest(path:'plan-rest'|'complete-rest'|'undo-rest'){setBusy(true);setError('');try{const p=await api<EconomyState>('/api/economy/'+path,{method:'POST'});if(p)onChanged(p)}catch{setError('Не удалось сохранить день восстановления. Проверь график тренировок.')}finally{setBusy(false)}}
+ if(compact)return <button type="button" className="economy-compact" aria-label="Открыть прогресс и оформление" onClick={onShop}>
+   <div className="economy-compact-level"><div><b>Уровень {state.level}</b><span>{state.level_xp.toLocaleString('ru-RU')} / {state.level_xp_needed.toLocaleString('ru-RU')} XP</span></div>
+   <div className="economy-meter" aria-label="XP до следующего уровня"><i style={{width:Math.max(0,Math.min(100,state.level_xp/Math.max(1,state.level_xp_needed)*100))+'%'}}/></div>
+   <small>{state.today_xp}/80 XP сегодня</small></div>
+   <div className="economy-compact-gems"><Gem/><strong>{state.available.toLocaleString('ru-RU')}</strong><span>Алмазы</span></div>
+ </button>
  return <section className="economy-panel">
   <header className="economy-banner"><div><small>NEXTLY / ТВОЙ ПРОГРЕСС</small><h2>Каждый день <em>сильнее</em></h2><p>Уровень {state.level} · {state.xp.toLocaleString('ru-RU')} XP</p></div><div className="economy-gem"><Gem/></div></header>
   <div className="economy-balance"><div><span className="economy-number">{state.available}</span> <Gem/><small>Алмазы</small></div><div><span className="economy-number">{state.today_xp}<i>/80</i></span><small>XP сегодня</small></div></div>

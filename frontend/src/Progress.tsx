@@ -74,9 +74,10 @@ function ProgressPicker<T extends string | number>({ id, label, value, options, 
   </div>
 }
 
-export default function Progress({ canEdit, achievements, freezes, body, top, bodyTop, weightGoal, onShowcase, onTitle, start, onRecap, onAwardsClose }: {
+export default function Progress({ canEdit, achievements, freezes, body, top, aboutMe, bodyTop, weightGoal, onShowcase, onTitle, start, onRecap, onAwardsClose }: {
   canEdit: boolean; achievements: Achievement[]; freezes: number; body: React.ReactNode
-  start?: 'friends' | 'awards' // explicit entry from Home or Profile
+  start?: 'friends' | 'awards' | 'body' // explicit entry from Home or Profile
+  aboutMe?: React.ReactNode // the person's numbers, goal and norm: the «Тело» part
   onAwardsClose?: () => void
   top?: React.ReactNode // this week + the AI summary: the «Питание» part
   bodyTop?: React.ReactNode // real expenditure: the «Тело» part
@@ -87,7 +88,7 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
 }) {
   // one part at a time: the screen had grown to ten blocks in a row
   const [wrapOpen, setWrapOpen] = useState(false)
-  const [reportPart, setPart] = useState<Part>(() => { try { const saved=sessionStorage.getItem('setly-progress-part') as Part; return PARTS.some(([p])=>p===saved) && (canEdit||!['sleep','habits'].includes(saved)) ? saved : 'food' } catch { return 'food' } })
+  const [reportPart, setPart] = useState<Part>(() => { if (start === 'body') return 'body'; try { const saved=sessionStorage.getItem('setly-progress-part') as Part; return PARTS.some(([p])=>p===saved) && (canEdit||!['sleep','habits'].includes(saved)) ? saved : 'food' } catch { return 'food' } })
   const awardsOnly = start === 'awards'
   const part = awardsOnly ? 'awards' : reportPart
   const choosePart = (p: Part) => { setPart(p); try { sessionStorage.setItem('setly-progress-part', p) } catch { /* private mode */ } }
@@ -237,6 +238,7 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
       </>}
 
       {part === 'body' && <>
+        {!selected&&aboutMe}
         {!s && <Skeletons rows={2} tall />}
         {s && (
           <section className="card progress-weight">
@@ -245,7 +247,6 @@ export default function Progress({ canEdit, achievements, freezes, body, top, bo
             {w.length
               ? <LineChart key={`body-${days}-${selected?.start??'all'}`} points={w.map((p) => ({ date: p.date, value: p.kg }))} color="var(--accent)" unit="кг" height={170} goal={weightGoal} />
               : <Empty nex="encouraging" title="Пока нет записей веса" text="Запиши вес на главной, и здесь появится график." />}
-            {weightGoal && w.length > 0 && <p className="sub">До цели {fmt(Math.abs(w[w.length - 1].kg - weightGoal), 1)} кг</p>}
             {(() => { const f = forecast(w, weightGoal); return f && weightGoal ? <p className="sub forecast">{forecastText(f, weightGoal)}</p> : null })()}
           </section>
         )}

@@ -79,7 +79,11 @@ test('short questionnaire offers ready programs without forcing a personal plan'
   click('Посмотреть готовые программы')
   expect(await screen.findByRole('heading',{name:'Готовые программы'})).toBeTruthy()
   expect(screen.queryByRole('heading',{name:'Основная цель'})).toBeNull()
-  click('Профиль');expect(await screen.findByText('Снижение веса')).toBeTruthy()
+  click('Профиль');expect(screen.queryByText('Снижение веса')).toBeNull() // the numbers live in «Прогресс» → «Тело»
+  expect(screen.getByText(/168 см, 61,5 кг/)).toBeTruthy();click('Мои данные')
+  expect(await screen.findByText('Снижение веса')).toBeTruthy()
+  expect(screen.getByRole('button',{name:'Прогресс'}).getAttribute('aria-current')).toBe('page')
+  expect(screen.getByRole('button',{name:'Изменить анкету'})).toBeTruthy()
   expect(screen.getByText('168')).toBeTruthy();expect(screen.getByText('61,5')).toBeTruthy()
 })
 

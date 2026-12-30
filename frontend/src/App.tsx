@@ -11,6 +11,7 @@ import HomeScreenOffer from './HomeScreenOffer'
 import UpdateNotice from './UpdateNotice'
 import { mobileWarmAllowed } from './mobilePerf'
 import MascotSettings, { Mascot } from './Mascot'
+import { plural } from './plural'
 import { nameStyle } from './nameStyle'
 import { avatarChoice, readAvatarPick, readMascotSkin } from './mascotSkins'
 import BodyFigure from './BodyFigure'
@@ -241,19 +242,54 @@ function ShareProgress() {
   )
 }
 
-function Profile({ synced, progress, data, onEdit, onGoal, activeGoal, top, share, faq, help, privacy, theme, canEdit, onShopChanged, awards = [], onAwards, streak = 0, weights = [] }: {
-  synced: string; progress: Progress; data: ProfileData | null; onEdit: () => void; onGoal?: () => void; activeGoal?: string
-  streak?: number; weights?: number[] // days in a row; recorded weights, oldest first
+const kg = (n: number) => n.toLocaleString('ru-RU', { maximumFractionDigits: 1 })
+const age = (d: ProfileData) => { const n = YEAR - d.birth_year; return `${n} ${plural(n, 'год', 'года', 'лет')}` }
+
+/** «Прогресс» → «Тело»: the person's numbers, the way to the goal, the daily norm; the questionnaire opens from here. */
+function MyData({ data, weights, onEdit, onGoal, activeGoal }: {
+  data: ProfileData | null; weights: number[]; onEdit: () => void; onGoal?: () => void; activeGoal?: string // recorded weights, oldest first
+}) {
+  const norm = data?.targets_base ?? data?.targets // the plain norm, not today's training / rest version
+  const shown = data
+    ? { age: YEAR - data.birth_year, height: data.height_cm, weight: data.weight_kg, goal: GOALS[data.goal] }
+    : profile
+  return (
+    <section className="card profile-overview">
+      <div className="card-head"><h2>Мои <em>данные</em></h2><button className="link" aria-label={data ? 'Изменить анкету' : 'Заполнить анкету'} onClick={onEdit}>{data ? 'Моя анкета' : 'Заполнить'}</button></div>
+    {data && <GoalPath data={data} weights={weights} />}
+    <div className="grid2 profile-metrics">
+      <section className="card"><span className="sub">Возраст</span><div className="stat">{shown.age}<small>лет</small></div></section>
+      <section className="card"><span className="sub">Рост</span><div className="stat">{shown.height}<small>см</small></div></section>
+      <section className="card"><span className="sub">Вес</span><div className="stat">{Number(shown.weight).toLocaleString("ru-RU", { maximumFractionDigits: 1 })}<small>кг</small></div></section>
+      {data && onGoal
+        ? <button type="button" className="card profile-goal profile-goal-link" onClick={onGoal} aria-label={'Моя цель: '+(activeGoal ?? shown.goal)}><span className="sub"><Icon name="target" size={21} /> Моя цель</span><span className="row-title">{activeGoal ?? shown.goal}<Chevron dir="right" /></span></button>
+        : <section className="card profile-goal"><span className="sub"><Icon name="target" size={21} /> Моя цель</span><div className="row-title">{shown.goal}</div></section>}
+    </div>
+    {norm && <>
+      <div className="card-head"><h2>Дневная <em>норма</em></h2><span className="sub">{data?.kcal_override ? 'по твоим данным' : 'по формуле'}</span></div>
+      <div className="profile-norm">
+        <div><b>{norm.calories.toLocaleString('ru-RU')}</b><small>ккал</small></div>
+        <div><b>{norm.protein}</b><small>белки, г</small></div>
+        <div><b>{norm.fat}</b><small>жиры, г</small></div>
+        <div><b>{norm.carbs}</b><small>углеводы, г</small></div>
+      </div>
+      {data?.targets?.day && data.targets.calories !== norm.calories && <p className="sub">
+        {data.targets.day === 'training' ? 'Сегодня день тренировки' : 'Сегодня день отдыха'}: {data.targets.calories.toLocaleString('ru-RU')} ккал,
+        углеводы {data.targets.carbs} г — это норма в «Питании» на сегодня.</p>}
+    </>}
+    </section>
+  )
+}
+
+function Profile({ synced, progress, data, onEdit, onData, top, share, faq, help, privacy, theme, canEdit, onShopChanged, awards = [], onAwards, streak = 0 }: {
+  synced: string; progress: Progress; data: ProfileData | null; onEdit: () => void; onData: () => void // the questionnaire; «Прогресс» → «Тело»
+  streak?: number // days in a row
   top?: React.ReactNode; share?: React.ReactNode; faq?: React.ReactNode; help?: React.ReactNode; privacy?: React.ReactNode // coach board; coach + PDF; feedback; data
   onShopChanged?: () => void
   awards?: Achievement[]; onAwards?: () => void // unlocked badges as medals; the full list opens from the profile
   theme: ReturnType<typeof useTheme>
   canEdit: boolean
 }) {
-  const norm = data?.targets_base ?? data?.targets // the plain norm, not today's training / rest version
-  const shown = data
-    ? { age: YEAR - data.birth_year, height: data.height_cm, weight: data.weight_kg, goal: GOALS[data.goal] }
-    : profile
   const [settings, setSettings] = useState(false) // reminders, look, data: a screen of their own, not the profile's tail
   const [mascotSettings, setMascotSettings] = useState(false)
   const [proOpen, setProOpen] = useState(false)
@@ -303,30 +339,10 @@ function Profile({ synced, progress, data, onEdit, onGoal, activeGoal, top, shar
           </button>
         )}
       </section>
-      <section className="card profile-overview">
-        <div className="card-head"><h2>Мои <em>данные</em></h2><button className="link" aria-label={data ? 'Изменить анкету' : 'Заполнить анкету'} onClick={onEdit}>{data ? 'Моя анкета' : 'Заполнить'}</button></div>
-      {data && <GoalPath data={data} weights={weights} />}
-      <div className="grid2 profile-metrics">
-        <section className="card"><span className="sub">Возраст</span><div className="stat">{shown.age}<small>лет</small></div></section>
-        <section className="card"><span className="sub">Рост</span><div className="stat">{shown.height}<small>см</small></div></section>
-        <section className="card"><span className="sub">Вес</span><div className="stat">{Number(shown.weight).toLocaleString("ru-RU", { maximumFractionDigits: 1 })}<small>кг</small></div></section>
-        {data && onGoal
-          ? <button type="button" className="card profile-goal profile-goal-link" onClick={onGoal} aria-label={'Моя цель: '+(activeGoal ?? shown.goal)}><span className="sub"><Icon name="target" size={21} /> Моя цель</span><span className="row-title">{activeGoal ?? shown.goal}<Chevron dir="right" /></span></button>
-          : <section className="card profile-goal"><span className="sub"><Icon name="target" size={21} /> Моя цель</span><div className="row-title">{shown.goal}</div></section>}
-      </div>
-      {norm && <>
-        <div className="card-head"><h2>Дневная <em>норма</em></h2><span className="sub">{data?.kcal_override ? 'по твоим данным' : 'по формуле'}</span></div>
-        <div className="profile-norm">
-          <div><b>{norm.calories.toLocaleString('ru-RU')}</b><small>ккал</small></div>
-          <div><b>{norm.protein}</b><small>белки, г</small></div>
-          <div><b>{norm.fat}</b><small>жиры, г</small></div>
-          <div><b>{norm.carbs}</b><small>углеводы, г</small></div>
-        </div>
-        {data?.targets?.day && data.targets.calories !== norm.calories && <p className="sub">
-          {data.targets.day === 'training' ? 'Сегодня день тренировки' : 'Сегодня день отдыха'}: {data.targets.calories.toLocaleString('ru-RU')} ккал,
-          углеводы {data.targets.carbs} г — это норма в «Питании» на сегодня.</p>}
-      </>}
-      </section>
+      <button className="card profile-settings-entry profile-support-entry" aria-label={data ? 'Мои данные' : 'Заполнить анкету'} onClick={data ? onData : onEdit}>
+        <Icon name="profile" size={23} />
+        <span><b>{data ? 'Мои данные' : 'Заполнить анкету'}</b><small className="sub">{data ? `${age(data)}, ${data.height_cm} см, ${kg(data.weight_kg)} кг. Цель и норма` : 'Посчитаем норму и подберём программу'}</small></span><Chevron dir="right" />
+      </button>
       {localHealth && <button className="card profile-settings-entry profile-support-entry" onClick={()=>setHealthOpen(true)}><Icon name="heart" size={23}/><span><b>Моё здоровье</b><small className="sub">Анализы и БАДы</small></span><Chevron dir="right"/></button>}
       {faq}
       <button className="card profile-settings-entry" onClick={() => morph(() => setSettings(true))}>
@@ -377,7 +393,7 @@ function NextlyApp() {
   const [toast, setToast] = useState<{ id: number; text: string; undo?: () => Promise<void> } | null>(null)
   const [usual, setUsual] = useState<Usual | null>(null) // "Как обычно" on Home
   const [invites, setInvites] = useState<Invites | null>(null) // friends' calls not answered yet
-  const [progressView, setProgressView] = useState<'friends' | 'awards' | undefined>(undefined)
+  const [progressView, setProgressView] = useState<'friends' | 'awards' | 'body' | undefined>(undefined)
   const usualFor = useRef<number | null>(null) // food entries count the bootstrap brought «Как обычно» for
   const [,refreshRejected]=useState(0)
   const [queued, setQueued] = useState(() => pending().length) // food logged offline, not sent yet
@@ -1032,7 +1048,7 @@ function NextlyApp() {
             canEdit={canEdit} profile={me} onChanged={workoutChanged} onProgramsChange={setPrograms} onRecord={(t) => { celebrate(t); refreshJournal().catch(() => {}) }}
             openAdaptiveOnEntry={openAdaptiveFromProfile}
             openProgramsOnEntry={openProgramsFromProfile}
-            onAdaptiveEntryClose={returnToProfile=>{setOpenAdaptiveFromProfile(null);if(returnToProfile)go('profile')}}
+            onAdaptiveEntryClose={returnToProfile=>{setOpenAdaptiveFromProfile(null);if(returnToProfile){setProgressView('body');go('progress')}}}
             onTrainingIntake={training_intake => { setMe(p => p ? {...p, training_intake} : p) }}
             onMinimize={() => go('home')} /></BodySex>
           </Suspense>
@@ -1048,6 +1064,9 @@ function NextlyApp() {
             weightGoal={me?.target_weight_kg}
             onRecap={canEdit && week.days.length===7 ? () => setRecapAsked(true) : undefined}
             top={aiEnabled && <AiSummary /> }
+            aboutMe={<MyData data={me} weights={[...measurements].filter(m => m.weight_kg != null).sort((a, b) => a.measured_on.localeCompare(b.measured_on)).map(m => m.weight_kg as number)} onEdit={() => setEditing(true)}
+              activeGoal={me ? trainingGoalTitle(me.goal,program?.training_context?.request?.goal) : undefined}
+              onGoal={me?()=>{setOpenAdaptiveFromProfile('profile');go('workouts')}:undefined} />}
             bodyTop={canEdit && me && <EnergyCard calories={(me.targets_base ?? me.targets)?.calories} onNormChanged={() => {
               api<ProfileData>('/api/profile').then((p) => p && setMe(p)).catch(() => {})
             }} />}
@@ -1055,9 +1074,7 @@ function NextlyApp() {
         )}
         {tab === 'profile' && !faqOpen && (
           <Profile synced={synced} progress={xp} onShopChanged={() => { refreshJournal().catch(() => {}) }} data={me} streak={week.streak}
-            weights={[...measurements].filter(m => m.weight_kg != null).sort((a, b) => a.measured_on.localeCompare(b.measured_on)).map(m => m.weight_kg as number)} onEdit={() => setEditing(true)} theme={theme} canEdit={canEdit}
-            activeGoal={me ? trainingGoalTitle(me.goal,program?.training_context?.request?.goal) : undefined}
-            onGoal={me?()=>{setOpenAdaptiveFromProfile('profile');go('workouts')}:undefined}
+            onEdit={() => setEditing(true)} onData={() => { setProgressView('body'); go('progress') }} theme={theme} canEdit={canEdit}
             awards={ach.items} onAwards={() => { setProgressView('awards'); go('progress') }}
             top={canEdit && <CoachClients />} share={canEdit && <ShareProgress />} faq={canEdit && <FaqEntry onOpen={() => { setFaqOpen(true); window.scrollTo(0, 0) }} />} help={canEdit && <FeedbackCard />}
             privacy={canEdit && consent && <PrivacyCard consent={consent} onAi={(ai) => setConsent({ ...consent, ai })} onDeleted={()=>{setCanEdit(false);setAccountDeleted(true);setQueued(0)}} onHealth={(health) => {

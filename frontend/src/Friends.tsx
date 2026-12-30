@@ -10,8 +10,9 @@ import Teams from './Teams'
 import { canStory, shareStory } from './story'
 import { api, postJson, tg } from './telegram'
 import { haptic } from './haptics'
+import { nameStyle } from './nameStyle'
 
-type Row = { id: number; name: string; me: boolean; level: number; week_xp: number; streak: number; registered: boolean; trained_today?: boolean; cheered?: boolean }
+type Row = { style?: string | null; id: number; name: string; me: boolean; level: number; week_xp: number; streak: number; registered: boolean; trained_today?: boolean; cheered?: boolean }
 type Duel = {
   id: number; metric: 'xp' | 'workouts'; days: number; status: 'pending' | 'active' | 'done'; incoming: boolean
   rival: string; rival_id: number; ends_at: string | null; result: 'win' | 'loss' | 'draw' | null; me?: number; them?: number
@@ -116,7 +117,7 @@ export default function Friends() {
               <li key={r.id} className={r.me ? 'me' : ''}>
                 <span className="board-place">{i + 1}.</span>
                 <div className="board-who">
-                  <b>{r.me ? 'Ты' : r.name}</b>
+                  <b className={nameStyle(r.style)}>{r.me ? 'Ты' : r.name}</b>
                   <span className="sub">Уровень {r.level}, серия {r.streak}{r.trained_today ? ', сегодня тренировка' : ''}</span>
                 </div>
                 {!r.me && r.trained_today && (r.cheered

@@ -182,7 +182,11 @@ async def team_results(session: AsyncSession) -> int:
             else f"🤝 Команда «{t.name}» за неделю: {unit(total)} из {unit(t.goal)}. На этой добьём!"
         star = f" Больше всех — {name(users[best])}: {unit(numbers[best][key])}." if best and numbers[best][key] else ""
         for uid in ids:
-            notify(session, users[uid], head + star)
+            top = sorted(ids, key=lambda u: -numbers[u][key])[:3]
+            notify(session, users[uid], head + star, card={
+                "kind": "result", "scene": "award" if total >= t.goal else "stats", "icon": "bars", "title": "Команда:", "right": "Итоги недели",
+                "word": "цель взята!" if total >= t.goal else "итоги", "big": f"{total:,}".replace(",", " "), "unit": f"из {unit(t.goal)}", "note": f"«{t.name}»",
+                "share": total / t.goal if t.goal else 0, "items": [["check", unit(numbers[u][key]), name(users[u])] for u in top]})
         t.results_for = last
         sent += 1
     await session.commit()

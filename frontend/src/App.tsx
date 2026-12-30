@@ -11,6 +11,7 @@ import HomeScreenOffer from './HomeScreenOffer'
 import UpdateNotice from './UpdateNotice'
 import { mobileWarmAllowed } from './mobilePerf'
 import MascotSettings, { Mascot } from './Mascot'
+import { nameStyle } from './nameStyle'
 import { avatarChoice, readAvatarPick, readMascotSkin } from './mascotSkins'
 import BodyFigure from './BodyFigure'
 import { BodySex, targetAvatar } from './bodyShape'
@@ -55,6 +56,7 @@ import { ACTIVE_EVENT, loadActive } from './activeWorkout'
 import { markRecapSeen, recapDue } from './recap'
 import { weightChange } from './weekRecapData'
 import { haptic, hapticsOn, setHaptics, setSounds, sound, soundsOn } from './haptics'
+const Shop = lazy(() => import('./Shop'))
 const WeekRecap = lazy(() => import('./WeekRecap'))
 const Workouts = lazy(() => import('./Workouts'))
 
@@ -75,7 +77,7 @@ const consentOf = (b: Bootstrap): ConsentState | null =>
 const name = tgUser?.first_name ?? 'Гость'
 const PROGRAM_KEY = 'fa.programId'
 
-type Progress = { xp: number; level: number; level_xp: number; level_xp_needed: number }
+type Progress = { xp: number; level: number; level_xp: number; level_xp_needed: number; available?: number; style?: string | null }
 type Bootstrap = {
   auth: { id: number; progress: Progress; profile: ProfileData | null; recommended_program: Recommendation | null
     settings: ThemeSettings & { program_id: number | null; boost_until?: string | null; consent?: boolean; health_consent?: boolean; ai_consent?: boolean; documents?: boolean; documents_version?: string | null; privacy_url?: string | null } }
@@ -96,14 +98,14 @@ function withItems(d: FoodDay, items: FoodItem[]): FoodDay {
 }
 const localDay = () => new Date().toLocaleDateString('sv-SE')
 /** A kept answer from an earlier day still has the right profile, programs and history, but not today's food and water. */
-const fresh = (b: Bootstrap): Bootstrap => b.food_day.date === localDay() ? { ...b, quests: b.quests && { ...b.quests, xp_awarded: 0 } } : {
+const fresh = (b: Bootstrap): Bootstrap => b.food_day.date === localDay() ? { ...b, quests: b.quests && { ...b.quests, xp_awarded: 0, norm_xp: 0 } } : {
   ...b, food_day: { date: '', items: [], totals: { kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0 } }, water: { ml: 0, goal_ml: b.water.goal_ml }, yesterday: undefined,
   habits: b.habits?.map((h) => ({ ...h, done: false })), habit_reward_xp:0,
-  quests: b.quests && { ...b.quests, xp_awarded: 0 },
+  quests: b.quests && { ...b.quests, xp_awarded: 0, norm_xp: 0 },
 }
 const NEW_USER: Progress = { xp: 0, level: 1, level_xp: 0, level_xp_needed: 100 }
 
-function LevelCard({ p }: { p: Progress }) {
+function LevelCard({ p, onShop }: { p: Progress; onShop?: () => void }) {
   return (
     <section className="card profile-level">
       <div className="card-head">
@@ -111,6 +113,10 @@ function LevelCard({ p }: { p: Progress }) {
       </div>
       <Bar value={p.level_xp} goal={p.level_xp_needed} />
       <span className="sub">{p.level_xp.toLocaleString('ru-RU')} / {p.level_xp_needed.toLocaleString('ru-RU')} XP до уровня {p.level + 1}</span>
+      {onShop && p.available !== undefined && <button className="medals" onClick={onShop} aria-label="Магазин">
+        <span className="profile-award-label"><Icon name="sparkles" size={19} />Магазин</span>
+        <span className="medals-more">{p.available.toLocaleString('ru-RU')} XP <Chevron dir="right" /></span>
+      </button>}
     </section>
   )
 }
@@ -235,10 +241,11 @@ function ShareProgress() {
   )
 }
 
-function Profile({ synced, progress, data, onEdit, onGoal, activeGoal, top, share, faq, help, privacy, theme, canEdit, awards = [], onAwards, streak = 0, weights = [] }: {
+function Profile({ synced, progress, data, onEdit, onGoal, activeGoal, top, share, faq, help, privacy, theme, canEdit, onShopChanged, awards = [], onAwards, streak = 0, weights = [] }: {
   synced: string; progress: Progress; data: ProfileData | null; onEdit: () => void; onGoal?: () => void; activeGoal?: string
   streak?: number; weights?: number[] // days in a row; recorded weights, oldest first
   top?: React.ReactNode; share?: React.ReactNode; faq?: React.ReactNode; help?: React.ReactNode; privacy?: React.ReactNode // coach board; coach + PDF; feedback; data
+  onShopChanged?: () => void
   awards?: Achievement[]; onAwards?: () => void // unlocked badges as medals; the full list opens from the profile
   theme: ReturnType<typeof useTheme>
   canEdit: boolean
@@ -250,10 +257,12 @@ function Profile({ synced, progress, data, onEdit, onGoal, activeGoal, top, shar
   const [settings, setSettings] = useState(false) // reminders, look, data: a screen of their own, not the profile's tail
   const [mascotSettings, setMascotSettings] = useState(false)
   const [proOpen, setProOpen] = useState(false)
+  const [shopOpen, setShopOpen] = useState(false)
   const [healthOpen,setHealthOpen]=useState(false)
   const localHealth=canEdit && isLocalSleepDev()
   if (healthOpen && localHealth && tgUser) return <HealthPreview devId={tgUser.id} onBack={()=>setHealthOpen(false)}/>
   if (proOpen) return <NextlyPro canEdit={canEdit} onBack={()=>setProOpen(false)}/>
+  if (shopOpen) return <Suspense fallback={<Skeletons rows={3} />}><Shop name={name} onChanged={() => onShopChanged?.()} onBack={() => setShopOpen(false)} /></Suspense>
   if (mascotSettings) return <MascotSettings onClose={() => setMascotSettings(false)} />
   if (settings) return (
     <>
@@ -275,10 +284,10 @@ function Profile({ synced, progress, data, onEdit, onGoal, activeGoal, top, shar
       {top}
       <section className="card profile-identity">
         <div className="profile-person">
-          <Avatar />
+          {progress.style ? <span className={`avatar-ring style-${progress.style}`}><Avatar /></span> : <Avatar />}
           <div className="profile-name">
             <h1>
-              <span className="profile-display-name" title={name}><span>{name}</span></span>
+              <span className="profile-display-name" title={name}><span className={nameStyle(progress.style)}>{name}</span></span>
               {streak > 0 && <span className="streak-chip" title="Ударные дни подряд" aria-label={`Ударных дней подряд: ${streak}`}><Icon name="flame" size={16} />{streak}</span>}
             </h1>
             {tgUser?.username && <div className="sub profile-meta">@{tgUser.username}</div>}
@@ -286,7 +295,7 @@ function Profile({ synced, progress, data, onEdit, onGoal, activeGoal, top, shar
           </div>
           <div className="profile-nex"><Mascot emotion="happy" /></div>
         </div>
-        <LevelCard p={progress} />
+        <LevelCard p={progress} onShop={canEdit ? () => { setShopOpen(true); window.scrollTo(0, 0) } : undefined} />
         {awards.length > 0 && (
           <button className="medals" onClick={onAwards} aria-label="Все награды">
             <span className="profile-award-label"><Icon name="trophy" size={19} />Награды</span>
@@ -440,6 +449,7 @@ function NextlyApp() {
     if (b.invites) setInvites(b.invites)
     if ('usual' in b) { setUsual(b.usual ?? null); usualFor.current = b.food_day.items.length }
     if (b.quests?.xp_awarded) celebrate(`Задание недели выполнено, +${b.quests.xp_awarded} XP`)
+    else if (b.quests?.norm_xp) celebrate(`Калории вчера в норме, +${b.quests.norm_xp} XP`)
     else if (goal && before !== null && before < goal * 0.9 && now >= goal * 0.9 && now <= goal * 1.1) celebrate('Калории в норме на сегодня')
   }, [withOptimistic])
 
@@ -1044,7 +1054,7 @@ function NextlyApp() {
             body={<Body measurements={canEdit ? measurements : demoMeasurements} canEdit={canEdit} hideWeight={canEdit} onSave={saveMeasurement} onDelete={deleteMeasurement} />} />
         )}
         {tab === 'profile' && !faqOpen && (
-          <Profile synced={synced} progress={xp} data={me} streak={week.streak}
+          <Profile synced={synced} progress={xp} onShopChanged={() => { refreshJournal().catch(() => {}) }} data={me} streak={week.streak}
             weights={[...measurements].filter(m => m.weight_kg != null).sort((a, b) => a.measured_on.localeCompare(b.measured_on)).map(m => m.weight_kg as number)} onEdit={() => setEditing(true)} theme={theme} canEdit={canEdit}
             activeGoal={me ? trainingGoalTitle(me.goal,program?.training_context?.request?.goal) : undefined}
             onGoal={me?()=>{setOpenAdaptiveFromProfile('profile');go('workouts')}:undefined}

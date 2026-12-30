@@ -10,7 +10,7 @@ afterEach(()=>{cleanup();vi.resetAllMocks()})
 
 test('partial records are truthful, no fake best day and missing weight is not zero',()=>{
   const s=summarizeWeek(rows,2145,5,null)
-  expect(s).toMatchObject({norm:0,foodDays:2,workouts:2,water:2.1,waterDays:2,best:null,weightDelta:null})
+  expect(s).toMatchObject({norm:0,foodDays:2,workouts:2,activeDays:2,avgKcal:672,water:2.1,waterDays:2,best:null,weightDelta:null})
   expect(summarizeWeek(rows.map(r=>({...r,kcal:0,water_ml:0})),2145,0,null)).toMatchObject({norm:null,water:null,best:null})
   expect(weightChange([{measured_on:'2026-12-20',weight_kg:88},{measured_on:'2026-12-21',weight_kg:80.5},{measured_on:'2026-12-27',weight_kg:80.3}],rows[0].date,rows[6].date)).toBe(-.2)
 })

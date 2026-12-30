@@ -24,6 +24,8 @@ const BG: Record<Theme, string> = { dark: '#0e0f12', light: '#f5f7fb', green: '#
 function read(key: string, fallback: string): string {
   try { return localStorage.getItem(key) ?? fallback } catch { return fallback }
 }
+/** The chosen accent itself, not its darker light-theme version: for the always dark weekly poster. */
+export const storedAccent = () => read('fa.accent', ACCENTS[0])
 function write(key: string, value: string) {
   try { localStorage.setItem(key, value) } catch { /* private mode: keep in memory only */ }
 }

@@ -18,8 +18,9 @@ from backend.api.social import (
     reward_invites,
     week_numbers,
 )
+from backend.api.stats import badge_posters
 from backend.api.teams import team_results
-from backend.bot import cards
+from backend.bot import cards, posters
 from backend.core import alerts, barcode_misses, clock
 from backend.database.db import SessionLocal
 from backend.database.models import CoachLink, GroupChat, GroupMember, User
@@ -31,8 +32,7 @@ async def share_card(session, user: User) -> bytes:
     clock.use_tz(user.device_tz)
     w = await week_numbers(session, user)
     clock.use_tz(None)
-    theme = user.theme if user.theme in cards.THEMES else None
-    return await asyncio.to_thread(cards.share, name(user), w["streak"], w["week_xp"], w["workouts"], w["level"], theme, user.accent)
+    return await asyncio.to_thread(posters.share, name(user), w["streak"], w["week_xp"], w["workouts"], w["level"])
 
 
 async def month_card(session, user: User) -> bytes:
@@ -227,6 +227,22 @@ async def send_plan(bot, session, m) -> None:
     await session.commit()
 
 
+async def send_poster(bot, chat_id: int, text: str, card: dict, markup=None) -> None:
+    """The text under its poster; a text too long for a caption, or a poster that can't be drawn, goes as a message."""
+    from aiogram.types import BufferedInputFile
+
+    try:
+        jpg = await asyncio.to_thread(posters.queued, card)
+    except Exception:
+        log.warning("poster %s failed", card.get("kind"), exc_info=True)
+        await bot.send_message(chat_id, text, reply_markup=markup)
+        return
+    fits = len(text.encode("utf-16-le")) // 2 <= 1024  # Telegram counts UTF-16 units
+    await bot.send_photo(chat_id, BufferedInputFile(jpg, "nextly.jpg"), caption=text if fits else None, reply_markup=markup if fits else None)
+    if not fits:
+        await bot.send_message(chat_id, text, reply_markup=markup)
+
+
 async def send_pending(bot, keyboard) -> None:
     from aiogram.exceptions import TelegramForbiddenError
     from aiogram.types import BufferedInputFile
@@ -293,6 +309,8 @@ async def send_pending(bot, keyboard) -> None:
                     await send_plan(bot, session, m)
                 elif m.kind == "alert":  # for the owner: plain text, no "open the app" button
                     await bot.send_message(m.telegram_id, m.text)
+                elif m.card:
+                    await send_poster(bot, m.telegram_id, m.text, m.card, keyboard())
                 else:
                     await bot.send_message(m.telegram_id, m.text, reply_markup=keyboard())
             except TelegramForbiddenError:
@@ -311,6 +329,7 @@ async def run(bot, keyboard) -> None:
                 async with SessionLocal() as session:
                     await finish_duels(session)
                     await reward_invites(session)
+                    await badge_posters(session)
                     await finish_leagues(session)
                     await finish_challenges(session)
                     await team_results(session)

@@ -4,7 +4,7 @@ import { Bar, Chevron } from './ui'
 import { Icon, type IconName } from './icons'
 
 type Quest = { code: string; title: string; progress: number; target: number; xp: number; done: boolean }
-export type QuestWeek = { days_left: number; items: Quest[]; bonus: number; xp_awarded: number }
+export type QuestWeek = { days_left: number; items: Quest[]; bonus: number; xp_awarded: number; norm_xp?: number }
 
 const ICON: Record<string, IconName> = {
   diary_days: 'utensils', full_days: 'leaf', norm_days: 'target', workouts: 'dumbbell', weigh: 'scale', water_days: 'drop', active_days: 'flame',

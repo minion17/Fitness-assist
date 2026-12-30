@@ -176,6 +176,13 @@ ADDED_COLUMNS = [
     "ALTER TABLE reminder_settings ADD COLUMN IF NOT EXISTS habits BOOLEAN NOT NULL DEFAULT true",
     "ALTER TABLE reminder_settings ADD COLUMN IF NOT EXISTS workout_at VARCHAR(5) NOT NULL DEFAULT '09:00'",
     "ALTER TABLE outbox ADD COLUMN IF NOT EXISTS send_after TIMESTAMPTZ",
+    "ALTER TABLE outbox ADD COLUMN IF NOT EXISTS card JSON",
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS name_style VARCHAR(16)",
+    # XP earned before the shop opened: up to 1000 of it can be spent. NULL only right after the column appears, so this runs once
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS xp_spent INTEGER",
+    "UPDATE users SET xp_spent = GREATEST(0, xp - 1000) WHERE xp_spent IS NULL",
+    "ALTER TABLE users ALTER COLUMN xp_spent SET DEFAULT 0",
+    "ALTER TABLE users ALTER COLUMN xp_spent SET NOT NULL",
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS league_tier INTEGER NOT NULL DEFAULT 0",
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS program_id INTEGER REFERENCES programs(id) ON DELETE SET NULL",
     "ALTER TABLE products ADD COLUMN IF NOT EXISTS portion_g FLOAT",

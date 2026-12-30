@@ -22,6 +22,8 @@ MONTHS = ("янв", "фев", "мар", "апр", "май", "июн", "июл", 
 
 def period(s: dict) -> str:
     a, b = date.fromisoformat(s["start"]), date.fromisoformat(s["end"])
+    if a==b:
+        return f"{b.day} {MONTHS[b.month-1]} {b.year}"
     return (f"{a.day}–{b.day} {MONTHS[b.month-1]}" if (a.year,a.month)==(b.year,b.month) else
             f"{a.day} {MONTHS[a.month-1]} — {b.day} {MONTHS[b.month-1]}") + f" {b.year}"
 
@@ -93,8 +95,10 @@ def metric_count(n, t: float, index: int, places: int=1, signed: bool=False) -> 
 
 def _metrics(s: dict):
     weight=s["weight_delta"]
-    return ((s["workouts"],0,False,"Тренировок","За 7 дней"),
-            (s["strike_days"],0,False,"Ударных дней","За 7 дней"),
+    days=s["days"]
+    span="Сегодня" if days==1 else f"За {days} {'дня' if days in (2,3,4) else 'дней'}"
+    return ((s["workouts"],0,False,"Тренировок",span),
+            (s["strike_days"],0,False,"Ударных дней",span),
             (s["water_l"],1,False,"Л воды в среднем",f"По записям: {s['water_days']} дн." if s["water_days"] else "Нет записей"),
             (weight,1,True,"Кг за неделю","Первый и последний замер" if weight is not None else "Нужны 2 замера"))
 
@@ -297,6 +301,14 @@ def entrance_frame(base: Image.Image, final: Image.Image, c: Card, s: dict, them
         out.paste(Image.blend(base.crop(dst),patch,a) if a<1 else patch,dst[:2])
     _animate_flame(out,base,c,t)
     return out
+
+
+def week_still(s: dict, theme: str | None, accent: str | None) -> bytes:
+    """The bot's weekly report: the same poster as a light JPEG."""
+    c = _art(s, theme, accent)
+    with Image.open(NEX_ART / "white" / "happy-still.webp") as src:
+        c.img = _mascot(c.img, src, c.img.size)
+    return c.jpg()
 
 
 def render_week(s: dict, theme: str|None, accent: str|None, skin: str="original", motion: bool=False) -> tuple[bytes,str]:

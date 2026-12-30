@@ -11,7 +11,7 @@ IP=$(curl -fsS https://api.ipify.org)
 HOST=${NEXTLY_HOST:-${IP//./-}.sslip.io}  # a real HTTPS name for the bare IP, no domain to buy
 
 apt-get update -qq
-apt-get install -y -qq git postgresql-16 python3-venv python3-pip caddy curl ca-certificates
+apt-get install -y -qq git postgresql-16 python3-venv python3-pip caddy curl ca-certificates ffmpeg
 node -v 2>/dev/null | grep -q '^v2[2-9]' || { curl -fsSL https://deb.nodesource.com/setup_22.x | bash - ; apt-get install -y -qq nodejs; }
 id nextly >/dev/null 2>&1 || useradd --system --home "$APP" --shell /usr/sbin/nologin nextly
 

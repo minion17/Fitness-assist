@@ -81,6 +81,6 @@ async def broadcast_size(session) -> int:
 async def queue_broadcast(session, text: str) -> int:
     """Everyone who ever opened the bot gets `text` (sent by the outbox, ~20 a second; blocked bots are skipped)."""
     ids = list(await session.scalars(select(User.telegram_id)))
-    session.add_all([Outbox(telegram_id=t, kind="text", text=text) for t in ids])
+    session.add_all([Outbox(telegram_id=t, kind="text", text=text, card={"kind": "update", "text": text}) for t in ids])
     await session.commit()
     return len(ids)

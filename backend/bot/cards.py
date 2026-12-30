@@ -5,6 +5,7 @@ Rendered at 2x and downscaled for smooth edges; ~30 ms and ~40 KB per card.
 """
 import io
 import math
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -135,58 +136,6 @@ class Card:
 def _nex(emotion: str, h: int) -> Image.Image:
     im = Image.open(NEX / f"{emotion}.png").convert("RGBA")
     return im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
-
-
-@lru_cache(maxsize=8)
-def welcome(theme: str | None = None, accent: str | None = None) -> bytes:
-    """New user: how the bot is used, shown as a tiny dialog — a message and the bot's answer."""
-    c = Card(theme, accent, glow=(870, 360, "accent"))
-    c.brand()
-    c.text((64, 170), "Напиши,", 64, "text", 700, "Unbounded")
-    c.text((64, 250), "что ешь, —", 64, "text", 700, "Unbounded")
-    c.text((64, 330), "остальное", 64, "accent_text", 700, "Unbounded")
-    c.text((64, 410), "посчитаю я", 64, "accent_text", 700, "Unbounded")
-    c.nex("happy", 50, 498, 240)  # Nex at the bottom left, on his own, looking at the reader
-    c.text((300, 582), "Я Некс,", 32, "text", 700)
-    c.text((300, 624), "твой помощник", 28, "muted", 500)
-    msg = "гречка 150 г, курица 120 г"
-    w = c.width(msg, 26, 600) + 52
-    c.rect((W - 64 - w, 150, W - 64, 214), 32, "accent")
-    c.text((W - 64 - w + 26, 168), msg, 26, "on_accent", 600)
-    x0, x1 = 640, W - 64
-    c.rect((x0, 250, x1, 610), 36, "card")
-    check(c, x0 + 52, 306, 22)
-    c.text((x0 + 90, 290), "Записал в обед", 28, "text", 700)
-    c.text((x0 + 36, 352), "365", 76, "text", 700, "Unbounded")
-    c.text((x0 + 36 + c.width("365", 76, 700, "Unbounded") + 14, 392), "ккал", 26, "muted", 600)
-    for j, (label, color, frac, g) in enumerate((("Белки", "protein", .62, "41 г"), ("Жиры", "fat", .3, "9 г"), ("Углеводы", "carbs", .5, "33 г"))):
-        y = 474 + j * 42
-        c.text((x0 + 36, y), label, 22, "muted", 600)
-        c.text((x1 - 36, y), g, 22, "text", 700, anchor="ra")
-        c.bar((x0 + 180, y + 8, x1 - 100, y + 20), frac, color)
-    return c.png()
-
-
-def share(name: str, streak: int, week_xp: int, workouts: int, level: int, theme=None, accent=None) -> bytes:
-    """"Моя неделя" card a user forwards to friends (with their invite link in the caption)."""
-    c = Card(theme, accent, glow=(930, 380, "streak"))
-    c.brand(right="неделя в Nextly")
-    c.text((64, 170), name[:22], 34, "muted", 600)
-    c.text((64, 220), "Моя неделя", 76, "text", 700, "Unbounded")
-    c.text((64, 330), f"Уровень {level}", 30, "accent_text", 700)
-    stats = ((num(week_xp), "XP за неделю", "accent"), (str(workouts), "тренировок", "text"))
-    for i, (value, label, color) in enumerate(stats):
-        x = 64 + i * 320
-        c.rect((x, 430, x + 300, 610), 34, "card")
-        c.text((x + 28, 455), value, 64, color, 700, "Unbounded")
-        c.text((x + 28, 555), label, 24, "muted", 600)
-    cx, cy = 930, 380
-    c.ring(cx, cy, 175, 30, min(1, streak / 30), "streak")
-    c.text((cx, cy - 25), str(streak), 96, "streak", 700, "Unbounded", anchor="mm")
-    word = "день" if streak % 10 == 1 and streak % 100 != 11 else "дня" if streak % 10 in (2, 3, 4) and streak % 100 not in (12, 13, 14) else "дней"
-    c.text((cx, cy + 55), f"{word} подряд", 26, "muted", 600, anchor="mm")
-    c.nex("celebrate", 995, 545, 175)
-    return c.png()
 
 
 # ---- Telegram Stories: 1080x1920; Telegram draws its own UI over the top and bottom ~250 px, so content sits between ----
@@ -443,8 +392,8 @@ def _tour_art(i: int, theme, accent) -> bytes:
     return tour(i, theme, accent, dots=False, text=False)
 
 
-POSTER = Path(__file__).parent / "assets" / "poster-workout.jpg"  # right part of the designers' poster: Nex in the gym, «Напоминание»
-ORANGE, PANEL, LINE = "#f7723a", "#191b25", "#2d303c"
+PANEL, LINE = "#191b25", "#2d303c"
+NO_EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D]+")  # the poster font has none: they would be empty boxes
 
 
 def _icon(c: Card, kind: str, cx: int, cy: int, s: int, color: str = "#f2f3f5") -> None:
@@ -496,84 +445,3 @@ def _italic(c: Card, xy, s: str, size: int, color: str) -> None:
     sh = .2
     layer = layer.transform(layer.size, Image.AFFINE, (1, sh, -sh * h * .55, 0, 1, 0), resample=Image.BICUBIC)
     c.img.paste(layer, (round(xy[0] * K - size * K * .3), round(xy[1] * K)), layer)
-
-
-@lru_cache(maxsize=1)
-def _poster() -> Image.Image:
-    im = Image.open(POSTER).convert("RGBA")
-    im = im.resize((round(im.width * H * K / im.height), H * K), Image.LANCZOS)
-    # the card's own panels and tiles end exactly where the poster's do (its x 938): theirs are covered, the rest blends in
-    edge0, edge1 = 0, round(24 / 705 * im.width)
-    ramp = Image.new("L", im.size, 255)
-    ramp.paste(0, (0, 0, edge0, im.height))
-    for x in range(edge0, edge1):
-        ramp.paste(round(255 * (x - edge0) / (edge1 - edge0)), (x, 0, x + 1, im.height))
-    im.putalpha(ramp)
-    return im
-
-
-def workout(done: int, planned: int, minutes: int, kcal: int, plan: str) -> bytes:
-    """Workout reminder, as in the designers' poster: the week's workouts as segments (today's outlined),
-    today's time, burn and the day of the plan. Always dark, poster orange: it is the poster, not the user's theme."""
-    c = Card("dark", ORANGE, glow=None)
-    bg = Image.linear_gradient("L").resize((W * K, H * K))
-    c.img = Image.composite(Image.new("RGB", c.img.size, "#13131d"), Image.new("RGB", c.img.size, "#0e101b"), bg)
-    poster = _poster()
-    c.img.paste(poster, (W * K - poster.width, 0), poster)
-    c.d = ImageDraw.Draw(c.img)
-    c.d.ellipse([55 * K, 47 * K, 77 * K, 69 * K], fill=ORANGE)
-    c.text((91, 40), "Nextly", 27, "#f2f3f5", 700)
-    c.rect((55, 161, 155, 263), 18, LINE)
-    c.rect((57, 163, 153, 261), 17, "#171923")
-    _icon(c, "dumbbell", 105, 212, 56)
-    c.text((183, 160), "Привет!", 62, "#ffffff", 800, anchor="ls")
-    c.text((183, 221), "Не забывай про", 50, "#f2f3f5", 700, anchor="ls")
-    _italic(c, (183, 228), "тренировку", 54, ORANGE)
-    # the week: one segment per planned workout
-    c.rect((44, 330, 710, 537), 24, LINE)
-    c.rect((45, 331, 709, 536), 23, PANEL)
-    c.text((70, 387), "Тренировки на неделе", 30, "#f2f3f5", 600, anchor="ls")
-    c.text((684, 389), f"{min(done, planned)}/{planned}", 52, "#ffffff", 800, anchor="rs")
-    c.text((684, 414), "сделано", 19, "#a3a9b7", 500, anchor="rs")
-    n, x0, x1, gap = max(1, planned), 64, 690, 11
-    seg = (x1 - x0 - gap * (n - 1)) / n
-    glow = Image.new("RGBA", c.img.size, (0, 0, 0, 0))
-    g = ImageDraw.Draw(glow)
-    for i in range(n):
-        a, b = x0 + i * (seg + gap), x0 + i * (seg + gap) + seg
-        if i < done:
-            g.rounded_rectangle([a * K, 435 * K, b * K, 463 * K], radius=14 * K, fill=ORANGE + "b0")
-    blur = glow.filter(ImageFilter.GaussianBlur(9 * K))
-    c.img.paste(blur, (0, 0), blur)
-    for i in range(n):
-        a, b = x0 + i * (seg + gap), x0 + i * (seg + gap) + seg
-        if i < done:
-            c.rect((a, 435, b, 463), 14, ORANGE)
-        else:
-            c.rect((a, 435, b, 463), 14, ORANGE if i == done else "#5a5e6c")  # today's: outlined in orange
-            c.rect((a + 2, 437, b - 2, 461), 12, "#1d1f29")
-        mid = (a + b) / 2
-        c.d.line([mid * K, 478 * K, mid * K, 488 * K], fill="#8a8f9c", width=2 * K)
-        c.text((mid, 516), str(i + 1), 20, "#d8dbe2", 700, anchor="ms")
-    # three tiles, each as wide as its words need
-    tiles = [("stopwatch", f"~{minutes} мин", "время"), ("flame", f"≈ {num(kcal)} ккал", "расход"), ("bars", plan, "по плану")]
-    size = 26
-    while True:
-        need = [64 + max(c.width(v, size, 800), c.width(l, 18, 500)) + 24 for _, v, l in tiles]
-        if sum(need) + 30 <= 666 or size <= 22:
-            break
-        size -= 1
-    need[2] = min(need[2], 636 - need[0] - need[1])  # a long day name: cut with «…», the tiles stay inside the card
-    spare = max(0, (666 - 30 - sum(need)) / 3)
-    x = 44
-    for (icon, value, label), w0 in zip(tiles, need, strict=True):
-        w = w0 + spare
-        c.rect((x, 568, x + w, 660), 17, LINE)
-        c.rect((x + 1, 569, x + w - 1, 659), 16, "#171923")
-        _icon(c, icon, round(x + 38), 614, 40)
-        while c.width(value, size, 800) > w - 88 and len(value) > 2:
-            value = value[:-2].rstrip() + "…"
-        c.text((x + 74, 611), value, size, "#ffffff", 800, anchor="ls")
-        c.text((x + 74, 638), label, 18, "#a3a9b7", 500, anchor="ls")
-        x += w + 15
-    return c.jpg()

@@ -15,6 +15,7 @@ from backend.api.daily import water_goal
 from backend.api.deps import get_or_create_user, telegram_user
 from backend.api.stats import daily_series, targets
 from backend.core import clock
+from backend.core.nutrition import day_goals
 from backend.core.gamification import MIN_WORKOUT_MINUTES, MIN_WORKOUT_SETS
 from backend.database.db import AsyncSession, get_session
 from backend.database.models import BodyMeasurement, FoodLog, HabitCheck, Profile, User, WeeklyQuest, WorkoutLog, WorkoutSet
@@ -116,6 +117,27 @@ async def settle(session: AsyncSession, user: User, week: date, until: date) -> 
     return out, awarded
 
 
+async def settle_norm(session: AsyncSession, user: User, today: date) -> int:
+    """XP for finished days within ±10% of the norm. Today isn't over yet; three days back wait for whoever skipped a day.
+    Two different meals at least: one line of 2000 kcal is not a diary."""
+    profile = await session.get(Profile, user.id)
+    goal = targets(profile)
+    if not goal:
+        return 0
+    since = today - timedelta(days=3)
+    days = await daily_series(session, user, since, today - timedelta(days=1))
+    day_goals(goal, profile, days)
+    meals: dict[str, set[str]] = {}
+    for at, kind in await session.execute(select(FoodLog.logged_at, FoodLog.meal_type).where(
+            FoodLog.user_id == user.id, FoodLog.logged_at >= clock.local_start(since), FoodLog.logged_at < clock.local_start(today))):
+        meals.setdefault(clock.local(at).date().isoformat(), set()).add(kind)
+    got = 0
+    for d in days:
+        if abs(d["kcal"] - d["goal"]) <= 0.1 * d["goal"] and len(meals.get(d["date"], ())) >= 2:
+            got += await award_xp(session, user.id, "daily_nutrition_goal", f"norm:{d['date']}")
+    return got
+
+
 @router.get("/quests")
 async def quests(tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     user = await get_or_create_user(tg, session)
@@ -125,6 +147,7 @@ async def quests(tg: dict = Depends(telegram_user), session: AsyncSession = Depe
     last = week - timedelta(days=7)
     _, late = (await settle(session, user, last, last + timedelta(days=6))) if await session.scalar(
         select(WeeklyQuest.code).where(WeeklyQuest.user_id == user.id, WeeklyQuest.week == last).limit(1)) else ([], 0)
+    norm = await settle_norm(session, user, today)
     items, now = await settle(session, user, week, today)
     return {"week": week.isoformat(), "days_left": 7 - (today - week).days, "items": items,
-            "bonus": 50, "xp_awarded": late + now}
+            "bonus": 50, "xp_awarded": late + now, "norm_xp": norm}

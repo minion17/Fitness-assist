@@ -20,6 +20,8 @@ class User(Base):
     language_code: Mapped[str | None] = mapped_column(String(8))
     xp: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     level: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
+    xp_spent: Mapped[int] = mapped_column(Integer, default=0, server_default="0")  # in the shop; xp itself never goes down for it
+    name_style: Mapped[str | None] = mapped_column(String(16))  # worn now: gamification.STYLES
     # app preferences kept on the account: the Mini App's address (and so its browser storage) changes with the tunnel
     theme: Mapped[str | None] = mapped_column(String(8))
     accent: Mapped[str | None] = mapped_column(String(7))
@@ -436,6 +438,17 @@ class FrozenDay(Base):
 
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     day: Mapped[date] = mapped_column(Date, primary_key=True)
+
+
+class Purchase(Base):
+    """What a user bought for XP: a name style (for good) or a streak freeze."""
+    __tablename__ = "purchases"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    code: Mapped[str] = mapped_column(String(32))
+    price: Mapped[int] = mapped_column(Integer)
+    bought_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class UserAchievement(Base):
@@ -888,6 +901,7 @@ class Outbox(Base):
     kind: Mapped[str] = mapped_column(String(10), default="text")
     text: Mapped[str] = mapped_column(Text)
     user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))  # whose card to draw
+    card: Mapped[dict | None] = mapped_column(JSON)  # a poster over the text: bot/posters.py queued()
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     send_after: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # a delayed message (rest timer)
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)

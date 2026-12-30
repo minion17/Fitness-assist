@@ -742,18 +742,17 @@ def test_bot_profile_synced_only_when_changed(tmp_path, monkeypatch):
 
 
 def test_cards_render_in_every_theme():
-    from backend.bot import cards
+    from backend.bot import cards, posters
 
     for theme in (None, "dark", "light", "green"):
         for png in (
-            cards.welcome(theme, "#a98bff"),
-            cards.share("Егор", 21, 1340, 4, 7, theme, "#a98bff"),
             cards.story_week("Константин Константинопольский", 365, 123456, 21, 40, "setly_bot", theme, "#a98bff"),
             cards.story_duel("Егор", "Александра", 12345, 9999, "xp", 7, True, "", theme),
             cards.story_duel("Егор", "Саша", 3, 1, "workouts", 3, False, "setly_bot", theme),
         ):
             assert png[:8] == b"\x89PNG\r\n\x1a\n" and len(png) < 400_000
-    for jpg in (cards.workout(3, 4, 37, 320, "Сплит А"), cards.workout(9, 7, 120, 1250, "Очень длинное название дня программы")):
+    for jpg in (posters.workout(3, 4, 37, 320, "Сплит А"), posters.workout(9, 7, 120, 1250, "Очень длинное название дня программы"),
+                posters.welcome(), posters.share("Константин Константинопольский", 365, 123456, 21, 40)):
         assert jpg[:3] == b"\xff\xd8\xff" and len(jpg) < 300_000  # the poster has a photo in it: JPEG
 
 
@@ -1430,7 +1429,7 @@ def test_broadcast_reaches_everyone_after_confirmation(client, seeded, monkeypat
     text = f"Новое в Nextly {owner}"
 
     def msg(uid):
-        return SimpleNamespace(from_user=SimpleNamespace(id=uid), answer=AsyncMock())
+        return SimpleNamespace(from_user=SimpleNamespace(id=uid), chat=SimpleNamespace(id=uid), bot=SimpleNamespace(send_photo=AsyncMock()), answer=AsyncMock())
 
     stranger = msg(owner + 1)
     client.portal.call(bot.broadcast, stranger, SimpleNamespace(args=text))
@@ -1438,7 +1437,7 @@ def test_broadcast_reaches_everyone_after_confirmation(client, seeded, monkeypat
 
     m = msg(owner)
     client.portal.call(bot.broadcast, m, SimpleNamespace(args=text))
-    assert m.answer.call_args_list[0].args[0] == text and "Отправить" in m.answer.call_args_list[1].args[0]
+    assert m.bot.send_photo.call_args.kwargs["caption"] == text and "Отправить" in m.answer.call_args.args[0]
 
     async def counts():
         async with SessionLocal() as s:
@@ -2000,7 +1999,7 @@ def test_group_challenges(client, seeded):
     assert client.post(f"/api/challenges/{cid}/join", headers=c).status_code == 404  # not invited
 
     async def finish():
-        async with SessionLocal() as s:  # move it a week back and give Anya 6 of 7 days, Borya 1
+        async with SessionLocal() as s:  # move it a week back and give Anya 6 of 7 days, Borya 4
             await s.execute(update(Challenge).where(Challenge.id == cid).values(start_day=Challenge.start_day - timedelta(days=9)))
             await s.execute(update(ChallengeCheck).where(ChallengeCheck.challenge_id == cid).values(day=ChallengeCheck.day - timedelta(days=9)))
             ua = await s.scalar(select(User.id).where(User.telegram_id == ids[0]))
@@ -2008,7 +2007,8 @@ def test_group_challenges(client, seeded):
             start = (await s.get(Challenge, cid)).start_day
             for d in range(1, 6):
                 s.add(ChallengeCheck(challenge_id=cid, user_id=ua, day=start + timedelta(days=d)))
-            s.add(ChallengeCheck(challenge_id=cid, user_id=ub, day=start + timedelta(days=3)))
+            for d in range(4):  # half the days: enough for Anya to be paid, not enough for him
+                s.add(ChallengeCheck(challenge_id=cid, user_id=ub, day=start + timedelta(days=d)))
             await s.commit()
             n = await finish_challenges(s)
             texts = {i: list(await s.scalars(select(Outbox.text).where(Outbox.telegram_id == i, Outbox.text.like("%завершён%")))) for i in ids[:2]}
@@ -2016,7 +2016,7 @@ def test_group_challenges(client, seeded):
             return n, texts, xa
     n, texts, xp = client.portal.call(finish)
     assert n >= 1 and "цель выполнена: 6 из 7" in texts[ids[0]][0] and "+50 XP" in texts[ids[0]][0]
-    assert "1 из 7" in texts[ids[1]][0] and "Аня 6/7" in texts[ids[1]][0]
+    assert "4 из 7" in texts[ids[1]][0] and "Аня 6/7" in texts[ids[1]][0]
     assert client.get("/api/challenges", headers=a).json()[0]["finished"] is True
 
 
@@ -3348,8 +3348,8 @@ def test_workout_xp_cannot_be_farmed(client, seeded):
     assert one["xp_awarded"] == 0 and "от 3 подходов" in one["xp_note"]
     quick = workout(3, aged=False)  # three sets tapped in a minute
     assert quick["xp_awarded"] == 0 and "от 10 минут" in quick["xp_note"]
-    assert [workout(3)["xp_awarded"] for _ in range(3)] == [50, 50, 0]
-    assert "две тренировки в сутки" in workout(3)["xp_note"]
+    assert [workout(3)["xp_awarded"] for _ in range(3)] == [50, 0, 0]
+    assert "одну тренировку в сутки" in workout(3)["xp_note"]
 
 
 

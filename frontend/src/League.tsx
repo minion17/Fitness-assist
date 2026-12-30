@@ -2,11 +2,12 @@
 import { useEffect, useState } from 'react'
 import { api } from './telegram'
 import { Icon } from './icons'
+import { nameStyle } from './nameStyle'
 import './socialPoster.css'
 
 type Board = {
   tier: number; tier_name: string; next_tier: string | null; ends_at: string; promote: number; demote: number
-  members: { rank: number; name: string; xp: number; me: boolean }[]
+  members: { rank: number; name: string; xp: number; me: boolean; style?: string | null }[]
 }
 const TIER_COLORS = ['#d58e61', '#bbcbdc', '#ecbf67', '#66d5db', '#a8adff']
 
@@ -48,7 +49,7 @@ export default function League() {
             const up = m.rank <= b.promote, down = b.demote > 0 && m.rank > n - b.demote
             return <li key={m.rank} className={[m.me ? 'me' : '', up ? 'up' : '', down ? 'down' : ''].join(' ')}>
               <span className="league-rank">{m.rank}.<small className={up ? 'zone-up' : 'zone-down'} aria-label={up ? 'Повышение' : down ? 'Понижение' : undefined}>{up ? '↑' : down ? '↓' : ''}</small></span>
-              <span className="league-name">{m.me ? 'Ты' : m.name}</span>
+              <span className="league-name"><span className={nameStyle(m.style)}>{m.me ? 'Ты' : m.name}</span></span>
               <span className="league-xp">{m.xp.toLocaleString('ru-RU')} <small>XP</small></span>
             </li>
           })}

@@ -30,7 +30,11 @@ async def week_metrics(session, user, end: date | None):
     end=end or today
     if not today-timedelta(days=7)<=end<=today:
         raise HTTPException(422,"Обнови итоги недели")
-    start=end-timedelta(days=6)
+    return await collect(session,user,end-timedelta(days=6),end)
+
+
+async def collect(session, user, start: date, end: date) -> dict:
+    """The poster's numbers for any few days in a row."""
     profile=await session.get(Profile,user.id)
     rows=await daily_series(session,user,start,end)
     for r in rows:

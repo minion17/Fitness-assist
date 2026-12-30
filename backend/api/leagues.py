@@ -73,7 +73,7 @@ async def league(tg: dict = Depends(telegram_user), session: AsyncSession = Depe
         "tier": lg.tier, "tier_name": TIERS[lg.tier], "next_tier": TIERS[lg.tier + 1] if lg.tier < len(TIERS) - 1 else None,
         "ends_at": bounds(lg.week_start)[1].isoformat(), "promote": MOVE if lg.tier < len(TIERS) - 1 else 0,
         "demote": MOVE if lg.tier > 0 and n >= MIN_TO_DEMOTE else 0,
-        "members": [{"rank": i + 1, "name": short(u) if u.id != user.id else "Ты", "xp": x, "me": u.id == user.id}
+        "members": [{"rank": i + 1, "name": short(u) if u.id != user.id else "Ты", "xp": x, "me": u.id == user.id, "style": u.name_style}
                     for i, (u, x) in enumerate(rows)],
     }
 
@@ -85,15 +85,23 @@ async def finish_leagues(session: AsyncSession) -> int:
         rows = await standings(session, lg)
         n, top = len(rows), len(TIERS) - 1
         for i, (u, x) in enumerate(rows):
+            def card(word: str, scene: str, move: str, tier: int) -> dict:
+                return {"kind": "result", "scene": scene, "icon": "bars", "title": "Лига недели:", "word": word, "right": f"Лига «{TIERS[lg.tier]}»",
+                        "big": str(i + 1), "unit": f"место из {n}", "note": move,
+                        "items": [["flame", f"{x} XP", "за неделю"], ["bars", TIERS[tier], "новая лига" if tier != lg.tier else "твоя лига"]]}  # noqa: B023 - used at once
+
             place = f"{i + 1}-е место из {n} в лиге «{TIERS[lg.tier]}» ({x} XP)"
             if i < MOVE and lg.tier < top and x > 0:
                 u.league_tier = lg.tier + 1
-                notify(session, u, f"🏆 Неделя закончилась: {place}. Поднимаешься в лигу «{TIERS[lg.tier + 1]}»!")
+                notify(session, u, f"🏆 Неделя закончилась: {place}. Поднимаешься в лигу «{TIERS[lg.tier + 1]}»!",
+                       card=card("вверх!", "award", f"Поднимаешься в лигу «{TIERS[lg.tier + 1]}»", lg.tier + 1))
             elif n >= MIN_TO_DEMOTE and i >= n - MOVE and lg.tier > 0:
                 u.league_tier = lg.tier - 1
-                notify(session, u, f"Неделя закончилась: {place}. Опускаешься в «{TIERS[lg.tier - 1]}» — на этой неделе можно вернуться.")
+                notify(session, u, f"Неделя закончилась: {place}. Опускаешься в «{TIERS[lg.tier - 1]}» — на этой неделе можно вернуться.",
+                       card=card("итоги", "stats", f"Опускаешься в «{TIERS[lg.tier - 1]}», на этой неделе можно вернуться", lg.tier - 1))
             elif x > 0:
-                notify(session, u, f"Неделя закончилась: {place}. Остаёшься в лиге — новая неделя уже началась.")
+                notify(session, u, f"Неделя закончилась: {place}. Остаёшься в лиге — новая неделя уже началась.",
+                       card=card("итоги", "stats", "Остаёшься в лиге, новая неделя уже началась", lg.tier))
         lg.closed = True
         await session.commit()
         done += 1

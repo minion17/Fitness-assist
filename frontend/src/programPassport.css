@@ -90,3 +90,7 @@
 .passport-volume dl { margin:10px 0 0;display:grid;gap:7px; }
 .passport-volume dl > div { display:flex;justify-content:space-between;gap:8px;font-size:12px; }
 .passport-volume dd { margin:0;font-weight:750;white-space:nowrap; }
+/* Contextual Pro invitation: compact, not another promotional panel. */
+.passport-goal-entry{display:grid;gap:10px}.passport-goal-entry p{color:var(--muted)}
+.passport-goal-cta.btn{display:flex;align-items:center;gap:9px;min-height:44px;padding:10px 14px;border-radius:14px;text-align:left;font-size:14px}
+.passport-goal-cta>span:nth-child(2){flex:1}.passport-goal-cta small{font-size:10px;font-weight:850;letter-spacing:.08em;border:1px solid currentColor;border-radius:5px;padding:3px 5px}

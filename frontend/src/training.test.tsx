@@ -6,6 +6,7 @@ import Workouts from './Workouts'
 import Teams from './Teams'
 import { trainingToday } from './trainingToday'
 import * as device from './device'
+import * as feedback from './haptics'
 
 vi.mock('./trainingToday', () => ({ trainingToday: vi.fn(async () => null) }))
 
@@ -57,9 +58,13 @@ test('readiness warns when the next workout hits a tired muscle; the CSV import 
   fireEvent.click(screen.getByRole('button',{name:'Меню тренера'}))
   fireEvent.click(screen.getByRole('button', { name: 'Готовность мышц' }))
   const card = await screen.findByRole('region', { name: 'Готовность мышц' })
-  expect(card.textContent).toMatch(/30% · готова через 33 ч/)
-  expect(card.textContent).toMatch(/В следующей тренировке грудь — ещё не восстановились/)
-  fireEvent.click(screen.getByRole('button', { name: 'Закрыть' }))
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(await within(card).findByText('≈ 24–36 ч')).toBeTruthy()
+  expect(card.textContent).toMatch(/В следующей тренировке: грудь/)
+  expect(card.textContent).not.toContain('30%')
+  expect(screen.getByRole('heading',{name:'Как восстановиться'})).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Назад к тренеру' }))
+  expect(screen.getByRole('heading',{name:'Твой тренер'})).toBeTruthy()
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   fireEvent.click(screen.getByRole('button', { name: 'История тренировок' }))
   const input = screen.getByLabelText('CSV-файл с тренировками') as HTMLInputElement
@@ -257,6 +262,7 @@ test.each(['Подтягивания широким хватом', 'Подъём
   render(<Workouts programs={[plan]} logs={[]} programId={1} onSelectProgram={() => {}} canEdit onChanged={() => {}} />)
   fireEvent.click(screen.getByRole('button', { name: 'Начать тренировку' }))
   const previous = await screen.findByRole('group',{name:'Прошлый результат'})
+  fireEvent.click(within(previous).getByRole('button',{name:/Прошлый результат/}))
   expect(previous.textContent).not.toContain('50 кг')
   expect(screen.queryByLabelText(`${name}, подход 1, вес`)).toBeNull()
   expect(screen.queryByText(/сегодня попробуй.*кг/)).toBeNull()
@@ -285,6 +291,7 @@ test('weighted pull-ups keep added kilograms and persist them', async () => {
 
 
 test('last planned set completes the workout once and opens the results automatically', async () => {
+  const haptics=vi.spyOn(feedback,'haptic')
   const plan: Program = { ...program, days: [{ ...program.days[0], exercises: [
     { exercise_id: 7, name: 'Жим штанги лежа', sets: 1, reps: '10', rest_seconds: 60, notes: null },
     { exercise_id: 8, name: 'Подтягивания широким хватом', sets: 1, reps: '8', rest_seconds: 60, notes: null },
@@ -299,6 +306,9 @@ test('last planned set completes the workout once and opens the results automati
   fireEvent.click(screen.getByRole('button', { name: /Отметить подход 1/ }))
   expect(await screen.findByText('Тренировка завершена')).toBeTruthy()
   expect(screen.getByText('Выполнено 2 из 2 подходов')).toBeTruthy()
+  expect(screen.getByRole('region',{name:'Итоги тренировки'}).querySelector('.workout-poster')?.classList.contains('workout-poster-enter')).toBe(true)
+  expect(haptics.mock.calls.filter(([kind])=>kind==='success')).toHaveLength(1)
+  haptics.mockRestore()
   expect(screen.getByRole('group', { name: 'Оцени тренировку' })).toBeTruthy()
   expect(apiMock.mock.calls.filter(([u]) => u.endsWith('/complete'))).toHaveLength(1)
   expect(localStorage.getItem('setly-active-workout:802')).toBeNull()
@@ -314,7 +324,12 @@ test('a skipped exercise: the last one done shows the finish button and the way 
   fireEvent.click(screen.getByRole('button', { name: 'Начать тренировку' }))
   fireEvent.click(await screen.findByRole('button', { name: 'Дальше →' }))
   fireEvent.click(screen.getByRole('button', { name: /Отметить подход 1/ }))
-  expect(await screen.findByRole('button', { name: 'Вернуться к «Жим штанги лежа»' })).toBeTruthy()
+  const back=await screen.findByRole('button', { name: 'Вернуться к «Жим штанги лежа»' })
+  expect(back.classList.contains('session-return')).toBe(true)
+  expect(back.textContent).toContain('1 подход')
+  fireEvent.click(back)
+  expect(screen.queryByRole('button', {name:'Вернуться к «Жим штанги лежа»'})).toBeNull()
+  fireEvent.click(screen.getByRole('button',{name:'Дальше →'}))
   expect(screen.queryByText('Тренировка завершена')).toBeNull()
   fireEvent.click(screen.getByText('Завершить тренировку', { selector: '.btn' }))
   expect(await screen.findByText('Тренировка завершена')).toBeTruthy()
@@ -332,9 +347,9 @@ test('change conditions from the current plan opens its own settings and cancell
   fireEvent.click(screen.getByRole('button',{name:'Меню тренера'}))
   fireEvent.click(screen.getByRole('button',{name:'Мои цели'}))
   expect(screen.getByRole('region',{name:'Текущие ответы'}).textContent).toContain('Набрать мышцы')
-  fireEvent.click(screen.getByRole('button',{name:'Уточнить цели'}))
-  fireEvent.click(screen.getByRole('button',{name:'Далее'}))
+  fireEvent.click(screen.getByRole('button',{name:/Уточнить цели|Выбрать персональный путь/}))
   await screen.findByRole('radio',{name:'Поддерживать форму'})
+  expect(screen.queryByRole('region',{name:'Подписка NEXTLY PRO'})).toBeNull()
   expect((screen.getByRole('radio',{name:'Набрать мышцы'}) as HTMLInputElement).checked).toBe(true)
   fireEvent.click(screen.getByRole('button',{name:'Далее'}))
   expect((screen.getByLabelText('Жим лёжа: текущий вес, кг') as HTMLInputElement).value).toBe('75')
@@ -360,9 +375,9 @@ test('profile entry opens selected adaptive answers and only confirmation create
     onProgramsChange={change} openAdaptiveOnEntry="profile" onAdaptiveEntryClose={close}
     profile={{goal:'maintenance',equipment:['kettlebell'],experience:'beginner'} as any}/>)
   expect(screen.getByRole('region',{name:'Текущие ответы'}).textContent).toContain('Набрать мышцы')
-  fireEvent.click(screen.getByRole('button',{name:'Уточнить цели'}))
-  fireEvent.click(screen.getByRole('button',{name:'Далее'}))
+  fireEvent.click(screen.getByRole('button',{name:/Уточнить цели|Выбрать персональный путь/}))
   await screen.findByRole('radio',{name:'Поддерживать форму'})
+  expect(screen.queryByRole('region',{name:'Подписка NEXTLY PRO'})).toBeNull()
   fireEvent.click(screen.getByRole('radio',{name:'Поддерживать форму'}))
   for(let i=0;i<3;i++) fireEvent.click(screen.getByRole('button',{name:'Далее'}))
   fireEvent.click(screen.getByRole('button',{name:'Показать план'}))
@@ -386,12 +401,11 @@ test('onboarding entry shows fresh questionnaire answers in the same summary ins
     profile={{goal:'maintenance',equipment:['kettlebell'],training_days:[1,3],session_minutes:30,training_intake:{priority:'pushups',benchmarks:{pushups:{reps:5,mode:'wall'}}}} as any}/>)
   const answers=screen.getByRole('region',{name:'Текущие ответы'})
   expect(answers.textContent).toContain('Поддержать форму')
-  expect(answers.textContent).toContain('Гиря')
-  expect(answers.textContent).toContain('Отжимания: 5 повт.')
-  expect(answers.textContent).toContain('Вт, Чт')
-  fireEvent.click(screen.getByRole('button',{name:'Уточнить цели'}))
-  fireEvent.click(screen.getByRole('button',{name:'Далее'}))
+  expect(within(answers).getAllByLabelText('Учтено')).toHaveLength(4)
+  expect(answers.textContent).toContain('Данные взяты из анкеты.')
+  fireEvent.click(screen.getByRole('button',{name:/Уточнить цели|Выбрать персональный путь/}))
   await screen.findByRole('radio',{name:'Поддерживать форму'})
+  expect(screen.queryByRole('region',{name:'Подписка NEXTLY PRO'})).toBeNull()
   expect(screen.getByRole('radio',{name:'Поддерживать форму'})).toHaveProperty('checked',true)
   fireEvent.click(screen.getByRole('button',{name:'Далее'}))
   expect((screen.getByLabelText('Силовой приоритет') as HTMLSelectElement).value).toBe('pushups')
@@ -402,20 +416,40 @@ test('onboarding entry shows fresh questionnaire answers in the same summary ins
   expect(select).not.toHaveBeenCalled()
 })
 
-test('free user can view the current goal but refinement opens NEX poster and subscription offer', async()=>{
+test('free user sees the personal path carousel, opens the full subscription and returns to the same summary', async()=>{
   apiMock.mockImplementation(async url=>url==='/api/subscription'?{active:false,expires_at:null,checkout_available:false}:null)
   const select=vi.fn()
   render(<Workouts programs={[program]} logs={[]} programId={1} onSelectProgram={select} canEdit onChanged={()=>{}}
     openAdaptiveOnEntry="profile" profile={{goal:'maintenance',equipment:['kettlebell'],experience:'beginner'} as any}/>)
   expect(screen.getByRole('region',{name:'Текущие ответы'})).toBeTruthy()
-  fireEvent.click(screen.getByRole('button',{name:'Уточнить цели'}))
-  expect(screen.getByRole('region',{name:'Персональный тренер NEX'})).toBeTruthy()
+  const slides=screen.getByRole('region',{name:'Персональный путь'})
+  expect(within(slides).getByRole('heading',{name:'План под твою цель'})).toBeTruthy()
+  fireEvent.click(within(slides).getByRole('button',{name:'Прогрессия нагрузки'}))
+  expect(within(slides).getByRole('heading',{name:'Прогрессия нагрузки'})).toBeTruthy()
+  const panel=within(slides).getByRole('heading',{name:'Прогрессия нагрузки'}).closest('.intent-path-slide')!
+  fireEvent.pointerDown(panel,{clientX:180,clientY:100,isPrimary:true})
+  fireEvent.pointerUp(panel,{clientX:80,clientY:105,isPrimary:true})
+  expect(within(slides).getByRole('heading',{name:'Адаптация программы'})).toBeTruthy()
+  fireEvent.click(within(slides).getByRole('button',{name:'Прогрессия нагрузки'}))
+  fireEvent.click(screen.getByRole('button',{name:'Выбрать персональный путь'}))
+  expect(await screen.findByRole('region',{name:'Подписка NEXTLY PRO'})).toBeTruthy()
   expect(screen.queryByRole('radio',{name:'Поддерживать форму'})).toBeNull()
-  fireEvent.click(screen.getByRole('button',{name:'Далее'}))
-  expect(await screen.findByRole('dialog',{name:'Nextly Pro'})).toBeTruthy()
-  expect(screen.queryByRole('radio',{name:'Поддерживать форму'})).toBeNull()
+  fireEvent.click(screen.getByRole('button',{name:'Назад к цели'}))
+  expect(screen.getByRole('region',{name:'Текущие ответы'})).toBeTruthy()
+  expect(screen.getByRole('heading',{name:'Прогрессия нагрузки'})).toBeTruthy()
   expect(select).not.toHaveBeenCalled()
   expect(apiMock.mock.calls.some(([url])=>url==='/api/programs/generate/preview')).toBe(false)
+})
+
+test('a failed subscription check keeps the goal overview and cannot enter paid editing', async()=>{
+  apiMock.mockImplementation(async url=>{if(url==='/api/subscription')throw new Error('offline');return null})
+  render(<Workouts programs={[program]} logs={[]} programId={1} onSelectProgram={vi.fn()} canEdit onChanged={()=>{}}
+    openAdaptiveOnEntry="profile" profile={{goal:'maintenance',equipment:['kettlebell'],experience:'beginner'} as any}/>)
+  fireEvent.click(screen.getByRole('button',{name:'Выбрать персональный путь'}))
+  expect(await screen.findByRole('alert')).toHaveProperty('textContent','Не удалось проверить подписку. Проверь интернет и попробуй снова.')
+  expect(screen.getByRole('region',{name:'Текущие ответы'})).toBeTruthy()
+  expect(screen.queryByRole('radio',{name:'Поддерживать форму'})).toBeNull()
+  expect(screen.queryByRole('region',{name:'Подписка NEXTLY PRO'})).toBeNull()
 })
 
 test('adaptive workout summary rates the actual last working set, not the whole workout', async () => {
@@ -433,4 +467,27 @@ test('adaptive workout summary rates the actual last working set, not the whole 
   fireEvent.click(within(rating).getByRole('button',{name:'Легко'}))
   await waitFor(()=>expect(apiMock).toHaveBeenCalledWith('/api/workout-logs/99/sets/72/effort',expect.objectContaining({body:JSON.stringify({effort:'easy'})})))
   expect(apiMock.mock.calls.some(([u])=>u==='/api/workout-logs/99/sets/71/effort')).toBe(false)
+})
+
+test('active PRO user opens the goal wizard straight from the program passport',async()=>{
+ apiMock.mockImplementation(async url=>url==='/api/subscription'?{active:true,expires_at:null,checkout_available:false}:null)
+ const p={...program,goal:''}
+ render(<Workouts programs={[p]} logs={[]} programId={1} onSelectProgram={vi.fn()} canEdit onChanged={()=>{}} profile={{sex:'male',goal:'maintenance',birth_year:1995,height_cm:180,weight_kg:80,activity:'moderate'}}/>)
+ fireEvent.click(screen.getByRole('button',{name:'О программе'}))
+ fireEvent.click(within(screen.getByRole('dialog',{name:'О программе'})).getByRole('button',{name:/Задать цель/}))
+ expect(await screen.findByRole('heading',{name:'Цель',level:1})).toBeTruthy()
+ expect(screen.queryByRole('region',{name:'Подписка NEXTLY PRO'})).toBeNull()
+})
+
+test('the program guidance card opens the exact shared FAQ and back restores the same catalog program',async()=>{
+ apiMock.mockImplementation(async url=>url==='/api/faq'?{topics:[{id:'gym',title:'Тренировки'}],items:[{id:510,topic:'gym',q:'Как заниматься и прогрессировать?',a:'Начни с разминки.'}]}:null)
+ render(<Workouts programs={[program]} logs={[]} programId={null} onSelectProgram={vi.fn()} canEdit onChanged={()=>{}}/>)
+ fireEvent.click(screen.getByRole('button',{name:'Программы'}))
+ fireEvent.click(screen.getByRole('button',{name:'Средний уровень'}))
+ fireEvent.click(screen.getByRole('button',{name:'Посмотреть тренировки'}))
+ fireEvent.click(screen.getByRole('button',{name:/Как заниматься и прогрессировать/}))
+ expect(await screen.findByText('Начни с разминки.')).toBeTruthy()
+ fireEvent.click(screen.getByRole('button',{name:/Назад/}))
+ expect(screen.getByRole('heading',{name:'PPL'})).toBeTruthy()
+ expect(screen.getByRole('button',{name:/Как заниматься и прогрессировать/})).toBeTruthy()
 })

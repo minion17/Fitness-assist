@@ -1,0 +1,76 @@
+/* Nutrition diary: empty meal titles remain readable and secondary hints stay secondary. */
+.meal-diary .meal-empty .meal-toggle h2,
+.meal-diary .meal-head > h2 { color: var(--text); font-weight: 750; }
+
+/* Two clear destinations beneath the diary, using existing app theme tokens. */
+.nutrition-library { gap: 10px; }
+.nutrition-library > .card.meal-plan-entry.nutrition-plan-entry,
+.nutrition-library > .card.rb-entry.nutrition-book-entry {
+  display: grid; grid-template-columns: 52px minmax(0, 1fr) 32px;
+  align-items: center; gap: 12px; min-height: 92px; padding: 14px;
+  text-align: left; border-radius: 17px;
+}
+.nutrition-library > .card.nutrition-plan-entry {
+  background: linear-gradient(115deg, color-mix(in srgb, var(--accent) 25%, var(--card)), color-mix(in srgb, var(--accent) 8%, var(--card)) 70%);
+  border: 1px solid color-mix(in srgb, var(--accent) 56%, var(--line));
+  box-shadow: none;
+}
+.nutrition-library .nutrition-plan-entry .meal-plan-icon {
+  width: 52px; height: 52px; color: var(--accent-text);
+  background: color-mix(in srgb, var(--accent) 18%, var(--card));
+}
+.nutrition-library .nutrition-plan-entry .meal-plan-text { display: grid; gap: 4px; min-width: 0; }
+.nutrition-library-eyebrow, .nutrition-library .rb-entry-kicker {
+  color: var(--accent-text); font-size: 10px; letter-spacing: .075em; font-weight: 800; text-transform: uppercase;
+}
+.nutrition-library .nutrition-plan-entry strong, .nutrition-library .nutrition-book-entry strong {
+  font: 800 clamp(16px, 5vw, 21px)/1.13 var(--font-display);
+  letter-spacing: -.025em; color: var(--text); display: block;
+}
+.nutrition-library .nutrition-plan-entry small, .nutrition-library .nutrition-book-entry small {
+  margin: 0; font-size: 11px; line-height: 1.4; color: var(--muted);
+}
+.nutrition-library .nutrition-library-action {
+  width: 32px; height: 32px; border-radius: 10px; color: var(--accent-text);
+  background: color-mix(in srgb, var(--accent) 17%, transparent); display: grid; place-items: center;
+}
+.nutrition-library .nutrition-plan-entry .nutrition-library-action {
+  color: #141810; background: var(--accent);
+}
+.nutrition-library .nutrition-book-entry .rb-entry-art {
+  width: 52px; height: 52px; background: color-mix(in srgb, var(--accent) 12%, var(--card-2));
+}
+.nutrition-library .nutrition-book-entry .rb-entry-copy { display: grid; gap: 4px; }
+[data-theme=light] .nutrition-library .nutrition-plan-entry { background: linear-gradient(115deg, color-mix(in srgb, var(--accent) 12%, var(--card)), color-mix(in srgb, var(--accent) 3%, var(--card)) 75%); }
+[data-theme=light] .nutrition-library .nutrition-plan-entry .nutrition-library-action { background: var(--accent-text); color: #fff; }
+
+/* Recipe suggestions have a genuine photo when they are one known dish;
+   otherwise the visual stays a neutral food icon rather than a misleading photo. */
+.nutrition-ideas.nex-choices button { gap: 10px; min-height: 67px; padding: 9px; font-size: 13px; }
+.nutrition-ideas .nutrition-idea-visual {
+  display: grid; place-items: center; flex: 0 0 46px; width: 46px; height: 46px;
+  border-radius: 10px; background: color-mix(in srgb, var(--accent) 10%, var(--card-2)); overflow: hidden;
+}
+.nutrition-ideas .nutrition-idea-visual img { width: 100%; height: 100%; object-fit: contain; }
+.nutrition-ideas .nutrition-idea-copy { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.nutrition-ideas.nex-choices small { font-size: 11px; }
+.nutrition-ideas.nex-choices b { flex: 0 0 auto; font-size: 11px; }
+@media (max-width: 360px) {
+  .nutrition-library > .card.meal-plan-entry.nutrition-plan-entry,
+  .nutrition-library > .card.rb-entry.nutrition-book-entry { grid-template-columns: 44px minmax(0,1fr) 28px; gap: 9px; padding: 12px; }
+  .nutrition-library .nutrition-plan-entry .meal-plan-icon,
+  .nutrition-library .nutrition-book-entry .rb-entry-art { width: 44px; height: 44px; }
+  .nutrition-library .nutrition-library-action { width: 28px; height: 28px; }
+  .nutrition-ideas.nex-choices button { gap: 8px; padding: 8px; }
+  .nutrition-ideas .nutrition-idea-visual { flex-basis: 39px; width: 39px; height: 39px; }
+}
+.nutrition-library .nutrition-library-action .chev { color: inherit; }
+@media (max-width: 360px) {
+  .nutrition-ideas.nex-choices button {
+    display: grid; grid-template-columns: 39px minmax(0, 1fr); gap: 4px 8px;
+  }
+  .nutrition-ideas .nutrition-idea-visual { grid-row: 1 / 3; }
+  .nutrition-ideas .nutrition-idea-copy, .nutrition-ideas.nex-choices b { grid-column: 2; }
+  .nutrition-ideas.nex-choices b { justify-self: end; margin: 0; }
+}
+.nutrition-pro-tag{display:inline-block;margin-left:7px;padding:2px 5px;border:1px solid currentColor;border-radius:4px;font-size:9px;letter-spacing:.05em;vertical-align:1px}

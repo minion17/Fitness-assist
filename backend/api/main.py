@@ -21,7 +21,7 @@ from sqlalchemy import and_, delete, func, literal, or_, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import selectinload
 
-from backend.core import dev_auth
+from backend.core import dev_auth, sealed
 from backend.core.config import settings
 from backend.core.search import alternatives, first_words, fuzzy_allowed, fuzzy_match, has_word, norm, query_words, starts_with_word, typo_pool, word_start
 from backend.core.gamification import MIN_WORKOUT_MINUTES, MIN_WORKOUT_SETS, level_progress
@@ -74,7 +74,7 @@ from backend.api.quests import router as quests_router
 from backend.api.social import router as social_router
 from backend.api.speech import router as speech_router
 from backend.api.stats import for_day, router as stats_router, trained_today
-from backend.api.deps import get_or_create_user, optional_telegram_user, telegram_user
+from backend.api.deps import authenticated_telegram_user, get_or_create_user, optional_telegram_user, telegram_user
 from backend.core import body_facts, clock
 from backend.database.db import AsyncSession, get_session, init_db
 from backend.database.models import (
@@ -100,7 +100,11 @@ from backend.database.rewards import award_xp, revoke_xp, settle_meal_xp, sync_e
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    from backend.core import stars_transport
+    stars_transport.check_startup()
     dev_auth.check_startup()
+    sealed.check_startup()
+    legal.check_startup()
     await init_db()
     tasks = [asyncio.create_task(t()) for on, t in ((settings.off_sync, off_sync.forever),  # Russian products from Open Food Facts
                                                     (settings.off_sync, barcode_misses.forever),  # unknown barcodes, weekly
@@ -183,9 +187,9 @@ async def health(session: AsyncSession = Depends(get_session)):
     try:
         await session.execute(text("SELECT 1"))
         db = "ok"
-    except Exception as e:  # report, don't crash the probe
-        db = f"error: {type(e).__name__}"
-    return {"status": "ok" if db == "ok" else "degraded", "database": db}
+    except Exception:  # readiness probes must fail by HTTP status without exposing connection details
+        return JSONResponse({"status": "degraded", "database": "unavailable"}, status_code=503)
+    return {"status": "ok", "database": db}
 
 
 def profile_out(profile: Profile | None, trained: bool = False) -> dict | None:
@@ -210,9 +214,16 @@ async def recommended_program(session: AsyncSession, profile: Profile | None) ->
 
 
 @app.post("/api/auth")
-async def auth(tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+async def auth(tg: dict = Depends(authenticated_telegram_user), session: AsyncSession = Depends(get_session)):
     """Register or refresh the user from verified initData."""
     user = await get_or_create_user(tg, session)
+    if legal.ready() and not legal.agreed(user):
+        # Obtain only identity + consent prompt, not profile, diary, XP or plan data.
+        settings_view = settings_out(user)
+        settings_view.update(program_id=None, boost_until=None)
+        return {"id": user.id, "telegram_id": user.telegram_id, "first_name": user.first_name,
+                "username": user.username, "progress": level_progress(0), "profile": None,
+                "recommended_program": None, "settings": settings_view}
     return {
         "id": user.id,
         "telegram_id": user.telegram_id,
@@ -229,8 +240,8 @@ def settings_out(user: User) -> dict:
     return {"theme": user.theme, "accent": user.accent, "program_id": user.program_id,
             "boost_until": user.boost_until.isoformat() if user.boost_until and user.boost_until > clock.now() else None,
             "device_tz": user.device_tz,
-            "consent": legal.agreed(user), "health_consent": user.health_consent_at is not None, "ai_consent": user.ai_consent_at is not None,
-            "documents": legal.ready(), "privacy_url": legal.privacy_url()}
+            "consent": legal.agreed(user), "health_consent": user.health_consent_at is not None, "ai_consent": legal.ai_agreed(user),
+            "documents": legal.ready(), "documents_version": legal.version() if legal.ready() else None, "privacy_url": legal.privacy_url()}
 
 
 class SettingsIn(BaseModel):
@@ -2018,7 +2029,7 @@ def exercise_effort(efforts: list[str]) -> str | None:
 
 
 @app.post("/api/bootstrap")
-async def bootstrap(meal_type: str | None = None, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+async def bootstrap(meal_type: str | None = None, tg: dict = Depends(authenticated_telegram_user), session: AsyncSession = Depends(get_session)):
     """Everything the first screen needs in one round trip (through the tunnel each request costs ~0.2-0.5 s)."""
     from backend.api.ai import status as ai_status
     from backend.api.daily import get_water, week
@@ -2027,8 +2038,23 @@ async def bootstrap(meal_type: str | None = None, tg: dict = Depends(telegram_us
     from backend.api.quests import quests
     from backend.api.stats import achievements
 
-    week_tasks = await quests(tg, session) if await session.get(Profile, (await get_or_create_user(tg, session)).id) else None
+    user = await get_or_create_user(tg, session)
+    if legal.ready() and not legal.agreed(user):
+        # Keep the first-screen response shape so older clients can show Consent, but
+        # never call diary/quests/achievements while the current consent is missing.
+        me = await auth(tg, session)
+        return {
+            "auth": me,
+            "food_day": {"date": clock.today().isoformat(), "items": [],
+                         "totals": {"kcal": 0, "protein_g": 0, "fat_g": 0, "carbs_g": 0}},
+            "water": {"ml": 0, "goal_ml": 0}, "week": {"streak": 0, "days": []},
+            "workout_logs": [], "measurements": [], "achievements": {"items": [], "new": [], "freezes": 0},
+            "ai": {"enabled": False}, "programs": [], "quests": None, "habits": [], "habit_reward_xp": 0,
+            "usual": None, "invites": {"teams": 0, "challenges": 0, "duels": 0},
+        }
+    week_tasks = await quests(tg, session) if await session.get(Profile, user.id) else None
     me = await auth(tg, session)  # after the tasks: their XP is already in the level shown
+    habit_snapshot = await habit_list(session, await get_or_create_user(tg, session), with_xp=True)
     return {
         "auth": me,
         "food_day": await get_food_logs(None, tg, session),
@@ -2041,7 +2067,7 @@ async def bootstrap(meal_type: str | None = None, tg: dict = Depends(telegram_us
         "programs": await list_programs(tg, session),
         "quests": week_tasks,
         "yesterday": await yesterday_meals(tg, session),
-        "habits": await habit_list(session, await get_or_create_user(tg, session)),
+        "habits": habit_snapshot["habits"], "habit_reward_xp": habit_snapshot["reward_xp"],
         # what Home asked for in two more requests right after this one
         "fasting": await get_fasting(tg, session),
         "usual": await usual_for(session, await get_or_create_user(tg, session), meal_type) if meal_type in MEALS else None,

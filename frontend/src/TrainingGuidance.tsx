@@ -1,9 +1,8 @@
-/** Shared instructions for a ready-made program and one-off muscle-focused session. */
-export default function TrainingGuidance({module=false,weeks}:{module?:boolean;weeks?:number}={}) {
-  return <details className="planner-guidance"><summary>Как заниматься и прогрессировать</summary>
-    <p>Разминка: 5 минут лёгкого движения и 1–2 лёгких пробных подхода первого упражнения. Они не входят в рабочие подходы.</p>
-    <p>Выполняй упражнения сверху вниз. Заканчивай подход, когда смог бы сделать ещё 2–3 аккуратных повторения. Не нужно обязательно доходить до отказа.</p>
-    <p>Когда во всех подходах уверенно достигнешь верхней границы повторений, немного увеличь вес и вернись к нижней границе. Пропуск: продолжи по порядку, без удвоения нагрузки.</p>
-    <p>{module?'Акцентный модуль дополняет общий план: учитывай уже выполненные подходы и восстановление, а не добавляй его целиком поверх тяжёлого дня.':weeks?`Повторяй программу ${weeks} недель, затем оцени прогресс и восстановление.`:'Повторяй занятия по порядку и периодически оценивай прогресс и восстановление.'}</p>
-  </details>
+import {Icon} from './icons'
+import {Chevron} from './ui'
+
+export const TRAINING_GUIDANCE_FAQ_ID=510
+/** The answer lives in the same NEX FAQ as all other learning material. */
+export default function TrainingGuidance({onOpen}:{onOpen:()=>void}) {
+  return <button type="button" className="training-guidance-link" onClick={onOpen}><span className="training-guidance-icon"><Icon name="book" size={20}/></span><span><b>Как заниматься и прогрессировать?</b><small>Справочник NEX</small></span><Chevron dir="right"/></button>
 }

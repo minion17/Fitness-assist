@@ -34,7 +34,7 @@ function SavedCalendar({program}:{program:Program}) {
   return enabled&&ready?.key===key&&ready.weeks.length>0?<BlockCalendar weeks={ready.weeks} remaining/>:null
 }
 
-export default function ProgramPassport({program,title,onSchedule}:{program:Program;title:string;onSchedule?:()=>void}) {
+export default function ProgramPassport({program,title,onSchedule,onGoal,goalBusy,goalError}:{program:Program;title:string;onSchedule?:()=>void;onGoal?:()=>void;goalBusy?:boolean;goalError?:string}) {
   const request=program.training_context?.request
   const goal=request ? GOAL_POSTERS.find(([id])=>id===request.goal)?.[1] ?? PROFILE_GOALS[request.goal as Goal] : PROFILE_GOALS[program.goal as Goal] ?? GOAL_POSTERS.find(([id])=>id===program.goal)?.[1]
   const priority=PRIORITIES.find(([id])=>id===request?.priority && id!=='none')?.[1]
@@ -53,7 +53,7 @@ export default function ProgramPassport({program,title,onSchedule}:{program:Prog
     <section className="passport-hero"><span className="program-kicker">NEXTLY / ТВОЯ ПРОГРАММА</span><h2>{title.replace(/^Мой план · /,'')}</h2>
       <div className="passport-metrics"><div><strong>{count}</strong><small>{plural(count,'тренировка','тренировки','тренировок')} в круге</small></div>{numberRounds>0&&<div><strong>{numberRounds}</strong><small>кругов до пересмотра</small></div>}{numberRounds>0&&<div><strong>{count*numberRounds}</strong><small>занятий в блоке</small></div>}</div>
     </section>
-    <section className="passport-section"><h3 className="program-section-title">1. <em>Цель</em></h3>{goal?<p className="passport-goal">{goal}</p>:<p className="sub">Для этой программы отдельная цель не указана.</p>}{priority&&<p className="passport-focus"><Icon name="target"/>{priority}</p>}{target&&<p className="passport-focus">{targetExercise??'Целевое упражнение'}: {target.weight_kg>0?`${target.weight_kg} кг × `:''}{target.reps} повт.{target.reached?' · цель достигнута':''}</p>}
+    <section className="passport-section"><h3 className="program-section-title">1. <em>Цель</em></h3>{goal?<p className="passport-goal">{goal}</p>:onGoal?<div className="passport-goal-entry"><p>Поставь личную цель, и NEX подберёт программу под тебя.</p><button className="btn passport-goal-cta" disabled={goalBusy} onClick={onGoal}><Icon name="target" size={19}/><span>Задать цель</span><small>PRO</small><span aria-hidden="true">→</span></button>{goalError&&<p role="alert" className="error">{goalError}</p>}</div>:<p className="sub">Для этой программы отдельная цель не указана.</p>}{priority&&<p className="passport-focus"><Icon name="target"/>{priority}</p>}{target&&<p className="passport-focus">{targetExercise??'Целевое упражнение'}: {target.weight_kg>0?`${target.weight_kg} кг × `:''}{target.reps} повт.{target.reached?' · цель достигнута':''}</p>}
       {request&&<p className="sub">Инвентарь: {equipment||'без инвентаря'}{program.training_context?.session_minutes?` · ${program.training_context.session_minutes} мин на занятие`:''}.</p>}
     </section>
     <section className="passport-section"><h3 className="program-section-title">2. <em>Почему такая программа</em></h3>{program.description?<p>{program.description}</p>:<p className="sub">Обоснование для этой программы не сохранено.</p>}

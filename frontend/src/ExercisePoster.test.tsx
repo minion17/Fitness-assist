@@ -88,3 +88,18 @@ test('a tap opens the photo on the whole screen; closing it leaves the exercise 
   expect(screen.queryByRole('dialog', { name: /Фото:/ })).toBeNull()
   expect(close).not.toHaveBeenCalled()
 })
+
+test('muscle roles use catalog categories rather than invented percentages', () => {
+  render(<KettlebellExercise exercise={{...exercise, name:'Жим штанги лежа'}} onClose={() => {}} />)
+  const roles=screen.getByRole('group',{name:'Роль мышц'})
+  expect(roles.textContent).toContain('Основные')
+  expect(roles.textContent).toContain('Дополнительные')
+  expect(screen.getByText(/доля нагрузки не измерена/i)).toBeTruthy()
+  expect(screen.queryByText(/\d+%/)).toBeNull()
+})
+
+test('whitespace-only recommendation leaves no empty panel', async () => {
+  const { ExerciseNote } = await import('./ExercisePoster')
+  const { container } = render(<ExerciseNote text="  " />)
+  expect(container.childElementCount).toBe(0)
+})

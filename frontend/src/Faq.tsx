@@ -18,8 +18,8 @@ const norm = (s: string) => s.toLowerCase().replace(/ё/g, 'е').trim()
 const topicTitle = (s: string) => s.replace(/^[^\p{L}\p{N}]+/u, '')
 const countQuestions = (n: number) => `${n} ${plural(n, 'вопрос', 'вопроса', 'вопросов')}`
 
-function Question({ item, number }: { item: FaqData['items'][number]; number: number }) {
-  const [open, setOpen] = useState(false)
+function Question({ item, number, initialOpen=false }: { item: FaqData['items'][number]; number: number; initialOpen?:boolean }) {
+  const [open, setOpen] = useState(initialOpen)
   const [lead, ...lines] = item.a.split(/(?<=[.!?])\s+(?=[А-ЯЁA-Z])/u)
   return (
     <li className={open ? 'open' : undefined}>
@@ -35,20 +35,22 @@ function Question({ item, number }: { item: FaqData['items'][number]; number: nu
   )
 }
 
-function FaqContent({ data, initialTopic = '' }: { data: FaqData; initialTopic?: string }) {
+function FaqContent({ data, initialTopic = '', initialQuestionId }: { data: FaqData; initialTopic?: string; initialQuestionId?:number }) {
   const [topic, setTopic] = useState(initialTopic)
+  const [focusedQuestion,setFocusedQuestion]=useState(initialQuestionId)
   const [query, setQuery] = useState('')
   const q = norm(query)
   const selected = data.topics.find(t => t.id === topic)
   const browsing = !topic && !q
   const items = data.items.filter(i => (!selected || i.topic === topic) && (!q || norm(i.q + ' ' + i.a).includes(q)))
-  const choose = (id: string) => { setTopic(id); setQuery(''); window.scrollTo(0, 0) }
+  if(focusedQuestion!=null)items.sort((a,b)=>Number(b.id===focusedQuestion)-Number(a.id===focusedQuestion))
+  const choose = (id: string) => { setFocusedQuestion(undefined); setTopic(id); setQuery(''); window.scrollTo(0, 0) }
   return (
     <>
       <div className="faq-search">
         <Icon name="search" size={19} />
         <input type="search" aria-label="Поиск по вопросам" placeholder={selected ? 'Поиск в теме' : 'Поиск по всем темам'} value={query}
-          onChange={e => { setQuery(e.target.value) }} />
+          onChange={e => { setFocusedQuestion(undefined);setQuery(e.target.value) }} />
         {query && <button aria-label="Очистить поиск" onClick={() => { setQuery('') }}><Icon name="close" size={18} /></button>}
       </div>
       <div className="faq-nav">
@@ -71,7 +73,7 @@ function FaqContent({ data, initialTopic = '' }: { data: FaqData; initialTopic?:
         ) : <>
           <h3>{selected ? topicTitle(selected.title) : q ? 'Результаты поиска' : 'Все вопросы'}</h3>
           <ul className="faq-list">
-            {items.map((item, index) => <Question key={item.id} item={item} number={index + 1} />)}
+            {items.map((item, index) => <Question key={item.id} item={item} number={index + 1} initialOpen={item.id===focusedQuestion} />)}
           </ul>
           {!items.length && <div className="faq-empty">
             <p>🔎 Ничего не нашлось. Попробуй другое слово.</p>
@@ -85,7 +87,7 @@ function FaqContent({ data, initialTopic = '' }: { data: FaqData; initialTopic?:
   )
 }
 
-export default function Faq({ onBack, initialTopic }: { onBack: () => void; initialTopic?: string }) {
+export default function Faq({ onBack, initialTopic, initialQuestionId }: { onBack: () => void; initialTopic?: string; initialQuestionId?:number }) {
   useBack(onBack)
   const [data, setData] = useState<FaqData | null>()
   const [attempt, setAttempt] = useState(0)
@@ -101,7 +103,7 @@ export default function Faq({ onBack, initialTopic }: { onBack: () => void; init
         <div><small>Справочник NEX</small><h1>Частые <em>вопросы?</em></h1></div>
         <Mascot emotion="thinking" decorative />
       </header>
-        {data ? <FaqContent data={data} initialTopic={initialTopic} /> : <>
+        {data ? <FaqContent data={data} initialTopic={initialTopic} initialQuestionId={initialQuestionId} /> : <>
           {data === undefined ? <p role="status">Загружаем вопросы…</p> : <>
             <Offline text="Не удалось загрузить вопросы. Проверь подключение к интернету." />
             <button className="btn btn-ghost" onClick={() => { setData(undefined); setAttempt(n => n + 1) }}>Повторить</button>

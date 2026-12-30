@@ -201,21 +201,9 @@ it('подготовлены фотографии для 25 блюд рацио�
   for (const id of ids) expect(existsSync(`public/images/recipes/${id}.jpg`), id).toBe(true)
 })
 
-// new dishes whose photos are being made: shown with a food icon until then; take an id out once its photo is in
-const PHOTO_WANTED = ['protein-pancakes', 'egg-white-omelette', 'protein-syrniki', 'protein-porridge', 'curd-frittata', 'turkey-cutlets',
-  'salmon-bulgur', 'shrimp-pasta', 'squid-rice', 'beef-beans', 'chicken-shawarma', 'tuna-egg-salad', 'protein-cocoa-cream', 'tuna-sandwich',
-  'protein-nice-cream', 'mug-curd-cake', 'eggs-hummus', 'protein-peanut-shake',
-  'grain-curd-toast', 'ricotta-pancakes', 'egg-tortilla-wrap', 'quinoa-yogurt-bowl', 'ham-omelette', 'curd-oats-casserole', 'mushroom-omelette',
-  'protein-oat-muffins', 'egg-mozzarella-toast', 'adygei-crispbread', 'chicken-quinoa-salad', 'thigh-rice-broccoli', 'mackerel-potato',
-  'beef-liver-mash', 'turkey-white-beans', 'chicken-mushroom-buckwheat', 'beef-bulgur', 'tuna-rice-bowl', 'chicken-quesadilla', 'cod-curd-crust',
-  'turkey-meatball-soup', 'shrimp-fried-rice', 'squid-egg-salad', 'beef-meatballs-pasta', 'grain-curd-berries', 'ricotta-protein-berries',
-  'mozzarella-tomato', 'ham-lavash-roll', 'kefir-protein-shake', 'curd-banana-cocoa', 'egg-white-muffins', 'tuna-egg-crispbread',
-  'buckwheat-pancakes', 'rice-flour-syrniki', 'quinoa-almond-porridge', 'chia-pudding', 'zucchini-omelette', 'potato-draniki-egg', 'rice-pumpkin-porridge', 'buckwheat-milk', 'eggs-avocado-potato', 'corn-porridge', 'curd-berries-almond', 'rice-banana-fritters', 'oats-soy-apricot', 'hummus-avocado-toast', 'millet-oatmilk-apple', 'bean-pate-toast', 'date-energy-balls', 'hummus-veggies', 'apple-almond', 'apricot-almond', 'avocado-crispbread', 'banana-peanut', 'baked-apple-walnut', 'spinach-banana-smoothie', 'eggs-pickles', 'borscht', 'shchi-chicken', 'sour-shchi-beef', 'rassolnik', 'ukha', 'solyanka-chicken', 'cheese-chicken-soup', 'pumpkin-chickpea-soup', 'cauliflower-chicken-soup', 'white-bean-soup', 'chicken-rice-egg-soup', 'mushroom-barley-soup', 'olivier-light', 'shuba-light', 'vinaigrette', 'beet-prune-salad', 'chicken-egg-cucumber-salad', 'tuna-corn-salad', 'greek-salad', 'beef-green-beans', 'cabbage-chicken-salad', 'mimosa-light', 'pork-baked-vegetables', 'pork-goulash-buckwheat', 'pork-rice-skillet', 'pork-braised-cabbage', 'pork-chop-cauliflower', 'pork-green-beans-bulgur', 'pork-french-light', 'pork-rice-noodles', 'egg-noodles-chicken', 'tuna-spinach-pasta', 'bulgur-beans-tomato', 'shrimp-rice-noodles', 'chicken-omelette-roll', 'turkey-stirfry-rice', 'salmon-tin-potato', 'bean-cheese-tortilla', 'zucchini-eggplant-chicken', 'cod-cauliflower', 'turkey-vegetable-ragout', 'steamed-chicken-cutlets', 'stuffed-zucchini-turkey', 'green-beans-egg-chicken', 'eggplant-mince-bake', 'baked-apple-curd', 'berry-kissel', 'banana-cocoa-icecream', 'oat-banana-cookies', 'curd-apricot-dessert', 'avocado-chocolate-pudding', 'baked-chicken-apples', 'turkey-buzhenina',
-  'caesar-chicken', 'crab-salad-light', 'cod-liver-salad', 'seaweed-egg-salad', 'radish-egg-salad', 'chinese-cabbage-chicken', 'beef-cherry-salad', 'shrimp-avocado-salad', 'nicoise-tuna', 'salmon-rice-salad', 'turkey-orange-salad', 'beet-brynza', 'carrot-cheese-salad', 'cabbage-apple-salad', 'cucumber-tomato-sourcream', 'lentil-chicken-salad', 'quinoa-avocado-salad', 'chicken-mushroom-salad', 'liver-onion-salad', 'pork-chinese-cabbage-salad', 'egg-green-onion-salad', 'caprese', 'bean-chicken-croutons', 'celery-apple-chicken', 'tuna-red-pepper-salad', 'broccoli-egg-salad', 'baked-eggplant-salad', 'beet-pomegranate-salad', 'herring-potato-salad', 'chicken-mandarin-salad', 'okroshka-kefir', 'sorrel-shchi', 'lentil-chicken-soup', 'kharcho', 'beef-meatball-soup', 'broccoli-cheese-soup', 'beef-bean-soup', 'tomato-bean-chicken-soup', 'vegetable-zucchini-soup', 'salmon-soup', 'mushroom-cream-soup', 'turkey-noodle-soup', 'lenten-shchi-mushroom', 'pork-medallions-buckwheat', 'pork-sweet-sour', 'pork-plov', 'pork-loin-apples-bulgur', 'pork-prunes-mash', 'pork-skewers-grill', 'home-cutlets-buckwheat', 'pork-broccoli-noodles', 'pork-beans-tomato', 'pork-rolls-spinach', 'pork-barley-stew', 'pork-loin-fresh-salad', 'oats-almondmilk-apple', 'tofu-veg-toast', 'buckwheat-mushrooms-onion', 'chia-soy-apricot', 'smoothie-bowl-seeds', 'lavash-hummus-veggies', 'cashew-mandarin', 'carrot-peanut-dip', 'crispy-chickpeas', 'pumpkin-seeds-apple',
-  // December 2026, second hundred (photos: Sasha)
-  'lazy-vareniki', 'curd-filled-crepes', 'oat-crepe-ham', 'baked-eggs-tomato', 'lavash-khachapuri', 'ryazhenka-oats-pear', 'batat-egg-spinach', 'cream-cheese-egg-toast', 'grain-curd-cherry-oats', 'semolina-cherry-curd', 'broccoli-omelette-oven', 'potato-pepper-frittata', 'banana-syrniki-oven', 'avocado-poached-toast', 'zucchini-cheese-fritters', 'tofu-tomato-pepper', 'chia-ryazhenka-cherry', 'pear-curd-casserole', 'bran-oats-banana-peanut', 'borodinsky-hot-egg', 'trout-spinach-scramble', 'yogurt-parfait-bran', 'buckwheat-egg-onion', 'english-breakfast-light', 'oats-pumpkin-seeds', 'lagman-beef', 'paella-chicken-shrimp', 'chicken-mushroom-risotto', 'carbonara-ham', 'lavash-lasagna', 'chicken-fajitas', 'bean-rice-burrito', 'chicken-teriyaki-rice', 'chicken-curry-yogurt', 'chakhokhbili', 'beef-stroganoff-mash', 'pork-zharkoe', 'zrazy-egg-buckwheat', 'grechaniki', 'pollock-polish', 'cod-tomato-bulgur', 'salmon-teriyaki-rice', 'trout-couscous-oven', 'shrimp-garlic-noodles', 'squid-sourcream-rice', 'pollock-cutlets-mash', 'mackerel-baked-vegetables', 'pasta-bolognese', 'minestrone', 'chicken-meatball-soup', 'gazpacho-chicken', 'tabbouleh-chicken', 'shopska-chicken', 'warm-squid-salad', 'bulgur-chickpea-bowl', 'turkey-meatballs-cream', 'chicken-julienne', 'chicken-batat-brussels', 'beef-batat-chickpea', 'couscous-chicken-veg', 'chicken-leek-pasta', 'leek-potato-soup', 'pumpkin-soup-chicken', 'kholodnik-chicken', 'lentil-pumpkin-soup', 'trout-cream-soup', 'shurpa-beef', 'cabbage-lavash-pie', 'turkey-schnitzel-slaw', 'chicken-ham-rolls', 'chinese-cabbage-rolls', 'eggplant-chicken-rolls', 'ratatouille-chicken', 'rice-noodles-peanut-chicken', 'beef-egg-noodles-wok', 'turkey-chili', 'chicken-cabbage-cutlets', 'pork-pear-bulgur', 'beef-chickpea-plov', 'chicken-yogurt-skewers', 'tuna-potato-pie', 'quinoa-shrimp-avocado', 'lentil-bolognese', 'tofu-teriyaki-rice', 'chickpea-tikka', 'mushroom-stroganoff-buckwheat', 'falafel-lavash', 'potato-chicken-casserole', 'turkey-shawarma-plate', 'cod-batat-spinach', 'beef-broccoli-rice', 'chicken-pumpkin-bulgur', 'stuffed-batat-beans', 'suluguni-grill-bulgur', 'ryazhenka-bran-berries', 'pear-cream-cheese-walnut', 'baked-pear-curd', 'kefir-cherry-smoothie', 'yogurt-cranberry-almond', 'borodinsky-egg-sandwich', 'crispbread-salmon-tin', 'tahini-yogurt-dip', 'suluguni-veggies', 'baked-pumpkin-honey', 'oat-raisin-bars', 'brynza-tomato-crispbread', 'curd-herb-dip', 'cherry-curd-mousse', 'nuts-dried-fruit']
-
-it('каждая карточка вкуса показывает фото блюда, а блюдо без фото — значок', { timeout: 90000 }, () => {
+// All built-in catalog recipes have illustrations. DishPhoto still provides
+// the icon fallback for unknown IDs.
+it('каждая карточка вкуса из каталога показывает собственное фото блюда', { timeout: 90000 }, () => {
   render(<MealPlan onClose={vi.fn()} />)
   for (let i = 0; i < 12 && !screen.queryByText('Что тебе нравится?'); i++) next()
   fireEvent.click(screen.getByRole('button', { name: 'Все блюда списком' }))
@@ -228,10 +216,9 @@ it('каждая карточка вкуса показывает фото бл�
   for (const recipe of RECIPES) {
     const image = imagesByName.get(`Пример блюда: ${recipe.name}`)
     expect(image, recipe.id).toBeTruthy()
-    const photo = RECIPE_PHOTOS.has(recipe.id)
-    expect(photo, recipe.id).toBe(!PHOTO_WANTED.includes(recipe.id)) // every dish has its photo, but the ones being shot
-    expect(existsSync(`public/images/recipes/${recipe.id}.jpg`)).toBe(photo)
-    if (photo) expect(image?.getAttribute('src')).toBe(`/images/recipes/${recipe.id}.jpg`)
+    expect(RECIPE_PHOTOS.has(recipe.id), recipe.id).toBe(true)
+    expect(existsSync(`public/images/recipes/${recipe.id}.jpg`), recipe.id).toBe(true)
+    expect(image?.getAttribute('src'), recipe.id).toBe(`/images/recipes/${recipe.id}.jpg`)
   }
   expect(RECIPES.filter(r => r.meal === 'snack').length).toBeGreaterThanOrEqual(6)
   // a tap marks, a second tap unmarks
@@ -320,9 +307,9 @@ it('аллергии и «не ем» отмечаются кнопками, н�
   fireEvent.click(screen.getByRole('button', { name: 'Посмотреть ответы' }))
   expect(screen.getByRole('alert').textContent).toMatch(/подтверди, что её нет/)
   fireEvent.click(within(screen.getByRole('group', { name: 'Аллергия' })).getByRole('button', { name: 'Орехи' }))
-  fireEvent.change(screen.getByLabelText('Другая аллергия'), { target: { value: 'казеин' } })
+  fireEvent.change(screen.getByLabelText('Другая аллергия'), { target: { value: 'неизвестный' } })
   fireEvent.click(screen.getByRole('button', { name: 'Посмотреть ответы' }))
-  expect(screen.getByRole('alert').textContent).toMatch(/казеин/)
+  expect(screen.getByRole('alert').textContent).toMatch(/неизвестный/)
   fireEvent.change(screen.getByLabelText('Другая аллергия'), { target: { value: '' } })
   fireEvent.click(within(screen.getByRole('group', { name: 'Не ем' })).getByRole('button', { name: 'Рыба' }))
   fireEvent.click(screen.getByRole('button', { name: 'Посмотреть ответы' }))
@@ -377,7 +364,7 @@ it('отмеченное «есть дома» уходит из суммы, о�
 it('дни тренировок из профиля помечены, порции на них больше', () => {
   render(<MealPlan onClose={vi.fn()} profile={{ sex: 'male', birth_year: 1995, height_cm: 180, weight_kg: 80, activity: 'moderate', goal: 'maintenance', training_days: [0, 2, 4] }} />)
   build()
-  expect(screen.getByText(/В дни тренировок порции на 10% больше/)).toBeTruthy()
+  expect(screen.getByText(/В дни тренировок ориентир углеводов выше на 60 г/)).toBeTruthy()
   expect(screen.getAllByText(/· тренировка/)).toHaveLength(3)
 })
 
@@ -399,7 +386,7 @@ it('рассчитывает базовую норму, если сервер п
 it('показывает уменьшенную прибавку при шести тренировках в неделю', () => {
   render(<MealPlan onClose={vi.fn()} profile={{ sex: 'male', birth_year: 1995, height_cm: 180, weight_kg: 80, activity: 'moderate', goal: 'maintenance', training_days: [0, 1, 2, 3, 4, 5] }} />)
   build()
-  expect(screen.getByText(/В дни тренировок порции на 2% больше/)).toBeTruthy()
+  expect(screen.getByText(/В дни тренировок ориентир углеводов выше на \d+ г/)).toBeTruthy()
 })
 
 it('следующий рацион берёт норму, обновлённую по весу', async () => {
@@ -494,4 +481,51 @@ it('рацион пересобирается: дешевле, больше бе
   expect(dishes()).toEqual(before)
   fireEvent.click(screen.getByRole('button', { name: 'Больше белка' }))
   expect(screen.getByRole('status').textContent).toMatch(/белок \+\d+ г в день|лучше уже не собрать/)
+})
+
+it('renewal preserves the goal selected in the saved meal plan instead of switching to the profile goal', async () => {
+  const profile:ProfileData={sex:'male',birth_year:1995,height_cm:180,weight_kg:80,activity:'moderate',goal:'maintenance'}
+  const target=calculateTargets(profile,'weight_loss')
+  const input={days:1,calories:target.calories,allergies:'',liked:'',disliked:'',goalLabel:'Снизить вес',macros:{protein_g:target.protein,fat_g:target.fat,carbs_g:target.carbs}}
+  const plan=(await import('./mealPrototype')).createMealPlan(input)
+  vi.mocked(api).mockImplementation(async url=>url==='/api/meal-plan'?{input,plan}:null)
+  render(<MealPlan onClose={vi.fn()} canEdit renew profile={profile}/>)
+  expect(await screen.findByText(`Ориентир — ${target.calories} ккал в день`)).toBeTruthy()
+})
+
+it('unsupported minor profile cannot generate a calorie-prescribed meal plan from the real form', () => {
+  render(<MealPlan onClose={vi.fn()} profile={{sex:'female',birth_year:new Date().getFullYear()-16,height_cm:165,weight_kg:50,activity:'light',goal:'maintenance'}}/>)
+  fireEvent.click(screen.getByRole('button',{name:'1 день'})); toReview()
+  fireEvent.click(screen.getByRole('button',{name:'Составить рацион'}))
+  expect(screen.getByText(/доступен с 18 лет/)).toBeTruthy()
+  expect(screen.queryByText('Список продуктов')).toBeNull()
+})
+
+it('старый сохранённый рацион явно отмечен как непроверенный новой версией', async () => {
+  const input={days:1,calories:2000,allergies:'',liked:'',disliked:''}
+  const generated=(await import('./mealPrototype')).createMealPlan(input)
+  const {catalogVersion: _version,quality: _quality,...plan}=generated
+  vi.mocked(api).mockImplementation(async url=>url==='/api/meal-plan'?{input,plan}:null)
+  render(<MealPlan onClose={vi.fn()} canEdit showSaved />)
+  expect(await screen.findByText(/Старый рацион: расчёты ещё не проверены по актуальной базе/)).toBeTruthy()
+  expect(screen.getByRole('button',{name:'Открыть день 1'})).toBeTruthy()
+})
+
+it('не скрывает сумму превышения бюджета даже если предупреждения отсутствуют', async () => {
+  const input={days:1,calories:2000,allergies:'',liked:'',disliked:'',budget:0}
+  const plan=(await import('./mealPrototype')).createMealPlan(input)
+  expect(plan.quality?.budget).toBe('estimated_over')
+  vi.mocked(api).mockImplementation(async url=>url==='/api/meal-plan'?{input,plan:{...plan,warnings:[]}}:null)
+  render(<MealPlan onClose={vi.fn()} canEdit showSaved />)
+  expect(await screen.findByText(/Смета выше заданного бюджета примерно на .* ₽/)).toBeTruthy()
+})
+
+it('короткий рацион показывает пропорциональный бюджет и не выдаёт закупку упаковок за недельную экономию', async()=>{
+ const input={days:1,calories:2000,allergies:'',liked:'',disliked:'',budget:2800}
+ const plan=(await import('./mealPrototype')).createMealPlan(input)
+ vi.mocked(api).mockImplementation(async url=>url==='/api/meal-plan'?{input,plan}:url==='/api/meal-preferences'?{days:1,goal:'maintenance',allergies:'',liked:'',disliked:'',budget:2800,current_spend:99999}:null)
+ render(<MealPlan onClose={vi.fn()} canEdit showSaved />)
+ expect(await screen.findByText(/Бюджет на выбранный срок ≈ 400 ₽/)).toBeTruthy()
+ expect(screen.getByText(/остатки упаковок можно использовать в следующие дни/)).toBeTruthy()
+ expect(screen.queryByText(/в неделю меньше, чем сейчас/)).toBeNull()
 })

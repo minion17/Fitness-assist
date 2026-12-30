@@ -1,0 +1,105 @@
+/* A complete, themed result page. No outer white card or dashboard tiles. */
+.workout-summary.workout-summary-page{display:flex;flex-direction:column;align-items:stretch;width:100%;max-width:620px;margin:0 auto;padding:10px 0 18px;gap:0;animation:none;overflow:visible;background:transparent;box-shadow:none;border:0;text-align:left;isolation:isolate}
+.workout-summary-page .workout-poster{
+  --poster-accent:var(--accent-display,var(--accent-text));--poster-ink:var(--text);--poster-muted:var(--muted);
+  position:relative;container-type:inline-size;isolation:isolate;overflow:hidden;
+  color:var(--poster-ink);margin:0;padding:24px clamp(16px,5vw,28px) 25px;border:0;border-radius:26px 26px 12px 12px;
+  background:radial-gradient(ellipse at 86% 27%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 58%),
+    linear-gradient(180deg,transparent 0%,color-mix(in srgb,var(--bg) 44%,transparent) 50%,var(--bg) 100%),
+    linear-gradient(90deg,color-mix(in srgb,var(--bg) 96%,transparent),color-mix(in srgb,var(--bg) 24%,transparent)),var(--workout-gym) center 38%/cover no-repeat,var(--bg);
+}
+.workout-summary-page .workout-poster::before,.workout-summary-page .workout-poster::after{content:"";position:absolute;pointer-events:none;z-index:-1;right:-21%;top:-19%;width:81%;aspect-ratio:1;border:1px solid color-mix(in srgb,var(--accent) 18%,transparent);border-radius:50%;background:none;inset:auto;right:-21%;top:-19%}
+.workout-summary-page .workout-poster::after{right:-11%;top:-11%;width:66%}
+[data-theme=light] .workout-summary-page .workout-poster{background:radial-gradient(ellipse at 85% 22%,color-mix(in srgb,var(--accent) 8%,transparent),transparent 58%),linear-gradient(180deg,transparent,color-mix(in srgb,var(--bg) 52%,transparent) 52%,var(--bg)),linear-gradient(90deg,color-mix(in srgb,var(--bg) 98%,transparent),color-mix(in srgb,var(--bg) 70%,transparent)),var(--workout-gym) center/cover no-repeat,var(--bg)}
+.workout-summary-page .workout-poster-brand{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.workout-summary-page .workout-poster-brand>span:first-child{display:flex;align-items:center;gap:7px;letter-spacing:.07em;color:var(--poster-ink);font:800 clamp(12px,3.8vw,15px)/1 var(--font-display)}
+.workout-summary-page .workout-poster-brand i{display:block;width:15px;height:4px;border-radius:9px;background:var(--poster-accent);box-shadow:0 0 10px color-mix(in srgb,var(--accent) 45%,transparent)}
+.workout-summary-page .workout-result-kicker{display:flex;gap:4px;align-items:center;font-size:clamp(10px,2.9vw,13px);line-height:1.2;color:var(--poster-ink);font-weight:650;margin:0}
+.workout-result-kicker svg{color:var(--poster-accent);flex:none}
+.workout-summary-page .workout-result-head{min-height:clamp(185px,51cqw,310px);position:relative;display:flex;align-items:center;padding:22px 0}
+.workout-summary-page .workout-result-head>div{width:63%;min-width:0;position:relative;z-index:2}
+.workout-summary-page .workout-result-head h1{font-family:var(--font-display);font-size:clamp(27px,8.4cqw,52px);font-weight:850;letter-spacing:-.05em;line-height:1.00;margin:0;color:var(--poster-ink)}
+.workout-summary-page .workout-result-head h1 em{display:block;font-style:normal;color:var(--poster-accent);text-shadow:0 0 17px color-mix(in srgb,var(--accent) 23%,transparent)}
+[data-theme=light] .workout-summary-page .workout-result-head h1 em{text-shadow:none}
+.workout-summary-page .workout-result-head .day-mascot{position:absolute;width:43%;height:100%;top:0;right:-2%;z-index:1;display:grid;place-items:center}
+.workout-summary-page .workout-result-head .mascot-art{width:116%;height:auto;max-width:none;aspect-ratio:1;filter:none;background:none;box-shadow:none}
+.workout-summary-page .workout-poster-date{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px;margin:15px 0 0;border-left:2px solid var(--poster-accent);padding-left:9px;font-weight:650;color:var(--poster-ink)}
+.workout-summary-page .workout-poster-date b{font:800 clamp(18px,5.6cqw,28px)/1.1 var(--font-display)}
+.workout-summary-page .workout-poster-date span{font-size:clamp(10px,3.3cqw,16px);text-transform:uppercase;letter-spacing:.015em}
+.workout-summary-page .workout-program-title{font-size:clamp(12px,3.9cqw,17px);margin:12px 0 0;color:var(--poster-muted);line-height:1.4;width:100%;overflow-wrap:anywhere}
+.workout-summary-page .workout-result-progress{position:relative;border:0;border-top:1px solid color-mix(in srgb,var(--poster-ink) 15%,transparent);border-radius:0;background:none;margin:0;padding:17px 0 19px}
+.workout-summary-page .workout-result-progress::before{content:"";width:31px;height:2px;border-radius:2px;background:var(--poster-accent);position:absolute;top:-1px;left:0}
+.workout-summary-page .workout-progress-label{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.workout-summary-page .workout-progress-label>span{display:flex;align-items:center;gap:7px;font:700 clamp(12px,4cqw,17px)/1.2 var(--font);color:var(--poster-ink);min-width:0}
+.workout-summary-page .workout-progress-label .icon{color:var(--poster-accent);flex:none}
+.workout-summary-page .workout-progress-label strong{font:800 clamp(28px,8.7cqw,49px)/1 var(--font-display);color:var(--poster-accent);white-space:nowrap;letter-spacing:-.05em}
+.workout-summary-page .workout-progress-label small{font-size:.53em;color:var(--poster-muted);letter-spacing:0;font-weight:650}
+.workout-completion-rail{height:6px;border-radius:9px;overflow:hidden;background:color-mix(in srgb,var(--poster-ink) 12%,transparent);margin:14px 0 0}
+.workout-completion-rail i{height:100%;background:var(--poster-accent);border-radius:9px;display:block;box-shadow:0 0 12px color-mix(in srgb,var(--accent) 45%,transparent)}
+.workout-summary-page .workout-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0;width:100%}
+.workout-summary-page .workout-summary-grid>div{display:flex;flex-direction:column;gap:6px;min-width:0;background:none;border:0;border-top:1px solid color-mix(in srgb,var(--poster-ink) 15%,transparent);border-radius:0;padding:15px 0 8px;position:relative}
+.workout-summary-page .workout-summary-grid>div::before{content:"";position:absolute;top:-1px;left:0;width:22px;height:2px;background:var(--poster-ink);opacity:.55;border-radius:2px}
+.workout-summary-page .workout-stat-line{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:7px;padding:0;background:none;min-width:0;border:0}
+.workout-summary-page .workout-stat-line .icon{width:clamp(22px,6.8cqw,34px);height:clamp(22px,6.8cqw,34px);flex:none;color:var(--poster-accent)}
+.workout-summary-page .workout-summary-grid b{font:800 clamp(29px,9.3cqw,54px)/1 var(--font-display);letter-spacing:-.06em;color:var(--poster-ink);white-space:nowrap;font-variant-numeric:tabular-nums;min-width:0;overflow-wrap:normal}
+.workout-summary-page .workout-summary-grid b[data-long]{font-size:clamp(22px,6.15cqw,37px)}
+.workout-summary-page .workout-summary-grid span{font-size:clamp(12px,3.6cqw,16px);font-weight:650;color:var(--poster-muted)}
+.workout-summary-page .workout-poster-footer{margin:12px 0 0;justify-content:flex-end}
+.workout-summary-page .workout-poster-footer b{display:flex;align-items:center;gap:4px;color:var(--poster-accent);font-size:14px;font-weight:800}
+/* Below the poster: clean editorial rows, one accent, no stacked card frames. */
+.workout-summary-panel{display:flex;flex-direction:column;gap:14px;padding:0 clamp(16px,5vw,26px) 12px}
+.workout-summary-page .workout-result-note{display:flex;align-items:center;gap:7px;font-size:12px;line-height:1.45;margin:0;padding:4px 0;color:var(--muted)}
+.workout-result-note .icon,.workout-disclosure-title .icon{color:var(--accent-text);flex:none}
+.workout-summary-page .workout-result-records{padding:10px 0;gap:10px;border-top:1px solid var(--line);font-size:14px}
+.workout-summary-page .workout-result-details,.workout-summary-page .workout-result-advice{border:0;border-bottom:1px solid var(--line);padding:0 0 5px}
+.workout-summary-page .workout-result-details summary,.workout-summary-page .workout-result-advice summary{font-size:14px;color:var(--text);min-height:48px;gap:6px}
+.workout-summary-page .workout-disclosure-title{display:inline-flex;align-items:center;gap:8px;color:var(--text);font-size:14px}
+.workout-summary-page .workout-disclosure-title b{font-weight:750}
+.workout-summary-page details[open] summary>.chev,.workout-summary-page details[open] summary>span:last-child .chev{transform:rotate(180deg)}
+.workout-summary-page .workout-result-exercise{padding:10px 0 10px 24px}
+.workout-summary-page .effort{display:grid;gap:10px;text-align:left;min-width:0;margin:0;padding:4px 0}
+.workout-summary-page .effort h3{position:relative;padding-left:11px;font:800 clamp(17px,4.6vw,22px)/1.2 var(--font-display);margin:0}
+.workout-summary-page .effort h3::before{content:"";position:absolute;left:0;top:3px;bottom:3px;width:3px;border-radius:2px;background:var(--accent-text)}
+.workout-summary-page .effort>p.sub{margin:0;font-size:13px;color:var(--muted);line-height:1.4}
+.workout-summary-page .exercise-effort-item{border:0;border-bottom:1px solid var(--line);padding:9px 0;background:none;border-radius:0;gap:8px}
+.workout-summary-page .exercise-effort-item>b{font-size:14px;line-height:1.3}
+.workout-summary-page .exercise-effort-rating,.workout-summary-page .effort-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}
+.workout-summary-page .effort-row .chip{display:grid;gap:5px;align-content:center;background:color-mix(in srgb,var(--card-2) 70%,transparent);border:0;border-radius:12px;min-height:52px;padding:9px 4px;color:var(--text);font:650 clamp(11px,3.3vw,13px)/1.2 var(--font);white-space:normal;overflow-wrap:anywhere;box-shadow:inset 0 1px 0 var(--line)}
+.workout-summary-page .effort-row .chip[aria-pressed=true]{color:var(--accent-text);background:color-mix(in srgb,var(--accent) 12%,var(--card-2));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent-text) 65%,transparent)}
+.workout-summary-page .workout-overall-effort .chip b{font-weight:750}
+.workout-summary-page .workout-overall-effort .chip small{color:var(--muted);font-size:10px;line-height:1.18}
+.workout-summary-page .effort-done{color:var(--accent-text);display:flex;align-items:center;gap:5px}
+.workout-summary-page .workout-result-actions{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px;margin-top:3px}
+.workout-summary-page button.workout-result-share{width:100%;min-height:50px;border-radius:14px;border:1px solid color-mix(in srgb,var(--accent-text) 35%,transparent);background:transparent;color:var(--accent-text);text-shadow:none;box-shadow:none;font-size:clamp(12px,3.6vw,14px);line-height:1.18;padding:9px 8px}
+.workout-summary-page .workout-result-share .icon{flex:none}
+.workout-summary-page .workout-result-done{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;padding:9px 8px;font-size:15px;font-weight:800;background:var(--accent-text);color:var(--bg);text-align:center}
+.workout-summary-page .workout-result-done::after{display:none}
+.workout-summary-page .workout-result-download{text-align:center;font-size:12px;color:var(--muted);min-height:32px;padding:6px}
+.workout-summary-page .workout-poster-enter .workout-result-head .day-mascot{animation:workout-reveal .4s cubic-bezier(.2,.8,.2,1) both}
+.workout-summary-page .workout-poster-enter .workout-result-head>div{animation:workout-reveal .42s .17s cubic-bezier(.2,.8,.2,1) both}
+.workout-summary-page .workout-poster-enter .workout-result-progress{animation:workout-reveal .36s .44s ease-out both}
+.workout-summary-page .workout-poster-enter .workout-summary-grid>div{animation:workout-reveal .36s .65s ease-out both}
+.workout-summary-page .workout-poster-enter .workout-summary-grid>div:nth-child(2){animation-delay:.75s}
+@keyframes workout-reveal{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.workout-summary-page .workout-poster-enter :is(.day-mascot,.workout-result-head>div,.workout-result-progress,.workout-summary-grid>div){animation:none!important}}
+
+
+/* Light finish is a deliberate elevated graphite-tinted glass surface, not
+   the same pale background as the page. Stronger art on the mascot side. */
+[data-theme=light] .workout-summary-page .workout-poster{background:radial-gradient(ellipse at 86% 22%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 58%),linear-gradient(180deg,transparent 25%,#e1e5eb55 54%,#e1e5eb 100%),linear-gradient(90deg,#e1e5ebf5,#e1e5eba8 60%,#e1e5eb55),var(--workout-gym) center/cover no-repeat,#e1e5eb;box-shadow:0 12px 30px -20px #34444f60;outline:1px solid #cbd2dc;outline-offset:-1px}
+.workout-summary-page .workout-program-title{display:flex;flex-direction:column;align-items:flex-start;gap:4px;color:var(--poster-ink);font-weight:750;margin:15px 0 0}
+.workout-summary-page .workout-day-tag{font-size:clamp(10px,2.9cqw,14px);line-height:1.15;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--poster-accent)}
+.workout-summary-page .workout-program-title strong{font:800 clamp(16px,5.1cqw,28px)/1.2 var(--font-display);letter-spacing:-.02em;color:var(--poster-ink);overflow-wrap:anywhere}
+
+
+/* Expanded journal: compact number strip and truthful per-exercise metrics. */
+.workout-summary-page .workout-exercise-list{padding:0 0 2px}
+.workout-summary-page .workout-result-exercise{display:grid;grid-template-columns:29px minmax(0,1fr);gap:8px;align-items:start;padding:9px 0 10px}
+.workout-summary-page .workout-exercise-index{font:800 13px/1.35 var(--font-display);font-variant-numeric:tabular-nums;color:var(--accent-text);padding-top:2px;letter-spacing:-.03em}
+.workout-summary-page .workout-exercise-copy{display:grid;gap:6px;min-width:0}
+.workout-summary-page .workout-exercise-copy>b{font:750 clamp(13px,3.8vw,16px)/1.25 var(--font);color:var(--text);overflow-wrap:anywhere}
+.workout-summary-page .workout-exercise-stats{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;min-width:0}
+.workout-summary-page .workout-exercise-stats>span{display:inline-flex;align-items:baseline;gap:4px;line-height:1.2}
+.workout-summary-page .workout-exercise-stats strong{font:750 clamp(13px,3.65vw,15px)/1.25 var(--font-display);font-variant-numeric:tabular-nums;color:var(--text);letter-spacing:-.025em;white-space:nowrap}
+.workout-summary-page .workout-exercise-stats>span:first-child strong{color:var(--accent-text)}
+.workout-summary-page .workout-exercise-stats small{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap}

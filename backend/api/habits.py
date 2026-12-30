@@ -1,6 +1,6 @@
 """Habits: the user's own daily checks (sleep, steps, no sweets, vitamins). A ticked habit keeps the streak going.
 
-No XP for ticks: a tick costs nothing to fake, so it only counts toward the streak (like a glass of water).
+No XP per tick: completion of all active habits earns one bounded daily reward.
 """
 from datetime import date, timedelta
 
@@ -11,9 +11,11 @@ from sqlalchemy.dialects.postgresql import insert
 
 from backend.api.deps import get_or_create_user, telegram_user
 from backend.core import clock
+from backend.core.gamification import xp_for_rule
 from backend.database.db import AsyncSession, get_session
-from backend.database.models import Habit, HabitCheck, User
+from backend.database.models import Habit, HabitCheck, User, XpEvent
 from backend.database.habit_activity import HabitActivityEvent
+from backend.database.rewards import award_xp, revoke_xp
 
 router = APIRouter(prefix="/api")
 MAX_HABITS = 8
@@ -75,7 +77,48 @@ def eligible_days(events: dict[date, bool], checks: set[date], since: date, toda
     return eligible
 
 
-async def habit_list(session: AsyncSession, user: User) -> list[dict]:
+HABIT_REWARD = "daily_habits_goal"
+
+
+def reward_key(day: date) -> str:
+    return f"habits-goal:{day}"
+
+
+async def reward_xp(session: AsyncSession, user_id: int, day: date) -> int:
+    return await session.scalar(select(XpEvent.xp).where(XpEvent.user_id == user_id,
+                                  XpEvent.event_key == reward_key(day))) or 0
+
+
+async def settle_habits(session: AsyncSession, user_id: int, day: date, *, allow_award: bool = False) -> tuple[int, int]:
+    """Under the user's row lock. Changes to the schedule may revoke, never earn."""
+    await session.flush()
+    active = set(await session.scalars(select(Habit.id).where(Habit.user_id == user_id, Habit.archived.is_(False))))
+    checked = set(await session.scalars(select(HabitCheck.habit_id).where(HabitCheck.user_id == user_id, HabitCheck.day == day)))
+    if not active or not active.issubset(checked):
+        return 0, await revoke_xp(session, user_id, reward_key(day), commit=False)
+    if allow_award:
+        return await award_xp(session, user_id, HABIT_REWARD, reward_key(day), commit=False), 0
+    return 0, 0
+
+
+async def set_habit_check(session: AsyncSession, user_id: int, habit_id: int, day: date, done: bool, *, current: bool, award_eligible: bool = True) -> tuple[int, int]:
+    """A state change and its XP ledger are committed atomically, on both chat and app paths."""
+    if done:
+        changed = await session.scalar(insert(HabitCheck).values(habit_id=habit_id, day=day, user_id=user_id)
+                                       .on_conflict_do_nothing().returning(HabitCheck.habit_id))
+    else:
+        changed = await session.scalar(delete(HabitCheck).where(HabitCheck.habit_id == habit_id,
+                    HabitCheck.user_id == user_id, HabitCheck.day == day).returning(HabitCheck.habit_id))
+    if current:
+        return await settle_habits(session, user_id, day, allow_award=award_eligible and done and changed is not None)
+    # Yesterday's check can still be corrected, but its schedule cannot be inferred
+    # from today's active list; don't grant a retrospective reward.
+    if not done and changed is not None:
+        return 0, await revoke_xp(session, user_id, reward_key(day), commit=False)
+    return 0, 0
+
+
+async def habit_list(session: AsyncSession, user: User, *, with_xp: bool = False, receipt: tuple[int, int] = (0, 0)) -> list[dict] | dict:
     today = clock.today()
     await lock_habits(session, user)
     habits = list(await session.scalars(select(Habit).where(Habit.user_id == user.id, Habit.archived.is_(False)).order_by(Habit.id)))
@@ -87,13 +130,16 @@ async def habit_list(session: AsyncSession, user: User) -> list[dict]:
         checks.setdefault(hid, set()).add(d)
     result = [{"id": h.id, "title": h.title, "emoji": h.emoji, "done": today in checks.get(h.id, ()),
                "streak": run(checks.get(h.id, set()), today), "remind_at": h.remind_at} for h in habits]
+    if with_xp:
+        result = {"habits": result, "xp_awarded": receipt[0], "xp_revoked": receipt[1],
+                  "reward_xp": await reward_xp(session, user.id, today), "target_xp": xp_for_rule(HABIT_REWARD)}
     await session.commit()
     return result
 
 
 @router.get("/habits")
-async def list_habits(tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
-    return await habit_list(session, await get_or_create_user(tg, session))
+async def list_habits(tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session), with_xp: bool = False):
+    return await habit_list(session, await get_or_create_user(tg, session), with_xp=with_xp)
 
 
 @router.get("/habits/history")
@@ -164,7 +210,7 @@ class HabitIn(BaseModel):
 
 
 @router.post("/habits")
-async def add_habit(body: HabitIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+async def add_habit(body: HabitIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session), with_xp: bool = False):
     user = await get_or_create_user(tg, session)
     # Same behavior on C and Unicode DB collations; serialise creation per user.
     await lock_habits(session, user)
@@ -177,8 +223,8 @@ async def add_habit(body: HabitIn, tg: dict = Depends(telegram_user), session: A
     session.add(habit)
     await session.flush()
     await record_activity(session, habit.id, True, clock.today())
-    await session.commit()
-    return await habit_list(session, user)
+    receipt = await settle_habits(session, user.id, clock.today())
+    return await habit_list(session, user, with_xp=with_xp, receipt=receipt)
 
 
 async def own(session: AsyncSession, habit_id: int, user: User) -> Habit:
@@ -189,17 +235,17 @@ async def own(session: AsyncSession, habit_id: int, user: User) -> Habit:
 
 
 @router.delete("/habits/{habit_id}")
-async def remove_habit(habit_id: int, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+async def remove_habit(habit_id: int, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session), with_xp: bool = False):
     user = await get_or_create_user(tg, session)
     await lock_habits(session, user)
     (await own(session, habit_id, user)).archived = True
     await record_activity(session, habit_id, False, clock.today())
-    await session.commit()
-    return await habit_list(session, user)
+    receipt = await settle_habits(session, user.id, clock.today())
+    return await habit_list(session, user, with_xp=with_xp, receipt=receipt)
 
 
 @router.post("/habits/{habit_id}/restore")
-async def restore_habit(habit_id: int, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+async def restore_habit(habit_id: int, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session), with_xp: bool = False):
     """"Вернуть" right after removing: the habit comes back with its checks and streak."""
     user = await get_or_create_user(tg, session)
     await lock_habits(session, user)
@@ -212,8 +258,8 @@ async def restore_habit(habit_id: int, tg: dict = Depends(telegram_user), sessio
     if h.archived:
         h.archived = False
         await record_activity(session, habit_id, True, clock.today())
-    await session.commit()
-    return await habit_list(session, user)
+    receipt = await settle_habits(session, user.id, clock.today())
+    return await habit_list(session, user, with_xp=with_xp, receipt=receipt)
 
 
 class HabitPatch(BaseModel):
@@ -221,28 +267,28 @@ class HabitPatch(BaseModel):
 
 
 @router.patch("/habits/{habit_id}")
-async def patch_habit(habit_id: int, body: HabitPatch, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+async def patch_habit(habit_id: int, body: HabitPatch, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session), with_xp: bool = False):
     user = await get_or_create_user(tg, session)
+    await lock_habits(session, user)
     (await own(session, habit_id, user)).remind_at = body.remind_at
-    await session.commit()
-    return await habit_list(session, user)
+    return await habit_list(session, user, with_xp=with_xp)
 
 
 async def tick_from_bot(session: AsyncSession, telegram_id: int, habit_id: int, done: bool = True) -> Habit | None:
     """A habit button in the chat: ticks (or unticks) today, in the user's zone. None if it isn't theirs any more."""
     user = await session.scalar(select(User).where(User.telegram_id == telegram_id))
-    h = await session.get(Habit, habit_id)
-    if user is None or h is None or h.user_id != user.id or h.archived:
+    if user is None:
+        return None
+    await lock_habits(session, user)
+    h = await session.get(Habit, habit_id, populate_existing=True)
+    if h is None or h.user_id != user.id or h.archived:
         return None
     clock.use_tz(user.device_tz)
     try:
         today = clock.today()
     finally:
         clock.use_tz(None)
-    if done:
-        await session.execute(insert(HabitCheck).values(habit_id=h.id, day=today, user_id=user.id).on_conflict_do_nothing())
-    else:
-        await session.execute(delete(HabitCheck).where(HabitCheck.habit_id == h.id, HabitCheck.day == today))
+    await set_habit_check(session, user.id, h.id, today, done, current=True)
     await session.commit()
     return h
 
@@ -253,13 +299,10 @@ class CheckIn(BaseModel):
 
 
 @router.post("/habits/{habit_id}/check")
-async def check(habit_id: int, body: CheckIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+async def check(habit_id: int, body: CheckIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session), with_xp: bool = False):
     user = await get_or_create_user(tg, session)
+    await lock_habits(session, user)
     await own(session, habit_id, user)
-    today = clock.recent_day(body.day)
-    if body.done:
-        await session.execute(insert(HabitCheck).values(habit_id=habit_id, day=today, user_id=user.id).on_conflict_do_nothing())
-    else:
-        await session.execute(delete(HabitCheck).where(HabitCheck.habit_id == habit_id, HabitCheck.day == today))
-    await session.commit()
-    return await habit_list(session, user)
+    day = clock.recent_day(body.day)
+    receipt = await set_habit_check(session, user.id, habit_id, day, body.done, current=day == clock.today(), award_eligible=body.day in (None, day))
+    return await habit_list(session, user, with_xp=with_xp, receipt=receipt)

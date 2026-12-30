@@ -37,6 +37,12 @@ test('дневник открывает рецепт без записи еды 
   expect(await screen.findByRole('dialog', { name: breakfast.name })).toBeTruthy() // the recipe card loads with the planner
   expect(screen.getByText('Как приготовить')).toBeTruthy()
   expect(screen.getByText('Ингредиенты на порцию')).toBeTruthy()
+  if (RECIPE_PHOTOS.has(breakfast.id)) {
+    fireEvent.click(screen.getByRole('button', { name: `Увеличить фото: ${breakfast.name}` }))
+    expect(screen.getByRole('dialog',{name:`Фото: ${breakfast.name}`}).querySelector('img')?.getAttribute('src')).toBe(`/images/recipes/${breakfast.id}.jpg`)
+    fireEvent.click(screen.getByRole('button',{name:'Закрыть фото'}))
+    expect(screen.getByRole('dialog',{name:breakfast.name})).toBeTruthy()
+  }
   fireEvent.click(screen.getByRole('button', { name: 'Закрыть рецепт' }))
   expect(mock.mock.calls.some(([path, init]) => path.includes('/today/') || init?.method === 'PUT')).toBe(false)
   fireEvent.click(screen.getByRole('button', { name: /Весь рацион/ }))
@@ -225,4 +231,44 @@ test('a slow planner request cannot replace the cookbook after the user switches
  await act(async()=>{resolve(null);await pending})
  await waitFor(()=>expect(screen.getByRole('heading',{name:'Книга рецептов'})).toBeTruthy())
  expect(screen.queryByText('Для тебя и семьи')).toBeNull()
+})
+
+test('кулинарная библиотека информативна, а создание рациона явно обозначено',()=>{
+  vi.mocked(api).mockResolvedValue(null as never)
+  render(<Food day={{date:'',items:[],totals:{kcal:0,protein_g:0,fat_g:0,carbs_g:0}}} canEdit={false} onAdd={vi.fn()} onDelete={vi.fn()}/>)
+  const plan=screen.getByRole('button',{name:/Подбор рациона/})
+  expect(plan.textContent).toContain('Мой персональный рацион')
+  expect(plan.textContent).toContain('Задать цель')
+  expect(plan.querySelector('.nutrition-library-action')).toBeTruthy()
+  const book=screen.getByRole('button',{name:/Книга рецептов/})
+  expect(book.textContent).toContain('Завтраки, обеды, ужины')
+  expect(book.textContent).toContain('Фото, ингредиенты и КБЖУ')
+})
+
+test('идея блюда использует фото только для реально совпавшего рецепта, а смесь продуктов сохраняет нейтральный значок',async()=>{
+  const {mealNow}=await import('./types')
+  const meal=mealNow()
+  localStorage.clear()
+  const mock=vi.mocked(api)
+  mock.mockReset()
+  mock.mockImplementation(async path=>{
+    if(path==='/api/meal-plan/today') return {meals:[]} as never
+    if(path===`/api/suggest/meal?meal_type=${meal}`) return {kcal_left:1500,protein_left:80,options:[
+      {title:'Паста с тунцом в томатном соусе',items:[{product_id:101,name:'Паста с тунцом в томатном соусе',amount_g:200}],kcal:520,protein_g:30},
+      {title:'Паста с тунцом в томатном соусе, банан',items:[{product_id:101,name:'Паста с тунцом в томатном соусе',amount_g:200},{product_id:102,name:'Банан',amount_g:100}],kcal:610,protein_g:31},
+    ]} as never
+    return null
+  })
+  const log=vi.fn().mockResolvedValue(undefined)
+  render(<Food day={{date:'',items:[],totals:{kcal:0,protein_g:0,fat_g:0,carbs_g:0}}} canEdit targets={{calories:2000,protein:100,fat:70,carbs:250}} onAdd={vi.fn()} onDelete={vi.fn()} onLogBatch={log}/>)
+  fireEvent.click(screen.getByRole('button',{name:/Книга рецептов/}))
+  await screen.findByRole('heading',{name:/Подсказка NEX/})
+  fireEvent.click(screen.getByRole('button',{name:'Идеи блюд'}))
+  const exact=screen.getByText('Паста с тунцом в томатном соусе',{exact:true}).closest('button')!
+  await waitFor(()=>expect(exact.querySelector('img')?.getAttribute('src')).toBe('/images/recipes/tuna-pasta.jpg'))
+  const combo=screen.getByRole('button',{name:/Паста с тунцом в томатном соусе, банан/})
+  expect(combo.querySelector('img')).toBeNull()
+  expect(combo.querySelector('svg')).toBeTruthy()
+  fireEvent.click(exact)
+  await waitFor(()=>expect(log).toHaveBeenCalledWith(meal,[{product_id:101,name:'Паста с тунцом в томатном соусе',amount_g:200}]))
 })

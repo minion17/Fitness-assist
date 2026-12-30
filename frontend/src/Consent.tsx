@@ -7,7 +7,7 @@ import { api, ApiError, postJson, tg } from './telegram'
 import { Chevron, Sheet } from './ui'
 import { Icon } from './icons'
 
-export type ConsentState = { ok: boolean; health: boolean; ai?: boolean; docs?: boolean; url: string | null }
+export type ConsentState = { ok: boolean; health: boolean; ai?: boolean; docs?: boolean; version?: string | null; url: string | null }
 
 function Policy({ url }: { url: string | null }) {
   return url ? <a href={url} target="_blank" rel="noreferrer">политикой конфиденциальности</a> : <>политикой конфиденциальности</>
@@ -16,7 +16,7 @@ function Policy({ url }: { url: string | null }) {
 const Doc = ({ name, children }: { name: string; children: string }) => <a href={`/legal/${name}`} target="_blank" rel="noreferrer">{children}</a>
 
 /** docs: the documents are published at /legal; hadHealth: an earlier health consent, whose answers go if it isn't given again. */
-export default function Consent({ url, docs, hadHealth, onDone }: { url: string | null; docs?: boolean; hadHealth?: boolean; onDone: (health: boolean, ai: boolean) => void }) {
+export default function Consent({ url, docs, version, hadHealth, onDone }: { url: string | null; docs?: boolean; version?: string | null; hadHealth?: boolean; onDone: (health: boolean, ai: boolean) => void | Promise<void> }) {
   const [terms, setTerms] = useState(false)
   const [ai, setAi] = useState(false)
   const [main, setMain] = useState(false)
@@ -25,12 +25,14 @@ export default function Consent({ url, docs, hadHealth, onDone }: { url: string 
   const [error, setError] = useState('')
 
   async function go() {
+    if (!main || (docs && (!terms || !version))) return
     setBusy(true); setError('')
     try {
-      await api('/api/consent', postJson(docs ? { health, ai } : { health }))
-      onDone(health, ai)
-    } catch {
-      setError('Не получилось сохранить. Проверь связь и попробуй ещё раз.')
+      const response = await api<{ consent?: boolean }>('/api/consent', postJson(docs ? { health, ai, terms, main, documents_version: version } : { health }))
+      if (docs && response?.consent !== true) throw new Error('Нет подтверждения согласия')
+      await onDone(health, ai)
+    } catch (error) {
+      setError(error instanceof ApiError && error.status === 409 ? 'Документы обновились. Перезапусти приложение и подтверди актуальные документы.' : 'Не получилось сохранить. Проверь связь и попробуй ещё раз.')
     } finally { setBusy(false) }
   }
 
@@ -61,8 +63,9 @@ export default function Consent({ url, docs, hadHealth, onDone }: { url: string 
           <span><b>Разрешить ИИ — по желанию</b><span className="sub">Фото еды и вопросы Нексу обрабатывает сервис в США. Имя и данные о здоровье не передаются. Можно поменять в профиле. <Doc name="ai">Текст согласия</Doc></span></span>
         </label>}
       </section>
+      {docs && !version && <p className="error" role="alert">Обнови приложение, чтобы загрузить актуальные документы.</p>}
       {error && <p className="error" role="alert">{error}</p>}
-      <button className="btn consent-continue" disabled={!main || (docs && !terms) || busy} onClick={go}>{busy ? 'Сохраняем…' : 'Продолжить'}</button>
+      <button className="btn consent-continue" disabled={!main || (docs && (!terms || !version)) || busy} onClick={go}>{busy ? 'Сохраняем…' : 'Продолжить'}</button>
       <p className="sub">Удалить аккаунт и все данные можно в любой момент: Профиль → «Удалить аккаунт» или команда /delete в боте.</p>
     </main>
   )

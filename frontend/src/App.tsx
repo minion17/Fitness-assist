@@ -3,7 +3,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { demoAchievements, demoFoodDay, demoMeasurements, profile } from './demo'
 const demoPrograms = () => import('./demoPrograms').then((m) => m.demoPrograms)
 import AiSummary from './AiSummary'
-import { CHANGED, enqueue, flush, pending, pendingFoodEntries, pendingFoodUndoIds, hasUnownedQueue, rejectedFood, dismissRejectedFood, unreachable, submitBulkFood, submitBulkUndo } from './offline'
+import { CHANGED, enqueue, flush, pending, pendingFoodEntries, pendingFoodUndoIds, hasUnownedQueue, rejectedFood, dismissRejectedFood, unreachable, submitBulkFood, submitBulkUndo, submitWater, rejectedWater, dismissRejectedWater } from './offline'
 import {makeFoodRequest,mergeProvisionalFood} from './foodRequest'
 import {accountOwner,readPrivate,writePrivate,removePrivate} from './accountCache'
 import { confirmClosing, keepAwake } from './device'
@@ -24,7 +24,7 @@ import Confetti from './Confetti'
 import FirstSteps from './FirstSteps'
 import Quests, { type QuestWeek } from './Quests'
 import Faq, { FaqEntry } from './Faq'
-import Habits, { type Habit } from './Habits'
+import Habits, { habitReceipt, overlayHabitChecks, type Habit, type HabitReceipt } from './Habits'
 import HealthPreview from './HealthPreview'
 import { isLocalSleepDev } from './SleepDiary'
 import { markAppSleepPrompt } from './sleepPromptWindow'
@@ -53,6 +53,7 @@ import { MEALS, mealNow, type FoodDay, type FoodItem, type MealType, type Measur
 import { Bar, Chevron, Sheet, Skeletons } from './ui'
 import { ACTIVE_EVENT, loadActive } from './activeWorkout'
 import { markRecapSeen, recapDue } from './recap'
+import { weightChange } from './weekRecapData'
 import { haptic, hapticsOn, setHaptics, setSounds, sound, soundsOn } from './haptics'
 const WeekRecap = lazy(() => import('./WeekRecap'))
 const Workouts = lazy(() => import('./Workouts'))
@@ -69,7 +70,7 @@ const TABS: { id: Tab; label: string }[] = [
 
 const TAB_ORDER = TABS.map((t) => t.id)
 const consentOf = (b: Bootstrap): ConsentState | null =>
-  b.auth.settings.consent === undefined ? null : { ok: b.auth.settings.consent, health: Boolean(b.auth.settings.health_consent), ai: Boolean(b.auth.settings.ai_consent), docs: Boolean(b.auth.settings.documents), url: b.auth.settings.privacy_url ?? null }
+  b.auth.settings.consent === undefined ? null : { ok: b.auth.settings.consent, health: Boolean(b.auth.settings.health_consent), ai: Boolean(b.auth.settings.ai_consent), docs: Boolean(b.auth.settings.documents), version: b.auth.settings.documents_version ?? null, url: b.auth.settings.privacy_url ?? null }
 
 const name = tgUser?.first_name ?? 'Гость'
 const PROGRAM_KEY = 'fa.programId'
@@ -77,10 +78,10 @@ const PROGRAM_KEY = 'fa.programId'
 type Progress = { xp: number; level: number; level_xp: number; level_xp_needed: number }
 type Bootstrap = {
   auth: { id: number; progress: Progress; profile: ProfileData | null; recommended_program: Recommendation | null
-    settings: ThemeSettings & { program_id: number | null; boost_until?: string | null; consent?: boolean; health_consent?: boolean; ai_consent?: boolean; documents?: boolean; privacy_url?: string | null } }
+    settings: ThemeSettings & { program_id: number | null; boost_until?: string | null; consent?: boolean; health_consent?: boolean; ai_consent?: boolean; documents?: boolean; documents_version?: string | null; privacy_url?: string | null } }
   food_day: FoodDay; water: Water; week: { streak: number; days: WeekDay[] }; workout_logs: WorkoutLog[]; measurements: Measurement[]
   achievements: { items: Achievement[]; new: Achievement[]; freezes: number }; ai: { enabled: boolean } | null
-  programs: Program[] | null; quests: QuestWeek | null; habits?: Habit[]
+  programs: Program[] | null; quests: QuestWeek | null; habits?: Habit[]; habit_reward_xp?:number
   yesterday?: { date: string; meals: Partial<Record<MealType, { kcal: number; items: number }>> }
   fasting?: FastingStatus; usual?: Usual | null // what Home would ask for right after (meal_type in the query)
   invites?: Invites
@@ -97,7 +98,7 @@ const localDay = () => new Date().toLocaleDateString('sv-SE')
 /** A kept answer from an earlier day still has the right profile, programs and history, but not today's food and water. */
 const fresh = (b: Bootstrap): Bootstrap => b.food_day.date === localDay() ? { ...b, quests: b.quests && { ...b.quests, xp_awarded: 0 } } : {
   ...b, food_day: { date: '', items: [], totals: { kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0 } }, water: { ml: 0, goal_ml: b.water.goal_ml }, yesterday: undefined,
-  habits: b.habits?.map((h) => ({ ...h, done: false })),
+  habits: b.habits?.map((h) => ({ ...h, done: false })), habit_reward_xp:0,
   quests: b.quests && { ...b.quests, xp_awarded: 0 },
 }
 const NEW_USER: Progress = { xp: 0, level: 1, level_xp: 0, level_xp_needed: 100 }
@@ -396,7 +397,8 @@ function NextlyApp() {
   const [yesterday, setYesterday] = useState(boot?.yesterday)
   const [faqOpen, setFaqOpen] = useState(false)
   const [habitsOpen, setHabitsOpen] = useState(() => new URLSearchParams(window.location.search).get('open') === 'habits')
-  const [habits, setHabits] = useState<Habit[]>(boot?.habits ?? [])
+  const [habits, setHabits] = useState<Habit[]>(()=>overlayHabitChecks(boot?.habits??[],localDay()))
+  const [habitRewardXp,setHabitRewardXp]=useState(boot?.habit_reward_xp??0)
   const [consent, setConsent] = useState<ConsentState | null>(boot ? consentOf(boot) : null)
   // the bot's Sunday summary opens the app with ?open=story: offer the week card for Stories (it needs a tap)
   const [storyOffer, setStoryOffer] = useState(() => new URLSearchParams(window.location.search).get('open') === 'story')
@@ -433,7 +435,7 @@ function NextlyApp() {
     // calories just came into the norm (90–110%) with this refresh: worth a cheer
     const goal = u.profile?.targets?.calories, before = kcalRef.current, now = b.food_day.totals.kcal
     kcalRef.current = now
-    setFoodDay(withOptimistic(b.food_day, localDay())); setWater(b.water); setQuests(b.quests); setYesterday(b.yesterday); setHabits(b.habits ?? [])
+    setFoodDay(withOptimistic(b.food_day, localDay())); setWater(b.water); setQuests(b.quests); setYesterday(b.yesterday); setHabits(overlayHabitChecks(b.habits??[],localDay(),owner));setHabitRewardXp(b.habit_reward_xp??0)
     if (b.fasting) primeFasting(b.fasting)
     if (b.invites) setInvites(b.invites)
     if ('usual' in b) { setUsual(b.usual ?? null); usualFor.current = b.food_day.items.length }
@@ -733,11 +735,14 @@ function NextlyApp() {
       busy = true
       const owner=accountOwner()
       const beforeRejected=new Set(rejectedFood(owner).map(r=>r.key))
+      const beforeRejectedWater=new Set(rejectedWater(owner).map(r=>r.key))
       const before=pending().map(j=>j.queueKey).join('|')
       const confirmed: {date:string;item:FoodItem}[]=[]
       const removed=new Set<string>()
+      let habitXp=0
       const n=await flush(async(path,init)=>{
         const r=await api<FoodItem>(path,init)
+        if(path.startsWith('/api/habits/')&&habitReceipt(r))habitXp+=r.xp_awarded-r.xp_revoked
         if(path==='/api/food-logs'){if(!r?.id)throw new Error('Нет подтверждения записи');if(r.product){const body=JSON.parse(String(init.body));confirmed.push({date:body.day??localDay(),item:r})}}
         if(path.startsWith('/api/food-logs/by-request/')&&init.method==='DELETE')removed.add(path.split('/').at(-1)!)
         return r
@@ -745,7 +750,8 @@ function NextlyApp() {
       if(accountOwner()!==owner)return
       setQueued(pending().length)
       const refused=rejectedFood(owner).filter(r=>!beforeRejected.has(r.key)).length
-      if(before!==pending().map(j=>j.queueKey).join('|')||n||refused){
+      const refusedWater=rejectedWater(owner).filter(r=>!beforeRejectedWater.has(r.key)).length
+      if(before!==pending().map(j=>j.queueKey).join('|')||n||refused||refusedWater){
         const reconcile=(d:FoodDay)=>{
           const day=d.date||localDay()
           const hidden=new Set([...removed,...pendingFoodUndoIds()])
@@ -756,6 +762,9 @@ function NextlyApp() {
         setFoodDay(reconcile);setPastDay(d=>d&&reconcile(d))
         await refreshJournal().catch(()=>{});if(foodDateRef.current)await loadPast(foodDateRef.current).catch(()=>{})
         if(refused)flash(`Не удалось обработать записей питания: ${refused}. Причины в Питании`)
+        else if(refusedWater)flash(`Не удалось обработать записей воды: ${refusedWater}. Причины на Главной`)
+        else if(habitXp>0)celebrate(`Все привычки выполнены, +${habitXp} XP`)
+        else if(habitXp<0)flash(`Отметка привычки снята · −${-habitXp} XP`)
         else if(n)flash(`Отправлено записей: ${n}`)
       }
     }
@@ -812,36 +821,46 @@ function NextlyApp() {
   }
 
   /** Shown at once (the glass fills on tap), the server confirms after; "Отменить" on the toast takes it back. */
-  async function changeWater(delta: number, undoable = delta > 0) {
+  async function changeWater(delta: number, undoable = delta > 0, day = localDay()) {
+    if(!delta)return
     haptic('light')
     const before = water
-    setWater((w) => ({ ...w, ml: Math.max(0, Math.min(10000, w.ml + delta)) }))
-    let r: (Water & { xp_awarded: number; xp_revoked?: number }) | null
+    const optimistic=()=>{if(day===localDay())setWater(w=>({...w,ml:Math.max(0,Math.min(6000,w.ml+delta))}))}
+    if(!canEdit){if(!tg?.initData)optimistic();return} // a genuine guest demo remains local-only
+    let persisted=false
     try {
-      r = await api<Water & { xp_awarded: number; xp_revoked?: number }>('/api/water', postJson({ delta_ml: delta }))
-    } catch (e) {
-      if (!unreachable(e)) { setWater(before); flash('Вода не отметилась. Попробуй ещё раз'); return }
-      enqueue({ path: '/api/water', kind: 'water', name: `${delta > 0 ? '+' : ''}${delta} мл воды`, body: { delta_ml: delta, day: localDay() } })
-      setQueued(pending().length)
-      flash('Нет связи. Вода отметится, как только она появится')
-      return
-    }
-    if (!r) return // demo mode: local only
-    setWater(r)
-    if (undoable && !(water.ml < r.goal_ml && r.ml >= r.goal_ml)) flashUndo(`+${delta} мл воды`, () => changeWater(-delta, false))
-    if (water.ml < r.goal_ml && r.ml >= r.goal_ml) celebrate(r.xp_awarded ? `Норма воды выполнена, +${r.xp_awarded} XP` : 'Норма воды выполнена 💧')
-    if (r.xp_revoked) flash(`Вода ниже нормы · −${r.xp_revoked} XP`) // taken back: shown, so the next "+XP" isn't read as extra
-    if (r.xp_awarded || r.xp_revoked) {
-      await refreshJournal()
-    } else {
-      api<{ streak: number; days: WeekDay[] }>('/api/week').then((wk) => wk && setWeek(wk)).catch(() => {})
+      const result=await submitWater(delta,day,(path,init)=>api(path,init),()=>{persisted=true;optimistic()})
+      if(accountOwner()!==owner)return
+      if(result.queued){flash('Вода ждёт связи · отправим автоматически');return}
+      const r=result.value
+      if(day!==localDay()){await refreshJournal().catch(()=>{});return}
+      // A rapid second tap waits behind the first one; its not-yet-sent delta must stay visible.
+      const later=pending().filter(j=>j.kind==='water'&&j.body?.day===day&&!rejectedWater().some(error=>error.key===j.queueKey))
+      const ml=later.reduce((value,j)=>Math.max(0,Math.min(6000,value+Number(j.body?.delta_ml??0))),r.ml)
+      setWater({...r,ml})
+      if (undoable && !(before.ml < r.goal_ml && r.ml >= r.goal_ml)) flashUndo(`+${delta} мл воды`, () => changeWater(-delta, false, day))
+      if (before.ml < r.goal_ml && r.ml >= r.goal_ml) celebrate(r.xp_awarded ? `Норма воды выполнена, +${r.xp_awarded} XP` : 'Норма воды выполнена 💧')
+      if (r.xp_revoked) flash(`Вода ниже нормы · −${r.xp_revoked} XP`)
+      if (r.xp_awarded || r.xp_revoked) await refreshJournal().catch(()=>{})
+      else api<{ streak: number; days: WeekDay[] }>('/api/week').then(wk=>wk&&setWeek(wk)).catch(()=>{})
+    }catch(e){
+      if(accountOwner()!==owner)return
+      if(persisted&&day===localDay()){
+        setWater(w=>({...w,ml:Math.max(0,Math.min(6000,w.ml-delta))}))
+        void refreshJournal().catch(()=>{})
+      }
+      flash(e instanceof Error&&e.message?e.message:'Вода не отметилась. Попробуй ещё раз')
     }
   }
 
-  function habitsChanged(list: Habit[]) {
-    if (list.length && list.every((h) => h.done) && !habits.every((h) => h.done)) celebrate('Все привычки на сегодня ✓')
-    setHabits(list)
-    api<{ streak: number; days: WeekDay[] }>('/api/week').then((wk) => wk && setWeek(wk)).catch(() => {}) // a tick can start today's streak
+  function habitsChanged(list: Habit[], receipt?:HabitReceipt) {
+    setHabits(receipt?overlayHabitChecks(list,localDay(),owner):list)
+    if(!receipt)return // optimistic tick: no XP toast or server refresh yet
+    setHabitRewardXp(receipt.reward_xp)
+    if(receipt.xp_awarded)celebrate(`Все привычки выполнены, +${receipt.xp_awarded} XP`)
+    if(receipt.xp_revoked)flash(`Дневная цель по привычкам не выполнена · −${receipt.xp_revoked} XP`)
+    if(receipt.xp_awarded||receipt.xp_revoked)void refreshJournal().catch(()=>{})
+    else api<{ streak: number; days: WeekDay[] }>('/api/week').then((wk) => wk && setWeek(wk)).catch(() => {})
   }
 
   function selectProgram(id: number | null, sync = true) {
@@ -930,7 +949,17 @@ function NextlyApp() {
   }
 
   if (canEdit && consent && !consent.ok) {
-    return <div className="app"><Consent url={consent.url} docs={consent.docs} hadHealth={consent.health} onDone={(health, ai) => setConsent({ ...consent, ok: true, health, ai })} /></div>
+    return <div className="app"><Consent key={consent.version ?? "legacy"} url={consent.url} docs={consent.docs} version={consent.version} hadHealth={consent.health} onDone={async (health, ai) => {
+      if (!consent.docs) { setConsent({ ...consent, ok: true, health, ai }); return }
+      // A stale account receives a blank consent-only bootstrap. Load the real records
+      // before continuing, rather than treating an existing user as a new profile.
+      const b = await api<Bootstrap>(`/api/bootstrap?meal_type=${mealNow()}`, { method: 'POST' })
+      if (!b || accountOwner() !== owner || !b.auth.settings.consent) throw new Error('Consent refresh failed')
+      knownLevel.current = b.auth.progress.level; knownXp.current = b.auth.progress.xp
+      if (b.auth.settings.program_id) selectProgram(b.auth.settings.program_id, false)
+      setEditing(!b.auth.profile)
+      apply(b); saveSnapshot(b,owner)
+    }} /></div>
   }
 
   if (editing) {
@@ -948,8 +977,15 @@ function NextlyApp() {
           <span>{offline === 'demo' ? 'Нет связи. Это пример — твои данные появятся, когда вернётся интернет.' : 'Нет связи. Показываем данные с прошлого входа, изменить их пока нельзя.'}</span>
           <button className="link" onClick={() => location.reload()}>Повторить</button>
         </div>}
+        {tab === 'home' && canEdit && rejectedWater().length>0 && <section className="card" role="alert">
+          <h3>Не удалось записать воду</h3>
+          {rejectedWater().map(r=><div key={r.key} className="offline-banner">
+            <span>{r.day??'Дата неизвестна'} · {r.deltaMl>0?'+':''}{r.deltaMl} мл<br/>{r.reason}</span>
+            <button type="button" className="link" aria-label="Убрать сообщение о воде" onClick={()=>{if(!dismissRejectedWater(r.key))flash('Не удалось убрать сообщение')}}>Убрать</button>
+          </div>)}
+        </section>}
         {tab === 'home' && habitsOpen && canEdit && (
-          <Habits habits={habits} onChange={habitsChanged} onQueued={() => setQueued(pending().length)} onBack={() => setHabitsOpen(false)} />
+          <Habits habits={habits} rewardXp={habitRewardXp} onChange={habitsChanged} onQueued={() => setQueued(pending().length)} onBack={() => setHabitsOpen(false)} />
         )}
         {tab === 'profile' && faqOpen && <Faq onBack={() => { setFaqOpen(false); window.scrollTo(0, 0) }} />}
         {tab === 'home' && !(habitsOpen && canEdit) && <UpdateNotice />}
@@ -1024,7 +1060,7 @@ function NextlyApp() {
       {queued > 0 && tab !== 'food' && <p className="queued offline-bar" role="status">Ждут связи: {queued} — отправим автоматически</p>}
       {recap && week.days.length > 0 && (
         <Suspense fallback={null}>
-          <WeekRecap days={week.days} goal={(me?.targets_base ?? me?.targets)?.calories ?? 2000} streak={week.streak} weightDelta={weekWeightDelta(measurements)}
+          <WeekRecap days={week.days} goal={(me?.targets_base ?? me?.targets)?.calories ?? null} streak={week.streak} weightDelta={weightChange(measurements,week.days[0].date,week.days.at(-1)!.date)}
             onClose={() => { markRecapSeen(); setRecapClosed(true); setRecapAsked(false) }} />
         </Suspense>
       )}
@@ -1084,11 +1120,4 @@ function ActiveWorkoutBar({ onOpen }: { onOpen: () => void }) {
       <span className="active-workout-go">Вернуться</span>
     </button>
   )
-}
-
-/** Weight change over the last 7 days of measurements (null with fewer than two). */
-function weekWeightDelta(ms: Measurement[]): number | null {
-  const since = new Date(Date.now() - 7 * 864e5).toLocaleDateString('sv-SE')
-  const w = ms.filter((m) => m.weight_kg != null && m.measured_on >= since).sort((a, b) => a.measured_on.localeCompare(b.measured_on))
-  return w.length > 1 ? Math.round((w[w.length - 1].weight_kg! - w[0].weight_kg!) * 10) / 10 : null
 }

@@ -28,7 +28,7 @@ tests/       тесты backend (pytest)
 Нужны: Python 3.11+, Node.js 20+, Docker (или свой PostgreSQL).
 
 ```bash
-cp .env.example .env            # впишите BOT_TOKEN и WEBAPP_URL
+cp .env.example .env            # впишите BOT_TOKEN, WEBAPP_URL и HEALTH_KEY (см. ниже)
 
 docker compose up -d db         # PostgreSQL
 
@@ -41,6 +41,8 @@ cd frontend && npm install && npm run build && cd ..
 uvicorn backend.api.main:app --port 8000     # API + Mini App на http://localhost:8000
 python -m backend.bot.main                   # бот (во втором терминале)
 ```
+
+При первом запуске с реальным `BOT_TOKEN` обязателен корректный `HEALTH_KEY`: для **новой пустой базы** создай Fernet-ключ локально командой `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`, перенеси в `.env` и сохрани отдельную закрытую копию. Для существующих зашифрованных записей нужен прежний ключ, не новый. Не отправляй ключ в чат. Сначала дождись успешного ответа API на `/health`, только затем запускай бота. При `DEV_AUTH=1` без токена допускается синтетическая разработка без ключа.
 
 Telegram открывает Mini App только по HTTPS. Самый простой вариант — туннель:
 
@@ -85,7 +87,7 @@ cd frontend && npm test
 
 | Метод | Путь | Описание |
 |---|---|---|
-| GET | `/health` | Статус сервиса и БД |
+| GET | `/health` | Статус сервиса и БД: 200 при готовности, 503 при отказе БД |
 | POST | `/api/auth` | Заголовок `Authorization: tma <initData>`. Проверяет подпись, создаёт/обновляет пользователя, возвращает уровень и анкету |
 | GET | `/api/profile` | Анкета пользователя и дневная норма КБЖУ (`null`, если не заполнена) |
 | PUT | `/api/profile` | Сохранить анкету: `sex`, `birth_year`, `height_cm`, `weight_kg`, `activity`, `goal` + необязательные `experience`, `equipment[]`, `sessions_per_week`, `session_minutes`, `allergies[]`, `meals_per_day`, `sleep_hours`, `stress`, `injury`. Неверные значения → 422 |

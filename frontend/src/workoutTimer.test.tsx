@@ -164,3 +164,87 @@ test('rest remains visible once when switching exercise or opening list, and ide
  expect(screen.getByRole('timer').closest('.session-exercise-title')?.textContent).toContain('Планка')
  expect(document.querySelector('.session-progress [role=timer]')).toBeNull()
 })
+
+test('priority guidance is in the information pane, and visible load is not duplicated on the set CTA',async()=>{
+  apiMock.mockImplementation(async url=>url.endsWith('/feedback')?[]:url.startsWith('/api/exercises/last')?{}:url==='/api/workout-logs'?{id:99,title:'Силовая'}:url.endsWith('/sets')?{id:101,record:null,xp_awarded:0}:{ok:true})
+  const adaptive:Program={...program,goal:'nextly_adaptive_v1',cycle:{weeks:4,completed_rounds:0,next_day_id:11},
+    days:[{id:11,day_name:'Силовая',day_order:0,exercises:[{exercise_id:7,name:'Жим штанги лежа',source_id:'Barbell_Bench_Press_-_Medium_Grip',
+      is_bodyweight:false,sets:2,reps:'4-6',rest_seconds:120,notes:'Приоритетное движение: старт с 2–3 повторами в запасе; вес уточни по фактическому усилию. Калибровка: подбери рабочий вес.'}]}]}
+  render(<Workouts programs={[adaptive]} logs={[]} programId={1} onSelectProgram={()=>{}} canEdit onChanged={()=>{}}/>)
+  fireEvent.click(screen.getByRole('button',{name:'Начать тренировку'}))
+  expect(screen.queryByText(/Приоритетное движение/)).toBeNull()
+  expect(screen.getByText(/Калибровка: подбери рабочий вес/)).toBeTruthy()
+  fireEvent.change(screen.getByLabelText('Вес следующего подхода, кг'),{target:{value:'30'}})
+  const mark=screen.getByRole('button',{name:/Отметить подход 1/})
+  expect(mark.textContent).not.toContain('кг')
+  expect(mark.getAttribute('aria-label')).not.toContain('кг')
+  fireEvent.click(screen.getByRole('button',{name:'Как выполнять Жим штанги лежа'}))
+  expect(screen.getByText(/Приоритетное движение/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button',{name:'Закрыть упражнение'}))
+  fireEvent.click(mark)
+  await waitFor(()=>expect(savedBodies()).toEqual([{exercise_id:7,set_number:1,reps:4,weight_kg:30}]))
+})
+
+test('failed completion does not display a success animation or buzz', async()=>{
+  const {haptic}=await import('./haptics')
+  expect(typeof haptic).toBe('function')
+  const haptics=vi.spyOn(await import('./haptics'),'haptic')
+  apiMock.mockImplementation(async url=>{
+    if(url.endsWith('/complete'))throw new ApiError(422,'Нет подтверждения тренировки')
+    return url.startsWith('/api/exercises/last')?{}:url==='/api/workout-logs'?{id:99}:url.endsWith('/sets')?{id:101,record:null}:{ok:true}
+  })
+  const single:Program={...program,days:[{...program.days[0], exercises:[{...program.days[0].exercises[0],sets:1,rest_seconds:0}]}]}
+  render(<Workouts programs={[single]} logs={[]} programId={1} onSelectProgram={()=>{}} canEdit onChanged={()=>{}}/>)
+  fireEvent.click(screen.getByRole('button',{name:'Начать тренировку'}))
+  fireEvent.click(screen.getByRole('button',{name:'Сохранить подход 1'}))
+  expect(await screen.findByText('Нет подтверждения тренировки')).toBeTruthy()
+  expect(screen.queryByRole('region',{name:'Итоги тренировки'})).toBeNull()
+  expect(haptics.mock.calls.filter(([kind])=>kind==='success')).toHaveLength(0)
+  haptics.mockRestore()
+})
+
+test('standard squat with incomplete previous weight exposes a blank working-weight field before confirming the set',async()=>{
+  apiMock.mockImplementation(async url=>url.startsWith('/api/exercises/last')?{7:{date:'2026-12-25',sets:[{reps:6,weight_kg:77.5,duration_seconds:null}],effort:'hard'}}:url==='/api/workout-logs'?{id:99,title:'Ноги'}:url.endsWith('/sets')?{id:101,record:null,xp_awarded:0}:{ok:true})
+  const standard:Program={...program,goal:'custom',days:[{id:11,day_name:'Ноги',day_order:0,exercises:[{exercise_id:7,name:'Приседания со штангой',source_id:'Barbell_Squat',is_bodyweight:false,sets:4,reps:'6-8',rest_seconds:120,notes:null}]}]}
+  render(<Workouts programs={[standard]} logs={[]} programId={1} onSelectProgram={()=>{}} canEdit onChanged={()=>{}}/>)
+  fireEvent.click(screen.getByRole('button',{name:'Начать тренировку'}))
+  expect(await screen.findByRole('group',{name:'Прошлый результат'})).toBeTruthy()
+  const manual=screen.getByText('Все подходы').closest('details')!
+  expect(manual.open).toBe(false)
+  const weight=screen.getByLabelText('Вес следующего подхода, кг') as HTMLInputElement
+  expect(weight.value).toBe('')
+  expect(weight.closest('.session-dock')?.contains(manual)).toBe(false)
+  const confirm=screen.getByRole('button',{name:'Отметить подход 1: 6 повт.'})
+  fireEvent.click(confirm)
+  expect(screen.getByText(/Укажи фактический рабочий вес/)).toBeTruthy()
+  expect(savedBodies()).toEqual([])
+  fireEvent.change(weight,{target:{value:'72,5'}})
+  expect(confirm.textContent).not.toContain('кг')
+  expect(confirm.getAttribute('aria-label')).not.toContain('кг')
+  fireEvent.click(confirm)
+  await waitFor(()=>expect(savedBodies()).toEqual([{exercise_id:7,set_number:1,reps:6,weight_kg:72.5}]))
+})
+
+test.each([
+  {name:'Отжимания от пола',source_id:'Pushups',is_bodyweight:true,unit:undefined},
+  {name:'Подтягивания с резинкой',source_id:'Band_Assisted_Pull-Up',is_bodyweight:true,unit:undefined},
+  {name:'Планка с отягощением',source_id:'Weighted_Plank',is_bodyweight:false,unit:'seconds' as const},
+])('no compact weight input on bodyweight, assistance or timed movement: $name', e=>{
+  const standard:Program={...program,days:[{id:11,day_name:'Старт',day_order:0,exercises:[{exercise_id:7,sets:2,reps:'10',rest_seconds:30,notes:null,...e}]}]}
+  render(<Workouts programs={[standard]} logs={[]} programId={1} onSelectProgram={()=>{}} canEdit onChanged={()=>{}}/>)
+  fireEvent.click(screen.getByRole('button',{name:'Начать тренировку'}))
+  expect(screen.queryByLabelText('Вес следующего подхода, кг')).toBeNull()
+})
+
+test('a standard weighted pull-up displays its additional load outside the set button',async()=>{
+  const plan:Program={...program,days:[{id:11,day_name:'Тяга',day_order:0,exercises:[{exercise_id:7,name:'Подтягивания с весом',source_id:'Pullups',is_bodyweight:true,sets:2,reps:'5',rest_seconds:30,notes:null}]}]}
+  render(<Workouts programs={[plan]} logs={[]} programId={1} onSelectProgram={()=>{}} canEdit onChanged={()=>{}}/>)
+  fireEvent.click(screen.getByRole('button',{name:'Начать тренировку'}))
+  const weight=screen.getByLabelText('Вес следующего подхода, кг')
+  expect(weight.closest('label')?.textContent).toContain('Дополнительный вес')
+  fireEvent.change(weight,{target:{value:'12,5'}})
+  const confirm=screen.getByRole('button',{name:'Отметить подход 1: 5 повт.'})
+  expect(confirm.textContent).not.toContain('кг')
+  fireEvent.click(confirm)
+  await waitFor(()=>expect(savedBodies()).toEqual([{exercise_id:7,set_number:1,reps:5,weight_kg:12.5}]))
+})

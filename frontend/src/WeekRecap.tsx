@@ -1,49 +1,90 @@
-// «Итоги недели» as a full-screen card: opens by itself once a week (Sunday evening or Monday), and from Прогресс.
-// Shares to Telegram Stories when the client can, else as a message to a friend with the invite link.
-import { useEffect, useState } from 'react'
+// A private 9:16 preview; only the person's explicit share/save action creates media.
+import { useEffect, useRef, useState } from 'react'
 import type { WeekDay } from './Home'
-import { canStory, shareStory } from './story'
-import { api, tg } from './telegram'
-import { plural } from './plural'
+import { canStory, shareStory, saveWeekStory, type WeekStory } from './story'
+import { countWeekMetric, period, summarizeWeek, WEEK_COUNT_END_MS } from './weekRecapData'
+import { Mascot } from './Mascot'
+import { readMascotSkin, mascotImage } from './mascotSkins'
+import { Icon } from './icons'
+import './weekRecapPoster.css'
 
-const fmt = (n: number, d = 0) => n.toLocaleString('ru-RU', { maximumFractionDigits: d })
-const dayName = (iso: string) => new Date(iso + 'T12:00').toLocaleDateString('ru-RU', { weekday: 'long' })
-export default function WeekRecap({ days, goal, streak, weightDelta, onClose }: {
-  days: WeekDay[]; goal: number; streak: number; weightDelta: number | null; onClose: () => void
+export default function WeekRecap({days,goal,streak,weightDelta,onClose}:{
+  days:WeekDay[];goal:number|null;streak:number;weightDelta:number|null;onClose:()=>void
 }) {
-  const [link, setLink] = useState<string | null>(null)
-  useEffect(() => { if (!canStory()) api<{ invite_link: string | null }>('/api/friends').then((r) => setLink(r?.invite_link ?? null)).catch(() => {}) }, [])
-  const logged = days.filter((d) => d.kcal > 0)
-  const norm = logged.filter((d) => Math.abs(d.kcal - goal) <= 0.1 * goal).length
-  const workouts = days.reduce((n, d) => n + d.workouts, 0)
-  const water = days.filter((d) => d.water_ml > 0)
-  const best = logged.length ? logged.reduce((a, d) => Math.abs(d.kcal - goal) < Math.abs(a.kcal - goal) ? d : a) : null
-  const text = `Моя неделя в Nextly: ${norm} из 7 дней в норме, ${workouts} ${plural(workouts, 'тренировка', 'тренировки', 'тренировок')}${streak > 1 ? `, серия ${streak} ${plural(streak, 'день', 'дня', 'дней')}` : ''}`
-
-  function share() {
-    if (canStory()) { shareStory({ kind: 'week' }).catch(() => {}); return }
-    const url = `https://t.me/share/url?url=${encodeURIComponent(link ?? 'https://t.me')}&text=${encodeURIComponent(text)}`
-    if (tg?.openTelegramLink) tg.openTelegramLink(url)
-    else window.open(url, '_blank')
+  const [motion,setMotion]=useState(()=>!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+  const [busy,setBusy]=useState<'share'|'save'|null>(null)
+  const [note,setNote]=useState('')
+  const [error,setError]=useState('')
+  const locked=useRef(false)
+  const s=summarizeWeek(days,goal,streak,weightDelta)
+  const end=days.at(-1)?.date
+  const skin=readMascotSkin()
+  const title=period(days[0]?.date??'',end??'')
+  const dateParts=title.match(/^(\d+–\d+) (.+)$/)
+  const theme=document.documentElement.dataset.theme
+  const body:WeekStory={kind:'week',week_end:end,motion,skin:skin.id as WeekStory['skin'],theme:(theme==='green'||theme==='light'||theme==='dark')?theme:undefined}
+  const full=days.length===7
+  async function action(kind:'share'|'save') {
+    if(locked.current||!full)return
+    locked.current=true;setBusy(kind);setError('');setNote('')
+    try {
+      const format=await (kind==='share'?shareStory(body):saveWeekStory(body))
+      if(motion&&format==='png')setNote('Видео сейчас недоступно. Подготовлен статичный PNG.')
+      else setNote(kind==='share'?'Проверь аудиторию в редакторе Telegram перед публикацией.':'Файл подготовлен. Подтверди сохранение, если появится окно.')
+    } catch(e) {
+      setError(e instanceof Error?e.message:'Не удалось подготовить файл. Попробуй ещё раз.')
+    } finally {locked.current=false;setBusy(null)}
   }
-
-  return (
-    <div className="recap" role="dialog" aria-modal="true" aria-label="Итоги недели">
-      <button className="recap-close" aria-label="Закрыть" onClick={onClose}>✕</button>
-      <p className="recap-kicker">Итоги недели</p>
-      <h1 className="recap-title">{norm >= 5 ? 'Сильная неделя' : norm >= 3 ? 'Хорошая неделя' : 'Неделя позади'}</h1>
-      <div className="recap-grid">
-        <div className="recap-tile big"><b>{norm}<small>/7</small></b><span>дней в норме калорий</span></div>
-        <div className="recap-tile"><b>{workouts}</b><span>{plural(workouts, 'тренировка', 'тренировки', 'тренировок')}</span></div>
-        <div className="recap-tile"><b>{streak}</b><span>{plural(streak, 'день', 'дня', 'дней')} подряд</span></div>
-        <div className="recap-tile"><b>{water.length ? fmt(water.reduce((n, d) => n + d.water_ml, 0) / water.length / 1000, 1) : '—'}</b><span>л воды в день</span></div>
-        <div className="recap-tile"><b>{weightDelta === null ? '—' : `${weightDelta > 0 ? '+' : ''}${fmt(weightDelta, 1)}`}</b><span>кг за неделю</span></div>
+  const metrics: Metric[]=[
+    {value:s.workouts,tone:'training',places:0,label:'Тренировок',note:'За 7 дней'},
+    {value:s.strikeDays,tone:'streak',places:0,label:'Ударных дней',note:'За 7 дней'},
+    {value:s.water,tone:'water',places:1,label:'Л воды в среднем',note:s.waterDays?`По записям: ${s.waterDays} дн.`:'Нет записей'},
+    {value:s.weightDelta,tone:'weight',places:1,signed:true,label:'Кг за неделю',note:s.weightDelta===null?'Нужны 2 замера':'Первый и последний замер'}
+  ]
+  return <div className="recap week-recap" role="dialog" aria-modal="true" aria-label="Итоги недели">
+    <header className="week-recap-top"><span>Твой отчёт</span><button className="recap-close" aria-label="Закрыть" disabled={busy!==null} onClick={onClose}>✕</button></header>
+    <article className="week-poster" aria-label="Постер итогов недели" data-skin={skin.id} data-motion={motion?'on':'off'} style={{'--week-gym': `url("/images/week-posters/${skin.id}.webp")`} as React.CSSProperties}>
+      <div className="week-poster-brand"><b><i/>NEXTLY</b></div>
+      <div className="week-poster-hero"><div className="week-poster-title"><h1>Итоги<br/><em>недели</em></h1><time className="week-poster-date">{dateParts?<><b>{dateParts[1]}</b>{' '}<span>{dateParts[2]}</span></>:<span className="week-date-cross">{title}</span>}</time></div>
+        <div className="week-poster-nex">{motion?<Mascot skin={skin} decorative emotion="happy"/>:<img src={mascotImage(skin,"happy")} alt=""/>}</div>
       </div>
-      {best && <p className="recap-best">Лучший день — {dayName(best.date)}: {fmt(best.kcal)} ккал при норме {fmt(goal)}</p>}
-      <div className="recap-actions">
-        {(canStory() || link) && <button className="btn" onClick={share}>{canStory() ? 'Опубликовать в истории' : 'Отправить другу'}</button>}
-        <button className="btn btn-ghost" onClick={onClose}>Дальше</button>
-      </div>
+      <WeekMetrics metrics={metrics} motion={motion}/>
+    </article>
+    <div className="week-poster-controls">
+      <label className="week-poster-motion"><span><Icon name="sparkles" size={18}/> Живой Некс <small>{motion?'Видео MP4':'Постер PNG'}</small></span><input type="checkbox" checked={motion} onChange={e=>setMotion(e.target.checked)} disabled={busy!==null}/></label>
+      <p className="week-poster-private">В постере видны твои показатели. Для истории и сохранения через Telegram создаётся временная ссылка. Публикацию подтверждаешь ты.</p>
+      {canStory()&&<button className="btn" disabled={busy!==null||!full} onClick={()=>action('share')}>{busy==='share'?'Готовим историю…':'В историю'}</button>}
+      <button className={canStory()?'btn btn-ghost':'btn'} disabled={busy!==null||!full} onClick={()=>action('save')}>{busy==='save'?'Готовим файл…':'Сохранить постер'}</button>
+      {note&&<p role="status" className="sub">{note}</p>}{error&&<p role="alert" className="error">{error}</p>}
+      <button className="week-poster-next" disabled={busy!==null} onClick={onClose}>Дальше</button>
     </div>
-  )
+  </div>
+}
+
+type Metric={value:number|null;tone:'training'|'streak'|'water'|'weight';places:number;signed?:boolean;label:string;note:string}
+function WeekMetrics({metrics,motion}:{metrics:Metric[];motion:boolean}) {
+  const [elapsed,setElapsed]=useState(0)
+  const animate=motion&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  useEffect(()=>{
+    if(!animate){setElapsed(WEEK_COUNT_END_MS);return}
+    setElapsed(0)
+    const start=performance.now()
+    let frame=0
+    const advance=(now:number)=>{
+      const time=Math.min(WEEK_COUNT_END_MS,Math.max(0,now-start))
+      setElapsed(time)
+      if(time<WEEK_COUNT_END_MS) frame=requestAnimationFrame(advance)
+    }
+    frame=requestAnimationFrame(advance)
+    return ()=>cancelAnimationFrame(frame)
+  },[animate])
+  return <section className="week-poster-metrics" aria-label="Показатели недели">
+    {metrics.map((m,index)=>{
+      const final=countWeekMetric(m.value,WEEK_COUNT_END_MS,index,m.places,m.signed)
+      const shown=animate?countWeekMetric(m.value,elapsed,index,m.places,m.signed):final
+      return <div key={m.label} data-tone={m.tone} data-accent={m.value!==null||undefined}>
+        <div className="week-metric-number"><Icon name={m.tone==='training'?'dumbbell':m.tone==='streak'?'flame':m.tone==='water'?'drop':'scale'} size={34} filled={m.tone==='streak'}/><b aria-label={final} data-wide={final.length>4||undefined}>{shown}</b></div><span className="week-metric-label">{m.label}</span><small>{m.note}</small>
+      </div>
+    })}
+  </section>
 }

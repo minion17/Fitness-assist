@@ -136,7 +136,7 @@ def curated_offline_records() -> dict[tuple[str, str], dict]:
     """New curated reference foods are kept available on a cold offline install."""
     root = Path(__file__).resolve().parents[2] / "content" / "products"
     return {(row["name"], row.get("brand") or ""): row
-            for filename in ("sr28_expansion.json", "label_expansion_20261224.json")
+            for filename in ("sr28_expansion.json", "label_expansion_20261224.json", "label_expansion_20261227.json", "label_expansion_20261227_batch2.json")
             for row in json.loads((root / filename).read_text(encoding="utf-8"))}
 
 

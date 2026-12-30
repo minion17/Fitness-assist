@@ -54,3 +54,24 @@
 @media(max-width:360px){.recipe-book{gap:12px}.rb-poster{padding:13px;min-height:155px;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)}.rb-poster h1{font-size:24px}.rb-poster-art .day-mascot{min-height:110px}.rb-categories{--rb-thumb:39px;gap:0 10px}.rb-category{grid-template-columns:var(--rb-thumb) minmax(0,1fr) 10px;gap:7px;min-height:65px}.rb-category::before{left:calc(var(--rb-thumb) + 3px)}.rb-category-copy{padding-left:3px}.rb-category-copy strong{font-size:12px}.rb-category-chevron svg{width:10px}}
 .rb-entry .rb-entry-art.meal-plan-icon{width:44px;height:44px;border-radius:13px;color:var(--accent-text);background:color-mix(in srgb,var(--accent) 12%,var(--card-2))}
 @media(max-width:340px){.rb-entry .rb-entry-art.meal-plan-icon{width:40px;height:40px}}
+
+/* Recipe instructions are a separate, compact disclosure; body copy is readable on a phone. */
+.recipe-book .rb-panel.rb-directions{background:var(--panel-gradient),var(--card);border:1px solid var(--line);border-radius:16px;padding:0 13px}
+.rb-directions-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:56px;text-align:left;padding:12px 0;background:none;border:0;color:var(--text);cursor:pointer}
+.rb-directions-label,.rb-directions-meta{display:flex;align-items:center;gap:9px}
+.rb-directions-label>svg,.rb-directions-meta>svg{color:var(--accent-text);flex-shrink:0}
+.rb-directions-meta{font:600 12px/1.2 var(--font-body,sans-serif);color:var(--muted);white-space:nowrap}
+.rb-directions-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:10px}
+.recipe-book .rb-directions .rb-steps{border-top:1px solid var(--line);margin:0;padding:15px 0 18px;gap:16px;list-style:none}
+.recipe-book .rb-directions .rb-steps li{gap:12px}
+.recipe-book .rb-directions .rb-steps li>span{width:28px;height:28px;border-radius:9px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent-text);font-size:15px;border:0}
+.recipe-book .rb-directions .rb-steps li>p{font-size:15px;line-height:1.65;margin:1px 0;overflow-wrap:anywhere}
+.recipe-book .rb-directions .rb-portion-note{font-size:12px;line-height:1.5;padding:0 0 14px;margin:0}
+.rb-directions-toggle[aria-expanded=true] .rb-directions-meta>svg{transform:rotate(180deg)}
+.rb-extra-filters{display:grid;gap:8px;margin:2px 0 1px}
+.rb-extra-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rb-extra-fields label{min-width:0;display:grid;gap:4px;color:var(--muted);font-size:11px}
+.rb-extra-fields select{width:100%;min-width:0;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font-family:inherit;font-size:12px;font-weight:600;line-height:1.2;padding:6px}
+.rb-extra-fields select:focus-visible,.rb-filter-reset:focus-visible{outline:2px solid var(--accent)}
+.rb-extra-filters p{font-size:11px;color:var(--muted);margin:0}
+.rb-filter-reset{justify-self:start;min-height:32px;border:0;background:none;color:var(--accent-text);padding:3px 0;font-size:12px}

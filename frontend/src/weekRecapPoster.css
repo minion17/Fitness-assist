@@ -1,0 +1,111 @@
+/* Poster hierarchy mirrors the exported 9:16: one accent, soft surfaces, real Nex art. */
+.week-recap.recap {
+  align-items:center; gap:10px; padding:calc(8px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));
+  background:var(--bg); scrollbar-width:thin;
+}
+.week-recap-top{width:min(100%,440px);display:flex;justify-content:space-between;align-items:center;min-height:40px;color:var(--muted);font-size:13px;font-weight:700}
+.week-recap .recap-close{position:static;width:36px;height:36px;background:transparent;border:0;border-radius:50%;color:var(--muted)}
+.week-poster{position:relative;container-type:inline-size;isolation:isolate;width:min(100%,440px);aspect-ratio:9/16;flex:none;overflow:hidden;display:flex;flex-direction:column;gap:clamp(10px,3vw,15px);padding:clamp(17px,5vw,29px) clamp(16px,4vw,25px);border-radius:26px;border:1px solid var(--card-edge);background:radial-gradient(ellipse at 84% 22%,color-mix(in srgb,var(--accent) 24%,transparent) 0%,transparent 36%),linear-gradient(180deg,transparent 0%,color-mix(in srgb,var(--bg) 26%,transparent) 30%,color-mix(in srgb,var(--bg) 88%,transparent) 70%,var(--bg) 100%),linear-gradient(90deg,color-mix(in srgb,var(--bg) 80%,transparent) 0%,color-mix(in srgb,var(--bg) 30%,transparent) 70%,color-mix(in srgb,var(--bg) 24%,transparent)),var(--week-gym) center/cover no-repeat,var(--bg);box-shadow:0 12px 40px -25px #000b}
+.week-poster::before,.week-poster::after{content:"";position:absolute;pointer-events:none;z-index:-1;right:-24%;top:-13%;width:83%;aspect-ratio:1;border:1px solid color-mix(in srgb,var(--accent) 13%,transparent);border-radius:50%}
+.week-poster::after{right:-15%;top:-9%;width:65%}
+.week-poster-brand{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.week-poster-brand b{font-family:var(--font-display);font-size:4.8cqw;letter-spacing:.03em;display:flex;align-items:center;gap:2cqw}
+.week-poster-brand i{width:3.4cqw;height:1.15cqw;border-radius:4px;background:var(--accent);box-shadow:0 0 2.7cqw var(--accent),0 0 5cqw color-mix(in srgb,var(--accent) 55%,transparent)}
+.week-poster-brand time{font-size:clamp(12px,4cqw,17px);color:var(--text);font-weight:800;line-height:1.15;text-align:right;padding:1.9cqw 2.7cqw;border:1px solid color-mix(in srgb,var(--accent) 48%,transparent);border-radius:3cqw;background:color-mix(in srgb,var(--bg) 90%,transparent);box-shadow:0 0 3cqw color-mix(in srgb,var(--accent) 20%,transparent);max-width:64%}
+.week-poster-hero{position:relative;min-height:34cqw;display:flex;align-items:center;isolation:isolate}
+.week-poster-hero h1{font-family:var(--font-display);font-size:9cqw;font-weight:800;letter-spacing:-.06em;line-height:1.02;margin:0}
+.week-poster-hero em{color:var(--accent-display,var(--accent-text));font-style:normal;text-shadow:0 0 1.8cqw color-mix(in srgb,var(--accent) 60%,transparent),0 0 5.2cqw color-mix(in srgb,var(--accent) 23%,transparent)}
+.week-poster-hero p{font-size:3.6cqw;line-height:1.25;color:var(--muted);margin:2cqw 0 0}
+.week-poster-nex{position:absolute;right:-1cqw;top:1cqw;width:36cqw;height:36cqw;z-index:-1}
+.week-poster-nex .day-mascot,.week-poster-nex .mascot-art,.week-poster-nex .mascot-figure{width:100%;height:100%;min-width:0;min-height:0;display:block;background:none;box-shadow:none;position:relative;margin:0;inset:auto;transform:none}
+.week-poster-nex img{width:100%;height:100%;object-fit:contain;filter:none}
+/* Separate lanes show recorded activity rather than a synthetic combined score. */
+.week-poster-metrics{display:grid;grid-template-columns:1fr 1fr;background:color-mix(in srgb,var(--card) 90%,transparent);padding:1.5cqw 4cqw;border-radius:4cqw}
+.week-poster-metrics>div{min-width:0;display:flex;flex-direction:column;gap:1.5cqw;padding:4cqw 0;min-height:25cqw}
+.week-poster-metrics>div:nth-child(even){padding-left:4cqw;border-left:1px solid var(--line)}
+.week-poster-metrics>div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+.week-poster-metrics b{font-family:var(--font-display);font-weight:800;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums;font-size:9.2cqw;color:var(--muted)}
+.week-poster-metrics [data-accent] b{color:var(--accent-display,var(--accent-text));text-shadow:0 0 2cqw color-mix(in srgb,var(--accent) 55%,transparent),0 0 4.4cqw color-mix(in srgb,var(--accent) 22%,transparent)}
+.week-poster-metrics span{font-size:3.8cqw;font-weight:700}
+.week-poster-metrics small{font-size:3.1cqw;color:var(--muted);line-height:1.18}
+[data-theme='light'] .week-poster{background:radial-gradient(ellipse at 84% 22%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 40%),linear-gradient(180deg,transparent 0%,color-mix(in srgb,var(--bg) 25%,transparent) 35%,var(--bg) 84%),linear-gradient(90deg,color-mix(in srgb,var(--bg) 97%,transparent),color-mix(in srgb,var(--bg) 77%,transparent)),var(--week-gym) center/cover no-repeat,var(--bg);box-shadow:0 10px 36px -25px #27303d45}
+[data-theme='light'] .week-poster-hero em,[data-theme='light'] .week-poster-brand i,[data-theme='light'] .week-poster-brand time,[data-theme='light'] .week-poster-metrics [data-accent] b{text-shadow:none;box-shadow:none}
+.week-poster footer{font-size:2.55cqw;letter-spacing:.02em;color:var(--muted);font-weight:700;margin-top:auto}
+.week-poster-controls{width:min(100%,440px);display:grid;gap:8px}
+.week-poster-motion{display:flex;justify-content:space-between;align-items:center;padding:8px 5px;font-size:14px;font-weight:700}
+.week-poster-motion>span{display:flex;align-items:center;gap:6px}
+.week-poster-motion .icon{color:var(--accent-text)}
+.week-poster-motion small{font-weight:500;color:var(--muted)}
+.week-poster-motion input{width:20px;height:20px;accent-color:var(--accent)}
+.week-poster-private{margin:0 0 4px;color:var(--muted);font-size:11px;line-height:1.35}
+.week-poster-controls .btn{min-height:44px}
+.week-poster-next{padding:12px;color:var(--muted);font-size:14px;font-weight:700}
+@media(prefers-reduced-motion:reduce){.week-recap{animation:none}}
+
+/* The date is part of the typography; the chart is flush with the poster. */
+.week-poster-brand{justify-content:flex-start}
+.week-poster-hero{min-height:43cqw}
+.week-poster-title{position:relative;max-width:65%;z-index:1}
+.week-poster-title time{display:block;color:var(--text);font-size:clamp(11px,3.8cqw,17px);font-weight:700;line-height:1.28;margin-top:3cqw;font-variant-numeric:tabular-nums}
+.week-poster-nex{top:0;right:-2cqw;width:43cqw;height:43cqw;z-index:0}
+.week-poster-metrics{padding:0 0 0;background:none;border-radius:0;gap:0 4cqw;margin-top:auto}
+.week-poster-metrics>div{min-height:24cqw;padding:4cqw 0;border-top:1px solid var(--line)}
+.week-poster-metrics>div:nth-child(even){padding-left:0;border-left:0}
+.week-poster-metrics>div:nth-child(-n+2){border-bottom:0}
+.week-poster-metrics small{font-size:3cqw}
+.week-poster-title time{font-size:clamp(12px,4cqw,17px)}
+.week-poster-metrics{margin-top:0;flex:1;align-content:space-evenly}
+.week-poster-metrics>div{min-height:23cqw;padding:3.4cqw 0}
+.week-poster-metrics span{font-size:clamp(10px,4cqw,16px)}
+.week-poster-metrics small{font-size:clamp(9px,3.2cqw,13px)}
+
+/* The recap is a cinematic portrait, not a dashboard. The four numbers are
+   the primary hierarchy, with generous space and no enclosing chart. */
+.week-poster{gap:1cqw;padding:clamp(17px,5vw,29px) clamp(16px,4vw,25px)}
+.week-poster-brand{margin-bottom:2cqw}
+.week-poster-hero{min-height:54cqw;align-items:center}
+.week-poster-hero h1{font-size:10.2cqw;line-height:.99}
+.week-poster-title{max-width:68%}
+.week-poster-title time{margin-top:3.5cqw}
+.week-poster-nex{width:49cqw;height:49cqw;right:-3cqw;top:1cqw}
+.week-poster-metrics{flex:1;align-content:stretch;grid-template-rows:1fr 1fr;gap:0 6cqw;margin:0}
+.week-poster-metrics>div{min-height:0;justify-content:center;gap:1.7cqw;padding:4cqw 0;border-top:1px solid color-mix(in srgb,var(--accent) 16%,var(--line));position:relative}
+.week-poster-metrics>div::before{content:"";position:absolute;top:-1px;left:0;width:5cqw;height:2px;border-radius:2px;background:var(--accent);opacity:.72}
+.week-poster-metrics>div:not([data-accent])::before{background:var(--muted);opacity:.3}
+.week-poster-metrics b{font-size:13cqw;line-height:1.05;letter-spacing:-.065em;white-space:nowrap;min-width:0;font-variant-numeric:tabular-nums}
+.week-poster-metrics b[data-wide]{font-size:9.1cqw;letter-spacing:-.045em}
+.week-poster-metrics span{font-size:clamp(11px,4.4cqw,18px);line-height:1.22}
+.week-poster-metrics small{font-size:clamp(10px,3.4cqw,14px);line-height:1.25}
+@keyframes week-cinematic-in{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes week-cinematic-nex{from{opacity:0;transform:translateY(12px) scale(.91)}to{opacity:1;transform:none}}
+.week-poster[data-motion=on] .week-poster-nex{animation:week-cinematic-nex .65s cubic-bezier(.17,.7,.21,1) both}
+.week-poster[data-motion=on] .week-poster-title{animation:week-cinematic-in .52s .30s cubic-bezier(.17,.7,.21,1) both}
+.week-poster[data-motion=on] .week-poster-metrics>div{animation:week-cinematic-in .52s .95s cubic-bezier(.17,.7,.21,1) both}
+.week-poster[data-motion=on] .week-poster-metrics>div:nth-child(2){animation-delay:1.13s}
+.week-poster[data-motion=on] .week-poster-metrics>div:nth-child(3){animation-delay:1.31s}
+.week-poster[data-motion=on] .week-poster-metrics>div:nth-child(4){animation-delay:1.49s}
+@media(prefers-reduced-motion:reduce){.week-poster[data-motion=on] *{animation:none!important;transform:none}}
+
+
+/* Exactly one theme accent and neutral ink; only the streak is highlighted. */
+.week-poster-metrics [data-accent] b{color:var(--text);text-shadow:none}
+.week-poster-metrics [data-accent]::before{background:var(--text);opacity:.68}
+.week-poster-metrics [data-tone=streak][data-accent] b{color:var(--accent-display,var(--accent-text));text-shadow:0 0 2cqw color-mix(in srgb,var(--accent) 44%,transparent)}
+.week-poster-metrics [data-tone=streak][data-accent]::before{background:var(--accent);opacity:1}
+[data-theme=light] .week-poster-metrics [data-tone=streak][data-accent] b{text-shadow:none}
+.week-poster-title .week-poster-date{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 1.5cqw;padding-left:2cqw;border-left:2px solid var(--accent);font-size:3.5cqw;line-height:1.25;font-weight:650}
+.week-poster-date b{font-family:var(--font-display);font-size:4.8cqw;letter-spacing:-.045em;line-height:1.05;color:var(--text);font-weight:800;white-space:nowrap}
+.week-poster-date span{font-size:clamp(11px,3.6cqw,16px);color:var(--text);font-weight:600;text-transform:uppercase}
+.week-poster-date .week-date-cross{text-transform:none}
+
+
+
+/* Confident line symbols beside the numbers, not tiny labels. */
+.week-metric-number{display:flex;align-items:center;gap:2cqw;min-width:0}
+.week-metric-number .icon{flex:none;width:9cqw;height:9cqw;color:var(--accent-text);stroke-width:1.8;filter:drop-shadow(0 0 1cqw color-mix(in srgb,var(--accent) 34%,transparent))}
+.week-metric-number b{min-width:0;font-size:12cqw}
+.week-metric-number b[data-wide]{font-size:7.75cqw}
+[data-theme=light] .week-metric-number .icon{filter:none}
+.week-poster[data-motion=on] [data-tone=streak] .week-metric-number .icon{transform-origin:50% 86%;animation:week-flame-breathe 1.6s 1.13s ease-in-out infinite}
+@keyframes week-flame-breathe{0%,100%{transform:scale(1) rotate(0)}35%{transform:scale(.94,1.12) rotate(-5deg)}68%{transform:scale(1.04,.96) rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){.week-poster[data-motion=on] .week-metric-number .icon{animation:none!important;transform:none}}

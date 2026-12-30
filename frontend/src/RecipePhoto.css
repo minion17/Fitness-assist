@@ -1,0 +1,43 @@
+/* Recipe photograph stays at its natural aspect ratio, not a cropped banner. */
+.recipe-photo-preview { position: relative; min-width: 0; width: 100%; }
+.recipe-photo-expand, .recipe-photo-preview .recipe-photo-fallback {
+  display: grid; place-items: center; position: relative;
+  width: 100%; aspect-ratio: 1; padding: 0; overflow: hidden;
+  border-radius: 12px; background: var(--card-2);
+}
+.recipe-photo-expand { border: 0; cursor: zoom-in; }
+.recipe-photo-expand > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.recipe-photo-zoom {
+  display: grid; place-items: center; width: 26px; height: 26px;
+  position: absolute; right: 5px; bottom: 5px; border-radius: 8px;
+  color: #fff; background: #101118ba;
+}
+.recipe-photo-expand:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
+.photo-viewer .recipe-photo-full {
+  display: block; width: 100%; height: 100%; object-fit: contain;
+  user-select: none; -webkit-user-select: none;
+}
+/* Compact left image and text at right are aligned, leaving room for the ingredients. */
+.recipe-book .rb-hero.rb-poster-detail {
+  display: grid; grid-template-columns: minmax(88px, 33%) minmax(0, 1fr);
+  align-items: center; padding: 13px; gap: 13px;
+}
+.recipe-book .rb-poster-detail .rb-hero-copy { min-width: 0; padding: 0; }
+.recipe-book .rb-poster-detail h1 { font-size: clamp(18px, 5vw, 25px); line-height: 1.17; margin: 7px 0 8px; overflow-wrap: anywhere; }
+.recipe-book .rb-poster-detail .rb-detail-meta { gap: 7px 10px; }
+.recipe-book .rb-poster-detail .rb-kicker { font-size: 9px; }
+.recipe-book .rb-poster-detail .rb-time { font-size: 11px; }
+.plan-recipe .plan-recipe-header {
+  display: grid; grid-template-columns: minmax(90px, 32%) minmax(0,1fr);
+  align-items: center; gap: 13px; margin: 0 0 12px; padding-right: 23px;
+}
+.plan-recipe .plan-recipe-header h2 { font-size: clamp(18px, 5vw, 24px); margin: 5px 0 0; overflow-wrap: anywhere; }
+.plan-recipe .plan-recipe-header .sub { margin-top: 5px; }
+@media (max-width: 340px) {
+  .recipe-book .rb-hero.rb-poster-detail { padding: 11px; gap: 10px; }
+  .plan-recipe .plan-recipe-header { gap: 10px; padding-right: 16px; }
+}
+/* Cookbook's generic button font must not shrink the native overlay's close glyph. */
+.recipe-photo-preview .photo-viewer .photo-viewer-close {
+  display: grid; place-items: center; font: 400 26px/1 system-ui, sans-serif; color: #fff;
+}

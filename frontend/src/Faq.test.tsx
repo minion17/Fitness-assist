@@ -1,9 +1,9 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import Faq from './Faq'
 import * as tg from './telegram'
 
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {cleanup();vi.restoreAllMocks()})
 
 test('FAQ page: topics filter the questions, search narrows them, a tap shows the answer', async () => {
   vi.spyOn(tg, 'api').mockResolvedValue({
@@ -48,4 +48,16 @@ test('habit change entry opens the specific educational topic and a verified sou
   expect(screen.queryByText('Сколько спать?')).toBeNull()
   fireEvent.click(screen.getByText('Хочу бросить курить. С чего начать?'))
   expect(screen.getByRole('link',{name:'ВОЗ, 2024'}).getAttribute('href')).toBe('https://www.who.int/publications/i/item/9789240096431')
+})
+
+
+test('deep link opens exactly the requested FAQ answer and leaves other answers collapsed',async()=>{
+ vi.spyOn(tg,'api').mockResolvedValue({topics:[{id:'gym',title:'Тренировки'}],items:[{id:220,topic:'gym',q:'Нужно ли тренироваться до отказа?',a:'Нет.'},{id:510,topic:'gym',q:'Как заниматься и прогрессировать?',a:'Начни с разминки.'}]})
+ const back=vi.fn()
+ render(<Faq onBack={back} initialTopic="gym" initialQuestionId={510}/>)
+ expect(await screen.findByText('Начни с разминки.')).toBeTruthy()
+ expect(screen.getByRole('button',{name:'Как заниматься и прогрессировать?'})).toHaveProperty('ariaExpanded','true')
+ expect(screen.getByRole('button',{name:'Нужно ли тренироваться до отказа?'})).toHaveProperty('ariaExpanded','false')
+ fireEvent.click(screen.getByRole('button',{name:/Назад/}))
+ expect(back).toHaveBeenCalledOnce()
 })

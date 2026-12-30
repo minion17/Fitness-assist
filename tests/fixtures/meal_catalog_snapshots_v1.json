@@ -1,0 +1,1128 @@
+[
+  {
+    "input": {
+      "calories": 1450,
+      "macros": {
+        "protein_g": 90,
+        "fat_g": 50,
+        "carbs_g": 160
+      },
+      "days": 1,
+      "dietary": "omnivore",
+      "shop": "magnit",
+      "selectedMeals": [
+        "breakfast",
+        "lunch",
+        "dinner"
+      ],
+      "allergies": "арахис",
+      "liked": "рис",
+      "disliked": "гречка",
+      "cookingMode": "daily",
+      "batchDays": 2,
+      "budget": 2500,
+      "persons": 4,
+      "children": 2,
+      "sharedMeals": [
+        "dinner"
+      ],
+      "quick": false
+    },
+    "plan": {
+      "days": [
+        {
+          "day": 1,
+          "meals": [
+            {
+              "id": "tofu-scramble",
+              "name": "Скрэмбл из тофу с помидорами и тостом",
+              "instructions": "1. Мелко нарежь лук и обжарь на масле 3 минуты. 2. Раскроши тофу руками прямо в сковороду, добавь нарезанные помидоры, соль и щепотку куркумы, если есть. 3. Готовь 5 минут, помешивая, и подай с подсушенным хлебом.",
+              "meal": "breakfast",
+              "tags": [
+                "tofu",
+                "soy",
+                "legumes",
+                "tomato",
+                "onion",
+                "oil",
+                "bread",
+                "gluten",
+                "wheat"
+              ],
+              "ingredients": [
+                {
+                  "product": "Тофу",
+                  "productId": "tofu",
+                  "grams": 237
+                },
+                {
+                  "product": "Помидор",
+                  "productId": "tomato",
+                  "grams": 120
+                },
+                {
+                  "product": "Лук репчатый",
+                  "productId": "onion",
+                  "grams": 30
+                },
+                {
+                  "product": "Масло оливковое",
+                  "productId": "oil",
+                  "grams": 7
+                },
+                {
+                  "product": "Хлеб пшеничный (ломтик)",
+                  "productId": "bread",
+                  "grams": 62
+                }
+              ],
+              "nutrition": {
+                "kcal": 434,
+                "protein_g": 28,
+                "fat_g": 18,
+                "carbs_g": 44
+              },
+              "minutes": 15,
+              "portions": 1,
+              "costRub": 179.26
+            },
+            {
+              "id": "lentil-tofu",
+              "name": "Красная чечевица с тофу и морковью",
+              "instructions": "1. Промой чечевицу и свари в подсоленной воде 15 минут до мягкости. 2. Обжарь на масле лук и тёртую морковь, добавь тофу кубиками и подрумянь 5 минут. 3. Смешай с чечевицей и прогрей ещё 2 минуты.",
+              "meal": "lunch",
+              "tags": [
+                "lentils",
+                "legumes",
+                "tofu",
+                "soy",
+                "rawCarrot",
+                "carrot",
+                "onion",
+                "oil"
+              ],
+              "ingredients": [
+                {
+                  "product": "Чечевица красная",
+                  "productId": "lentils",
+                  "grams": 85
+                },
+                {
+                  "product": "Тофу",
+                  "productId": "tofu",
+                  "grams": 181
+                },
+                {
+                  "product": "Морковь",
+                  "productId": "rawCarrot",
+                  "grams": 100
+                },
+                {
+                  "product": "Лук репчатый",
+                  "productId": "onion",
+                  "grams": 40
+                },
+                {
+                  "product": "Масло оливковое",
+                  "productId": "oil",
+                  "grams": 11
+                }
+              ],
+              "nutrition": {
+                "kcal": 555,
+                "protein_g": 39,
+                "fat_g": 20,
+                "carbs_g": 61
+              },
+              "minutes": 30,
+              "portions": 1,
+              "costRub": 138.73
+            },
+            {
+              "id": "lentil-soup",
+              "name": "Томатный суп-пюре из красной чечевицы с гренками",
+              "instructions": "1. Нарежь лук и морковь, прогрей в кастрюле на масле. Добавь томатную пасту и перемешай. 2. Промой сухую чечевицу, всыпь к овощам и влей воду примерно вчетверо больше объёма крупы. Вари 15–20 минут до мягкости. 3. Измельчи блендером, добавь воды до желаемой густоты. Хлеб нарежь и подрумянь на сухой сковороде. Подавай гренки отдельно.",
+              "meal": "dinner",
+              "tags": [
+                "lentils",
+                "legumes",
+                "rawCarrot",
+                "carrot",
+                "onion",
+                "tomatoPaste",
+                "tomato",
+                "oil",
+                "bread",
+                "gluten",
+                "wheat"
+              ],
+              "ingredients": [
+                {
+                  "product": "Чечевица красная",
+                  "productId": "lentils",
+                  "grams": 71
+                },
+                {
+                  "product": "Морковь",
+                  "productId": "rawCarrot",
+                  "grams": 60
+                },
+                {
+                  "product": "Лук репчатый",
+                  "productId": "onion",
+                  "grams": 45
+                },
+                {
+                  "product": "Томатная паста",
+                  "productId": "tomatoPaste",
+                  "grams": 20
+                },
+                {
+                  "product": "Масло оливковое",
+                  "productId": "oil",
+                  "grams": 8
+                },
+                {
+                  "product": "Хлеб пшеничный (ломтик)",
+                  "productId": "bread",
+                  "grams": 46
+                }
+              ],
+              "nutrition": {
+                "kcal": 460,
+                "protein_g": 23,
+                "fat_g": 10,
+                "carbs_g": 72
+              },
+              "minutes": 35,
+              "portions": 3.2,
+              "costRub": 48.46,
+              "children": 2
+            }
+          ],
+          "totals": {
+            "kcal": 1449,
+            "protein_g": 90,
+            "fat_g": 48,
+            "carbs_g": 177
+          }
+        }
+      ],
+      "shopping": [
+        {
+          "productId": "bread",
+          "product": "Батон или хлеб пшеничный",
+          "grams": 210,
+          "packGrams": 350,
+          "packs": 1,
+          "costRub": 80
+        },
+        {
+          "productId": "onion",
+          "product": "Лук репчатый",
+          "grams": 214,
+          "packGrams": 1000,
+          "packs": 1,
+          "costRub": 50
+        },
+        {
+          "productId": "oil",
+          "product": "Масло оливковое",
+          "grams": 44,
+          "packGrams": 745,
+          "packs": 1,
+          "costRub": 220
+        },
+        {
+          "productId": "rawCarrot",
+          "product": "Морковь",
+          "grams": 292,
+          "packGrams": 1000,
+          "packs": 1,
+          "costRub": 70
+        },
+        {
+          "productId": "tomato",
+          "product": "Помидор",
+          "grams": 120,
+          "packGrams": 1000,
+          "packs": 1,
+          "costRub": 240
+        },
+        {
+          "productId": "tomatoPaste",
+          "product": "Томатная паста",
+          "grams": 64,
+          "packGrams": 270,
+          "packs": 1,
+          "costRub": 110
+        },
+        {
+          "productId": "tofu",
+          "product": "Тофу",
+          "grams": 418,
+          "packGrams": 250,
+          "packs": 2,
+          "costRub": 280
+        },
+        {
+          "productId": "lentils",
+          "product": "Чечевица красная",
+          "grams": 313,
+          "packGrams": 450,
+          "packs": 1,
+          "costRub": 133
+        }
+      ],
+      "warnings": [
+        "При аллергии исключены готовые продукты с непроверенным составом. Проверяй состав и следы аллергенов на упаковке остальных продуктов; это не гарантия безопасности.",
+        "Подобранная корзина превышает бюджет на 825.86 ₽. Учтены целые упаковки на выбранный срок."
+      ],
+      "quality": {
+        "status": "best_effort",
+        "energyDays": 0,
+        "macroDays": 0,
+        "averageMacroMisses": 0,
+        "budget": "estimated_over"
+      },
+      "budgetRub": 357.14,
+      "basketCostRub": 1183,
+      "portionCostRub": 473.06,
+      "costBasis": "whole-pack",
+      "catalogVersion": "2026-12-27-v1",
+      "persons": 4,
+      "sharedMeals": [
+        "dinner"
+      ]
+    }
+  },
+  {
+    "input": {
+      "calories": 1450,
+      "macros": {
+        "protein_g": 90,
+        "fat_g": 50,
+        "carbs_g": 160
+      },
+      "days": 3,
+      "dietary": "vegan",
+      "shop": "vkusvill",
+      "selectedMeals": [
+        "breakfast",
+        "lunch",
+        "dinner"
+      ],
+      "allergies": "глютен",
+      "liked": "",
+      "disliked": "",
+      "cookingMode": "batch",
+      "batchDays": 2,
+      "budget": null,
+      "persons": 1,
+      "children": 0,
+      "sharedMeals": [],
+      "quick": false
+    },
+    "plan": {
+      "days": [
+        {
+          "day": 1,
+          "meals": [
+            {
+              "id": "chia-soy-apricot",
+              "name": "Чиа-пудинг на соевом молоке с курагой",
+              "instructions": "1. Смешай чиа с соевым молоком, через 5 минут перемешай. 2. Убери в холодильник на ночь. 3. Утром добавь нарезанную курагу.",
+              "meal": "breakfast",
+              "tags": [
+                "chia",
+                "soyMilk",
+                "soy",
+                "driedApricot",
+                "apricot"
+              ],
+              "ingredients": [
+                {
+                  "product": "Семена чиа",
+                  "productId": "chia",
+                  "grams": 42
+                },
+                {
+                  "product": "Молоко соевое",
+                  "productId": "soyMilk",
+                  "grams": 277
+                },
+                {
+                  "product": "Курага",
+                  "productId": "driedApricot",
+                  "grams": 32
+                }
+              ],
+              "nutrition": {
+                "kcal": 431,
+                "protein_g": 17,
+                "fat_g": 18,
+                "carbs_g": 55
+              },
+              "minutes": 5,
+              "portions": 1,
+              "costRub": 107.39
+            },
+            {
+              "id": "lentil-tofu",
+              "name": "Красная чечевица с тофу и морковью",
+              "instructions": "1. Промой чечевицу и свари в подсоленной воде 15 минут до мягкости. 2. Обжарь на масле лук и тёртую морковь, добавь тофу кубиками и подрумянь 5 минут. 3. Смешай с чечевицей и прогрей ещё 2 минуты.",
+              "meal": "lunch",
+              "tags": [
+                "lentils",
+                "legumes",
+                "tofu",
+                "soy",
+                "rawCarrot",
+                "carrot",
+                "onion",
+                "oil"
+              ],
+              "ingredients": [
+                {
+                  "product": "Чечевица красная",
+                  "productId": "lentils",
+                  "grams": 85
+                },
+                {
+                  "product": "Тофу",
+                  "productId": "tofu",
+                  "grams": 181
+                },
+                {
+                  "product": "Морковь",
+                  "productId": "rawCarrot",
+                  "grams": 100
+                },
+                {
+                  "product": "Лук репчатый",
+                  "productId": "onion",
+                  "grams": 40
+                },
+                {
+                  "product": "Масло оливковое",
+                  "productId": "oil",
+                  "grams": 10
+                }
+              ],
+              "nutrition": {
+                "kcal": 546,
+                "protein_g": 39,
+                "fat_g": 19,
+                "carbs_g": 61
+              },
+              "minutes": 30,
+              "portions": 1,
+              "costRub": 162
+            },
+            {
+              "id": "mung-tofu",
+              "name": "Маш с тофу и овощами",
+              "instructions": "1. Промой маш и свари в подсоленной воде 25–30 минут до мягкости. 2. Обжарь на масле лук и тёртую морковь, добавь тофу кубиками и подрумянь 5 минут. 3. Смешай с машем и прогрей ещё 2 минуты.",
+              "meal": "dinner",
+              "tags": [
+                "mung",
+                "legumes",
+                "tofu",
+                "soy",
+                "rawCarrot",
+                "carrot",
+                "onion",
+                "oil"
+              ],
+              "ingredients": [
+                {
+                  "product": "Маш",
+                  "productId": "mung",
+                  "grams": 62
+                },
+                {
+                  "product": "Тофу",
+                  "productId": "tofu",
+                  "grams": 193
+                },
+                {
+                  "product": "Морковь",
+                  "productId": "rawCarrot",
+                  "grams": 80
+                },
+                {
+                  "product": "Лук репчатый",
+                  "productId": "onion",
+                  "grams": 40
+                },
+                {
+                  "product": "Масло оливковое",
+                  "productId": "oil",
+                  "grams": 7
+                }
+              ],
+              "nutrition": {
+                "kcal": 470,
+                "protein_g": 34,
+                "fat_g": 16,
+                "carbs_g": 53
+              },
+              "minutes": 35,
+              "portions": 1,
+              "costRub": 172.87
+            }
+          ],
+          "totals": {
+            "kcal": 1447,
+            "protein_g": 90,
+            "fat_g": 53,
+            "carbs_g": 169
+          }
+        },
+        {
+          "day": 2,
+          "meals": [
+            {
+              "id": "buckwheat-mushrooms-onion",
+              "name": "Гречка с грибами и луком",
+              "instructions": "1. Отвари гречку. 2. Обжарь грибы с луком на масле 7 минут. 3. Смешай с гречкой, посоли. Можно приготовить с вечера.",
+              "meal": "breakfast",
+              "tags": [
+                "buckwheat",
+                "mushrooms",
+                "mushroom",
+                "onion",
+                "oil"
+              ],
+              "ingredients": [
+                {
+                  "product": "Гречка",
+                  "productId": "buckwheat",
+                  "grams": 96
+                },
+                {
+                  "product": "Шампиньоны",
+                  "productId": "mushrooms",
+                  "grams": 160
+                },
+                {
+                  "product": "Лук репчатый",
+                  "productId": "onion",
+                  "grams": 30
+                },
+                {
+                  "product": "Масло оливковое",
+                  "productId": "oil",
+                  "grams": 10
+                }
+              ],
+              "nutrition": {
+                "kcal": 437,
+                "protein_g": 17,
+                "fat_g": 14,
+                "carbs_g": 67
+              },
+              "minutes": 20,
+              "portions": 1,
+              "costRub": 82.13
+            },
+            {
+              "id": "lentil-tofu",
+              "name": "Красная чечевица с тофу и морковью",
+              "instructions": "1. Промой чечевицу и свари в подсоленной воде 15 минут до мягкости. 2. Обжарь на масле лук и тёртую морковь, добавь тофу кубиками и подрумянь 5 минут. 3. Смешай с чечевицей и прогрей ещё 2 минуты.",
+              "meal": "lunch",
+              "tags": [
+                "lentils",
+                "legumes",
+                "tofu",
+                "soy",
+                "rawCarrot",
+                "carrot",
+                "onion",
+                "oil"
+              ],
+              "ingredients": [
+                {
+                  "product": "Чечевица красная",
+                  "productId": "lentils",
+                  "grams": 85
+                },
+                {
+                  "product": "Тофу",
+                  "productId": "tofu",
+                  "grams": 181
+                },
+                {
+                  "product": "Морковь",
+                  "productId": "rawCarrot",
+                  "grams": 100
+                },
+                {
+                  "product": "Лук репчатый",
+                  "productId": "onion",
+                  "grams": 40
+                },
+                {
+                  "product": "Масло оливковое",
+                  "productId": "oil",
+                  "grams": 10
+                }
+              ],
+              "nutrition": {
+                "kcal": 546,
+                "protein_g": 39,
+                "fat_g": 19,
+                "carbs_g": 61
+              },
+              "minutes": 30,
+              "portions": 1,
+              "costRub": 162,
+              "repeat": true
+            },
+            {
+              "id": "mung-tofu",
+              "name": "Маш с тофу и овощами",
+              "instructions": "1. Промой маш и свари в подсоленной воде 25–30 минут до мягкости. 2. Обжарь на масле лук и тёртую морковь, добавь тофу кубиками и подрумянь 5 минут. 3. Смешай с машем и прогрей ещё 2 минуты.",
+              "meal": "dinner",
+              "tags": [
+                "mung",
+                "legumes",
+                "tofu",
+                "soy",
+                "rawCarrot",
+                "carrot",
+                "onion",
+                "oil"
+              ],
+              "ingredients": [
+                {
+                  "product": "Маш",
+                  "productId": "mung",
+                  "grams": 62
+                },
+                {
+                  "product": "Тофу",
+                  "productId": "tofu",
+                  "grams": 193
+                },
+                {
+                  "product": "Морковь",
+                  "productId": "rawCarrot",
+                  "grams": 80
+                },
+                {
+                  "product": "Лук репчатый",
+                  "productId": "onion",
+                  "grams": 40
+                },
+                {
+                  "product": "Масло оливковое",
+                  "productId": "oil",
+                  "grams": 7
+                }
+              ],
+              "nutrition": {
+                "kcal": 470,
+                "protein_g": 34,
+                "fat_g": 16,
+                "carbs_g": 53
+              },
+              "minutes": 35,
+              "portions": 1,
+              "costRub": 172.87,
+              "repeat": true
+            }
+          ],
+          "totals": {
+            "kcal": 1453,
+            "protein_g": 90,
+            "fat_g": 49,
+            "carbs_g": 181
+          }
+        },
+        {
+          "day": 3,
+          "meals": [
+            {
+              "id": "chia-soy-apricot",
+              "name": "Чиа-пудинг на соевом молоке с курагой",
+              "instructions": "1. Смешай чиа с соевым молоком, через 5 минут перемешай. 2. Убери в холодильник на ночь. 3. Утром добавь нарезанную курагу.",
+              "meal": "breakfast",
+              "tags": [
+                "chia",
+                "soyMilk",
+                "soy",
+                "driedApricot",
+                "apricot"
+              ],
+              "ingredients": [
+                {
+                  "product": "Семена чиа",
+                  "productId": "chia",
+                  "grams": 36
+                },
+                {
+                  "product": "Молоко соевое",
+                  "productId": "soyMilk",
+                  "grams": 277
+                },
+                {
+                  "product": "Курага",
+                  "productId": "driedApricot",
+                  "grams": 20
+                }
+              ],
+              "nutrition": {
+                "kcal": 373,
+                "protein_g": 16,
+                "fat_g": 16,
+                "carbs_g": 45
+              },
+              "minutes": 5,
+              "portions": 1,
+              "costRub": 92.09
+            },
+            {
+              "id": "tofu-buckwheat",
+              "name": "Тофу с гречкой и брокколи",
+              "instructions": "1. Отвесь сухую гречку и свари на воде по инструкции на упаковке. 2. Тофу промокни салфеткой, нарежь кубиками и обжарь на масле с рубленым чесноком до корочки. 3. Приготовь брокколи на пару и подай всё вместе.",
+              "meal": "lunch",
+              "tags": [
+                "tofu",
+                "soy",
+                "legumes",
+                "buckwheat",
+                "broccoli",
+                "oil",
+                "garlic"
+              ],
+              "ingredients": [
+                {
+                  "product": "Тофу",
+                  "productId": "tofu",
+                  "grams": 347
+                },
+                {
+                  "product": "Гречка",
+                  "productId": "buckwheat",
+                  "grams": 64
+                },
+                {
+                  "product": "Капуста брокколи на пару",
+                  "productId": "broccoli",
+                  "grams": 150
+                },
+                {
+                  "product": "Масло оливковое",
+                  "productId": "oil",
+                  "grams": 9
+                },
+                {
+                  "product": "Чеснок",
+                  "productId": "garlic",
+                  "grams": 4
+                }
+              ],
+              "nutrition": {
+                "kcal": 610,
+                "protein_g": 43,
+                "fat_g": 26,
+                "carbs_g": 60
+              },
+              "minutes": 25,
+              "portions": 1,
+              "costRub": 340.39
+            },
+            {
+              "id": "white-bean-soup",
+              "name": "Суп с белой фасолью и овощами",
+              "instructions": "1. Замочи фасоль на ночь и отвари 1 час. 2. Обжарь лук и морковь, добавь помидоры. 3. Сложи всё в кастрюлю с 700 мл воды и картофелем, вари 20 минут. Без молочного.",
+              "meal": "dinner",
+              "tags": [
+                "whiteBeans",
+                "legumes",
+                "greenBeans",
+                "rawCarrot",
+                "carrot",
+                "tomato",
+                "onion",
+                "rawPotato",
+                "potato",
+                "oil"
+              ],
+              "ingredients": [
+                {
+                  "product": "Фасоль белая (сухая)",
+                  "productId": "whiteBeans",
+                  "grams": 75
+                },
+                {
+                  "product": "Морковь",
+                  "productId": "rawCarrot",
+                  "grams": 50
+                },
+                {
+                  "product": "Помидор",
+                  "productId": "tomato",
+                  "grams": 120
+                },
+                {
+                  "product": "Лук репчатый",
+                  "productId": "onion",
+                  "grams": 30
+                },
+                {
+                  "product": "Картофель",
+                  "productId": "rawPotato",
+                  "grams": 121
+                },
+                {
+                  "product": "Масло оливковое",
+                  "productId": "oil",
+                  "grams": 8
+                }
+              ],
+              "nutrition": {
+                "kcal": 467,
+                "protein_g": 22,
+                "fat_g": 9,
+                "carbs_g": 75
+              },
+              "minutes": 90,
+              "portions": 1,
+              "costRub": 75.44
+            }
+          ],
+          "totals": {
+            "kcal": 1450,
+            "protein_g": 81,
+            "fat_g": 51,
+            "carbs_g": 180
+          }
+        }
+      ],
+      "shopping": [
+        {
+          "productId": "rawBroccoli",
+          "product": "Брокколи",
+          "grams": 150,
+          "packGrams": 400,
+          "packs": 1,
+          "costRub": 235
+        },
+        {
+          "productId": "buckwheat",
+          "product": "Гречка",
+          "grams": 160,
+          "packGrams": 900,
+          "packs": 1,
+          "costRub": 93
+        },
+        {
+          "productId": "rawPotato",
+          "product": "Картофель",
+          "grams": 121,
+          "packGrams": 1000,
+          "packs": 1,
+          "costRub": 54
+        },
+        {
+          "productId": "driedApricot",
+          "product": "Курага",
+          "grams": 52,
+          "packGrams": 200,
+          "packs": 1,
+          "costRub": 180
+        },
+        {
+          "productId": "onion",
+          "product": "Лук репчатый",
+          "grams": 220,
+          "packGrams": 1000,
+          "packs": 1,
+          "costRub": 62
+        },
+        {
+          "productId": "oil",
+          "product": "Масло оливковое",
+          "grams": 61,
+          "packGrams": 920,
+          "packs": 1,
+          "costRub": 216
+        },
+        {
+          "productId": "mung",
+          "product": "Маш",
+          "grams": 124,
+          "packGrams": 400,
+          "packs": 1,
+          "costRub": 200
+        },
+        {
+          "productId": "soyMilk",
+          "product": "Молоко соевое",
+          "grams": 554,
+          "packGrams": 1000,
+          "packs": 1,
+          "costRub": 170
+        },
+        {
+          "productId": "rawCarrot",
+          "product": "Морковь",
+          "grams": 410,
+          "packGrams": 1000,
+          "packs": 1,
+          "costRub": 62
+        },
+        {
+          "productId": "tomato",
+          "product": "Помидор",
+          "grams": 120,
+          "packGrams": 1000,
+          "packs": 1,
+          "costRub": 295
+        },
+        {
+          "productId": "chia",
+          "product": "Семена чиа",
+          "grams": 78,
+          "packGrams": 200,
+          "packs": 1,
+          "costRub": 150
+        },
+        {
+          "productId": "tofu",
+          "product": "Тофу",
+          "grams": 1095,
+          "packGrams": 250,
+          "packs": 5,
+          "costRub": 860
+        },
+        {
+          "productId": "whiteBeans",
+          "product": "Фасоль белая сухая",
+          "grams": 75,
+          "packGrams": 450,
+          "packs": 1,
+          "costRub": 160
+        },
+        {
+          "productId": "garlic",
+          "product": "Чеснок",
+          "grams": 4,
+          "packGrams": 100,
+          "packs": 1,
+          "costRub": 120
+        },
+        {
+          "productId": "lentils",
+          "product": "Чечевица красная",
+          "grams": 170,
+          "packGrams": 450,
+          "packs": 1,
+          "costRub": 140
+        },
+        {
+          "productId": "mushrooms",
+          "product": "Шампиньоны",
+          "grams": 160,
+          "packGrams": 400,
+          "packs": 1,
+          "costRub": 170
+        }
+      ],
+      "warnings": [
+        "При аллергии исключены готовые продукты с непроверенным составом. Проверяй состав и следы аллергенов на упаковке остальных продуктов; это не гарантия безопасности."
+      ],
+      "quality": {
+        "status": "within_targets",
+        "energyDays": 0,
+        "macroDays": 0,
+        "averageMacroMisses": 0,
+        "budget": "not_set"
+      },
+      "budgetRub": null,
+      "basketCostRub": 3167,
+      "portionCostRub": 1367.18,
+      "costBasis": "whole-pack",
+      "catalogVersion": "2026-12-27-v1",
+      "persons": 1,
+      "sharedMeals": []
+    }
+  },
+  {
+    "input": {
+      "calories": 3350,
+      "macros": {
+        "protein_g": 185,
+        "fat_g": 95,
+        "carbs_g": 439
+      },
+      "days": 1,
+      "dietary": "omnivore",
+      "shop": "magnit",
+      "selectedMeals": [
+        "dinner"
+      ],
+      "allergies": "",
+      "liked": "",
+      "disliked": "гречка",
+      "cookingMode": "daily",
+      "batchDays": 2,
+      "budget": 2500,
+      "persons": 4,
+      "children": 2,
+      "sharedMeals": [
+        "dinner"
+      ],
+      "quick": false
+    },
+    "plan": {
+      "days": [
+        {
+          "day": 1,
+          "meals": [
+            {
+              "id": "pea-soup",
+              "name": "Густой гороховый суп с сухариками",
+              "instructions": "1. Промой сухой горох и при необходимости замочи по инструкции на упаковке. Залей свежей водой и вари почти до мягкости. 2. Обжарь нарезанные лук и морковь на масле. Добавь их в суп вместе с кубиками картофеля и вари ещё около 15 минут. 3. Слегка разомни горох прямо в кастрюле. Нарежь хлеб кубиками, подсуши до хруста и положи в тарелку перед подачей.",
+              "meal": "dinner",
+              "tags": [
+                "peas",
+                "legumes",
+                "rawPotato",
+                "potato",
+                "rawCarrot",
+                "carrot",
+                "onion",
+                "oil",
+                "bread",
+                "gluten",
+                "wheat"
+              ],
+              "ingredients": [
+                {
+                  "product": "Горох сухой",
+                  "productId": "peas",
+                  "grams": 146
+                },
+                {
+                  "product": "Картофель",
+                  "productId": "rawPotato",
+                  "grams": 111
+                },
+                {
+                  "product": "Морковь",
+                  "productId": "rawCarrot",
+                  "grams": 50
+                },
+                {
+                  "product": "Лук репчатый",
+                  "productId": "onion",
+                  "grams": 40
+                },
+                {
+                  "product": "Масло оливковое",
+                  "productId": "oil",
+                  "grams": 25
+                },
+                {
+                  "product": "Хлеб пшеничный (ломтик)",
+                  "productId": "bread",
+                  "grams": 92
+                }
+              ],
+              "nutrition": {
+                "kcal": 1079,
+                "protein_g": 46,
+                "fat_g": 28,
+                "carbs_g": 163
+              },
+              "minutes": 70,
+              "portions": 3.2,
+              "costRub": 45.3,
+              "children": 2
+            }
+          ],
+          "totals": {
+            "kcal": 1079,
+            "protein_g": 46,
+            "fat_g": 28,
+            "carbs_g": 163
+          }
+        }
+      ],
+      "shopping": [
+        {
+          "productId": "bread",
+          "product": "Батон или хлеб пшеничный",
+          "grams": 295,
+          "packGrams": 350,
+          "packs": 1,
+          "costRub": 80
+        },
+        {
+          "productId": "peas",
+          "product": "Горох сухой",
+          "grams": 468,
+          "packGrams": 800,
+          "packs": 1,
+          "costRub": 32
+        },
+        {
+          "productId": "rawPotato",
+          "product": "Картофель",
+          "grams": 356,
+          "packGrams": 2000,
+          "packs": 1,
+          "costRub": 100
+        },
+        {
+          "productId": "onion",
+          "product": "Лук репчатый",
+          "grams": 128,
+          "packGrams": 1000,
+          "packs": 1,
+          "costRub": 50
+        },
+        {
+          "productId": "oil",
+          "product": "Масло оливковое",
+          "grams": 80,
+          "packGrams": 745,
+          "packs": 1,
+          "costRub": 220
+        },
+        {
+          "productId": "rawCarrot",
+          "product": "Морковь",
+          "grams": 160,
+          "packGrams": 1000,
+          "packs": 1,
+          "costRub": 70
+        }
+      ],
+      "warnings": [
+        "Подобранная корзина превышает бюджет на 194.86 ₽. Учтены целые упаковки на выбранный срок.",
+        "Белка в среднем на 22% меньше ориентира.",
+        "Углеводов в среднем на 16% больше ориентира."
+      ],
+      "quality": {
+        "status": "best_effort",
+        "energyDays": 0,
+        "macroDays": 0,
+        "averageMacroMisses": 2,
+        "budget": "estimated_over"
+      },
+      "budgetRub": 357.14,
+      "basketCostRub": 552,
+      "portionCostRub": 144.96,
+      "costBasis": "whole-pack",
+      "catalogVersion": "2026-12-27-v1",
+      "persons": 4,
+      "sharedMeals": [
+        "dinner"
+      ]
+    }
+  }
+]

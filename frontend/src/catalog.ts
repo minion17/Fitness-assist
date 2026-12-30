@@ -69,7 +69,14 @@ const variants = (word: string): string[] => {
   return [...new Set([word, ...(identity.get(word) ?? []), ...(synonyms[word] ?? []), ...(mapped ? [mapped, ...(synonyms[mapped] ?? [])] : [])])]
 }
 const escape = (word: string) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-const queryWords = (text: string) => norm(text).replace(/\bcottage\s+cheese\b/g, 'творог').match(/без добавленного сахара|без сахара|[a-zа-я]+(?:-[a-zа-я0-9]+)*|\d+(?:[.,]\d+)?%?/g) ?? []
+const queryAliases = terms.identity.flatMap(group => group.slice(1).filter(alias => alias.includes(' ') || alias.includes('&') || /^\d+[a-zа-я]/.test(alias)).map(alias => [alias, group[0]] as const)).sort((a,b) => b[0].length-a[0].length)
+const queryWords = (text: string) => {
+  let query = norm(text).replace(/\bcottage\s+cheese\b/g, 'творог').replace(/\s*&\s*/g, ' & ')
+  for (const [alias, canonical] of queryAliases) {
+    query = query.replace(new RegExp(`(^|[^a-zа-я0-9])${escape(alias).replaceAll(' ', '\\s+')}(?=$|[^a-zа-я0-9])`, 'g'), (_match, prefix) => prefix + canonical)
+  }
+  return query.match(/без добавленного сахара|без сахара|[a-zа-я]+(?:-[a-zа-я0-9]+)*|\d+(?:[.,]\d+)?%?/g) ?? []
+}
 const boundary = '[^0-9a-zа-я]'
 const hit = (q: string, name: string, whole = false, start = false) => {
   const body = escape(q)

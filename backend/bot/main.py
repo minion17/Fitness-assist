@@ -27,8 +27,8 @@ from backend.api.account import delete_account
 from backend.api.habits import tick_from_bot
 from backend.api.social import USERNAME_FILE, befriend, name
 from backend.bot import admin, cards, chat, consent, daycard, groups, habits, icons, keyboard as quick_keyboard, moved, outbox, posters, profile, progress, reminders, sleep, stickers, supplements, tidy, todo
-from backend.core import alerts, speech
-from backend.database.db import SessionLocal
+from backend.core import alerts, sealed, speech
+from backend.database.db import SessionLocal, engine
 from backend.database.models import ReminderSent, User
 from backend.core.config import Settings, settings
 
@@ -42,7 +42,7 @@ WELCOME = (  # the card above already says what the bot does: the caption only g
 UNFINISHED = "Привет, {name}! 👋\n\nАнкета не закончена. Две минуты, и будут готовы твои ориентиры по питанию и тренировкам."
 COMMANDS = [("today", "Сегодня: калории, вода, тренировка"), ("eat", "Что поесть сейчас"), ("workout", "Тренировка на сегодня"),
             ("progress", "Прогресс за неделю и месяц"), ("streak", "Серия дней"),
-            ("habits", "Отметить привычки"), ("sleep", "Сон: записать и посмотреть неделю"), ("vitamins", "БАДы: список и отметки"), ("water", "+250 мл воды"), ("fast", "Интервальное голодание"), ("month", "Челлендж месяца"), ("group", "Рейтинг в чате друзей"), ("weight", "Записать вес"), ("faq", "Частые вопросы"), ("stickers", "Стикеры с Нексом"), ("help", "Что я умею")]
+            ("habits", "Отметить привычки"), ("sleep", "Сон: записать и посмотреть неделю"), ("vitamins", "БАДы: список и отметки"), ("water", "+250 мл воды"), ("fast", "Интервальное голодание"), ("month", "Челлендж месяца"), ("group", "Рейтинг в чате друзей"), ("weight", "Записать вес"), ("faq", "Частые вопросы"), ("stickers", "Стикеры с Нексом"), ("help", "Что я умею"), ("paysupport", "Поддержка оплаты")]
 
 
 def clean_name(first_name: str | None) -> str:
@@ -83,6 +83,9 @@ async def welcome_preview(message: Message) -> None:
 async def welcome(message: Message, command: CommandObject | None, as_new: bool = False) -> None:
     """New user: what the bot does and the questionnaire. Questionnaire not finished: a nudge to finish it.
     Has a plan: their actual day (calories, water, streak, today's workout)."""
+    if message.from_user and await consent.missing(message.from_user.id):
+        await consent.ask(message.bot, message.chat.id)
+        return
     url = current_webapp_url()
     friend = None
     if message.from_user and command and command.args and command.args.startswith("f"):  # invite link t.me/<bot>?start=f<code>
@@ -281,9 +284,19 @@ async def timing(handler, event, data):
 
 
 async def main() -> None:
+    from backend.api import legal
+    from backend.bot import star_billing
+    from backend.core import stars_transport
+    stars_transport.check_startup()
+    legal.check_startup()
     logging.basicConfig(level=logging.INFO)
     if not settings.bot_token:
         raise SystemExit("BOT_TOKEN не задан в .env")
+    sealed.check_startup()
+    # The API initializes/migrates the database. Refuse to handle messages if
+    # a valid-format replacement key cannot decrypt existing health records.
+    async with engine.connect() as conn:
+        await sealed.check_existing_key(conn)
     if not settings.webapp_url.startswith("https://"):
         log.warning("WEBAPP_URL не HTTPS — Telegram не откроет Mini App")
     dp = Dispatcher()
@@ -293,6 +306,7 @@ async def main() -> None:
     dp.message.outer_middleware(quick_keyboard.middleware)
     dp.message.outer_middleware(tidy.middleware)
     dp.callback_query.outer_middleware(tidy.middleware)
+    dp.include_router(star_billing.build_router())
     dp.include_router(groups.router)  # group chats only
     dp.include_router(router)
     dp.include_router(consent.router)
@@ -304,7 +318,7 @@ async def main() -> None:
     dp.include_router(todo.router)
     dp.include_router(chat.router)  # last: it takes any other text as food
     # Optional proxy for networks where api.telegram.org is blocked (http:// or socks5://).
-    session = AiohttpSession(proxy=settings.bot_proxy) if settings.bot_proxy else None
+    session = star_billing.bot_session()
     bot = Bot(settings.bot_token, session=session)
     bot.session.middleware(tidy.Answers())
     bot.session.middleware(icons.Polish())  # every keyboard: stock emoji off the labels, our icons on (see icons.py)
@@ -314,6 +328,8 @@ async def main() -> None:
         return open_app_keyboard(url) if url.startswith("https://") else None
 
     # runs alongside polling; the reference keeps the task from being garbage-collected
+    if stars_transport.network_enabled():
+        stars_retry_task = asyncio.create_task(star_billing.retry_forever())
     reminder_task = asyncio.create_task(reminders.run(bot, reminder_keyboard, current_webapp_url))
     outbox_task = asyncio.create_task(outbox.run(bot, reminder_keyboard))
     tidy_task = asyncio.create_task(tidy.forever(bot))
@@ -336,7 +352,7 @@ async def main() -> None:
                 await stickers.ensure(bot)
                 await icons.ensure(bot)  # our line icons on buttons, if Telegram allows this bot to show them  # finds or makes Nex's sticker pack; without it the bot just sends no stickers
                 profile_synced = True
-            await dp.start_polling(bot)
+            await dp.start_polling(bot, handle_as_tasks=not stars_transport.network_enabled())
             return
         except (TelegramNetworkError, TelegramServerError) as e:  # 5xx from Telegram itself is waited out, not a crash
             log.error("Нет связи с Telegram (%s). Проверь интернет/VPN или BOT_PROXY в .env. Повтор через 15 с…", e)

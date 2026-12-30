@@ -6,7 +6,7 @@ import asyncio
 import re
 import secrets
 import time
-from datetime import timedelta
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Literal
 
@@ -405,6 +405,10 @@ _stories: dict[str, tuple[float, bytes]] = {}
 class StoryIn(BaseModel):
     kind: Literal["week", "duel", "month", "wrap"]
     duel_id: int | None = None
+    week_end: date | None = None
+    motion: bool = False
+    skin: Literal["original", "lime", "black"] = "original"
+    theme: Literal["dark", "green", "light"] | None = None
 
 
 @router.post("/story")
@@ -437,10 +441,13 @@ async def story(body: StoryIn, tg: dict = Depends(telegram_user), session: Async
         png = await asyncio.to_thread(cards.story_month, name(user), m, bot, theme, user.accent)
         text = f"{m['emoji']} {m['title']} в Nextly: {days(m['score'], m)}, {m['rank']}-е место из {m['total']}"
     else:
-        w = await week_numbers(session, user)
-        png = await asyncio.to_thread(cards.story_week, name(user), w["streak"], w["week_xp"], w["workouts"], w["level"], bot,
-                                      theme, user.accent)
-        text = f"Моя неделя в Nextly 💪 {w['streak']} {cards.plural_days(w['streak'])} подряд"
+        from backend.api import week_poster
+        data, fmt, recap = await week_poster.make_media(session,user,body.week_end,body.skin,body.motion,body.theme)
+        text = f"Моя неделя в Nextly · Ударных дней: {recap['strike_days']}"
+        # Generic bot launch, not a user-identifying referral created just for a poster.
+        link = f"https://t.me/{bot}?start=week" if bot else None
+        return {"url":week_poster.remember(user.id,data,fmt), "text":f"{text}\n{link}" if link else text,
+                "link":link,"format":fmt}
     now = time.monotonic()
     for k in [k for k, (t, _) in _stories.items() if now - t > STORY_TTL]:
         del _stories[k]
@@ -448,6 +455,30 @@ async def story(body: StoryIn, tg: dict = Depends(telegram_user), session: Async
     _stories[token] = (now, png)
     link = f"https://t.me/{bot}?start=f{await invite_code(session, user)}" if bot else None
     return {"url": f"/api/story/{token}.png", "text": f"{text}\nПрисоединяйся: {link}" if link else text, "link": link}
+
+
+@router.get("/story/week-download")
+async def week_download(week_end: date | None = None, motion: bool = False,
+                        skin: Literal["original","lime","black"] = "original",
+                        theme: Literal["dark","green","light"] | None = None,
+                        tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+    """Authenticated direct download: no public token needed outside native Telegram."""
+    from backend.api import week_poster
+    user = await get_or_create_user(tg,session)
+    data,fmt,_ = await week_poster.make_media(session,user,week_end,skin,motion,theme)
+    return week_poster.response(data,fmt,True)
+
+
+@router.get("/story/week/{token}.{fmt}")
+async def week_story_media(token: str, fmt: Literal["png","mp4"], download: bool = False,
+                           session: AsyncSession = Depends(get_session)):
+    from backend.api import legal, week_poster
+    owner,data = week_poster.retrieve(token,fmt)
+    user = await session.get(User,owner)
+    if user is None or (legal.ready() and not legal.agreed(user)):
+        week_poster.forget_week_posters(owner)
+        raise HTTPException(404,"Файл истёк")
+    return week_poster.response(data,fmt,download)
 
 
 @router.get("/story/{token}.png")

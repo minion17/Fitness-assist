@@ -109,12 +109,19 @@ test('workout session shows last time and prefills its weights', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Начать тренировку' }))
   const previous = await screen.findByRole('group',{name:'Прошлый результат'})
   expect(within(previous).getByText('3 ноября')).toBeTruthy()
+  const disclosure=within(previous).getByRole('button',{name:/Прошлый результат/})
+  expect(disclosure.getAttribute('aria-expanded')).toBe('false')
+  expect(within(previous).queryAllByRole('listitem')).toHaveLength(0)
+  fireEvent.click(disclosure)
+  expect(disclosure.getAttribute('aria-expanded')).toBe('true')
   const rows=within(previous).getAllByRole('listitem')
   expect(rows).toHaveLength(2)
   expect(rows[0].textContent).toContain('60 кг')
   expect(rows[0].textContent).toContain('8 повт.')
   expect(rows[1].textContent).toContain('62,5 кг')
   expect(rows[1].textContent).toContain('6 повт.')
+  fireEvent.click(disclosure)
+  expect(within(previous).queryAllByRole('listitem')).toHaveLength(0)
   expect((screen.getByLabelText('Жим лёжа, подход 2, вес') as HTMLInputElement).value).toBe('62.5')
   expect(lastLabel([{ reps: 8, duration_seconds: null, weight_kg: 60 }, { reps: 8, duration_seconds: null, weight_kg: 60 }])).toBe('2 подх. по 60 кг × 8')
   expect(lastLabel([{ reps: 12, duration_seconds: null, weight_kg: 0 }])).toBe('12 повт.')
@@ -488,10 +495,11 @@ test('workout player: one exercise at a time, moves on when its sets are done', 
   fireEvent.click(screen.getByText('Все подходы'))
   fireEvent.change(screen.getByLabelText('Жим лёжа, подход 1, вес'), { target: { value: '62,5' } })
   fireEvent.change(screen.getByLabelText('Жим лёжа, подход 1, повторы'), { target: { value: '7' } })
-  const markSet = screen.getByRole('button', { name: 'Отметить подход 1: 7 повт. × 62,5 кг' })
+  const markSet = screen.getByRole('button', { name: 'Отметить подход 1: 7 повт.' })
   expect(markSet.textContent).toContain('7 повторений')
   expect(markSet.textContent).not.toContain('Подход')
-  expect(markSet.textContent).toContain('62,5 кг')
+  expect(markSet.textContent).not.toContain('кг')
+  expect((screen.getByLabelText('Вес следующего подхода, кг') as HTMLInputElement).value).toBe('62,5')
   expect(screen.getByText('1 подход: 8 повторений')).toBeTruthy()
   fireEvent.click(markSet)
   await waitFor(() => expect(apiMock.mock.calls.some((c) => String(c[0]).endsWith('/sets'))).toBe(true))
@@ -527,7 +535,7 @@ test('habits: one tap ticks today, a server error puts it back', async () => {
   expect(screen.getByRole('heading', { name: 'Мои привычки' })).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: /Сон 8 часов/ }))
   expect(onChange).toHaveBeenNthCalledWith(1, [{ ...sleep, done: true }]) // instantly, before the server answers
-  expect(apiMock).toHaveBeenCalledWith('/api/habits/1/check', expect.objectContaining({ body: JSON.stringify({ done: true, day: new Date().toLocaleDateString('sv') }) }))
+  expect(apiMock).toHaveBeenCalledWith('/api/habits/1/check?with_xp=true', expect.objectContaining({ body: JSON.stringify({ done: true, day: new Date().toLocaleDateString('sv') }) }))
   await waitFor(() => expect(onChange).toHaveBeenLastCalledWith([{ ...sleep, done: true, streak: 4 }]))
 
   onChange.mockReset()
@@ -545,7 +553,23 @@ test('habits: one tap ticks today, a server error puts it back', async () => {
   fireEvent.click(screen.getByRole('button', { name: /Растяжка/ }))
   await waitFor(() => expect(onQueued).toHaveBeenCalled())
   expect(onChange).toHaveBeenCalledTimes(1) // only the instant tick, not taken back
-  expect(JSON.parse(localStorage.getItem('setly-offline-queue:731')!)[0].path).toBe('/api/habits/5/check')
+  expect(JSON.parse(localStorage.getItem('setly-offline-queue:731')!)[0].path).toBe('/api/habits/5/check?with_xp=true')
+})
+
+test('habits: XP is only announced from a confirmed server reward', async () => {
+  const habit: Habit = { id: 8, title: 'Чтение', emoji: '📖', done: false, streak: 0 }
+  const onChange = vi.fn()
+  localStorage.removeItem('setly-offline-queue:731')
+  let resolve!: (value: unknown) => void
+  apiMock.mockImplementationOnce(() => new Promise(r=>{resolve=r}))
+  const {rerender}=render(<Habits onBack={vi.fn()} habits={[habit]} onChange={onChange} rewardXp={0}/>)
+  fireEvent.click(screen.getByRole('button',{name:/Чтение/}))
+  expect(screen.queryByText(/начислено/i)).toBeNull()
+  const receipt={habits:[{...habit,done:true}],xp_awarded:20,xp_revoked:0,reward_xp:20,target_xp:20}
+  resolve(receipt)
+  await waitFor(()=>expect(onChange).toHaveBeenLastCalledWith(receipt.habits,receipt))
+  rerender(<Habits onBack={vi.fn()} habits={receipt.habits} onChange={onChange} rewardXp={20}/>)
+  expect(screen.getByText('Начислено +20 XP')).toBeTruthy()
 })
 
 test('habits: empty list offers to set them up with presets', async () => {
@@ -554,7 +578,7 @@ test('habits: empty list offers to set them up with presets', async () => {
   render(<Habits onBack={vi.fn()} habits={[]} onChange={onChange} />)
   fireEvent.click(screen.getByRole('button', { name: /Витамины/ }))
   await waitFor(() => expect(onChange).toHaveBeenCalled())
-  expect(apiMock).toHaveBeenCalledWith('/api/habits', expect.objectContaining({ body: JSON.stringify({ emoji: '💊', title: 'Витамины' }) }))
+  expect(apiMock).toHaveBeenCalledWith('/api/habits?with_xp=true', expect.objectContaining({ body: JSON.stringify({ emoji: '💊', title: 'Витамины' }) }))
 })
 
 
@@ -572,7 +596,8 @@ test('consent: nothing goes on without the main tick; health is a separate, opti
 
 test('consent with published documents: the agreement and the data are separate ticks, the AI is asked on its own, nothing is pre-ticked', async () => {
   const onDone = vi.fn()
-  render(<Consent url="/legal/privacy" docs hadHealth onDone={onDone} />)
+  apiMock.mockResolvedValueOnce({ consent: true })
+  render(<Consent url="/legal/privacy" docs version="2026-12-27" hadHealth onDone={onDone} />)
   const go = screen.getByRole('button', { name: 'Продолжить' }) as HTMLButtonElement
   expect(screen.getAllByRole('checkbox').map((x) => (x as HTMLInputElement).checked)).toEqual([false, false, false, false])
   fireEvent.click(screen.getByRole('checkbox', { name: /Согласен на обработку/ }))
@@ -584,7 +609,7 @@ test('consent with published documents: the agreement and the data are separate 
   fireEvent.click(screen.getByRole('checkbox', { name: /Разрешить ИИ/ }))
   fireEvent.click(go)
   await waitFor(() => expect(onDone).toHaveBeenCalledWith(true, true))
-  expect(apiMock).toHaveBeenCalledWith('/api/consent', expect.objectContaining({ body: JSON.stringify({ health: true, ai: true }) }))
+  expect(apiMock).toHaveBeenCalledWith('/api/consent', expect.objectContaining({ body: JSON.stringify({ health: true, ai: true, terms: true, main: true, documents_version: "2026-12-27" }) }))
 })
 
 test('privacy export reports failures and allows retrying', async () => {
@@ -1025,4 +1050,13 @@ test('food diary: eaten meals are collapsed until tapped, independent by meal an
  rerender(<Food {...props} day={{...day,date:'2026-12-23'}} date="2026-12-23"/>)
  expect(screen.queryByText('В обед')).toBeNull()
  expect(screen.getByRole('button',{name:/^Обед 100 ккал/}).getAttribute('aria-expanded')).toBe('false')
+})
+
+test('published consent cannot submit without the version from auth', async () => {
+  render(<Consent url="/legal/privacy" docs onDone={vi.fn()} />)
+  fireEvent.click(screen.getByRole('checkbox', { name: /Принимаю соглашение/ }))
+  fireEvent.click(screen.getByRole('checkbox', { name: /Согласен на обработку/ }))
+  expect((screen.getByRole('button', { name: 'Продолжить' }) as HTMLButtonElement).disabled).toBe(true)
+  expect(screen.getByRole('alert').textContent).toContain('актуальные документы')
+  expect(apiMock).not.toHaveBeenCalled()
 })

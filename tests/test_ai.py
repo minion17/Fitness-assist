@@ -4,11 +4,21 @@ import pytest
 from conftest import PROFILE, new_user_headers
 
 
+def consented_headers(client):
+    from backend.api import legal
+    h = new_user_headers()
+    assert client.post("/api/consent", headers=h, json={"health": False, "ai": True, "terms": True, "main": True, "documents_version": legal.version()}).status_code == 200
+    return h
+
+
 @pytest.fixture
 def fake_ai(monkeypatch):
     from backend.core import ai
     from backend.core.config import settings
 
+    for k, v in {"operator_name": "Test operator", "operator_address": "Test address",
+                 "operator_email": "privacy@example.test", "hosting": "Test host"}.items():
+        monkeypatch.setattr(settings, k, v)
     calls = {"tool": [], "text": []}
     replies = {"tool": {"items": []}, "text": "Итог: всё хорошо. Совет: пейте воду."}
 
@@ -38,7 +48,7 @@ def test_ai_disabled_without_key(client, monkeypatch):
 
 def test_meal_text_draft_trusts_catalog_and_rejects_impossible_estimates(client, seeded, fake_ai):
     calls, replies = fake_ai
-    h = new_user_headers()
+    h = consented_headers(client)
     pid = client.get("/api/products/search", params={"q": "тестовый творог 5%"}).json()[0]["id"]
     replies["tool"] = {"meal_type": "lunch", "note": "", "items": [
         {"catalog_id": pid, "name": "творог", "grams": 200, "kcal_100g": 999, "protein_100g": 1, "fat_100g": 1, "carbs_100g": 1},
@@ -57,7 +67,7 @@ def test_meal_text_draft_trusts_catalog_and_rejects_impossible_estimates(client,
 
 
 def test_confirm_creates_private_products_and_xp(client, seeded, fake_ai):
-    h, other = new_user_headers(), new_user_headers()
+    h, other = consented_headers(client), consented_headers(client)
     item = {"product_id": None, "name": "Плов домашний", "grams": 300, "kcal_100g": 180, "protein_100g": 7, "fat_100g": 9, "carbs_100g": 20}
 
     r1 = client.post("/api/ai/meal/confirm", headers=h, json={"meal_type": "dinner", "items": [item]}).json()
@@ -81,7 +91,7 @@ def test_confirm_creates_private_products_and_xp(client, seeded, fake_ai):
 
 def test_meal_photo(client, seeded, fake_ai):
     calls, _ = fake_ai
-    h = new_user_headers()
+    h = consented_headers(client)
     bad = client.post("/api/ai/meal/photo", headers=h, files={"file": ("a.txt", b"hello", "text/plain")})
     assert bad.status_code == 415
     ok = client.post("/api/ai/meal/photo", headers=h, files={"file": ("plate.jpg", b"\xff\xd8\xff fake jpeg", "image/jpeg")})
@@ -94,7 +104,7 @@ def test_daily_limit(client, seeded, fake_ai, monkeypatch):
     from backend.core.config import settings
 
     monkeypatch.setattr(settings, "ai_daily_limit", 2)
-    h = new_user_headers()
+    h = consented_headers(client)
     for _ in range(2):
         assert client.post("/api/ai/meal/text", headers=h, json={"text": "яблоко"}).status_code == 200
     assert client.post("/api/ai/meal/text", headers=h, json={"text": "яблоко"}).status_code == 429
@@ -103,7 +113,7 @@ def test_daily_limit(client, seeded, fake_ai, monkeypatch):
 
 def test_summary_cached_and_uses_real_data(client, seeded, fake_ai):
     calls, replies = fake_ai
-    h = new_user_headers()
+    h = consented_headers(client)
     client.put("/api/profile", headers=h, json=PROFILE)
     pid = client.get("/api/products/search", params={"q": "тестовый творог 5%"}).json()[0]["id"]
     client.post("/api/food-logs", headers=h, json={"product_id": pid, "amount_g": 200, "meal_type": "breakfast"})
@@ -126,7 +136,7 @@ def test_summary_cached_and_uses_real_data(client, seeded, fake_ai):
 
 def test_label_photo_fills_product_form(client, fake_ai):
     calls, replies = fake_ai
-    h = new_user_headers()
+    h = consented_headers(client)
     jpg = {"file": ("label.jpg", b"\xff\xd8\xff fake jpeg", "image/jpeg")}
     replies["tool"] = {"found": True, "name": "Йогурт Ирбитский 2,5%", "kcal_100g": 64.1, "protein_100g": 5.7,
                        "fat_100g": 2.5, "carbs_100g": 4.7, "note": "", "brand": "Ирбитский МЗ", "net_amount": 750, "net_unit": "ml", "pieces": 0}
@@ -146,7 +156,7 @@ def test_label_photo_fills_product_form(client, fake_ai):
 
 def test_menu_photo_lists_dishes_clamped(client, fake_ai):
     calls, replies = fake_ai
-    h = new_user_headers()
+    h = consented_headers(client)
     jpg = {"file": ("menu.jpg", b"\xff\xd8\xff fake jpeg", "image/jpeg")}
     replies["tool"] = {"venue": "Додо Пицца", "note": "", "items": [
         {"name": "Пепперони 30 см", "portion_g": 610, "portion_name": "пицца", "kcal_100g": 260.1, "protein_100g": 10.6, "fat_100g": 8.3, "carbs_100g": 34, "estimated": False},

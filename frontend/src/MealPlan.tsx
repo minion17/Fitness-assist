@@ -5,8 +5,8 @@ import { animate } from './motion'
 import TasteDeck from './TasteDeck'
 import { plural } from './plural'
 import { api, postJson, putJson } from './telegram'
-import { calculateTargets, type Goal, type ProfileData } from './profile'
-import { ALLERGY_CHIPS, budgetRange, CHILD, cookedFor, cookingAmounts, createMealPlan, DISLIKE_CHIPS, lockedDishes, mealBalance, rebuildDay, reshuffle, replacementOptions, retime, swapIngredient, swapOptions, tagsOf, trainingFactors, type PlanInput, type MealPlan as GeneratedPlan } from './mealPrototype'
+import { calculateTargets, mealProfileGuard, trainingCarbShifts, type Goal, type ProfileData } from './profile'
+import { ALLERGY_CHIPS, budgetRange, CHILD, cookedFor, cookingAmounts, createMealPlan, DISLIKE_CHIPS, factorOf, lockedDishes, lockedPortions, mealBalance, rebuildDay, reshuffle, replacementOptions, retime, swapIngredient, swapOptions, tagsOf, trainingFactors, type PlanInput, type MealPlan as GeneratedPlan } from './mealPrototype'
 import MealRange from './MealRange'
 import PlanShopping from './PlanShopping'
 import './MealOverview.css'
@@ -44,12 +44,13 @@ function AnswerGroup({ title, entries }: { title: string; entries: string[][] })
   </dl></section>
 }
 const ALLERGIES: Record<string, string> = { dairy: 'молочное', eggs: 'яйца', gluten: 'глютен', nuts: 'орехи', fish: 'рыба' }
-const FORBIDDEN: Record<Diet, string[]> = { omnivore: [], pescatarian: ['meat'], vegetarian: ['meat', 'fish', 'shellfish'], vegan: ['meat', 'fish', 'shellfish', 'dairy', 'egg', 'honey'] }
+const FORBIDDEN: Record<Diet, string[]> = { omnivore: [], pescatarian: ['meat', 'animalCollagen', 'gelatin'], vegetarian: ['meat', 'fish', 'shellfish', 'animalCollagen', 'gelatin'], vegan: ['meat', 'fish', 'shellfish', 'dairy', 'egg', 'honey', 'animalCollagen', 'gelatin'] }
 /** Only dishes the chosen diet allows are offered to like: no goulash for a vegan. */
 const fitsDiet = (r: typeof RECIPES[number], diet: Diet) => !r.ingredients.some(i => INGREDIENTS[i.product].tags.some((t: string) => FORBIDDEN[diet].includes(t)))
 // what the profile already knows is not asked again: it's on the review screen, where it can be changed
 /** The plan's sum without a chosen shop: one big chain's regular prices, said plainly to be a market average. */
 const AVERAGE_PRICES = `Смета по справочным ценам (база от ${pricesAge().date} и оценочные значения), без онлайн-проверки наличия и стоимости в твоём магазине.`
+const goalForLabel=(label:string|undefined,profileGoal:Goal):Goal=>label===GOALS.weight_loss?(profileGoal==='fat_loss'?'fat_loss':'weight_loss'):label===GOALS.mass_gain?(profileGoal==='muscle_gain'?'muscle_gain':'mass_gain'):label===GOALS.maintenance?'maintenance':profileGoal
 const ALL_KITCHEN: Appliance[] = ['oven', 'blender', 'microwave']
 type StepId = 'days' | 'goal' | 'persons' | 'meals' | 'cooking' | 'kitchen' | 'budget' | 'sex' | 'diet' | 'tastes' | 'limits'
 
@@ -107,8 +108,20 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
   const [allTastes, setAllTastes] = useState(false)
   const [today] = useState(() => iso(new Date()))
   const baseTargets = profile ? (profile.targets_base ?? calculateTargets(profile)) : null
-  /** Bigger portions on the profile's training days, for a plan starting on `first`. */
-  const factorsFrom = (first: string, n: number) => trainingFactors(Array.from({ length: n }, (_, i) => (new Date(`${shift(first, i)}T12:00`).getDay() + 6) % 7), profile?.training_days ?? [])
+  /** Use the same planned carb allocation as the daily profile; older/manual plans retain the historical scale. */
+  const scheduleFor=(first:string,input:PlanInput):Pick<PlanInput,'dayFactors'|'dayCarbShifts'>=>{
+    const weekdays=Array.from({length:input.days},(_,i)=>(new Date(`${shift(first,i)}T12:00`).getDay()+6)%7)
+    if(profile&&input.macros){
+      const m=input.macros
+      return {dayFactors:undefined,dayCarbShifts:trainingCarbShifts({calories:input.calories,protein:m.protein_g,fat:m.fat_g,carbs:m.carbs_g},profile.height_cm,profile.weight_kg,weekdays,profile.training_days??[],(input.targetSex??profile.sex)==='male'?1500:1200)}
+    }
+    const factors=trainingFactors(weekdays,profile?.training_days??[])
+    const floor=(input.targetSex??profile?.sex)==='male'?1500:1200
+    const down=factors?1-Math.min(...factors):0
+    const scale=down>0?Math.max(0,Math.min(1,(1-floor/input.calories)/down)):1
+    return {dayFactors:factors&&scale>0?factors.map(f=>1+(f-1)*scale):undefined,dayCarbShifts:undefined}
+  }
+  const normFor=(g:Goal,s:'male'|'female'|null)=>profile ? (g===profile.goal&&(!s||s===profile.sex)?baseTargets:calculateTargets({...profile,sex:s??profile.sex},g)):null
   // products already at home, ticked in the shopping list; kept on this device for the next plans too
   const [owner]=useState(accountOwner)
   const [home, setHome] = useState<Set<string>>(()=>{const items=readPrivate<string[]>(PANTRY_KEY,[],owner);return new Set(Array.isArray(items)?items:[])})
@@ -144,7 +157,7 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
       const result = await api<Saved>('/api/meal-plan', putJson({ input: planInput, plan, ...(first !== today ? { start: first } : {}) }))
       if (!result) throw new Error()
       setSavedPlan(result); setPlanMessage(first === today ? 'Рацион сохранён в твоём профиле.' : `Рацион сохранён и начнётся ${dayName(first)}.`); onClose()
-    } catch { setPlanMessage('Не удалось сохранить рацион. Проверь подключение и согласие в профиле.') }
+    } catch (e) { setPlanMessage((e as {status?:number})?.status===422?'Рацион не прошёл проверку расчётов. Пересобери его по актуальной базе и попробуй снова.':'Не удалось сохранить рацион. Проверь подключение и согласие в профиле.') }
     finally { setSavingPlan(false) }
   }
   /** The same dishes once more, right after this plan (a week that worked, without making a new one). */
@@ -155,16 +168,21 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
       const first = await repeatSaved(savedPlan, today)
       setSavedPlan({ ...savedPlan, next_start: first > today ? first : null })
       setPlanMessage(first > today ? `Те же блюда пойдут снова: ${dayName(first)}. Список покупок тот же.` : 'Рацион начат заново с сегодняшнего дня.')
-    } catch { setPlanMessage('Не удалось повторить рацион. Проверь подключение.') }
+    } catch (e) { setPlanMessage((e as {status?:number})?.status===422?'Рацион изменился или требует новой проверки. Открой его заново или пересобери по актуальной базе.':'Не удалось повторить рацион. Проверь подключение.') }
     finally { setSavingPlan(false) }
   }
   /** The same answers, new dishes first: for when the current plan has run out. */
   const nextPlan = (input: PlanInput, previous: GeneratedPlan) => {
     try {
       // the norm follows the weight (it's recalculated weekly in the profile): a plan made by it takes the new one
-      const norm = input.macros && baseTargets
-      const fresh: PlanInput = { ...input, ...(norm ? { calories: norm.calories, macros: { protein_g: norm.protein, fat_g: norm.fat, carbs_g: norm.carbs } } : {}), dayFactors: factorsFrom(start || today, input.days) }
-      setPlan(createMealPlan(fresh, previous.days.flatMap(d => d.meals.map(m => m.id)))); setPlanInput(fresh); setCalorieOverride(String(fresh.calories))
+      const savedGoal=input.targetGoal??goalForLabel(input.goalLabel,profile?.goal??'maintenance')
+      const savedSex=input.targetSex??profile?.sex??null
+      const guard=profile&&mealProfileGuard(profile,savedGoal)
+      if(guard)throw new Error(guard)
+      const norm=input.macros&&input.targetMode!=='manual'&&normFor(savedGoal,savedSex)
+      const revised:PlanInput={...input,...(norm?{calories:norm.calories,macros:{protein_g:norm.protein,fat_g:norm.fat,carbs_g:norm.carbs},targetMode:'profile',targetGoal:savedGoal,...(savedSex?{targetSex:savedSex}:{})}:{})}
+      const fresh:PlanInput={...revised,...scheduleFor(start||today,revised)}
+      setPlan(createMealPlan(fresh, previous.days.flatMap(d => d.meals.map(m => m.id)))); setPlanInput(fresh); setCalorieOverride(fresh.targetMode==='profile'?'':String(fresh.calories))
       setIsSaved(false)
       setPlanMessage(fresh.calories !== input.calories ? `Норма обновилась по твоему весу: ${input.calories} → ${fresh.calories} ккал в день. Сохрани новый рацион, чтобы он появился в дневнике.` : 'Новый рацион с теми же настройками. Сохрани, чтобы он появился в дневнике.')
     } catch (e) { setError(e instanceof Error ? e.message : 'Не удалось подобрать блюда.') }
@@ -179,7 +197,7 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
     setCookingMode(saved.input.cookingMode ?? 'daily'); setKitchen([...(saved.input.kitchen ?? ALL_KITCHEN)]); setBatchDays(saved.input.batchDays ?? 2); setShop(saved.input.shop ?? 'magnit')
     setPersons(saved.input.persons ?? 1); setChildren(saved.input.children ?? 0); setSelectedMeals([...(saved.input.selectedMeals ?? ['breakfast', 'lunch', 'dinner'])].filter((m): m is Slot => m !== 'snack')); setSharedMeals([...(saved.input.sharedMeals ?? [])].filter((m): m is Slot => m !== 'snack'))
     setLikedRecipes(saved.input.likedRecipeIds ?? []); setDislikedRecipes(saved.input.dislikedRecipeIds ?? [])
-    setCalorieOverride(String(saved.input.calories))
+    setCalorieOverride(saved.input.targetMode==='profile'?'':String(saved.input.calories))
     if (saved.input.goalLabel && Object.values(GOALS).includes(saved.input.goalLabel)) setGoal(saved.input.goalLabel)
     setPlanMessage(''); setView('result')
     if (next) nextPlan(saved.input, saved.plan)
@@ -210,10 +228,10 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
     try { const result = await api('/api/meal-preferences', putJson(body)); if (result === null) throw new Error(); setSaved(true) }
     catch { setError('Не удалось сохранить ответы. Проверь подключение и попробуй ещё раз.') }
   }
-  const selectedGoal: Goal = goal === GOALS.weight_loss ? (profile?.goal === 'fat_loss' ? 'fat_loss' : 'weight_loss') : goal === GOALS.mass_gain ? (profile?.goal === 'muscle_gain' ? 'muscle_gain' : 'mass_gain') : 'maintenance'
-  const targets = profile ? (selectedGoal === profile.goal && (!sex || sex === profile.sex) ? baseTargets : calculateTargets({ ...profile, sex: sex ?? profile.sex }, selectedGoal)) : null
+  const selectedGoal:Goal=goalForLabel(goal,profile?.goal??'maintenance')
+  const targets=normFor(selectedGoal,sex)
   const defaultCalories = targets?.calories ?? (goal === GOALS.weight_loss ? 1800 : goal === GOALS.mass_gain ? 2200 : 2000)
-  const inputFor = (override: number | null): PlanInput => ({ days: Number.parseInt(days), calories: override ?? defaultCalories, allergies, disliked, liked, goalLabel: goal, cookingMode, batchDays, ...(quick ? { quick } : {}), ...(proteinSnacks && diet !== 'vegan' ? { proteinSnacks } : {}), persons, ...(persons > 1 && children ? { children } : {}), selectedMeals, sharedMeals: persons > 1 ? sharedMeals : [], dietary: diet, likedRecipeIds: likedRecipes, dislikedRecipeIds: dislikedRecipes, budget: budget.trim() ? Number(budget) : null, dayFactors: factorsFrom(start || today, Number.parseInt(days)), ...(shop !== 'magnit' ? { shop } : {}), ...(kitchen.length < ALL_KITCHEN.length ? { kitchen } : {}), ...(targets && override === null ? { macros: { protein_g: targets.protein, fat_g: targets.fat, carbs_g: targets.carbs } } : {}) })
+  const inputFor = (override: number | null): PlanInput => { const input:PlanInput = ({ days: Number.parseInt(days), calories: override ?? defaultCalories, allergies, disliked, liked, goalLabel: goal, cookingMode, batchDays, ...(quick ? { quick } : {}), ...(proteinSnacks && diet !== 'vegan' ? { proteinSnacks } : {}), persons, ...(persons > 1 && children ? { children } : {}), selectedMeals, sharedMeals: persons > 1 ? sharedMeals : [], dietary: diet, likedRecipeIds: likedRecipes, dislikedRecipeIds: dislikedRecipes, budget: budget.trim() ? Number(budget) : null, ...(shop !== 'magnit' ? { shop } : {}), ...(kitchen.length < ALL_KITCHEN.length ? { kitchen } : {}), ...(targets && override === null ? { macros: { protein_g: targets.protein, fat_g: targets.fat, carbs_g: targets.carbs },targetMode:'profile',targetGoal:selectedGoal,...((sex??profile?.sex)?{targetSex:sex??profile?.sex}:{}) } : {targetMode:'manual',targetGoal:selectedGoal,...((sex??profile?.sex)?{targetSex:sex??profile?.sex}:{})}) }); return {...input,...scheduleFor(start||today,input)} }
   // what a week of these answers costs, for the budget step; the key leaves out the budget, so dragging doesn't recount
   const draftKey = view === 'form' && current === 'budget' ? JSON.stringify({ ...inputFor(calorieOverride.trim() ? Number(calorieOverride) : null), budget: null }) : ''
   const range = useMemo(() => { try { return draftKey ? budgetRange(JSON.parse(draftKey)) : null } catch { return null } }, [draftKey])
@@ -248,8 +266,11 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
   const generate = () => {
     if (healthConsent && !allergies.trim() && !noAllergies) { setError('Укажи аллергию или подтверди, что её нет.'); return }
     try {
+      const guard=profile&&mealProfileGuard(profile,selectedGoal)
+      if(guard)throw new Error(guard)
       const override = calorieOverride.trim() ? Number(calorieOverride) : null
-      if (override !== null && (!Number.isInteger(override) || override < 1200 || override > 6000)) { setError('Укажи целое значение от 1200 до 6000 ккал.'); return }
+      const minimum=(sex??profile?.sex)==='male'?1500:1200
+      if (override !== null && (!Number.isInteger(override) || override < minimum || override > 6000)) { setError(`Укажи целое значение от ${minimum} до 6000 ккал.`); return }
       const input = inputFor(override)
       setPlan(createMealPlan(input))
       setPlanInput(input); setIsSaved(false); setLocks(new Set()); setPrevious(null); setVariantNote('')
@@ -263,11 +284,13 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
     const kcal = planInput.calories
     const m = planInput.macros ?? { protein_g: Math.round(kcal * .2 / 4), fat_g: Math.round(kcal * .3 / 9), carbs_g: Math.round(kcal * .5 / 4) }
     const week = plan.basketCostRub == null ? null : plan.basketCostRub / plan.days.length * 7
-    const input: PlanInput = kind === 'cheaper' ? { ...planInput, budget: week ? Math.floor(week * .85 / 100) * 100 : planInput.budget }
-      : kind === 'protein' ? { ...planInput, macros: { ...m, protein_g: Math.round(m.protein_g * 1.25), carbs_g: Math.max(60, Math.round(m.carbs_g - m.protein_g * .25)) } }
+    const proteinExtra=Math.min(Math.round(m.protein_g*.25),Math.max(0,m.carbs_g-60))
+    let input: PlanInput = kind === 'cheaper' ? { ...planInput, budget: week ? Math.floor(week * .85 / 100) * 100 : planInput.budget }
+      : kind === 'protein' ? { ...planInput, targetMode:'manual', macros: { ...m, protein_g: m.protein_g+proteinExtra, carbs_g: m.carbs_g-proteinExtra } }
       : kind === 'quick' ? { ...planInput, quick: true } : planInput
+    if(kind==='protein')input={...input,...scheduleFor(start||savedPlan?.start||today,input)}
     try {
-      const nextPlan = kind === 'shuffle' ? reshuffle(input, plan, locks) : createMealPlan(input, [], lockedDishes(plan, locks))
+      const nextPlan = kind === 'shuffle' ? reshuffle(input, plan, locks) : createMealPlan(input, [], lockedDishes(plan, locks), lockedPortions(input,plan,locks))
       setVariantNote(changes(plan, nextPlan, kind))
       setPrevious({ plan, input: planInput }); setPlan(nextPlan); setPlanInput(input); setIsSaved(false); setError('')
     } catch (e) { setError(e instanceof Error ? e.message : 'Не удалось пересобрать.') }
@@ -299,13 +322,16 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
   const pickStart = (day: string) => {
     setStart(day)
     if (!plan || !planInput) return
-    const f = factorsFrom(day, plan.days.length)
-    if (JSON.stringify(f) === JSON.stringify(planInput.dayFactors)) return
-    const moved = retime(planInput, plan, f)
+    const timing=scheduleFor(day,planInput)
+    if(JSON.stringify(timing.dayFactors)===JSON.stringify(planInput.dayFactors)&&JSON.stringify(timing.dayCarbShifts)===JSON.stringify(planInput.dayCarbShifts))return
+    const moved=retime(planInput,plan,timing.dayFactors,timing.dayCarbShifts)
     setPlan(moved.plan); setPlanInput(moved.input)
   }
   const homeRub = plan?.shopping.reduce((sum, i) => sum + (home.has(i.productId) ? i.costRub ?? 0 : 0), 0) ?? 0
   const snack = plan?.days.some(d => d.meals.some(m => m.meal === 'snack'))
+  // Weekly current spend is a household figure; a single day of whole packages,
+  // or only some meals for the family, is not comparable to that figure.
+  const canCompareWeekly=Boolean(plan&&planInput&&plan.costBasis==='whole-pack'&&plan.days.length>=7&&plan.days.every(d=>['breakfast','lunch','dinner'].every(slot=>d.meals.some(m=>m.meal===slot))&&((plan.persons??planInput.persons??1)===1||d.meals.every(m=>(plan.sharedMeals??planInput.sharedMeals??[]).includes(m.meal)))))
   // the current plan still runs: the new one can follow it, so the last days are not lost
   const currentEnd = savedPlan?.start && !savedPlan.next_start ? shift(savedPlan.start, savedPlan.plan.days.length - 1) : null
   const monday = shift(today, ((8 - new Date(`${today}T12:00`).getDay()) % 7) || 7)
@@ -330,7 +356,7 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
       {view === 'form' && current === 'persons' && <><h2>Кто будет есть?</h2><p className="sub">Укажи общее число людей, включая тебя.</p><div className="meal-q-range-card"><strong className="meal-q-budget-value">{persons} {plural(persons, 'человек', 'человека', 'человек')}</strong><MealRange label="Количество человек" min={1} max={10} step={1} value={persons} onChange={n => { setPersons(n); setChildren(c => Math.min(c, n - 1)) }} /><div className="meal-q-range-ends"><span>1</span><span>10</span></div></div>
         {persons > 1 && <div className="meal-q-range-card meal-q-children"><strong className="meal-q-budget-value">{children ? `Из них детей: ${children}` : 'Детей нет'}</strong><MealRange label="Из них детей" min={0} max={persons - 1} step={1} value={children} onChange={setChildren} /><p className="sub">Детская порция общего блюда — около {Math.round(CHILD * 100)}% взрослой: меньше продуктов и трат.</p></div>}</>}
       {view === 'form' && current === 'meals' && <><h2>Какие приёмы пищи включить?</h2><p className="sub">Общие готовим сразу на всех, остальное — одной порцией для тебя.</p><div className="meal-q-meals">{MEALS.map(m => <div key={m.id}><button className="meal-q-meal" aria-pressed={selectedMeals.includes(m.id)} onClick={() => toggleMeal(m.id)}>{m.label}</button>{selectedMeals.includes(m.id) && <button className="meal-q-meal" aria-pressed={sharedMeals.includes(m.id)} onClick={() => toggleShared(m.id)}>Для всей семьи</button>}</div>)}</div></>}
-      {view === 'form' && current === 'cooking' && <><h2>Как тебе удобнее готовить?</h2><p className="sub">Учтём это при выборе блюд и продуктов.</p><div className="meal-q-cooking">{COOKING.map(([id, title, hint]) => <button key={id} className="meal-q-option" aria-pressed={cookingMode === id} onClick={() => setCookingMode(id)}><span><strong>{title}</strong><small>{hint}</small></span></button>)}</div>{cookingMode === 'batch' && <><div className="meal-q-options">{([2, 7] as const).map(n => <button key={n} className="meal-plan-option" aria-pressed={batchDays === n} onClick={() => setBatchDays(n)}>На {n} {plural(n, 'день', 'дня', 'дней')}</button>)}</div><p className="sub">Готовишь два блюда сразу на {batchDays} {plural(batchDays, 'день', 'дня', 'дней')}: одно на обеды, другое на ужины.{batchDays === 7 ? ' Часть порций нужно заморозить, проверяй сроки хранения.' : ''}</p></>}
+      {view === 'form' && current === 'cooking' && <><h2>Как тебе удобнее готовить?</h2><p className="sub">Учтём это при выборе блюд и продуктов.</p><div className="meal-q-cooking">{COOKING.map(([id, title, hint]) => <button key={id} className="meal-q-option" aria-pressed={cookingMode === id} onClick={() => setCookingMode(id)}><span><strong>{title}</strong><small>{hint}</small></span></button>)}</div>{cookingMode === 'batch' && <><div className="meal-q-options">{([2, 7] as const).map(n => <button key={n} className="meal-plan-option" aria-pressed={batchDays === n} onClick={() => setBatchDays(n)}>На {n} {plural(n, 'день', 'дня', 'дней')}</button>)}</div><p className="sub">Готовишь два блюда сразу на {batchDays} {plural(batchDays, 'день', 'дня', 'дней')}: одно на обеды, другое на ужины.{batchDays === 7 ? ' Порции после первых 3 дней заморозь сразу после охлаждения; всю неделю в холодильнике не храни. Для риса и отдельных блюд действуют более строгие сроки.' : ''}</p></>}
         <label className="meal-plan-confirm"><input type="checkbox" checked={quick} onChange={e => setQuick(e.target.checked)} /> Только быстрые блюда, до 30 минут</label></>}
       {view === 'form' && current === 'kitchen' && <><h2>Что есть на кухне?</h2><p className="sub">Плита есть у всех. Блюда, для которых нужна техника, которой нет, в меню не попадут.</p><div className="meal-q-meals">{APPLIANCES.map(([id, label]) => <button key={id} className="meal-q-meal" aria-pressed={kitchen.includes(id)} onClick={() => setKitchen(k => k.includes(id) ? k.filter(x => x !== id) : [...k, id])}>{label}</button>)}</div></>}
       {view === 'form' && current === 'budget' && <BudgetStep range={range} shop={shop} onShop={setShop} persons={persons} budget={budget} currentSpend={currentSpend} limits={budgetLimits} onBudget={setBudget} onCurrent={setCurrentSpend} />}
@@ -394,13 +420,15 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
       {view === 'result' && plan && <>
         <div className="meal-result-intro"><h2>Рацион на {days}</h2><p>{`Ориентир — ${planInput?.calories ?? '—'} ккал в день`}</p>
           {plan.basketCostRub != null && homeRub > 0 && <p className="plan-cost">Докупить ≈ {rub(plan.basketCostRub - homeRub)}: часть продуктов есть дома</p>}
-          {plan.basketCostRub != null && <p className="plan-cost">Продукты ≈ {rub(plan.basketCostRub)} на весь срок{plan.days.length > 7 || persons > 1 ? ` · ≈ ${rub(plan.basketCostRub / plan.days.length * 7 / persons)} в неделю на человека` : ''}
+          {plan.basketCostRub != null && <p className="plan-cost">Продукты ≈ {rub(plan.basketCostRub)} на весь срок{canCompareWeekly && plan.days.length > 7 ? ` · ≈ ${rub(plan.basketCostRub / 2)} в неделю на весь рацион` : ''}
             {plan.costBasis==='whole-pack' && plan.budgetRub != null && plan.basketCostRub <= plan.budgetRub && <span className="pos"> · в рамках бюджета по оценке</span>}
-            {Number(currentSpend) > plan.basketCostRub / plan.days.length * 7 && <span className="pos"> · на {rub(Number(currentSpend) - plan.basketCostRub / plan.days.length * 7)} в неделю меньше, чем сейчас</span>}</p>}
+            {canCompareWeekly && Number(currentSpend) > plan.basketCostRub / plan.days.length * 7 && <span className="pos"> · по оценке на {rub(Number(currentSpend) - plan.basketCostRub / plan.days.length * 7)} в неделю меньше, чем сейчас</span>}</p>}
+          {plan.costBasis==='whole-pack'&&plan.budgetRub!=null&&<p className="sub">Бюджет на выбранный срок ≈ {rub(plan.budgetRub)}.</p>}
+          {plan.costBasis==='whole-pack'&&plan.days.length<7&&<p className="sub">Короткий рацион учитывает покупку целых упаковок; остатки упаковок можно использовать в следующие дни.</p>}
           {plan.costBasis==='whole-pack'&&plan.portionCostRub!==null&&plan.basketCostRub!==null&&plan.basketCostRub-plan.portionCostRub>100&&<p className="sub">Стоимость использованного количества продуктов ≈ {rub(plan.portionCostRub)}.</p>}
           <div className="meal-result-disclaimer">{planInput?.shop && planInput.shop !== 'magnit'
-            ? <>Смета по справочным ценам сети «{SHOPS[planInput.shop]}» на {pricesAge(planInput.shop).date} для {Math.round(shopCoverage(planInput.shop,plan.shopping.map(i=>i.productId))*100)}% позиций этой корзины; по остальным — ориентир из общей базы{pricesAge(planInput.shop).stale ? '. С тех пор цены могли вырасти, держи запас 10–15%' : ''}; в твоём магазине могут отличаться.</>
-            : <>{AVERAGE_PRICES}{pricesAge().stale ? ' С тех пор цены могли вырасти, держи запас 10–15%.' : ''}</>} {plan.costBasis==='whole-pack'?'Считаем целыми упаковками, включая продукты длительного хранения; отметки «дома» уменьшают сумму.':'Сохранённая ранее оценка может не включать целые упаковки масла, муки и других продуктов длительного хранения; пересобери рацион для полной сметы.'} {persons > 1 && `Общие блюда рассчитаны на порции по твоей норме${children ? `, детские — около ${Math.round(CHILD * 100)}% взрослой` : ''}. `}При аллергии проверяй состав и следы аллергенов.</div></div>
+            ? <>Смета по справочным ценам сети «{SHOPS[planInput.shop]}» на {pricesAge(planInput.shop).date} для {Math.round(shopCoverage(planInput.shop,plan.shopping.map(i=>i.productId))*100)}% позиций этой корзины; по остальным — ориентир из общей базы; отдельные позиции уточнены 27 декабря 2026 г.{pricesAge(planInput.shop).stale ? '. С тех пор цены могли вырасти, держи запас 10–15%' : ''}; в твоём магазине могут отличаться.</>
+            : <>{AVERAGE_PRICES}{pricesAge().stale ? ' С тех пор цены могли вырасти, держи запас 10–15%.' : ''}</>} {plan.costBasis==='whole-pack'?'Считаем целыми упаковками, для консервов — массу продукта без заливки (если не проверена, используем оценку); отметки «дома» уменьшают сумму.':'Сохранённая ранее оценка может не включать целые упаковки масла, муки и других продуктов длительного хранения; пересобери рацион для полной сметы.'} {persons > 1 && `Общие блюда рассчитаны на порции по твоей норме${children ? `, детские — около ${Math.round(CHILD * 100)}% взрослой только для расчёта закупки, не детская норма питания` : ''}. `}При аллергии проверяй состав и следы аллергенов. Учитываем калории и БЖУ, но не гарантируем клетчатку, витамины, минералы или медицинскую пригодность. Это ориентир для здорового взрослого, не лечебная диета; при беременности, грудном вскармливании и назначенной диете согласуй рацион со специалистом.</div></div>
         <div className="plan-variants" role="group" aria-label="Пересобрать рацион">
           <button className="chip" onClick={() => withPro(() => rework('cheaper'))}><Icon name="wallet" size={16} /> Дешевле</button>
           <button className="chip" onClick={() => withPro(() => rework('protein'))}><Icon name="dumbbell" size={16} /> Больше белка</button>
@@ -409,9 +437,18 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
         </div>
         {variantNote ? <p className="sub plan-variant-note" role="status">{variantNote}{previous && <> <button className="link" onClick={undo}>Вернуть как было</button></>}</p>
           : !locks.size && <p className="sub">Понравилось блюдо — открой день и нажми замок: «Перемешать» его оставит, остальное подберёт заново.</p>}
-        {planInput?.dayFactors?.some(f => f > 1) && <p className="sub">В дни тренировок порции на {Math.round((Math.max(...planInput.dayFactors) - 1) * 100)}% больше, в остальные — чуть меньше: ориентир за полную неделю остаётся тем же; фактическое КБЖУ зависит от блюд.</p>}
+        {planInput?.dayCarbShifts?.some(v=>v>0) ? <p className="sub">В дни тренировок ориентир углеводов выше на {Math.max(...planInput.dayCarbShifts)} г; белок и жир не меняются. За полную неделю общий ориентир почти тот же из-за округления. Фактическое КБЖУ зависит от блюд.</p> : planInput?.dayFactors?.some(f => f > 1) && <p className="sub">В дни тренировок порции на {Math.round((Math.max(...planInput.dayFactors) - 1) * 100)}% больше, в остальные — чуть меньше: ориентир за полную неделю остаётся тем же; фактическое КБЖУ зависит от блюд.</p>}
         {snack && <p className="sub">Добавили перекус: при {planInput?.calories} ккал три тарелки вышли бы слишком большими.</p>}
         {diet === 'vegan' && <p className="sub">Белок в растительном меню — из тофу, нута, чечевицы, маша, орехов и соевого протеина. Если протеин не нужен, напиши «протеин» в «Что не ешь».</p>}
+        {(!plan.catalogVersion || !plan.quality) && <p className="sub">Старый рацион: расчёты ещё не проверены по актуальной базе. Существующий рацион и записи остаются доступны; пересобери рацион для новой проверки.</p>}
+        {plan.quality?.status==='best_effort'&&<div className="meal-result-disclaimer">
+          <strong>Ближайший вариант, не точное соответствие ориентирам.</strong>
+          {plan.quality.energyDays > 0 && <p>Отклонение калорий более 10%: {plan.quality.energyDays} из {plan.days.length} дней.</p>}
+          {plan.quality.macroDays > 0 && <p>Отклонение одного или нескольких БЖУ более 25%: {plan.quality.macroDays} из {plan.days.length} дней.</p>}
+          {plan.quality.averageMacroMisses > 0 && <p>Среднее за период отличается от ориентира более чем на 15% по {plan.quality.averageMacroMisses} из 3 БЖУ.</p>}
+          {plan.quality.budget==='estimated_over' && plan.basketCostRub != null && plan.budgetRub != null && <p>Смета выше заданного бюджета примерно на {rub(Math.max(1,Math.ceil(plan.basketCostRub-plan.budgetRub)))} за выбранный срок.</p>}
+          {plan.quality.budget==='unknown' && <p>Полная стоимость корзины неизвестна.</p>}
+        </div>}
         {plan.warnings.map(w => <p className="sub" key={w}>{w}</p>)}
         <div className="meal-result-section-head"><h2>Меню по дням</h2><span>{plan.days.length} {plural(plan.days.length, 'день', 'дня', 'дней')}</span></div>
         <div className="meal-result-days plan-days-list">{plan.days.map((day, index) => {
@@ -421,15 +458,15 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
           const balance=balances[index]
           const deviations=balance?([
             ['kcal','ккал',.10],['protein_g','Б',.25],['fat_g','Ж',.25],['carbs_g','У',.25],
-          ] as const).filter(([k,_,threshold])=>(k==='kcal'||!!planInput?.macros)&&Math.abs(balance.off[k])>threshold)
+          ] as const).filter(([k,_,threshold])=>Math.abs(balance.off[k])>threshold)
             .map(([k,label])=>`${label} ${balance.off[k]>0?'+':''}${Math.round(balance.off[k]*100)}%`):[]
 
           return <button key={day.day} className="plan-day-link" aria-label={`Открыть день ${day.day}`} onClick={() => setDayIndex(index)}>
             {featured && <DishPhoto id={featured.id} name={featured.name} />}
-            <span className="plan-day-copy"><strong>День {day.day}{(planInput?.dayFactors?.[index] ?? 1) > 1 && <span className="plan-day-tag"> · тренировка</span>}</strong>
+            <span className="plan-day-copy"><strong>День {day.day}{planInput && factorOf(planInput,index) > 1 && <span className="plan-day-tag"> · тренировка</span>}</strong>
               {day.meals.map(m => <small key={m.meal}>{labels[m.meal]}: {m.name}</small>)}
               <span>Б {day.totals.protein_g} · Ж {day.totals.fat_g} · У {day.totals.carbs_g} г</span>
-              {balance&&<span className="plan-day-target">Ориентир: {Math.round(balance.target.kcal)} ккал{planInput?.macros&&` · Б ${Math.round(balance.target.protein_g)} / Ж ${Math.round(balance.target.fat_g)} / У ${Math.round(balance.target.carbs_g)} г`}</span>}
+              {balance&&<span className="plan-day-target">Ориентир: {Math.round(balance.target.kcal)} ккал{planInput&&` · Б ${Math.round(balance.target.protein_g)} / Ж ${Math.round(balance.target.fat_g)} / У ${Math.round(balance.target.carbs_g)} г`}</span>}
               {deviations.length>0&&<span className="plan-day-deviation">Отклонение: {deviations.join(' · ')}</span>}
             </span>
             <span className="plan-day-energy">≈ {day.totals.kcal}<small>ккал</small></span>

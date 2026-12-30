@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from sqlalchemy import ARRAY, BigInteger, Boolean, Date, DateTime, FetchedValue, Float, ForeignKey, Index, Integer, JSON, SmallInteger, String, Text, UniqueConstraint, func
+from sqlalchemy import ARRAY, BigInteger, Boolean, CheckConstraint, Date, DateTime, FetchedValue, Float, ForeignKey, Index, Integer, JSON, SmallInteger, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.core.sealed import SealedJSON, SealedList, SealedText
@@ -41,6 +41,54 @@ class User(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
+
+
+class StarOrder(Base):
+    """Server-owned Stars receipt ledger, dormant until a payment adapter is reviewed.
+
+    The random payload is the invoice ID; no account or health data in it.
+    On account deletion retain only the detached receipt for reconciliation;
+    the operator must approve financial-record retention before selling anything.
+    """
+    __tablename__ = "star_orders"
+    __table_args__ = (
+        CheckConstraint("amount > 0", name="ck_star_amount"),
+        CheckConstraint("(sku = 'pro_30' AND days = 30) OR (sku = 'pro_365' AND days = 365)", name="ck_star_offer"),
+        CheckConstraint("charge_id IS NULL OR (precheckout_id IS NOT NULL AND granted_at IS NOT NULL AND grant_until IS NOT NULL)", name="ck_star_captured"),
+        CheckConstraint("refunded_at IS NULL OR charge_id IS NOT NULL", name="ck_star_refunded"),
+        CheckConstraint("canceled_at IS NULL OR precheckout_id IS NULL", name="ck_star_canceled"),
+    )
+
+    payload: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True)
+    sku: Mapped[str] = mapped_column(String(16))
+    amount: Mapped[int] = mapped_column(Integer)
+    days: Mapped[int] = mapped_column(Integer)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    precheckout_id: Mapped[str | None] = mapped_column(String(256), unique=True)
+    charge_id: Mapped[str | None] = mapped_column(String(256), unique=True)
+    granted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    grant_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    previous_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    refunded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    canceled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reconcile_required: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+
+
+class StarTestEvent(Base):
+    """Durable normalized receipts from the dedicated Telegram TEST network only."""
+    __tablename__ = "star_test_events"
+    update_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    kind: Mapped[str] = mapped_column(String(12))
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    payload: Mapped[str] = mapped_column(String(64))
+    currency: Mapped[str] = mapped_column(String(8))
+    amount: Mapped[int] = mapped_column(Integer)
+    charge_id: Mapped[str] = mapped_column(String(256))
+    is_recurring: Mapped[bool] = mapped_column(Boolean, default=False)
+    subscription_expiration_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    processed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class ConsentEvent(Base):
@@ -535,6 +583,17 @@ class WaterIntake(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     day: Mapped[date] = mapped_column(Date)
     ml: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class WaterRequest(Base):
+    """A stable Mini App request UUID, committed atomically with the day's water and rewards."""
+
+    __tablename__ = "water_requests"
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    request_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    day: Mapped[date] = mapped_column(Date)
+    delta_ml: Mapped[int] = mapped_column(Integer)
 
 
 class WeeklyQuest(Base):

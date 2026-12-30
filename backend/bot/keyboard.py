@@ -40,7 +40,9 @@ async def bring(bot, chat_id: int, text: str = TEXT, force: bool = False) -> boo
 async def middleware(handler, message, data):
     """After any private message is answered: the answer comes first and never waits or fails because of the buttons."""
     result = await handler(message, data)
-    if message.chat.type == "private":
+    if (message.chat.type == "private" and not getattr(message, "successful_payment", None)
+            and not getattr(message, "refunded_payment", None) and
+            (getattr(message, "text", None) or "").split(" ", 1)[0].split("@", 1)[0].lower() != "/paysupport"):
         try:
             await bring(message.bot, message.chat.id)
         except Exception:

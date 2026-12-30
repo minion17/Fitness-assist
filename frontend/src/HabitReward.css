@@ -1,0 +1,11 @@
+.habit-reward {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding-top:10px;
+  border-top:1px solid color-mix(in srgb,var(--accent) 18%,var(--line));
+  font-size:12px;
+}
+.habit-reward strong {color:var(--accent-text);font:800 14px var(--font-display);white-space:nowrap;}
+.habit-task:disabled {opacity:1;cursor:progress;}

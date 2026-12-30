@@ -1,0 +1,45 @@
+/* Quiet, compact detail disclosures: no raw browser triangles or dense bullet walls. */
+.training-history{min-width:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.training-history-toggle{list-style:none;display:flex;align-items:center;gap:10px;min-height:54px;padding:8px 0;cursor:pointer;min-width:0;text-align:left}
+.training-history-toggle::-webkit-details-marker{display:none}
+.training-history-toggle::marker{content:""}
+.training-history-toggle:focus-visible{outline:2px solid var(--accent-text);outline-offset:3px;border-radius:8px}
+.training-history-icon{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;color:var(--accent-text);background:color-mix(in srgb,var(--accent) 10%,var(--card-2))}
+.training-history-title{display:grid;gap:3px;flex:1;min-width:0}
+.training-history-title strong{font-size:13px;font-weight:800;line-height:1.28;color:var(--text)}
+.training-history-title small,.training-assignment-date small{font-size:11px;line-height:1.25;color:var(--muted)}
+.training-history-count{color:var(--accent-text);font-size:13px;flex:none;font-variant-numeric:tabular-nums}
+.training-history-chevron{color:var(--muted);display:grid;place-items:center;width:16px;flex:none;transition:transform .18s ease}
+.training-history[open] .training-history-chevron{transform:rotate(90deg)}
+.training-feedback-list,.training-date-events{list-style:none;margin:0;padding:0;min-width:0}
+.training-feedback-item{padding:13px 0;display:grid;gap:8px;border-top:1px solid var(--line)}
+.training-feedback-item h3{font-size:14px;line-height:1.32;color:var(--text);font-weight:800}
+.training-feedback-item>p{font-size:12px;line-height:1.5;color:var(--text);margin:0}
+.training-feedback-target{display:flex;align-items:center;gap:8px;padding:8px 10px;background:color-mix(in srgb,var(--accent) 7%,var(--card-2));border-radius:11px;color:var(--accent-text)}
+.training-feedback-target>.icon{flex:none}
+.training-feedback-target>div{display:grid;gap:3px;min-width:0}
+.training-feedback-target small{font-size:10px;color:var(--muted)}
+.training-feedback-target b{font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+.training-feedback-volume{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 8px;align-items:start;padding:7px 0 0}
+.training-feedback-volume-title{grid-column:1/-1;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.015em}
+.training-feedback-volume>div{display:grid;gap:2px;min-width:0;border-left:1px solid var(--line);padding-left:9px}
+.training-feedback-volume>div:nth-child(2){border-left:0;padding-left:0}
+.training-feedback-volume b{font-family:var(--font-display);font-size:19px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
+.training-feedback-volume small{font-size:10px;line-height:1.3;color:var(--muted)}
+.training-feedback-volume .training-feedback-plan b{color:var(--accent-text)}
+.training-history-empty{padding:10px 0 14px}
+.training-assignment .training-assignment-head{display:flex;align-items:center;gap:10px;padding:3px 0 5px;min-width:0}
+.training-assignment-date{display:grid;gap:3px;flex:1;min-width:0}
+.training-assignment-date b{font-size:13px;line-height:1.25;font-weight:800;color:var(--text)}
+.training-assignment-round{color:var(--accent-text);font-size:11px;font-weight:800;white-space:nowrap;flex:none}
+.training-assignment-head[data-status="missed"] .training-assignment-date b{color:var(--warn)}
+.training-date-history{border-bottom:0}
+.training-date-events>li{display:flex;align-items:center;gap:8px;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0;min-width:0}
+.training-date-events>li>span{display:grid;gap:3px;min-width:0}
+.training-date-events b{font-size:13px;line-height:1.3;font-weight:750;font-variant-numeric:tabular-nums}
+.training-date-events small{font-size:11px;color:var(--muted)}
+.training-date-events strong{font-size:10px;line-height:1.2;color:var(--accent-text);background:color-mix(in srgb,var(--accent) 9%,var(--card-2));padding:6px 8px;border-radius:8px;flex:none;font-weight:700}
+.training-date-events [data-action="skipped"] strong{color:var(--muted);background:var(--card-2)}
+@media(prefers-reduced-motion:reduce){.training-history-chevron{transition:none}}
+/* Override the general-purpose details chevron; our wrapper owns the rotation. */
+.training-history>summary .training-history-chevron .chev{transform:rotate(-90deg)}

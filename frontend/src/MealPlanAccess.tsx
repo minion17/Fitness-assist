@@ -7,7 +7,7 @@ import type { ProfileData } from './profile'
 import './mealPlanAccess.css'
 
 const MealPlan = lazy(() => import('./MealPlan'))
-type Mode = 'new' | 'saved' | 'renew' | 'repeat'
+type Mode = 'new' | 'goal' | 'saved' | 'renew' | 'repeat'
 const benefits: {icon:IconName; title:string; copy:string}[] = [
   {icon:'profile',title:'Для тебя и семьи',copy:'На 1–10 человек. Общие блюда или только твои приёмы пищи.'},
   {icon:'clock',title:'Под твой режим',copy:'На 1, 3, 7 или 14 дней. Готовь ежедневно или сразу на несколько дней.'},
@@ -35,7 +35,7 @@ function Intro({onBack, onStart, checking, error, repeat}:{onBack:()=>void;onSta
 }
 
 export default function MealPlanAccess({mode,canEdit,healthConsent,profile,onClose,onRepeat}:{mode:Mode;canEdit:boolean;healthConsent:boolean;profile:ProfileData|null;onClose:()=>void;onRepeat?:()=>Promise<void>}) {
-  const [entered,setEntered]=useState(mode==='saved')
+  const [entered,setEntered]=useState(mode==='saved'||mode==='goal')
   const gate=useProAccess(canEdit)
   const start=()=>void gate.check(()=>{if(mode==='repeat'){void onRepeat?.().finally(onClose)}else setEntered(true)})
   return <>

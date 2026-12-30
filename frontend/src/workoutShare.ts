@@ -17,86 +17,125 @@ export function workoutMetrics(result: WorkoutResult) {
         : { value: fmt(seconds), label: 'сек работы' },
   ]
 }
+export function workoutPosterDate(completedAt:string):string {
+  const d=new Date(completedAt)
+  return [d.getDate(),d.getMonth()+1,d.getFullYear()%100].map(n=>String(n).padStart(2,'0')).join('.')
+}
+/** Display the actual workout, not the database's concatenated day/program name. */
+export function workoutPresentationTitle(title: string): {day:string|null;name:string} {
+  const match=title.match(/^(День\s+\d+)\s*:\s*(.+)$/iu)
+  if(!match)return {day:null,name:title}
+  const day=match[1]
+  const known=match[2].match(/^(?:Push|Pull|Legs)\s*\(([^()]+)\)(?:\s*·.*)?$/i)
+  const name=known?known[1].replace(/,\s*([А-ЯЁ])/gu,(_,letter:string)=>', '+letter.toLowerCase()):match[2]
+  return {day,name}
+}
+export function workoutCompletion(result: WorkoutResult) {
+  const planned = result.plannedSets != null && result.plannedSets > 0 ? result.plannedSets : null
+  return { planned, percent: planned!==null ? Math.max(0,Math.min(100,result.sets/planned*100)) : null,
+    readable: `Выполнено ${result.sets}${planned===null?'':` из ${planned}`} подходов` }
+}
 export function workoutCaption(result: WorkoutResult) {
-  return `Тренировка завершена · ${result.title}\n${workoutMetrics(result).map(m => `${m.value} ${m.label}`).join(' · ')}\nВыполнено ${result.sets}${result.plannedSets == null ? '' : ` из ${result.plannedSets}`} подходов${result.xp > 0 ? ` · +${result.xp} XP` : ''}\nSETLY`
+  const progress=workoutCompletion(result)
+  return `Тренировка завершена · ${result.title}\n${workoutMetrics(result).map(m => `${m.value} ${m.label}`).join(' · ')}\n${progress.readable}${result.xp > 0 ? ` · +${result.xp} XP` : ''}\nNEXTLY`
 }
 
-/** Local poster export: real metrics, with no upload or public link. */
-export async function createWorkoutCard(result: WorkoutResult, mascotSrc: string): Promise<File> {
+/** Local, themed portrait poster. Same key figures as the page, no public link. */
+export async function createWorkoutCard(result: WorkoutResult, mascotSrc: string, skinId='original'): Promise<File> {
   await document.fonts?.ready
   const load = async (src: string) => { const image = new Image(); image.src = src; await image.decode(); return image }
-  const [mascot, background] = await Promise.all([load(mascotSrc), load('/images/mascot/workout-poster-gym.jpg').catch(() => null)])
-  const canvas = document.createElement('canvas')
-  canvas.width = 1440; canvas.height = 1100
+  const skin=['original','lime','black'].includes(skinId)?skinId:'original'
+  const [mascot, background] = await Promise.all([load(mascotSrc), load(`/images/week-posters/${skin}.webp`).catch(() => null)])
+  const canvas = document.createElement('canvas'), W=1080, H=1350
+  canvas.width = W; canvas.height = H
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('Не удалось создать карточку')
-  const style = getComputedStyle(document.documentElement)
-  const text = '#f4f4f8', muted = '#b7bac8', accent = style.getPropertyValue('--accent-text').trim() || '#ff8a5b'
-  ctx.fillStyle = '#101119'; ctx.fillRect(0, 0, 1440, 1100)
-  if (background) {
-    const scale = Math.max(1440 / background.width, 1100 / background.height)
-    ctx.drawImage(background, (1440 - background.width * scale) / 2, (1100 - background.height * scale) / 2, background.width * scale, background.height * scale)
+  const root=document.documentElement, style=getComputedStyle(root)
+  const light=root.dataset.theme==='light'
+  const text=style.getPropertyValue('--text').trim()||(light?'#252934':'#f4f4f8'),
+    muted=style.getPropertyValue('--muted').trim()||(light?'#626a78':'#b7bac8'),
+    accent=style.getPropertyValue('--accent-text').trim()||'#ff8a5b',
+    bg=light?'#e1e5eb':style.getPropertyValue('--bg').trim()||'#101119'
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H)
+  if(background){
+    const scale=Math.max(W/background.width,H/background.height)
+    ctx.save();ctx.globalAlpha=light ? .58 : .8
+    ctx.drawImage(background,(W-background.width*scale)/2,(H-background.height*scale)/2,background.width*scale,background.height*scale);ctx.restore()
   }
-  const shade = ctx.createLinearGradient(0, 0, 1440, 0)
-  shade.addColorStop(0, '#0d1019e8'); shade.addColorStop(.65, '#0d101970'); shade.addColorStop(1, '#0d101930')
-  ctx.fillStyle = shade; ctx.fillRect(0, 0, 1440, 1100)
-  const write = (content: string, x: number, y: number, size: number, ink = text, weight = 500, italic = false) => {
-    ctx.fillStyle = ink; ctx.font = `${italic ? 'italic ' : ''}${weight} ${size}px "Onest Variable", Onest, sans-serif`; ctx.fillText(content, x, y)
+  const bgHex=light?'#e1e5eb':root.dataset.theme==='green'?'#0e1510':'#101119'
+  const shade=ctx.createLinearGradient(0,0,W,0)
+  shade.addColorStop(0,bgHex);shade.addColorStop(.55,bgHex+'70');shade.addColorStop(1,bgHex+'18')
+  ctx.fillStyle=shade;ctx.fillRect(0,0,W,H)
+  const floor=ctx.createLinearGradient(0,400,0,H)
+  floor.addColorStop(0,bgHex+'00');floor.addColorStop(.55,bgHex+'b8');floor.addColorStop(1,bgHex)
+  ctx.fillStyle=floor;ctx.fillRect(0,0,W,H)
+  ctx.save();ctx.globalAlpha=.12;ctx.strokeStyle=accent;ctx.lineWidth=2
+  for(const r of [235,310,385]){ctx.beginPath();ctx.arc(925,275,r,0,Math.PI*2);ctx.stroke()}
+  ctx.restore()
+  const write=(content:string,x:number,y:number,size:number,ink=text,weight=500)=>{
+    ctx.fillStyle=ink;ctx.font=`${weight} ${size}px "Onest Variable", Onest, sans-serif`;ctx.fillText(content,x,y)
   }
-  const wrap = (content: string, x: number, y: number, width: number, size: number, maxLines = 2) => {
-    ctx.font = `500 ${size}px "Onest Variable", Onest, sans-serif`
-    let line = '', row = 0
-    for (const word of content.split(/\s+/)) {
-      const candidate = line ? `${line} ${word}` : word
-      if (ctx.measureText(candidate).width > width && line) {
-        if (row === maxLines - 1) { while (ctx.measureText(`${line}…`).width > width) line = line.slice(0, -1); write(`${line}…`, x, y + row * size * 1.4, size, muted); return }
-        write(line, x, y + row * size * 1.4, size, muted); row++; line = word
-      } else line = candidate
+  const fit=(content:string,x:number,y:number,size:number,maxWidth:number,ink=text,weight=800)=>{
+    while(size>20){ctx.font=`${weight} ${size}px "Onest Variable", Onest, sans-serif`;if(ctx.measureText(content).width<=maxWidth)break;size-=2}
+    write(content,x,y,size,ink,weight)
+  }
+  const wrap=(content:string,x:number,y:number,width:number,size:number,ink=text,weight=750)=>{
+    ctx.font=`${weight} ${size}px "Onest Variable", Onest, sans-serif`
+    let line='',row=0
+    for(const word of content.split(/\s+/)){
+      const candidate=line?`${line} ${word}`:word
+      if(ctx.measureText(candidate).width>width&&line){
+        if(row===1){while(ctx.measureText(line+'…').width>width&&line.length)line=line.slice(0,-1);write(line+'…',x,y+row*size*1.35,size,ink,weight);return}
+        write(line,x,y+row*size*1.35,size,ink,weight);row++;line=word
+      }else line=candidate
     }
-    while (ctx.measureText(line).width > width) line = line.slice(0, -1)
-    write(line, x, y + row * size * 1.4, size, muted)
+    if(ctx.measureText(line).width>width){while(ctx.measureText(line+'…').width>width&&line.length)line=line.slice(0,-1);line+='…'}
+    write(line,x,y+row*size*1.35,size,ink,weight)
   }
-  const panel = (x: number, y: number, w: number, h: number, radius = 30) => {
-    const fill = ctx.createLinearGradient(x, y, x + w, y + h)
-    fill.addColorStop(0, '#ffffff12'); fill.addColorStop(1, '#ffffff04')
-    ctx.beginPath(); ctx.roundRect(x, y, w, h, radius); ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = '#ffffff18'; ctx.lineWidth = 1.5; ctx.stroke()
+  const rule=(x:number,y:number,w:number,highlight=false)=>{
+    ctx.save();ctx.globalAlpha=.18;ctx.fillStyle=text;ctx.fillRect(x,y,w,2);ctx.restore()
+    ctx.fillStyle=highlight?accent:text;ctx.beginPath();ctx.roundRect(x,y-1,52,4,2);ctx.fill()
   }
-  write('● NEXTLY', 76, 96, 30, accent, 750)
-  ctx.textAlign = 'right'
-  write(new Date(result.completedAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }), 1364, 96, 25, muted)
-  ctx.textAlign = 'left'
-  ctx.save(); ctx.shadowColor = '#00000099'; ctx.shadowBlur = 35; ctx.shadowOffsetY = 18
-  ctx.drawImage(mascot, 785, 132, 680, 680); ctx.restore()
-  write('Тренировка завершена', 76, 188, 25, muted)
-  write('Ещё одна', 76, 296, 94, text, 750)
-  ctx.save(); ctx.shadowColor = accent; ctx.shadowBlur = 14
-  write('тренировка', 76, 405, 94, accent, 750, true); ctx.restore()
-  write('позади.', 76, 514, 94, text, 750)
-  wrap(result.title, 76, 580, 740, 28)
-  panel(76, 685, 1288, 155)
-  write(result.plannedSets == null ? 'Твоя тренировка' : 'Выполнено подходов', 108, 737, 29, text, 650)
-  ctx.textAlign = 'right'
-  write(result.plannedSets == null ? `${result.exercises.length} упр.` : `${result.sets} / ${result.plannedSets}`, 1330, 737, 37, text, 750)
-  ctx.textAlign = 'left'
-  const bars = Math.min(12, Math.max(1, result.plannedSets ?? result.exercises.length))
-  const filled = result.plannedSets == null ? bars : Math.round(result.sets / Math.max(1, result.plannedSets) * bars)
-  const gap = 14, width = (1220 - gap * (bars - 1)) / bars
-  for (let i = 0; i < bars; i++) {
-    ctx.save(); ctx.beginPath(); ctx.roundRect(110 + i * (width + gap), 778, width, 18, 9)
-    ctx.fillStyle = i < filled ? accent : '#ffffff10'
-    if (i < filled) { ctx.shadowColor = accent; ctx.shadowBlur = 18 }
-    ctx.fill(); ctx.restore()
+  const icon=(name:'clock'|'dumbbell'|'bolt'|'check',x:number,y:number,size:number)=>{
+    const paths={clock:'M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18M12 7v5l3 2',
+      dumbbell:'M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11',
+      bolt:'M13 3 5 13.5h6L10 21l8-10.5h-6z',
+      check:'M4 5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM8.5 12.5l2.5 2.5 4.5-5'}
+    ctx.save();ctx.translate(x,y);ctx.scale(size/24,size/24);ctx.strokeStyle=accent;ctx.lineWidth=1.8;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke(new Path2D(paths[name]));ctx.restore()
   }
-  workoutMetrics(result).forEach((metric, i) => {
-    const x = 76 + i * 436
-    panel(x, 872, 416, 130, 28)
-    write(metric.value, x + 28, 932, 48, text, 700)
-    write(metric.label, x + 28, 975, 24, muted)
+  ctx.fillStyle=accent;ctx.beginPath();ctx.roundRect(68,79,35,7,3.5);ctx.fill()
+  write('NEXTLY',116,96,35,text,800)
+  ctx.textAlign='right';write('✓  Тренировка завершена',1012,96,26,text,650);ctx.textAlign='left'
+  ctx.drawImage(mascot,575,205,485,485)
+  write('ИТОГИ',68,282,99,text,850)
+  ctx.save();if(!light){ctx.shadowColor=accent;ctx.shadowBlur=15}
+  fit('ТРЕНИРОВКИ',68,377,82,565,accent,850);ctx.restore()
+  ctx.fillStyle=accent;ctx.fillRect(68,421,5,50)
+  write(workoutPosterDate(result.completedAt),86,466,52,text,800)
+  const presented=workoutPresentationTitle(result.title)
+  if(presented.day){write(presented.day.toUpperCase(),68,524,27,accent,800);wrap(presented.name,68,577,510,37)}
+  else wrap(presented.name,68,546,525,37)
+  const progress=workoutCompletion(result)
+  rule(68,690,944,true)
+  icon('check',68,730,40);write('Выполнено подходов',124,762,34,text,700)
+  ctx.textAlign='right'
+  fit(progress.planned===null?String(result.sets):`${result.sets} / ${progress.planned}`,1012,773,76,410,accent,850);ctx.textAlign='left'
+  if(progress.percent!==null){
+    ctx.save();ctx.globalAlpha=.15;ctx.fillStyle=text;ctx.beginPath();ctx.roundRect(68,811,944,10,5);ctx.fill();ctx.restore()
+    const width=944*progress.percent/100
+    if(width>0){ctx.fillStyle=accent;ctx.beginPath();ctx.roundRect(68,811,width,10,5);ctx.fill()}
+  }
+  const metrics=workoutMetrics(result)
+  ;[metrics[0],metrics[2]].forEach((m,i)=>{
+    const x=68+i*490
+    rule(x,895,454)
+    icon(i===0?'clock':result.tonnage>0?'dumbbell':'bolt',x,944,60)
+    fit(m.value,x+78,1010,95,374,text,850)
+    write(m.label,x,1072,34,muted,650)
   })
-  write('Сильнее с каждой тренировкой.', 76, 1060, 25, muted)
-  if (result.xp > 0) { ctx.textAlign = 'right'; write(`+${result.xp} XP`, 1364, 1060, 28, accent, 650) }
-  const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error('Не удалось сохранить карточку')), 'image/png'))
-  return new File([blob], `nextly-workout-${result.completedAt.slice(0, 10)}.png`, { type: 'image/png' })
+  if(result.xp>0){ctx.textAlign='right';write(`+${result.xp} XP`,1012,1204,37,accent,800)}
+  const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('Не удалось сохранить карточку')),'image/png'))
+  return new File([blob],`nextly-workout-${result.completedAt.slice(0,10)}.png`,{type:'image/png'})
 }
 export function downloadWorkoutCard(file: File) {
   const url = URL.createObjectURL(file), link = document.createElement('a')

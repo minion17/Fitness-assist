@@ -1,13 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { accountOwner } from './accountCache'
 import { useBack } from './back'
 import { Icon, type IconName } from './icons'
-import { api } from './telegram'
+import { api, tg } from './telegram'
 import { nexFile } from './mascotSkins'
 import { Chevron } from './ui'
 import './NextlyPro.css'
 
-type Subscription = { active: boolean; expires_at: string | null; checkout_available: boolean }
+type Offer = { sku: "pro_30" | "pro_365"; stars: number; days: number }
+type Subscription = { active: boolean; expires_at: string | null; checkout_available: boolean; test_mode?: boolean; offers?: Offer[] }
 type Status = { owner: number | null; value: Subscription | null; error: boolean }
 type Feature = { icon: IconName; title: string; copy: string }
 const nex = nexFile('white/happy-still')
@@ -83,12 +84,16 @@ function ProArtwork() {
   </div>
 }
 
-export default function NextlyPro({ canEdit, onBack }: { canEdit: boolean; onBack: () => void }) {
+export default function NextlyPro({ canEdit, onBack, backLabel = 'Назад в настройки', onContinue }: { canEdit: boolean; onBack: () => void; backLabel?: string; onContinue?: () => void }) {
   const owner=accountOwner()
   const [status,setStatus]=useState<Status|null>(null)
   const [reload,setReload]=useState(0)
   const [checking,setChecking]=useState(false)
   const [period,setPeriod]=useState<'month'|'year'>('month')
+  const [payState,setPayState]=useState<{ owner: number|null; text: string; busy: boolean }|null>(null)
+  const mounted=useRef(true)
+  const opening=useRef(false)
+  useEffect(()=>{mounted.current=true;return ()=>{mounted.current=false}},[])
   useBack(onBack)
   useEffect(()=>{window.scrollTo(0,0)},[])
   useEffect(()=>{
@@ -105,8 +110,30 @@ export default function NextlyPro({ canEdit, onBack }: { canEdit: boolean; onBac
   const current=canEdit&&status?.owner===owner?status:null
   const active=current?.value?.active===true
   const expiry=active&&current?.value?.expires_at?new Intl.DateTimeFormat('ru-RU',{dateStyle:'long'}).format(new Date(current.value.expires_at)):null
+  const testMode=current?.value?.test_mode===true&&current.value.checkout_available&&!active
+  const offer=testMode&&Array.isArray(current?.value?.offers)?current.value.offers.find(o=>
+    o?.sku===(period==='month'?'pro_30':'pro_365')&&Number.isSafeInteger(o.stars)&&o.stars>0&&o.days===(period==='month'?30:365)):undefined
+  const canOpen=!!(offer&&tg?.openInvoice&&canEdit&&owner!==null&&!checking)
+  async function openTestInvoice(){
+    if(!canOpen||!offer||opening.current||!tg?.openInvoice)return
+    opening.current=true
+    const update=(text:string,busy:boolean)=>{if(mounted.current&&accountOwner()===owner)setPayState({owner,text,busy})}
+    update('Открываем тестовый счёт…',true)
+    try{
+      const result=await api<{invoice_link:string;test_mode:boolean}>('/api/subscription/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sku:offer.sku})})
+      if(!mounted.current||accountOwner()!==owner){opening.current=false;return}
+      if(result?.test_mode!==true||typeof result.invoice_link!=='string'||!/^https:\/\/t\.me\/\$[A-Za-z0-9_-]+$/.test(result.invoice_link))throw new Error('Invalid test invoice')
+      tg.openInvoice(result.invoice_link, (state)=>{
+        opening.current=false
+        if(!mounted.current||accountOwner()!==owner)return
+        update(state==='paid'||state==='pending'?'Ожидаем подтверждение от сервера.':state==='cancelled'?'Тестовый счёт закрыт.':'Не удалось завершить тестовую оплату.',false)
+        setReload(n=>n+1)
+      })
+    }catch{opening.current=false;update('Не удалось открыть тестовый счёт. Попробуйте ещё раз.',false)}
+  }
+  const payment=payState?.owner===owner?payState:null
   return <section className="nextly-pro-page" aria-label="Подписка NEXTLY PRO">
-    <header className="nextly-pro-top"><button className="nextly-pro-back" onClick={onBack} aria-label="Назад в настройки"><Icon name="close" size={22}/></button><span>NEXTLY / ПОДПИСКА</span></header>
+    <header className="nextly-pro-top"><button className="nextly-pro-back" onClick={onBack} aria-label={backLabel}><Icon name="close" size={22}/></button><span>NEXTLY / ПОДПИСКА</span></header>
     <section className="card nextly-pro-hero">
       <div className="nextly-pro-hero-body">
         <div className="nextly-pro-hero-copy"><span className="nextly-pro-hero-kicker"><Icon name="sparkles" size={16}/>ПЕРСОНАЛЬНЫЙ ПОДХОД</span><h1>NEXTLY <em>PRO</em></h1><p className="nextly-pro-tagline">Твой план.<br/>Твой результат.</p><p className="nextly-pro-promise">Тренировки и питание, которые подстраиваются под тебя.</p></div>
@@ -116,6 +143,7 @@ export default function NextlyPro({ canEdit, onBack }: { canEdit: boolean; onBac
         {!canEdit?<><Icon name="lock" size={17}/><span>Войди через Telegram, чтобы проверить доступ.</span></>:checking||!current?<><Icon name="clock" size={17}/><span>Проверяем подписку…</span></>:current.error?<><span>Не удалось проверить подписку.</span><button className="link" onClick={()=>setReload(n=>n+1)}>Повторить</button></>:active?<><Icon name="tick" size={17}/><span><b>Доступ активен</b><small>{expiry?`Действует до ${expiry}`:'Дата окончания не указана'}</small></span></>:<><Icon name="star" size={17}/><span>Бесплатный тариф</span></>}
       </div>
     </section>
+    {active&&onContinue&&<button className="btn nextly-pro-cta" onClick={onContinue}>Задать цель</button>}
     <ProPillars/>
     {!active && <section className="card nextly-pro-plans" aria-label="Варианты подписки">
       <h2>Выбери формат</h2><p className="sub">Оба варианта предусматривают один набор возможностей.</p>
@@ -123,8 +151,9 @@ export default function NextlyPro({ canEdit, onBack }: { canEdit: boolean; onBac
         <button type="button" aria-pressed={period==='month'} onClick={()=>setPeriod('month')}><span>1 месяц</span><small>Гибкий формат</small></button>
         <button type="button" aria-pressed={period==='year'} onClick={()=>setPeriod('year')}><span>12 месяцев</span><small>Годовой тариф</small></button>
       </div>
-      <button className="btn nextly-pro-cta" disabled>Оформление пока недоступно</button>
-      <p className="sub">Цены и условия появятся после подключения оплаты. Сейчас списаний нет.</p>
+      <button className="btn nextly-pro-cta" disabled={!canOpen||!!payment?.busy} onClick={()=>void openTestInvoice()}>{canOpen?payment?.busy?'Открываем…':`Тестовый счёт · ${offer?.stars} ★`:'Оформление пока недоступно'}</button>
+      {testMode?<p className="sub">Только тестовая сеть Telegram. Разовый доступ на {period==='month'?30:365} дней, без реального списания или автопродления.</p>:<p className="sub">Цены и условия появятся после подключения оплаты. Сейчас списаний нет.</p>}
+      {testMode&&payment?.text&&<p role="status" className="sub">{payment.text} <button className="link" disabled={checking||payment.busy} onClick={()=>setReload(n=>n+1)}>Обновить доступ</button></p>}
     </section>}
     {active && <section className="card nextly-pro-manage"><div className="nextly-pro-manage-head"><span className="nextly-pro-manage-icon"><Icon name="unlock" size={22}/></span><div><h2>Управление доступом</h2><p className="sub">Проверка подписки без оплаты</p></div></div><button className="nextly-pro-refresh" disabled={checking} onClick={()=>{setChecking(true);setReload(n=>n+1)}}><Icon name="repeat" size={19}/>{checking?'Проверяем доступ…':'Обновить доступ'}<Chevron dir="right"/></button><p className="nextly-pro-manage-note">Продление и оплата пока не подключены.</p></section>}
     <PlanComparison/>

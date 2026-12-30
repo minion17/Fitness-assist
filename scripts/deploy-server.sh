@@ -41,16 +41,10 @@ python3 -m venv "$APP/.venv"
 if [ -f /root/restore.dump ] && [ ! -f "$APP/.restored" ]; then
   # the backup comes from the PC's PostgreSQL 17; the server's 16 can't read its file header, the 17 client can
   [ -x /usr/lib/postgresql/17/bin/pg_restore ] || { /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y >/dev/null; apt-get install -y -qq postgresql-client-17; }
-  systemctl stop nextly-api nextly-bot 2>/dev/null || true
-  cp /root/restore.dump /tmp/restore.dump && chmod 644 /tmp/restore.dump
-  # --clean: also fine over tables the app already made. Exit code 1 is expected (a PG17-only SET line), so judge by the data.
-  sudo -u postgres /usr/lib/postgresql/17/bin/pg_restore --clean --if-exists --no-owner --no-acl -d fitness /tmp/restore.dump || true
-  sudo -u postgres psql -qd fitness -c "GRANT ALL ON ALL TABLES IN SCHEMA public TO fitness; GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO fitness"
-  # --no-owner leaves the tables to postgres; the app (role fitness) must own them to migrate
-  sudo -u postgres psql -qd fitness -c "DO \$\$ DECLARE r record; BEGIN FOR r IN SELECT tablename AS n FROM pg_tables WHERE schemaname='public' LOOP EXECUTE format('ALTER TABLE %I OWNER TO fitness', r.n); END LOOP; FOR r IN SELECT sequencename AS n FROM pg_sequences WHERE schemaname='public' LOOP EXECUTE format('ALTER SEQUENCE %I OWNER TO fitness', r.n); END LOOP; END \$\$;"
-  rm /tmp/restore.dump
-  [ "$(sudo -u postgres psql -tAd fitness -c 'SELECT count(*) FROM users' 2>/dev/null || echo 0)" -gt 0 ] && touch "$APP/.restored" \
-    || { echo "Копия базы не загрузилась — пришли мне вывод выше."; exit 1; }
+  # First installation only. Refuses an existing/live database, streams the private
+  # dump over stdin, and rolls back on ANY restore error, including version mismatches.
+  bash "$APP/scripts/restore-initial-db.sh" /root/restore.dump /usr/lib/postgresql/17/bin/pg_restore
+  touch "$APP/.restored"
 fi
 chown -R nextly: "$APP"
 [ -d "$APP/backups" ] && chmod 700 "$APP/backups" && find "$APP/backups" -type f -exec chmod 600 {} +
@@ -85,12 +79,22 @@ grep -q "$HOST" /etc/caddy/Caddyfile 2>/dev/null || printf '\n%s {\n\treverse_pr
 ufw status 2>/dev/null | grep -q 'Status: active' && ufw allow 80,443/tcp >/dev/null || true
 
 systemctl daemon-reload
-systemctl enable --now -q nextly-api nextly-bot
+systemctl enable -q nextly-api nextly-bot
 systemctl reload caddy || systemctl restart caddy
-systemctl restart nextly-api nextly-bot
-for _ in $(seq 30); do curl -fs -o /dev/null "http://127.0.0.1:8000/health" && break; sleep 2; done  # the API takes a while to start
-curl -fsS "http://127.0.0.1:8000/health" && echo && echo "Nextly работает: https://$HOST  (логи: journalctl -u nextly-api -u nextly-bot -f)" \
-  || journalctl -u nextly-api -n 20 --no-pager
+# The API must complete schema migrations and verify the existing key before
+# the bot starts writing or polling with new code.
+systemctl restart nextly-api
+for _ in $(seq 30); do curl -fs --max-time 5 -o /dev/null "http://127.0.0.1:8000/health" && break; sleep 2; done
+if ! curl -fsS --max-time 5 "http://127.0.0.1:8000/health" || ! systemctl is-active --quiet nextly-api; then
+  echo "Nextly API не прошёл проверку запуска. Проверь состояние и журнал nextly-api." >&2
+  exit 1
+fi
+systemctl restart nextly-bot
+if ! systemctl is-active --quiet nextly-bot; then
+  echo "Бот Nextly не запущен. Проверь его состояние и журнал nextly-bot." >&2
+  exit 1
+fi
+echo && echo "Nextly API отвечает, службы запущены: https://$HOST (проверь также /start в Telegram)"
 [ -z "${NEW_KEY:-}" ] || echo "ВАЖНО: создан ключ шифрования данных о здоровье. Сохрани копию строки HEALTH_KEY из $APP/.env в менеджере паролей (не в чате): без неё эти данные и резервные копии не прочитать."
 for k in OPERATOR_NAME OPERATOR_ADDRESS OPERATOR_EMAIL HOSTING; do grep -q "^$k=.\+" "$APP/.env" || MISSING="${MISSING:-} $k"; done
 [ -z "${MISSING:-}" ] || echo "Юридические документы пока не опубликованы. Впиши в $APP/.env:$MISSING, затем: systemctl restart nextly-api nextly-bot"

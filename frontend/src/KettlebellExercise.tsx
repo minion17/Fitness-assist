@@ -189,7 +189,7 @@ export default function KettlebellExercise({ exercise, onClose }: { exercise: Pl
       <div className="plan-recipe-body exercise-guide-body">
         <h2 id="exercise-guide-title">{name}</h2>
         <ExercisePlan exercise={exercise} />
-        {guide.muscles && <ExerciseMuscles {...exerciseMuscles(name)}>
+        {guide.muscles && <ExerciseMuscles {...exerciseMuscles(name)} showRoles>
           <p>{guide.muscles}</p>
         </ExerciseMuscles>}
         <ExerciseSteps text={steps} />

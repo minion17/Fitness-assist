@@ -11,6 +11,12 @@ class Settings(BaseSettings):
     bot_token: str = ""
     old_bot_token: str = ""  # the bot before the move to a new username: it only redirects to the new one (bot/moved.py)
     dev_auth: bool = False  # sign-in without Telegram for a developer's own computer; see core/dev_auth.py (refuses to start next to a real token/URL/database)
+    # Only dedicated Telegram test network, never production payments.
+    stars_test_network: bool = False
+    stars_test_checkout: bool = False
+    stars_test_users: str = ""
+    stars_monthly_price: int = 0
+    stars_yearly_price: int = 0
     bot_proxy: str = ""
     bot_username: str = ""
     admin_ids: str = ""
@@ -20,6 +26,7 @@ class Settings(BaseSettings):
     webapp_url: str = "http://localhost:5173"
     privacy_url: str = ""  # a policy published elsewhere; empty = our own /legal/privacy
     # who processes the data: shown in the documents at /legal/... (backend/api/legal.py); empty = nothing is published yet
+    require_legal_documents: bool = False  # set true before production rollout; refuses to start without an operator
     operator_name: str = ""
     operator_inn: str = ""
     operator_address: str = ""

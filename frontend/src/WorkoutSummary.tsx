@@ -1,13 +1,14 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import './WorkoutSummary.css'
+import { useEffect, useState, type ReactNode, type CSSProperties } from 'react'
 import { Mascot } from './Mascot'
 import { mascotImage, readMascotSkin } from './mascotSkins'
 import { Icon } from './icons'
 import { Chevron } from './ui'
 import { NexInsight } from './NexNote'
-import { createWorkoutCard, downloadWorkoutCard, workoutCaption, workoutMetrics, type WorkoutResult } from './workoutShare'
+import { createWorkoutCard, downloadWorkoutCard, workoutCaption, workoutMetrics, workoutCompletion, workoutPresentationTitle, workoutPosterDate, type WorkoutResult } from './workoutShare'
 
-export default function WorkoutSummary({ result, records, effort, recovery, onExit }: {
-  result: WorkoutResult; records: string[]; effort?: ReactNode; recovery?: string; onExit: () => void
+export default function WorkoutSummary({ result, records, effort, recovery, onExit, celebrate=false }: {
+  result: WorkoutResult; records: string[]; effort?: ReactNode; recovery?: string; onExit: () => void; celebrate?: boolean
 }) {
   const [skin] = useState(readMascotSkin)
   const [card, setCard] = useState<File | null>(null)
@@ -16,9 +17,11 @@ export default function WorkoutSummary({ result, records, effort, recovery, onEx
   const [sharing, setSharing] = useState(false)
   const [message, setMessage] = useState('')
   const [cardAttempt, setCardAttempt] = useState(0)
+  // History may be scrolled; a new result starts with the complete poster visible.
+  useEffect(() => { window.scrollTo(0,0) }, [result.completedAt])
   useEffect(() => {
     let stale = false, url = ''
-    createWorkoutCard(result, mascotImage(skin, 'workout-done')).then(file => {
+    createWorkoutCard(result, mascotImage(skin, 'workout-done'), skin.id).then(file => {
       if (!stale) {
         if (URL.createObjectURL) { url = URL.createObjectURL(file); setCardUrl(url) }
         setCard(file); setPreparing(false)
@@ -40,31 +43,56 @@ export default function WorkoutSummary({ result, records, effort, recovery, onEx
       if (!(typeof error === 'object' && error !== null && 'name' in error && error.name === 'AbortError')) setMessage('Не удалось поделиться. Можно скачать карточку ниже.')
     } finally { setSharing(false) }
   }
-  return <section className="card workout-summary" aria-label="Итоги тренировки">
-    <div className="workout-poster">
-      <div className="workout-poster-brand"><span>● NEXTLY</span><time dateTime={result.completedAt}>{new Date(result.completedAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}</time></div>
+  const progress=workoutCompletion(result)
+  const presented=workoutPresentationTitle(result.title)
+  const metrics=workoutMetrics(result)
+  const posterStyle={'--workout-gym':`url("/images/week-posters/${skin.id}.webp")`,'--poster-accent':getComputedStyle(document.documentElement).getPropertyValue('--accent-text').trim()||'var(--accent-display)'} as CSSProperties
+  return <section className="workout-summary workout-summary-page" aria-label="Итоги тренировки">
+    <article className={`workout-poster${celebrate?" workout-poster-enter":""}`} style={posterStyle} aria-label="Постер тренировки">
+      <div className="workout-poster-brand"><span><i/> NEXTLY</span><span className="workout-result-kicker"><Icon name="tick" size={16}/> Тренировка завершена</span></div>
       <header className="workout-result-head">
-        <div><span className="workout-result-kicker">Тренировка завершена</span><h1><span>Ещё одна</span><em>тренировка</em><span>позади.</span></h1><p className="sub">{result.title}</p></div>
+        <div><h1>Итоги <em>тренировки</em></h1>
+          <time className="workout-poster-date" dateTime={result.completedAt}><b>{workoutPosterDate(result.completedAt)}</b></time>
+          <p className="workout-program-title" title={result.title}>{presented.day&&<span className="workout-day-tag">{presented.day}</span>}<strong>{presented.name}</strong></p>
+        </div>
         <Mascot emotion="workout-done" progress={100} skin={skin} />
       </header>
       <div className="workout-result-progress">
-        <div><b>{result.plannedSets == null ? 'Твоя тренировка' : 'Выполнено подходов'}</b><span>{result.plannedSets == null ? `${result.exercises.length} упр.` : `${result.sets} / ${result.plannedSets}`}</span></div>
-        <div className="workout-result-segments" aria-hidden="true">{Array.from({ length: Math.min(12, Math.max(1, result.plannedSets ?? result.exercises.length)) }, (_, i) => <i key={i} className={result.plannedSets == null || i < Math.round(result.sets / Math.max(1, result.plannedSets) * Math.min(12, Math.max(1, result.plannedSets))) ? 'complete' : ''} />)}</div>
-        <span className="sr-only">Выполнено {result.sets}{result.plannedSets == null ? '' : ` из ${result.plannedSets}`} подходов</span>
+        <div className="workout-progress-label"><span><Icon name="check" size={22}/> Выполнено подходов</span><strong>{result.sets}{progress.planned!==null&&<small> / {progress.planned}</small>}</strong></div>
+        {progress.planned!==null&&<div className="workout-completion-rail" role="progressbar" aria-label="Выполнено подходов" aria-valuenow={Math.min(result.sets,progress.planned)} aria-valuemin={0} aria-valuemax={progress.planned} aria-valuetext={progress.readable}><i style={{width:`${progress.percent}%`}}/></div>}
+        <span className="sr-only">{progress.readable}</span>
       </div>
-      <div className="workout-summary-grid">{workoutMetrics(result).map(metric => <div key={metric.label}><b>{metric.value}</b><span>{metric.label}</span></div>)}</div>
-      <div className="workout-poster-footer"><span>Сильнее с каждой тренировкой.</span>{result.xp > 0 && <b>+{result.xp} XP</b>}</div>
-    </div>
-    {result.note && <p className="sub workout-result-note">{result.note}</p>}
+      <div className="workout-summary-grid">
+        {[metrics[0],metrics[2]].map((metric,i)=><div key={metric.label}>
+          <div className="workout-stat-line"><Icon name={i===0?'clock':result.tonnage>0?'dumbbell':'bolt'} size={29}/><b data-long={metric.value.length>5||undefined}>{metric.value}</b></div>
+          <span>{metric.label}</span>
+        </div>)}
+      </div>
+      {result.xp>0&&<div className="workout-poster-footer"><b><Icon name="sparkles" size={16}/> +{result.xp} XP</b></div>}
+    </article>
+    <div className="workout-summary-panel">
+    {result.note && <p className="sub workout-result-note"><Icon name="sparkles" size={16}/>{result.note}</p>}
     {records.length > 0 && <div className="workout-result-records"><Icon name="trophy" /><div><b>Личные рекорды</b>{records.map(record => <p key={record}>{record}</p>)}</div></div>}
-    <details className="workout-result-details"><summary>Что получилось <span>{result.exercises.length} упр. <Chevron dir="right" /></span></summary>
-      <div>{result.exercises.map((exercise, i) => <div className="workout-result-exercise" key={i}><b>{exercise.name}</b><span>{exercise.sets}{result.plannedSets == null ? '' : ` из ${exercise.plannedSets}`} подх. · {exercise.seconds ? `${exercise.seconds} сек` : `${exercise.reps} повт.`}{exercise.maxWeight > 0 ? ` · до ${exercise.maxWeight.toLocaleString('ru-RU')} кг` : ''}</span></div>)}</div>
+    <details className="workout-result-details"><summary><span className="workout-disclosure-title"><Icon name="list" size={19}/> <b>Что получилось</b></span><span>{result.exercises.length} упр. <Chevron /></span></summary>
+      <div className="workout-exercise-list">{result.exercises.map((exercise,i)=>{
+        const stats=[{value:progress.planned!==null&&exercise.plannedSets>0?`${exercise.sets} / ${exercise.plannedSets}`:String(exercise.sets),label:'подх.'},
+          ...(exercise.reps>0?[{value:exercise.reps.toLocaleString('ru-RU'),label:'повт.'}]:[]),
+          ...(exercise.seconds>0?[{value:exercise.seconds.toLocaleString('ru-RU'),label:'сек'}]:[]),
+          ...(exercise.maxWeight>0?[{value:exercise.maxWeight.toLocaleString('ru-RU',{maximumFractionDigits:2}),label:'кг макс.'}]:[])]
+        return <div className="workout-result-exercise" key={i}>
+          <span className="workout-exercise-index" aria-hidden="true">{String(i+1).padStart(2,'0')}</span>
+          <div className="workout-exercise-copy"><b>{exercise.name}</b>
+            <div className="workout-exercise-stats">{stats.map(stat=><span key={stat.label}><strong>{stat.value}</strong><small>{stat.label}</small></span>)}</div>
+          </div>
+        </div>
+      })}</div>
     </details>
     {effort}
+    {(result.tip || recovery) && <details className="workout-result-advice"><summary><span className="workout-disclosure-title"><Icon name="heart" size={19}/> <b>Восстановление</b></span><Chevron/></summary><NexInsight title="После тренировки" items={[result.tip, recovery].filter((x): x is string => Boolean(x))} nested/></details>}
     <div className="workout-result-actions"><button className="btn workout-result-share" disabled={preparing || sharing} onClick={share}><Icon name="share" />{preparing ? 'Готовим карточку…' : sharing ? 'Открываем…' : card ? 'Поделиться результатом' : 'Повторить подготовку карточки'}</button>
       <button className="link workout-result-done" onClick={onExit}>Готово</button></div>
     {message && <p className="sub" role="status">{message}</p>}
     {cardUrl && card && <a className="link workout-result-download" href={cardUrl} download={card.name}>Скачать PNG</a>}
-    {(result.tip || recovery) && <details className="workout-result-advice"><summary><span>Восстановление</span><Chevron/></summary><NexInsight title="После тренировки" items={[result.tip, recovery].filter((x): x is string => Boolean(x))} nested/></details>}
+    </div>
   </section>
 }

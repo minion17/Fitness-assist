@@ -628,12 +628,12 @@ LINES: dict[int, Callable[[Person], str | None]] = {
     258: norm_line, 259: pain, 260: water, 261: juice, 262: ageing, 263: ice, 264: stretch, 265: growing, 266: rested,
     268: holiday, 269: travel, 270: sleep, 271: sleep, 272: coffee, 273: water, 274: tired, 275: habit_days, 276: shy, 277: diary,
     278: evening, 279: lunch, 280: diary, 282: growing, 283: diary, 284: norm_line, 285: bulky, 286: frequency, 287: pms, 288: no_cycle,
-    289: expecting, 290: expecting, 291: expecting, 292: per_meal, 293: cook_week, 294: protein_left, 295: lunch, 296: at_home, 297: at_home,
+    289: expecting, 290: expecting, 291: expecting, 292: per_meal, 293: cook_week, 294: protein_left, 295: lunch, 296: at_home, 297: at_home, 510: frequency,
     # the textbook questions, answered only in the chat
     1: norm_line, 2: norm_line, 3: per_meal, 7: pace, 13: norm_line, 14: norm_line, 15: pace, 16: intake, 21: norm_line, 23: keep_muscle,
     26: jump, 28: macros, 35: macros, 36: macros, 42: frequency, 60: sleep, 68: water, 79: weighing, 80: weighing, 93: streak, 99: changed, 100: steps,
 }
-FOR_MINORS = {219, 220, 221, 222, 224, 225, 226, 227, 229, 230, 231, 233, 234, 240, 247, 259, 260, 264, 266, 270, 271, 273, 275, 276, 286, 296, 297, 42, 60, 68, 93}  # nothing about calories, weight or alcohol
+FOR_MINORS = {219, 220, 221, 222, 224, 225, 226, 227, 229, 230, 231, 233, 234, 240, 247, 259, 260, 264, 266, 270, 271, 273, 275, 276, 286, 296, 297, 510, 42, 60, 68, 93}  # nothing about calories, weight or alcohol
 
 WOMEN = range(285, 292)  # the «Женские вопросы» topic: a man reads the plain answer
 

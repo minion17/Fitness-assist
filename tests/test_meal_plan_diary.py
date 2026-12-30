@@ -1,4 +1,4 @@
-from conftest import PROFILE, grant_pro, new_user_headers
+from conftest import PROFILE, grant_pro, new_user_headers, seed_legacy_meal_plan, versioned_meal_fixture
 
 
 def test_plan_meal_confirmation_is_idempotent_and_reversible(client):
@@ -7,7 +7,7 @@ def test_plan_meal_confirmation_is_idempotent_and_reversible(client):
     client.post('/api/consent', headers=headers, json={'health': False})
     meal = {'id': 'test', 'name': 'Тестовый обед', 'meal': 'lunch', 'ingredients': [{'grams': 200}], 'nutrition': {'kcal': 300, 'protein_g': 25, 'fat_g': 10, 'carbs_g': 30}}
     body = {'input': {'allergies': ''}, 'plan': {'days': [{'day': 1, 'meals': [meal]}], 'shopping': [], 'warnings': []}}
-    assert client.put('/api/meal-plan', headers=headers, json=body).status_code == 200
+    seed_legacy_meal_plan(client, headers, body)
     assert client.get('/api/meal-plan/today', headers=headers).json()['meals'][0]['completed'] is False
     for _ in range(2):
         assert client.put('/api/meal-plan/today/0', headers=headers, json={'completed': True}).status_code == 200
@@ -29,17 +29,17 @@ def test_family_plan_tells_about_the_shared_shopping_list_once(client):
 
     headers = new_user_headers()
     grant_pro(client, headers)
-    client.post('/api/consent', headers=headers, json={'health': False})
-    plan = {'days': [], 'shopping': [{'product': 'Гречка', 'grams': 500}], 'warnings': []}
+    client.post('/api/consent', headers=headers, json={'health': True})
+    single, family = versioned_meal_fixture(1), versioned_meal_fixture(2)
 
     async def tips():
         async with SessionLocal() as s:
             return await s.scalar(select(func.count()).where(Outbox.kind == 'shoptip'))
     before = client.portal.call(tips)
-    client.put('/api/meal-plan', headers=headers, json={'input': {'allergies': '', 'persons': 1}, 'plan': plan})
+    assert client.put('/api/meal-plan', headers=headers, json=single).status_code == 200
     assert client.portal.call(tips) == before  # for one: no family chat to share with
     for _ in range(2):
-        client.put('/api/meal-plan', headers=headers, json={'input': {'allergies': '', 'persons': 3}, 'plan': plan})
+        assert client.put('/api/meal-plan', headers=headers, json=family).status_code == 200
     assert client.portal.call(tips) == before + 1  # a family plan: told once
 
 
@@ -55,7 +55,7 @@ def test_plan_snack_goes_to_the_diary_and_the_bot_reminds_before_the_plan_ends(c
     assert client.put('/api/profile', headers=headers, json=PROFILE).status_code == 200
     snack = {'id': 'kefir-banana', 'name': 'Кефир с бананом', 'meal': 'snack', 'ingredients': [{'grams': 420}], 'nutrition': {'kcal': 280, 'protein_g': 9, 'fat_g': 8, 'carbs_g': 40}}
     plan = {'days': [{'day': 1, 'meals': [snack]}, {'day': 2, 'meals': [snack]}], 'shopping': [], 'warnings': []}
-    assert client.put('/api/meal-plan', headers=headers, json={'input': {'allergies': ''}, 'plan': plan}).status_code == 200
+    seed_legacy_meal_plan(client, headers, {'input': {'allergies': ''}, 'plan': plan})
     assert client.put('/api/meal-plan/today/0', headers=headers, json={'completed': True}).status_code == 200
     item = client.get('/api/food-logs', headers=headers).json()['items'][0]
     assert item['meal_type'] == 'snack' and item['snack_slot'] == '16:00'
@@ -88,15 +88,15 @@ def test_next_plan_waits_for_the_current_one_and_the_bot_walks_through_the_days(
     first = {'days': [{'day': 1, 'meals': [meal('Овсянка', 'breakfast'), meal('Суп', 'lunch'), meal('Плов', 'dinner')]},
                       {'day': 2, 'meals': [meal('Овсянка', 'breakfast'), meal('Плов', 'lunch', True), meal('Гуляш', 'dinner')]}],
              'shopping': [], 'warnings': []}
-    second = {'days': [{'day': 1, 'meals': [meal('Сырники', 'breakfast')]}], 'shopping': [], 'warnings': []}
+    second = versioned_meal_fixture()
     today = date.today()
-    assert client.put('/api/meal-plan', headers=headers, json={'input': {'allergies': '', 'cookingMode': 'daily'}, 'plan': first}).status_code == 200
+    seed_legacy_meal_plan(client, headers, {'input': {'allergies': '', 'cookingMode': 'daily'}, 'plan': first})
     # saved for the day after the current one ends: the current one keeps its days
-    assert client.put('/api/meal-plan', headers=headers, json={'input': {'allergies': ''}, 'plan': second, 'start': (today + timedelta(days=2)).isoformat()}).status_code == 200
+    assert client.put('/api/meal-plan', headers=headers, json={**second, 'start': (today + timedelta(days=2)).isoformat()}).status_code == 200
     got = client.get('/api/meal-plan', headers=headers).json()
     assert got['plan'] == first and got['next_start'] == (today + timedelta(days=2)).isoformat()
     assert client.get('/api/meal-plan/today', headers=headers).json()['meals'][0]['name'] == 'Овсянка'
-    assert client.put('/api/meal-plan', headers=headers, json={'input': {'allergies': ''}, 'plan': second, 'start': (today + timedelta(days=30)).isoformat()}).status_code == 422
+    assert client.put('/api/meal-plan', headers=headers, json={**second, 'start': (today + timedelta(days=30)).isoformat()}).status_code == 422
 
     me = client.post('/api/auth', headers=headers).json()
     at = lambda h, m: datetime.now().astimezone().replace(hour=h, minute=m, second=0, microsecond=0)  # noqa: E731
@@ -114,7 +114,7 @@ def test_next_plan_waits_for_the_current_one_and_the_bot_walks_through_the_days(
     other = new_user_headers()
     grant_pro(client, other)
     client.post('/api/consent', headers=other, json={'health': False})
-    client.put('/api/meal-plan', headers=other, json={'input': {'allergies': ''}, 'plan': second, 'start': (today + timedelta(days=1)).isoformat()})
+    client.put('/api/meal-plan', headers=other, json={**second, 'start': (today + timedelta(days=1)).isoformat()})
     assert client.get('/api/meal-plan/today', headers=other).json() == {'finished': False, 'upcoming': (today + timedelta(days=1)).isoformat(), 'meals': []}
 
 
@@ -123,7 +123,7 @@ def test_eating_out_takes_a_plan_meal_off_today_without_a_diary_entry(client):
     grant_pro(client, headers)
     client.post('/api/consent', headers=headers, json={'health': False})
     meal = {'id': 'test', 'name': 'Обед', 'meal': 'lunch', 'ingredients': [{'grams': 200}], 'nutrition': {'kcal': 300, 'protein_g': 25, 'fat_g': 10, 'carbs_g': 30}}
-    client.put('/api/meal-plan', headers=headers, json={'input': {'allergies': ''}, 'plan': {'days': [{'day': 1, 'meals': [meal]}], 'shopping': [], 'warnings': []}})
+    seed_legacy_meal_plan(client, headers, {'input': {'allergies': ''}, 'plan': {'days': [{'day': 1, 'meals': [meal]}], 'shopping': [], 'warnings': []}})
     client.put('/api/meal-plan/today/0', headers=headers, json={'completed': True})
     assert client.put('/api/meal-plan/today/0', headers=headers, json={'completed': False, 'away': True}).json() == {'completed': False, 'away': True}
     got = client.get('/api/meal-plan/today', headers=headers).json()['meals'][0]
@@ -140,7 +140,7 @@ def test_smaller_portion_vote_and_adherence(client):
     lunch = {'id': 'soup', 'name': 'Суп', 'meal': 'lunch', 'ingredients': [{'grams': 400}], 'nutrition': {'kcal': 400, 'protein_g': 20, 'fat_g': 10, 'carbs_g': 50}}
     dinner = {**lunch, 'id': 'stew', 'name': 'Рагу', 'meal': 'dinner'}
     body = {'input': {'allergies': '', 'likedRecipeIds': ['stew']}, 'plan': {'days': [{'day': 1, 'meals': [lunch, dinner]}], 'shopping': [], 'warnings': []}}
-    client.put('/api/meal-plan', headers=headers, json=body)
+    seed_legacy_meal_plan(client, headers, body)
     assert client.get('/api/stats?days=7', headers=headers).json()['plan'] is None  # nothing eaten or due yet
 
     assert client.put('/api/meal-plan/today/0', headers=headers, json={'completed': True, 'portion': 0.5}).status_code == 200
@@ -175,7 +175,7 @@ def test_family_votes_on_the_menu_and_the_next_plan_follows(client):
     grant_pro(client, h)
     client.post('/api/consent', headers=h, json={'health': False})
     client.put('/api/profile', headers=h, json=PROFILE)
-    client.put('/api/meal-plan', headers=h, json={'input': {'allergies': ''}, 'plan': {'days': [], 'shopping': [], 'warnings': []}})
+    seed_legacy_meal_plan(client, h, {'input': {'allergies': ''}, 'plan': {'days': [], 'shopping': [], 'warnings': []}})
     chat_id = -random.randint(10**12, 2 * 10**12)
 
     async def family():
@@ -218,7 +218,7 @@ def test_planned_portion_unit_keeps_base_recipe_weight(client):
     client.post('/api/consent', headers=headers, json={'health': False})
     meal = {'id': 'portion', 'name': 'Проверка порции', 'meal': 'lunch', 'ingredients': [{'grams': 200}],
             'nutrition': {'kcal': 320, 'protein_g': 18, 'fat_g': 10, 'carbs_g': 39}}
-    assert client.put('/api/meal-plan', headers=headers, json={'input': {'allergies': ''}, 'plan': {'days': [{'day': 1, 'meals': [meal]}], 'shopping': [], 'warnings': []}}).status_code == 200
+    seed_legacy_meal_plan(client, headers, {'input': {'allergies': ''}, 'plan': {'days': [{'day': 1, 'meals': [meal]}], 'shopping': [], 'warnings': []}})
     assert client.put('/api/meal-plan/today/0', headers=headers, json={'completed': True, 'portion': 1.5}).status_code == 200
     item = client.get('/api/food-logs', headers=headers).json()['items'][0]
     assert item['qty'] == 1.5 and item['amount_g'] == 300 and item['kcal'] == 480

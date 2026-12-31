@@ -1,0 +1,23 @@
+import {cleanup, fireEvent, render, screen, waitFor} from '@testing-library/react'
+import {afterEach, expect, it, vi} from 'vitest'
+const mock=vi.hoisted(()=>({api:vi.fn(),save:vi.fn()}))
+vi.mock('./telegram',()=>({api:mock.api}))
+vi.mock('./story',()=>({canStory:()=>false,shareStory:vi.fn(),saveMonthStory:mock.save}))
+vi.mock('./accountCache',()=>({accountOwner:()=>7}))
+import MonthWrap from './MonthWrap'
+const data={month:'2024-02',title:'февраль',complete:true,days:29,start:'2024-02-01',end:'2024-02-29',
+  workouts:4,minutes:180,tonnage:900,record:null,record_count:0,logged_days:8,in_norm:0,protein_avg:0,
+  breakfast:null,weight:null,water_l:3.5,water_days:2,active_days:10,strike_days:3,habits:0,food_highlight:{names:['Суп'],times:4,tied:false}}
+afterEach(()=>{cleanup();vi.clearAllMocks()})
+it('selected month stays selected and skips to its true poster for a user-initiated save',async()=>{
+  mock.api.mockResolvedValue(data);mock.save.mockResolvedValue('png')
+  const close=vi.fn()
+  render(<MonthWrap month="2024-02" onClose={close}/>)
+  await waitFor(()=>expect(mock.api).toHaveBeenCalledWith('/api/month-wrap?month=2024-02'))
+  await screen.findByText('01.02.24 – 29.02.24')
+  fireEvent.click(screen.getByRole('button',{name:'К постеру'}))
+  expect(screen.getByRole('region',{name:'Постер итогов месяца'})).toBeTruthy()
+  fireEvent.click(screen.getByRole('button',{name:'Сохранить постер'}))
+  await waitFor(()=>expect(mock.save).toHaveBeenCalledWith(expect.objectContaining({kind:'wrap',month:'2024-02'})))
+  fireEvent.click(screen.getByRole('button',{name:'Закрыть итоги'}));expect(close).toHaveBeenCalled()
+})

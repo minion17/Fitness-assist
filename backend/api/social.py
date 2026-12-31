@@ -416,6 +416,7 @@ class StoryIn(BaseModel):
     kind: Literal["week", "duel", "month", "wrap"]
     duel_id: int | None = None
     week_end: date | None = None
+    month: str | None = None
     motion: bool = False
     skin: Literal["original", "lime", "black"] = "original"
     theme: Literal["dark", "green", "light"] | None = None
@@ -437,13 +438,13 @@ async def story(body: StoryIn, tg: dict = Depends(telegram_user), session: Async
                                       d.rewarded, bot, theme, user.accent)
         text = f"Победа в дуэли в Nextly 🏆 {out['me']} : {out['them']}"
     elif body.kind == "wrap":
-        from backend.api.wrap import tiles, wrap_numbers
-
-        w = await wrap_numbers(session, user, None)
-        if w is None:
-            raise HTTPException(404, "Итогов пока нет")
-        png = await asyncio.to_thread(cards.story_wrap, name(user), w["title"], tiles(w), bot, theme, user.accent)
-        text = f"Мой {w['title']} в Nextly: {w['workouts']} тренировок, {w['in_norm']} дней в норме"
+        from backend.api.wrap import make_month_media
+        from backend.api import week_poster
+        data,w = await make_month_media(session,user,body.month,body.skin,body.theme)
+        # No name, personal health details, or referral identity in the public image/caption.
+        link = f"https://t.me/{bot}?start=month" if bot else None
+        text = f"{'Итоги месяца' if w['complete'] else 'Итоги на сегодня'} · {w['month'][5:]}.{w['month'][2:4]} · Nextly"
+        return {"url":week_poster.remember(user.id,data,"png",kind="month"), "text":text, "link":link, "format":"png"}
     elif body.kind == "month":
         from backend.api.monthly import days, story_numbers
 
@@ -477,6 +478,28 @@ async def week_download(week_end: date | None = None, motion: bool = False,
     user = await get_or_create_user(tg,session)
     data,fmt,_ = await week_poster.make_media(session,user,week_end,skin,motion,theme)
     return week_poster.response(data,fmt,True)
+
+
+@router.get("/story/month-download")
+async def month_download(month: str, skin: Literal["original","lime","black"] = "original",
+                         theme: Literal["dark","green","light"] | None = None,
+                         tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+    from backend.api import week_poster
+    from backend.api.wrap import make_month_media
+    user = await get_or_create_user(tg,session)
+    data,_ = await make_month_media(session,user,month,skin,theme)
+    return week_poster.response(data,"png",True,kind="month")
+
+
+@router.get("/story/month/{token}.png")
+async def month_story_media(token: str, download: bool = False, session: AsyncSession = Depends(get_session)):
+    from backend.api import legal, week_poster
+    owner,data = week_poster.retrieve(token,"png",kind="month")
+    user = await session.get(User,owner)
+    if user is None or (legal.ready() and not legal.agreed(user)):
+        week_poster.forget_week_posters(owner)
+        raise HTTPException(404,"Файл истёк")
+    return week_poster.response(data,"png",download,kind="month")
 
 
 @router.get("/story/week/{token}.{fmt}")

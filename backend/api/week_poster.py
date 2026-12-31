@@ -74,7 +74,7 @@ def _prune():
             _media.pop(token,None)
 
 
-def remember(owner:int,data:bytes,fmt:str)->str:
+def remember(owner:int,data:bytes,fmt:str,kind:str="week")->str:
     """Call only after an explicit share/native-save POST. Token is a short-lived bearer capability."""
     _prune()
     # At most one exported media token per owner; bounded cache across users.
@@ -84,15 +84,15 @@ def remember(owner:int,data:bytes,fmt:str)->str:
     while len(_media)>=MAX_MEDIA:
         _media.popitem(last=False)
     token=secrets.token_urlsafe(24)
-    _media[token]=(time.monotonic(),owner,fmt,data)
+    _media[token]=(time.monotonic(),owner,fmt,data) if kind=="week" else (time.monotonic(),owner,fmt,data,kind)
     asyncio.get_running_loop().call_later(TTL,_media.pop,token,None)
-    return f"/api/story/week/{token}.{fmt}"
+    return f"/api/story/{kind}/{token}.{fmt}"
 
 
-def retrieve(token:str,fmt:str):
+def retrieve(token:str,fmt:str,kind:str="week"):
     _prune()
     item=_media.get(token)
-    if not item or item[2]!=fmt:
+    if not item or item[2]!=fmt or (item[4] if len(item)>4 else "week")!=kind:
         raise HTTPException(404,"Файл истёк, создай итоги ещё раз")
     return item[1],item[3]
 
@@ -103,10 +103,10 @@ def forget_week_posters(owner:int):
             _media.pop(token,None)
 
 
-def response(data:bytes,fmt:str,download:bool=False)->Response:
+def response(data:bytes,fmt:str,download:bool=False,kind:str="week")->Response:
     headers={"Cache-Control":"private, no-store","Referrer-Policy":"no-referrer",
              "X-Content-Type-Options":"nosniff"}
     if download:
-        headers.update({"Content-Disposition":f'attachment; filename="nextly-week.{fmt}"',
+        headers.update({"Content-Disposition":f'attachment; filename="nextly-{kind}.{fmt}"',
                         "Access-Control-Allow-Origin":"https://web.telegram.org"})
     return Response(data,media_type="video/mp4" if fmt=="mp4" else "image/png",headers=headers)

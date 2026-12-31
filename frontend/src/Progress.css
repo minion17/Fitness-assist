@@ -176,3 +176,10 @@
   color:var(--text); text-shadow:0 0 9px color-mix(in srgb,var(--text) 19%,transparent);
 }
 .screen[data-screen='progress'] .progress-summary .tile-stat:first-child .stat { color:var(--text); }
+
+/* A clear, focused entry point; month cards also open their own recap. */
+.progress-month-story-entry{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:14px 3px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);margin:5px 0 16px;font-size:16px;font-weight:760}
+.progress-month-story-entry>.icon{color:var(--accent-text);flex:none}
+.progress-month-story-entry>span{flex:1;display:grid;gap:3px}
+.progress-month-story-entry small{font-size:12px;font-weight:550;color:var(--muted);text-transform:capitalize}
+.progress-month-story-entry:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:9px}

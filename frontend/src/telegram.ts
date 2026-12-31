@@ -117,7 +117,7 @@ export async function api<T>(path:string,init:RequestInit={}):Promise<T|null>{
 }
 export async function apiBlob(path:string):Promise<Blob|null>{
  if(!sessionInitData||deletingAccount||deletedAccount)return null
- const request=(async()=>{const res=await fetch(path,{cache:'no-store',headers:{Authorization:`tma ${sessionInitData}`}});return res.ok?res.blob():null})()
+ const request=(async()=>{const res=await fetch(path,{cache:'no-store',headers:{Authorization:`tma ${sessionInitData}`,'X-Timezone':deviceTz()}});return res.ok?res.blob():null})()
  inFlight.add(request)
  try{return await request}finally{inFlight.delete(request)}
 }

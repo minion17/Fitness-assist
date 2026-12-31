@@ -3,7 +3,8 @@ import { api, apiBlob, postJson, tg, tgUser } from './telegram'
 import { accountOwner } from './accountCache'
 
 export type WeekStory = { kind:'week'; week_end?:string; motion?:boolean; skin?:'original'|'lime'|'black'; theme?:'dark'|'green'|'light' }
-type StoryBody = WeekStory | {kind:'month'} | {kind:'wrap'} | {kind:'duel';duel_id:number}
+export type MonthStory = {kind:'wrap'; month:string; skin?:WeekStory['skin']; theme?:WeekStory['theme']}
+type StoryBody = WeekStory | {kind:'month'} | MonthStory | {kind:'duel';duel_id:number}
 type Media = {url:string; text:string; link:string|null; format?:'png'|'mp4'}
 
 export const canStory = () => Boolean(tg?.shareToStory && tg.isVersionAtLeast?.('7.8') && location.protocol==='https:')
@@ -31,24 +32,26 @@ export async function shareStory(body:StoryBody) {
   // The editor was opened; only the person decides whether to publish.
   return r.format??'png'
 }
-export async function saveWeekStory(body:WeekStory) {
+export const saveWeekStory = (body:WeekStory) => savePoster(body,'week')
+export const saveMonthStory = (body:MonthStory) => savePoster(body,'month')
+async function savePoster(body:WeekStory|MonthStory,kind:'week'|'month') {
   if(canNativeSave()&&tg?.downloadFile) {
     const r=await issue(body)
     const format=r.format??'png'
     const url=new URL(publicMediaUrl(r.url));url.searchParams.set('download','true')
-    tg.downloadFile({url:url.href,file_name:`nextly-week.${format}`})
+    tg.downloadFile({url:url.href,file_name:`nextly-${kind}.${format}`})
     return format
   }
   // Browser fallback downloads via the signed API; no public token is issued.
   const owner=accountOwner()
   const params=new URLSearchParams()
   for(const [key,val] of Object.entries(body)) if(key!=='kind'&&val!==undefined)params.set(key,String(val))
-  const blob=await apiBlob('/api/story/week-download?'+params)
+  const blob=await apiBlob('/api/story/'+kind+'-download?'+params)
   if(!blob||owner===null||accountOwner()!==owner) throw new Error('Не получилось подготовить файл.')
   const format=blob.type==='video/mp4'?'mp4':blob.type==='image/png'?'png':null
   if(!format)throw new Error('Сервер вернул неподдерживаемый файл.')
   const url=URL.createObjectURL(blob)
-  const a=document.createElement('a');a.href=url;a.download=`nextly-week.${format}`
+  const a=document.createElement('a');a.href=url;a.download=`nextly-${kind}.${format}`
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60_000)
   return format
 }

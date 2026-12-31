@@ -36,7 +36,7 @@ it('week is Monday to Sunday, year displays twelve months, quarter three; switch
 it('uses one section switch and makes the month story icon-only after opening it',async()=>{
  setup();const nav=within(screen.getByRole('group',{name:'Раздел'}));expect(nav.getAllByRole('button')).toHaveLength(1)
  fireEvent.click(nav.getByRole('button',{name:'Мой прогресс'}));expect(nav.getByRole('button',{name:'Челлендж'})).toBeTruthy();expect(nav.getByRole('button',{name:'Лига'})).toBeTruthy();expect(nav.getByRole('button',{name:'Друзья'})).toBeTruthy()
- const wrap=screen.getByRole('button',{name:'Твой декабрь'});expect(wrap.textContent).toContain('Твой декабрь');fireEvent.click(wrap);expect(wrap.textContent).not.toContain('Твой декабрь');await screen.findByText('Не получилось загрузить итоги. Проверь связь');fireEvent.click(screen.getByRole('button',{name:'Закрыть'}));expect(screen.getByRole('button',{name:'Твой декабрь'})).toBeTruthy()
+ const wrap=screen.getByRole('button',{name:'Твой декабрь'});expect(wrap.textContent).toContain('Твой декабрь');fireEvent.click(wrap);expect(wrap.textContent).not.toContain('Твой декабрь');await screen.findByText('Итоги этого месяца пока недоступны.');fireEvent.click(screen.getByRole('button',{name:'Закрыть итоги'}));expect(screen.getByRole('button',{name:'Твой декабрь'})).toBeTruthy()
 })
 
 it('keeps observations in nutrition only, removes streak from the section selector and dismisses the popovers',async()=>{
@@ -103,4 +103,14 @@ it('does not pass the dismissal to another account or write personal observation
  first.unmount();tgUser.id=902
  setup();await screen.findByText('Замечено')
  expect(screen.getByRole('button',{name:'Скрыть наблюдения'})).toBeTruthy()
+})
+
+it('opens the actual selected historical calendar month and returns to that same period', async()=>{
+ setup();await screen.findByText('Калории в среднем');choose('3 месяца')
+ const calendar=screen.getByRole('group',{name:'Месяцы'})
+ fireEvent.click(within(calendar).getByRole('button',{name:/Ноябрь 2026/}))
+ await waitFor(()=>expect(api).toHaveBeenCalledWith('/api/month-wrap?month=2026-11'))
+ expect(within(calendar).getByRole('button',{name:/Ноябрь 2026/}).getAttribute('aria-pressed')).toBe('true')
+ fireEvent.click(await screen.findByRole('button',{name:'Закрыть итоги'}))
+ expect(within(calendar).getByRole('button',{name:/Ноябрь 2026/}).getAttribute('aria-pressed')).toBe('true')
 })

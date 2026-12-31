@@ -8,8 +8,8 @@ from backend.database.db import AsyncSession, get_session
 from backend.database.models import MealPreferences
 
 router = APIRouter(prefix="/api/meal-preferences")
-Meal = Literal["breakfast", "lunch", "dinner"]
-NEW_FIELDS = {"persons", "selected_meals", "shared_meals", "dietary_type", "liked_recipe_ids", "disliked_recipe_ids", "sex", "cooking_mode", "batch_days", "quick", "children", "shop", "protein_snacks", "kitchen"}
+Meal = Literal["breakfast", "lunch", "snack", "dinner"]
+NEW_FIELDS = {"persons", "selected_meals", "shared_meals", "dietary_type", "liked_recipe_ids", "disliked_recipe_ids", "sex", "cooking_mode", "batch_days", "quick", "children", "shop", "protein_snacks", "kitchen", "snack_policy"}
 
 
 class PreferencesIn(BaseModel):
@@ -22,8 +22,8 @@ class PreferencesIn(BaseModel):
     current_spend: int | None = Field(default=None, ge=0, le=10000000)
     persons: int = Field(default=1, ge=1, le=10, strict=True)
     children: int = Field(default=0, ge=0, le=9, strict=True)  # of the persons: they get a smaller portion
-    selected_meals: list[Meal] = Field(default_factory=lambda: ["breakfast", "lunch", "dinner"], max_length=3)
-    shared_meals: list[Meal] = Field(default_factory=list, max_length=3)
+    selected_meals: list[Meal] = Field(default_factory=lambda: ["breakfast", "lunch", "dinner"], max_length=4)
+    shared_meals: list[Meal] = Field(default_factory=list, max_length=4)
     dietary_type: Literal["omnivore", "pescatarian", "vegetarian", "vegan"] = "omnivore"
     liked_recipe_ids: list[str] = Field(default_factory=list, max_length=1000)
     disliked_recipe_ids: list[str] = Field(default_factory=list, max_length=1000)
@@ -31,12 +31,20 @@ class PreferencesIn(BaseModel):
     cooking_mode: Literal["daily", "batch", "varied"] = "daily"
     batch_days: Literal[2, 7] = 2
     quick: bool = False
+    snack_policy: Literal["auto","selected_only"] = "auto"
     protein_snacks: bool = False  # a snack every day, protein bars, yogurts and puddings first
     shop: Literal["magnit", "auchan", "vkusvill"] = "magnit"  # whose prices cost the plan
     kitchen: list[Literal["oven", "blender", "microwave"]] = Field(default_factory=lambda: ["oven", "blender", "microwave"], max_length=3)
 
     @model_validator(mode="after")
     def validate_meals(self):
+        # Existing auto-mode records could contain an empty/duplicate list.
+        # Keep them readable; new explicit choices must have a main meal.
+        has_main = any(slot != "snack" for slot in self.selected_meals)
+        explicit = self.snack_policy == "selected_only"
+        invalid_explicit = explicit and (not has_main or len(set(self.selected_meals)) != len(self.selected_meals) or len(set(self.shared_meals)) != len(self.shared_meals))
+        if (self.selected_meals and not has_main) or invalid_explicit:
+            raise ValueError("Choose distinct meals including at least one main meal")
         if not set(self.shared_meals).issubset(self.selected_meals):
             raise ValueError("shared_meals must be a subset of selected_meals")
         if self.children >= self.persons:

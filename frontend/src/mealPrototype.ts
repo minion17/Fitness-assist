@@ -1,4 +1,5 @@
 import core from '../../content/recipes/meal_catalog_core.json'
+import {foodCoverage, mealProduceGrams, produceGap, PRODUCE_GUIDE_G} from './mealFoodQuality'
 import { INGREDIENTS, MEAL_CATALOG_VERSION, packOf, packWeightBasis, RECIPES, SHOP_NAME, toBuy, type Appliance, type Shop } from './mealCatalog'
 
 type Nutrients = { kcal: number; protein_g: number; fat_g: number; carbs_g: number }
@@ -22,7 +23,9 @@ export type PlanInput = {
   batchDays?: 2 | 7
   goalLabel?: string
   quick?: boolean // only dishes up to QUICK minutes
-  proteinSnacks?: boolean // a snack every day, protein bars, yogurts and puddings first
+  proteinSnacks?: boolean // priority of verified protein snacks in the eligible snack slot
+  foodQuality?: 'produce_v1' // opt-in engine version; legacy snapshots retain historical selection
+  snackPolicy?: 'auto' | 'selected_only' // old clients default to the historical automatic snack
   shop?: Shop // whose prices cost the plan; magnit by default
   dayCarbShifts?: number[] // exact gram shifts from the same rule as the profile's day norm
   targetGoal?: import('./profile').Goal
@@ -78,8 +81,8 @@ export const DISLIKE_CHIPS = ['рыба', 'говядина', 'курица', '�
 export const tagsOf = (text: string) => [...readTags(text, true)]
 
 /** Tags of what's written. Words for foods we never use go to `absent`; for allergies (strict) any other unknown word
- * is an error, for dislikes it's just left out. */
-function readTags(text: string, strict: boolean, absent: string[] = []) {
+ * is an error, for dislikes it is returned in unresolved for a visible warning. */
+function readTags(text: string, strict: boolean, absent: string[] = [], unresolved: string[] = []) {
   const tags = new Set<string>()
   const value = normalize(text)
   if (!value || /^(нет|нет аллергии|нет аллергий|нет ограничений|ничего|отсутствует|отсутствуют)$/.test(value)) return tags
@@ -98,6 +101,7 @@ function readTags(text: string, strict: boolean, absent: string[] = []) {
     }
     for (const match of matches) tags.add(match)
   }
+  unresolved.push(...unknown)
   if (strict && unknown.length) throw new Error(`Не удалось распознать ограничение «${unknown.join(' ')}». Напиши продукт проще, например «молоко» или «орехи».`)
   return tags
 }
@@ -209,6 +213,8 @@ function setup(input: PlanInput) {
   if (input.dayCarbShifts && (!input.macros || input.dayCarbShifts.length!==input.days || input.dayCarbShifts.some(v=>!Number.isFinite(v)||Math.abs(v)>300||input.macros!.carbs_g+v<=0||input.calories+4*v<floor))) throw new Error('Проверь распределение углеводов по дням.')
   if (input.persons !== undefined && (!Number.isInteger(input.persons) || input.persons < 1 || input.persons > 10)) throw new Error('Укажи от 1 до 10 человек.')
   if (input.children !== undefined && (!Number.isInteger(input.children) || input.children < 0 || input.children >= (input.persons ?? 1))) throw new Error('Детей должно быть меньше, чем всех, кто ест.')
+  if(input.foodQuality!==undefined&&input.foodQuality!=='produce_v1')throw new Error('Неизвестная версия оценки состава меню.')
+  if (input.snackPolicy !== undefined && !['auto','selected_only'].includes(input.snackPolicy)) throw new Error('Проверь режим перекусов.')
   const chosen = input.selectedMeals ?? MAIN
   if (!chosen.length || chosen.some(s => !slots.includes(s)) || new Set(chosen).size !== chosen.length) throw new Error('Выбери хотя бы один приём пищи.')
   if (input.sharedMeals?.some(s => !slots.includes(s))) throw new Error('Проверь общие приёмы пищи.')
@@ -219,7 +225,8 @@ function setup(input: PlanInput) {
   const absent: string[] = []
   const allergyTags = readTags(input.allergies, true, absent)
   const hasAllergy = allergyTags.size > 0 || absent.length > 0
-  const excluded = new Set([...allergyTags, ...(hasAllergy ? ['labelCheck'] : []), ...readTags(input.disliked, false, absent), ...dietaryTags[input.dietary ?? 'omnivore'], 'liver', // concentrated vitamin A: keep liver recipes in the recipe book, not automatic portions
+  const unknownDislikes:string[]=[]
+  const excluded = new Set([...allergyTags, ...(hasAllergy ? ['labelCheck'] : []), ...readTags(input.disliked, false, absent, unknownDislikes), ...dietaryTags[input.dietary ?? 'omnivore'], 'liver', // concentrated vitamin A: keep liver recipes in the recipe book, not automatic portions
     // protein powder only where plants alone can't make the norm; everyone else gets it from ordinary food
     ...(input.dietary === 'vegan' ? [] : ['proteinPowder'])])
   const liked = readTags(input.liked, false)
@@ -241,13 +248,14 @@ function setup(input: PlanInput) {
   // Explicit snacks are planned at their normal share. An optional extra snack may
   // fall back to three meals only when every compatible snack was excluded.
   const explicitSnack = chosen.includes('snack')
-  let withSnack = explicitSnack || Boolean(input.proteinSnacks) || (MAIN.every(slot=>chosen.includes(slot)) && input.calories >= SNACK_FROM)
+  let withSnack = explicitSnack || (input.snackPolicy !== 'selected_only' && (Boolean(input.proteinSnacks) || (MAIN.every(slot=>chosen.includes(slot)) && input.calories >= SNACK_FROM)))
   let choices = pick(withSnack)
   if (withSnack && !explicitSnack && !choices[slots.indexOf('snack')].length) { withSnack = false; choices = pick(false) }
   const selected: Slot[] = slots.filter(s => chosen.includes(s) || (s === 'snack' && withSnack))
   if (choices.some((group, i) => selected.includes(slots[i]) && !group.length)) throw new Error('Не хватает блюд с учётом ограничений. Не удалось заполнить все выбранные приёмы пищи.')
   const fr = fractions(withSnack, input.calories)
   const notes = [...new Set(absent)].map(w => `«${w}» не указан среди ингредиентов нашей базы. Состав готовых продуктов и следы аллергенов проверяй по упаковке.`)
+  if(unknownDislikes.length)notes.push(`«${[...new Set(unknownDislikes)].join(', ')}» не распознано в списке «Не ем». Уточни название до использования меню: это ограничение не удалось проверить.`)
   if(input.cookingMode==='batch'&&input.batchDays===7)notes.push('При готовке на неделю порции, которые не съешь в ближайшие 3 дня, сразу после охлаждения заморозь; не храни всю неделю в холодильнике. Соблюдай более строгие сроки для конкретного блюда, в том числе риса.')
   if (hasAllergy) notes.push('При аллергии исключены готовые продукты с непроверенным составом. Проверяй состав и следы аллергенов на упаковке остальных продуктов; это не гарантия безопасности.')
   return { choices, liked, selected, excluded, fr, notes }
@@ -273,6 +281,7 @@ function quality(input: PlanInput, meal: Meal, target: Nutrients, liked: Set<str
   return err('kcal') * 5 + macroKeys.reduce((n,k)=>n+err(k)*2.1,0) + short * 2.4 + short*short*2.5
     + Math.min(7, uses.get(meal.id) ?? 0) * 2.65 - meal.tags.filter(t => liked.has(t)).length * .25
     - (input.proteinSnacks && meal.tags.includes('proteinSnack') ? 3 : 0)
+    + (input.foodQuality==='produce_v1'&&MAIN.every(s=>(input.selectedMeals??MAIN).includes(s)) ? .9*Math.max(0,1-mealProduceGrams(meal)/Math.max(25,PRODUCE_GUIDE_G*share))**2 : 0)
 }
 function legacyQuality(input: PlanInput, meal: Meal, target: Nutrients, liked: Set<string>, uses: Map<string, number>) {
   const err = (k: keyof Nutrients) => Math.abs(meal.nutrition[k] - target[k]) / Math.max(5, target[k])
@@ -338,6 +347,7 @@ function compile(input: PlanInput, ctx: Ctx, days: Day[]): MealPlan {
   const energyDays=days.filter(d=>Math.abs(d.totals.kcal-goal(d).kcal*share)>goal(d).kcal*share*.10).length
   const macroDays=days.filter(d=>macroKeys.some(k=>Math.abs(d.totals[k]-goal(d)[k]*share)>goal(d)[k]*share*.25)).length
   const budgetState=budgetRub===null?'not_set':basketCostRub===null?'unknown':basketCostRub>budgetRub?'estimated_over':'estimated_within'
+  if(input.foodQuality==='produce_v1'){const coverage=foodCoverage({days});if(coverage.completeDay&&coverage.daysAt400!==days.length)warnings.push(`Овощи и фрукты: ориентир ВОЗ 400 г в день набирается по учтённым ингредиентам не во все дни (≈ ${coverage.averageGrams} г/день). Учитывай фактическое питание; клетчатка и микронутриенты не рассчитаны.`)}
   const quality:MealPlan['quality']={status:energyDays||macroDays||averageMacroMisses||basketCostRub===null||budgetState==='estimated_over'||budgetState==='unknown'?'best_effort':'within_targets',energyDays,macroDays,averageMacroMisses,budget:budgetState}
   return { days, shopping, warnings, quality, budgetRub, basketCostRub, portionCostRub, costBasis:'whole-pack', catalogVersion:MEAL_CATALOG_VERSION, persons: input.persons ?? 1, sharedMeals: input.sharedMeals ?? [] }
 }
@@ -567,6 +577,7 @@ function repairBudget(input:PlanInput, plan:MealPlan, locked?:ReadonlyMap<string
       for(const {plan:next} of choices){
         const nextCost=next.basketCostRub
         if(nextCost===null||nextCost>=current.basketCostRub!-.01)continue
+        if(input.foodQuality==='produce_v1'&&produceGap(next)>produceGap(current)+.04)continue
         if((next.quality?.averageMacroMisses??0)>baseAverage||duplicateCount(next)>baseDup||adjacentCount(next)>baseAdjacent||repeatsPrior(next)>basePrior)continue
         if(misses(next).some((row,i)=>row.some((bad,k)=>bad&&!baseMisses[i][k])))continue
         const nextAverage=avgOff(next)
@@ -588,6 +599,42 @@ function repairBudget(input:PlanInput, plan:MealPlan, locked?:ReadonlyMap<string
 /** `avoid`: dishes of the previous plan, so the next one (the same answers) brings new ones first. */
 /** `locked`: "dayIndex:slot" -> dish kept in its place (🔒 before «Перемешать»). */
 export function createMealPlan(input: PlanInput, avoid: readonly string[] = [], locked?: ReadonlyMap<string, string>, lockedMeals?:ReadonlyMap<string,Meal>): MealPlan {
+  if(input.foodQuality!=='produce_v1')return createMealPlanCore(input,avoid,locked,lockedMeals)
+  // Keep a real, independently generated reference plan. Only promote a
+  // produce-aware candidate if it improves this measured food-group gap
+  // without degrading macro/energy tolerances, preferences or affordability.
+  const referenceInput={...input,foodQuality:undefined}
+  const baseline=createMealPlanCore(referenceInput,avoid,locked,lockedMeals)
+  const {selected,fr,notes,liked:likedTags}=setup(input),ctx={selected,fr,notes}
+  const fallback=()=>compile(input,ctx,baseline.days)
+  if(produceGap(baseline)<=.02)return fallback()
+  const candidate=createMealPlanCore(input,avoid,locked,lockedMeals)
+  const b=mealBalance(input,baseline), c=mealBalance(input,candidate)
+  const allowed=(k:keyof Nutrients,old:number,now:number)=>{
+    const tolerance=k==='kcal'?.10:.25
+    return Math.abs(now)<=tolerance+1e-8 || (Math.abs(old)>tolerance&&Math.abs(now)<=Math.abs(old)+1e-8)
+  }
+  if(c.some((d,i)=>nutrientKeys.some(k=>!allowed(k,b[i].off[k],d.off[k]))))return fallback()
+  const averageOff=(data:typeof b,k:keyof Nutrients)=>data.reduce((n,d)=>n+d.actual[k],0)/data.reduce((n,d)=>n+d.target[k],0)-1
+  if(macroKeys.some(k=>Math.abs(averageOff(c,k))>.15+1e-8&&Math.abs(averageOff(c,k))>Math.abs(averageOff(b,k))+1e-8))return fallback()
+  if((candidate.quality?.averageMacroMisses??0)>(baseline.quality?.averageMacroMisses??0))return fallback()
+  const proteinAverage=(p:typeof b)=>p.reduce((n,d)=>n+d.actual.protein_g,0)/p.reduce((n,d)=>n+d.target.protein_g,0)
+  if(proteinAverage(c)<Math.min(.90,proteinAverage(b))-1e-8)return fallback()
+  const count=(p:MealPlan,f:(m:Meal)=>boolean)=>p.days.flatMap(d=>d.meals).filter(f).length
+  if(input.proteinSnacks&&count(candidate,m=>m.meal==='snack'&&m.tags.includes('proteinSnack'))<count(baseline,m=>m.meal==='snack'&&m.tags.includes('proteinSnack')))return fallback()
+  const liked=(m:Meal)=>Boolean(input.likedRecipeIds?.includes(m.id))
+  if(count(candidate,liked)<count(baseline,liked)||count(candidate,m=>m.tags.some(t=>likedTags.has(t)))<count(baseline,m=>m.tags.some(t=>likedTags.has(t))))return fallback()
+  const priorIds=new Set(avoid)
+  if(count(candidate,m=>!m.repeat&&priorIds.has(m.id))>count(baseline,m=>!m.repeat&&priorIds.has(m.id)))return fallback()
+  const repeats=(p:MealPlan)=>p.days.reduce((n,d,i)=>n+(i?d.meals.filter(m=>!m.repeat&&p.days[i-1].meals.some(prev=>prev.meal===m.meal&&prev.id===m.id)).length:0),0)
+  if(repeats(candidate)>repeats(baseline))return fallback()
+  if(candidate.basketCostRub===null||baseline.basketCostRub===null)return fallback()
+  if(candidate.basketCostRub>Math.max(baseline.basketCostRub,baseline.budgetRub??baseline.basketCostRub)+.01)return fallback()
+  const duplicates=(p:MealPlan)=>p.days.reduce((n,d)=>n+d.meals.length-new Set(d.meals.map(m=>m.id)).size,0)
+  if(duplicates(candidate)>duplicates(baseline))return fallback()
+  return produceGap(candidate)<produceGap(baseline)-1e-8?candidate:fallback()
+}
+function createMealPlanCore(input: PlanInput, avoid: readonly string[] = [], locked?: ReadonlyMap<string, string>, lockedMeals?:ReadonlyMap<string,Meal>): MealPlan {
   // Return the least expensive attempt with a warning if none fits.
   const prepared=setup(input),{selected,fr,notes}=prepared
   const ctx={selected,fr,notes}
@@ -599,7 +646,7 @@ export function createMealPlan(input: PlanInput, avoid: readonly string[] = [], 
   const rank=(plan:MealPlan)=>{
     const balances=mealBalance(input,plan)
     const miss=balances.reduce((n,b)=>n+ (Math.abs(b.off.kcal)>.10?4:0)+macroKeys.reduce((x,k)=>x+(Math.abs(b.off[k])>.25?(k==='protein_g'&&b.off[k]<0?3:1):0),0),0)
-    return miss*100+(plan.quality?.averageMacroMisses??0)*30+balances.reduce((n,b)=>n+balanceError(b.actual,b.target),0)
+    return miss*100+(plan.quality?.averageMacroMisses??0)*30+balances.reduce((n,b)=>n+balanceError(b.actual,b.target),0)+(input.foodQuality==='produce_v1'?2*produceGap(plan):0)
   }
   const refine=(p:MealPlan)=>repairEnergyTails(input,balancePortions(input,ctx,p,locked),locked)
   for(const plan of attempts(input,avoid,locked,prepared,lockedMeals)){
@@ -610,7 +657,7 @@ export function createMealPlan(input: PlanInput, avoid: readonly string[] = [], 
     const noTails=candidate.quality?.status==='within_targets'
     // Extra search may not turn a diverse menu into a repeated one.
     if(!best||(((candidate.quality?.energyDays??0)<(best.quality?.energyDays??0)||avoidableRepeats(candidate)<=avoidableRepeats(best))&&rank(candidate)<rank(best)-1e-8))best=candidate
-    if((noTails&&best===candidate)||++checked>=5)break
+    if((noTails&&best===candidate&&(input.foodQuality!=='produce_v1'||produceGap(candidate)<=.02||checked>=2))||++checked>=5)break
   }
   return best??repairBudget(input,refine(cheapest!),locked,avoid)
 }

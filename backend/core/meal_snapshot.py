@@ -94,7 +94,10 @@ def validate_catalog_snapshot(plan, inputs):
     allowed_slots={"breakfast","lunch","snack","dinner"}
     _assert(isinstance(selected,list) and selected and all(slot in allowed_slots for slot in selected) and len(selected)==len(set(selected)))
     required=set(selected)
-    allow_auto_snack=bool(inputs.get("proteinSnacks")) or ({"breakfast","lunch","dinner"}<=required and calories>=2400)
+    _assert(inputs.get("foodQuality") in (None,"produce_v1"))
+    snack_policy=inputs.get("snackPolicy","auto")
+    _assert(snack_policy in ("auto","selected_only"))
+    allow_auto_snack=snack_policy=="auto" and (bool(inputs.get("proteinSnacks")) or ({"breakfast","lunch","dinner"}<=required and calories>=2400))
     day_factors=inputs.get("dayFactors")
     if day_factors is not None:
         _assert(isinstance(day_factors,list) and len(day_factors)==len(days) and all(_number(v) and .9<=v<=1.1 and calories*v>=floor_kcal-1e-8 for v in day_factors))

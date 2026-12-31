@@ -529,3 +529,26 @@ it('короткий рацион показывает пропорционал�
  expect(screen.getByText(/остатки упаковок можно использовать в следующие дни/)).toBeTruthy()
  expect(screen.queryByText(/в неделю меньше, чем сейчас/)).toBeNull()
 })
+
+it('показывает личный режим приёмов и не вставляет незапрошенный перекус после выбора', () => {
+  render(<MealPlan onClose={vi.fn()} profile={{sex:'male',birth_year:1995,height_cm:185,weight_kg:93,activity:'high',goal:'maintenance',meals_per_day:3}} />)
+  fireEvent.click(screen.getByRole('button',{name:'1 день'}))
+  toReview()
+  const section=screen.getByRole('group',{name:'Личный режим приёмов пищи'})
+  expect(within(section).getByRole('button',{name:'Перекус'}).getAttribute('aria-pressed')).toBe('false')
+  fireEvent.click(screen.getByRole('button',{name:'Составить рацион'}))
+  expect(screen.queryByText(/Добавили перекус/)).toBeFalsy()
+  expect(screen.getByText(/Овощи и фрукты по меню/)).toBeTruthy()
+})
+
+it('один человек может самостоятельно добавить четвёртый приём пищи', () => {
+  render(<MealPlan onClose={vi.fn()} profile={{sex:'female',birth_year:1995,height_cm:165,weight_kg:60,activity:'light',goal:'maintenance',meals_per_day:3}} />)
+  fireEvent.click(screen.getByRole('button',{name:'1 день'}))
+  toReview()
+  const group=screen.getByRole('group',{name:'Личный режим приёмов пищи'})
+  fireEvent.click(within(group).getByRole('button',{name:'Перекус'}))
+  expect(within(group).getByRole('button',{name:'Перекус'}).getAttribute('aria-pressed')).toBe('true')
+  fireEvent.click(screen.getByRole('button',{name:'Составить рацион'}))
+  fireEvent.click(screen.getByRole('button',{name:'Открыть день 1'}))
+  expect(screen.getByRole('button',{name:/открыть перекус/i})).toBeTruthy()
+})

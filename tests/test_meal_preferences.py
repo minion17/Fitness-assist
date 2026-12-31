@@ -84,3 +84,24 @@ def test_protein_snacks_round_trip(client):
     base = {'days': 7, 'goal': 'maintenance', 'allergies': '', 'liked': '', 'disliked': ''}
     assert client.put('/api/meal-preferences', headers=headers, json={**base, 'protein_snacks': True}).json()['protein_snacks'] is True
     assert client.get('/api/meal-preferences', headers=headers).json()['protein_snacks'] is True
+
+
+def test_explicit_four_meal_preference_survives_old_client_update(client):
+    headers = new_user_headers()
+    client.post('/api/consent', headers=headers, json={'health': False})
+    base = {'days': 7, 'goal': 'maintenance'}
+    selected = ['breakfast','lunch','snack','dinner']
+    result = client.put('/api/meal-preferences', headers=headers, json={**base, 'selected_meals':selected,'snack_policy':'selected_only'})
+    assert result.status_code == 200
+    assert result.json()['selected_meals'] == selected
+    assert result.json()['snack_policy'] == 'selected_only'
+    reread = client.put('/api/meal-preferences', headers=headers, json=base).json()
+    assert reread['snack_policy'] == 'selected_only'
+    assert reread['selected_meals'] == selected
+    assert client.get('/api/meal-preferences',headers=headers).json()['snack_policy'] == 'selected_only'
+    assert client.put('/api/meal-preferences',headers=headers,json={**base,'snack_policy':'bad'}).status_code==422
+    assert client.put('/api/meal-preferences',headers=headers,json={**base,'selected_meals':['snack','snack']}).status_code==422
+    assert client.put('/api/meal-preferences',headers=headers,json={**base,'selected_meals':['breakfast','breakfast'],'snack_policy':'selected_only'}).status_code==422
+    # Auto-mode historical records could be empty; the new explicit mode cannot.
+    assert client.put('/api/meal-preferences',headers=headers,json={**base,'selected_meals':[],'snack_policy':'auto'}).status_code==200
+    assert client.get('/api/meal-preferences',headers=headers).json()['selected_meals']==[]

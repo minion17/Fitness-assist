@@ -30,17 +30,6 @@
 .catalog-level-count small{color:var(--muted);font-size:10px}
 .catalog-level-hero>.chev{color:var(--accent-text);width:16px;height:16px}
 .catalog-group-mark{display:flex;align-items:center;justify-content:center;width:64px;height:56px;flex:none}
-.catalog-level-bars{align-items:end;gap:6px;padding:7px 8px}
-.catalog-level-bars i{width:12px;height:17px;border-radius:4px;background:color-mix(in srgb,var(--text) 12%,var(--card));border:1px solid var(--line)}
-.catalog-level-bars i:nth-child(2){height:27px}
-.catalog-level-bars i:nth-child(3){height:40px}
-.catalog-level-bars i.is-filled:nth-child(1){background:#b9ed69;border-color:#b9ed69;box-shadow:0 0 12px #b9ed692b}
-.catalog-level-bars i.is-filled:nth-child(2){background:#f5cf59;border-color:#f5cf59;box-shadow:0 0 12px #f5cf592b}
-.catalog-level-bars i.is-filled:nth-child(3){background:#f16b69;border-color:#f16b69;box-shadow:0 0 12px #f16b692b}
-.catalog-module-mark{display:grid;grid-template-columns:18px 18px;grid-template-rows:18px 18px;gap:5px}
-.catalog-module-mark i{width:18px;height:18px;border-radius:5px;border:1px solid var(--accent-text);background:color-mix(in srgb,var(--accent) 15%,var(--card))}
-.catalog-module-mark i:last-child{display:grid;place-items:center;background:var(--accent);color:#141817;font:800 17px/1 var(--font);font-style:normal}
-.catalog-other-mark{color:var(--accent-text)}
 .catalog-category-heading{display:flex;align-items:center;gap:16px;padding:19px 16px;border-radius:22px;background:radial-gradient(ellipse at left,color-mix(in srgb,var(--accent) 11%,transparent),transparent 70%),var(--card)}
 .catalog-category-heading>div{min-width:0;display:grid;gap:7px}
 .catalog-category-heading h1{font:850 clamp(24px,6vw,34px)/1.08 var(--font-display);letter-spacing:-.035em;margin:0;overflow-wrap:break-word}
@@ -55,9 +44,9 @@
 .catalog-program-copy{display:grid;gap:6px;padding:14px 15px;z-index:0;min-width:0;max-width:82%}
 .catalog-program-status:empty{display:none}
 .catalog-program-status{font:750 11px/1.25 var(--font);color:#c8f169}
-.catalog-program-copy h3{font:800 clamp(18px,5.4vw,24px)/1.13 var(--font-display);letter-spacing:-.026em;color:#fff;margin:0;overflow-wrap:anywhere}
+.catalog-program-copy .catalog-program-name{font:800 clamp(18px,5.4vw,24px)/1.13 var(--font-display);letter-spacing:-.026em;color:#fff;margin:0;overflow-wrap:anywhere}
 .catalog-program-frequency{font:600 13px/1.3 var(--font);color:#c4c9d1}
-.catalog-program-card.is-selected .catalog-program-copy h3{color:#c8f169}
+.catalog-program-card.is-selected .catalog-program-copy .catalog-program-name{color:#c8f169}
 .catalog-program-actions{display:flex;align-items:center;gap:12px;padding:2px 14px 5px;min-width:0}
 .catalog-program-actions .link{flex:none;color:var(--muted);min-height:46px;font-weight:650}
 .catalog-program-open{min-height:46px;display:flex;align-items:center;justify-content:space-between;flex:1;gap:8px;text-align:left;background:none;border:0;color:var(--accent-text);font:750 14px/1.25 var(--font);padding:8px 0;min-width:0}
@@ -89,3 +78,147 @@
 /* Keep the athlete's head and the movement visible in wide section banners. */
 .catalog-program-hero .program-poster-photo{object-position:center top}
 .catalog-preview-poster .program-poster-photo{object-position:center top}
+
+/* Follow the selected matte accent on light surfaces and photo posters. */
+[data-theme='light'] .catalog-program-status{color:var(--accent-fill);}
+[data-theme='light'] .catalog-program-card.is-selected .catalog-program-copy .catalog-program-name{color:var(--accent-fill);}
+[data-theme='light'] .catalog-preview-copy .catalog-poster-kicker{color:var(--accent-fill);}
+
+
+/* A single poster layout for every catalog category. */
+.program-catalog-poster .catalog-page-head {
+  padding:18px;border:1px solid var(--card-border);border-radius:24px;
+  background:var(--panel-gradient),var(--card);
+}
+.catalog-page-head h1 em {color:var(--accent-text);font-style:italic}
+.program-catalog-poster .catalog-page-head h1 {font-size:clamp(30px,8vw,42px)}
+.catalog-search {background:var(--card-2);border:1px solid var(--line);margin-top:8px;border-radius:14px}
+.program-catalog-poster .personal-programs-list {gap:14px}
+.program-catalog-poster .catalog-level-hero {
+  display:flex;flex-direction:column;align-items:stretch;gap:18px;position:relative;isolation:isolate;
+  min-height:184px;padding:20px;border:1px solid #ffffff18;border-radius:22px;
+  background:#10141c;color:#f6f7fb;overflow:hidden;
+}
+.catalog-level-hero .program-poster-photo {position:absolute;inset:0 0 0 auto;width:61%;height:100%;object-fit:cover;object-position:center 25%;z-index:-2}
+.catalog-level-hero::before {content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,#10141cf5 10%,#10141cdc 47%,#10141c35),linear-gradient(0deg,#10141cdd,transparent 80%)}
+.catalog-level-hero::after {content:'';position:absolute;width:70%;height:150%;border:1px solid color-mix(in srgb,var(--accent) 22%,transparent);
+  right:-32%;top:-28%;border-radius:50%;transform:rotate(-30deg);pointer-events:none}
+.catalog-level-title {display:grid;gap:7px;max-width:80%}
+.catalog-level-eyebrow {font:750 10px/1.4 var(--font);text-transform:uppercase;letter-spacing:.13em;color:var(--accent)}
+.program-catalog-poster .catalog-level-title strong {font:850 clamp(23px,6vw,30px)/1.08 var(--font-display);letter-spacing:-.035em;color:#fff}
+.catalog-level-description {font:500 12px/1.45 var(--font);color:#c4c9d3;max-width:230px}
+.catalog-level-footer {display:flex;gap:8px;align-items:center;font:650 12px var(--font);color:#e4e7ee}
+.catalog-level-footer .chev {margin-left:auto;color:var(--accent)}
+.catalog-level-footer .catalog-group-icon {width:24px;height:24px;color:var(--accent)}
+.catalog-level-footer .catalog-group-icon svg {width:18px;height:18px}
+.catalog-group-icon {width:48px;height:48px;border-radius:14px;color:var(--accent-text);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.catalog-level-footer .catalog-group-icon {background:none}
+.program-catalog-poster .catalog-create {padding:20px;background:var(--card);border:1px solid var(--card-border);border-radius:22px;margin-top:0}
+.catalog-category-heading {border:1px solid var(--card-border)}
+.catalog-program-card {border:1px solid var(--card-border)}
+[data-theme='light'] .catalog-level-hero :is(.catalog-level-eyebrow,.catalog-group-icon,.chev) {color:var(--accent-fill)}
+@media(max-width:360px) {
+  .program-catalog-poster .catalog-level-hero {padding:16px;min-height:178px}
+  .catalog-level-description {max-width:190px}
+}
+
+
+
+/* Native landscape photographs fill each cover as one continuous scene. */
+.catalog-program-card {background:#10141c}
+.catalog-program-card button.catalog-program-hero {
+  width:100%;border:0;font:inherit;text-align:left;min-height:190px;padding:0;
+  align-items:center;cursor:pointer;
+}
+.catalog-program-hero .program-poster-photo,
+.catalog-preview-poster .program-poster-photo,
+.catalog-level-hero .program-poster-photo {
+  inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:75% center;
+}
+.catalog-program-hero::after,.catalog-preview-poster::after,.catalog-level-hero::before {
+  background:linear-gradient(90deg,#080c13bf, #080c1370 40%,#080c1315 77%,transparent);
+}
+.catalog-level-hero::after {display:none}
+.catalog-program-copy {padding:18px 16px;max-width:62%;gap:10px}
+.catalog-program-copy .catalog-program-name {
+  display:block;font-size:clamp(18px,5vw,23px);font-weight:800;line-height:1.16;
+  overflow-wrap:normal;hyphens:none;word-break:normal;
+}
+.catalog-program-frequency {font-size:12px;line-height:1.5}
+.catalog-program-arrow {display:flex;align-items:center;gap:7px;color:var(--accent);font:700 12px var(--font);margin-top:4px}
+.catalog-program-arrow .chev {width:16px;height:16px}
+.catalog-program-hero:focus-visible {outline:2px solid var(--accent-text);outline-offset:-3px}
+.catalog-program-actions {background:#10141c;border-top:1px solid #ffffff17;padding:0 16px}
+.catalog-program-actions .link {color:#d2d7e0}
+.catalog-preview-poster {min-height:255px}
+.catalog-preview-copy {max-width:65%}
+[data-theme='light'] .catalog-program-arrow {color:var(--accent-fill)}
+
+/* Category identity stays distinct from the page in every accent palette. */
+.program-catalog-poster .catalog-category-heading {
+  position:relative;isolation:isolate;overflow:hidden;padding:23px 22px;
+  border:1px solid color-mix(in srgb,var(--accent-text) 28%,var(--line));
+  background:linear-gradient(115deg,color-mix(in srgb,var(--accent) 15%,var(--card)),
+    color-mix(in srgb,var(--accent) 3%,var(--card)));
+  box-shadow:inset 0 1px color-mix(in srgb,var(--text) 5%,transparent);
+}
+.catalog-category-heading::before {
+  content:'';position:absolute;left:0;top:22%;bottom:22%;width:4px;
+  border-radius:0 5px 5px 0;background:var(--accent-display,var(--accent-text));
+}
+.catalog-category-heading::after {
+  content:'';position:absolute;z-index:-1;width:150px;height:230px;right:-75px;top:-75px;
+  border:1px solid color-mix(in srgb,var(--accent-text) 17%,transparent);
+  border-radius:50%;transform:rotate(-32deg);pointer-events:none;
+}
+.catalog-category-heading .catalog-group-icon {
+  width:52px;height:52px;flex:none;border-radius:16px;
+  background:color-mix(in srgb,var(--accent) 16%,var(--card));
+  border:1px solid color-mix(in srgb,var(--accent-text) 20%,transparent);
+}
+.catalog-category-heading h1 {font-size:clamp(24px,6vw,34px)}
+.catalog-category-heading .catalog-poster-kicker {color:var(--accent-text)}
+[data-theme='light'] .catalog-category-heading {
+  background:linear-gradient(115deg,var(--accent-tint),
+    color-mix(in srgb,var(--accent-tint) 35%,var(--card)));
+}
+[data-theme='light'] .catalog-category-heading .catalog-group-icon {background:var(--card)}
+@media(max-width:360px) {
+  .program-catalog-poster .catalog-category-heading {padding:19px 16px;gap:12px}
+  .catalog-category-heading .catalog-group-icon {width:44px;height:44px}
+}
+[data-theme='light'] .app .program-catalog-poster .catalog-category-heading {
+  background:linear-gradient(115deg,var(--accent-tint),color-mix(in srgb,var(--accent-tint) 35%,var(--card)));
+  border-color:color-mix(in srgb,var(--accent-text) 28%,var(--line));
+}
+
+.program-catalog-poster .catalog-create {
+  position:relative;isolation:isolate;overflow:hidden;padding:24px;
+  border:1px solid color-mix(in srgb,var(--accent-text) 28%,var(--line));
+  background:linear-gradient(115deg,color-mix(in srgb,var(--accent) 15%,var(--card)),
+    color-mix(in srgb,var(--accent) 3%,var(--card)));
+  gap:14px;
+}
+.catalog-create::before {
+  content:'';position:absolute;left:0;top:24px;bottom:24px;width:4px;
+  border-radius:0 5px 5px 0;background:var(--accent-display,var(--accent-text));
+}
+.catalog-create::after {
+  content:'';position:absolute;right:-80px;top:-100px;width:180px;height:270px;
+  border:1px solid color-mix(in srgb,var(--accent-text) 17%,transparent);
+  border-radius:50%;transform:rotate(-32deg);z-index:-1;pointer-events:none;
+}
+.program-catalog-poster .catalog-create .btn-ghost {
+  background:var(--accent);color:var(--primary-fg);border:1px solid transparent;
+  box-shadow:none;
+}
+[data-theme='light'] .app .program-catalog-poster .catalog-create {
+  background:linear-gradient(115deg,var(--accent-tint),
+    color-mix(in srgb,var(--accent-tint) 35%,var(--card)));
+}
+[data-theme='light'] .app .catalog-create .btn-ghost {
+  background:var(--accent-text);color:#fff;border-color:var(--accent-text);
+}
+.catalog-create .btn-ghost:focus-visible {outline:2px solid var(--accent-text);outline-offset:3px}
+@media(max-width:360px) {.program-catalog-poster .catalog-create {padding:20px}}

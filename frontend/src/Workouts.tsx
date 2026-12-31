@@ -311,7 +311,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   if (personalList) return <div className="personal-programs program-catalog-poster">
     <header className="catalog-page-head">
       <div className="catalog-page-top"><span>NEXTLY / ТРЕНИРОВКИ</span><CatalogBack onBack={closeCatalog}/></div>
-      <h1>Программы</h1><p>Выбери свой формат тренировок</p>
+      <h1>Твой план.<br/><em>Твой прогресс.</em></h1><p>Готовые программы по уровню подготовки и отдельные тренировки — всё в одном месте.</p>
       <label className="catalog-search"><Icon name="search" size={19}/><input aria-label="Поиск программ" type="search" placeholder="Например, гиря или турник" value={programSearch} onChange={e=>setProgramSearch(e.target.value)}/></label>
     </header>
     <div className="personal-programs-list">

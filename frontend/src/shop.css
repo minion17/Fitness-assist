@@ -27,3 +27,6 @@
 .shop-earn li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
 .shop-earn li:first-child{border:0}
 .shop-earn b{color:var(--accent-text);white-space:nowrap}
+
+/* Follow the selected matte accent on light surfaces and photo posters. */
+[data-theme='light'] .style-neon{--s1:var(--accent-fill);}

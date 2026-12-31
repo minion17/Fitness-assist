@@ -484,7 +484,7 @@ test('the program guidance card opens the exact shared FAQ and back restores the
  render(<Workouts programs={[program]} logs={[]} programId={null} onSelectProgram={vi.fn()} canEdit onChanged={()=>{}}/>)
  fireEvent.click(screen.getByRole('button',{name:'Программы'}))
  fireEvent.click(screen.getByRole('button',{name:'Средний уровень'}))
- fireEvent.click(screen.getByRole('button',{name:'Посмотреть тренировки'}))
+ fireEvent.click(screen.getByRole('button',{name:'PPL'}))
  fireEvent.click(screen.getByRole('button',{name:/Как заниматься и прогрессировать/}))
  expect(await screen.findByText('Начни с разминки.')).toBeTruthy()
  fireEvent.click(screen.getByRole('button',{name:/Назад/}))

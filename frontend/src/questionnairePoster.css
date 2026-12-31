@@ -89,3 +89,12 @@
 .basic-result-hero img{left:auto;right:0;width:69%;object-position:center top}
 .basic-result-date{margin:0 20px 14px;color:#b9bfc8;font-size:13px}
 .basic-result-activity .basic-result-rhythm{color:#c8f169;font-weight:650}
+
+/* Follow the selected matte accent on light surfaces and photo posters. */
+[data-theme='light'] .basic-q-goal[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent-fill);}
+[data-theme='light'] .basic-q-goal[aria-pressed=true] b{color:var(--accent-fill);}
+[data-theme='light'] .basic-q-summary-hero small{color:var(--accent-fill);}
+[data-theme='light'] .basic-result-hero span,[data-theme='light'] .basic-result-label{color:var(--accent-fill);}
+[data-theme='light'] .basic-result-weights>div:last-child strong{color:var(--accent-fill);}
+[data-theme='light'] .basic-result-cal strong{color:var(--accent-fill);}
+[data-theme='light'] .basic-result-activity .basic-result-rhythm{color:var(--accent-fill);}

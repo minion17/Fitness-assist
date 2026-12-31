@@ -13,7 +13,8 @@ test('light theme uses readable accent ink and a brighter display accent for all
     act(()=>result.current.setAccent(accent))
     const root=document.documentElement.style
     expect(root.getPropertyValue('--accent')).toBe(LIGHT[accent].text)
-    expect(root.getPropertyValue('--accent')).toBe(LIGHT[accent].fill)
+    expect(root.getPropertyValue('--accent-fill')).toBe(LIGHT[accent].fill)
+    expect(LIGHT[accent].fill).toBe(LIGHT[accent].display)
     expect(root.getPropertyValue('--accent-text')).toBe(LIGHT[accent].text)
     const display=root.getPropertyValue('--accent-display')
     expect(display).toBeTruthy()
@@ -32,8 +33,10 @@ test('light theme uses readable accent ink and a brighter display accent for all
   expect(document.documentElement.style.getPropertyValue('--accent')).toBe(ACCENTS[3])
   expect(document.documentElement.style.getPropertyValue('--accent-tint')).toBe('')
   expect(document.documentElement.style.getPropertyValue('--accent-display')).toBe('')
+  expect(document.documentElement.style.getPropertyValue('--accent-fill')).toBe('')
   act(()=>result.current.setPref('green'))
   expect(document.documentElement.style.getPropertyValue('--accent-display')).toBe('')
+  expect(document.documentElement.style.getPropertyValue('--accent-fill')).toBe('')
 })
 
 test('rapid theme changes coalesce while the previous account save is pending',async()=>{

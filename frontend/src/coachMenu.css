@@ -33,3 +33,7 @@
 .coach-action>.chev{color:var(--accent-text);width:17px;height:17px}
 .coach-action:focus-visible,.coach-menu-entry:focus-visible{outline:2px solid var(--accent-text);outline-offset:3px;border-radius:12px}
 @media(max-width:360px){.coach-workspace{gap:16px}.coach-hero{padding-inline:14px;min-height:152px}.coach-hero-copy>span{font-size:9px}.coach-action{grid-template-columns:32px minmax(0,1fr) 16px;gap:9px}.coach-action-icon{width:32px;height:32px}}
+
+/* Follow the selected matte accent on light surfaces and photo posters. */
+[data-theme='light'] .coach-hero-copy>span{color:var(--accent-fill);}
+[data-theme='light'] .coach-hero h1 em{color:var(--accent-fill);}

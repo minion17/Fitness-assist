@@ -3659,7 +3659,7 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 [data-theme='light'] :is(.btn:not(.btn-ghost),.switch[aria-checked=true]){box-shadow:none;}
 /* Full-photo posters retain legible pastel ink on their deliberately dark photography. */
 [data-theme='light'] :is(.workout-poster,.starter-hero,.starter-suggestion,.coach-hero,.builder-main-poster,.meal-access-hero,.catalog-preview-poster) {
-  --accent-text:var(--accent-tint);--poster-accent:var(--accent-tint);
+  --accent-text:var(--accent-fill);--poster-accent:var(--accent-fill);
 }
 
 /* Light surfaces stay matte. Remove inherited colour glows even from component styles
@@ -3692,7 +3692,7 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
   .day-menu-row.is-complete .day-menu-icon,.profile-identity .avatar,.profile-level .bar > i,.meal-plan-progress span,.meal-snack,
   .checkin-steps .lit,.streak-bar i,.workout-result-segments i.complete) {box-shadow:none;}
 [data-theme='light'] :is(.icon,.checkin-light,.daily-ring-track,.daily-ring-value,.nutrition-ring-value,.level-number,.level-hex,
-  .week-day circle,.set-go-tick,.goal-path-bodies .is-target .body-figure) {filter:none;}
+  .week-day circle,.set-go-tick,.goal-path-bodies .is-target .body-figure,.nex-speech-outline,.profile-mascot-entry > img) {filter:none !important;}
 [data-theme='light'] .day-card-mascot::before,
 [data-theme='light'] .day-card-mascot::after,
 [data-theme='light'] .mascot-tap-glow,
@@ -3716,33 +3716,28 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 [data-theme='light'] .card.progress-overview .progress-summary > .card,
 [data-theme='light'] .card.progress-overview .progress-summary > .card:first-child {background:var(--card-2);border-color:var(--line);}
 
-/* Pearl neon: ordinary reading ink stays sharp; only accent headline figures
-   and meaningful indicators use the luminous, lighter colour. No coloured wash on cards. */
-[data-theme='light'] {
-  --light-neon:var(--accent-display,var(--accent-text));
-  --light-neon-halo:color-mix(in srgb,var(--light-neon) 24%,transparent);
-}
+/* Matte accents: bright fills for graphics, stronger ink for text. */
 [data-theme='light'] .day-card-mascot .daily-progress-center strong,
 [data-theme='light'] .nutrition-summary .nutrition-total strong {
-  color:var(--light-neon);text-shadow:0 0 9px var(--light-neon-halo) !important;
+  color:var(--accent-display);
 }
 [data-theme='light'] .day-card-mascot .daily-ring-value:not(.over),
 [data-theme='light'] .nutrition-summary .nutrition-ring-value:not(.is-over) {
-  stroke:var(--light-neon);filter:drop-shadow(0 0 3px var(--light-neon-halo));
+  stroke:var(--accent-fill);
 }
-[data-theme='light'] .day-card-mascot .daily-progress-ring::before {
-  display:block;background:color-mix(in srgb,var(--light-neon) 7%,transparent);filter:blur(19px);
-}
-[data-theme='light'] :is(.day-menu-head,.nutrition-summary-title,.progress-header ~ .card h2,.checkin h2,.home-actions-sheet h2,.settings-heading h1) em,
-[data-theme='light'] .home-streak em,
-[data-theme='light'] .session-rest-time > strong {
-  color:var(--accent-text);text-shadow:0 0 6px var(--light-neon-halo) !important;
-}
+[data-theme='light'] .day-menu-row:not(.is-water,.is-over) .day-menu-track i,
 [data-theme='light'] .progress-title::before,
 [data-theme='light'] .progress-summary .tile-stat::before {
-  background:var(--light-neon);box-shadow:0 0 5px var(--light-neon-halo);
+  background:var(--accent-fill);
 }
-[data-theme='light'] .nav button[aria-current='page'] svg {filter:drop-shadow(0 0 2px var(--light-neon-halo));}
+[data-theme='light'] .day-menu-row:not(.is-water,.is-over) .day-menu-icon,
+[data-theme='light'] .nav button[aria-current='page'] {
+  background:var(--accent-tint);
+}
+[data-theme='light'] :is(.level-halo,.day-card-mascot .daily-progress-ring::before) {display:none}
+[data-theme='light'] :is(.streak-bar i,.streak-legend .current,.streak-day[aria-current]::after,
+  .workout-result-segments i.complete,.workout-completion-rail i,.workout-poster-brand i,
+  .intent-wizard-progress > span.is-on,.faq-a p::before,.day-menu-track i,.bar > i) {box-shadow:none !important}
 
 /* Keep decorative poster orbits clipped without creating an internal scroll container on focus return. */
 .card.day-card-mascot{overflow:clip}
@@ -3760,13 +3755,12 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
   display: block;
   background: radial-gradient(circle, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%);
 }
-[data-theme='light'] :is(.badge-item.on, .badges-preview .badge-item) .badge-icon::before {
-  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 7%, transparent), transparent 72%);
-}
-[data-theme='light'] .award-modal .award-display::before {
-  display: block;
-  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 7%, transparent), transparent 70%);
-}
+[data-theme='light'] :is(.badge-item.on, .badges-preview) .badge-icon::before,
+[data-theme='light'] .award-modal .award-display::before { display:none; }
 
 .training-guidance-link{display:grid;grid-template-columns:38px minmax(0,1fr) 18px;gap:12px;align-items:center;width:100%;min-height:62px;padding:10px 12px;border:0;border-radius:16px;background:color-mix(in srgb,var(--accent) 8%,var(--card));color:var(--text);text-align:left;cursor:pointer}
 .training-guidance-link>span:nth-child(2){display:grid;gap:4px;min-width:0}.training-guidance-link b{font-size:14px;line-height:1.3}.training-guidance-link small{font-size:11px;color:var(--muted)}.training-guidance-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent-text)}.training-guidance-link .chev{color:var(--accent-text)}
+
+/* Use the same pigment for progress graphics across light screens. */
+[data-theme='light'] .screen :is(.bar > i,.day-menu-track i):not(.is-over) { background:var(--accent-fill); }
+[data-theme='light'] .nutrition-summary .macros .bar > i { background:var(--accent-fill); }

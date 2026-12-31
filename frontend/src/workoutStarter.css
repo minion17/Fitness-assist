@@ -39,3 +39,10 @@
 .starter-tool>strong { font:750 clamp(15px,4vw,18px)/1.2 var(--font-display); letter-spacing:-.02em; }
 .workout-starter button:focus-visible { outline:2px solid var(--accent-text); outline-offset:3px; }
 @media(max-width:360px) { .workout-starter { gap:15px; } .starter-hero { min-height:164px; padding:16px 13px; } .starter-hero-copy { max-width:68%; } .starter-hero-nex { right:2%; width:34%; } .starter-hero-copy>strong { font-size:26px; } .starter-kicker { font-size:9px; } .starter-personal { gap:9px; padding:12px; } }
+
+/* Follow the selected matte accent on light surfaces and photo posters. */
+[data-theme='light'] .starter-kicker{ color:var(--accent-fill);}
+[data-theme='light'] .starter-hero-copy>strong em{ color:var(--accent-fill);}
+[data-theme='light'] .starter-hero-cta>span{ color:var(--accent-fill);}
+[data-theme='light'] .starter-suggestion-copy>small{ color:var(--accent-fill);}
+[data-theme='light'] .starter-suggestion>.chev{ color:var(--accent-fill);}

@@ -11,12 +11,12 @@ export const THEMES: Record<ThemePref, string> = { auto: 'Как в Telegram', d
 // Stored accent IDs stay stable; each light-theme accent has a readable ink, brighter display colour and pale selection tint.
 export const ACCENTS = ['#c8f169', '#5ef2b0', '#a98bff', '#ff8a5b']
 
-// Light neon uses separate readable ink and a brighter display accent on white surfaces.
+// Matte light palette: separate fills, small text and large numbers.
 export const LIGHT: Record<string, { fill: string; text: string; display: string; tint: string }> = {
-  '#c8f169': { fill: '#4e6800', text: '#4e6800', display: '#719700', tint: '#dce8c6' },
-  '#5ef2b0': { fill: '#007253', text: '#007253', display: '#009c73', tint: '#cce6dc' },
-  '#a98bff': { fill: '#7746db', text: '#7746db', display: '#9165f8', tint: '#e2d9f3' },
-  '#ff8a5b': { fill: '#bb3d25', text: '#bb3d25', display: '#e65e40', tint: '#f2d9ce' },
+  '#c8f169': { fill: '#56951b', text: '#35731a', display: '#56951b', tint: '#e7f8d3' },
+  '#5ef2b0': { fill: '#009474', text: '#007253', display: '#009474', tint: '#d8f8ec' },
+  '#a98bff': { fill: '#9063e6', text: '#7746db', display: '#9063e6', tint: '#efe8ff' },
+  '#ff8a5b': { fill: '#d86b18', text: '#ac4908', display: '#d86b18', tint: '#ffedda' },
 }
 
 const BG: Record<Theme, string> = { dark: '#0e0f12', light: '#f5f7fb', green: '#0e1510' }
@@ -74,7 +74,8 @@ export function useTheme(save?: (patch: Partial<ThemeSettings>) => void | Promis
     root.dataset.theme = theme
     const light = theme === 'light' ? LIGHT[accent] ?? LIGHT[ACCENTS[0]] : null
     for (const [k, v] of Object.entries({
-      '--accent': theme === 'green' ? null : light?.fill ?? accent,
+      '--accent': theme === 'green' ? null : light?.text ?? accent,
+      '--accent-fill': light?.fill ?? null,
       '--accent-text': light?.text ?? null,
       '--primary-bg': light?.text ?? null,
       '--accent-tint': light?.tint ?? null,

@@ -31,7 +31,7 @@ test('bottom navigation opens all five sections', async () => {
   expect((await screen.findByRole('button', { name: 'Программы' })).textContent).toContain('Программа не выбрана')
   fireEvent.click(screen.getByRole('button', { name: 'Программы' }))
   fireEvent.click(screen.getByRole('button', { name: 'Для новичков' }))
-  fireEvent.click(screen.getAllByRole('button', { name: 'Посмотреть тренировки' })[0])
+  fireEvent.click(screen.getByRole('button', { name: 'Full Body для новичков' }))
   fireEvent.click(screen.getByRole('button', { name: 'Выбрать программу' }))
   expect(screen.getByText('Следующая тренировка')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Меню тренера' }))

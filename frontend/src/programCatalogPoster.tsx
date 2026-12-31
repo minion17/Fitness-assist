@@ -3,7 +3,6 @@ import { Icon } from './icons'
 import { Chevron } from './ui'
 import { scheduleLabel, type Program } from './types'
 import { plural } from './plural'
-import { getExerciseGuideImage } from './KettlebellExercise'
 import { trainingGoalPhoto } from './trainingGoals'
 import type { ProfileData } from './profile'
 import './programCatalogPoster.css'
@@ -16,43 +15,15 @@ export function programFrequency(p: Program) {
   return n>0 ? `${n} ${plural(n,'тренировка','тренировки','тренировок')} в неделю` : 'Свободный график'
 }
 const guide = (file:string) => '/images/workout-guide/'+file
-const groupPhoto = (key:GroupKey, sex:ProfileData['sex']) => ({
-  beginner: '/images/training-goals/profile-maintenance-'+sex+'.jpg',
-  intermediate: trainingGoalPhoto('gain_muscle',sex),
-  advanced: guide('barbell_deadlift.webp'),
-  module: '/images/training-goals/profile-mass_gain-'+sex+'.jpg',
-  other: '/images/mascot/workout-poster-gym.jpg',
-})[key]
 export function programPhoto(p:Program, sex:ProfileData['sex']='male') {
   if(p.is_personal && p.training_context?.request?.goal) return trainingGoalPhoto(p.training_context.request.goal,sex)
-  // Curated single-frame covers for the existing catalogue (not new exercise media).
-  const named:Record<string,string>={
-    'Full Body для новичков':guide('barbell_squat.webp'),
-    'Тяни-Толкай-Ноги (PPL)':guide('barbell_row.webp'),
-    'Домашняя тренировка (без инвентаря)':guide('pushup_floor.webp'),
-    'Дом · без оборудования':guide('plank.webp'),
-    'Турник · первые подтягивания':guide('pullup.webp'),
-    'Тренажёрный зал · всё тело':guide('legpress.webp'),
-    'Верх / низ · 4 дня':guide('incline_barbell_press.webp'),
-    'Модуль · Ягодицы':guide('glute_bridge_barbell.webp'),
-    'Модуль · Ноги':guide('legpress.webp'),
-    'Модуль · Плечи':guide('lateral_raise.webp'),
-    'Модуль · Бицепс и трицепс':guide('hammer_curl_2.webp'),
-    'Модуль · Акцент на бицепс':guide('barbell_curl.webp'),
-    'Модуль · Акцент на трицепс':guide('french_press.webp'),
-  }
-  const kb:Record<string,string>={
-    'Гиря · всё тело':'base','Гиря · разминка':'warmup','Гиря · круговая для начинающих':'circuit',
-    'Гиря · интервальная круговая':'interval','Гиря · завершение тренировки':'finish',
-    'Гиря · хват и кисти':'grip','Гиря · динамика и техника':'dynamic',
-  }
-  if(!p.is_personal&&named[p.name])return named[p.name]
-  if(!p.is_personal&&kb[p.name])return '/images/program-posters/kettlebell-'+kb[p.name]+'.webp'
-  // Use a representative real exercise from the actual list for any new programme.
-  const exercises=p.days.flatMap(day=>day.exercises)
-  const first=exercises.find(e=>getExerciseGuideImage(e.name))
-  if(first)return getExerciseGuideImage(first.name)!
-  return groupPhoto(isProgramModule(p)?'module':p.level==='beginner'||p.level==='intermediate'||p.level==='advanced'?p.level:'other',sex)
+  const name=p.name.toLocaleLowerCase('ru')
+  const cover=(key:string)=>'/images/program-posters/landscape-v2/'+key+'.webp'
+  if (/хват|кист/.test(name)) return cover('grip')
+  if (/гир/.test(name)) return cover('kettlebell')
+  if (/турник|подтяг/.test(name)) return cover('pull')
+  if (/дом|без оборуд|без инвентар|своим тел/.test(name)) return cover('bodyweight')
+  return cover('strength')
 }
 export function matchesProgram(p:Program,label:string,query:string){
   const normalize=(s:string)=>s.toLocaleLowerCase('ru-RU').replaceAll('ё','е').trim()
@@ -69,18 +40,22 @@ export const PROGRAM_GROUPS: {key:GroupKey;title:string}[] = [
   {key:'module',title:'Отдельные тренировки и модули'},
   {key:'other',title:'Другие программы'},
 ]
+const GROUP_DETAILS: Record<GroupKey, {icon:'target'|'dumbbell'|'flame'|'sparkles'|'list';label:string;description:string;photo:string}> = {
+  beginner:{icon:'target',label:'Первые шаги',description:'Освой движения и войди в ритм',photo:guide('barbell_squat.webp')},
+  intermediate:{icon:'dumbbell',label:'Развивай базу',description:'Когда тренировки уже стали привычкой',photo:guide('incline_barbell_press.webp')},
+  advanced:{icon:'flame',label:'Новый вызов',description:'Для тех, у кого есть опыт',photo:guide('barbell_deadlift.webp')},
+  module:{icon:'sparkles',label:'Твой акцент',description:'Выбери, над чем поработать сегодня',photo:guide('hammer_curl_2.webp')},
+  other:{icon:'list',label:'Найди свой формат',description:'Посмотри другие варианты тренировок',photo:'/images/mascot/workout-poster-gym.jpg'},
+}
 export function GroupMark({group}:{group:GroupKey}){
-  const level=group==='beginner'?1:group==='intermediate'?2:group==='advanced'?3:0
-  if(level) return <span aria-hidden="true" className="catalog-group-mark catalog-level-bars">{[1,2,3].map(n=><i key={n} className={n<=level?'is-filled':''}/>)}</span>
-  if(group==='module')return <span aria-hidden="true" className="catalog-group-mark catalog-module-mark"><i/><i/><i/><i>+</i></span>
-  return <span aria-hidden="true" className="catalog-group-mark catalog-other-mark"><Icon name="list" size={31}/></span>
+  return <span aria-hidden="true" className="catalog-group-mark catalog-group-icon"><Icon name={GROUP_DETAILS[group].icon} size={24}/></span>
 }
 export function ProgramGroupPoster({group,title,count,onOpen}:{group:GroupKey;title:string;count:number;onOpen:()=>void}){
+  const detail=GROUP_DETAILS[group]
   return <button className="catalog-level-hero catalog-level" type="button" aria-label={title} onClick={onOpen}>
-    <GroupMark group={group}/>
-    <span className="catalog-level-title"><strong>{title}</strong></span>
-    <span className="catalog-level-count"><b>{count}</b><small>{plural(count,'вариант','варианта','вариантов')}</small></span>
-    <Chevron dir="right"/>
+    <PosterPhoto src={detail.photo}/>
+    <span className="catalog-level-title"><span className="catalog-level-eyebrow">{detail.label}</span><strong>{title}</strong><span className="catalog-level-description">{detail.description}</span></span>
+    <span className="catalog-level-footer"><GroupMark group={group}/><span>{count} {plural(count,'программа','программы','программ')}</span><Chevron dir="right"/></span>
   </button>
 }
 export function CatalogBack({onBack}:{onBack:()=>void}){
@@ -89,17 +64,15 @@ export function CatalogBack({onBack}:{onBack:()=>void}){
 }
 export function ProgramCatalogCard({p,title,sex,selected,recommended,onOpen,onEdit}:{p:Program;title:string;sex:ProfileData['sex'];selected:boolean;recommended:boolean;onOpen:()=>void;onEdit?:()=>void}){
   return <article className={'catalog-program-card'+(selected?' is-selected':'')}>
-    <div className="catalog-program-hero">
+    <button type="button" className="catalog-program-hero" onClick={onOpen} aria-label={title}>
       <PosterPhoto src={programPhoto(p,sex)}/>
-      <div className="catalog-program-copy">
-        <div className="catalog-program-status">{selected?<span>✓ Выбрана</span>:recommended?<span>★ Подходит тебе</span>:p.is_personal?<span>Моя программа</span>:null}</div>
-        <h3>{title}</h3>
+      <span className="catalog-program-copy">
+        <span className="catalog-program-status">{selected?<span>✓ Выбрана</span>:recommended?<span>★ Подходит тебе</span>:p.is_personal?<span>Моя программа</span>:null}</span>
+        <strong className="catalog-program-name">{title}</strong>
         <span className="catalog-program-frequency">{programFrequency(p)}{p.is_personal&&p.schedule?` · ${scheduleLabel(p.schedule.kind)}`:''}</span>
-      </div>
-    </div>
-    <div className="catalog-program-actions">
-      <button className="catalog-program-open" onClick={onOpen}>{selected?'Открыть':p.is_personal?'Выбрать':'Посмотреть тренировки'} <span aria-hidden="true">→</span></button>
-      {onEdit&&<button className="link" onClick={onEdit}>{p.goal==='nextly_adaptive_v1'?'Мои цели':'Изменить'}</button>}
-    </div>
+        <span className="catalog-program-arrow" aria-hidden="true">Открыть <Chevron dir="right"/></span>
+      </span>
+    </button>
+    {onEdit&&<div className="catalog-program-actions"><button className="link" onClick={onEdit}>{p.goal==='nextly_adaptive_v1'?'Мои цели':'Изменить'}</button></div>}
   </article>
 }

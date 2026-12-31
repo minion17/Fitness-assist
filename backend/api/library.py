@@ -12,6 +12,8 @@ from PIL import Image
 from sqlalchemy import func, select
 
 from backend.database.food_history import nutrient_col
+from backend.api.activity_reference import router as activity_reference_router
+from backend.api.activity_sessions import router as activity_sessions_router
 from backend.api.deps import get_or_create_user, telegram_user
 from backend.core import clock
 from backend.core.nutrition import daily_targets
@@ -30,6 +32,8 @@ from backend.database.models import (
 )
 
 router = APIRouter(prefix="/api")
+router.include_router(activity_reference_router)
+router.include_router(activity_sessions_router)
 SOURCE = "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/"
 CACHE = Path(__file__).resolve().parents[2] / "cache" / "exercise-images"
 # the camera moved between the two photos: photo 1 onto photo 0 as [scale, dx, dy], the shift in widths of the photo

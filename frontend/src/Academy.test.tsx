@@ -4,6 +4,7 @@ import Academy from './Academy'
 import { api } from './telegram'
 const identity=vi.hoisted(()=>({id:101}))
 vi.mock('./telegram',()=>({get tgUser(){return {id:identity.id}},api:vi.fn(),postJson:(body:unknown)=>({method:'POST',body:JSON.stringify(body)})}))
+vi.mock('./Mascot',()=>({Mascot:()=>null}))
 vi.mock('./mascotSkins',()=>({readMascotSkin:()=>({id:'original'}),mascotImage:()=>'/images/nex/white/idle-still.webp'}))
 const courses=[{id:'nutrition',title:'Что такое калории?',short:'Питание',description:'Энергия пищи',badge:'Осознанное питание',target:'food',badge_earned:false,completed_on:null,lessons:[],mastered_count:0,exam_available:false,reward:5},{id:'training',title:'Зачем тренироваться?',short:'Тренировки',description:'Как меняется тело',badge:'Разумная нагрузка',target:'workouts',badge_earned:false,lessons:[],mastered_count:0,exam_available:false,reward:5},{id:'recovery',title:'Как восстанавливаться?',short:'Восстановление',description:'Нагрузка и отдых',badge:'Баланс',target:'home',badge_earned:false,lessons:[],mastered_count:0,exam_available:false,reward:5}]
 const state={enabled:true,version:'v2',review_status:'draft_expert_review_required',completed_count:0,all_badges:false,courses,due:[]}
@@ -94,4 +95,44 @@ it('clearly handles unavailable server without inventing a reward',async()=>{
  expect(screen.queryByText('+5 алмазов')).toBeNull()
  fireEvent.click(screen.getByRole('button',{name:'Повторить загрузку'}))
  await waitFor(()=>expect(api).toHaveBeenCalledTimes(2))
+})
+it('consolidates the existing searchable FAQ into Academy and returns to the three guides',async()=>{
+ vi.mocked(api).mockImplementation(async(path)=>{
+  if(path==='/api/academy')return state
+  if(path==='/api/faq')return {topics:[{id:'gym',title:'Тренировки'}],items:[{id:510,topic:'gym',q:'Как прогрессировать?',a:'Сравни похожие занятия.',src:'ACSM',src_url:'https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/'}]}
+  throw Error(path)
+ })
+ render(<Academy {...props}/>)
+ fireEvent.click(await screen.findByRole('button',{name:/Частые вопросы/}))
+ fireEvent.click(await screen.findByRole('button',{name:'Тренировки'}))
+ fireEvent.click(screen.getByRole('button',{name:'Как прогрессировать?'}))
+ expect(await screen.findByText('Сравни похожие занятия.')).toBeTruthy()
+ expect(screen.getByRole('link',{name:'ACSM'})).toBeTruthy()
+ fireEvent.click(screen.getByRole('button',{name:'Назад'}))
+ expect(await screen.findByRole('button',{name:'Что такое калории?'})).toBeTruthy()
+})
+
+it('opens a contextual FAQ answer directly inside Academy and returns to its originating screen',async()=>{
+ const back=vi.fn()
+ vi.mocked(api).mockImplementation(async(path)=>{
+  if(path==='/api/academy')return state
+  if(path==='/api/faq')return {topics:[{id:'gym',title:'Тренировки'},{id:'sleep',title:'Сон'}],items:[{id:510,topic:'gym',q:'Как прогрессировать?',a:'Сравни похожие занятия.'},{id:2,topic:'gym',q:'Другой вопрос',a:'Другой текст.'},{id:3,topic:'sleep',q:'Как спать?',a:'Совет.'}]}
+  throw Error(path)
+ })
+ render(<Academy {...props} onBack={back} entryFaq={{topic:'gym',questionId:510,contextual:true}}/>)
+ expect(await screen.findByText('Сравни похожие занятия.')).toBeTruthy()
+ expect(screen.getByRole('button',{name:'Как прогрессировать?'}).getAttribute('aria-expanded')).toBe('true')
+ expect(screen.getByRole('button',{name:'Другой вопрос'}).getAttribute('aria-expanded')).toBe('false')
+ expect(screen.queryByText('Как спать?')).toBeNull()
+ fireEvent.click(screen.getByRole('button',{name:'Назад'}));expect(back).toHaveBeenCalledOnce()
+})
+
+it('shows a contextual NEX illustration within the article rather than only in its title poster',async()=>{
+ vi.mocked(api).mockImplementation(async(path)=>path==='/api/academy'?state:path.includes('/guides/')?guide:Promise.reject(Error(path)))
+ render(<Academy {...props} entryCourse="nutrition"/>)
+ await screen.findByText('Энергия нужна даже во сне.')
+ expect(screen.getByRole('img',{name:/NEX сравнивает две порции одинаковой массы/})).toBeTruthy()
+ expect(screen.getByRole('img',{name:/NEX и кухонные весы/})).toBeTruthy()
+ expect(screen.getByText('Одинаковая масса. Разная энергетическая ценность.')).toBeTruthy()
+ expect(screen.getByRole('slider',{name:/Масса порции/})).toBeTruthy()
 })

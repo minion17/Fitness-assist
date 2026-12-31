@@ -258,7 +258,13 @@ def build_preview(profile, exercises, *, goal: str, priority: str, equipment: se
             report["status"]="limited"
         annotate_calibration(plan,catalog)
         plan["quality"]={**{k:v for k,v in report.items() if k!="errors"},"repairs":repairs}
-        plan["phase_plan"]=phase_plan(cycle_weeks,goal,level_for(profile),priority)
+        # Shorter advanced calibration requires a validated starter for every
+        # priority barbell exposure, not just self-reported experience.
+        priority_items=[item for day in plan['days'] for item in day['exercises'] if item['source_id'] in ids]
+        confirmed_baseline=(bool(ids) and set(ids)<={BENCH,SQUAT,DEADLIFT} and bool(priority_items)
+                            and all(item.get('planned_weights') and len(item['planned_weights'])==item['sets']
+                                    and all(isinstance(w,(int,float)) and 0<w<=500 for w in item['planned_weights']) for item in priority_items))
+        plan["phase_plan"]=phase_plan(cycle_weeks,goal,level_for(profile),priority,confirmed_baseline=confirmed_baseline)
         return plan
 
     if priority == "powerlifting":

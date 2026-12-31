@@ -6,6 +6,7 @@ from datetime import timedelta
 ADAPTIVE_PROGRAM = "nextly_adaptive_v1"
 ADVICE = {
     "bodyweight_unknown":"Дополнительный вес записан, но масса тела на момент тренировок неизвестна. Не повышаем нагрузку автоматически; уточни условия и рабочие повторы.",
+    "cardio_hold":"За последние 24 часа записано интенсивное кардио с нагрузкой на ноги (от 10 минут, усилие от 7/10). Сегодня без автоматической прибавки в этом движении. Если ноги ещё утомлены, выбери посильный более лёгкий вариант; это не измерение восстановления.",
     "phase_hold":"Сейчас облегчённая или калибровочная фаза. Не повышаем вес и повторы по журналу; сохрани запас.",
     "weekly_recovery_hold":"За последние 7 дней есть два тяжёлых занятия с этим движением. Без прибавки; проверь, не стоит ли временно уменьшить объём.",
     "recent_hard_hold":"За последние 48 часов это движение уже было тяжёлым в другой тренировке. Сегодня без автоматической прибавки; уточни усилие.",
@@ -102,7 +103,7 @@ def decide(reps, count, history, now, *, load_step_kg=None, bodyweight_progressi
         if code in {"ready","more_reps","bodyweight","less_assistance","skill_progression"}:
             if suppress_increase:
                 code="sleep_hold"
-            elif hold_reason in {"phase_hold","recent_hard_hold","weekly_recovery_hold"}:
+            elif hold_reason in {"phase_hold","recent_hard_hold","weekly_recovery_hold","cardio_hold"}:
                 code=hold_reason
         if skill_stage in {"wall","incline"}:
             geometry="расстояние стоп от стены" if skill_stage=="wall" else "высоту опоры"
@@ -138,6 +139,23 @@ def decide(reps, count, history, now, *, load_step_kg=None, bodyweight_progressi
             kg = next(iter(kg_set)) if len(kg_set) == 1 else None
             reliable = kg is not None and 0 <= kg <= 500
             step = load_step_kg
+            if len(kg_set) > 1 and code in ("hard", "below_range", "recovery"):
+                # Mixed working weights are separate observations. Do not lose
+                # the actionable regression just because there is no mean weight.
+                # A twice-hard exercise gets a reduction in every working slot;
+                # a single hard/missed slot must not raise any other slot.
+                weights = [s["weight"] for s in ordered]
+                affected = [code == "recovery" or s.get("effort") == "hard" or s["reps"] < low for s in ordered]
+                known = all(isinstance(w, (int, float)) and isfinite(w) and 0 < w <= 500 for w in weights)
+                if known and step is not None and any(affected) and all(
+                        not reduce or (w > step and 0.5 <= step <= min(5, w * 0.1))
+                        for w, reduce in zip(weights, affected)):
+                    next_target = {
+                        "weights_kg": [round(w - step, 3) if reduce else w for w, reduce in zip(weights, affected)],
+                        "reps": [low if reduce else min(high, s["reps"]) for s, reduce in zip(ordered, affected)],
+                    }
+                    message += " Предлагаем снизить вес только в отмеченных тяжёлых или недобранных подходах; при повторной тяжёлой нагрузке — во всех. Остальные не повышаем."
+                return {"code": code, "message": message, "next_target": next_target}
             small = reliable and step is not None and 0.5 <= step <= min(5, kg * 0.1)
             if reliable:
                 reps = [min(high, max(low, s["reps"])) for s in ordered]
@@ -229,7 +247,7 @@ def decide(reps, count, history, now, *, load_step_kg=None, bodyweight_progressi
         next_weights=list(weights)
         code="hold" if allow_increase else "maintain"
         prior=sorted(prev["sets"],key=lambda s:s["number"]) if prev else []
-        if allow_increase and not suppress_increase and hold_reason not in {"phase_hold","recent_hard_hold","weekly_recovery_hold"}:
+        if allow_increase and not suppress_increase and hold_reason not in {"phase_hold","recent_hard_hold","weekly_recovery_hold","cardio_hold"}:
             for i,s in enumerate(latest):
                 if s.get("effort")!="easy":
                     continue

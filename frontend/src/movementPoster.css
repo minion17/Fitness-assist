@@ -1,0 +1,16 @@
+/* Shared visual language for cardio and breathing. Poster art stays dark in both themes. */
+.movement-poster{position:relative;display:grid;align-items:center;isolation:isolate;overflow:hidden;padding:22px 18px;min-height:180px;border-radius:25px;border:0;background:#141721 url('/images/mascot/workout-poster-gym.jpg') center/cover no-repeat;color:#fff;box-shadow:0 12px 30px #0002}
+.movement-poster::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(12,15,23,.94) 0%,rgba(15,18,28,.83) 45%,rgba(16,19,29,.26) 100%),radial-gradient(ellipse at 86% 30%,color-mix(in srgb,var(--accent) 25%,transparent),transparent 68%)}
+.movement-poster::after{content:'';position:absolute;right:-55px;top:-60px;z-index:-1;width:245px;height:245px;border:1px solid #ffffff15;border-radius:50%;box-shadow:0 0 0 24px #ffffff07,0 0 0 49px #ffffff05;pointer-events:none}
+.movement-poster .movement-poster-copy{width:72%;z-index:1;min-width:0}
+.movement-poster .movement-poster-copy>span{display:block;color:var(--accent);font-size:10px;font-weight:800;letter-spacing:.13em}
+.movement-poster .movement-poster-copy h1{font:850 clamp(28px,6.6vw,41px)/1.07 var(--font-display);letter-spacing:-.055em;margin:8px 0;overflow-wrap:normal}
+.movement-poster .movement-poster-copy h1 em{display:block;color:var(--accent);font-style:italic;overflow-wrap:anywhere}
+.movement-poster .movement-poster-copy p{color:#e2e4ed;font-size:13px;font-weight:500;line-height:1.45;margin:0}
+.movement-poster .movement-poster-nex{position:absolute;right:5px;bottom:15px;width:34%;height:83%;object-fit:contain;filter:drop-shadow(0 10px 24px #0008);pointer-events:none}
+[data-theme='light'] .movement-poster .movement-poster-copy h1 em,[data-theme='light'] .movement-poster .movement-poster-copy>span{color:var(--accent-tint,#dce8c6)}
+@media(min-width:440px){.movement-poster{min-height:196px;padding:24px}.movement-poster .movement-poster-nex{width:35%;right:9px}}
+@media(max-width:350px){.movement-poster{padding:18px 13px;min-height:162px}.movement-poster .movement-poster-copy{width:75%}.movement-poster .movement-poster-copy h1{font-size:27px}.movement-poster .movement-poster-nex{right:-2px;width:30%}}
+
+/* Keep this long headline intact on compact phones; the mascot still has room. */
+@media(max-width:350px){.activity-hero.movement-poster .movement-poster-copy h1 em{font-size:clamp(20px,6.25vw,22px);white-space:nowrap;overflow-wrap:normal}}

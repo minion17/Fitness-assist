@@ -87,3 +87,31 @@ def test_past_workout_saves_the_assigned_phase_not_the_base_template(client,seed
     current=next(p for p in req('GET','/api/programs') if p['id']==saved['id'])
     assert current['cycle']['completed_by_day'][str(day['id'])]==1
     assert current['days'][0]['planned_round']==2
+
+
+def test_phase_starter_uses_only_observed_weights_and_keeps_unknown_slots_manual():
+    from datetime import datetime, timedelta, timezone
+    from backend.core.training_phases import phase_starter_weights, phase_observation_status
+    now=datetime(2026,12,24,12,tzinfo=timezone.utc)
+    observed={'at':now-timedelta(days=3),'prescribed_count':3,'prescribed_reps':'4-6',
+        'sets':[{'number':n,'weight':kg,'reps':6,'duration':None,'assistance':None,'effort':'easy'} for n,kg in enumerate([80,70,65],1)]}
+    assert phase_observation_status(observed)=='ok'
+    assert phase_starter_weights(observed,2,'4-6',now,10,False)==[80,70]
+    assert phase_starter_weights(observed,4,'4-6',now,10,False) is None
+    assert phase_starter_weights(observed,4,'4-6',now,10,False,allow_partial=True)==[80,70,65,None]
+    for row in observed['sets']:row['weight']=80
+    assert phase_starter_weights(observed,4,'3-5',now,10,False)==[80]*4
+    observed['sets'][0]['reps']=3  # new minimum alone is insufficient: missed old prescription
+    assert phase_observation_status(observed)=='below_range'
+    assert phase_starter_weights(observed,2,'3-5',now,10,False) is None
+    observed['sets'][0]['reps']=6;observed['sets'][0]['effort']='hard'
+    assert phase_observation_status(observed)=='hard'
+    assert phase_starter_weights(observed,2,'4-6',now,10,False) is None
+    observed['sets'][0]['effort']='easy';observed['sets'].pop()
+    assert phase_observation_status(observed)=='insufficient'
+    assert phase_starter_weights(observed,2,'4-6',now,10,False) is None
+    observed['sets'].append({'number':3,'weight':80,'reps':6,'duration':None,'assistance':None,'effort':'easy'})
+    observed['at']=now-timedelta(days=10)
+    assert phase_starter_weights(observed,2,'4-6',now,10,False) is None
+    observed['at']=now+timedelta(days=1)
+    assert phase_starter_weights(observed,2,'4-6',now,10,False) is None

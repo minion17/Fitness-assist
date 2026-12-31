@@ -99,7 +99,7 @@ def review_item(item, events, now, decide, *, max_gap_days=7, allow_increase=Tru
         return done("recovery","Два недавних тяжёлых занятия. Предлагаем меньше подходов и посильный вес без автоматической прибавки.")
     recommendation=decide(item["reps"],item["sets"],distinct[:3],now,max_gap_days=max_gap_days,
         load_step_kg=item.get("load_step_kg"),band_assisted=band,
-        bodyweight_progression=item.get("source_id") in BODYWEIGHT_PROGRESS,weighted_bodyweight_comparable=item.get("source_id") in {"Pullups","Parallel_Bar_Dip"},skill_stage=skill_stage,allow_increase=allow_increase)
+        bodyweight_progression=item.get("source_id") in BODYWEIGHT_PROGRESS,weighted_bodyweight_comparable=item.get("source_id") in {"Pullups","Parallel_Bar_Dip"},skill_stage=skill_stage,allow_increase=allow_increase,hold_reason=item.get("hold_reason"))
     if not recommendation:
         return done("not_comparable","Для этого формата повторений нет автоматического расчёта нагрузки.")
     target=recommendation.get("next_target")

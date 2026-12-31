@@ -934,3 +934,37 @@ class HealthDiaryRecord(Base):
     labs: Mapped[list[dict]] = mapped_column(SealedJSON, nullable=False, default=list)
     supplements: Mapped[list[dict]] = mapped_column(SealedJSON, nullable=False, default=list)
     intakes: Mapped[list[dict]] = mapped_column(SealedJSON, nullable=False, default=list)
+
+
+class ActivitySession(Base):
+    """Actual user-entered activity, separate from strength sets, XP and training cycle."""
+    __tablename__ = "activity_sessions"
+    __table_args__ = (
+        UniqueConstraint("user_id", "request_id", name="uq_activity_session_request"),
+        Index("ix_activity_session_owner_end", "user_id", "ended_at"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    request_id: Mapped[str] = mapped_column(String(36))
+    request_fingerprint: Mapped[str] = mapped_column(String(64))
+    session_type: Mapped[str] = mapped_column(String(24))
+    activity_id: Mapped[str] = mapped_column(String(48))
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    ended_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    duration_seconds: Mapped[int] = mapped_column(Integer)
+    distance_km: Mapped[float | None] = mapped_column(Float)
+    rpe: Mapped[int | None] = mapped_column(SmallInteger)
+    variant_code: Mapped[str | None] = mapped_column(String(5))
+    weight_kg: Mapped[float | None] = mapped_column(Float)
+    age: Mapped[int | None] = mapped_column(SmallInteger)
+    energy_method: Mapped[str | None] = mapped_column(String(48))
+    gross_kcal: Mapped[int | None] = mapped_column(Integer)
+    active_kcal: Mapped[int | None] = mapped_column(Integer)
+
+
+class ActivitySessionCancellation(Base):
+    """Only random request IDs survive deletion, to defeat delayed retries."""
+    __tablename__ = "activity_session_cancellations"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    request_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    cancelled_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

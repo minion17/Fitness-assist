@@ -25,6 +25,14 @@ def within(p):
     metrics=p.evaluate("""()=>{const e=document.querySelector('.academy-overlay');return [e.scrollWidth,e.clientWidth,Array.from(e.querySelectorAll('*')).filter(x=>x.getBoundingClientRect().right>e.clientWidth+1).slice(0,6).map(x=>x.className)]}""")
     assert metrics[0]<=metrics[1]+1,("Horizontal Academy overflow",metrics)
     assert p.evaluate("""()=>Array.from(document.querySelectorAll('.guide-poster h2,.guide-section h2,.guide-figure')).every(e=>e.scrollWidth<=e.clientWidth+1)"""),"Guide element overflow"
+def visual_scene_check(p):
+    assert p.locator(".guide-scene-art").count()==2
+    for scene in p.locator(".guide-scene-art").all():
+        scene.scroll_into_view_if_needed()
+        p.wait_for_function("Array.from(document.querySelectorAll('.guide-scene-art img')).filter(x=>x.getBoundingClientRect().top<innerHeight).every(x=>x.complete&&x.naturalWidth>0)")
+        assert scene.get_attribute("aria-label")
+    p.evaluate("document.querySelector('.academy-overlay').scrollTop=0")
+    assert p.evaluate("""()=>{const h=document.querySelector('.guide-poster'),t=h.querySelector('h2').getBoundingClientRect(),m=h.querySelector('.guide-poster-portrait').getBoundingClientRect(),b=h.getBoundingClientRect();return b.height<240&&t.right<=m.left+1&&Math.abs((t.top+t.bottom)/2-(m.top+m.bottom)/2)<55}"""),"Hero is compact and its art/title share a horizontal row"
 def full_capture(p,path):
     # Stitch actually displayed viewport pixels at measured scroll offsets. The
     # sticky header appears once; no CSS changes or mock layout are needed.
@@ -65,7 +73,7 @@ def screenshot_calories(p):
             assert p.evaluate("document.documentElement.dataset.theme")==theme
             p.locator(".guide-poster").wait_for()
             p.evaluate("document.querySelector('.academy-overlay').scrollTop=0")
-            within(p);p.screenshot(path=str(OUT/f"calories-{theme}-{width}-hero.png"))
+            visual_scene_check(p);within(p);p.screenshot(path=str(OUT/f"calories-{theme}-{width}-hero.png"))
             p.locator(".guide-energy").scroll_into_view_if_needed();within(p);p.screenshot(path=str(OUT/f"calories-{theme}-{width}-energy.png"))
             p.locator(".guide-label-lab").scroll_into_view_if_needed();within(p);p.screenshot(path=str(OUT/f"calories-{theme}-{width}-label.png"))
             p.locator(".guide-label-lab input").fill("150")
@@ -85,13 +93,13 @@ def screenshot_other_guides(p):
             for title,courseid,required in (("Зачем тренироваться?","training",(".guide-training-types",".guide-adaptation",".guide-comparison",".guide-week-lines")),("Как восстанавливаться?","recovery",(".guide-recovery-cycle",".guide-macros",".guide-signal-lab"))):
                 open_catalog(p);open_guide(p,title)
                 p.evaluate("document.querySelector('.academy-overlay').scrollTop=0")
-                within(p);p.screenshot(path=str(OUT/f"{courseid}-{theme}-{width}-hero.png"))
+                visual_scene_check(p);within(p);p.screenshot(path=str(OUT/f"{courseid}-{theme}-{width}-hero.png"))
                 for selector in required:
                     graphic=p.locator(selector)
                     assert graphic.count()==1,selector
                     graphic.scroll_into_view_if_needed();within(p)
                     if width==390:p.screenshot(path=str(OUT/f"{courseid}-{theme}-{selector[1:]}.png"))
-                if width==390:full_capture(p,OUT/f"{courseid}-{theme}-{width}-full.png")
+                full_capture(p,OUT/f"{courseid}-{theme}-{width}-full.png")
                 assert p.locator(".guide-section").count()>=4 and p.get_by_role("button",name=re.compile("^Проверить знания")).count()==1
     print("PASS distinct training and recovery posters, diagrams and editorial reading across 320/390/430 dark/light",flush=True)
 

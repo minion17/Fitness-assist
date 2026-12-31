@@ -5,7 +5,9 @@ import {mascotImage,readMascotSkin} from './mascotSkins'
 import type {EconomyState} from './Economy'
 import {accountOwner} from './accountCache'
 import {preferredMode,saveMode,getResume,saveResume,clearResume,restoreDraft,writeDraft,clearDraft,type Mode} from './academyResume'
-import {GuidePoster,GuideFigure} from './AcademyGuideVisuals'
+import {GuidePoster,GuideFigure,GuideScene,hasGuideScene} from './AcademyGuideVisuals'
+import DiamondGem from './DiamondGem'
+import Faq from './Faq'
 import './academy.css'
 import './academy-guides.css'
 
@@ -18,8 +20,9 @@ type Guide={course_id:string;title:string;subtitle:string;intro:string;sections:
 type Attempt={attempt_id:string;course_id:string;mode:Mode;version:string;questions:Question[]}
 type Feedback={id:string;prompt:string;correct:boolean;correct_choice:string;explanation:string;safety_critical:boolean}
 type Verdict={score:number;total:number;passed:boolean;feedback:Feedback[];state:State;awarded?:number;economy?:EconomyState;safety_passed?:boolean;course_id?:string}
-type Page='catalog'|'guide'|'exam'|'exam-result'|'collection'
-type Props={entryCourse?:string;entryLesson?:string;onBack:()=>void;onEconomyChanged:(wallet:EconomyState)=>void;onApply?:(target:string)=>void}
+type Page='catalog'|'guide'|'exam'|'exam-result'|'collection'|'faq'
+export type AcademyFaqEntry={topic?:string;questionId?:number;contextual?:boolean}
+type Props={entryCourse?:string;entryLesson?:string;entryFaq?:AcademyFaqEntry;onBack:()=>void;onEconomyChanged:(wallet:EconomyState)=>void;onApply?:(target:string)=>void}
 export function AcademyEntry({title='Академия NEX',detail='Пойми, как работает твоё тело',onClick,compact=false}:{title?:string;detail?:string;onClick:()=>void;compact?:boolean}) {
  return <button type="button" className={'academy-entry'+(compact?' compact':'')} onClick={onClick}>
    <span className="academy-entry-mark" aria-hidden="true"><BookIcon/></span>
@@ -48,10 +51,10 @@ function dateLabel(value:string|null){if(!value)return '';const [y,m,d]=value.sp
 function Nex({pose='thinking'}:{pose?:'thinking'|'celebrate'|'encouraging'}){return <img className="academy-nex" alt="" src={mascotImage(readMascotSkin(),pose)}/>}
 const courseOrder=['training','recovery','nutrition']
 export default function Academy(props:Props){
- const {entryCourse,onBack,onEconomyChanged,onApply}=props
+ const {entryCourse,entryFaq,onBack,onEconomyChanged,onApply}=props
  const [owner]=useState(accountOwner),mounted=useRef(true)
  const current=()=>mounted.current&&accountOwner()===owner
- const [state,setState]=useState<State|null>(null),[page,setPage]=useState<Page>('catalog'),[guide,setGuide]=useState<Guide|null>(null),[courseId,setCourseId]=useState(entryCourse??''),[mode,setMode]=useState<Mode>(()=>preferredMode(entryCourse??'',owner))
+ const [state,setState]=useState<State|null>(null),[page,setPage]=useState<Page>(entryFaq?'faq':'catalog'),[guide,setGuide]=useState<Guide|null>(null),[courseId,setCourseId]=useState(entryCourse??''),[mode,setMode]=useState<Mode>(()=>preferredMode(entryCourse??'',owner))
  const [attempt,setAttempt]=useState<Attempt|null>(null),[answers,setAnswers]=useState<Record<string,string>>({}),[verdict,setVerdict]=useState<Verdict|null>(null)
  const [error,setError]=useState(''),[busy,setBusy]=useState(false),[loadKey,reload]=useState(0)
  const frame=useRef<HTMLElement|null>(null),heading=useRef<HTMLHeadingElement|null>(null),origin=useRef<Document['activeElement']>(null),pendingScroll=useRef(0),lastScroll=useRef(0)
@@ -76,13 +79,13 @@ export default function Academy(props:Props){
    if(!alive||!current())return
    if(!s)throw Error('Нет связи с Академией')
    setState(s)
-   if(entryCourse&&s.courses.some(c=>c.id===entryCourse)){
+   if(!entryFaq&&entryCourse&&s.courses.some(c=>c.id===entryCourse)){
     const pointer=getResume(owner,s.version),selected=preferredMode(entryCourse,owner)
     void openGuide(entryCourse,selected,pointer?.kind==='guide'&&pointer.courseId===entryCourse&&pointer.mode===selected?pointer.scroll:0)
    }
   }).catch(e=>{if(alive&&current())setError(msg(e))}).finally(()=>{if(alive&&current())setBusy(false)})
   return()=>{alive=false}
- },[loadKey,entryCourse])
+ },[loadKey,entryCourse,entryFaq])
  useEffect(()=>{
   mounted.current=true
   const retired=()=>{if(accountOwner()!==owner)onBack()}
@@ -112,6 +115,7 @@ export default function Academy(props:Props){
   if(page==='catalog')exit()
   else if(page==='guide'){setReadingPosition();setPage('catalog')}
   else if(page==='collection')setPage('catalog')
+  else if(page==='faq'){if(entryFaq?.contextual)exit();else setPage('catalog')}
   else if(page==='exam'||page==='exam-result')void openGuide(courseId,mode)
  }
  useBack(back)
@@ -162,7 +166,7 @@ export default function Academy(props:Props){
   if(saved&&pointer?.kind==='exam'&&pointer.mode===selected){void beginExam(next,selected);return}
   void openGuide(next.id,selected,pointer?.kind==='guide'&&pointer.courseId===next.id&&pointer.mode===selected?pointer.scroll:0)
  }
- const title=page==='catalog'?'Академия NEX':page==='guide'?guide?.title??'Материал':page==='exam'?'Проверка знаний':page==='exam-result'?'Результат':'Коллекция знаний'
+ const title=page==='catalog'?'Академия NEX':page==='guide'?guide?.title??'Материал':page==='exam'?'Проверка знаний':page==='exam-result'?'Результат':page==='faq'?'Частые вопросы':'Коллекция знаний'
  if(!current())return null
  return <section className="academy-overlay" role="dialog" aria-modal="true" aria-label="Академия NEX" ref={frame} onScroll={saveReading}>
   <div className="academy-shell">
@@ -174,16 +178,19 @@ export default function Academy(props:Props){
     <div className="academy-catalog-intro"><span className="academy-eyebrow">АКАДЕМИЯ NEX</span><h2>Понимай<br/><em>своё тело.</em></h2><p>Три основы, которые помогают принимать решения о тренировках, отдыхе и еде.</p></div>
     <button className="academy-primary" disabled={busy} onClick={continueGuide}>{state.all_badges?'Моя коллекция':'Продолжить обучение'} <span aria-hidden="true">→</span></button>
     <div className="guide-catalog-list">{courses.map(c=><button type="button" className="guide-catalog-card" onClick={()=>chooseGuide(c.id)} disabled={busy} key={c.id} aria-label={c.title}><GuidePoster id={c.id} compact/><div className="guide-catalog-caption"><p>{c.description}</p><b>{c.badge_earned?'✓ Освоено':'Читать ↗'}</b></div></button>)}</div>
+    <button className="academy-entry academy-faq-entry" onClick={()=>setPage('faq')}><span className="academy-entry-mark"><BookIcon/></span><span><strong>Частые вопросы</strong><small>Справочник NEX · питание, тренировки, сон и привычки</small></span><span className="academy-arrow" aria-hidden="true">↗</span></button>
     <button className="academy-subtle" onClick={()=>setPage('collection')}>Мои знаки ↗</button>
     <p className="academy-foot">Образовательные материалы для взрослых. Не заменяют персональные рекомендации специалиста; ожидают экспертной проверки.</p>
    </>}
+   {state&&page==='faq'&&<Faq embedded initialTopic={entryFaq?.topic} initialQuestionId={entryFaq?.questionId} onBack={back} onNavigate={()=>{if(frame.current)frame.current.scrollTop=0}}/>}
    {state&&guide&&course&&page==='guide'&&<>
     <GuidePoster id={guide.course_id} subtitle={guide.subtitle}/>
     {guide.course_id==='nutrition'&&<div className="guide-mode" role="group" aria-label="Вариант чтения"><span>Примеры:</span><button aria-pressed={mode==='standard'} disabled={busy} onClick={()=>chooseMode('standard')}>С расчётом калорий</button><button aria-pressed={mode==='gentle'} disabled={busy} onClick={()=>chooseMode('gentle')}>Без подсчёта калорий</button></div>}
     <article className="guide-article" aria-label={guide.title}>
      <p className="guide-lead">{guide.intro}</p>
-     {guide.sections.map((s,i)=><section className="guide-section" key={s.id} id={'guide-'+s.id}><h2>{s.heading}</h2><p>{s.paragraphs[0]}</p>{s.figure&&<GuideFigure key={s.figure+mode} kind={s.figure} mode={mode} caption={s.caption}/>} {s.paragraphs.slice(1).map((p,j)=><p key={j}>{p}</p>)}
-      {i===guide.sections.length-2&&guide.nex&&<aside className="guide-nex-note"><Nex/><div><b>NEX</b><p>{guide.nex}</p></div></aside>}</section>)}
+     {guide.sections[0]&&<GuideScene course={guide.course_id} section={guide.sections[0].id}/>}
+     {guide.sections.map((s,i)=>{const picture=hasGuideScene(guide.course_id,s.id);return <section className="guide-section" key={s.id} id={'guide-'+s.id}><h2>{s.heading}</h2><p>{s.paragraphs[0]}</p>{picture&&i>0&&<GuideScene course={guide.course_id} section={s.id}/>} {picture&&i>0&&s.paragraphs[1]&&<p>{s.paragraphs[1]}</p>}{s.figure&&<GuideFigure key={s.figure+mode} kind={s.figure} mode={mode} caption={s.caption}/>} {s.paragraphs.slice(picture&&i>0?2:1).map((p,j)=><p key={j}>{p}</p>)}
+      {i===guide.sections.length-2&&guide.nex&&<aside className="guide-nex-note"><Nex/><div><b>NEX</b><p>{guide.nex}</p></div></aside>}</section>})}
      <section className="guide-takeaway"><h2>Что важно запомнить</h2><p>{guide.takeaway}</p><button className="academy-primary" disabled={busy} onClick={()=>beginExam()}>{course.badge_earned?'Повторить проверку знаний':'Проверить знания'} <span aria-hidden="true">→</span></button><p className="guide-cta-copy">5 практических вопросов · без таймера. {course.badge_earned?'Знак уже получен.':'За первое успешное прохождение — знак и 5 алмазов.'}</p></section>
      <details className="guide-source"><summary>На чём основан материал</summary>{guide.sources.map(s=><a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer">{s.name} ↗</a>)}<p>Образовательный материал, не индивидуальная медицинская рекомендация.</p></details>
     </article>
@@ -195,7 +202,7 @@ export default function Academy(props:Props){
    </>}
    {verdict&&page==='exam-result'&&<>
     <div className="academy-hero academy-result"><div><span className="academy-eyebrow">ТВОЙ РЕЗУЛЬТАТ</span><h2>{verdict.passed?'Знания закреплены!':'Давай разберёмся'}</h2><p>{verdict.score} / {verdict.total} правильных ответов</p></div><Nex pose={verdict.passed?'celebrate':'encouraging'}/></div>
-    {verdict.passed&&<div className="academy-reward"><span aria-hidden="true">◈</span><div><b>{verdict.awarded?'+5 алмазов':'Знак уже получен'}</b><small>{verdict.awarded?'Доступны через два календарных дня':'Повторное обучение не начисляет алмазы'}</small><p>{course?.badge}</p></div></div>}
+    {verdict.passed&&<div className="academy-reward"><DiamondGem size={36}/><div><b>{verdict.awarded?'+5 алмазов':'Знак уже получен'}</b><small>{verdict.awarded?'Доступны через два календарных дня':'Повторное обучение не начисляет алмазы'}</small><p>{course?.badge}</p></div></div>}
     {!verdict.passed&&verdict.safety_passed===false&&<p className="academy-note">Нужно верно решить все вопросы безопасности. Никаких штрафов — прочитай разбор и попробуй снова.</p>}
     <FeedbackList feedback={verdict.feedback}/>
     {verdict.passed?<><button className="academy-primary" onClick={()=>setPage('collection')}>Моя коллекция →</button>{onApply&&course&&<button className="academy-subtle" onClick={()=>onApply(course.target)}>К практике в приложении ↗</button>}</>:<><button className="academy-primary" onClick={()=>beginExam()} disabled={busy}>Новая попытка →</button><button className="academy-subtle" onClick={back}>Вернуться к материалу</button></>}

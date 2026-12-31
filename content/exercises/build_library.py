@@ -102,6 +102,9 @@ def main():
     for sid, e in old.items():  # keeps equipment / level / bodyweight as already mapped to our labels
         if sid in curated:
             continue
+        if e.get("translation") == "curated":  # reviewed manual text and gear must survive regeneration
+            library.append(e)
+            continue
         library.append({**e, "name": names[sid], "description": fix(ru[sid]["instructions_ru"]) or e.get("description"),
                         "equipment": gear(source[sid]["name"], e.get("equipment") or []), **extra(sid)})
     (HERE / "translated_exercises.json").write_text(json.dumps(library, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

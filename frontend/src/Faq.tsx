@@ -35,7 +35,7 @@ function Question({ item, number, initialOpen=false }: { item: FaqData['items'][
   )
 }
 
-function FaqContent({ data, initialTopic = '', initialQuestionId }: { data: FaqData; initialTopic?: string; initialQuestionId?:number }) {
+function FaqContent({ data, initialTopic = '', initialQuestionId, onNavigate }: { data: FaqData; initialTopic?: string; initialQuestionId?:number; onNavigate?:()=>void }) {
   const [topic, setTopic] = useState(initialTopic)
   const [focusedQuestion,setFocusedQuestion]=useState(initialQuestionId)
   const [query, setQuery] = useState('')
@@ -44,7 +44,7 @@ function FaqContent({ data, initialTopic = '', initialQuestionId }: { data: FaqD
   const browsing = !topic && !q
   const items = data.items.filter(i => (!selected || i.topic === topic) && (!q || norm(i.q + ' ' + i.a).includes(q)))
   if(focusedQuestion!=null)items.sort((a,b)=>Number(b.id===focusedQuestion)-Number(a.id===focusedQuestion))
-  const choose = (id: string) => { setFocusedQuestion(undefined); setTopic(id); setQuery(''); window.scrollTo(0, 0) }
+  const choose = (id: string) => { setFocusedQuestion(undefined); setTopic(id); setQuery(''); if(onNavigate)onNavigate();else window.scrollTo(0,0) }
   return (
     <>
       <div className="faq-search">
@@ -87,7 +87,7 @@ function FaqContent({ data, initialTopic = '', initialQuestionId }: { data: FaqD
   )
 }
 
-export default function Faq({ onBack, initialTopic, initialQuestionId }: { onBack: () => void; initialTopic?: string; initialQuestionId?:number }) {
+export default function Faq({ onBack, initialTopic, initialQuestionId, embedded=false, onNavigate }: { onBack: () => void; initialTopic?: string; initialQuestionId?:number; embedded?:boolean; onNavigate?:()=>void }) {
   useBack(onBack)
   const [data, setData] = useState<FaqData | null>()
   const [attempt, setAttempt] = useState(0)
@@ -97,13 +97,13 @@ export default function Faq({ onBack, initialTopic, initialQuestionId }: { onBac
     return () => { active = false }
   }, [attempt])
   return (
-    <section className="faq-page">
-      <button className="link faq-back" onClick={onBack}><Chevron dir="left" /> Назад</button>
+    <section className={'faq-page'+(embedded?' faq-embedded':'')}>
+      {!embedded&&<button className="link faq-back" onClick={onBack}><Chevron dir="left" /> Назад</button>}
       <header className="card faq-hero">
         <div><small>Справочник NEX</small><h1>Частые <em>вопросы?</em></h1></div>
         <Mascot emotion="thinking" decorative />
       </header>
-        {data ? <FaqContent data={data} initialTopic={initialTopic} initialQuestionId={initialQuestionId} /> : <>
+        {data ? <FaqContent data={data} initialTopic={initialTopic} initialQuestionId={initialQuestionId} onNavigate={onNavigate} /> : <>
           {data === undefined ? <p role="status">Загружаем вопросы…</p> : <>
             <Offline text="Не удалось загрузить вопросы. Проверь подключение к интернету." />
             <button className="btn btn-ghost" onClick={() => { setData(undefined); setAttempt(n => n + 1) }}>Повторить</button>

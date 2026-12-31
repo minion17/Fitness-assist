@@ -103,3 +103,10 @@ test('whitespace-only recommendation leaves no empty panel', async () => {
   const { container } = render(<ExerciseNote text="  " />)
   expect(container.childElementCount).toBe(0)
 })
+
+test('new text-only mobility guide displays actual instruction, never a borrowed photo', () => {
+  render(<KettlebellExercise exercise={{...exercise, name:'Мобильность голеностопа · колено к стене'}} onClose={() => {}} />)
+  expect(screen.getByText(/Встань лицом к стене/)).toBeTruthy()
+  expect(screen.getByText(/Не пружинь/)).toBeTruthy()
+  expect(screen.queryByAltText(/Пример выполнения/)).toBeNull()
+})

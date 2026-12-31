@@ -46,12 +46,15 @@ export default function TrainingBlockReview({programId,onSave,onNewGoal,proGated
         {day.exercises.map((item,i)=>{
           const next=result.draft?.days[di]?.exercises[i]
           const weights=next?.planned_weights
+          const weightLabel=weights?.some(w=>w!=null)
+            ? (weights.every(w=>w!=null)&&new Set(weights).size===1?number(weights[0]!):weights.map(w=>w==null?'—':number(w)).join(' / '))+' кг'+(weights.some(w=>w==null)?' · — подбери по факту':'')
+            : 'вес подбери по самочувствию'
           return <div className="row" key={i}><div className="row-main">
             <div className="row-title">{item.name}</div>
             <p className="sub">{item.first&&item.last?label(item.first)+' → '+label(item.last):'Нет пары полных сопоставимых записей'}</p>
             <small>{trend[item.trend]??item.trend}</small>
             <p className="sub">{item.message}</p>
-            {next&&<p>Следующий блок: {next.sets} × {next.reps}{weights?.every(w=>w!=null)&&weights.length?' · '+(new Set(weights).size===1?number(weights[0]!):weights.map(w=>number(w!)).join(' / '))+' кг':' · вес подбери по самочувствию'}</p>}
+            {next&&<p>Следующий блок: {next.sets} × {next.reps} · {weightLabel}</p>}
           </div></div>
         })}
       </details>)}

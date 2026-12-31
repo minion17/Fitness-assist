@@ -23,7 +23,7 @@ const req=async(path,body,dev=uid)=>{
  let runs=[]
  for(const theme of ['dark','light']){
   await req('/api/settings',{theme})
-  for(const width of [320,390,430]){
+  for(const width of [390,320,430]){
    const ctx=await b.newContext({viewport:{width,height:844},deviceScaleFactor:1,hasTouch:true,isMobile:true,timezoneId:'UTC',acceptDownloads:true})
    const p=await ctx.newPage();const errors=[];p.on('pageerror',e=>errors.push(String(e)))
    await p.route('https://telegram.org/**',r=>r.abort())
@@ -40,15 +40,24 @@ const req=async(path,body,dev=uid)=>{
    const shots=(label)=>p.screenshot({path:path.join(out,theme+'-'+width+'-'+label+'.png')})
    await d.locator('time').waitFor()
    assert((await d.locator('time').innerText()).includes(last.toISOString().slice(8,10)+'.'+month.slice(5)+'.'+month.slice(2,4)))
-   await p.waitForTimeout(900);await check();await shots('intro')
+   await p.waitForTimeout(900);await check()
+   const intro=await d.locator('.month-story-intro').evaluate(el=>({month:parseFloat(getComputedStyle(el.querySelector('h1')).fontSize),date:parseFloat(getComputedStyle(el.querySelector('time')).fontSize),mascot:el.querySelector('.month-story-hero-art').getBoundingClientRect().width,width:el.getBoundingClientRect().width}))
+   assert(intro.month>=48 && intro.date>=15 && intro.mascot/intro.width<=.37,intro)
+   await shots('intro')
    const progress=d.getByRole('progressbar')
    if(theme==='dark'&&width===320){
       await p.waitForTimeout(2500);assert.equal(await progress.getAttribute('aria-valuenow'),'1')
       const bb=await d.locator('.month-story-body').boundingBox()
       await p.touchscreen.tap(bb.x+bb.width*.85,bb.y+bb.height*.48)
    }else await d.getByRole('button',{name:'Начать'}).click()
-   await d.getByText(/Жим штанги лёжа/).waitFor()
+   await d.locator('.month-story-narration').getByText(/Жим штанги лёжа/).waitFor()
    await p.waitForTimeout(1600);await check();await shots('training')
+   assert(await d.locator('.month-story-hero-stat b').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>=84)
+   if(width===390){
+      const detail=d.locator('details').first();assert.equal(await detail.getAttribute('open'),null)
+      await detail.locator('summary').click();assert.notEqual(await detail.getAttribute('open'),null)
+      await detail.locator('summary').click();assert.equal(await detail.getAttribute('open'),null)
+   }
    if(theme==='dark'&&width===320){
      const bb=await d.locator('.month-story-body').boundingBox(), y=Math.round(bb.y+bb.height*.5), x=Math.round(bb.x+bb.width*.8)
      const cdp=await ctx.newCDPSession(p)
@@ -56,17 +65,17 @@ const req=async(path,body,dev=uid)=>{
      await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-65,y}]})
      await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-135,y}]})
      await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
-     await d.getByText(/ударных дней/i).last().waitFor()
+     await d.locator('.month-story-hero-stat').getByText(/ударны[хй] дн/i).waitFor()
    }else await d.getByRole('button',{name:'Дальше'}).click()
    await p.waitForTimeout(1600);await check();await shots('impact')
    await d.getByRole('button',{name:'Дальше'}).click()
-   await d.getByText(/Курица с гречкой/).waitFor()
+   await d.locator('.month-story-narration').getByText(/Курица с гречкой/).waitFor()
    await p.waitForTimeout(1600);await check();await shots('food')
    await d.getByRole('button',{name:'Дальше'}).click()
    await d.getByRole('button',{name:'Показать постер'}).waitFor()
    await d.getByRole('button',{name:'Показать постер'}).click()
    await d.getByRole('region',{name:'Постер итогов месяца'}).waitFor()
-   await p.waitForTimeout(1900);await check();await shots('poster')
+   await p.waitForTimeout(1900);await check();assert.equal(await d.locator('.month-story-poster-metric small').count(),0);await shots('poster')
    // Actual browser save via authenticated GET and real PNG file, no synthetic response.
    const [download]=await Promise.all([p.waitForEvent('download',{timeout:20000}),d.getByRole('button',{name:'Сохранить постер'}).click()])
    const exported=path.join(out,theme+'-'+width+'-export.png');await download.saveAs(exported)
@@ -90,7 +99,7 @@ const req=async(path,body,dev=uid)=>{
  await ed.getByRole('button',{name:'Начать'}).click()
  await ed.getByText('Новая страница').waitFor()
  assert.equal(await ed.getByRole('button',{name:'Сохранить постер'}).count(),0)
- await empty.screenshot({path:path.join(out,'empty-month.png')})
+ await empty.waitForTimeout(900);await empty.screenshot({path:path.join(out,'empty-month.png')})
  await context.close()
  const currentMonth=now.toISOString().slice(0,7)
  const current=await req('/api/month-wrap?month='+currentMonth)

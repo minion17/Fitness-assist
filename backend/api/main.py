@@ -913,6 +913,24 @@ async def preview_training_intent(body: TrainingPreviewIn, tg: dict = Depends(te
     return compute_training_preview(profile,exercises,body,tg.get("tz"))
 
 
+def cardio_sensitive_lift(source_id):
+    # Curated movement roles only: no inferred upper-body fatigue or keyword matching.
+    from backend.core.training_quality import ROLE_BY_SOURCE
+    return ROLE_BY_SOURCE.get(source_id) in {'knee','hip','hamstrings','glutes','calves'}
+
+
+async def recent_leg_cardio_hold(session,user,now,source_ids):
+    # Owner is the signed user already resolved by the caller. No consent means
+    # no processing of this auxiliary private journal. No data ≠ rested.
+    if not getattr(user,'consent_at',None) or not legal.agreed(user) or not any(cardio_sensitive_lift(s) for s in source_ids):
+        return False
+    from backend.core.activity_history import recent_hard_leg_cardio
+    evidence=await recent_hard_leg_cardio(session,user.id,now.astimezone(timezone.utc),window_hours=24)
+    # Product precaution, not a medical cutoff: at least one individual
+    # session of 10 minutes, not an aggregate that can inflate duplicates.
+    return any(e['duration_seconds']>=600 for e in evidence['events'])
+
+
 @app.get("/api/programs/{program_id}/days/{day_id}/feedback")
 async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     user = await session.scalar(select(User).where(User.telegram_id == int(tg["id"])))
@@ -973,9 +991,13 @@ async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends
                    WorkoutLog.completed_at>now-timedelta(days=gap),WorkoutLog.plan_snapshot.is_not(None))
             .order_by(WorkoutLog.completed_at.desc(),WorkoutLog.id.desc()).limit(24)
             .options(selectinload(WorkoutLog.sets)))).all()
+    cardio=await recent_leg_cardio_hold(session,user,now,[i.exercise.source_id for i in day.items])
     out = []
     for item in day.items:
+        cardio_for_item=cardio and cardio_sensitive_lift(item.exercise.source_id)
         hold_reason=progression_hold(item.exercise_id,now,recent,phase)
+        if cardio_for_item and hold_reason is None:
+            hold_reason='cardio_hold'
         band = item.exercise.source_id == ASSISTED
         # Other types of assistance, circuits and timed sets remain incomparable.
         if item.unit != "reps" or item.superset or (not band and set(item.exercise.equipment or []) & {"Резина", "Эспандер"}):
@@ -1000,18 +1022,19 @@ async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends
         confirmed_starter=bool(starter and len(starter)==item.sets and all(isinstance(w,(int,float)) and 0<w<=500 for w in starter))
         if phase and events and (events[0]['prescribed_count']!=planned_count or events[0]['prescribed_reps']!=planned_reps):
             # The latest dose is from a different phase. Do not fabricate an
-            # improvement based on fewer/more sets. Carry a verified, uniform
+            # improvement based on fewer/more sets. Carry a verified, comparable
             # observed load only as a conservative starting point, not a raise.
-            last=events[0]; observed=last['sets']; weights={x['weight'] for x in observed}
-            comparable=(len(observed)==last['prescribed_count'] and sorted(x['number'] for x in observed)==list(range(1,last['prescribed_count']+1))
-                        and all(x['duration'] is None and x['reps'] and not x['assistance'] and x['effort']!='hard' for x in observed)
-                        and len(weights)==1 and (now.date()-last['at'].astimezone(now.tzinfo).date()).days<gap)
-            kg=next(iter(weights)) if comparable else None
-            match=re.fullmatch(r'\s*(\d+)(?:\s*[-–—]\s*(\d+))?\s*',planned_reps)
+            from backend.core.training_phases import phase_starter_weights
             target=None
-            if match and kg is not None and 0<=kg<=500 and (kg>0 or item.exercise.is_bodyweight) and not (item.exercise.is_bodyweight and kg>0) and not band and hold_reason not in {'recent_hard_hold','weekly_recovery_hold'} and all(x['reps']>=int(match[1]) for x in observed):
-                target={'weight_kg':kg,'reps':[int(match[1])]*planned_count}
-            out.append({'exercise_id':item.exercise_id,'code':'phase_transition','message':'Изменилось назначение подходов или повторений. Начни новую фазу без автоматической прибавки; уточни усилие.','next_target':target,'workload':workload})
+            if not band and hold_reason not in {'recent_hard_hold','weekly_recovery_hold'}:
+                weights=phase_starter_weights(events[0],planned_count,planned_reps,now,gap,item.exercise.is_bodyweight)
+                match=re.fullmatch(r'\s*(\d+)(?:\s*[-–—]\s*(\d+))?\s*',planned_reps)
+                if match and weights is not None:
+                    target=({'weight_kg':weights[0]} if len(set(weights))==1 else {'weights_kg':weights}) | {'reps':[int(match[1])]*planned_count}
+            message='Изменилось назначение подходов или повторений. Начни новую фазу без автоматической прибавки; уточни усилие.'
+            if cardio_for_item:
+                message+=' Учтено недавнее интенсивное кардио на ноги; при усталости выбери посильный более лёгкий вариант.'
+            out.append({'exercise_id':item.exercise_id,'code':'phase_transition','message':message,'next_target':target,'workload':workload})
             continue
         events=[e for e in events if e['prescribed_count']==planned_count and e['prescribed_reps']==planned_reps]
         cross_used=False
@@ -1031,6 +1054,8 @@ async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends
                 suppress_increase=bool(checkin and checkin.sleep==1),hold_reason=hold_reason):
             if cross_used:
                 advice={**advice,"message":"Учтена сопоставимая запись другого назначения. "+advice["message"]}
+            if cardio_for_item and advice['code']!='cardio_hold':
+                advice={**advice,'message':advice['message']+' Учтено недавнее интенсивное кардио на ноги; при усталости выбери посильный более лёгкий вариант.'}
             out.append({"exercise_id": item.exercise_id, **advice,"workload":workload})
     return out
 
@@ -1064,12 +1089,22 @@ async def program_block_review(program_id: int, tg: dict = Depends(telegram_user
         raise HTTPException(409, "Блок ещё не завершён")
     data = {"name": program.name, "cycle_weeks": program.cycle_weeks, "schedule": program.training_schedule,
             "strength_target": target, "days": [],"allow_increase":progression_allowed(program)}
+    cardio=await recent_leg_cardio_hold(session,user,now,[i.exercise.source_id for d in program.days for i in d.items])
     by_day = {}
+    latest_phase_by_item={}
+    def phase_event(log,item,snapshot):
+        return {"exercise_id": item["exercise_id"], "at": log.completed_at,
+                "prescribed_count":snapshot['sets'],"prescribed_reps":snapshot['reps'],
+                "bodyweight_kg":getattr(log,"bodyweight_kg",None), "sets": [
+                    {"number": x.set_number, "reps": x.reps, "duration": x.duration_seconds, "weight": x.weight_kg,
+                     "assistance": x.assistance, "effort": "hard" if log.effort == "hard" else x.effort}
+                    for x in log.sets if x.exercise_id == item["exercise_id"] and (x.planned_item_id is None or x.planned_item_id==item["planned_item_id"])]}
     for day in program.days:
         items = [{"planned_item_id":i.id,"exercise_id": i.exercise_id, "name": i.exercise.name, "source_id": i.exercise.source_id,
                   "equipment": i.exercise.equipment, "is_bodyweight": i.exercise.is_bodyweight,
                   "sets": i.sets, "reps": i.reps, "rest_seconds": i.rest_seconds, "unit": i.unit,
-                  "superset": i.superset, "load_step_kg": i.load_step_kg, "notes": i.notes} for i in day.items]
+                  "superset": i.superset, "load_step_kg": i.load_step_kg, "notes": i.notes,
+                  "hold_reason": 'cardio_hold' if cardio and cardio_sensitive_lift(i.exercise.source_id) else None} for i in day.items]
         data["days"].append({"id": day.id, "name": day.day_name, "exercises": items})
         by_day[day.id] = [
             {"exercise_id": item["exercise_id"], "at": log.completed_at, "bodyweight_kg":getattr(log,"bodyweight_kg",None), "sets": [
@@ -1079,6 +1114,12 @@ async def program_block_review(program_id: int, tg: dict = Depends(telegram_user
             for log in logs if log.program_day_id == day.id for item in items
             if not log.plan_snapshot or any(x['planned_item_id']==item['planned_item_id'] and comparable_prescription(x,item) for x in log.plan_snapshot)
         ]
+        latest=next((log for log in reversed(logs) if log.program_day_id==day.id and log.sets),None)
+        if latest and latest.plan_snapshot:
+            for item in items:
+                snapshot=next((x for x in latest.plan_snapshot if x['planned_item_id']==item['planned_item_id']),None)
+                if snapshot and not comparable_prescription(snapshot,item):
+                    latest_phase_by_item[item['planned_item_id']]=phase_event(latest,item,snapshot)
     final_hard_by_day={}
     weekly_recovery_ids=set()
     if phases_of(program):
@@ -1098,6 +1139,29 @@ async def program_block_review(program_id: int, tg: dict = Depends(telegram_user
         if any(final_hard_by_day.values()) or weekly_recovery_ids:
             data['allow_increase']=False
     result = build_block_review(data, by_day, now, training_feedback, completed=completed, reached=reached)
+    # A different final phase cannot prove progress against base working volume,
+    # but a fresh verified observation can be a no-increase starter. Unknown
+    # mixed-load slots remain manual. Never raise from old base evidence when a
+    # recent changed-dose session was incomplete or missed its own rep range.
+    if result['draft'] and latest_phase_by_item:
+        from backend.core.training_phases import phase_observation_status, phase_starter_weights
+        gap=comparison_gap(program.training_schedule)
+        for di,day in enumerate(data['days']):
+            for ei,item in enumerate(day['exercises']):
+                event=latest_phase_by_item.get(item['planned_item_id'])
+                if not event or item['unit']!='reps' or item['superset'] or not 0<=(now.date()-event['at'].astimezone(now.tzinfo).date()).days<gap:
+                    continue
+                summary=result['days'][di]['exercises'][ei]
+                assigned=result['draft']['days'][di]['exercises'][ei]
+                status=phase_observation_status(event)
+                if status in {'below_range','insufficient'} and summary['code'] not in {'not_comparable','hard','recovery'}:
+                    summary.update(code=status,message='Последняя фаза не подтверждает полное выполнение назначенных повторов и подходов. Не прибавляем по более старой записи; уточни рабочую нагрузку.')
+                    assigned['planned_weights']=None
+                elif status=='ok' and summary['code'] in {'return','baseline','insufficient'}:
+                    weights=phase_starter_weights(event,assigned['sets'],assigned['reps'],now,gap,item['is_bodyweight'],allow_partial=True)
+                    if weights is not None:
+                        assigned['planned_weights']=weights
+                        summary.update(code='phase_transition',message='Последняя фаза отличается по объёму или повторам. Переносим только подтверждённый рабочий вес как старт, без прибавки.' + (' Неизвестные подходы заполни по факту.' if None in weights else ''))
     # A hard final lighter session is informative even when its dose is not
     # directly comparable to the earlier working phase. Do not discard it.
     if result['draft'] and (any(final_hard_by_day.values()) or weekly_recovery_ids):
@@ -1109,6 +1173,12 @@ async def program_block_review(program_id: int, tg: dict = Depends(telegram_user
                 assigned=result['draft']['days'][di]['exercises'][ei]
                 summary.update(code='recovery',message=('Два тяжёлых занятия с этим движением за последние 7 дней. ' if item['exercise_id'] in weekly_recovery_ids else 'Последнее занятие ощущалось тяжёлым. ')+'Предлагаем меньше рабочих подходов без автоматической прибавки; уточни нагрузку по факту.')
                 assigned['sets']=min(assigned['sets'],max(1,item['sets']-1));assigned['planned_weights']=None
+    if cardio:
+        for di,day in enumerate(data['days']):
+            for ei,item in enumerate(day['exercises']):
+                summary=result['days'][di]['exercises'][ei]
+                if item.get('hold_reason')=='cardio_hold' and summary['code']!='cardio_hold':
+                    summary['message']+=' Учтено недавнее интенсивное кардио на ноги; при усталости выбери посильный более лёгкий вариант.'
     if reached and target:
         # Seed the next goal from a real completed set, never from the old goal
         # itself and never from an assisted or uncompleted attempt.

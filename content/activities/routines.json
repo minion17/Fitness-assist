@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "audience": "Взрослые без противопоказаний; не лечебная физкультура и не замена индивидуальной консультации. Упражнения можно пропустить или остановить при дискомфорте. При боли, необычной одышке, головокружении остановись.",
+  "items": [
+    {
+      "id": "morning",
+      "name": "Зарядка",
+      "session_type": "mobility_recovery",
+      "strength_sets": false,
+      "description": "Короткое комфортное движение утром; не силовой комплекс и не требование выполнить всё сразу.",
+      "duration_seconds": 360,
+      "source_url": "https://www.nhs.uk/live-well/exercise/how-to-warm-up-before-exercising/",
+      "steps": [
+        {
+          "exercise_source_id": "NEXTLY_EasyMarch",
+          "duration_seconds": 120,
+          "intensity": "light",
+          "notes": "Мягко переступай на месте; можешь остановиться раньше."
+        },
+        {
+          "exercise_source_id": "NEXTLY_StandingChestOpen",
+          "duration_seconds": 45,
+          "intensity": "very_light",
+          "notes": "Плавно раскрывай грудную клетку."
+        },
+        {
+          "exercise_source_id": "NEXTLY_AnkleKneeWall",
+          "duration_seconds": 60,
+          "intensity": "very_light",
+          "notes": "Около 30 секунд на каждую сторону."
+        },
+        {
+          "exercise_source_id": "NEXTLY_StandingHipHingeMobility",
+          "duration_seconds": 45,
+          "intensity": "very_light",
+          "notes": "Медленно без веса."
+        },
+        {
+          "exercise_source_id": "NEXTLY_ThoracicOpenBook",
+          "duration_seconds": 60,
+          "intensity": "very_light",
+          "notes": "Около 30 секунд на каждую сторону."
+        },
+        {
+          "exercise_source_id": "NEXTLY_HipSwitch9090",
+          "duration_seconds": 30,
+          "intensity": "very_light",
+          "notes": "Комфортная амплитуда."
+        }
+      ]
+    },
+    {
+      "id": "evening",
+      "name": "Перед сном",
+      "session_type": "mobility_recovery",
+      "strength_sets": false,
+      "description": "Мягкая подвижность и отдых без стремления улучшить рекорды, без интенсивных нагрузок или обещаний быстро заснуть.",
+      "duration_seconds": 300,
+      "source_url": "https://www.nhs.uk/live-well/exercise/flexibility-exercises/",
+      "steps": [
+        {
+          "exercise_source_id": "NEXTLY_EasyMarch",
+          "duration_seconds": 60,
+          "intensity": "very_light",
+          "notes": "Очень спокойный темп."
+        },
+        {
+          "exercise_source_id": "NEXTLY_StandingChestOpen",
+          "duration_seconds": 45,
+          "intensity": "very_light",
+          "notes": "Без усилия и рывков."
+        },
+        {
+          "exercise_source_id": "NEXTLY_ThoracicOpenBook",
+          "duration_seconds": 60,
+          "intensity": "very_light",
+          "notes": "Около 30 секунд на каждую сторону."
+        },
+        {
+          "exercise_source_id": "NEXTLY_HipSwitch9090",
+          "duration_seconds": 45,
+          "intensity": "very_light",
+          "notes": "Небольшая амплитуда; можно пропустить."
+        },
+        {
+          "exercise_source_id": "NEXTLY_AnkleKneeWall",
+          "duration_seconds": 60,
+          "intensity": "very_light",
+          "notes": "Около 30 секунд на каждую сторону, без боли."
+        },
+        {
+          "exercise_source_id": "Childs_Pose",
+          "duration_seconds": 30,
+          "intensity": "very_light",
+          "notes": "Если положение удобно коленям и спине; расслабься, дыши обычно."
+        }
+      ]
+    },
+    {
+      "id": "warmup",
+      "name": "Разминка",
+      "session_type": "mobility_recovery",
+      "strength_sets": false,
+      "description": "Общая мягкая подготовка. Перед тяжёлой силовой работой дополнительно нужны постепенные разминочные подходы самого упражнения.",
+      "duration_seconds": 420,
+      "source_url": "https://www.heart.org/en/healthy-living/exercise-and-physical-activity/fitness-basics/warm-up-cool-down",
+      "steps": [
+        {
+          "exercise_source_id": "NEXTLY_EasyMarch",
+          "duration_seconds": 180,
+          "intensity": "light",
+          "notes": "Постепенно увеличивай темп до комфортного."
+        },
+        {
+          "exercise_source_id": "NEXTLY_StandingChestOpen",
+          "duration_seconds": 45,
+          "intensity": "very_light",
+          "notes": "Динамично, но плавно."
+        },
+        {
+          "exercise_source_id": "NEXTLY_AnkleKneeWall",
+          "duration_seconds": 60,
+          "intensity": "very_light",
+          "notes": "По 30 секунд с каждой стороны."
+        },
+        {
+          "exercise_source_id": "NEXTLY_StandingHipHingeMobility",
+          "duration_seconds": 45,
+          "intensity": "very_light",
+          "notes": "Не используй вес."
+        },
+        {
+          "exercise_source_id": "NEXTLY_EasyMarch",
+          "duration_seconds": 90,
+          "intensity": "light",
+          "notes": "Сохраняй умеренно лёгкое усилие; не доводи до усталости."
+        }
+      ]
+    },
+    {
+      "id": "cooldown",
+      "name": "Заминка",
+      "session_type": "mobility_recovery",
+      "strength_sets": false,
+      "description": "Плавно снизить темп после занятия и при желании мягко растянуть мышцы. После тяжёлой нагрузки можно увеличить время лёгкой ходьбы.",
+      "duration_seconds": 495,
+      "source_url": "https://www.nhs.uk/live-well/exercise/how-to-stretch-after-exercising/",
+      "steps": [
+        {
+          "exercise_source_id": "NEXTLY_EasyMarch",
+          "duration_seconds": 300,
+          "intensity": "light",
+          "notes": "Начни с привычного лёгкого темпа и постепенно замедляйся."
+        },
+        {
+          "exercise_source_id": "NEXTLY_AnkleKneeWall",
+          "duration_seconds": 60,
+          "intensity": "very_light",
+          "notes": "Около 30 секунд на каждую сторону."
+        },
+        {
+          "exercise_source_id": "NEXTLY_StandingChestOpen",
+          "duration_seconds": 45,
+          "intensity": "very_light",
+          "notes": "Комфортное движение."
+        },
+        {
+          "exercise_source_id": "NEXTLY_ThoracicOpenBook",
+          "duration_seconds": 60,
+          "intensity": "very_light",
+          "notes": "Около 30 секунд на каждую сторону."
+        },
+        {
+          "exercise_source_id": "Childs_Pose",
+          "duration_seconds": 30,
+          "intensity": "very_light",
+          "notes": "Только если удобно; дыши свободно."
+        }
+      ]
+    }
+  ]
+}

@@ -26,6 +26,8 @@ import ExerciseEffort, {type RatedExercise} from './ExerciseEffort'
 import { resultFromHistory, type WorkoutResult } from './workoutShare'
 import type { ProfileData, Recommendation } from './profile'
 import Library from './Library'
+import {ActivityJournal} from './ActivityJournal'
+import BreathingPractices from './BreathingPractices'
 import { api, postJson, publicGet, tg } from './telegram'
 import { nextDay, formatTrainingDate, type Effort, type Last, type LastSet, type Program, type ProgramDay, type PlannedExercise, type WorkoutLog } from './types'
 import Empty from './Empty'
@@ -96,7 +98,8 @@ function ExerciseThumbnail({ name, index }: { name: string; index: number }) {
   </span>
 }
 
-export default function Workouts({ programs, logs, programId, onSelectProgram, canEdit, onChanged, recommended = null, onProgramsChange, onRecord, profile = null, onMinimize, openAdaptiveOnEntry, openProgramsOnEntry, onAdaptiveEntryClose, onTrainingIntake, academy, academyRecovery }: {
+export default function Workouts({ programs, logs, programId, onSelectProgram, canEdit, onChanged, recommended = null, onProgramsChange, onRecord, profile = null, onMinimize, openAdaptiveOnEntry, openProgramsOnEntry, onAdaptiveEntryClose, onTrainingIntake, academy, academyRecovery, onAcademyFaq }: {
+  onAcademyFaq?: (topic:string,questionId?:number)=>void
   academy?: React.ReactNode
   academyRecovery?: React.ReactNode
   openAdaptiveOnEntry?: 'profile' | 'onboarding' | null
@@ -157,6 +160,8 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   const [editing, setEditing] = useState<Program | 'new' | null>(null)
   const [exercises, setExercises] = useState<ExerciseOption[]>([])
   const [builderError, setBuilderError] = useState('')
+  const [activityOpen,setActivityOpen]=useState(false)
+  const [breathingOpen,setBreathingOpen]=useState(false)
   const [library, setLibrary] = useState<'browse' | 'build' | null>(null)
   const program = programs?.find((p) => p.id === programId)
   // A legacy profile with only calorie data is not a completed training questionnaire.
@@ -221,6 +226,8 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
     return created
   }} />
 
+  if (activityOpen) return <ActivityJournal canEdit={canEdit} profile={profile} onBack={()=>setActivityOpen(false)}/>
+
   if (library) return <Library canEdit={canEdit} profile={profile} mode={library} onClose={() => setLibrary(null)}
     onSaveWorkout={async (draft, names) => { names?.forEach((n, id) => draftNames.set(id, n)); await saveProgram(draft, 'new'); setLibrary(null); setCoachOpen(false) }} />
 
@@ -265,7 +272,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
         {preview.cycle?.weeks&&<div><strong>{preview.cycle.weeks}</strong><span>недель</span></div>}
       </div>
       {preview.description && <section className="catalog-preview-section"><h2>О программе</h2><p>{preview.description}</p></section>}
-      <TrainingGuidance onOpen={()=>{guidanceScroll.current=window.scrollY;setGuidanceFaq(true);window.scrollTo(0,0)}}/>
+      <TrainingGuidance onOpen={()=>{if(onAcademyFaq){onAcademyFaq("gym",TRAINING_GUIDANCE_FAQ_ID);return}guidanceScroll.current=window.scrollY;setGuidanceFaq(true);window.scrollTo(0,0)}}/>
       <h2 className="catalog-preview-days-heading">Состав тренировок</h2>
       {preview.days.map(day => <details className="card ready-program-day catalog-preview-day" key={day.id}>
         <summary><strong>{day.day_name}</strong><span>{day.exercises.length} упр. <Chevron /></span></summary>
@@ -330,6 +337,8 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
     {builderError && <p className="error" role="alert">{builderError}</p>}
   </div>
 
+  if (breathingOpen) return <BreathingPractices onBack={()=>{setBreathingOpen(false);window.scrollTo(0,0)}}/>
+
   if (!program) {
     const available = (programs ?? []).filter(p => !p.is_personal)
     const picks = profile ? available.filter(p => p.id === matchedProgramId)
@@ -357,6 +366,8 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
       <section className="starter-tools" aria-label="Самостоятельные тренировки">
         <h2>Тренируйся <em>по-своему</em></h2>
         <button className="starter-tool" type="button" onClick={()=>setLibrary('build')}><span className="starter-tool-icon"><Icon name="dumbbell" size={23}/></span><strong>Собрать тренировку</strong><Chevron dir="right"/></button>
+        <button className="starter-tool" type="button" onClick={()=>setActivityOpen(true)}><span className="starter-tool-icon"><Icon name="heart" size={23}/></span><strong>Кардио и восстановление</strong><Chevron dir="right"/></button>
+        <button className="starter-tool" type="button" onClick={()=>{setBreathingOpen(true);window.scrollTo(0,0)}}><span className="starter-tool-icon"><Icon name="leaf" size={23}/></span><strong>Дыхательные практики</strong><Chevron dir="right"/></button>
         <button className="starter-tool" type="button" onClick={()=>setLibrary('browse')}><span className="starter-tool-icon"><Icon name="book" size={23}/></span><strong>Библиотека упражнений</strong><Chevron dir="right"/></button>
       </section>
     </section>
@@ -374,6 +385,8 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
         days={canEdit&&!finishedCycle&&program.days.length>1?{label:'Дни программы',icon:'repeat',onClick:()=>setExtraView('days')}:undefined}
         builder={{label:'Собрать тренировку',icon:'dumbbell',onClick:()=>setLibrary('build')}}
         catalog={{label:'Другие программы',icon:'list',onClick:()=>setPersonalList(true)}}
+        activity={{label:'Кардио и восстановление',icon:'heart',onClick:()=>setActivityOpen(true)}}
+        breathing={{label:'Дыхательные практики',icon:'leaf',onClick:()=>{setBreathingOpen(true);window.scrollTo(0,0)}}}
         exercises={{label:'Упражнения',icon:'book',onClick:()=>setLibrary('browse')}}
         readiness={canEdit?{label:'Готовность мышц',icon:'heart',onClick:()=>setExtraView('readiness')}:undefined}
         history={{label:'История тренировок',icon:'clock',onClick:()=>setExtraView('history')}}

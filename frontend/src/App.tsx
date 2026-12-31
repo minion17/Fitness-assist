@@ -1,6 +1,6 @@
 import { EconomyPanel, EconomyShop, activateEconomy, type EconomyState } from "./Economy"
 import NexSequence from "./NexSequence"
-import Academy, { AcademyEntry } from "./Academy"
+import Academy, { AcademyEntry, type AcademyFaqEntry } from "./Academy"
 import { Icon, NavIcon } from './icons'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { demoAchievements, demoFoodDay, demoMeasurements, profile } from './demo'
@@ -251,8 +251,8 @@ const kg = (n: number) => n.toLocaleString('ru-RU', { maximumFractionDigits: 1 }
 const age = (d: ProfileData) => { const n = YEAR - d.birth_year; return `${n} ${plural(n, 'год', 'года', 'лет')}` }
 
 /** «Прогресс» → «Тело»: the person's numbers, the way to the goal, the daily norm; the questionnaire opens from here. */
-function MyData({ data, weights, onEdit, onGoal, activeGoal }: {
-  data: ProfileData | null; weights: number[]; onEdit: () => void; onGoal?: () => void; activeGoal?: string // recorded weights, oldest first
+function MyData({ data, weights, onEdit, onGoal, activeGoal, onHealth }: {
+  data: ProfileData | null; weights: number[]; onEdit: () => void; onGoal?: () => void; activeGoal?: string; onHealth?:()=>void // recorded weights, oldest first
 }) {
   const norm = data?.targets_base ?? data?.targets // the plain norm, not today's training / rest version
   const shown = data
@@ -282,6 +282,7 @@ function MyData({ data, weights, onEdit, onGoal, activeGoal }: {
         {data.targets.day === 'training' ? 'Сегодня день тренировки' : 'Сегодня день отдыха'}: {data.targets.calories.toLocaleString('ru-RU')} ккал,
         углеводы {data.targets.carbs} г — это норма в «Питании» на сегодня.</p>}
     </>}
+    {onHealth&&<button type="button" className="profile-health-row" onClick={onHealth}><Icon name="heart" size={23}/><span><b>Моё здоровье</b><small className="sub">Анализы и БАДы</small></span><Chevron dir="right"/></button>}
     </section>
   )
 }
@@ -301,9 +302,6 @@ function Profile({ synced, progress, data, onEdit, onData, top, share, faq, help
   const [proOpen, setProOpen] = useState(false)
   const [shopOpen, setShopOpen] = useState(false)
   const [sequenceOpen,setSequenceOpen]=useState(false)
-  const [healthOpen,setHealthOpen]=useState(false)
-  const localHealth=canEdit && isLocalSleepDev()
-  if (healthOpen && localHealth && tgUser) return <HealthPreview devId={tgUser.id} onBack={()=>setHealthOpen(false)}/>
   if (proOpen) return <NextlyPro canEdit={canEdit} onBack={()=>setProOpen(false)}/>
   if(sequenceOpen)return <NexSequence onBack={()=>setSequenceOpen(false)}/>
   if(shopOpen&&economy)return <EconomyShop state={economy} onChanged={onEconomyChanged} onBack={()=>setShopOpen(false)}/>
@@ -351,7 +349,6 @@ function Profile({ synced, progress, data, onEdit, onData, top, share, faq, help
         <Icon name="profile" size={23} />
         <span><b>{data ? 'Мои данные' : 'Заполнить анкету'}</b><small className="sub">{data ? `${age(data)}, ${data.height_cm} см, ${kg(data.weight_kg)} кг. Цель и норма` : 'Посчитаем норму и подберём программу'}</small></span><Chevron dir="right" />
       </button>
-      {localHealth && <button className="card profile-settings-entry profile-support-entry" onClick={()=>setHealthOpen(true)}><Icon name="heart" size={23}/><span><b>Моё здоровье</b><small className="sub">Анализы и БАДы</small></span><Chevron dir="right"/></button>}
       {faq}
       <button className="card profile-settings-entry" onClick={() => morph(() => setSettings(true))}>
         <Icon name="settings" size={23} />
@@ -380,7 +377,7 @@ function NextlyApp() {
   const [xp, setXp] = useState<Progress>(boot?.auth.progress ?? NEW_USER)
   const [economy,setEconomy]=useState<EconomyState|null>(null)
   const [academyEnabled,setAcademyEnabled]=useState(false)
-  const [academyOpen,setAcademyOpen]=useState<{course?:string;lesson?:string}|null>(()=>new URLSearchParams(location.search).get("open")==="academy"?{}:null)
+  const [academyOpen,setAcademyOpen]=useState<{course?:string;lesson?:string;faq?:AcademyFaqEntry}|null>(()=>new URLSearchParams(location.search).get("open")==="academy"?{}:null)
   const economyChanged=useCallback((p:EconomyState)=>{setEconomy(p);setXp(old=>({...old,xp:p.xp,level:p.level,level_xp:p.level_xp,level_xp_needed:p.level_xp_needed,style:p.active_nick}))},[])
   useEffect(()=>{if(economy?.active_theme)document.documentElement.dataset.economyTheme=economy.active_theme;else delete document.documentElement.dataset.economyTheme;if(economy)document.documentElement.dataset.economyActive="true";else delete document.documentElement.dataset.economyActive;return()=>{delete document.documentElement.dataset.economyTheme;delete document.documentElement.dataset.economyActive}},[economy?.active_theme,economy?.enabled])
   const refreshEconomy=useCallback(async(enabled?:boolean)=>{if(!enabled){setEconomy(null);return}const p=await activateEconomy();if(p)economyChanged(p)},[economyChanged])
@@ -435,6 +432,8 @@ function NextlyApp() {
   const [quests, setQuests] = useState<QuestWeek | null>(boot?.quests ?? null)
   const [yesterday, setYesterday] = useState(boot?.yesterday)
   const [faqOpen, setFaqOpen] = useState(false)
+  const [healthOpen,setHealthOpen]=useState(false)
+  const healthScroll=useRef(0)
   const [habitsOpen, setHabitsOpen] = useState(() => new URLSearchParams(window.location.search).get('open') === 'habits')
   const [habits, setHabits] = useState<Habit[]>(()=>overlayHabitChecks(boot?.habits??[],localDay()))
   const [habitRewardXp,setHabitRewardXp]=useState(boot?.habit_reward_xp??0)
@@ -916,6 +915,7 @@ function NextlyApp() {
 
   const go = (t: Tab) => {
     if (faqOpen) setFaqOpen(false)
+    if (healthOpen) setHealthOpen(false)
     if (habitsOpen) setHabitsOpen(false)
     if (t === tab) return
     haptic('select')
@@ -1014,6 +1014,10 @@ function NextlyApp() {
 
   const academyAvailable=academyEnabled&&Boolean(economy)&&canEdit&&!offline
   const academyVisible=Boolean(academyAvailable&&academyOpen)
+  const localHealth=canEdit&&isLocalSleepDev()&&Boolean(tgUser)
+  const openAcademyFaq=(topic:string,questionId?:number)=>setAcademyOpen({faq:{topic,questionId,contextual:true}})
+  const openHealth=()=>{healthScroll.current=window.scrollY;setProgressView('body');setHealthOpen(true);window.scrollTo(0,0)}
+  const closeHealth=()=>{setHealthOpen(false);setProgressView('body');requestAnimationFrame(()=>window.scrollTo(0,healthScroll.current))}
   const academyEntry=(title:string,detail:string,course?:string,lesson?:string,compact=false)=>academyAvailable?<AcademyEntry title={title} detail={detail} compact={compact} onClick={()=>setAcademyOpen({course,lesson})}/>:undefined
   return (
     <div className="app">
@@ -1030,7 +1034,7 @@ function NextlyApp() {
           </div>)}
         </section>}
         {tab === 'home' && habitsOpen && canEdit && (
-          <Habits habits={habits} rewardXp={habitRewardXp} targetXp={economy?15:20} onChange={habitsChanged} onQueued={() => setQueued(pending().length)} onBack={() => setHabitsOpen(false)} />
+          <Habits onAcademyFaq={academyAvailable?openAcademyFaq:undefined} habits={habits} rewardXp={habitRewardXp} targetXp={economy?15:20} onChange={habitsChanged} onQueued={() => setQueued(pending().length)} onBack={() => setHabitsOpen(false)} />
         )}
         {tab === 'profile' && faqOpen && <Faq onBack={() => { setFaqOpen(false); window.scrollTo(0, 0) }} />}
         {tab === 'home' && !(habitsOpen && canEdit) && <UpdateNotice />}
@@ -1067,6 +1071,7 @@ function NextlyApp() {
           <BodySex value={me?.sex ?? 'male'}><Workouts programs={programs} logs={logs} programId={programId} onSelectProgram={selectProgram} recommended={recommended}
             academy={academyEntry("Как выбрать рабочий вес?","Разумная нагрузка · Академия NEX","training","training.effort",true)}
             academyRecovery={academyEntry("Как понять готовность мышц?","Баланс · Академия NEX","recovery","recovery.signals",true)}
+            onAcademyFaq={academyAvailable?openAcademyFaq:undefined}
             canEdit={canEdit} profile={me} onChanged={workoutChanged} onProgramsChange={setPrograms} onRecord={(t) => { celebrate(t); refreshJournal().catch(() => {}) }}
             openAdaptiveOnEntry={openAdaptiveFromProfile}
             openProgramsOnEntry={openProgramsFromProfile}
@@ -1075,7 +1080,8 @@ function NextlyApp() {
             onMinimize={() => go('home')} /></BodySex>
           </Suspense>
         )}
-        {tab === 'progress' && (
+        {tab === 'progress' && healthOpen&&localHealth&&tgUser&&<HealthPreview devId={tgUser.id} backLabel="Мои данные" onBack={closeHealth}/>}
+        {tab === 'progress' && !(healthOpen&&localHealth) && (
           <Progress start={progressView} onAwardsClose={() => {setProgressView(undefined);go('profile')}} onTitle={async code => {
             await api('/api/achievements/title', putJson({ code }))
             setAch(a => ({ ...a, items: a.items.map(i => ({ ...i, title_selected: i.code === code })) }))
@@ -1087,6 +1093,7 @@ function NextlyApp() {
             onRecap={canEdit && week.days.length===7 ? () => setRecapAsked(true) : undefined}
             top={aiEnabled && <AiSummary /> }
             aboutMe={<MyData data={me} weights={[...measurements].filter(m => m.weight_kg != null).sort((a, b) => a.measured_on.localeCompare(b.measured_on)).map(m => m.weight_kg as number)} onEdit={() => setEditing(true)}
+              onHealth={localHealth?openHealth:undefined}
               activeGoal={me ? trainingGoalTitle(me.goal,program?.training_context?.request?.goal) : undefined}
               onGoal={me?()=>{setOpenAdaptiveFromProfile('profile');go('workouts')}:undefined} />}
             bodyTop={canEdit && me && <EnergyCard calories={(me.targets_base ?? me.targets)?.calories} onNormChanged={() => {
@@ -1098,7 +1105,7 @@ function NextlyApp() {
           <Profile academy={academyEntry("Академия NEX","Три основы и коллекция знаков")} economy={economy} onEconomyChanged={economyChanged} synced={synced} progress={xp} onShopChanged={() => { refreshJournal().catch(() => {}) }} data={me} streak={week.streak}
             onEdit={() => setEditing(true)} onData={() => { setProgressView('body'); go('progress') }} theme={theme} canEdit={canEdit}
             awards={ach.items} onAwards={() => { setProgressView('awards'); go('progress') }}
-            top={canEdit && <CoachClients />} share={canEdit && <ShareProgress />} faq={canEdit && <FaqEntry onOpen={() => { setFaqOpen(true); window.scrollTo(0, 0) }} />} help={canEdit && <FeedbackCard />}
+            top={canEdit && <CoachClients />} share={canEdit && <ShareProgress />} faq={canEdit&&!academyAvailable && <FaqEntry onOpen={() => { setFaqOpen(true); window.scrollTo(0, 0) }} />} help={canEdit && <FeedbackCard />}
             privacy={canEdit && consent && <PrivacyCard consent={consent} onAi={(ai) => setConsent({ ...consent, ai })} onDeleted={()=>{setCanEdit(false);setAccountDeleted(true);setQueued(0)}} onHealth={(health) => {
               setConsent({ ...consent, health })
               if (!health && me) setMe({ ...me, allergies: [], injury: null })
@@ -1144,7 +1151,7 @@ function NextlyApp() {
         }} />
       )}
       {!academyVisible && reward && !recap && <Reward level={xp.level} levelXp={xp.level_xp} needed={xp.level_xp_needed} streak={week.streak} onClose={() => setReward(false)} />}
-      {academyVisible&&academyOpen&&<Academy entryCourse={academyOpen.course} entryLesson={academyOpen.lesson} onBack={()=>setAcademyOpen(null)} onEconomyChanged={economyChanged} onApply={target=>{setAcademyOpen(null);if(target==='food'||target==='workouts'||target==='home')go(target)}}/>}
+      {academyVisible&&academyOpen&&<Academy entryCourse={academyOpen.course} entryLesson={academyOpen.lesson} entryFaq={academyOpen.faq} onBack={()=>setAcademyOpen(null)} onEconomyChanged={economyChanged} onApply={target=>{setAcademyOpen(null);if(target==='food'||target==='workouts'||target==='home')go(target)}}/>}
     </div>
   )
 }

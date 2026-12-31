@@ -145,7 +145,19 @@ def test_mixed_load_cross_day_hold_and_hard_guard():
         assert r['code']==hold and r['next_target']=={'weights_kg':[80,70], 'reps':[10,10]}
     rows[0]['sets'][0]['effort']='hard'
     r=decide('8-10',2,rows,NOW,load_step_kg=2.5)
-    assert r['code']=='hard' and r['next_target'] is None
+    assert r['code']=='hard' and r['next_target']=={'weights_kg':[77.5,70], 'reps':[8,10]}
+
+
+def test_mixed_load_regression_is_slot_specific_and_conservative():
+    rows=[mixed(1,(80,70),reps=(7,10),efforts=('ok','easy')),mixed(4,(80,70))]
+    r=decide('8-10',2,rows,NOW,load_step_kg=2.5)
+    assert r['code']=='below_range' and r['next_target']=={'weights_kg':[77.5,70],'reps':[8,10]}
+    assert decide('8-10',2,rows,NOW)['next_target'] is None
+    rows=[mixed(1,(80,70),efforts=('hard','easy')),mixed(4,(80,70),efforts=('easy','hard'))]
+    r=decide('8-10',2,rows,NOW,load_step_kg=2.5)
+    assert r['code']=='recovery' and r['next_target']=={'weights_kg':[77.5,67.5],'reps':[8,8]}
+    rows=[mixed(1,(15,70),efforts=('hard','easy'))]
+    assert decide('8-10',2,rows,NOW,load_step_kg=2.5)['next_target'] is None
 
 
 def test_weighted_bodyweight_unknown_load_does_not_increase():

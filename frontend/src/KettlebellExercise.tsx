@@ -128,11 +128,19 @@ const kettlebellFrames: Record<string, string> = {
   'Рывок гири одной рукой': 'One-Arm_Kettlebell_Snatch',
   'Передача гири восьмёркой между ног': 'Kettlebell_Figure_8',
 }
+// Only these curated new movements intentionally have text guidance while a
+// matching photo and coach review are pending. Never guess a library proxy.
+const TEXT_ONLY_ACTIVITY_IDS = new Set([
+  'NEXTLY_OutdoorWalking', 'NEXTLY_OutdoorRunning', 'NEXTLY_PoolSwimming',
+  'NEXTLY_EasyMarch', 'NEXTLY_ThoracicOpenBook', 'NEXTLY_AnkleKneeWall',
+  'NEXTLY_HipSwitch9090', 'NEXTLY_StandingChestOpen', 'NEXTLY_StandingHipHingeMobility',
+])
 for (const exercise of exerciseCatalog) {
   const id = kettlebellFrames[exercise.name]
   const image = KETTLEBELL_IMAGES[exercise.name]
-  if (id || image) catalogGuides.set(exercise.name, {
-    ...(id ? catalogFrames(id) : { image }), muscles: exercise.muscle_groups.join(', '), steps: exercise.description ?? '',
+  const textOnly = 'source_id' in exercise && typeof exercise.source_id === 'string' && TEXT_ONLY_ACTIVITY_IDS.has(exercise.source_id)
+  if (id || image || textOnly) catalogGuides.set(exercise.name, {
+    ...(id ? catalogFrames(id) : image ? { image } : {}), muscles: exercise.muscle_groups.join(', '), steps: exercise.description ?? '',
   })
 }
 

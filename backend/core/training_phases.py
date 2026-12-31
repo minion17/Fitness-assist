@@ -4,6 +4,8 @@ Prescriptions never promise load gains on dates. A lighter dose is explicit;
 weight increases depend on logged comparable effort and available load steps.
 """
 from copy import deepcopy
+from math import isfinite
+import re
 from types import SimpleNamespace as Obj
 
 LABELS={
@@ -13,7 +15,7 @@ LABELS={
     'review':('Облегчённый круг и оценка','Сокращаем число рабочих подходов, сохраняем движения. Сверяем результаты и восстановление; максимумы не обязательны.'),
 }
 
-def phase_plan(rounds,goal,level,priority):
+def phase_plan(rounds,goal,level,priority,*,confirmed_baseline=False):
     if rounds not in (4,8,12): return []
     # This is a conservative product policy, not a universally optimal cycle.
     stable=level=='beginner' or (goal=='maintain' and priority=='none')
@@ -30,7 +32,11 @@ def phase_plan(rounds,goal,level,priority):
                            set_delta=0 if kind in {'build','strength_practice'} else -1))
         if kind=='strength_practice':
             phases[-1]['rep_override']={'sources':practice_sources,'from':'4-6','to':'3-5'}
-    add(1,1 if rounds==4 else 2,'calibrate')
+    # An experienced eight-round athlete needs three same-dose working
+    # exposures (two observations plus a third opportunity to use feedback)
+    # before the mid-block review. Two calibration rounds left no such window.
+    short_calibration = rounds==4 or (rounds==8 and level=='advanced' and not stable and confirmed_baseline)
+    add(1,1 if short_calibration else 2,'calibrate')
     first=phases[-1]['to_round']+1
     if rounds==8 and level=='advanced' and not stable:
         add(first,4,'build');add(5,5,'review');add(6,7,'strength_practice' if practice_sources else 'build')
@@ -69,6 +75,51 @@ def apply_phase(items,phase):
 
 def comparable_prescription(a,b):
     return a['sets']==b['sets'] and a['reps']==b['reps']
+
+
+def _rep_minimum(reps):
+    m=re.fullmatch(r"\s*(\d{1,2})(?:\s*[-–—]\s*(\d{1,2}))?\s*", str(reps))
+    return int(m[1]) if m and 1<=int(m[1])<=int(m[2] or m[1]) else None
+
+
+def phase_observation_status(event):
+    """Judge a changed-dose observation against its own stored prescription."""
+    count=event.get('prescribed_count'); minimum=_rep_minimum(event.get('prescribed_reps'))
+    rows=event['sets']
+    if (not isinstance(count,int) or not 1<=count<=50 or minimum is None or len(rows)!=count
+            or sorted(x['number'] for x in rows)!=list(range(1,count+1))
+            or any(x['duration'] is not None or not isinstance(x['reps'],int) or x['reps']<=0 for x in rows)):
+        return 'insufficient'
+    if any(x.get('effort')=='hard' for x in rows):
+        return 'hard'
+    if any(x['reps']<minimum for x in rows):
+        return 'below_range'
+    return 'ok'
+
+
+def phase_starter_weights(event,next_count,next_reps,now,max_gap_days,is_bodyweight,*,allow_partial=False):
+    """Carry observed load, never progression, across a change in prescription.
+
+    Uniform working load can be carried as before. Mixed load is preserved only
+    for observed corresponding slots; a new program draft can explicitly carry
+    None for additional unknown slots, whereas session feedback needs all slots.
+    """
+    age=(now.date()-event['at'].astimezone(now.tzinfo).date()).days
+    minimum=_rep_minimum(next_reps)
+    if (not 0<=age<max_gap_days or not 1<=next_count<=50 or minimum is None
+            or phase_observation_status(event)!='ok'):
+        return None
+    rows=sorted(event['sets'],key=lambda x:x['number'])
+    weights=[x['weight'] for x in rows]
+    if (any(x.get('assistance') or x['reps']<minimum for x in rows)
+            or any(not isinstance(w,(int,float)) or not isfinite(w) or not 0<=w<=500
+                   or (w!=0 if is_bodyweight else w==0) for w in weights)):
+        return None
+    if len(set(weights))==1:
+        return weights[:1]*next_count
+    if next_count<=len(weights):
+        return weights[:next_count]
+    return weights+[None]*(next_count-len(weights)) if allow_partial else None
 
 
 def model_items(items):

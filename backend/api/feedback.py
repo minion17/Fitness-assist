@@ -16,7 +16,7 @@ from backend.api.deps import authenticated_telegram_user, get_or_create_user, te
 from backend.core import alerts, clock
 from backend.database.db import AsyncSession, get_session
 from backend.database.models import (
-    BodyMeasurement, DailyCheckin, Exercise, Feedback, FoodLog, ClientIntake, ConsentEvent, Habit, HabitCheck, HealthDiaryRecord, Outbox, Profile, Product, User, WaterIntake, WorkoutLog, WorkoutSet,
+    ActivitySession, BodyMeasurement, DailyCheckin, Exercise, Feedback, FoodLog, ClientIntake, ConsentEvent, Habit, HabitCheck, HealthDiaryRecord, Outbox, Profile, Product, User, WaterIntake, WorkoutLog, WorkoutSet,
 )
 
 router = APIRouter(prefix="/api")
@@ -56,6 +56,8 @@ async def build_export(session: AsyncSession, user: User) -> bytes:
         .order_by(WorkoutLog.started_at, WorkoutSet.id))).all()
     set_rows = [[clock.local(w.started_at).strftime("%Y-%m-%d %H:%M"), w.title, name, s.set_number, s.reps or "",
                  s.duration_seconds or "", s.weight_kg] for w, s, name in sets]
+    activity = list(await session.scalars(select(ActivitySession).where(ActivitySession.user_id == user.id)
+                                          .order_by(ActivitySession.started_at, ActivitySession.id)))
     diary = await session.get(HealthDiaryRecord, user.id)
     nights = list(await session.scalars(select(DailyCheckin).where(DailyCheckin.user_id == user.id).order_by(DailyCheckin.day)))
     profile, intake = await session.get(Profile, user.id), await session.get(ClientIntake, user.id)
@@ -77,6 +79,13 @@ async def build_export(session: AsyncSession, user: User) -> bytes:
         z.writestr("вес_и_замеры.csv", _csv(["Дата", "Вес, кг", "Талия, см", "Грудь, см", "Бёдра, см", "% жира"], body_rows))
         z.writestr("вода.csv", _csv(["Дата", "Мл"], [[w.day.isoformat(), w.ml] for w in water]))
         z.writestr("тренировки.csv", _csv(["Начало", "Тренировка", "Упражнение", "Подход", "Повторы", "Секунды", "Вес, кг"], set_rows))
+        if activity:
+            z.writestr("активность.csv", _csv(
+                ["Начало", "Конец", "Тип", "Упражнение", "Секунды", "Расстояние, км", "Усилие RPE", "Код варианта",
+                 "Вес для расчёта, кг", "Возраст для расчёта", "Метод оценки", "Всего ккал", "Активные ккал"],
+                [[clock.local(a.started_at).isoformat(), clock.local(a.ended_at).isoformat(), a.session_type, a.activity_id,
+                  a.duration_seconds, a.distance_km, a.rpe, a.variant_code, a.weight_kg, a.age, a.energy_method,
+                  a.gross_kcal, a.active_kcal] for a in activity]))
         # the rest a person may ask the operator for (152-ФЗ ст. 14): the questionnaires and the consents
         if profile:
             z.writestr("анкета.json", json.dumps({c.key: getattr(profile, c.key) for c in Profile.__table__.columns if c.key != "user_id"}, ensure_ascii=False, indent=1, default=str))

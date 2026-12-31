@@ -102,7 +102,7 @@ function Confirm({ description, onConfirm, onCancel, busy }: { description: stri
   </section></div>
 }
 
-function HealthDiary({ onBack, devId }: { onBack: () => void; devId: number }) {
+function HealthDiary({ onBack, devId,backLabel }: { onBack: () => void; devId: number;backLabel:string }) {
   const diary = useHealthPreview(devId,true)
   const {data,total,busy,loading,failed,ready} = diary
   const [accepted, setAccepted] = useState(false)
@@ -123,7 +123,7 @@ function HealthDiary({ onBack, devId }: { onBack: () => void; devId: number }) {
   }
   const plans=data.supplements
   return <div className="health-preview">
-    <div className="health-top"><span>NEXTLY / ЛИЧНОЕ</span><button className="link" onClick={onBack}><Chevron dir="left"/> Профиль</button></div>
+    <div className="health-top"><span>NEXTLY / ЛИЧНОЕ</span><button className="link" onClick={onBack}><Chevron dir="left"/> {backLabel}</button></div>
     <section className="card health-poster"><div className="health-poster-copy"><h1>Моё <em>здоровье</em></h1><p>Анализы и мои БАДы</p></div><Mascot emotion="happy" decorative /></section>
     {data.consent && <p className="health-preview-note"><Icon name="lock" size={15}/><span>Демо · только вымышленные данные</span></p>}
     {failed && <p role="alert" className="health-preview-note">{diary.error} <button className="link" onClick={diary.refresh}>Обновить</button></p>}
@@ -165,7 +165,7 @@ function HealthDiary({ onBack, devId }: { onBack: () => void; devId: number }) {
   </div>
 }
 
-export default function HealthPreview({ onBack, devId }: { onBack: () => void; devId: number }) {
+export default function HealthPreview({ onBack, devId,backLabel="Профиль" }: { onBack: () => void; devId: number;backLabel?:string }) {
   if (!canHealthPreview(devId)) return <section className="card"><h1>Моё здоровье</h1><p>Демо доступно только в локальном тестовом аккаунте.</p><button className="btn" onClick={onBack}>Назад</button></section>
-  return <HealthDiary key={devId} devId={devId} onBack={onBack}/>
+  return <HealthDiary key={devId} devId={devId} onBack={onBack} backLabel={backLabel}/>
 }

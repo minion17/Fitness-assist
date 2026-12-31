@@ -27,3 +27,14 @@ it('default month still opens last month in the first week and current month lat
   expect(wrapMonth(new Date(2026,11,3))).toBe('ноябрь')
   expect(wrapMonth(new Date(2026,11,15))).toBe('декабрь')
 })
+
+it('main chapters communicate one headline and short real highlight, leaving explanation in details',()=>{
+ const w={...quiet,workouts:12,minutes:720,active_days:24,strike_days:24,logged_days:22,water_days:24,water_l:43.2,
+  record_count:1,record:{exercise:'Жим лёжа',kg:77.5,step:7.5},food_highlight:{names:['Гречка'],times:14,tied:false}}
+ const scenes=slides(w)
+ expect(scenes.find(s=>s.kind==='training')?.narration).toContain('77,5 кг')
+ expect(scenes.find(s=>s.kind==='training')?.narration).toContain('+7,5')
+ expect(scenes.find(s=>s.kind==='food')?.narration).toContain('Гречка')
+ expect(scenes.find(s=>s.kind==='food')?.narration).toContain('14')
+ expect(scenes.every(s=>s.narration.length<=100)).toBe(true)
+})

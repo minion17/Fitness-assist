@@ -6,6 +6,7 @@ from tests.conftest import make_init_data
 from tests.test_backend import PROFILE, USER, FakeMsg
 
 HABITS = range(501, 510)  # smoking, alcohol, losing control over food: general answers on purpose, no one's numbers
+CARDIO_REFERENCE = {102, 551, 552, 553, 554, 556, 557, 558, 559}  # general evidence, no guessed personal recovery or energy data
 
 
 def account():
@@ -31,7 +32,7 @@ def test_answers_follow_the_profile_and_the_diary(client, seeded):
     has, lines = mine(client, h)
     norm = client.get("/api/profile", headers=h).json()["targets_base"]
     silent = {k for k, v in lines.items() if not v}
-    assert has and silent == {*faq_personal.WOMEN, 266, 267, 281, *HABITS}  # a new person already gets a line nearly everywhere; 266 needs a workout, 267 is for a doctor, 281 is about privacy
+    assert has and silent == {*faq_personal.WOMEN, 266, 267, 281, *HABITS, *CARDIO_REFERENCE}  # a new person already gets a line nearly everywhere; 266 needs a workout, 267 is for a doctor, 281 is about privacy
     assert f"{norm['protein']} г" in lines[213] and "6,5 ч" in lines[230] and "3 тренировки" in lines[221]
     assert "3 тренировки" in lines[510]
     assert "0 из 10" in lines[244] and "взвешиваний пока нет" in lines[248]
@@ -59,6 +60,7 @@ def test_lines_fit_very_different_people(client, seeded):
         client.post("/api/consent", headers=h, json={"health": True})  # injuries and allergies are kept only with it
         assert client.put("/api/profile", headers=h, json={**PROFILE, **change}).status_code == 200
         _, lines = mine(client, h)
+        assert all(lines[k] is None for k in CARDIO_REFERENCE)
         for k, v in lines.items():
             assert v is None or (30 < len(v) < 330 and not any(b in v for b in bad)), (change, k, v)
         assert ("творога" in lines[211]) == ("allergies" not in change)
@@ -80,6 +82,6 @@ def test_a_broken_line_never_breaks_the_answer(monkeypatch):
     from backend.api import faq_personal
     from backend.bot import faq
 
-    assert set(faq_personal.LINES) >= {i["id"] for i in faq.shown()} - {267, 281, *HABITS} and set(faq_personal.LINES) <= {i["id"] for i in faq.data()["items"]}
+    assert set(faq_personal.LINES) >= {i["id"] for i in faq.shown()} - {267, 281, *HABITS, *CARDIO_REFERENCE} and set(faq_personal.LINES) <= {i["id"] for i in faq.data()["items"]}
     monkeypatch.setitem(faq_personal.LINES, 201, lambda u: 1 / 0)
     assert faq_personal.line(201, SimpleNamespace(minor=False)) is None

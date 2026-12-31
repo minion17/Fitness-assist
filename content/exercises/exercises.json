@@ -2577,5 +2577,220 @@
     "images": [],
     "category": "strength",
     "mechanic": "compound"
+  },
+  {
+    "name": "Прогулка · ходьба на улице",
+    "muscle_groups": [
+      "Ноги",
+      "Ягодицы"
+    ],
+    "equipment": [],
+    "difficulty": "beginner",
+    "description": "Выбери ровный безопасный маршрут и удобную обувь. Начни медленно, постепенно увеличь темп до комфортного; для умеренной нагрузки дыхание учащается, но разговор остаётся возможным. Записывай фактическое время, расстояние и собственное усилие.",
+    "is_bodyweight": true,
+    "source": "https://www.cdc.gov/physical-activity-basics/measuring/index.html",
+    "source_id": "NEXTLY_OutdoorWalking",
+    "primary_muscles": [
+      "quadriceps"
+    ],
+    "secondary_muscles": [
+      "calves",
+      "glutes",
+      "hamstrings"
+    ],
+    "images": [],
+    "category": "cardio",
+    "mechanic": "compound"
+  },
+  {
+    "name": "Бег на улице",
+    "muscle_groups": [
+      "Ноги",
+      "Ягодицы"
+    ],
+    "equipment": [],
+    "difficulty": "beginner",
+    "description": "Начни с лёгкой ходьбы и постепенно перейди к комфортному бегу или сочетанию бега и ходьбы. Выбирай безопасное покрытие, следи за самочувствием. Не пытайся сразу выдержать заданный темп. В конце постепенно перейди на шаг.",
+    "is_bodyweight": true,
+    "source": "https://www.heart.org/en/healthy-living/exercise-and-physical-activity/fitness-basics/warm-up-cool-down",
+    "source_id": "NEXTLY_OutdoorRunning",
+    "primary_muscles": [
+      "quadriceps"
+    ],
+    "secondary_muscles": [
+      "calves",
+      "glutes",
+      "hamstrings"
+    ],
+    "images": [],
+    "category": "cardio",
+    "mechanic": "compound"
+  },
+  {
+    "name": "Плавание в бассейне",
+    "muscle_groups": [
+      "Спина",
+      "Плечи",
+      "Ноги"
+    ],
+    "equipment": [
+      "Бассейн"
+    ],
+    "difficulty": "beginner",
+    "description": "Плавай в доступном для твоего навыка бассейне с наблюдением, выбирай привычный стиль и комфортное усилие. Снизь темп и отдыхай по необходимости, записывай время плавания без пауз. Не задерживай намеренно дыхание под водой и не гипервентилируйся.",
+    "is_bodyweight": false,
+    "source": "https://www.cdc.gov/physical-activity-basics/adding-adults/what-counts.html",
+    "source_id": "NEXTLY_PoolSwimming",
+    "primary_muscles": [
+      "lats",
+      "shoulders"
+    ],
+    "secondary_muscles": [
+      "quadriceps",
+      "glutes",
+      "triceps"
+    ],
+    "images": [],
+    "category": "cardio",
+    "mechanic": "compound"
+  },
+  {
+    "name": "Ходьба на месте · мягкая разминка",
+    "muscle_groups": [
+      "Ноги",
+      "Ягодицы"
+    ],
+    "equipment": [],
+    "difficulty": "beginner",
+    "description": "Встань устойчиво на нескользкой поверхности. Спокойно переступай на месте, не поднимая колени высоко; руки двигаются свободно. Постепенно увеличивай темп только до комфортного. При необходимости держись за устойчивую опору.",
+    "is_bodyweight": true,
+    "source": "https://www.nhs.uk/live-well/exercise/how-to-warm-up-before-exercising/",
+    "source_id": "NEXTLY_EasyMarch",
+    "primary_muscles": [
+      "quadriceps"
+    ],
+    "secondary_muscles": [
+      "calves",
+      "glutes",
+      "hamstrings"
+    ],
+    "images": [],
+    "category": "cardio",
+    "mechanic": "compound"
+  },
+  {
+    "name": "Повороты грудного отдела лёжа · «книга»",
+    "muscle_groups": [
+      "Спина",
+      "Грудь"
+    ],
+    "equipment": [
+      "Коврик"
+    ],
+    "difficulty": "beginner",
+    "description": "Ляг на бок, согни колени и соедини ладони перед собой. Медленно раскрой верхнюю руку в удобную сторону, не отрывая колени и не заставляя шею поворачиваться. Вернись и повтори без боли; затем поменяй сторону.",
+    "is_bodyweight": true,
+    "source": "https://www.nhs.uk/live-well/exercise/flexibility-exercises/",
+    "source_id": "NEXTLY_ThoracicOpenBook",
+    "primary_muscles": [
+      "middle back"
+    ],
+    "secondary_muscles": [
+      "chest",
+      "shoulders"
+    ],
+    "images": [],
+    "category": "stretching",
+    "mechanic": "compound"
+  },
+  {
+    "name": "Мобильность голеностопа · колено к стене",
+    "muscle_groups": [
+      "Икры"
+    ],
+    "equipment": [],
+    "difficulty": "beginner",
+    "description": "Встань лицом к стене на небольшом расстоянии, опирайся руками. Медленно перемещай колено вперёд по направлению носка; пятка остаётся на поверхности. Не пружинь и не усиливай движение через боль. Повтори для обеих ног.",
+    "is_bodyweight": true,
+    "source": "https://www.nhs.uk/live-well/exercise/how-to-stretch-after-exercising/",
+    "source_id": "NEXTLY_AnkleKneeWall",
+    "primary_muscles": [
+      "calves"
+    ],
+    "secondary_muscles": [],
+    "images": [],
+    "category": "stretching",
+    "mechanic": "compound"
+  },
+  {
+    "name": "Мобильность таза · повороты 90/90",
+    "muscle_groups": [
+      "Ягодицы",
+      "Бёдра"
+    ],
+    "equipment": [
+      "Коврик"
+    ],
+    "difficulty": "beginner",
+    "description": "Сядь на коврик, согни колени, поставь руки за спиной для опоры. Медленно переводи оба колена из стороны в сторону в малой удобной амплитуде. Не продавливай колени; сократи амплитуду, если неудобно.",
+    "is_bodyweight": true,
+    "source": "https://www.nhs.uk/live-well/exercise/flexibility-exercises/",
+    "source_id": "NEXTLY_HipSwitch9090",
+    "primary_muscles": [
+      "glutes"
+    ],
+    "secondary_muscles": [
+      "adductors",
+      "abductors"
+    ],
+    "images": [],
+    "category": "stretching",
+    "mechanic": "compound"
+  },
+  {
+    "name": "Мобильность плеч и грудной клетки стоя",
+    "muscle_groups": [
+      "Грудь",
+      "Плечи"
+    ],
+    "equipment": [],
+    "difficulty": "beginner",
+    "description": "Встань ровно, расслабь плечи. Медленно разведи руки с согнутыми локтями до комфортного раскрытия груди и вернись. Не прогибай поясницу и не делай рывков.",
+    "is_bodyweight": true,
+    "source": "https://www.nhs.uk/live-well/exercise/flexibility-exercises/",
+    "source_id": "NEXTLY_StandingChestOpen",
+    "primary_muscles": [
+      "chest"
+    ],
+    "secondary_muscles": [
+      "shoulders",
+      "middle back"
+    ],
+    "images": [],
+    "category": "stretching",
+    "mechanic": "compound"
+  },
+  {
+    "name": "Наклон таза стоя · шарнир в тазобедренных суставах",
+    "muscle_groups": [
+      "Задняя поверхность бедра",
+      "Ягодицы"
+    ],
+    "equipment": [],
+    "difficulty": "beginner",
+    "description": "Встань устойчиво, колени немного согнуты. Отведи таз назад, сохраняя комфортное положение спины; вернись без резкого разгибания. Работай медленно, без веса и без боли.",
+    "is_bodyweight": true,
+    "source": "https://www.nhs.uk/live-well/exercise/how-to-warm-up-before-exercising/",
+    "source_id": "NEXTLY_StandingHipHingeMobility",
+    "primary_muscles": [
+      "hamstrings"
+    ],
+    "secondary_muscles": [
+      "glutes",
+      "lower back"
+    ],
+    "images": [],
+    "category": "stretching",
+    "mechanic": "compound"
   }
 ]

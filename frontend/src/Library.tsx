@@ -20,18 +20,18 @@ export type LibExercise = {
 }
 
 const LEVELS: Record<string, string> = { beginner: 'Новичок', intermediate: 'Средний', advanced: 'Продвинутый', expert: 'Продвинутый' }
-const KINDS: Record<string, string> = { strength: 'Силовые', stretching: 'Растяжка', cardio: 'Кардио', plyometrics: 'Прыжки' }
+const KINDS: Record<string, string> = { strength: 'Силовые', stretching: 'Растяжка и мобильность', cardio: 'Кардио', plyometrics: 'Прыжки' }
 const KIND_OF = (e: LibExercise) => (e.category === 'plyometrics' || e.category === 'cardio' || e.category === 'stretching' ? e.category : 'strength')
 // "what I have" filter -> the equipment labels it covers (ours and the library's)
 const GEAR: Record<string, string[]> = {
   none: [], dumbbells: ['Гантели', 'Гантель'], barbell: ['Штанга', 'EZ-гриф', 'Стойки'], bench: ['Скамья', 'Платформа'],
   kettlebell: ['Гиря', 'Гири'], bar: ['Турник', 'Брусья', 'Низкая перекладина'], band: ['Эспандер', 'Резина'],
-  machine: ['Тренажёр', 'Блок', 'Римский стул'], ball: ['Фитбол', 'Медбол'], other: ['Петли TRX', 'Тумба', 'Скакалка', 'Ролик'],
+  machine: ['Тренажёр', 'Блок', 'Римский стул'], ball: ['Фитбол', 'Медбол'], other: ['Петли TRX', 'Тумба', 'Скакалка', 'Ролик'], bike: ['Велосипед'], pool: ['Бассейн'], skates: ['Роликовые коньки'],
 }
 const GEAR_NAMES: Record<string, string> = {
   bodyweight: 'Без инвентаря', cable_machine: 'Блочный тренажёр',
   none: 'Без инвентаря', dumbbells: 'Гантели', barbell: 'Штанга', bench: 'Скамья', kettlebell: 'Гиря', bar: 'Турник / брусья',
-  band: 'Резина', machine: 'Тренажёры', ball: 'Мяч', other: 'TRX, тумба, ролик',
+  band: 'Резина', machine: 'Тренажёры', ball: 'Мяч', other: 'TRX, тумба, ролик', bike: 'Велосипед', pool: 'Бассейн', skates: 'Роликовые коньки',
 }
 const FREE = ['Собственный вес', 'Коврик', 'Оборудование не указано']
 /** Doable with the chosen equipment: everything it needs is among it ("Без инвентаря" covers exercises needing nothing). */

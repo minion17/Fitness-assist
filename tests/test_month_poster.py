@@ -57,11 +57,19 @@ def test_water_preserves_logged_millilitre_precision():
     w = month()
     w.update(water_l=0.005, water_days=1)
     assert poster_metrics(w)[-1][1] == "0,005"
-    assert poster_metrics(w)[1][3] == "По дневнику"
+    assert poster_metrics(w)[1][2] == "Ударных дней"
 
 
-def test_poster_matches_user_reviewed_preview_labels():
-    rows = poster_metrics(month())
-    assert [(m[2], m[3]) for m in rows] == [
-        ("Тренировок","Завершённые занятия"),("Ударных дней","По дневнику"),
-        ("Дней с дневником","Записи о питании"),("Литров воды","По записям: 24 дн.")]
+def test_poster_exposes_only_big_number_and_simple_label():
+    assert poster_metrics(month()) == [
+        ("training", "12", "Тренировок"), ("strike", "9", "Ударных дней"),
+        ("food", "22", "Дней с питанием"), ("water", "43,5", "Литров воды")]
+
+
+def test_poster_header_ignores_untrusted_month_title():
+    from backend.bot.month_poster import poster_header
+    w = month()
+    w["title"] = "Private profile"
+    assert poster_header(w) == ("НОЯБРЬ", "Итоги месяца", "01.11.26 – 30.11.26")
+    w.update(complete=False, end="2026-11-08")
+    assert poster_header(w) == ("НОЯБРЬ", "Итоги на сегодня", "01.11.26 – 08.11.26")

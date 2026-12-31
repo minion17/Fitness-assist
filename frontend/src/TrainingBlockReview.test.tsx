@@ -42,3 +42,14 @@ it('renders all actual and recommended mixed slots rather than the first weight 
   expect(screen.getByText(/60 кг × 8.*50 кг × 8/)).toBeTruthy()
   expect(screen.getByText(/62,5 \/ 52,5 кг/)).toBeTruthy()
 })
+
+it('shows confirmed phase starter slots and clearly marks unknown slots for manual entry',async()=>{
+  const partial={...draft,days:[{name:'A',exercises:[{...draft.days[0].exercises[0],sets:3,planned_weights:[77.5,70,null]}]}]}
+  vi.mocked(api).mockResolvedValue({...preview,draft:partial})
+  const save=vi.fn().mockResolvedValue(undefined)
+  render(<TrainingBlockReview programId={2} onSave={save} onNewGoal={vi.fn()}/>)
+  fireEvent.click(screen.getByRole('button',{name:'Посмотреть итоги блока'}))
+  expect(await screen.findByText(/77,5 \/ 70 \/ — кг.*подбери по факту/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button',{name:'Начать следующий блок'}))
+  await waitFor(()=>expect(save).toHaveBeenCalledWith(partial))
+})

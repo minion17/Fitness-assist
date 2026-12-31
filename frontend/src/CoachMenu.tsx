@@ -20,7 +20,7 @@ function Row({action}:{action:CoachAction}){
     <Chevron dir="right"/>
   </button>
 }
-export default function CoachMenu({goals,days,builder,catalog,exercises,readiness,history,onBack}:{goals?:CoachAction;days?:CoachAction;builder:CoachAction;catalog:CoachAction;exercises:CoachAction;readiness?:CoachAction;history:CoachAction;onBack:()=>void}){
+export default function CoachMenu({goals,days,builder,catalog,exercises,readiness,history,activity,breathing,onBack}:{goals?:CoachAction;days?:CoachAction;builder:CoachAction;catalog:CoachAction;exercises:CoachAction;readiness?:CoachAction;history:CoachAction;activity?:CoachAction;breathing?:CoachAction;onBack:()=>void}){
   useBack(onBack)
   useEffect(()=>{window.scrollTo(0,0)},[])
   return <section className="coach-workspace" aria-label="Твой тренер">
@@ -36,7 +36,8 @@ export default function CoachMenu({goals,days,builder,catalog,exercises,readines
     </section>}
     <section className="coach-group" aria-label="Выбор тренировок">
       <h2>Выбор <em>тренировок</em></h2>
-      <Row action={builder}/><Row action={catalog}/>
+      <Row action={builder}/><Row action={catalog}/>{activity&&<Row action={activity}/>}
+      {breathing&&<Row action={breathing}/>}
     </section>
     <section className="coach-group" aria-label="Техника и прогресс">
       <h2>Техника и <em>прогресс</em></h2>

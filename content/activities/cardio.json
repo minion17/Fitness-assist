@@ -1,0 +1,379 @@
+{
+  "version": "adult_compendium_2024",
+  "age_range": [
+    19,
+    59
+  ],
+  "source_url": "https://pacompendium.com/adult-compendium/",
+  "met_definition_url": "https://pacompendium.com/",
+  "items": [
+    {
+      "id": "walking_outdoor",
+      "name": "Прогулка / ходьба на улице",
+      "exercise_source_ids": [
+        "NEXTLY_OutdoorWalking"
+      ],
+      "location": "outdoor",
+      "measurement": "duration",
+      "distance_optional": true,
+      "variants": [
+        {
+          "code": "17152",
+          "met": 2.8,
+          "label": "Ровная поверхность · 3,2–3,9 км/ч",
+          "source_url": "https://pacompendium.com/walking/"
+        },
+        {
+          "code": "17190",
+          "met": 3.8,
+          "label": "Ровная поверхность · 4,5–5,5 км/ч",
+          "source_url": "https://pacompendium.com/walking/"
+        },
+        {
+          "code": "17200",
+          "met": 4.8,
+          "label": "Быстрый шаг · 5,6–6,3 км/ч",
+          "source_url": "https://pacompendium.com/walking/"
+        }
+      ],
+      "notes": "Выбери фактический вид и вариант нагрузки, не подбирай MET по желаемому результату."
+    },
+    {
+      "id": "running_outdoor",
+      "name": "Бег на улице",
+      "exercise_source_ids": [
+        "NEXTLY_OutdoorRunning"
+      ],
+      "location": "outdoor",
+      "measurement": "duration",
+      "distance_optional": true,
+      "variants": [
+        {
+          "code": "12020",
+          "met": 7.5,
+          "label": "Трусца, выбранный самостоятельно темп",
+          "source_url": "https://pacompendium.com/running/"
+        },
+        {
+          "code": "12028",
+          "met": 6.5,
+          "label": "Бег 6,4–6,8 км/ч",
+          "source_url": "https://pacompendium.com/running/"
+        },
+        {
+          "code": "12030",
+          "met": 8.5,
+          "label": "Бег 8,0–8,4 км/ч",
+          "source_url": "https://pacompendium.com/running/"
+        },
+        {
+          "code": "12050",
+          "met": 9.3,
+          "label": "Бег 9,7–10,1 км/ч",
+          "source_url": "https://pacompendium.com/running/"
+        }
+      ],
+      "notes": "Выбери фактический вид и вариант нагрузки, не подбирай MET по желаемому результату."
+    },
+    {
+      "id": "walking_treadmill",
+      "name": "Ходьба на дорожке",
+      "exercise_source_ids": [
+        "Walking_Treadmill"
+      ],
+      "location": "gym",
+      "measurement": "duration",
+      "distance_optional": true,
+      "variants": [
+        {
+          "code": "17349",
+          "met": 3.0,
+          "label": "3,2–3,9 км/ч · без наклона",
+          "source_url": "https://pacompendium.com/walking/"
+        },
+        {
+          "code": "17355",
+          "met": 3.8,
+          "label": "4,8–5,5 км/ч · без наклона",
+          "source_url": "https://pacompendium.com/walking/"
+        },
+        {
+          "code": "17358",
+          "met": 4.8,
+          "label": "5,6–6,3 км/ч · без наклона",
+          "source_url": "https://pacompendium.com/walking/"
+        }
+      ],
+      "notes": "Выбери фактический вид и вариант нагрузки, не подбирай MET по желаемому результату."
+    },
+    {
+      "id": "running_treadmill",
+      "name": "Бег на дорожке",
+      "exercise_source_ids": [
+        "Running_Treadmill",
+        "Jogging_Treadmill"
+      ],
+      "location": "gym",
+      "measurement": "duration",
+      "distance_optional": true,
+      "variants": [
+        {
+          "code": "12028",
+          "met": 6.5,
+          "label": "Бег 6,4–6,8 км/ч",
+          "source_url": "https://pacompendium.com/running/"
+        },
+        {
+          "code": "12030",
+          "met": 8.5,
+          "label": "Бег 8,0–8,4 км/ч",
+          "source_url": "https://pacompendium.com/running/"
+        },
+        {
+          "code": "12050",
+          "met": 9.3,
+          "label": "Бег 9,7–10,1 км/ч",
+          "source_url": "https://pacompendium.com/running/"
+        }
+      ],
+      "notes": "Для ровной дорожки используем приближённые общие значения бега по скорости. Наклон, изогнутые дорожки и особенности движущейся ленты могут изменить расход; если условия не совпадают, оценку не выбирай."
+    },
+    {
+      "id": "cycling_outdoor",
+      "name": "Велосипед на улице",
+      "exercise_source_ids": [
+        "Bicycling"
+      ],
+      "location": "outdoor",
+      "measurement": "duration",
+      "distance_optional": true,
+      "variants": [
+        {
+          "code": "01015",
+          "met": 4.3,
+          "label": "Лёгкое собственное усилие",
+          "source_url": "https://pacompendium.com/bicycling/"
+        },
+        {
+          "code": "01016",
+          "met": 7.0,
+          "label": "Умеренное собственное усилие",
+          "source_url": "https://pacompendium.com/bicycling/"
+        },
+        {
+          "code": "01017",
+          "met": 9.0,
+          "label": "Высокое собственное усилие",
+          "source_url": "https://pacompendium.com/bicycling/"
+        }
+      ],
+      "notes": "Выбери фактический вид и вариант нагрузки, не подбирай MET по желаемому результату."
+    },
+    {
+      "id": "cycling_indoor",
+      "name": "Велотренажёр",
+      "exercise_source_ids": [
+        "Bicycling_Stationary",
+        "Recumbent_Bike"
+      ],
+      "location": "gym",
+      "measurement": "duration",
+      "distance_optional": false,
+      "variants": [
+        {
+          "code": "01214",
+          "met": 4.0,
+          "label": "50 Вт",
+          "source_url": "https://pacompendium.com/bicycling/"
+        },
+        {
+          "code": "01220",
+          "met": 6.0,
+          "label": "90–100 Вт",
+          "source_url": "https://pacompendium.com/bicycling/"
+        },
+        {
+          "code": "01224",
+          "met": 6.8,
+          "label": "101–125 Вт",
+          "source_url": "https://pacompendium.com/bicycling/"
+        },
+        {
+          "code": "01228",
+          "met": 8.0,
+          "label": "126–150 Вт",
+          "source_url": "https://pacompendium.com/bicycling/"
+        }
+      ],
+      "notes": "Ватты нужны для совпадения с эталонной нагрузкой; сопротивление по шкале тренажёра не равно ваттам."
+    },
+    {
+      "id": "swimming_pool",
+      "name": "Плавание в бассейне",
+      "exercise_source_ids": [
+        "NEXTLY_PoolSwimming"
+      ],
+      "location": "pool",
+      "measurement": "duration",
+      "distance_optional": true,
+      "variants": [
+        {
+          "code": "18240",
+          "met": 5.8,
+          "label": "Кроль, спокойное плавание по дорожке",
+          "source_url": "https://pacompendium.com/water-activities/"
+        },
+        {
+          "code": "18290",
+          "met": 8.0,
+          "label": "Кроль, средний темп около 46 м/мин",
+          "source_url": "https://pacompendium.com/water-activities/"
+        },
+        {
+          "code": "18230",
+          "met": 9.8,
+          "label": "Кроль, быстрый темп и высокое усилие",
+          "source_url": "https://pacompendium.com/water-activities/"
+        },
+        {
+          "code": "18255",
+          "met": 4.8,
+          "label": "На спине, спокойное плавание",
+          "source_url": "https://pacompendium.com/water-activities/"
+        },
+        {
+          "code": "18265",
+          "met": 5.3,
+          "label": "Брасс, спокойное плавание",
+          "source_url": "https://pacompendium.com/water-activities/"
+        }
+      ],
+      "notes": "Указывай активное время в воде отдельно от пауз. Не задерживай намеренно дыхание; плавай в условиях, соответствующих навыку."
+    },
+    {
+      "id": "elliptical",
+      "name": "Эллиптический тренажёр",
+      "exercise_source_ids": [
+        "Elliptical_Trainer"
+      ],
+      "location": "gym",
+      "measurement": "duration",
+      "distance_optional": false,
+      "variants": [
+        {
+          "code": "02048",
+          "met": 5.0,
+          "label": "Умеренное усилие",
+          "source_url": "https://pacompendium.com/conditioning-exercise/"
+        },
+        {
+          "code": "02049",
+          "met": 9.0,
+          "label": "Высокое усилие",
+          "source_url": "https://pacompendium.com/conditioning-exercise/"
+        }
+      ],
+      "notes": "Выбери фактический вид и вариант нагрузки, не подбирай MET по желаемому результату."
+    },
+    {
+      "id": "rowing_indoor",
+      "name": "Гребной тренажёр",
+      "exercise_source_ids": [
+        "Rowing_Stationary"
+      ],
+      "location": "gym",
+      "measurement": "duration",
+      "distance_optional": true,
+      "variants": [
+        {
+          "code": "02071",
+          "met": 5.0,
+          "label": "Меньше 100 Вт · умеренное усилие",
+          "source_url": "https://pacompendium.com/conditioning-exercise/"
+        },
+        {
+          "code": "02072",
+          "met": 7.5,
+          "label": "100–149 Вт",
+          "source_url": "https://pacompendium.com/conditioning-exercise/"
+        },
+        {
+          "code": "02073",
+          "met": 11.0,
+          "label": "150–199 Вт",
+          "source_url": "https://pacompendium.com/conditioning-exercise/"
+        }
+      ],
+      "notes": "Выбери фактический вид и вариант нагрузки, не подбирай MET по желаемому результату."
+    },
+    {
+      "id": "stairs_machine",
+      "name": "Тренажёр-лестница",
+      "exercise_source_ids": [
+        "Step_Mill"
+      ],
+      "location": "gym",
+      "measurement": "duration",
+      "distance_optional": false,
+      "variants": [
+        {
+          "code": "02065",
+          "met": 9.3,
+          "label": "Лестничный тренажёр · общий эталон",
+          "source_url": "https://pacompendium.com/conditioning-exercise/"
+        }
+      ],
+      "notes": "Значение не применимо автоматически к степперу, медленному подъёму или любому уровню тренажёра."
+    },
+    {
+      "id": "stepper",
+      "name": "Степпер",
+      "exercise_source_ids": [
+        "Stairmaster"
+      ],
+      "location": "gym",
+      "measurement": "duration",
+      "distance_optional": false,
+      "variants": [],
+      "notes": "Нет подходящего однозначного эталона для произвольного степпера. Запиши время и усилие без расчётных калорий."
+    },
+    {
+      "id": "jump_rope",
+      "name": "Скакалка",
+      "exercise_source_ids": [
+        "Rope_Jumping"
+      ],
+      "location": "gym_or_outdoor",
+      "measurement": "duration",
+      "distance_optional": false,
+      "variants": [
+        {
+          "code": "02068",
+          "met": 11.0,
+          "label": "Прыжки на скакалке · общий эталон",
+          "source_url": "https://pacompendium.com/conditioning-exercise/"
+        }
+      ],
+      "notes": "Фактическое время прыжков без отдыха; общий эталон не подходит для произвольных пауз и темпа."
+    },
+    {
+      "id": "trail",
+      "name": "Бег / ходьба по пересечённой местности",
+      "exercise_source_ids": [
+        "Trail_Running_Walking"
+      ],
+      "location": "outdoor",
+      "measurement": "duration",
+      "distance_optional": true,
+      "variants": [
+        {
+          "code": "12140",
+          "met": 9.3,
+          "label": "Бег по пересечённой местности",
+          "source_url": "https://pacompendium.com/running/"
+        }
+      ],
+      "notes": "Эталон бега не использовать для ходьбы или смешанного маршрута. Если не подходит, калории не рассчитываются."
+    }
+  ]
+}

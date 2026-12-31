@@ -32,7 +32,7 @@ const PRESETS = [
 ]
 const MAX = 8
 
-export default function Habits({ habits, onChange, onQueued, onBack, rewardXp=0,targetXp=20 }: { onBack: () => void; habits: Habit[]; onChange: (list: Habit[], receipt?: HabitReceipt) => void; onQueued?: () => void; rewardXp?:number;targetXp?:number }) {
+export default function Habits({ habits, onChange, onQueued, onBack, rewardXp=0,targetXp=20,onAcademyFaq }: { onAcademyFaq?: (topic:string,questionId?:number)=>void; onBack: () => void; habits: Habit[]; onChange: (list: Habit[], receipt?: HabitReceipt) => void; onQueued?: () => void; rewardXp?:number;targetXp?:number }) {
   const [editing, setEditing] = useState(false)
   const [changeHelp,setChangeHelp]=useState(false)
   const supplement=useHealthPreview(tgUser?.id)
@@ -182,7 +182,7 @@ export default function Habits({ habits, onChange, onQueued, onBack, rewardXp=0,
           )}
         </div>
       )}
-      <button className="card faq-poster" type="button" onClick={()=>{setChangeHelp(true);window.scrollTo(0,0)}}>
+      <button className="card faq-poster" type="button" onClick={()=>{if(onAcademyFaq){onAcademyFaq("change_habits");return}setChangeHelp(true);window.scrollTo(0,0)}}>
         <span><small>NEX · СПРАВОЧНИК</small><b>Хочу изменить привычки</b><span className="sub">Курение, алкоголь, питание, активность</span></span><Chevron dir="right"/>
       </button>
       {error && <p className="error" role="alert">{error}</p>}

@@ -141,7 +141,8 @@ async def refresh(s,u,a):
             x=eligible[n-1];add(f"lifetime:{n}",amount,x,x+timedelta(days=2))
     for lv in range(5,u.level+1,5):
         if lv>a.base_level:add(f"level:{lv}",6,d,d+timedelta(days=2))
-    existing={c.key:c for c in cs if c.currency=="diamonds" and c.key!="migration"}
+    existing={c.key:c for c in cs if c.currency=="diamonds" and c.key.startswith(("daily:","cycle:","month:","lifetime:","level:"))}
+    # Academy owns independent one-time course claims. Daily reconciliation must never reverse them.
     for key,c in existing.items():
         if key not in desired:await claim(s,a,key,"diamonds",c.amount,c.day,c.due,False)
     for key,(amount,x,due) in desired.items():

@@ -96,7 +96,7 @@ from backend.database.models import (
 )
 from backend.core import alerts, backup, barcode_misses, off_sync, popularity
 from backend.database import db as database
-from backend.database import economy as economy_v2
+from backend.database import economy as economy_v2, academy as academy_preview
 from backend.database.rewards import award_xp, revoke_xp, settle_meal_xp, sync_evolution
 
 
@@ -233,6 +233,7 @@ async def auth(tg: dict = Depends(authenticated_telegram_user), session: AsyncSe
         "username": user.username,
         "progress": {**level_progress(user.xp), "level":max(user.level,level_progress(user.xp)["level"]), **({} if await economy_v2.managed(session,user.id) else {"available":available(user)}), "style": user.name_style},
         "economy_preview": economy_v2.enabled(),
+        "academy_preview": academy_preview.enabled(),
         "profile": profile_out(profile := await session.get(Profile, user.id), await trained_today(session, user.id)),
         "recommended_program": await recommended_program(session, profile),
         "settings": settings_out(user),
@@ -2146,6 +2147,8 @@ app.include_router(saved_meal_plan_router)
 app.include_router(subscription_router)
 from backend.api.economy import router as economy_router
 app.include_router(economy_router)
+from backend.api.academy import router as academy_router
+app.include_router(academy_router)
 
 
 # Serve the built Mini App from the same origin, so one HTTPS tunnel covers UI + API.

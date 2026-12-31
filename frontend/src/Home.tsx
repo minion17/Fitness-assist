@@ -181,6 +181,7 @@ export default function Home(props: {
   tTip?: string | null
   onCheckin?:()=>void
   intro?: React.ReactNode
+  academy?: React.ReactNode
   quests?: React.ReactNode
   onHabits?: () => void
   habitsDone?: [number, number] // done, total: they count in the day's ring
@@ -315,6 +316,7 @@ export default function Home(props: {
       </section>
 
       {props.canEdit && !props.loading && <Checkin onChanged={props.onCheckin}/>}
+      {props.academy}
       {props.canEdit && !props.loading && props.tTip && <TestosteroneTip text={props.tTip} />}
       {props.canEdit && !props.loading && <Fasting home refresh={day.totals.kcal} />}
       {arranging && <Sheet smooth className="home-actions-sheet" title="Дополнительные действия" heading={<>Дополнительные <em>действия</em></>} onClose={() => setArranging(false)}>

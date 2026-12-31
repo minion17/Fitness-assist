@@ -299,7 +299,7 @@ const planCache=new Map<number,TodayPlan|null>()
 /** Tests start each case without the previous one's plan. */
 export const resetPlanCache = () => { planCache.clear() }
 
-export default function Food({ day, date = today(), onDate, queued = 0, legacyQueued=false,pastIncomplete=false,rejected=[],onDismissRejected, targets, canEdit, healthConsent = false, profile = null, onAdd, onDelete, onGrams = async () => {}, onMove, onCopyToday, aiEnabled = false, onAiDone = async () => {}, intent = null, onCopy = async () => {}, onLogSet, onSaved, onLogBatch, onPlanLogged = async () => {} }: {
+export default function Food({ day, date = today(), onDate, queued = 0, legacyQueued=false,pastIncomplete=false,rejected=[],onDismissRejected, targets, canEdit, healthConsent = false, profile = null, onAdd, onDelete, onGrams = async () => {}, onMove, onCopyToday, aiEnabled = false, onAiDone = async () => {}, intent = null, onCopy = async () => {}, onLogSet, onSaved, onLogBatch, onPlanLogged = async () => {}, academy }: {
   day: FoodDay
   date?: string // the day on screen, YYYY-MM-DD
   queued?: number // entries logged offline, waiting for the network
@@ -325,6 +325,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, legacyQu
   onSaved?: (message: string) => void
   onLogBatch?: (meal: MealType, items: { product_id: number; amount_g: number }[]) => Promise<void>
   onPlanLogged?: () => Promise<void>
+  academy?: ReactNode
 }) {
   const [, setPhotos] = useState(0) // the planner's dish photos arrive with its catalog: draw them then
   const goals = targets ?? DEFAULT_GOALS
@@ -520,6 +521,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, legacyQu
         </div>
       )}
 
+      {academy}
       <section className="meal-diary">
       <h2>Приёмы пищи</h2>
       {editable && day.items.length > 0 && expandedMeals.length > 0 && <Tip id="row-menu" after={onDate ? 'days' : undefined}>Зажми продукт, чтобы изменить или перенести. Смахни влево для быстрых действий.</Tip>}

@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     bot_token: str = ""
     old_bot_token: str = ""  # the bot before the move to a new username: it only redirects to the new one (bot/moved.py)
     economy_v2: bool = False  # local disposable database preview only
+    academy_preview: bool = False  # requires economy preview and disposable loopback DB
     dev_auth: bool = False  # sign-in without Telegram for a developer's own computer; see core/dev_auth.py (refuses to start next to a real token/URL/database)
     # Only dedicated Telegram test network, never production payments.
     stars_test_network: bool = False

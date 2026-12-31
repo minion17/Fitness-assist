@@ -65,8 +65,12 @@ async def build_export(session: AsyncSession, user: User) -> bytes:
     from backend.database import economy as economy_v2
     a=await session.get(economy_v2.RewardAccount,user.id)
     ledger=list(await session.scalars(select(economy_v2.RewardLedger).where(economy_v2.RewardLedger.user_id==user.id).order_by(economy_v2.RewardLedger.id))) if a else []
+    from backend.database import academy
+    learning=await academy.export_rows(session,user.id)
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        if any(learning.values()):
+            z.writestr("академия.json", json.dumps(learning, ensure_ascii=False, indent=1, default=str))
         if a:
             z.writestr("экономика.csv",_csv(["Дата","Основание","Валюта","Изменение","Версия"],[[l.day.isoformat(),l.key,l.currency,l.delta,l.revision] for l in ledger]))
         z.writestr("питание.csv", _csv(["Время", "Приём", "Продукт", "Бренд", "Граммы", "Ккал", "Белки", "Жиры", "Углеводы"], food_rows))

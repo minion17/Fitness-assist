@@ -1,5 +1,6 @@
 import { EconomyPanel, EconomyShop, activateEconomy, type EconomyState } from "./Economy"
 import NexSequence from "./NexSequence"
+import Academy, { AcademyEntry } from "./Academy"
 import { Icon, NavIcon } from './icons'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { demoAchievements, demoFoodDay, demoMeasurements, profile } from './demo'
@@ -82,7 +83,7 @@ const PROGRAM_KEY = 'fa.programId'
 
 type Progress = { xp: number; level: number; level_xp: number; level_xp_needed: number; available?: number; style?: string | null }
 type Bootstrap = {
-  auth: { id: number; economy_preview?:boolean; progress: Progress; profile: ProfileData | null; recommended_program: Recommendation | null
+  auth: { id: number; economy_preview?:boolean; academy_preview?:boolean; progress: Progress; profile: ProfileData | null; recommended_program: Recommendation | null
     settings: ThemeSettings & { program_id: number | null; boost_until?: string | null; consent?: boolean; health_consent?: boolean; ai_consent?: boolean; documents?: boolean; documents_version?: string | null; privacy_url?: string | null } }
   food_day: FoodDay; water: Water; week: { streak: number; days: WeekDay[] }; workout_logs: WorkoutLog[]; measurements: Measurement[]
   achievements: { items: Achievement[]; new: Achievement[]; freezes: number }; ai: { enabled: boolean } | null
@@ -286,9 +287,9 @@ function MyData({ data, weights, onEdit, onGoal, activeGoal }: {
   )
 }
 
-function Profile({ synced, progress, data, onEdit, onData, top, share, faq, help, privacy, theme, canEdit, onShopChanged, awards = [], onAwards, streak = 0, economy, onEconomyChanged }: {
+function Profile({ synced, progress, data, onEdit, onData, top, share, faq, help, privacy, theme, canEdit, onShopChanged, awards = [], onAwards, streak = 0, economy, onEconomyChanged, academy }: {
   synced: string; progress: Progress; data: ProfileData | null; onEdit: () => void; onData: () => void // the questionnaire; «Прогресс» → «Тело»
-  economy?: EconomyState|null; onEconomyChanged: (p:EconomyState)=>void
+  economy?: EconomyState|null; onEconomyChanged: (p:EconomyState)=>void; academy?:React.ReactNode
   streak?: number // days in a row
   top?: React.ReactNode; share?: React.ReactNode; faq?: React.ReactNode; help?: React.ReactNode; privacy?: React.ReactNode // coach board; coach + PDF; feedback; data
   onShopChanged?: () => void
@@ -348,6 +349,7 @@ function Profile({ synced, progress, data, onEdit, onData, top, share, faq, help
           </button>
         )}
       </section>
+      {academy}
       {economy&&<><EconomyPanel state={economy} onChanged={onEconomyChanged} onShop={()=>setShopOpen(true)}/><button className="card profile-settings-entry profile-support-entry" onClick={()=>setSequenceOpen(true)}><Icon name="sparkles" size={23}/><span><b>Последовательность NEX</b><small className="sub">Мини-игра для памяти · без наград</small></span><Chevron dir="right"/></button></>}
       <button className="card profile-settings-entry profile-support-entry" aria-label={data ? 'Мои данные' : 'Заполнить анкету'} onClick={data ? onData : onEdit}>
         <Icon name="profile" size={23} />
@@ -381,6 +383,8 @@ function NextlyApp() {
   const [offline, setOffline] = useState<'saved' | 'demo' | null>(null)
   const [xp, setXp] = useState<Progress>(boot?.auth.progress ?? NEW_USER)
   const [economy,setEconomy]=useState<EconomyState|null>(null)
+  const [academyEnabled,setAcademyEnabled]=useState(false)
+  const [academyOpen,setAcademyOpen]=useState<{course?:string;lesson?:string}|null>(()=>new URLSearchParams(location.search).get("open")==="academy"?{}:null)
   const economyChanged=useCallback((p:EconomyState)=>{setEconomy(p);setXp(old=>({...old,xp:p.xp,level:p.level,level_xp:p.level_xp,level_xp_needed:p.level_xp_needed,style:p.active_nick}))},[])
   useEffect(()=>{if(economy?.active_theme)document.documentElement.dataset.economyTheme=economy.active_theme;else delete document.documentElement.dataset.economyTheme;if(economy)document.documentElement.dataset.economyActive="true";else delete document.documentElement.dataset.economyActive;return()=>{delete document.documentElement.dataset.economyTheme;delete document.documentElement.dataset.economyActive}},[economy?.active_theme,economy?.enabled])
   const refreshEconomy=useCallback(async(enabled?:boolean)=>{if(!enabled){setEconomy(null);return}const p=await activateEconomy();if(p)economyChanged(p)},[economyChanged])
@@ -465,7 +469,7 @@ function NextlyApp() {
 
   const apply = useCallback((b: Bootstrap) => {
     const u = b.auth
-    setXp(u.progress); setMe(u.profile); setRecommended(u.recommended_program)
+    setXp(u.progress); setMe(u.profile); setRecommended(u.recommended_program); setAcademyEnabled(Boolean(u.academy_preview))
     setBoostUntil(u.economy_preview ? null : u.settings.boost_until ?? null)
     setConsent(consentOf(b))
     if (b.ai) setAiEnabled(Boolean(b.ai.enabled))
@@ -1012,9 +1016,12 @@ function NextlyApp() {
     )
   }
 
+  const academyAvailable=academyEnabled&&Boolean(economy)&&canEdit&&!offline
+  const academyVisible=Boolean(academyAvailable&&academyOpen)
+  const academyEntry=(title:string,detail:string,course?:string,lesson?:string,compact=false)=>academyAvailable?<AcademyEntry title={title} detail={detail} compact={compact} onClick={()=>setAcademyOpen({course,lesson})}/>:undefined
   return (
     <div className="app">
-      <main className="screen" data-screen={tab} key={tab} style={{ '--dir': dir } as React.CSSProperties}>
+      <main inert={academyVisible} aria-hidden={academyVisible||undefined} className="screen" data-screen={tab} key={tab} style={{ '--dir': dir } as React.CSSProperties}>
         {offline && <div className="offline-banner" role="alert">
           <span>{offline === 'demo' ? 'Нет связи. Это пример — твои данные появятся, когда вернётся интернет.' : 'Нет связи. Показываем данные с прошлого входа, изменить их пока нельзя.'}</span>
           <button className="link" onClick={() => location.reload()}>Повторить</button>
@@ -1036,6 +1043,7 @@ function NextlyApp() {
             water={water} onCheckin={economy?()=>{void refreshJournal().catch(()=>{})}:undefined} aiEnabled={aiEnabled} canEdit={canEdit} tTip={me?.t_tip}
             onFood={(i) => { go('food'); setFoodIntent(i) }} onNutrition={() => go('food')} onWorkouts={() => go('workouts')} onWater={changeWater}
             quests={canEdit && !economy && quests && <Quests week={quests} />}
+            academy={academyEntry("Академия NEX","Пойми, как работает твоё тело")}
             onHabits={canEdit ? () => { setHabitsOpen(true); window.scrollTo(0, 0) } : undefined} habitsDone={[habits.filter((h) => h.done).length, habits.length]} habits={habits}
             weight={canEdit && <QuickWeight measurements={measurements} onSave={saveMeasurement} goal={me?.target_weight_kg} />}
             repeat={canEdit && !usual ? repeatOffer() : null}
@@ -1057,7 +1065,7 @@ function NextlyApp() {
             ]} /></>} />
         )}
         {tab === 'food' && <Food day={foodDate ? pastDay ?? { date: foodDate, items: [], totals: { kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0 } } : foodDay}
-          date={foodDate || localDay()} onDate={openDay} queued={queued} legacyQueued={canEdit&&hasUnownedQueue()} pastIncomplete={!!foodDate&&pastUnavailable} rejected={canEdit?rejectedFood():[]} onDismissRejected={dismissRejectedFood} onMove={moveFood} onCopyToday={copyToToday} targets={me?.targets} canEdit={canEdit} healthConsent={consent?.health} profile={me} onAdd={addFood} onDelete={deleteFood} onGrams={changeGrams} aiEnabled={aiEnabled} onAiDone={aiMealDone} intent={foodIntent} onCopy={copyMeal} onLogSet={logSet} onSaved={flash} onLogBatch={logBatch} onPlanLogged={refreshJournal} />}
+          academy={academyEntry("Как понимать этикетки?","Осознанное питание · Академия NEX","nutrition",undefined,true)} date={foodDate || localDay()} onDate={openDay} queued={queued} legacyQueued={canEdit&&hasUnownedQueue()} pastIncomplete={!!foodDate&&pastUnavailable} rejected={canEdit?rejectedFood():[]} onDismissRejected={dismissRejectedFood} onMove={moveFood} onCopyToday={copyToToday} targets={me?.targets} canEdit={canEdit} healthConsent={consent?.health} profile={me} onAdd={addFood} onDelete={deleteFood} onGrams={changeGrams} aiEnabled={aiEnabled} onAiDone={aiMealDone} intent={foodIntent} onCopy={copyMeal} onLogSet={logSet} onSaved={flash} onLogBatch={logBatch} onPlanLogged={refreshJournal} />}
         {tab === 'workouts' && (
           <Suspense fallback={<Skeletons rows={3} />}>
           <BodySex value={me?.sex ?? 'male'}><Workouts programs={programs} logs={logs} programId={programId} onSelectProgram={selectProgram} recommended={recommended}
@@ -1089,7 +1097,7 @@ function NextlyApp() {
             body={<Body measurements={canEdit ? measurements : demoMeasurements} canEdit={canEdit} hideWeight={canEdit} onSave={saveMeasurement} onDelete={deleteMeasurement} />} />
         )}
         {tab === 'profile' && !faqOpen && (
-          <Profile economy={economy} onEconomyChanged={economyChanged} synced={synced} progress={xp} onShopChanged={() => { refreshJournal().catch(() => {}) }} data={me} streak={week.streak}
+          <Profile academy={academyEntry("Академия NEX","Учебные курсы и коллекция знаков")} economy={economy} onEconomyChanged={economyChanged} synced={synced} progress={xp} onShopChanged={() => { refreshJournal().catch(() => {}) }} data={me} streak={week.streak}
             onEdit={() => setEditing(true)} onData={() => { setProgressView('body'); go('progress') }} theme={theme} canEdit={canEdit}
             awards={ach.items} onAwards={() => { setProgressView('awards'); go('progress') }}
             top={canEdit && <CoachClients />} share={canEdit && <ShareProgress />} faq={canEdit && <FaqEntry onOpen={() => { setFaqOpen(true); window.scrollTo(0, 0) }} />} help={canEdit && <FeedbackCard />}
@@ -1099,15 +1107,15 @@ function NextlyApp() {
             }} />} />
         )}
       </main>
-      {tab !== 'workouts' && <ActiveWorkoutBar onOpen={() => go('workouts')} />}
+      {!academyVisible && tab !== 'workouts' && <ActiveWorkoutBar onOpen={() => go('workouts')} />}
       {queued > 0 && tab !== 'food' && <p className="queued offline-bar" role="status">Ждут связи: {queued} — отправим автоматически</p>}
-      {recap && week.days.length > 0 && (
+      {!academyVisible && recap && week.days.length > 0 && (
         <Suspense fallback={null}>
           <WeekRecap days={week.days} goal={(me?.targets_base ?? me?.targets)?.calories ?? null} streak={week.streak} weightDelta={weightChange(measurements,week.days[0].date,week.days.at(-1)!.date)}
             onClose={() => { markRecapSeen(); setRecapClosed(true); setRecapAsked(false) }} />
         </Suspense>
       )}
-      <nav className="nav" aria-label="Основная навигация">
+      <nav inert={academyVisible} aria-hidden={academyVisible||undefined} className="nav" aria-label="Основная навигация">
         <div className="nav-inner">
           {TABS.map((t) => (
             <button key={t.id} aria-label={t.label} title={t.label} onClick={() => { setProgressView(undefined); go(t.id) }} aria-current={tab === t.id ? 'page' : undefined}>
@@ -1130,14 +1138,15 @@ function NextlyApp() {
           <button className="btn" onClick={() => { setStoryOffer(false); shareStory({ kind: 'week' }).catch(() => flash('Не получилось открыть истории')) }}>Опубликовать в истории</button>
         </Sheet>
       )}
-      {!reward && !recap && ach.new.length > 0 && ( // one window at a time: the badge waits for the recap to close
+      {!academyVisible && !reward && !recap && ach.new.length > 0 && ( // one window at a time: the badge waits for the recap to close
         <AchievementUnlocked {...ach.new[0]} more={ach.new.length - 1} onClose={() => {
           setAch((a) => ({ ...a, new: [] }))
           api('/api/achievements/seen', { method: 'POST' }).catch(() => {})
           refreshJournal().catch(() => {}) // +25 XP may have raised the level
         }} />
       )}
-      {reward && !recap && <Reward level={xp.level} levelXp={xp.level_xp} needed={xp.level_xp_needed} streak={week.streak} onClose={() => setReward(false)} />}
+      {!academyVisible && reward && !recap && <Reward level={xp.level} levelXp={xp.level_xp} needed={xp.level_xp_needed} streak={week.streak} onClose={() => setReward(false)} />}
+      {academyVisible&&academyOpen&&<Academy entryCourse={academyOpen.course} entryLesson={academyOpen.lesson} onBack={()=>setAcademyOpen(null)} onEconomyChanged={economyChanged} onApply={target=>{setAcademyOpen(null);if(target==='food'||target==='workouts'||target==='home')go(target)}}/>}
     </div>
   )
 }

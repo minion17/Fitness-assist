@@ -1,122 +1,97 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import Academy from './Academy'
 import { api } from './telegram'
-
 const identity=vi.hoisted(()=>({id:101}))
 vi.mock('./telegram',()=>({get tgUser(){return {id:identity.id}},api:vi.fn(),postJson:(body:unknown)=>({method:'POST',body:JSON.stringify(body)})}))
 vi.mock('./mascotSkins',()=>({readMascotSkin:()=>({id:'original'}),mascotImage:()=>'/images/nex/white/idle-still.webp'}))
-const wallet={enabled:true,pending:5,available:5}
+const courses=[{id:'nutrition',title:'Что такое калории?',short:'Питание',description:'Энергия пищи',badge:'Осознанное питание',target:'food',badge_earned:false,completed_on:null,lessons:[],mastered_count:0,exam_available:false,reward:5},{id:'training',title:'Зачем тренироваться?',short:'Тренировки',description:'Как меняется тело',badge:'Разумная нагрузка',target:'workouts',badge_earned:false,lessons:[],mastered_count:0,exam_available:false,reward:5},{id:'recovery',title:'Как восстанавливаться?',short:'Восстановление',description:'Нагрузка и отдых',badge:'Баланс',target:'home',badge_earned:false,lessons:[],mastered_count:0,exam_available:false,reward:5}]
+const state={enabled:true,version:'v2',review_status:'draft_expert_review_required',completed_count:0,all_badges:false,courses,due:[]}
+const guide={course_id:'nutrition',version:'v2',mode:'standard',title:'Что такое калории?',subtitle:'Энергия пищи',intro:'Энергия нужна даже во сне.',sections:[{id:'energy',heading:'Куда уходит энергия',paragraphs:['Дыхание и движение.'],figure:'energy'},{id:'label',heading:'Этикетка',paragraphs:['На 100 г.'],figure:'label'}],nex:'Не оценивай себя числами.',takeaway:'Смотри на рацион целиком.',sources:[]}
 const qs=[{id:'p1',prompt:'Вопрос один',options:[{id:'a',text:'Первый'},{id:'b',text:'Другой'}],safety_critical:false},{id:'p2',prompt:'Вопрос два',options:[{id:'a',text:'Второй'},{id:'b',text:'Неверно'}],safety_critical:true}]
-const lesson={id:'nutrition.label',course_id:'nutrition',title:'Этикетка',mode:'standard',version:'v1',scene:'Ситуация',principle:['Правило'],example:{prompt:'Задача',answer:'Пояснение'},exercise:{base:240,label:'Учебный пример',unit:'ккал',max:200},sources:[],questions:qs,review_questions:[qs[0]]}
-function academyState(mastered=false,passed=false){return {enabled:true,version:'v1',review_status:'draft_expert_review_required',completed_count:passed?1:0,all_badges:false,due:[],courses:[{id:'nutrition',title:'Питание без догадок',short:'Питание',description:'Состав',badge:'Осознанное питание',symbol:'N',target:'food',lessons:[{id:lesson.id,title:lesson.title,mastered,review_due:false}],mastered_count:mastered?1:0,badge_earned:passed,exam_available:mastered,reward:5,completed_on:null}]}}
 const feedback=qs.map(q=>({id:q.id,prompt:q.prompt,correct:true,correct_choice:q.options[0].text,explanation:'Разбор',safety_critical:q.safety_critical}))
+const props={onBack:()=>{},onEconomyChanged:()=>{}}
 beforeEach(()=>{identity.id=101;localStorage.clear();sessionStorage.clear();vi.clearAllMocks();vi.spyOn(window,'scrollTo').mockImplementation(()=>{})})
 afterEach(()=>{cleanup();vi.restoreAllMocks()})
 
-describe('NEX Academy',()=>{
- it('opens actual lesson, adjusts worked example, submits selected answers and trusts server progress',async()=>{
-  let state=academyState()
-  vi.mocked(api).mockImplementation(async(path,init)=>{
-   if(path==='/api/academy')return state
-   if(path.includes('/lessons/')&&init?.method!=='POST')return lesson
-   if(path.endsWith('/practice')) {expect(JSON.parse(String(init?.body))).toEqual({mode:'standard',answers:{p1:'a',p2:'a'}});state=academyState(true);return {passed:true,score:2,total:2,feedback,state}}
-   throw new Error(path)
-  })
-  render(<Academy onBack={()=>{}} onEconomyChanged={()=>{}}/>)
-  fireEvent.click(await screen.findByRole('button',{name:/Питание без догадок/}))
-  fireEvent.click(screen.getByRole('button',{name:/Этикетка/}))
-  expect(await screen.findByText('Ситуация')).toBeTruthy()
-  fireEvent.change(screen.getByRole('slider'),{target:{value:'75'}})
-  expect(screen.getByText('180 ккал')).toBeTruthy()
-  fireEvent.click(screen.getByRole('button',{name:'Начать практику'}))
-  expect((screen.getByRole('button',{name:'Проверить ответы'}) as HTMLButtonElement).disabled).toBe(true)
-  fireEvent.click(screen.getByRole('radio',{name:'Первый'}));fireEvent.click(screen.getByRole('radio',{name:'Второй'}))
-  fireEvent.click(screen.getByRole('button',{name:'Проверить ответы'}))
-  expect(await screen.findByText('Урок освоен')).toBeTruthy()
- })
- it('keeps exam reward server-authoritative, shows verdict and callback, allows back without purchase or diary writes',async()=>{
-  const changed=vi.fn(), back=vi.fn()
-  vi.mocked(api).mockImplementation(async(path)=>{
-   if(path==='/api/academy')return academyState(true)
-   if(path==='/api/academy/exams/start')return {attempt_id:'exam1',course_id:'nutrition',mode:'standard',version:'v1',questions:qs}
-   if(path.endsWith('/submit'))return {passed:true,score:2,total:2,feedback,awarded:5,state:academyState(true,true),economy:wallet,course_id:'nutrition',safety_passed:true}
-   throw new Error(path)
-  })
-  render(<Academy entryCourse="nutrition" onBack={back} onEconomyChanged={changed}/>)
-  fireEvent.click(await screen.findByRole('button',{name:/Начать экзамен/}))
-  fireEvent.click(await screen.findByRole('radio',{name:'Первый'}));fireEvent.click(screen.getByRole('radio',{name:'Второй'}))
-  fireEvent.click(screen.getByRole('button',{name:'Проверить экзамен'}))
-  expect(await screen.findByText('+5 алмазов')).toBeTruthy()
-  expect(changed).toHaveBeenCalledWith(wallet)
-  fireEvent.click(screen.getByRole('button',{name:'Выйти из Академии'}))
-  expect(back).toHaveBeenCalledTimes(1)
- })
- it('clearly handles unavailable server without inventing a reward',async()=>{
-  vi.mocked(api).mockRejectedValue(new Error('Нет связи'))
-  render(<Academy onBack={()=>{}} onEconomyChanged={()=>{}}/>)
-  expect((await screen.findByRole('alert')).textContent).toContain('Нет связи')
-  expect(screen.queryByText('+5 алмазов')).toBeNull()
-  fireEvent.click(screen.getByRole('button',{name:'Повторить загрузку'}))
-  await waitFor(()=>expect(api).toHaveBeenCalledTimes(2))
- })
+it('opens one continuous calories guide directly, with illustrations, no mandatory lesson inventory',async()=>{
+ vi.mocked(api).mockImplementation(async(path)=>path==='/api/academy'?state:path.includes('/guides/')?guide:Promise.reject(Error(path)))
+ render(<Academy {...props}/>)
+ fireEvent.click(await screen.findByRole('button',{name:/Что такое калории/}))
+ expect(await screen.findByText('Энергия нужна даже во сне.')).toBeTruthy()
+ expect(screen.getByText('Куда уходит энергия')).toBeTruthy()
+ expect(screen.getByText('Этикетка')).toBeTruthy()
+ expect(screen.queryByText(/3–6 минут|0 из 5|Начать практику/)).toBeNull()
+ expect(screen.getByRole('button',{name:/Проверить знания/})).toBeTruthy()
 })
-
-describe('Academy interruption recovery',()=>{
- const props={onBack:()=>{},onEconomyChanged:()=>{}}
- it('preserves chosen nutrition mode and returns to interrupted practice, with choices',async()=>{
-  vi.mocked(api).mockImplementation(async(path)=>{
-   if(path==='/api/academy')return academyState()
-   if(path.includes('/lessons/'))return {...lesson,mode:path.includes('gentle')?'gentle':'standard'}
-   throw new Error(path)
-  })
-  let view=render(<Academy {...props}/>)
-  fireEvent.click(await screen.findByRole('button',{name:/Питание без догадок/}))
-  fireEvent.click(screen.getByRole('button',{name:'Без подсчёта калорий'}))
-  fireEvent.click(screen.getByRole('button',{name:/Этикетка/}))
-  fireEvent.click(await screen.findByRole('button',{name:'Начать практику'}))
-  fireEvent.click(screen.getByRole('radio',{name:'Первый'}))
-  view.unmount()
-  view=render(<Academy {...props}/>)
-  fireEvent.click(await screen.findByRole('button',{name:/Продолжить обучение/}))
-  expect((await screen.findByRole('radio',{name:'Первый'}) as HTMLInputElement).checked).toBe(true)
-  expect(vi.mocked(api)).toHaveBeenCalledWith('/api/academy/lessons/nutrition.label?mode=gentle')
-  view.unmount()
-  render(<Academy {...props} entryCourse="nutrition"/>)
-  expect((await screen.findByRole('button',{name:'Без подсчёта калорий'})).getAttribute('aria-pressed')).toBe('true')
+it('interactive label uses a fictional package and updates arithmetic without a mandatory task',async()=>{
+ vi.mocked(api).mockImplementation(async(path)=>path==='/api/academy'?state:path.includes('/guides/')?{...guide,mode:path.includes('gentle')?'gentle':'standard'}:Promise.reject(Error(path)))
+ render(<Academy {...props} entryCourse="nutrition"/>)
+ await screen.findByText('Энергия нужна даже во сне.')
+ const slider=screen.getByRole('slider',{name:/Масса порции/})
+ fireEvent.change(slider,{target:{value:'150'}})
+ expect(screen.getByText('360')).toBeTruthy()
+ fireEvent.click(screen.getByRole('button',{name:'Без подсчёта калорий'}))
+ await waitFor(()=>expect(screen.getByRole('button',{name:'Без подсчёта калорий'}).getAttribute('aria-pressed')).toBe('true'))
+ expect(screen.getByText('6')).toBeTruthy()
+})
+it('sends one direct exam to server, trusts verdict and awards only server-confirmed result',async()=>{
+ const changed=vi.fn(),back=vi.fn()
+ vi.mocked(api).mockImplementation(async(path,init)=>{
+  if(path==='/api/academy')return state
+  if(path.includes('/guides/'))return guide
+  if(path==='/api/academy/exams/start'){expect(JSON.parse(String(init?.body))).toEqual({course_id:'nutrition',mode:'standard',guide:true});return {attempt_id:'exam1',course_id:'nutrition',mode:'standard',version:'v2',questions:qs}}
+  if(path.endsWith('/submit'))return {passed:true,score:2,total:2,feedback,awarded:5,state,economy:{available:5,pending:5},course_id:'nutrition',safety_passed:true}
+  throw Error(path)
  })
- it('restores only exact active exam draft; a new attempt or content version never inherits choices',async()=>{
-  let attempt='exam1', version='v1'
-  vi.mocked(api).mockImplementation(async(path)=>{
-   if(path==='/api/academy')return {...academyState(true),version}
-   if(path==='/api/academy/exams/start')return {attempt_id:attempt,course_id:'nutrition',mode:'standard',version,questions:qs}
-   throw Error(path)
-  })
-  const open=async()=>{let v=render(<Academy {...props} entryCourse="nutrition"/>);fireEvent.click(await screen.findByRole('button',{name:/Начать экзамен/}));await screen.findByRole('radio',{name:'Первый'});return v}
-  let view=await open();fireEvent.click(screen.getByRole('radio',{name:'Первый'}));view.unmount()
-  view=await open();expect((screen.getByRole('radio',{name:'Первый'}) as HTMLInputElement).checked).toBe(true);view.unmount()
-  identity.id=202;view=await open();expect((screen.getByRole('radio',{name:'Первый'}) as HTMLInputElement).checked).toBe(false);view.unmount()
-  identity.id=101;view=await open();expect((screen.getByRole('radio',{name:'Первый'}) as HTMLInputElement).checked).toBe(true);view.unmount()
-  attempt='exam2';view=await open();expect((screen.getByRole('radio',{name:'Первый'}) as HTMLInputElement).checked).toBe(false)
-  fireEvent.click(screen.getByRole('radio',{name:'Первый'}));view.unmount()
-  version='v2';view=await open();expect((screen.getByRole('radio',{name:'Первый'}) as HTMLInputElement).checked).toBe(false)
+ render(<Academy entryCourse="nutrition" onBack={back} onEconomyChanged={changed}/>)
+ fireEvent.click(await screen.findByRole('button',{name:/Проверить знания/}))
+ fireEvent.click(await screen.findByRole('radio',{name:'Первый'}))
+ expect((screen.getByRole('button',{name:'Проверить ответы'}) as HTMLButtonElement).disabled).toBe(true)
+ fireEvent.click(screen.getByRole('radio',{name:'Второй'}));fireEvent.click(screen.getByRole('button',{name:'Проверить ответы'}))
+ expect(await screen.findByText('+5 алмазов')).toBeTruthy()
+ expect(changed).toHaveBeenCalledWith({available:5,pending:5})
+ fireEvent.click(screen.getByRole('button',{name:'Выйти из Академии'}));expect(back).toHaveBeenCalledTimes(1)
+})
+it('keeps preferred mode and exact reading position after close/reopen; different owner starts clean',async()=>{
+ vi.mocked(api).mockImplementation(async(path)=>path==='/api/academy'?state:path.includes('/guides/')?{...guide,mode:path.includes('gentle')?'gentle':'standard'}:Promise.reject(Error(path)))
+ let view=render(<Academy {...props} entryCourse="nutrition"/>)
+ fireEvent.click(await screen.findByRole('button',{name:'Без подсчёта калорий'}))
+ await waitFor(()=>expect(screen.getByRole('button',{name:'Без подсчёта калорий'}).getAttribute('aria-pressed')).toBe('true'))
+ const dialog=screen.getByRole('dialog');dialog.scrollTop=450;fireEvent.scroll(dialog);fireEvent.click(screen.getByRole('button',{name:'Выйти из Академии'}));view.unmount()
+ view=render(<Academy {...props}/>)
+ fireEvent.click(await screen.findByRole('button',{name:/Продолжить обучение/}))
+ expect(await screen.findByText('Энергия нужна даже во сне.')).toBeTruthy()
+ expect(screen.getByRole('dialog').scrollTop).toBe(450)
+ expect(screen.getByRole('button',{name:'Без подсчёта калорий'}).getAttribute('aria-pressed')).toBe('true')
+ view.unmount();identity.id=202
+ render(<Academy {...props} entryCourse="nutrition"/>)
+ expect((await screen.findByRole('button',{name:'С расчётом калорий'})).getAttribute('aria-pressed')).toBe('true')
+ expect(screen.getByRole('dialog').scrollTop).toBe(0)
+})
+it('restores draft for exact owner/version/attempt only and uses current server options',async()=>{
+ let attempt='exam1',version='v2'
+ vi.mocked(api).mockImplementation(async(path)=>{
+  if(path==='/api/academy')return {...state,version}
+  if(path.includes('/guides/'))return {...guide,version}
+  if(path==='/api/academy/exams/start')return {attempt_id:attempt,course_id:'nutrition',mode:'standard',version,questions:qs}
+  throw Error(path)
  })
- it('never exposes a previous owner mode, resume pointer or draft after account switch',async()=>{
-  vi.mocked(api).mockImplementation(async(path)=>{
-   if(path==='/api/academy')return academyState()
-   if(path.includes('/lessons/'))return {...lesson,mode:'gentle'}
-   throw Error(path)
-  })
-  let view=render(<Academy {...props} entryCourse="nutrition"/>)
-  fireEvent.click(await screen.findByRole('button',{name:'Без подсчёта калорий'}))
-  fireEvent.click(screen.getByRole('button',{name:/Этикетка/}))
-  fireEvent.click(await screen.findByRole('button',{name:'Начать практику'}))
-  fireEvent.click(screen.getByRole('radio',{name:'Первый'}));view.unmount()
-  identity.id=202
-  render(<Academy {...props} entryCourse="nutrition"/>)
-  expect((await screen.findByRole('button',{name:'С примерами калорий'})).getAttribute('aria-pressed')).toBe('true')
-  fireEvent.click(screen.getByRole('button',{name:/Этикетка/}))
-  fireEvent.click(await screen.findByRole('button',{name:'Начать практику'}))
-  expect((screen.getByRole('radio',{name:'Первый'}) as HTMLInputElement).checked).toBe(false)
- })
+ const open=async()=>{let v=render(<Academy {...props} entryCourse="nutrition"/>);fireEvent.click(await screen.findByRole('button',{name:/Проверить знания/}));await screen.findByRole('radio',{name:'Первый'});return v}
+ let view=await open();fireEvent.click(screen.getByRole('radio',{name:'Первый'}));view.unmount()
+ view=render(<Academy {...props}/>);fireEvent.click(await screen.findByRole('button',{name:/Продолжить обучение/}))
+ expect((await screen.findByRole('radio',{name:'Первый'}) as HTMLInputElement).checked).toBe(true);view.unmount()
+ identity.id=202;view=await open();expect((screen.getByRole('radio',{name:'Первый'}) as HTMLInputElement).checked).toBe(false);view.unmount()
+ identity.id=101;view=await open();expect((screen.getByRole('radio',{name:'Первый'}) as HTMLInputElement).checked).toBe(true);view.unmount()
+ attempt='exam2';view=await open();expect((screen.getByRole('radio',{name:'Первый'}) as HTMLInputElement).checked).toBe(false)
+ fireEvent.click(screen.getByRole('radio',{name:'Первый'}));view.unmount()
+ version='v3';view=await open();expect((screen.getByRole('radio',{name:'Первый'}) as HTMLInputElement).checked).toBe(false)
+})
+it('clearly handles unavailable server without inventing a reward',async()=>{
+ vi.mocked(api).mockRejectedValue(new Error('Нет связи'))
+ render(<Academy {...props}/>)
+ expect((await screen.findByRole('alert')).textContent).toContain('Нет связи')
+ expect(screen.queryByText('+5 алмазов')).toBeNull()
+ fireEvent.click(screen.getByRole('button',{name:'Повторить загрузку'}))
+ await waitFor(()=>expect(api).toHaveBeenCalledTimes(2))
 })

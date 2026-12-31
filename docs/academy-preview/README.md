@@ -1,36 +1,32 @@
-# Academy NEX — private local preview
+# Academy NEX — private editorial guide preview
 
-This is an isolated review branch, not production. Academy content has NOT passed medical/nutrition/sports expert review. The feature defaults off. It is intentionally unavailable for any database other than an explicitly named loopback PostgreSQL preview/test database also gated by ECONOMY_V2.
+**Current revision (31.12.2026):** three continuous, free editorial materials, not 15 miniature lessons. The standalone entry is in Profile; the duplicate Academy and recovery prompts on Home are removed. Relevant nutrition/training contextual links open the matching guide and exit returns to the originating screen. Existing course IDs and completion/reward records are preserved. Historical lesson API/content remains only for data/old-client compatibility; the current interface never lists lessons, imposes practice gating or shows their progress.
 
-Use the existing economy preview launcher with a disposable DB, for example:
+The three guides cover training and adaptation, recovery and signals, and food energy. Each has its own illustrated poster using existing artwork, original UI figures, optional interactive worked examples, sources, one final practical assessment with alternate scenarios (4/5 and all critical questions), and a private badge. First successful assessment per stable course grants 5 diamonds (D+2); all three grant the collection mark only. No personal diary writes, XP, qualifying days, additional reward on retake/revision, paid attempts, compulsory reading timers or health claims. Nutrition optionally shows a calorie-free arithmetic example instead of a calorie calculation.
+
+Mode and reading pointer are local to the authenticated owner; Continue restores reading position or exact active server attempt. Draft choices remain scoped to the current browser tab/session, owner, mode, course, content version and exact server attempt. A stale version or different attempt/account never inherits choices; the server alone verifies questions, grade and reward. No cross-device draft synchronization.
+
+## Run only in an isolated synthetic preview
+
+The feature defaults off. It requires economy preview against a disposable loopback PostgreSQL database ending in _xp_preview or _xp_test. No production account, credentials, public tunnel, or real Telegram bot.
 
     export DATABASE_URL=postgresql+asyncpg://fitness@127.0.0.1:5432/academy_xp_preview
     export ACADEMY_PREVIEW=1
     bash docs/economy-preview/run-local.sh
 
-Keep the server bound to localhost. Do not tunnel it, expose DEV_AUTH, or use real bot credentials. From the same computer, open http://127.0.0.1:5189/?dev=987&open=academy. For ordinary navigation use http://127.0.0.1:5189/?dev=987 and select Академия NEX on Home. The course-specific entry buttons under food, workout training and recovery preserve the originating view when closed.
-
-The synthetic account must be onboarded through profile setup if needed. No health consent is necessary for educational content. Completing an optional example never records health entries, auto-writes the diary, or adjusts training/nutrition plans. Academy uses the same server-authoritative economy and local-day timezone as the existing preview, with 5 diamonds per stable course, spendable after D+2. No additional XP, qualified day or recurring reward. All three courses add only a collection sign.
+Open http://127.0.0.1:5189/?dev=987 (synthetic account; profile onboarding may be needed), then Profile → Академия NEX. A local direct QA route is http://127.0.0.1:5189/?dev=987&open=academy.
 
 ## QA
 
-Run API tests with an expendable loopback PostgreSQL DB ending in _xp_test:
-
-    .venv/bin/python -m pytest -q tests/test_academy.py tests/test_academy_tracks.py
+    .venv/bin/python -m pytest -q tests/test_academy.py tests/test_academy_tracks.py tests/test_academy_guides.py
     (cd frontend && npm test && npm run build)
 
-The local browser acceptance script requires a Playwright installation and Chromium executable. Use a fresh synthetic account id (1–1000) not already completed, specify executable and output directory:
+Run browser suite against live local server, Playwright and Chromium. Choose a new pair of synthetic accounts ACADEMY_DEV and ACADEMY_DEV-1:
 
-    ACADEMY_DEV=988 CHROMIUM_PATH=/path/to/chromium ACADEMY_QA_OUT=../academy-browser-final python docs/academy-preview/browser-qa.py
+    ACADEMY_DEV=990 CHROMIUM_PATH=/path/to/chromium ACADEMY_QA_OUT=../academy-guides-final-browser python docs/academy-preview/browser-guides-qa.py
 
-No release, payment, real Telegram auth, or real-device WebView verification is performed by this script.
+Older browser-qa.py and browser-resume-qa.py are compatibility entry points to this same current suite. The new suite checks three editorial guides, 320/390/430 px light/dark, actual interactive examples, stitched screenshot evidence, reading and exam interruption, account isolation, stale client version/attempt, no lesson gating, safety questions/retry, one-time wallet rewards, Profile entry, removed Home cards, context navigation/return. No tests call external service endpoints or real accounts.
 
-## Interruption recovery
+## Release gates
 
-The selected nutrition route and last lesson/exam pointer are stored locally per authenticated owner. Continue validates the saved course and content version against current server progress; mastered lessons are skipped and the next usable lesson/exam opens directly. Practice and exam draft choices stay in the current browser tab/session only, scoped to the owner, server version, course, mode and lesson or exact attempt ID. Only IDs present in the server response are restored. Server grading, mastery, exam entitlement and economic ledger remain authoritative. Drafts are cleared after a confirmed submission and the owner's caches are cleared by the existing account deletion mechanism. This is not cross-device or cross-session draft sync.
-
-Run the same local setup as above, then use a fresh pair of synthetic accounts (the chosen ACADEMY_DEV and ACADEMY_DEV-1), both unstarted:
-
-    ACADEMY_DEV=987 CHROMIUM_PATH=/path/to/chromium ACADEMY_QA_OUT=../academy-resume-browser python docs/academy-preview/browser-resume-qa.py
-
-This checks close/reopen, reload, mode and partial practice, same-tab account change, completed mastery, active exam reuse, rejection of obsolete/mismatched persisted scope and repeat-reward idempotence.
+Content remains draft_expert_review_required: sports, medical and nutrition specialist review is mandatory, especially safety cues. Official sources are named inside each guide. Native iPhone/Telegram WebView, slow connection, real account migration, production feature gate and privacy/accessibility review remain required. These materials teach principles, not personalized clinical prescriptions, and no real-world education efficacy has been established.

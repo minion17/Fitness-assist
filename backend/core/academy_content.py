@@ -3,7 +3,7 @@
 Every question is independent; keep solution keys server-side. Synthetic data only.
 A content change invalidates outstanding unsubmitted exam attempts via VERSION.
 """
-VERSION = "2026-12-31.1"
+VERSION = "2026-12-31.2-guide"
 REVIEW_STATUS = "draft_expert_review_required"
 SOURCES = {
     "labels": ["https://zpp.rospotrebnadzor.ru/news/federal/192730","https://www.fda.gov/food/nutrition-facts-label/how-understand-and-use-nutrition-facts-label"],
@@ -15,7 +15,7 @@ SOURCES = {
     "learning": ["https://doi.org/10.1126/science.1152408","https://doi.org/10.1111/j.1467-9280.2008.02209.x"],
 }
 COURSES = {
-    "nutrition": {"title":"Питание без догадок","short":"Питание","description":"Разберись с этикетками, порциями и рационом.","badge":"Осознанное питание","symbol":"N","target":"food"},
+    "nutrition": {"title":"Что такое калории?","short":"Питание","description":"Откуда берётся энергия и как её использует тело.","badge":"Осознанное питание","symbol":"N","target":"food"},
 }
 LESSONS = {}
 QUESTIONS = {}
@@ -165,7 +165,7 @@ register("nutrition","flexible","Гибкость вместо наказани�
     ["diet"])
 
 # ── Training: principles and choices, not personalized prescriptions. ──
-COURSES["training"]={"title":"Тренируйся с умом","short":"Тренировки","description":"Научись выбирать нагрузку, сравнивать результаты и двигаться безопасно.","badge":"Разумная нагрузка","symbol":"T","target":"workouts"}
+COURSES["training"]={"title":"Зачем тренироваться?","short":"Тренировки","description":"Что даёт движение и как организм становится сильнее.","badge":"Разумная нагрузка","symbol":"T","target":"workouts"}
 register("training","program","Зачем нужна программа",
     "Сегодня ты в зале, но не знаешь, что делать. Как план помогает выбирать упражнения?",
     ["План связывает цель, возможности, доступный инвентарь и время.","Повторяемые подходящие упражнения помогают сравнивать результаты.","Не обязательно выполнять один и тот же план при изменении обстоятельств."],
@@ -238,7 +238,7 @@ register("training","technique","Когда остановить упражне�
     ["training","safety"])
 
 # ── Recovery: no diagnostic scores and no rewards for unsafe behavior. ──
-COURSES["recovery"]={"title":"Восстановление и сигналы тела","short":"Восстановление","description":"Отличай обычную усталость от сигналов остановиться и бережно возвращайся к активности.","badge":"Баланс","symbol":"R","target":"home"}
+COURSES["recovery"]={"title":"Как восстанавливаться?","short":"Восстановление","description":"Как отдых, сон и сигналы тела помогают управлять нагрузкой.","badge":"Баланс","symbol":"R","target":"home"}
 register("recovery","balance","Зачем нужен отдых",
     "Запланирована тренировка, но рабочая неделя выдалась напряжённой. Нужно ли любой ценой повторять прежнюю нагрузку?",
     ["Нагрузка и восстановление взаимосвязаны.","Самочувствие зависит не только от тренировки; учитывай сон, стресс, недавнюю активность.","Таймер восстановления в приложении — ориентир, не измерение готовности мышц и не разрешение на нагрузку."],

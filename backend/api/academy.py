@@ -7,7 +7,7 @@ from fastapi import APIRouter,Depends,HTTPException
 from pydantic import BaseModel,ConfigDict,Field
 from sqlalchemy import select
 from backend.api.deps import telegram_user,get_or_create_user
-from backend.core import academy_content as content,clock
+from backend.core import academy_content as content,academy_guides as guides,clock
 from backend.database.db import get_session,AsyncSession
 from backend.database import academy as a,economy as e
 
@@ -36,6 +36,13 @@ async def owner(tg,s,*,write=False):
 async def get(tg:dict=Depends(telegram_user),s:AsyncSession=Depends(get_session)):
     u,_=await owner(tg,s);return await a.progress(s,u.id)
 
+@router.get("/guides/{course_id}")
+async def get_guide(course_id:str,mode:Mode="standard",tg:dict=Depends(telegram_user),s:AsyncSession=Depends(get_session)):
+    await owner(tg,s)
+    if course_id not in guides.GUIDES:raise HTTPException(404,"Материал не найден")
+    valid_mode(course_id,mode)
+    return guides.public_guide(course_id,mode)
+
 @router.get("/lessons/{lesson_id}")
 async def get_lesson(lesson_id:str,mode:Mode="standard",tg:dict=Depends(telegram_user),s:AsyncSession=Depends(get_session)):
     u,_=await owner(tg,s);obj=lesson(lesson_id);valid_mode(obj["course_id"],mode)
@@ -54,6 +61,7 @@ class ExamIn(BaseModel):
     model_config=ConfigDict(extra="forbid")
     course_id:str=Field(max_length=32)
     mode:Mode="standard"
+    guide:bool=False
 
 class SubmitIn(BaseModel):
     model_config=ConfigDict(extra="forbid")
@@ -84,17 +92,25 @@ async def start(body:ExamIn,tg:dict=Depends(telegram_user),s:AsyncSession=Depend
     if body.course_id not in content.COURSES:raise HTTPException(404,"Курс не найден")
     valid_mode(body.course_id,body.mode)
     state=await a.progress(s,u.id);course=next(c for c in state["courses"] if c["id"]==body.course_id)
-    if not course["exam_available"]:raise HTTPException(409,"Сначала пройди пять уроков курса")
+    if body.guide:
+        if body.course_id not in guides.GUIDES:raise HTTPException(404,"Материал не найден")
+    elif not course["exam_available"]:raise HTTPException(409,"Сначала пройди пять уроков курса")
     previous=list(await s.scalars(select(a.AcademyExam).where(a.AcademyExam.user_id==u.id,a.AcademyExam.course_id==body.course_id).order_by(a.AcademyExam.started_at.desc(),a.AcademyExam.id.desc())))
     for old in previous:
-        if old.status=="active" and old.version==content.VERSION and old.mode==body.mode:
+        if old.status=="active" and old.version==content.VERSION and old.mode==body.mode and bool(old.questions and old.questions[0]["id"].startswith("guide:"))==body.guide:
             out=public_attempt(old);await s.commit();return out
     for old in previous:
         if old.status=="active":old.status="replaced"
     qs=[]
-    for l in content.lessons_in(body.course_id):
-        choices=content.lesson_mode(l,body.mode)["exam_questions"]
-        item=content.question(choices[len(previous)%len(choices)])
+    if body.guide:
+        ids=guides.exam_ids(body.course_id,body.mode,len(previous))
+    else:
+        ids=[]
+        for l in content.lessons_in(body.course_id):
+            choices=content.lesson_mode(l,body.mode)["exam_questions"]
+            ids.append(choices[len(previous)%len(choices)])
+    for qid in ids:
+        item=content.question(qid)
         opts=list(item["options"]);rng.shuffle(opts)
         qs.append({"id":item["id"],"options":opts})
     rng.shuffle(qs)

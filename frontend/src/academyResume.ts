@@ -1,7 +1,7 @@
 import {accountKey,accountOwner,readPrivate,writePrivate,removePrivate} from './accountCache'
 
 export type Mode='standard'|'gentle'
-export type Resume={version:string;courseId:string;mode:Mode;kind:'lesson'|'practice'|'exam';id:string}
+export type Resume={version:string;courseId:string;mode:Mode;kind:'lesson'|'practice'|'exam'|'guide';id:string;scroll?:number}
 type DraftScope={version:string;courseId:string;mode:Mode;kind:'practice'|'review'|'exam';id:string}
 type Draft={scope:DraftScope;answers:Record<string,string>}
 type Question={id:string;options:{id:string}[]}
@@ -17,7 +17,7 @@ export function saveMode(mode:Mode,owner:number|null){
 export function getResume(owner:number|null,version:string):Resume|null{
  if(!owns(owner))return null
  const x=readPrivate<Resume|null>(RESUME,null,owner)
- if(!x||x.version!==version||typeof x.courseId!=='string'||typeof x.id!=='string'||!['lesson','practice','exam'].includes(x.kind)||!['standard','gentle'].includes(x.mode))return null
+ if(!x||x.version!==version||typeof x.courseId!=='string'||typeof x.id!=='string'||!['lesson','practice','exam','guide'].includes(x.kind)||!['standard','gentle'].includes(x.mode))return null
  return x
 }
 export function saveResume(owner:number|null,value:Resume){

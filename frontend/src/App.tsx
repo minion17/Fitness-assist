@@ -1043,8 +1043,6 @@ function NextlyApp() {
             water={water} onCheckin={economy?()=>{void refreshJournal().catch(()=>{})}:undefined} aiEnabled={aiEnabled} canEdit={canEdit} tTip={me?.t_tip}
             onFood={(i) => { go('food'); setFoodIntent(i) }} onNutrition={() => go('food')} onWorkouts={() => go('workouts')} onWater={changeWater}
             quests={canEdit && !economy && quests && <Quests week={quests} />}
-            academy={academyEntry("Академия NEX","Пойми, как работает твоё тело")}
-            academyRecovery={academyEntry("Как правильно восстанавливаться?","Баланс · Академия NEX","recovery","recovery.balance",true)}
             onHabits={canEdit ? () => { setHabitsOpen(true); window.scrollTo(0, 0) } : undefined} habitsDone={[habits.filter((h) => h.done).length, habits.length]} habits={habits}
             weight={canEdit && <QuickWeight measurements={measurements} onSave={saveMeasurement} goal={me?.target_weight_kg} />}
             repeat={canEdit && !usual ? repeatOffer() : null}
@@ -1100,7 +1098,7 @@ function NextlyApp() {
             body={<Body measurements={canEdit ? measurements : demoMeasurements} canEdit={canEdit} hideWeight={canEdit} onSave={saveMeasurement} onDelete={deleteMeasurement} />} />
         )}
         {tab === 'profile' && !faqOpen && (
-          <Profile academy={academyEntry("Академия NEX","Учебные курсы и коллекция знаков")} economy={economy} onEconomyChanged={economyChanged} synced={synced} progress={xp} onShopChanged={() => { refreshJournal().catch(() => {}) }} data={me} streak={week.streak}
+          <Profile academy={academyEntry("Академия NEX","Три основы и коллекция знаков")} economy={economy} onEconomyChanged={economyChanged} synced={synced} progress={xp} onShopChanged={() => { refreshJournal().catch(() => {}) }} data={me} streak={week.streak}
             onEdit={() => setEditing(true)} onData={() => { setProgressView('body'); go('progress') }} theme={theme} canEdit={canEdit}
             awards={ach.items} onAwards={() => { setProgressView('awards'); go('progress') }}
             top={canEdit && <CoachClients />} share={canEdit && <ShareProgress />} faq={canEdit && <FaqEntry onOpen={() => { setFaqOpen(true); window.scrollTo(0, 0) }} />} help={canEdit && <FeedbackCard />}

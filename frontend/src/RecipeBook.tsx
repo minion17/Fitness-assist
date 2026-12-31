@@ -15,6 +15,12 @@ type Calories = 'all' | 'low' | 'medium' | 'high'
 type Composition = 'all' | 'meat' | 'fish' | 'without'
 type RecipeFilters = {calories:Calories;composition:Composition}
 const defaultFilters:RecipeFilters={calories:'all',composition:'all'}
+const recipeOptions = {
+  calories: [{value:'all',label:'Любая'},{value:'low',label:'До 300 ккал'},{value:'medium',label:'300–500 ккал'},{value:'high',label:'Больше 500 ккал'}],
+  composition: [{value:'all',label:'Любой состав'},{value:'meat',label:'С мясом'},{value:'fish',label:'С рыбой / морепродуктами'},{value:'without',label:'Без мяса и рыбы'}],
+} as const
+const filterLabels = { calories:'Калорийность порции', composition:'Состав блюда' } as const
+type FilterKey = keyof RecipeFilters
 export const categories: { id: Category; title: string; caption: string; cover: string; icon: IconName }[] = [
   { id: 'breakfast', title: 'Завтраки', caption: 'Начни день', cover: 'shakshuka', icon: 'sunrise' },
   { id: 'soup', title: 'Первые блюда', caption: 'Супы и бульоны', cover: 'chicken-noodle-soup', icon: 'utensils' },
@@ -72,13 +78,23 @@ const portionLabel=(n:number)=>`${n} ${n===1?'порция':n<=4?'порции':
 export default function RecipeBook({onBack,ideas}:{onBack:()=>void;ideas?:ReactNode}){
   const [category,setCategory]=useState<Filter>('all'),[query,setQuery]=useState(''),[selected,setSelected]=useState<Recipe|null>(null),[portions,setPortions]=useState(1),[limit,setLimit]=useState(24),[browseAll,setBrowseAll]=useState(false),[directionsOpen,setDirectionsOpen]=useState(false),[filters,setFilters]=useState<RecipeFilters>(defaultFilters)
   const top=useRef<HTMLDivElement>(null),listScroll=useRef<number>(0)
+  const [openFilter,setOpenFilter]=useState<FilterKey|null>(null)
+  const filterArea=useRef<HTMLDivElement>(null)
+  const filterTriggers=useRef<Partial<Record<FilterKey,HTMLButtonElement|null>>>({})
+  const closeFilter=(restore=false)=>{if(restore&&openFilter)filterTriggers.current[openFilter]?.focus();setOpenFilter(null)}
+  useEffect(()=>{
+    if(!openFilter)return
+    const outside=(event:PointerEvent)=>{if(!filterArea.current?.contains(event.target as Node))setOpenFilter(null)}
+    document.addEventListener('pointerdown',outside)
+    return ()=>document.removeEventListener('pointerdown',outside)
+  },[openFilter])
   const showResults=browseAll||category!=='all'||Boolean(query.trim())
-  const goBack=()=>{if(selected){setSelected(null);return}if(showResults){setBrowseAll(false);setCategory('all');setQuery('');setFilters(defaultFilters);setLimit(24);listScroll.current=0;window.scrollTo?.({top:0});return}onBack()}
+  const goBack=()=>{if(openFilter){closeFilter(true);return}if(selected){setSelected(null);return}if(showResults){setBrowseAll(false);setCategory('all');setQuery('');setFilters(defaultFilters);setLimit(24);listScroll.current=0;window.scrollTo?.({top:0});return}onBack()}
   useBack(goBack)
   useEffect(()=>{if(selected)top.current?.scrollIntoView?.({block:'start'});else if(listScroll.current)window.scrollTo?.({top:listScroll.current});else top.current?.scrollIntoView?.({block:'start'})},[selected])
   const results=useMemo(()=>showResults?searchRecipes(category,query,filters).sort((a,b)=>Number(!!dishPhoto(b.id))-Number(!!dishPhoto(a.id))):[],[category,query,showResults,filters])
-  const setFilter=(id:Filter)=>{setCategory(id);setBrowseAll(id==='all');setLimit(24)}
-  const select=(r:Recipe)=>{listScroll.current=window.scrollY;setPortions(1);setDirectionsOpen(false);setSelected(r)}
+  const setFilter=(id:Filter)=>{setOpenFilter(null);setCategory(id);setBrowseAll(id==='all');setLimit(24)}
+  const select=(r:Recipe)=>{setOpenFilter(null);listScroll.current=window.scrollY;setPortions(1);setDirectionsOpen(false);setSelected(r)}
   if(selected){
     const nutrition=recipeNutrition(selected,portions),steps=selected.instructions.split(/(?:^|\s)\d+\.\s+/).filter(Boolean)
     return <div className="recipe-book" ref={top}>
@@ -92,16 +108,27 @@ export default function RecipeBook({onBack,ideas}:{onBack:()=>void;ideas?:ReactN
   return <div className="recipe-book" ref={top}>
     <button className="rb-back" onClick={goBack} type="button"><Chevron dir="left"/> {showResults?'К категориям':'Питание'}</button>
     <header className="rb-poster"><div className="rb-poster-copy"><span className="rb-kicker"><Icon name="book" size={14}/> NEX · ПИТАНИЕ</span><h1>Книга <em>рецептов</em></h1><div className="rb-poster-count"><strong>{RECIPES.length}</strong><span>рецептов</span></div></div><div className="rb-poster-art"><Mascot emotion="eating" decorative/></div></header>
-    <label className="rb-search"><Icon name="search" size={20}/><input type="search" placeholder="Блюдо или ингредиент" aria-label="Поиск рецептов" value={query} onChange={e=>{setQuery(e.currentTarget.value);setLimit(24)}}/>{query&&<button aria-label="Очистить поиск" onClick={()=>{setQuery('');setLimit(24)}}><Icon name="close" size={18}/></button>}</label>
+    <label className="rb-search"><Icon name="search" size={20}/><input type="search" placeholder="Блюдо или ингредиент" aria-label="Поиск рецептов" value={query} onChange={e=>{setOpenFilter(null);setQuery(e.currentTarget.value);setLimit(24)}}/>{query&&<button aria-label="Очистить поиск" onClick={()=>{setQuery('');setLimit(24)}}><Icon name="close" size={18}/></button>}</label>
     {!showResults?<section className="rb-category-section" aria-label="Категории рецептов"><div className="rb-section-head"><h2>Категории</h2></div><div className="rb-categories">{categories.map(group=><button type="button" className="rb-category" data-category={group.id} key={group.id} onClick={()=>setFilter(group.id)}><div className="rb-category-visual"><DishPhoto className="rb-category-photo" id={group.cover} name={cover(group.cover)?.name??group.title}/></div><div className="rb-category-copy"><strong>{group.title}</strong></div><span className="rb-category-chevron"><Chevron dir="right"/></span></button>)}</div><button className="rb-all-recipes" type="button" onClick={()=>setFilter('all')}><span className="rb-all-icon"><Icon name="book" size={20}/></span><strong>Все рецепты</strong><Chevron dir="right"/></button></section>:<div className="rb-filter" role="group" aria-label="Фильтры">{[{id:'all' as Filter,title:'Все'},...categories].map(group=><button type="button" key={group.id} aria-pressed={category===group.id} onClick={()=>setFilter(group.id)}>{group.title}</button>)}</div>}
     {!showResults&&ideas}
     {showResults&&<>
-    <div className="rb-extra-filters">
+    <div className="rb-extra-filters" ref={filterArea}>
       <div className="rb-extra-fields">
-        <label><span>Калорийность порции</span><select value={filters.calories} onChange={e=>{setFilters({...filters,calories:e.currentTarget.value as Calories});setLimit(24)}}><option value="all">Любая</option><option value="low">До 300 ккал</option><option value="medium">300–500 ккал</option><option value="high">Больше 500 ккал</option></select></label>
-        <label><span>Состав блюда</span><select value={filters.composition} onChange={e=>{setFilters({...filters,composition:e.currentTarget.value as Composition});setLimit(24)}}><option value="all">Любой состав</option><option value="meat">С мясом</option><option value="fish">С рыбой / морепродуктами</option><option value="without">Без мяса и рыбы</option></select></label>
+        {(['calories','composition'] as const).map(key=>{
+          const label=recipeOptions[key].find(option=>option.value===filters[key])?.label
+          return <div className="rb-filter-field" key={key}>
+            <span className="rb-filter-caption">{filterLabels[key]}</span>
+            <button type="button" className="rb-filter-trigger" ref={node=>{filterTriggers.current[key]=node}} aria-label={filterLabels[key]+': '+label} aria-expanded={openFilter===key} aria-controls={openFilter===key?'rb-filter-options':undefined} onClick={()=>setOpenFilter(current=>current===key?null:key)}>
+              <span>{label}</span><Chevron dir="down"/>
+            </button>
+          </div>
+        })}
       </div>
-      {(filters.calories!=='all'||filters.composition!=='all')&&<button type="button" className="rb-filter-reset" onClick={()=>{setFilters(defaultFilters);setLimit(24)}}>Сбросить</button>}
+      {openFilter&&<div id="rb-filter-options" className="rb-filter-options" role="group" aria-label={filterLabels[openFilter]}>
+        <div className="rb-filter-options-heading"><span>{filterLabels[openFilter]}</span><button type="button" className="rb-filter-close" onClick={()=>closeFilter(true)} aria-label="Закрыть фильтр"><Icon name="close" size={17}/></button></div>
+        {recipeOptions[openFilter].map(option=><button type="button" className="rb-filter-option" key={option.value} aria-pressed={filters[openFilter]===option.value} onClick={()=>{setFilters(previous=>({...previous,[openFilter]:option.value}));setLimit(24);closeFilter(true)}}><span>{option.label}</span><span className="rb-filter-option-check" aria-hidden="true">{filters[openFilter]===option.value?'✓':''}</span></button>)}
+      </div>}
+      {(filters.calories!=='all'||filters.composition!=='all')&&<button type="button" className="rb-filter-reset" onClick={()=>{setOpenFilter(null);setFilters(defaultFilters);setLimit(24)}}>Сбросить</button>}
       {filters.composition==='without'&&<p>По базовому составу. Проверяй этикетки готовых продуктов и сыров.</p>}
     </div>
     <div className="rb-results-heading"><h2>{category==='all'?(query.trim()?'Результаты':'Все рецепты'):categories.find(c=>c.id===category)?.title}</h2><span>{results.length} {results.length%100>=11&&results.length%100<=14?'блюд':results.length%10===1?'блюдо':results.length%10>=2&&results.length%10<=4?'блюда':'блюд'}</span></div>

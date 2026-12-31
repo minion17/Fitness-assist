@@ -74,10 +74,24 @@
 .rb-directions-toggle[aria-expanded=true] .rb-directions-meta>svg{transform:rotate(180deg)}
 .rb-extra-filters{display:grid;gap:8px;margin:2px 0 1px}
 .rb-extra-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.rb-extra-fields label{position:relative;min-width:0;display:grid;gap:4px;color:var(--muted);font-size:11px}
-.rb-extra-fields label::after{content:'';position:absolute;right:14px;bottom:17px;width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);pointer-events:none}
-.rb-extra-fields select{width:100%;min-width:0;min-height:40px;appearance:none;-webkit-appearance:none;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font-family:inherit;font-size:12px;font-weight:600;line-height:1.2;padding:8px 32px 8px 11px;text-overflow:ellipsis}
+.rb-filter-field{min-width:0;display:grid;gap:6px}
+.rb-filter-caption{color:var(--muted);font-size:11px}
+.rb-filter-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;width:100%;min-height:44px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--text);font-family:inherit;font-weight:600;font-size:12px;line-height:1.3;padding:10px 13px;text-align:left;cursor:pointer}
+.rb-filter-trigger span{min-width:0;overflow-wrap:anywhere}
+.rb-filter-trigger>.chev{flex:none;color:var(--muted);transition:transform .18s ease}
+.rb-filter-trigger[aria-expanded=true]{border-color:color-mix(in srgb,var(--accent) 65%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--card))}
+.rb-filter-trigger[aria-expanded=true]>.chev{transform:rotate(180deg);color:var(--accent-text)}
+.rb-filter-options{display:grid;gap:2px;background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 6%,transparent),transparent 70%),var(--card);border-radius:16px;padding:9px 12px;border:1px solid var(--line);animation:rb-filter-reveal .18s ease-out}
+.rb-filter-options-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px 3px;color:var(--muted);font-size:11px;font-weight:650;letter-spacing:.02em}
+.rb-filter-close{background:none;border:0;color:var(--muted);width:34px;height:34px;display:grid;place-items:center;border-radius:9px;cursor:pointer}
+.rb-filter-option{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;gap:12px;min-height:44px;padding:10px 11px;border:0;border-radius:10px;background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer}
+.rb-filter-option[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--accent-text);font-weight:750}
+.rb-filter-option-check{display:grid;place-items:center;flex:none;width:23px;height:23px;border-radius:8px;font-size:17px;font-weight:800;color:var(--accent-text)}
+.rb-filter-option[aria-pressed=true] .rb-filter-option-check{background:color-mix(in srgb,var(--accent) 15%,transparent)}
+@media(hover:hover){.rb-filter-option:hover,.rb-filter-close:hover{background:var(--card-2)}}
+@keyframes rb-filter-reveal{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.rb-filter-options{animation:none}.rb-filter-trigger>.chev{transition:none}}
 @media(max-width:360px){.rb-extra-fields{grid-template-columns:1fr}}
-.rb-extra-fields select:focus-visible,.rb-filter-reset:focus-visible{outline:2px solid var(--accent)}
+.rb-filter-trigger:focus-visible,.rb-filter-option:focus-visible,.rb-filter-close:focus-visible,.rb-filter-reset:focus-visible{outline:2px solid var(--accent)}
 .rb-extra-filters p{font-size:11px;color:var(--muted);margin:0}
 .rb-filter-reset{justify-self:start;min-height:32px;border:0;background:none;color:var(--accent-text);padding:3px 0;font-size:12px}

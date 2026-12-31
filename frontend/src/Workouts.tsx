@@ -416,6 +416,10 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
           : <p className="sub">Демо-режим: чтобы записывать тренировки, открой приложение из Telegram.</p>}
       </section>}
 
+      {program.goal!=='nextly_adaptive_v1'&&<><button type="button" className="starter-personal workout-personal-entry" aria-label="Моя персональная программа" disabled={goalGate.checking} aria-busy={goalGate.checking} onClick={checkContextGoal}>
+        <span className="starter-personal-icon"><Icon name="target" size={25}/></span>
+        <span className="starter-personal-copy"><span className="starter-pro">ПЕРСОНАЛЬНЫЙ ПЛАН <b>PRO</b></span><strong>Моя <em>персональная программа</em></strong><small>{goalGate.checking?'Проверяем доступ…':'Задать цель · план под тебя'}</small></span><span className="workout-personal-go" aria-hidden="true"><Chevron dir="right"/></span>
+      </button>{(goalGate.error||goalProfileError)&&<p className="error" role="alert">{goalGate.error||goalProfileError}</p>}</>}
       {academy}
       <CoachEntry onOpen={()=>setCoachOpen(true)}/>
       </>}

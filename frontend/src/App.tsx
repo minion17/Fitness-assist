@@ -16,7 +16,7 @@ import { mobileWarmAllowed } from './mobilePerf'
 import MascotSettings, { Mascot } from './Mascot'
 import { plural } from './plural'
 import { nameStyle } from './nameStyle'
-import { avatarChoice, readAvatarPick, readMascotSkin } from './mascotSkins'
+import { avatarChoice, readAvatarPick } from './mascotSkins'
 import BodyFigure from './BodyFigure'
 import { BodySex, targetAvatar } from './bodyShape'
 import { known, syncCatalog } from './catalog'
@@ -26,7 +26,6 @@ import Home, { type FoodIntent, type Water, type WeekDay } from './Home'
 import Reminders from './Reminders'
 import { primeFasting, type FastingStatus } from './Fasting'
 import Confetti from './Confetti'
-import FirstSteps from './FirstSteps'
 import Quests, { type QuestWeek } from './Quests'
 import Faq, { FaqEntry } from './Faq'
 import Habits, { habitReceipt, overlayHabitChecks, type Habit, type HabitReceipt } from './Habits'
@@ -39,7 +38,7 @@ import FeedbackCard from './Feedback'
 import EnergyCard from './Energy'
 import IntakeSheet from './Intake'
 import './Settings.css'
-import NextlyPro, { ProSettingsEntry } from './NextlyPro'
+import NextlyPro, { SubscriptionSettingsEntry } from './NextlyPro'
 import ReportCard from './Report'
 import { CoachAccess, CoachClients } from './Coach'
 import { canStory, shareStory } from './story'
@@ -309,14 +308,11 @@ function Profile({ synced, progress, data, onEdit, onData, top, share, faq, help
   if(sequenceOpen)return <NexSequence onBack={()=>setSequenceOpen(false)}/>
   if(shopOpen&&economy)return <EconomyShop state={economy} onChanged={onEconomyChanged} onBack={()=>setShopOpen(false)}/>
   if (shopOpen) return <Suspense fallback={<Skeletons rows={3} />}><Shop name={name} onChanged={() => onShopChanged?.()} onBack={() => setShopOpen(false)} /></Suspense>
-  if (mascotSettings) return <MascotSettings onClose={() => setMascotSettings(false)} />
+  if (mascotSettings) return <MascotSettings onClose={() => setMascotSettings(false)} backLabel="Профиль" />
   if (settings) return (
     <>
       <div className="card-head settings-heading"><h1>Настройки</h1><button className="link" onClick={() => morph(() => setSettings(false))}>← Профиль</button></div>
-      <ProSettingsEntry onOpen={()=>setProOpen(true)}/>
-      <button className="card profile-mascot-entry" aria-label="Настроить NEX" onClick={() => setMascotSettings(true)}>
-        <img src={readMascotSkin().src} alt="" /><span><b>NEX</b><small>Образ, эмоции и аватарка</small></span><Chevron dir="right" />
-      </button>
+      <SubscriptionSettingsEntry canEdit={canEdit} onOpen={()=>setProOpen(true)}/>
       {share}
       {canEdit && <Reminders />}
       <ThemeCard t={theme} />
@@ -339,7 +335,7 @@ function Profile({ synced, progress, data, onEdit, onData, top, share, faq, help
             {tgUser?.username && <div className="sub profile-meta">@{tgUser.username}</div>}
             {synced && <div className="sub">{synced}</div>}
           </div>
-          <div className="profile-nex"><Mascot emotion="happy" /></div>
+          <div className="profile-nex profile-nex-settings"><Mascot emotion="happy" action={{label:"Настроить NEX",onClick:()=>setMascotSettings(true)}}/><span className="profile-nex-edit" aria-hidden="true"><Icon name="settings" size={14}/></span></div>
         </div>
         <LevelCard p={progress} onShop={canEdit&&!economy ? () => { setShopOpen(true); window.scrollTo(0, 0) } : undefined} />
         {awards.length > 0 && (
@@ -1047,12 +1043,7 @@ function NextlyApp() {
             weight={canEdit && <QuickWeight measurements={measurements} onSave={saveMeasurement} goal={me?.target_weight_kg} />}
             repeat={canEdit && !usual ? repeatOffer() : null}
             usual={canEdit && usual ? { meal: MEALS[usual.meal_type], title: usual.title, kcal: usual.kcal, run: () => logUsual(usual).catch(() => flash('Не записалось. Попробуй ещё раз')) } : null}
-            intro={canEdit && <><HomeScreenOffer />{economy&&<EconomyPanel compact state={economy} onChanged={economyChanged} onShop={()=>go("profile")}/>}{invites && invites.teams + invites.challenges + invites.duels > 0 && (
-              <button className="card invite-card" onClick={() => { setInvites(null); setProgressView('friends'); go('progress') }}>
-                <b>Друзья ждут ответа</b>
-                <span className="sub">{[invites.teams && `в команду: ${invites.teams}`, invites.challenges && `в челлендж: ${invites.challenges}`, invites.duels && `на дуэль: ${invites.duels}`].filter(Boolean).join(', ')}</span>
-              </button>)}
-              <FirstSteps steps={[
+            firstSteps={canEdit ? [
               { key: 'meal', title: 'Запиши первый приём пищи', hint: aiEnabled ? 'Можно просто сфотографировать тарелку' : 'Найди продукт или блюдо в поиске',
                 done: unlocked('first_meal') || foodDay.items.length > 0, action: () => { go('food'); setFoodIntent(aiEnabled ? 'photo' : 'search') } },
               { key: 'water', title: 'Отметь стакан воды', hint: 'Нажми — добавим 250 мл',
@@ -1061,7 +1052,13 @@ function NextlyApp() {
                 done: programId !== null, action: () => go('workouts') },
               { key: 'workout', title: 'Проведи первую тренировку', hint: 'Отмечай подходы прямо во время занятия',
                 done: unlocked('first_workout') || logs.some((l) => l.completed_at), action: () => go('workouts') },
-            ]} /></>} />
+            ] : []}
+            intro={canEdit && <><HomeScreenOffer />{economy&&<EconomyPanel compact state={economy} onChanged={economyChanged} onShop={()=>go("profile")}/>}{invites && invites.teams + invites.challenges + invites.duels > 0 && (
+              <button className="card invite-card" onClick={() => { setInvites(null); setProgressView('friends'); go('progress') }}>
+                <b>Друзья ждут ответа</b>
+                <span className="sub">{[invites.teams && `в команду: ${invites.teams}`, invites.challenges && `в челлендж: ${invites.challenges}`, invites.duels && `на дуэль: ${invites.duels}`].filter(Boolean).join(', ')}</span>
+              </button>)}
+            </>} />
         )}
         {tab === 'food' && <Food day={foodDate ? pastDay ?? { date: foodDate, items: [], totals: { kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0 } } : foodDay}
           academy={academyEntry("Как понимать этикетки?","Осознанное питание · Академия NEX","nutrition",undefined,true)} date={foodDate || localDay()} onDate={openDay} queued={queued} legacyQueued={canEdit&&hasUnownedQueue()} pastIncomplete={!!foodDate&&pastUnavailable} rejected={canEdit?rejectedFood():[]} onDismissRejected={dismissRejectedFood} onMove={moveFood} onCopyToday={copyToToday} targets={me?.targets} canEdit={canEdit} healthConsent={consent?.health} profile={me} onAdd={addFood} onDelete={deleteFood} onGrams={changeGrams} aiEnabled={aiEnabled} onAiDone={aiMealDone} intent={foodIntent} onCopy={copyMeal} onLogSet={logSet} onSaved={flash} onLogBatch={logBatch} onPlanLogged={refreshJournal} />}

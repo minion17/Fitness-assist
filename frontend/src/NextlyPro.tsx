@@ -23,11 +23,22 @@ const planned: Feature[] = [
   { icon: 'star', title: 'Эксклюзивное оформление', copy: 'Новые облики NEX, анимации и оформление.' },
 ]
 
-export function ProSettingsEntry({ onOpen }: { onOpen: () => void }) {
-  return <button type="button" className="card nextly-pro-entry" aria-label="NEXTLY PRO" onClick={onOpen}>
-    <span className="nextly-pro-entry-emblem"><img src={nex} alt="" /><span aria-hidden="true"><Icon name="sparkles" size={14}/></span></span>
-    <span className="nextly-pro-entry-copy"><b>NEXTLY <em>PRO</em></b><small>Тренировки и питание под тебя</small></span><Chevron dir="right"/>
-  </button>
+// Settings is not a sales page. A compact access-management route appears only
+// for a confirmed subscriber (or a failed status check, so access is never stranded).
+export function SubscriptionSettingsEntry({canEdit,onOpen}:{canEdit:boolean;onOpen:()=>void}) {
+ const owner=accountOwner()
+ const [status,setStatus]=useState<{owner:number|null;show:boolean}|null>(null)
+ useEffect(()=>{
+   let stale=false
+   if(!canEdit||owner===null)return
+   void api<Subscription>('/api/subscription').then(value=>{
+     if(stale||accountOwner()!==owner)return
+     setStatus({owner,show:typeof value?.active!=='boolean'||value.active})
+   }).catch(()=>{if(!stale&&accountOwner()===owner)setStatus({owner,show:true})})
+   return ()=>{stale=true}
+ },[owner,canEdit])
+ if(!canEdit||owner===null||status?.owner!==owner||!status.show)return null
+ return <button type="button" className="subscription-settings-entry" onClick={onOpen} aria-label="Управление подпиской"><Icon name="wallet" size={19}/><span>Управление подпиской</span><Chevron dir="right"/></button>
 }
 
 function ProPillars() {

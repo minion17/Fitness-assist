@@ -73,3 +73,9 @@
 .nextly-pro-art img{width:clamp(142px,43vw,205px);height:clamp(142px,43vw,205px)}
 [data-theme=light] .comparison-mark.pro .icon{filter:none}
 @media (max-width:360px){.nextly-pro-compare{padding:13px 9px 9px}.comparison-free b,.comparison-paid b{font-size:17px}.comparison-free small,.comparison-paid small{font-size:7px}.comparison-feature{gap:4px}.comparison-feature>span{font-size:10px}.comparison-feature>.icon{width:14px;height:14px}.nextly-pro-hero-body{min-height:214px}.nextly-pro-art img{width:135px;height:135px}.nextly-pro-art .pro-orbit-art{width:180px}}
+
+/* Neutral management rather than a second promotional card in Settings. */
+.subscription-settings-entry{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:9px 3px;border:0;border-bottom:1px solid var(--line);color:var(--text);background:none;text-align:left;font:650 14px/1.3 var(--font);cursor:pointer}
+.subscription-settings-entry>.icon{color:var(--accent-text);flex:none}
+.subscription-settings-entry>.chev{margin-left:auto;color:var(--muted)}
+.subscription-settings-entry:focus-visible{outline:2px solid var(--accent-text);outline-offset:3px;border-radius:8px}

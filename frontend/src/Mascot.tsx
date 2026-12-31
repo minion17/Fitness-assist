@@ -64,14 +64,14 @@ export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, decorat
   </Tag>
 }
 
-export default function MascotSettings({ onClose }: { onClose: () => void }) {
+export default function MascotSettings({ onClose,backLabel="Настройки" }: { onClose: () => void;backLabel?:string }) {
   useBack(onClose)
   const [skin, setSkin] = useState(readMascotSkin)
   const [emotion, setEmotion] = useState<MascotEmotion | undefined>()
   const [pick, setPick] = useState(readAvatarPick)
   const choose = (id: string | null) => { saveAvatarPick(id); setPick(id) }
   return <>
-    <div className="card-head"><h1>NEX</h1><button className="link" onClick={onClose}>← Настройки</button></div>
+    <div className="card-head"><h1>NEX</h1><button className="link" onClick={onClose}>← {backLabel}</button></div>
     <section className="card mascot-settings-preview" aria-label="Предпросмотр маскота">
       <Mascot skin={skin} emotion={emotion} />
       <h2>{skin.name}</h2>

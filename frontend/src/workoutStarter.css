@@ -39,3 +39,14 @@
 .starter-tool>strong { font:750 clamp(15px,4vw,18px)/1.2 var(--font-display); letter-spacing:-.02em; }
 .workout-starter button:focus-visible { outline:2px solid var(--accent-text); outline-offset:3px; }
 @media(max-width:360px) { .workout-starter { gap:15px; } .starter-hero { min-height:164px; padding:16px 13px; } .starter-hero-copy { max-width:68%; } .starter-hero-nex { right:2%; width:34%; } .starter-hero-copy>strong { font-size:26px; } .starter-kicker { font-size:9px; } .starter-personal { gap:9px; padding:12px; } }
+
+/* A single contextual entry for an existing ready program, never a repeat
+   promo for users already following a personal adaptive plan. */
+.workout-personal-entry{min-height:80px;border:1px solid var(--line);grid-template-columns:44px minmax(0,1fr) 26px;gap:10px;padding:12px}
+.workout-personal-entry .starter-pro{display:flex;align-items:center;gap:5px;font-size:9px;letter-spacing:.07em}
+.workout-personal-entry .starter-pro b{font-size:9px;font-weight:800;color:var(--accent-text)}
+.workout-personal-entry .starter-personal-copy>strong{font-size:clamp(14px,4.4vw,19px);line-height:1.2}
+.workout-personal-entry .starter-personal-copy small{font-size:11px;color:var(--muted);line-height:1.3}
+.workout-personal-go{display:grid;place-items:center;width:26px;height:26px;border-radius:9px;background:var(--primary-bg);color:var(--primary-fg)}
+.workout-personal-go .chev{width:13px;height:13px}
+.workout-personal-entry:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px}

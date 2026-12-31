@@ -215,3 +215,12 @@ test('a ready program with no personal goal opens the contextual subscription di
  fireEvent.click(screen.getByRole('button',{name:'Назад к программе'}))
  expect(within(screen.getByRole('dialog',{name:'О программе'})).getByRole('button',{name:/Задать цель/})).toBeTruthy()
 })
+
+test('a selected ready program has a contextual personal-plan entry and returns from PRO',async()=>{
+ const p=makeProgram(1,'PPL','intermediate')
+ render(<Workouts programs={[p]} logs={[]} programId={1} onSelectProgram={vi.fn()} canEdit={false} onChanged={()=>{}}/>)
+ fireEvent.click(screen.getByRole('button',{name:'Моя персональная программа'}))
+ expect(await screen.findByRole('region',{name:'Подписка NEXTLY PRO'})).toBeTruthy()
+ fireEvent.click(screen.getByRole('button',{name:'Назад к программе'}))
+ expect(screen.getByRole('button',{name:'Моя персональная программа'})).toBeTruthy()
+})

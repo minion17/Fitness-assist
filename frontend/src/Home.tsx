@@ -1,4 +1,5 @@
 import SpeechOutline from './SpeechOutline'
+import {FirstStepsHeading,type Step} from './FirstSteps'
 import { plural } from './plural'
 // Daily overview with compact food and workout summaries.
 import Checkin from './Checkin'
@@ -180,6 +181,7 @@ export default function Home(props: {
   onWater: (delta: number) => void
   tTip?: string | null
   onCheckin?:()=>void
+  firstSteps?:Step[]
   intro?: React.ReactNode
   academy?: React.ReactNode
   academyRecovery?: React.ReactNode
@@ -300,7 +302,7 @@ export default function Home(props: {
       </section>
 
       <section className="card day-menu" aria-label="Прогресс дня" aria-busy={props.loading}>
-        <div className="day-menu-head"><h2>Прогресс <em>дня</em></h2></div>
+        <FirstStepsHeading steps={props.firstSteps}/>
         <DayMenuRow label="Питание" icon="utensils" value={props.loading ? '…' : <><b>{fmt(shownKcal)}</b> / {fmt(goal)} ккал</>} ratio={props.loading ? 0 : foodRatio} over={!props.loading && foodRatio > 1.1} onClick={props.onNutrition}>
           {props.canEdit && <button className="day-menu-quick-add day-menu-food-add" aria-label="Добавить продукты" onClick={() => props.onFood('search')}><span aria-hidden="true">+</span></button>}
         </DayMenuRow>

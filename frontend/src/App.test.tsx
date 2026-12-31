@@ -139,17 +139,17 @@ test('guests can view all 18 lightweight awards with PNG fallback and open origi
   sessionStorage.removeItem('setly-progress-part')
 })
 
-test('settings opens the PRO overview and returns without changing access', async () => {
+test('NEX customization opens from the actual profile character without a duplicate settings promo', async () => {
   window.scrollTo = () => {}
   render(<App />)
   fireEvent.click(screen.getByRole('button', { name: 'Профиль' }))
+  const mascot=screen.getByRole('button',{name:'Настроить NEX'})
+  expect(mascot.closest('.profile-nex')).toBeTruthy()
+  fireEvent.click(mascot)
+  expect(screen.getByRole('heading',{name:'NEX'})).toBeTruthy()
+  fireEvent.click(screen.getByRole('button',{name:'← Профиль'}))
   fireEvent.click(screen.getByRole('button', { name: /Настройки/ }))
-  fireEvent.click(screen.getByRole('button', { name: 'NEXTLY PRO' }))
-  expect(screen.getByRole('heading', { name: 'NEXTLY PRO' })).toBeTruthy()
-  expect(screen.getByRole('heading', { name: 'Персональная программа' })).toBeTruthy()
-  expect(screen.getByRole('heading', { name: 'Персональный рацион' })).toBeTruthy()
-  expect(screen.getByText('В планах')).toBeTruthy()
-  expect(screen.getByRole('button', { name: 'Оформление пока недоступно' }).hasAttribute('disabled')).toBe(true)
-  fireEvent.click(screen.getByRole('button', { name: 'Назад в настройки' }))
   expect(screen.getByRole('heading', { name: 'Настройки' })).toBeTruthy()
+  expect(screen.queryByRole('button',{name:'NEXTLY PRO'})).toBeNull()
+  expect(screen.queryByRole('button',{name:'Настроить NEX'})).toBeNull()
 })

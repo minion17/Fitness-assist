@@ -1,43 +1,91 @@
-.economy-panel,.economy-shop{--economy-accent:var(--accent,#a98bff);margin:14px 0}
-.economy-panel{padding:18px;border-radius:26px;background:linear-gradient(145deg,color-mix(in srgb,var(--economy-accent) 9%,transparent),transparent 75%),var(--card,#20232a);box-shadow:0 12px 35px #0001}
-.economy-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;overflow:hidden;padding:18px 0 14px}
-.economy-banner small{font-weight:750;letter-spacing:.11em;font-size:10px;color:var(--economy-accent)}
-.economy-banner h1,.economy-banner h2{font-size:clamp(23px,6.6vw,35px);line-height:1.04;letter-spacing:-.045em;margin:8px 0}
-.economy-banner em,.economy-panel h3 em{color:var(--economy-accent)}
-.economy-banner p{font-size:13px;margin:6px 0;color:var(--muted)}
-.economy-gem{display:grid;place-items:center;flex:none;width:67px;height:67px;border-radius:24px;color:var(--economy-accent);background:radial-gradient(circle,color-mix(in srgb,var(--economy-accent) 24%,transparent),transparent 70%);transform:rotate(-8deg)}
-.economy-gem svg{width:53px;height:53px;filter:drop-shadow(0 0 9px color-mix(in srgb,var(--economy-accent) 55%,transparent))}
-.economy-balance{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0;padding:14px 0;border-top:1px solid color-mix(in srgb,currentColor 10%,transparent)}
-.economy-balance>div+div{border-left:1px solid color-mix(in srgb,currentColor 10%,transparent);padding-left:16px}
-.economy-balance small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
-.economy-balance svg{width:24px;height:24px;color:var(--economy-accent);vertical-align:baseline}
-.economy-number{font-size:32px;font-weight:850;font-style:italic;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.economy-number i{font-size:17px;font-weight:600;color:var(--muted);font-style:normal}
-.economy-meter{background:color-mix(in srgb,currentColor 10%,transparent);border-radius:8px;height:6px;overflow:hidden}
-.economy-meter i{display:block;height:100%;border-radius:inherit;background:var(--economy-accent);transition:width .4s}
-.economy-pending{margin-top:9px;font-size:11px;display:flex;justify-content:space-between;gap:12px;color:var(--muted)}
-.economy-panel h3{margin:18px 0 4px;font-size:20px}
-.economy-domains>div{display:grid;grid-template-columns:20px 1fr auto;align-items:center;gap:9px;padding:10px 0;font-size:13px;border-bottom:1px solid color-mix(in srgb,currentColor 7%,transparent)}
-.economy-domains b{font-size:12px;color:var(--economy-accent)}
-.economy-tick{display:grid;place-items:center;border-radius:7px;background:color-mix(in srgb,currentColor 8%,transparent);height:20px;color:var(--muted)}
-.economy-tick.done{background:color-mix(in srgb,var(--economy-accent) 18%,transparent);color:var(--economy-accent)}
-.economy-note{font-size:11px;color:var(--muted);line-height:1.55;margin:13px 0}
-.economy-cta,.economy-secondary{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;border-radius:15px;padding:13px 16px;font-weight:700;font-size:14px;margin-top:14px}
-.economy-cta{background:var(--economy-accent);color:var(--primary-fg,#15141a)}
-.economy-secondary{color:var(--economy-accent);background:color-mix(in srgb,var(--economy-accent) 10%,transparent);justify-content:center}
-.economy-tabs{display:grid;grid-template-columns:1fr 1fr;padding:5px;border-radius:16px;background:color-mix(in srgb,currentColor 6%,transparent);gap:4px;margin:14px 0}
-.economy-tabs button{border:0;background:transparent;color:inherit;padding:12px;font-weight:700;border-radius:12px}
-.economy-tabs button[aria-pressed=true]{background:color-mix(in srgb,var(--economy-accent) 17%,transparent);color:var(--economy-accent)}
-.economy-catalog{display:grid;grid-template-columns:1fr 1fr;gap:11px}
-.economy-item{background:color-mix(in srgb,currentColor 4%,transparent);border-radius:19px;padding:12px;min-width:0}
-.economy-item h3{font-size:13px;margin:10px 0;min-height:32px}
-.economy-swatch{display:grid;place-items:center;text-align:center;border-radius:12px;height:78px;background:linear-gradient(145deg,#28283b,#161c24);color:#fff;font-size:17px;letter-spacing:-.03em}
-.economy-item button{width:100%;padding:10px;border:0;border-radius:11px;background:color-mix(in srgb,var(--economy-accent) 14%,transparent);color:var(--economy-accent);font-weight:750;font-size:13px}
-.economy-item button:disabled{opacity:.72}
+/* Matte editorial reward surfaces use the same current-theme ink as the rest of NEXTLY. */
+.economy-panel,.economy-shop,.economy-compact{--economy-accent:var(--accent-text,var(--accent,#a98bff));--economy-line:var(--line);--gem-shadow:0 14px 15px #05071453}
+.economy-panel,.economy-shop{margin:14px 0}
+.economy-panel{background:var(--card);border-radius:22px;overflow:hidden;box-shadow:0 8px 28px #0001;border:1px solid var(--line)}
+.diamond-gem{display:inline-block;object-fit:contain;vertical-align:middle;flex:none;max-width:100%}
+.economy-banner{position:relative;display:grid;grid-template-columns:minmax(0,1fr) clamp(88px,29vw,146px);align-items:center;min-height:194px;gap:5px;padding:21px 17px 18px;overflow:hidden;isolation:isolate;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 14%,#222630),#151923 72%);color:#f5f7fc;--economy-poster-accent:var(--accent);border-radius:20px}
+.economy-panel .economy-banner{border-radius:20px 20px 0 0}
+.economy-banner::before{content:"";position:absolute;z-index:-1;inset:0;background:repeating-linear-gradient(122deg,transparent 0 42px,#faffff09 42px 43px,transparent 43px 86px);mask-image:linear-gradient(90deg,transparent 10%,black)}
+.economy-banner-copy{min-width:0;z-index:2}
+.economy-banner small{font-weight:750;letter-spacing:.12em;font-size:9px;color:var(--economy-poster-accent)}
+.economy-banner h1,.economy-banner h2{font:850 clamp(25px,7.1vw,37px)/1.04 var(--font-display,var(--font));letter-spacing:-.055em;margin:9px 0 13px;color:inherit}
+.economy-banner h1 em,.economy-banner h2 em{display:block;color:var(--economy-poster-accent);font-style:italic}
+.economy-banner p{font-size:11px;margin:8px 0 0;color:#c3cbd7;line-height:1.35}
+.economy-hero-number{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0}
+.economy-hero-number strong{font:850 clamp(30px,9vw,45px)/.96 var(--font-display,var(--font));font-variant-numeric:tabular-nums;font-style:italic;letter-spacing:-.055em;overflow-wrap:anywhere}
+.economy-hero-number span{font-size:11px;color:#e0e6ef;line-height:1.35}
+.economy-gem{width:100%;aspect-ratio:1;position:relative;display:grid;place-items:center;z-index:1;transform:translate(0,3px);isolation:isolate}
+.economy-gem img{width:100%;height:auto;filter:drop-shadow(var(--gem-shadow));transform:rotate(-10deg) scale(.91)}
+.economy-orbit{position:absolute;width:92%;aspect-ratio:1;border:1px solid #ecf2ff20;border-radius:50%;transform:rotate(-18deg);z-index:-1}
+.economy-orbit::before,.economy-orbit::after{content:"";position:absolute;inset:9%;border:1px solid #ecf2ff14;border-radius:50%}
+.economy-orbit::after{inset:30% 3%;transform:rotate(20deg)}
+.economy-gem-flare{position:absolute;right:5%;top:8%;color:#f8fcff;font-size:17px;line-height:1;text-shadow:none}
+.economy-panel-body{padding:17px;min-width:0}
+.economy-stat-head{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin:0 0 12px}
+.economy-stat-head small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.economy-number{font:850 31px/1 var(--font-display,var(--font));font-style:italic;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.economy-number i{margin-left:3px;font:600 12px/1 var(--font);color:var(--muted)}
+.economy-domains-count{font-size:11px;color:var(--muted);font-weight:600;text-align:right}
+.economy-meter{background:var(--ring-track);border-radius:8px;height:6px;overflow:hidden}
+.economy-meter i{display:block;height:100%;border-radius:inherit;background:var(--accent);transition:width .4s}
+.economy-pending{margin:13px 0 0;color:var(--muted);font-size:12px;display:grid;gap:13px}
+.economy-pending-caption{display:flex;align-items:center;gap:8px;line-height:1.4}
+.economy-pending-caption b{color:var(--text);font-weight:800}
+.economy-window{padding-top:12px;border-top:1px solid var(--line)}
+.economy-window>div:first-child{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.economy-window strong{font-size:13px;color:var(--text);font-variant-numeric:tabular-nums}
+.economy-window-segments{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-top:8px}
+.economy-window-segments i{height:4px;border-radius:3px;background:var(--ring-track)}
+.economy-window-segments i[data-done=true]{background:var(--accent)}
+.economy-panel h3{margin:23px 0 5px;font:800 21px/1.2 var(--font-display,var(--font));letter-spacing:-.04em}
+.economy-panel h3 em{color:var(--economy-accent)}
+.economy-domains>div{display:grid;grid-template-columns:31px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 0;font-size:13px;border-bottom:1px solid var(--line);min-height:50px}
+.economy-domains b{font-size:12px;font-weight:760;color:var(--muted);white-space:nowrap}
+.economy-domains .is-done b{color:var(--economy-accent)}
+.economy-tick{display:grid;place-items:center;border-radius:10px;background:var(--card-2);height:31px;color:var(--muted)}
+.economy-tick.done{background:color-mix(in srgb,var(--accent) 13%,var(--card-2));color:var(--economy-accent)}
+.economy-note{font-size:11px;color:var(--muted);line-height:1.5;margin:13px 0}
+.economy-cta,.economy-secondary{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;border-radius:13px;padding:12px 14px;font-weight:750;font-size:13px;margin-top:11px;min-height:44px;gap:10px;text-align:center}
+.economy-cta{background:var(--primary-bg,var(--accent));color:var(--primary-fg,#15141a)}
+.economy-cta>span{font-size:20px;line-height:1}
+.economy-secondary{color:var(--economy-accent);background:var(--card-2);justify-content:center;border:1px solid var(--line)}
+.economy-shop-pending{display:flex;align-items:center;gap:10px;padding:13px 2px;border-bottom:1px solid var(--line);color:var(--muted);font-size:12px}
+.economy-shop-pending strong{margin-left:auto;color:var(--text);font-size:17px;white-space:nowrap}
+.economy-tabs{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:12px;background:var(--card-2);gap:4px;margin:14px 0 4px}
+.economy-tabs button{border:0;background:transparent;color:var(--muted);padding:10px;font-weight:700;border-radius:9px;min-height:44px}
+.economy-tabs button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 12%,var(--card));color:var(--economy-accent)}
+.economy-catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.economy-item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:9px;min-width:0;display:flex;flex-direction:column}
+.economy-item h3{font-size:13px;margin:9px 2px 8px;min-height:32px;line-height:1.3}
+.economy-swatch{display:grid;place-items:center;text-align:center;border-radius:11px;height:82px;background:linear-gradient(145deg,#28283b,#161c24);color:#fff;font-size:17px;letter-spacing:-.03em}
+.economy-item button{width:100%;display:flex;justify-content:center;align-items:center;gap:6px;padding:9px 5px;border:0;border-radius:10px;background:var(--card-2);color:var(--text);font-weight:750;font-size:13px;min-height:44px;margin-top:auto}
+.economy-item button strong{font-size:15px;font-variant-numeric:tabular-nums}
+.economy-item button:disabled{opacity:.6}
 .economy-shop>.link{align-self:flex-start;min-height:44px}
-.economy-item button{min-height:44px}
-.economy-cta,.economy-secondary{min-height:44px}
-[data-theme=light] .economy-cta{color:#fff}
+.economy-error{color:var(--warn);font-size:13px}
+.economy-compact{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:17px;padding:12px 13px;min-height:82px;color:var(--text)}
+.economy-compact-level{min-width:0}
+.economy-compact-level>div:first-child{display:flex;align-items:baseline;justify-content:space-between;gap:5px;margin-bottom:6px;flex-wrap:wrap}
+.economy-compact-level b{font-size:13px;font-weight:800;white-space:nowrap}
+.economy-compact-level span,.economy-compact small{font-size:10px;color:var(--muted);font-weight:550}
+.economy-compact small{display:block;margin-bottom:5px}
+.economy-compact .economy-meter{height:4px}
+.economy-compact-gems{display:flex;align-items:center;gap:6px;border-left:1px solid var(--line);padding-left:11px;min-width:0}
+.economy-compact-gems .diamond-gem{width:32px;height:32px}
+.economy-compact-gems strong{display:block;font:850 21px/1 var(--font-display,var(--font));font-style:italic;font-variant-numeric:tabular-nums}
+.economy-compact-gems div span{color:var(--muted);font-size:10px;display:block;margin-top:3px}
+.economy-entry-arrow{font-size:16px;color:var(--economy-accent);padding-left:2px}
+.economy-panel button:focus-visible,.economy-shop button:focus-visible,.economy-compact:focus-visible{outline:2px solid var(--economy-accent);outline-offset:3px}
+[data-theme=light] .economy-banner{background:linear-gradient(142deg,color-mix(in srgb,var(--accent) 7%,#fff),#e6ebf3 85%);color:#17202c;--economy-poster-accent:var(--accent-text);--gem-shadow:0 9px 9px #15253c26}
+[data-theme=light] .economy-banner::before{background:repeating-linear-gradient(122deg,transparent 0 42px,#263c5b0a 42px 43px,transparent 43px 86px)}
+[data-theme=light] .economy-banner p,[data-theme=light] .economy-hero-number span{color:#47566a}
+[data-theme=light] .economy-orbit{border-color:#6c819a31}
+[data-theme=light] .economy-orbit::before,[data-theme=light] .economy-orbit::after{border-color:#6c819a22}
+[data-theme=light] .economy-gem-flare{color:#6586ac}
+[data-theme=light] .economy-meter i,[data-theme=light] .economy-window-segments i[data-done=true]{background:var(--accent-text)}
+@media(max-width:350px){.economy-banner{padding:18px 13px;grid-template-columns:minmax(0,1fr) 86px;min-height:178px}.economy-banner small{font-size:8px}.economy-banner h1,.economy-banner h2{font-size:25px}.economy-hero-number{gap:6px}.economy-panel-body{padding:14px}.economy-compact{padding:11px;gap:8px}.economy-compact-gems{padding-left:9px;gap:4px}.economy-compact-gems .diamond-gem{width:27px;height:27px}.economy-entry-arrow{display:none}.economy-domains>div{gap:8px;font-size:12px}.economy-swatch{height:75px}}
+@media(prefers-reduced-motion:reduce){.economy-meter i{transition:none}}
+
 html[data-economy-theme=violet_theme]{--panel-gradient:linear-gradient(135deg,#8969ce1c,transparent 70%)}
 html[data-economy-theme=gold_theme]{--panel-gradient:linear-gradient(135deg,#d1a1531c,transparent 70%)}
 .economy-error{color:#e77b78;font-size:13px}
@@ -50,18 +98,6 @@ html[data-economy-theme=violet_theme] body{background-image:radial-gradient(elli
 html[data-economy-theme=gold_theme] body{background-image:radial-gradient(ellipse at 50% 0%,#d1a15339,transparent 58%)}
 @media (prefers-reduced-motion:reduce){.economy-meter i{transition:none}}
 
-/* One compact line on Home: the NEX daily dashboard keeps the primary visual role. */
-.economy-compact{--economy-accent:var(--accent-text,var(--accent,#a98bff));width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;background:var(--panel-gradient),var(--card);border-radius:18px;padding:13px 15px;min-height:84px;box-shadow:0 6px 18px #0001}
-.economy-compact-level{min-width:0}
-.economy-compact-level>div:first-child{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:8px;flex-wrap:wrap}
-.economy-compact-level b{font-size:14px;font-weight:800;white-space:nowrap}
-.economy-compact-level span,.economy-compact small{font-size:11px;color:var(--muted);font-weight:550}
-.economy-compact small{display:block;margin-top:6px}
-.economy-compact-gems{display:grid;grid-template-columns:21px auto;grid-template-rows:auto auto;align-items:center;gap:2px 6px;border-left:1px solid var(--line);padding-left:12px}
-.economy-compact-gems svg{width:21px;height:21px;color:var(--economy-accent)}
-.economy-compact-gems strong{font-size:20px;font-style:italic;line-height:1;font-weight:850;font-variant-numeric:tabular-nums}
-.economy-compact-gems span{grid-column:1/-1;color:var(--muted);font-size:11px;text-align:right}
-.economy-tabs button{min-height:44px}
 html[data-economy-active] .economy-swatch .style-neon{--s1:#7dffd0;--s2:#9edbff}
 html[data-economy-active] .economy-swatch .style-flame{--s1:#ffe0a2;--s2:#ff927e}
 html[data-economy-active] .economy-swatch .style-aurora{--s1:#e5c4ff;--s2:#83ffff}

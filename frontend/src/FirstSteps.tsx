@@ -1,6 +1,7 @@
 // Home, for newcomers: four first actions, each one tap away. Gone when all are done; "Свернуть" keeps a one-line bar to reopen it.
 import { useState } from 'react'
 import { Chevron } from './ui'
+import {Icon} from './icons'
 
 export type Step = { key: string; title: string; hint: string; done: boolean; action: () => void }
 const HIDDEN = 'fa.firstStepsHidden' // "1" = collapsed to the one-line bar
@@ -35,6 +36,15 @@ export default function FirstSteps({ steps }: { steps: Step[] }) {
         <span className="sub">{done} из {steps.length}</span>
       </div>
       <div className="bar"><i style={{ width: `${(done / steps.length) * 100}%` }} /></div>
+      <FirstStepList steps={steps} />
+      <button className="link first-steps-hide" onClick={() => collapse(true)}>Свернуть</button>
+    </section>
+  )
+}
+
+function FirstStepList({steps}:{steps:Step[]}){
+ const next=steps.find(s=>!s.done)
+ return (
       <ol className="first-steps-list">
         {steps.map((s) => (
           <li key={s.key} className={s.done ? 'done' : s === next ? 'next' : ''}>
@@ -46,7 +56,21 @@ export default function FirstSteps({ steps }: { steps: Step[] }) {
           </li>
         ))}
       </ol>
-      <button className="link first-steps-hide" onClick={() => collapse(true)}>Свернуть</button>
-    </section>
-  )
+ )
+}
+/** The existing first actions live under one compact control in the day's progress, never above the dashboard. */
+export function FirstStepsHeading({steps=[]}:{steps?:Step[]}){
+ const [open,setOpen]=useState(false)
+ const done=steps.filter(s=>s.done).length
+ const visible=steps.length>done
+ return <>
+  <div className="day-menu-head day-menu-head-with-steps"><h2>Прогресс <em>дня</em></h2>
+   {visible&&<button className="first-steps-trigger" type="button" aria-expanded={open} aria-controls="home-first-steps" aria-label={`Первые шаги: ${done} из ${steps.length}`} title="Первые шаги" onClick={()=>setOpen(v=>!v)}><Icon name="check" size={21}/><span>{done}/{steps.length}</span><Chevron dir={open?'down':'right'}/></button>}
+  </div>
+  {visible&&open&&<div className="first-steps-inline" id="home-first-steps">
+    <div className="first-steps-inline-head"><h3>Первые шаги</h3><small>{done} из {steps.length}</small></div>
+    <div className="bar"><i style={{width:(done/steps.length)*100+'%'}}/></div>
+    <FirstStepList steps={steps}/>
+  </div>}
+ </>
 }

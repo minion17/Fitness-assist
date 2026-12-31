@@ -217,3 +217,25 @@ test('NEXT sleeps at 23:00, changes the message overnight, then wakes without re
  expect(screen.getByRole('heading',{level:1}).textContent).toBe('Уже 3 дня в ударном режиме')
  expect(screen.getByRole('img',{name:'Некс'}).className).not.toBe('nex-nap')
 })
+
+test('first steps have a compact icon inside daily progress and retain the real action callbacks',()=>{
+  const waterAction=vi.fn(), other=vi.fn()
+  const props={name:'Тест',level:1,streak:0,day:{date:'',items:[],totals:{kcal:0,protein_g:0,fat_g:0,carbs_g:0}},logs:[],water:{ml:0,goal_ml:2000},aiEnabled:false,canEdit:true,onFood:other,onNutrition:other,onWorkouts:other,onWater:other}
+  const steps=[{key:'water',title:'Отметь стакан воды',hint:'Нажми — добавим 250 мл',done:false,action:waterAction},{key:'meal',title:'Запиши первый приём пищи',hint:'Поиск',done:true,action:other}]
+  const {rerender}=render(<Home {...props} firstSteps={steps}/>)
+  const region=screen.getByRole('region',{name:'Прогресс дня'})
+  const trigger=within(region).getByRole('button',{name:'Первые шаги: 1 из 2'})
+  expect(trigger.getAttribute('aria-expanded')).toBe('false')
+  expect(screen.queryByRole('button',{name:'Отметь стакан воды'})).toBeNull()
+  fireEvent.click(trigger)
+  expect(trigger.getAttribute('aria-expanded')).toBe('true')
+  const action=within(region).getByRole('button',{name:'Отметь стакан воды'})
+  fireEvent.click(action)
+  expect(waterAction).toHaveBeenCalledTimes(1)
+  expect((within(region).getByRole('button',{name:'Запиши первый приём пищи — сделано'}) as HTMLButtonElement).disabled).toBe(true)
+  fireEvent.click(trigger)
+  expect(screen.queryByRole('button',{name:'Отметь стакан воды'})).toBeNull()
+  rerender(<Home {...props} firstSteps={steps.map(s=>({...s,done:true}))}/>)
+  expect(within(region).queryByRole('button',{name:/Первые шаги:/})).toBeNull()
+  expect(within(region).getByRole('heading',{name:'Прогресс дня'})).toBeTruthy()
+})

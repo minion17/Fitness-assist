@@ -182,6 +182,7 @@ export default function Home(props: {
   onCheckin?:()=>void
   intro?: React.ReactNode
   academy?: React.ReactNode
+  academyRecovery?: React.ReactNode
   quests?: React.ReactNode
   onHabits?: () => void
   habitsDone?: [number, number] // done, total: they count in the day's ring
@@ -316,6 +317,7 @@ export default function Home(props: {
       </section>
 
       {props.canEdit && !props.loading && <Checkin onChanged={props.onCheckin}/>}
+      {props.academyRecovery}
       {props.academy}
       {props.canEdit && !props.loading && props.tTip && <TestosteroneTip text={props.tTip} />}
       {props.canEdit && !props.loading && <Fasting home refresh={day.totals.kcal} />}

@@ -1044,6 +1044,7 @@ function NextlyApp() {
             onFood={(i) => { go('food'); setFoodIntent(i) }} onNutrition={() => go('food')} onWorkouts={() => go('workouts')} onWater={changeWater}
             quests={canEdit && !economy && quests && <Quests week={quests} />}
             academy={academyEntry("Академия NEX","Пойми, как работает твоё тело")}
+            academyRecovery={academyEntry("Как правильно восстанавливаться?","Баланс · Академия NEX","recovery","recovery.balance",true)}
             onHabits={canEdit ? () => { setHabitsOpen(true); window.scrollTo(0, 0) } : undefined} habitsDone={[habits.filter((h) => h.done).length, habits.length]} habits={habits}
             weight={canEdit && <QuickWeight measurements={measurements} onSave={saveMeasurement} goal={me?.target_weight_kg} />}
             repeat={canEdit && !usual ? repeatOffer() : null}
@@ -1069,6 +1070,8 @@ function NextlyApp() {
         {tab === 'workouts' && (
           <Suspense fallback={<Skeletons rows={3} />}>
           <BodySex value={me?.sex ?? 'male'}><Workouts programs={programs} logs={logs} programId={programId} onSelectProgram={selectProgram} recommended={recommended}
+            academy={academyEntry("Как выбрать рабочий вес?","Разумная нагрузка · Академия NEX","training","training.effort",true)}
+            academyRecovery={academyEntry("Как понять готовность мышц?","Баланс · Академия NEX","recovery","recovery.signals",true)}
             canEdit={canEdit} profile={me} onChanged={workoutChanged} onProgramsChange={setPrograms} onRecord={(t) => { celebrate(t); refreshJournal().catch(() => {}) }}
             openAdaptiveOnEntry={openAdaptiveFromProfile}
             openProgramsOnEntry={openProgramsFromProfile}

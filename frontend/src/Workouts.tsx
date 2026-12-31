@@ -96,7 +96,9 @@ function ExerciseThumbnail({ name, index }: { name: string; index: number }) {
   </span>
 }
 
-export default function Workouts({ programs, logs, programId, onSelectProgram, canEdit, onChanged, recommended = null, onProgramsChange, onRecord, profile = null, onMinimize, openAdaptiveOnEntry, openProgramsOnEntry, onAdaptiveEntryClose, onTrainingIntake }: {
+export default function Workouts({ programs, logs, programId, onSelectProgram, canEdit, onChanged, recommended = null, onProgramsChange, onRecord, profile = null, onMinimize, openAdaptiveOnEntry, openProgramsOnEntry, onAdaptiveEntryClose, onTrainingIntake, academy, academyRecovery }: {
+  academy?: React.ReactNode
+  academyRecovery?: React.ReactNode
   openAdaptiveOnEntry?: 'profile' | 'onboarding' | null
   openProgramsOnEntry?: boolean
   onAdaptiveEntryClose?: (returnToProfile:boolean) => void
@@ -351,6 +353,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
         <span className="starter-personal-icon"><Icon name="target" size={28}/></span>
         <span className="starter-personal-copy"><span className="starter-pro">NEXTLY PRO</span><strong>Персональная <em>программа</em></strong></span><Chevron dir="right"/>
       </button>}
+      {academy}
       <section className="starter-tools" aria-label="Самостоятельные тренировки">
         <h2>Тренируйся <em>по-своему</em></h2>
         <button className="starter-tool" type="button" onClick={()=>setLibrary('build')}><span className="starter-tool-icon"><Icon name="dumbbell" size={23}/></span><strong>Собрать тренировку</strong><Chevron dir="right"/></button>
@@ -360,7 +363,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   }
   const next = nextDay(program, logs)
   const finishedCycle = program.cycle?.next_day_id === null
-  if(extraView==='readiness'&&canEdit)return <MuscleReadiness upcoming={finishedCycle?[]:dayMuscles(next).primary} onBack={()=>{setExtraView(null);window.scrollTo(0,0)}}/>
+  if(extraView==='readiness'&&canEdit)return <><MuscleReadiness upcoming={finishedCycle?[]:dayMuscles(next).primary} onBack={()=>{setExtraView(null);window.scrollTo(0,0)}}/>{academyRecovery}</>
   if(extraView==='days'&&canEdit&&!finishedCycle&&program.days.length>1)return <ProgramDays title={programLabel(program).replace(/^Мой план · /,'')} days={program.days} nextId={next.id} onBack={()=>{setExtraView(null);window.scrollTo(0,0)}} onStart={day=>morph(()=>{setExtraView(null);setCoachOpen(false);setSession(day)})}/>
   return (
     <>
@@ -413,6 +416,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
           : <p className="sub">Демо-режим: чтобы записывать тренировки, открой приложение из Telegram.</p>}
       </section>}
 
+      {academy}
       <CoachEntry onOpen={()=>setCoachOpen(true)}/>
       </>}
       {builderError && <p className="error" role="alert">{builderError}</p>}

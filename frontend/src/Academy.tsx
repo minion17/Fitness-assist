@@ -54,6 +54,7 @@ function FeedbackList({feedback}:{feedback:Feedback[]}) {return <section classNa
   <span className="academy-feedback-status">{f.correct?'✓ Верно':'↺ Нужно повторить'}</span><h3>{f.prompt}</h3>{!f.correct&&<p><b>Правильно:</b> {f.correct_choice}</p>}<p>{f.explanation}</p>
  </div>)}</section>}
 function msg(e:unknown){return e instanceof Error?e.message:'Не удалось связаться с сервером.'}
+function dateLabel(value:string|null){if(!value)return '';const [y,m,d]=value.split('-');return d&&m&&y?d+'.'+m+'.'+y.slice(-2):value}
 
 export default function Academy(props:Props){
  const {entryCourse,entryLesson,onBack,onEconomyChanged,onApply}=props
@@ -126,7 +127,7 @@ export default function Academy(props:Props){
    {state&&page==='catalog'&&<>
     <div className="academy-hero"><div><span className="academy-eyebrow">ТВОЙ НАСТАВНИК</span><h2>Понимай<br/><em>своё тело.</em></h2><p>Знания, которые работают за пределами приложения.</p></div><Nex/></div>
     <div className="academy-overview"><div><span className="academy-eyebrow">КУРСЫ ОСВОЕНЫ</span><div className="academy-stat"><b>{state.completed_count}</b><span> / {state.courses.length}</span></div></div><button className="academy-badge-link" onClick={()=>changePage('collection')}><BookIcon/><span>Мои знаки</span> ↗</button></div>
-    <button className="academy-primary" onClick={continueCourse}>Продолжить обучение <span aria-hidden="true">→</span></button>
+    <button className="academy-primary" onClick={continueCourse}>{state.all_badges?'Моя коллекция':'Продолжить обучение'} <span aria-hidden="true">→</span></button>
     <h2 className="academy-section-title">Три направления</h2>
     <div className="academy-courses">{state.courses.map((c,i)=><button type="button" className="academy-course" onClick={()=>chooseCourse(c.id)} key={c.id}><div className="academy-course-icon"><CourseIcon id={c.id}/></div><div className="academy-course-copy"><small>{String(i+1).padStart(2,'0')} / {c.short}</small><strong>{c.title}</strong><p>{c.description}</p><Segments course={c}/></div><span className="academy-course-count">{c.mastered_count}/{c.lessons.length} <span aria-hidden="true">›</span></span></button>)}</div>
     {state.due.length>0&&<section className="academy-review-list"><h2>Освежить знания</h2><p>Без срока и штрафов · {state.due.length} доступно</p>{state.due.map(l=><button type="button" key={l.id} onClick={()=>loadLesson(l.id,true,l.mode)} disabled={busy}>{l.title} <span aria-hidden="true">›</span></button>)}</section>}
@@ -162,7 +163,7 @@ export default function Academy(props:Props){
    </>}
    {state&&page==='collection'&&<>
     <div className="academy-hero"><div><span className="academy-eyebrow">ЛИЧНАЯ КОЛЛЕКЦИЯ</span><h2>Твои <em>знания.</em></h2><p>Знаки за освоенные навыки, а не за время в приложении.</p></div><Nex pose={state.completed_count?'celebrate':'thinking'}/></div>
-    {state.courses.map(c=><div className={'academy-badge '+(c.badge_earned?'earned':'')} key={c.id}><span className="academy-course-icon"><CourseIcon id={c.id}/></span><div><h3>{c.badge}</h3><span>{c.badge_earned?'Освоено · '+c.completed_on:'После сдачи курса'}</span></div><b>{c.badge_earned?'✓':'—'}</b></div>)}
+    {state.courses.map(c=><div className={'academy-badge '+(c.badge_earned?'earned':'')} key={c.id}><span className="academy-course-icon"><CourseIcon id={c.id}/></span><div><h3>{c.badge}</h3><span>{c.badge_earned?'Освоено · '+dateLabel(c.completed_on):'После сдачи курса'}</span></div><b>{c.badge_earned?'✓':'—'}</b></div>)}
     <div className="academy-badge"><span className="academy-course-icon"><BookIcon/></span><div><h3>Академия NEX: основы</h3><span>{state.all_badges?'Все три курса освоены':'Откроется после трёх курсов'}</span></div><b>{state.all_badges?'✓':'—'}</b></div>
     <p className="academy-foot">Это коллекционные знаки, а не медицинская или профессиональная квалификация. Они не публикуются автоматически.</p>
     <button className="academy-primary" onClick={()=>changePage('catalog')}>К Академии →</button>

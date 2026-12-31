@@ -272,3 +272,16 @@ test('идея блюда использует фото только для ре
   fireEvent.click(exact)
   await waitFor(()=>expect(log).toHaveBeenCalledWith(meal,[{product_id:101,name:'Паста с тунцом в томатном соусе',amount_g:200}]))
 })
+
+test('персональный рацион выделен машущим NEX, книга рецептов остаётся спокойным коротким переходом',async()=>{
+  vi.mocked(api).mockResolvedValue(null as never)
+  render(<Food day={{date:'',items:[],totals:{kcal:0,protein_g:0,fat_g:0,carbs_g:0}}} canEdit={false} onAdd={vi.fn()} onDelete={vi.fn()}/>)
+  const plan=screen.getByRole('button',{name:/Подбор рациона/})
+  expect(plan.querySelector('.nutrition-plan-nex img')?.getAttribute('src')).toMatch(/\/images\/nex\/white\/happy-still\.webp/)
+  expect(plan.querySelector('.nutrition-plan-nex img')?.getAttribute('alt')).toBe('')
+  expect(plan.querySelector('.nutrition-plan-nex')?.getAttribute('aria-hidden')).toBe('true')
+  const book=screen.getByRole('button',{name:/Книга рецептов/})
+  expect(book.querySelector('.rb-entry-kicker')).toBeNull()
+  expect(book.querySelector('br')).toBeNull()
+  expect(book.querySelector('img')).toBeNull()
+})

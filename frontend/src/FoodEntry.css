@@ -1,0 +1,104 @@
+/* A compact, intentional hierarchy: a personal plan is the one large CTA.
+   The cookbook is a quieter utility. These rules only affect the nutrition diary. */
+.nutrition-library {
+  gap: 8px;
+}
+.nutrition-library > .card.meal-plan-entry.nutrition-plan-entry {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  grid-template-columns: minmax(0, 1fr) 83px;
+  gap: 6px;
+  padding: 9px 12px;
+  min-height: 92px;
+  border-radius: 16px;
+  border-color: color-mix(in srgb, var(--accent) 54%, var(--line));
+  background: linear-gradient(117deg, color-mix(in srgb, var(--accent) 16%, var(--card)) 0%, var(--card) 64%, color-mix(in srgb, var(--accent) 18%, var(--card)) 100%);
+}
+.nutrition-library > .card.nutrition-plan-entry.is-saved {
+  border-color: color-mix(in srgb, var(--accent) 22%, var(--line));
+  background: var(--card);
+}
+.nutrition-library .nutrition-plan-entry .meal-plan-text {
+  position: relative; z-index: 1; gap: 3px; align-content: center;
+}
+.nutrition-library .nutrition-plan-entry .nutrition-library-eyebrow {
+  line-height: 1; letter-spacing: .06em;
+}
+.nutrition-library .nutrition-plan-entry .nutrition-pro-tag {
+  margin: 0; padding: 3px 5px;
+  border: 0; border-radius: 4px;
+  color: var(--accent-text);
+  background: color-mix(in srgb, var(--accent) 17%, var(--card));
+  font-size: 9px; letter-spacing: .095em;
+}
+.nutrition-library .nutrition-plan-entry strong {
+  font-size: clamp(16px, 4.5vw, 19px); line-height: 1.13;
+}
+.nutrition-library .nutrition-plan-entry strong em {
+  color: var(--accent-text); font-style: italic;
+}
+.nutrition-library .nutrition-plan-entry .nutrition-plan-cta {
+  display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 650;
+  color: var(--accent-text); line-height: 1.25;
+}
+.nutrition-library .nutrition-plan-entry .nutrition-library-action {
+  flex: 0 0 auto; width: 18px; height: 18px;
+  border-radius: 0; background: transparent; color: inherit;
+}
+.nutrition-library .nutrition-plan-entry .nutrition-library-action .chev {
+  width: 12px; height: 12px;
+}
+.nutrition-library .nutrition-plan-nex {
+  position: relative; display: grid; place-items: center; align-self: stretch;
+  min-width: 0; min-height: 0; height: 72px; align-self: center;
+}
+.nutrition-library .nutrition-plan-nex::before {
+  content: ''; position: absolute; z-index: -1; inset: 5px 0; border-radius: 50%;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--accent) 25%, transparent), transparent 70%);
+}
+.nutrition-library .nutrition-plan-nex img {
+  width: 100%; height: auto; max-height: 83px;
+  object-fit: contain; display: block;
+  filter: drop-shadow(0 4px 7px #0003);
+}
+/* One restrained acknowledgement of the wave; no permanent looping or animation on reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .nutrition-library .is-pro-entry .nutrition-plan-nex img {
+    transform-origin: 50% 75%;
+    animation: nutrition-nex-greet 900ms 180ms 1 ease-in-out both;
+  }
+}
+@keyframes nutrition-nex-greet {
+  0%, 100% { transform: rotate(0); }
+  30% { transform: rotate(-5deg); }
+  67% { transform: rotate(4deg); }
+}
+.nutrition-library > .card.rb-entry.nutrition-book-entry {
+  grid-template-columns: 36px minmax(0, 1fr) 19px;
+  gap: 9px; padding: 8px 12px; min-height: 58px;
+  border-radius: 13px; border-color: var(--line); background: var(--card);
+  box-shadow: none;
+}
+.nutrition-library .nutrition-book-entry .rb-entry-art {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--card-2));
+}
+.nutrition-library .nutrition-book-entry .rb-entry-copy { gap: 2px; min-width: 0; }
+.nutrition-library .nutrition-book-entry strong { font-size: 16px; line-height: 1.16; }
+.nutrition-library .nutrition-book-entry small { font-size: 10px; line-height: 1.25; }
+.nutrition-library .nutrition-book-entry .nutrition-library-action {
+  width: 19px; height: 24px; background: transparent; color: var(--muted);
+}
+[data-theme=light] .nutrition-library > .card.meal-plan-entry.nutrition-plan-entry {
+  background: linear-gradient(112deg, color-mix(in srgb, var(--accent) 10%, var(--card)), var(--card) 65%, color-mix(in srgb, var(--accent) 9%, var(--card)));
+}
+[data-theme=light] .nutrition-library > .card.nutrition-plan-entry.is-saved { background: var(--card); }
+[data-theme=light] .nutrition-library .nutrition-plan-entry .nutrition-library-action { background: transparent; color: inherit; }
+[data-theme=light] .nutrition-library .nutrition-plan-nex::before { background: none; }
+@media (max-width: 360px) {
+  .nutrition-library > .card.meal-plan-entry.nutrition-plan-entry { grid-template-columns: minmax(0, 1fr) 68px; padding: 9px 10px; gap: 4px; min-height: 92px; }
+  .nutrition-library > .card.rb-entry.nutrition-book-entry { grid-template-columns: 32px minmax(0, 1fr) 17px; padding: 8px 10px; gap: 8px; }
+  .nutrition-library .nutrition-book-entry .rb-entry-art { width: 32px; height: 32px; }
+  .nutrition-library .nutrition-book-entry .nutrition-library-action { width: 17px; }
+}

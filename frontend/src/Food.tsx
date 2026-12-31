@@ -3,6 +3,8 @@ import { Fragment, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useS
 import { Offline } from './NexNote'
 import './RecipeBook.css'
 import './NutritionPolish.css'
+import './FoodEntry.css'
+import { nexFile } from './mascotSkins'
 import './food-date.css'
 import './foodAddPoster.css'
 import Fasting from './Fasting'
@@ -605,8 +607,22 @@ export default function Food({ day, date = today(), onDate, queued = 0, legacyQu
         {extrasOpen && <div id="nutrition-extras"><Fasting protein={targets?.protein} refresh={day.items.length} /></div>}
       </div>}
       <div className="nutrition-library" aria-label="Рацион и рецепты">
-        <button className="card meal-plan-entry nutrition-plan-entry" onClick={()=>void openPlanner()} disabled={openingPlan||goalGate.checking} aria-busy={openingPlan||goalGate.checking}><span className="meal-plan-icon" aria-hidden="true"><Icon name="utensils" size={26}/></span><span className="meal-plan-text"><span className="nutrition-library-eyebrow">{todayPlan ? 'Твоё меню' : 'Подбор рациона'}{!todayPlan&&<b className="nutrition-pro-tag">PRO</b>}</span><strong>Мой персональный рацион</strong><small>{openingPlan||goalGate.checking?'Открываем…':todayPlan?'Весь рацион · блюда и покупки':'Задать цель · меню под тебя'}</small></span><span className="nutrition-library-action" aria-hidden="true"><Chevron dir="right"/></span></button>
-        <button className="card meal-plan-entry rb-entry nutrition-book-entry" onClick={() => {openingPlanIntent.current++;goalGate.close();setOpeningPlan(false);setAskNex(false);setRecipeBook(true)}}><span className="rb-entry-art meal-plan-icon" aria-hidden="true"><Icon name="cookbook" size={30}/></span><span className="rb-entry-copy"><span className="rb-entry-kicker">NEX · КУХНЯ</span><strong>Книга <em>рецептов</em></strong><small>Завтраки, обеды, ужины<br/>Фото, ингредиенты и КБЖУ</small></span><span className="nutrition-library-action" aria-hidden="true"><Chevron dir="right"/></span></button>
+        <button className={`card meal-plan-entry nutrition-plan-entry ${todayPlan ? 'is-saved' : 'is-pro-entry'}`} onClick={()=>void openPlanner()} disabled={openingPlan||goalGate.checking} aria-busy={openingPlan||goalGate.checking}
+          aria-label={todayPlan ? 'Мой персональный рацион: Весь рацион · блюда и покупки' : 'Подбор рациона PRO: Мой персональный рацион. Задать цель · меню под тебя'}>
+          <span className="meal-plan-text">
+            <span className="nutrition-library-eyebrow">{todayPlan ? 'Твоё меню' : <b className="nutrition-pro-tag">NEXTLY PRO</b>}</span>
+            <strong>Мой персональный <em>рацион</em></strong>
+            <small className="nutrition-plan-cta">{openingPlan||goalGate.checking?'Открываем…':todayPlan?'Весь рацион · блюда и покупки':'Задать цель · меню под тебя'}<span className="nutrition-library-action" aria-hidden="true"><Chevron dir="right"/></span></small>
+          </span>
+          <span className="nutrition-plan-nex" aria-hidden="true">
+            <img src={nexFile('white/happy-still')} alt="" width={96} height={96} loading="lazy" decoding="async"/>
+          </span>
+        </button>
+        <button className="card meal-plan-entry rb-entry nutrition-book-entry" onClick={() => {openingPlanIntent.current++;goalGate.close();setOpeningPlan(false);setAskNex(false);setRecipeBook(true)}}>
+          <span className="rb-entry-art meal-plan-icon" aria-hidden="true"><Icon name="cookbook" size={22}/></span>
+          <span className="rb-entry-copy"><strong>Книга рецептов</strong><small>Завтраки, обеды, ужины · Фото, ингредиенты и КБЖУ</small></span>
+          <span className="nutrition-library-action" aria-hidden="true"><Chevron dir="right"/></span>
+        </button>
       </div>
       {!canEdit && <p className="sub">Демо-режим: чтобы вести дневник, открой приложение из Telegram.</p>}
       {planMenu && todayPlan && <Sheet title={planMenu.name} onClose={() => setPlanMenu(null)}>

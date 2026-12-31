@@ -4,8 +4,9 @@ import { useBack } from './back'
 import { mascotImage, readMascotSkin } from './mascotSkins'
 import type { EconomyState } from './Economy'
 import './academy.css'
+import {accountOwner} from './accountCache'
+import {preferredMode,saveMode,getResume,saveResume,clearResume,restoreDraft,writeDraft,clearDraft,type Mode} from './academyResume'
 
-type Mode='standard'|'gentle'
 type Option={id:string;text:string}
 type Question={id:string;prompt:string;options:Option[];safety_critical:boolean}
 type Outline={id:string;title:string;mastered:boolean;review_due:boolean}
@@ -58,34 +59,47 @@ function dateLabel(value:string|null){if(!value)return '';const [y,m,d]=value.sp
 
 export default function Academy(props:Props){
  const {entryCourse,entryLesson,onBack,onEconomyChanged,onApply}=props
- const [state,setState]=useState<State|null>(null),[page,setPage]=useState<Page>(entryCourse?'course':'catalog'),[courseId,setCourseId]=useState(entryCourse??''),[mode,setMode]=useState<Mode>('standard')
+ const [owner]=useState(accountOwner)
+ const mounted=useRef(true)
+ const current=()=>mounted.current&&accountOwner()===owner
+ const [state,setState]=useState<State|null>(null),[page,setPage]=useState<Page>(entryCourse?'course':'catalog'),[courseId,setCourseId]=useState(entryCourse??''),[mode,setMode]=useState<Mode>(()=>preferredMode(entryCourse??'',owner))
  const [lesson,setLesson]=useState<Lesson|null>(null),[attempt,setAttempt]=useState<Attempt|null>(null),[answers,setAnswers]=useState<Record<string,string>>({}),[verdict,setVerdict]=useState<Verdict|null>(null),[review,setReview]=useState(false)
  const [error,setError]=useState(''),[busy,setBusy]=useState(false),[loadKey,reload]=useState(0)
  const frame=useRef<HTMLElement|null>(null),heading=useRef<HTMLHeadingElement|null>(null),origin=useRef<Document['activeElement']>(null)
  const course=state?.courses.find(c=>c.id===courseId)
- const loadLesson=async(id:string,isReview=false,selected:Mode=mode)=>{
+ const loadLesson=async(id:string,isReview=false,selected:Mode=mode,resumePractice=false)=>{
+  if(!current())return
   setBusy(true);setError('');setAnswers({});setVerdict(null)
   try {
    const l=await api<Lesson>('/api/academy/lessons/'+encodeURIComponent(id)+'?mode='+selected)
+   if(!current())return
    if(!l)throw Error('Для урока нужно подключение к серверу')
-   setLesson(l);setMode(selected);setCourseId(l.course_id);setReview(isReview);setPage(isReview?'practice':'lesson')
-  }catch(e){setError(msg(e))}finally{setBusy(false)}
+   const sc={kind:isReview?'review' as const:'practice' as const,version:l.version,courseId:l.course_id,mode:l.mode,id:l.id}
+   const practice=isReview||resumePractice
+   if(!isReview)saveResume(owner,{version:l.version,courseId:l.course_id,mode:l.mode,kind:practice?'practice':'lesson',id:l.id})
+   setLesson(l);setMode(l.mode);setCourseId(l.course_id);setReview(isReview)
+   setAnswers(practice?restoreDraft(owner,sc,isReview?l.review_questions:l.questions):{})
+   setPage(practice?'practice':'lesson')
+  }catch(e){if(current())setError(msg(e))}finally{if(current())setBusy(false)}
  }
  useEffect(()=>{
   let alive=true;setBusy(true);setError('')
   api<State>('/api/academy').then(s=>{
-   if(!alive)return
+   if(!alive||!current())return
    if(!s)throw Error('Нет связи с Академией')
    setState(s)
    if(entryCourse&&!s.courses.some(c=>c.id===entryCourse)){setCourseId('');setPage('catalog')}
-   if(entryLesson&&s.courses.some(c=>c.lessons.some(l=>l.id===entryLesson)))void loadLesson(entryLesson)
-  }).catch(e=>{if(alive)setError(msg(e))}).finally(()=>{if(alive)setBusy(false)})
+   if(entryLesson){const target=s.courses.find(c=>c.lessons.some(l=>l.id===entryLesson));if(target)void loadLesson(entryLesson,false,preferredMode(target.id,owner))}
+  }).catch(e=>{if(alive&&current())setError(msg(e))}).finally(()=>{if(alive&&current())setBusy(false)})
   return()=>{alive=false}
  },[loadKey,entryCourse,entryLesson])
  useEffect(()=>{
+  mounted.current=true
+  const retired=()=>{if(accountOwner()!==owner)onBack()}
+  window.addEventListener('nextly-account-retired',retired)
   origin.current=document.activeElement
   const old=document.body.style.overflow;document.body.style.overflow='hidden'
-  return()=>{document.body.style.overflow=old;if(origin.current instanceof HTMLElement)origin.current.focus()}
+  return()=>{mounted.current=false;window.removeEventListener('nextly-account-retired',retired);document.body.style.overflow=old;if(origin.current instanceof HTMLElement)origin.current.focus()}
  },[])
  useEffect(()=>{frame.current?.scrollTo?.(0,0);heading.current?.focus({preventScroll:true})},[page,courseId])
  const changePage=(p:Page)=>{setError('');setPage(p)}
@@ -96,28 +110,69 @@ export default function Academy(props:Props){
   else if(page==='practice'||page==='lesson-result')changePage(review?'catalog':'lesson')
  }
  useBack(back)
- const chooseCourse=(id:string)=>{setCourseId(id);setMode('standard');changePage('course')}
- const beginExam=async()=>{
-  if(!course?.exam_available)return
+ const chooseCourse=(id:string)=>{setCourseId(id);setMode(preferredMode(id,owner));changePage('course')}
+ const chooseMode=(value:Mode)=>{saveMode(value,owner);setMode(value)}
+ const beginExam=async(target=course,selected:Mode=mode)=>{
+  if(!target?.exam_available||!current())return
   setBusy(true);setError('');setAnswers({});setVerdict(null)
-  try{const x=await api<Attempt>('/api/academy/exams/start',postJson({course_id:course.id,mode}));if(!x)throw Error('Не удалось начать экзамен');setAttempt(x);setPage('exam')}catch(e){setError(msg(e))}finally{setBusy(false)}
+  try{
+   const x=await api<Attempt>('/api/academy/exams/start',postJson({course_id:target.id,mode:selected}))
+   if(!current())return
+   if(!x)throw Error('Не удалось начать экзамен')
+   const sc={kind:'exam' as const,version:x.version,courseId:x.course_id,mode:x.mode,id:x.attempt_id}
+   saveResume(owner,{...sc,kind:'exam'})
+   setCourseId(x.course_id);setMode(x.mode);setAttempt(x);setAnswers(restoreDraft(owner,sc,x.questions));setPage('exam')
+  }catch(e){if(current())setError(msg(e))}finally{if(current())setBusy(false)}
+ }
+ const startPractice=()=>{
+  if(!lesson||!current())return
+  const sc={kind:'practice' as const,version:lesson.version,courseId:lesson.course_id,mode:lesson.mode,id:lesson.id}
+  saveResume(owner,{...sc,kind:'practice'})
+  setAnswers(restoreDraft(owner,sc,lesson.questions));setVerdict(null);changePage('practice')
+ }
+ const draftScope=()=>page==='exam'&&attempt?{kind:'exam' as const,version:attempt.version,courseId:attempt.course_id,mode:attempt.mode,id:attempt.attempt_id}:lesson?{kind:review?'review' as const:'practice' as const,version:lesson.version,courseId:lesson.course_id,mode:lesson.mode,id:lesson.id}:null
+ const selectAnswers=(values:Record<string,string>)=>{
+  if(!current())return
+  const scope=draftScope()
+  const questions=page==='exam'?attempt?.questions:review?lesson?.review_questions:lesson?.questions
+  if(scope&&questions)writeDraft(owner,scope,questions,values)
+  setAnswers(values)
  }
  const submit=async(exam:boolean)=>{
-  if(busy)return
+  if(busy||!current())return
   const target=exam?attempt?.questions:review?lesson?.review_questions:lesson?.questions
   if(!target||target.some(q=>!answers[q.id]))return
   const url=exam?'/api/academy/exams/'+attempt!.attempt_id+'/submit':review?'/api/academy/reviews/'+lesson!.id+'/complete':'/api/academy/lessons/'+lesson!.id+'/practice'
   setBusy(true);setError('')
   try{
    const r=await api<Verdict>(url,postJson(exam?{answers}:{mode,answers}))
+   if(!current())return
    if(!r)throw Error('Нет подтверждения от сервера. Попробуй снова.')
+   const sc=draftScope();if(sc){clearDraft(owner,sc);if(r.passed&&!review)clearResume(owner,sc.version,sc.courseId,sc.id)}
    setState(r.state);setVerdict(r);if(r.economy)onEconomyChanged(r.economy);setPage(exam?'exam-result':'lesson-result')
-  }catch(e){setError(msg(e))}finally{setBusy(false)}
+  }catch(e){if(current())setError(msg(e))}finally{if(current())setBusy(false)}
  }
  const nextLesson=()=>{const next=course?.lessons.find(l=>!l.mastered);if(next)void loadLesson(next.id);else changePage('course')}
- const continueCourse=()=>{const c=state?.courses.find(t=>t.mastered_count>0&&!t.badge_earned)??state?.courses.find(t=>!t.badge_earned);if(c)chooseCourse(c.id);else changePage('collection')}
+ const continueCourse=()=>{
+  if(!state||!current())return
+  const pointer=getResume(owner,state.version)
+  const saved=state.courses.find(t=>t.id===pointer?.courseId&&!t.badge_earned)
+  const c=saved??state.courses.find(t=>t.mastered_count>0&&!t.badge_earned)??state.courses.find(t=>!t.badge_earned)
+  if(!c){changePage('collection');return}
+  const selected=preferredMode(c.id,owner)
+  const target=c.lessons.find(l=>l.id===pointer?.id&&!l.mastered)
+  if(saved&&pointer?.courseId===c.id&&pointer.mode===selected){
+   if(pointer.kind==='exam'&&c.exam_available){void beginExam(c,selected);return}
+   if(target){void loadLesson(target.id,false,selected,pointer.kind==='practice');return}
+  }
+  const unfinished=c.lessons.find(l=>!l.mastered)
+  if(unfinished)void loadLesson(unfinished.id,false,selected)
+  else if(c.exam_available)void beginExam(c,selected)
+  else chooseCourse(c.id)
+ }
  const activeQuestions=page==='exam'?attempt?.questions:review?lesson?.review_questions:lesson?.questions
  const title=page==='catalog'?'Академия NEX':page==='collection'?'Коллекция знаний':page==='course'?course?.title??'Курс':page==='exam'?'Итоговый экзамен':page==='exam-result'?'Результат экзамена':page==='lesson-result'?'Разбор ответов':review?'Повторение':lesson?.title??'Урок'
+ if(!current())return null
  return <section className="academy-overlay" role="dialog" aria-modal="true" aria-label="Академия NEX" ref={frame}>
   <div className="academy-shell">
    <header className="academy-top"><button className="academy-back" onClick={back} type="button" aria-label="Назад">‹ <span>Назад</span></button><span>NEXTLY / ACADEMY</span><button type="button" className="academy-close" aria-label="Выйти из Академии" onClick={onBack}>×</button></header>
@@ -136,22 +191,22 @@ export default function Academy(props:Props){
    {state&&course&&page==='course'&&<>
     <div className="academy-hero academy-course-hero"><div><span className="academy-eyebrow">БАЗОВЫЙ КУРС · БЕСПЛАТНО</span><h2>{course.title}</h2><p>{course.description}</p></div><Nex/></div>
     <div className="academy-progress"><span>{course.mastered_count} из {course.lessons.length} уроков</span><b>{course.badge_earned?'✓ Знак получен':'5 ◈ после экзамена'}</b><Segments course={course}/></div>
-    {course.id==='nutrition'&&<div className="academy-mode"><span className="academy-eyebrow">ВАРИАНТ УЧЁБЫ</span><div role="group" aria-label="Режим обучения"><button aria-pressed={mode==='standard'} onClick={()=>setMode('standard')}>С примерами калорий</button><button aria-pressed={mode==='gentle'} onClick={()=>setMode('gentle')}>Без подсчёта калорий</button></div><p>Оба варианта — один курс и одинаковая награда. Личные данные не нужны.</p></div>}
+    {course.id==='nutrition'&&<div className="academy-mode"><span className="academy-eyebrow">ВАРИАНТ УЧЁБЫ</span><div role="group" aria-label="Режим обучения"><button aria-pressed={mode==='standard'} onClick={()=>chooseMode('standard')}>С примерами калорий</button><button aria-pressed={mode==='gentle'} onClick={()=>chooseMode('gentle')}>Без подсчёта калорий</button></div><p>Оба варианта — один курс и одинаковая награда. Личные данные не нужны.</p></div>}
     <h2 className="academy-section-title">Уроки · 3–6 минут</h2>
     <div className="academy-lessons">{course.lessons.map((l,i)=><button key={l.id} type="button" disabled={busy} onClick={()=>loadLesson(l.id)}><span className={'academy-step'+(l.mastered?' done':'')}>{l.mastered?'✓':String(i+1).padStart(2,'0')}</span><span><b>{l.title}</b><small>{l.mastered?'Освоен · можно повторить':'Интерактивная практика'}</small></span><span aria-hidden="true">›</span></button>)}</div>
-    <div className="academy-exam-invite"><span className="academy-eyebrow">ФИНАЛ</span><h2>Итоговый экзамен</h2><p>5 вопросов. Для зачёта — минимум 4 правильных, включая все вопросы безопасности.</p><button className="academy-primary" disabled={busy||!course.exam_available} onClick={beginExam}>{course.badge_earned?'Пройти экзамен снова':'Начать экзамен'} <span aria-hidden="true">→</span></button>{!course.exam_available&&<small>Откроется после всех уроков</small>}</div>
+    <div className="academy-exam-invite"><span className="academy-eyebrow">ФИНАЛ</span><h2>Итоговый экзамен</h2><p>5 вопросов. Для зачёта — минимум 4 правильных, включая все вопросы безопасности.</p><button className="academy-primary" disabled={busy||!course.exam_available} onClick={()=>beginExam()}>{course.badge_earned?'Пройти экзамен снова':'Начать экзамен'} <span aria-hidden="true">→</span></button>{!course.exam_available&&<small>Откроется после всех уроков</small>}</div>
    </>}
    {lesson&&page==='lesson'&&<>
     <div className="academy-hero academy-lesson-hero"><div><span className="academy-eyebrow">УРОК · {course?.short}</span><h2>{lesson.title}</h2></div><Nex/></div>
     <div className="academy-speech"><Nex/><p>{lesson.scene}</p></div>
     <section className="academy-principles"><h2>Что важно понять</h2>{lesson.principle.map((p,i)=><div key={p}><span>{String(i+1).padStart(2,'0')}</span><p>{p}</p></div>)}</section>
     <Example key={lesson.id+lesson.mode} lesson={lesson}/>
-    <button className="academy-primary" onClick={()=>{setAnswers({});setVerdict(null);changePage('practice')}}>Начать практику <span aria-hidden="true">→</span></button>
+    <button className="academy-primary" onClick={startPractice}>Начать практику <span aria-hidden="true">→</span></button>
     {lesson.sources.length>0&&<details className="academy-sources"><summary>Основания урока</summary>{lesson.sources.map((link,i)=><a key={link} href={link} target="_blank" rel="noopener noreferrer">Источник {i+1} ↗</a>)}</details>}
    </>}
    {(page==='practice'||page==='exam')&&activeQuestions&&<>
     <div className="academy-task-head"><span className="academy-eyebrow">{page==='exam'?'ПРОВЕРКА ЗНАНИЙ':review?'ОСВЕЖИМ ЗНАНИЯ':'САМОСТОЯТЕЛЬНО'}</span><h2>{page==='exam'?'Готов к экзамену?':lesson?.title}</h2><p>Не торопись. Выбери один ответ на каждый вопрос.</p><div className="academy-quiz-progress"><span>{Object.keys(answers).length}/{activeQuestions.length} отвечено</span><div><i style={{width:100*Object.keys(answers).length/activeQuestions.length+'%'}}/></div></div></div>
-    <Quiz questions={activeQuestions} answers={answers} setAnswers={setAnswers}/>
+    <Quiz questions={activeQuestions} answers={answers} setAnswers={selectAnswers}/>
     <button className="academy-primary" disabled={busy||activeQuestions.some(q=>!answers[q.id])} onClick={()=>submit(page==='exam')}>{busy?'Проверяем…':page==='exam'?'Проверить экзамен':'Проверить ответы'} <span aria-hidden="true">→</span></button>
    </>}
    {verdict&&(page==='lesson-result'||page==='exam-result')&&<>
@@ -159,7 +214,7 @@ export default function Academy(props:Props){
     {page==='exam-result'&&verdict.passed&&<div className="academy-reward"><span aria-hidden="true">◈</span><div><b>{verdict.awarded?'+5 алмазов':'Знак уже получен'}</b><small>{verdict.awarded?'Доступны через два календарных дня':'Повторное обучение не начисляет алмазы'}</small><p>{course?.badge}</p></div></div>}
     {!verdict.passed&&page==='exam-result'&&verdict.safety_passed===false&&<p className="academy-note">Нужно верно решить все вопросы безопасности. Никаких штрафов — прочитай разбор и попробуй снова.</p>}
     <FeedbackList feedback={verdict.feedback}/>
-    {page==='exam-result'?<><button className="academy-primary" onClick={()=>verdict.passed?changePage('collection'):changePage('course')}>{verdict.passed?'Моя коллекция':'Вернуться к курсу'} →</button>{!verdict.passed&&<button className="academy-subtle" disabled={busy} onClick={beginExam}>Новая попытка</button>}</>:verdict.passed?<><button className="academy-primary" onClick={()=>review?changePage('catalog'):nextLesson()}>{review?'К урокам':'Продолжить обучение'} →</button>{onApply&&!review&&course&&<button className="academy-subtle" onClick={()=>onApply(course.target)}>Применить в приложении ↗</button>}</>:<button className="academy-primary" onClick={()=>{setAnswers({});changePage('practice')}}>Попробовать ещё раз →</button>}
+    {page==='exam-result'?<><button className="academy-primary" onClick={()=>verdict.passed?changePage('collection'):changePage('course')}>{verdict.passed?'Моя коллекция':'Вернуться к курсу'} →</button>{!verdict.passed&&<button className="academy-subtle" disabled={busy} onClick={()=>beginExam()}>Новая попытка</button>}</>:verdict.passed?<><button className="academy-primary" onClick={()=>review?changePage('catalog'):nextLesson()}>{review?'К урокам':'Продолжить обучение'} →</button>{onApply&&!review&&course&&<button className="academy-subtle" onClick={()=>onApply(course.target)}>Применить в приложении ↗</button>}</>:<button className="academy-primary" onClick={()=>{setAnswers({});changePage('practice')}}>Попробовать ещё раз →</button>}
    </>}
    {state&&page==='collection'&&<>
     <div className="academy-hero"><div><span className="academy-eyebrow">ЛИЧНАЯ КОЛЛЕКЦИЯ</span><h2>Твои <em>знания.</em></h2><p>Знаки за освоенные навыки, а не за время в приложении.</p></div><Nex pose={state.completed_count?'celebrate':'thinking'}/></div>

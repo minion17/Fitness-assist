@@ -1,10 +1,11 @@
 import {useId} from 'react'
 
-export type AcademyIcon='plate'|'heart'|'move'|'digest'|'protein'|'fat'|'carb'|'weight'|'moon'|'sun'|'repeat'|'clock'|'fuel'|'person'
+export type AcademyIcon='plate'|'heart'|'move'|'digest'|'protein'|'fat'|'carb'|'weight'|'moon'|'sun'|'repeat'|'clock'|'fuel'|'person'|'award-training'|'award-recovery'|'award-nutrition'|'award-academy'
 
 /** A small family of sculpted, theme-coloured emblems. Geometry is original,
  * with a shared light source, rim, and one restrained accent; no bitmap or emoji. */
 export default function AcademyEmblem({name}:{name:AcademyIcon}){
+ const award=name.startsWith('award-')
  const id=useId().replace(/[^a-zA-Z0-9_-]/g,'')
  const face='url(#a-face-'+id+')',edge='url(#a-edge-'+id+')'
  const stroke={stroke:'currentColor',strokeWidth:1.4,strokeLinejoin:'round' as const,strokeLinecap:'round' as const}
@@ -16,7 +17,22 @@ export default function AcademyEmblem({name}:{name:AcademyIcon}){
    <linearGradient id={'a-edge-'+id} x1="0%" y1="0%" x2="100%" y2="100%">
     <stop stopColor="color-mix(in srgb, currentColor 65%, white)"/><stop offset="1" stopColor="color-mix(in srgb, currentColor 45%, black)"/>
    </linearGradient>
+   {award&&<linearGradient id={'a-metal-'+id} x1="20%" y1="0%" x2="90%" y2="100%"><stop stopColor="#fff5d8"/><stop offset=".2" stopColor="#b6a36f"/><stop offset=".42" stopColor="#f4e3b1"/><stop offset=".68" stopColor="#705b36"/><stop offset="1" stopColor="#dac991"/></linearGradient>}
   </defs>
+  {award&&<g>
+   <path d="M22 44 14 62 25 57 32 63 35 46M42 44 50 62 39 57 32 63 29 46" fill={edge} stroke="#8c7c53" strokeWidth="1"/>
+   <path d="m32 3 10 5 11 2 3 11 6 11-6 10-3 11-11 2-10 5-10-5-11-2-3-11-6-10 6-11 3-11 11-2Z" fill={'url(#a-metal-'+id+')'} stroke="#605232" strokeWidth="1.2"/>
+   <circle cx="32" cy="31" r="23" fill={edge} stroke="#41391e" strokeWidth="1.3"/><circle cx="32" cy="30" r="20" fill={face} stroke="#fff4d1" strokeOpacity=".8" strokeWidth="1.4"/>
+   <circle cx="32" cy="30" r="16" stroke="#fff" strokeWidth=".7" strokeOpacity=".32" fill="none" strokeDasharray="1 3"/>
+   <path d="M15 22a19 19 0 0 1 17-11" stroke="#fff" strokeOpacity=".82" strokeWidth="1.8" strokeLinecap="round" fill="none"/>
+   <g stroke="#fff9e6" fill="none" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+    {name==='award-training'&&<><path d="M20 33l24-10M21 27l5 12m-9-10 5 12m16-24 5 12m1-14 5 12"/><path d="m27 22 5-6 4 2" strokeWidth="1.5"/></>}
+    {name==='award-recovery'&&<><path d="M22 32a12 12 0 0 0 18 12 13 13 0 0 1-8-24 12 12 0 0 0-10 12Z" fill="#fff9e6" stroke="none"/><path d="M42 17v8m-4-4h8m-5 12 5 0" strokeWidth="1.8"/></>}
+    {name==='award-nutrition'&&<><circle cx="32" cy="31" r="11"/><path d="M32 20v11l9 7M32 31l-9 7M17 22v17m30-17v17" strokeWidth="1.6"/></>}
+    {name==='award-academy'&&<><path d="M32 24c-4-4-8-4-13-3v18c5-1 9 0 13 3 4-3 8-4 13-3V21c-5-1-9-1-13 3v18"/><path d="M24 28l4 2m8 0 4-2"/></>}
+   </g>
+   <g fill="#fff9e6" opacity=".85"><circle cx="13" cy="30" r="1.6"/><circle cx="51" cy="30" r="1.6"/></g><path d="m32 46 2 3-2 3-2-3Z" fill="#fff9e6"/>
+  </g>}
   {name==='weight'&&<g className="emblem-motion emblem-lift" transform="rotate(-29 32 32)">
    <rect x="14" y="28" width="36" height="8" rx="4" fill={edge} {...stroke}/>
    <path d="M25 29H39" stroke="#fff" opacity=".7" strokeWidth="1.5" strokeLinecap="round"/>

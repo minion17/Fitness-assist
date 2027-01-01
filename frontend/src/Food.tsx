@@ -560,7 +560,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, legacyQu
     onDate(next)
   }
 
-  if (recipeBook) return <Suspense fallback={<p className="sub" role="status">Открываем книгу рецептов…</p>}><RecipeBook onBack={() => setRecipeBook(false)} ideas={canEdit && isToday && planReady && targets && onLogBatch ? (
+  if (recipeBook) return <Suspense fallback={<p className="sub" role="status">Открываем книгу рецептов…</p>}><RecipeBook pantryContext={{canEdit,healthConsent,profile}} onBack={() => setRecipeBook(false)} ideas={canEdit && isToday && planReady && targets && onLogBatch ? (
     <WhatToEat eaten={Math.round(day.totals.kcal)} onLog={onLogBatch} />
   ) : undefined}/></Suspense>
   return (

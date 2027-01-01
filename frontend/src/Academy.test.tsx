@@ -239,3 +239,57 @@ it('has three separate academy destinations, scales lesson categories, and prese
  expect(screen.getByRole('heading',{name:'Знаки навыков'})).toBeTruthy()
  expect(screen.getByRole('button',{name:/К урокам/})).toBeTruthy()
 })
+
+it('orders unfinished course sections ahead of completed, recommends only first unfinished and preserves category filtering',async()=>{
+ const mixed={...state,completed_count:1,courses:courses.map(c=>c.id==='training'?{...c,badge_earned:true,completed_on:'2026-12-31'}:c)}
+ vi.mocked(api).mockImplementation(async(path)=>path==='/api/academy'?mixed:Promise.reject(Error(path)))
+ render(<Academy {...props}/>)
+ fireEvent.click(await screen.findByRole('button',{name:'Уроки'}))
+ const incomplete=screen.getByRole('region',{name:'Незавершённые уроки'}),complete=screen.getByRole('region',{name:'Завершённые уроки'})
+ expect(incomplete.compareDocumentPosition(complete)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+ expect(screen.getByText('РЕКОМЕНДУЕМ').closest('button')?.getAttribute('aria-label')).toBe('Как восстанавливаться?')
+ expect(complete.querySelector('.guide-poster-completed')).toBeTruthy()
+ fireEvent.click(screen.getByRole('button',{name:'Тренировки'}))
+ expect(screen.queryByRole('region',{name:'Незавершённые уроки'})).toBeNull()
+ expect(screen.getByRole('region',{name:'Завершённые уроки'})).toBeTruthy()
+})
+it('uses a vector selected tick and separates incorrect review from correct answers without awarding on retry',async()=>{
+ const wrong=[feedback[0],{...feedback[1],correct:false,explanation:'Разбор ошибки'}]
+ const changed=vi.fn()
+ vi.mocked(api).mockImplementation(async(path)=>{
+  if(path==='/api/academy')return state
+  if(path.includes('/guides/'))return guide
+  if(path.endsWith('/start'))return {attempt_id:'exam1',course_id:'nutrition',mode:'standard',version:'v2',questions:qs}
+  if(path.endsWith('/submit'))return {passed:false,score:1,total:2,feedback:wrong,awarded:0,state,safety_passed:false}
+  throw Error(path)
+ })
+ render(<Academy {...props} entryCourse="nutrition" onEconomyChanged={changed}/>)
+ fireEvent.click(await screen.findByRole('button',{name:/Проверить знания/}))
+ const radio=await screen.findByRole('radio',{name:'Первый'})
+ fireEvent.click(radio)
+ expect(radio.closest('label')?.querySelector('.academy-choice svg path')?.getAttribute('d')).toBe('M5 12l4.5 4.5L19 7')
+ fireEvent.click(screen.getByRole('radio',{name:'Неверно'}));fireEvent.click(screen.getByRole('button',{name:'Проверить ответы'}))
+ const review=await screen.findByRole('region',{name:'Разбор ответов'})
+ expect(review.querySelectorAll('article')[0].textContent).toContain('Вопрос два')
+ expect(review.querySelector('details')?.open).toBe(false)
+ expect(review.querySelector('details')?.textContent).toContain('Разбор')
+ expect(screen.queryByText('+5 алмазов')).toBeNull()
+ expect(changed).not.toHaveBeenCalled()
+ expect(screen.getByRole('button',{name:/Новая попытка/})).toBeTruthy()
+})
+it('shows existing earned medal without a second payout animation',async()=>{
+ vi.mocked(api).mockImplementation(async(path)=>{
+  if(path==='/api/academy')return state
+  if(path.includes('/guides/'))return guide
+  if(path.endsWith('/start'))return {attempt_id:'exam1',course_id:'nutrition',mode:'standard',version:'v2',questions:qs}
+  if(path.endsWith('/submit'))return {passed:true,score:2,total:2,feedback,awarded:0,state,safety_passed:true}
+  throw Error(path)
+ })
+ render(<Academy {...props} entryCourse="nutrition"/>)
+ fireEvent.click(await screen.findByRole('button',{name:/Проверить знания/}))
+ fireEvent.click(await screen.findByRole('radio',{name:'Первый'}));fireEvent.click(screen.getByRole('radio',{name:'Второй'}));fireEvent.click(screen.getByRole('button',{name:'Проверить ответы'}))
+ const medal=await screen.findByRole('region',{name:'Награда уже получена'})
+ expect(medal.querySelector('.academy-emblem--award-nutrition')).toBeTruthy()
+ expect(medal.classList.contains('newly-earned')).toBe(false)
+ expect(screen.queryByText('+5 алмазов')).toBeNull()
+})

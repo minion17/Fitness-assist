@@ -32,10 +32,11 @@ export function AcademyEntry({title='Академия NEX',detail='Пойми, �
  </button>
 }
 function BookIcon(){return <svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M16 8c-3-3-8-4-12-2v19c4-2 9-1 12 2 3-3 8-4 12-2V6c-4-2-9-1-12 2v19"/><path d="M8 11l4 1m-4 4 4 1m8-5 4-1m-4 6 4-1"/></svg>}
+function Tick({cross=false}:{cross?:boolean}){return <svg className="academy-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={cross?'M7 7l10 10M17 7 7 17':'M5 12l4.5 4.5L19 7'}/></svg>}
 function Quiz({questions,answers,setAnswers}:{questions:Question[];answers:Record<string,string>;setAnswers:(a:Record<string,string>)=>void}) {
  return <div className="academy-quiz">{questions.map((q,i)=><fieldset className="academy-question" key={q.id}>
     <legend><span className="academy-question-number">{String(i+1).padStart(2,'0')}</span>{q.prompt}</legend>
-    {q.options.map(o=><label key={o.id} className={'academy-option'+(answers[q.id]===o.id?' chosen':'')}><input type="radio" name={q.id} value={o.id} checked={answers[q.id]===o.id} onChange={()=>setAnswers({...answers,[q.id]:o.id})}/><span className="academy-choice" aria-hidden="true">{answers[q.id]===o.id?'✓':''}</span><span>{o.text}</span></label>)}
+    {q.options.map(o=><label key={o.id} className={'academy-option'+(answers[q.id]===o.id?' chosen':'')}><input type="radio" name={q.id} value={o.id} checked={answers[q.id]===o.id} onChange={()=>setAnswers({...answers,[q.id]:o.id})}/><span className="academy-choice" aria-hidden="true">{answers[q.id]===o.id&&<Tick/>}</span><span>{o.text}</span></label>)}
    </fieldset>)}</div>
 }
 function GuidePractice({practice,id}:{practice:Practice;id:string}){
@@ -49,9 +50,19 @@ function GuidePractice({practice,id}:{practice:Practice;id:string}){
    <div role="status" aria-live="polite" className={'guide-practice-result'+(option?' revealed':'')}>{option?<><b>Что скажет NEX</b><p>{option.feedback}</p></>:<span>Выбери вариант, чтобы увидеть объяснение. Без оценки и награды.</span>}</div>
  </section>
 }
-function FeedbackList({feedback}:{feedback:Feedback[]}) {return <section className="academy-feedback" aria-label="Разбор ответов">{feedback.map(f=><div key={f.id}>
-  <span className="academy-feedback-status">{f.correct?'✓ Верно':'↺ Нужно повторить'}</span><h3>{f.prompt}</h3>{!f.correct&&<p><b>Правильно:</b> {f.correct_choice}</p>}<p>{f.explanation}</p>
- </div>)}</section>}
+function FeedbackList({feedback}:{feedback:Feedback[]}) {
+ const wrong=feedback.filter(f=>!f.correct),right=feedback.filter(f=>f.correct)
+ const item=(f:Feedback)=><article className={'academy-review-item '+(f.correct?'is-correct':'is-incorrect')} key={f.id}>
+  <span className="academy-review-mark"><Tick cross={!f.correct}/></span><div><h3>{f.prompt}</h3>
+  {!f.correct&&<p className="academy-review-correction"><b>Верный ответ</b><span>{f.correct_choice}</span></p>}
+  <p>{f.explanation}</p></div></article>
+ const noun=(n:number)=>n===1?'ответ':n>1&&n<5?'ответа':'ответов'
+ return <section className="academy-result-review" aria-label="Разбор ответов">
+  <h2>Разбор <em>ответов</em></h2>
+  {!!wrong.length&&<div className="academy-review-group"><h3>Стоит повторить <small>{wrong.length}</small></h3>{wrong.map(item)}</div>}
+  {!!right.length&&<details className="academy-review-good" open={!wrong.length}><summary><span className="academy-review-mark"><Tick/></span><b>Верно · {right.length} {noun(right.length)}</b><span className="academy-review-chevron" aria-hidden="true">⌄</span></summary>{right.map(item)}</details>}
+ </section>
+}
 function msg(e:unknown){return e instanceof Error?e.message:'Не удалось связаться с сервером.'}
 function dateLabel(value:string|null){if(!value)return '';const [y,m,d]=value.split('-');return d&&m&&y?d+'.'+m+'.'+y.slice(-2):value}
 
@@ -59,14 +70,32 @@ function dateLabel(value:string|null){if(!value)return '';const [y,m,d]=value.sp
 function Nex({pose='thinking'}:{pose?:'thinking'|'celebrate'|'encouraging'}){return <img className="academy-nex" alt="" src={mascotImage(readMascotSkin(),pose)}/>}
 const courseOrder=['training','recovery','nutrition']
 const rank=(id:string)=>{const n=courseOrder.indexOf(id);return n<0?courseOrder.length:n}
-function AcademyPortal({kind,title,detail,meta,onClick}:{kind:'lessons'|'faq'|'collection';title:string;detail:string;meta:string;onClick:()=>void}){
+function AcademyPortal({kind,title,meta,onClick}:{kind:'lessons'|'faq'|'collection';title:string;meta:string;onClick:()=>void}){
  const pose=kind==='lessons'?'encouraging':kind==='faq'?'thinking':'celebrate'
  return <button type="button" className={'academy-portal academy-portal--'+kind} aria-label={title} onClick={onClick}>
-  <div className="academy-portal-copy"><span>{meta}</span><strong>{title}</strong><p>{detail}</p><b>Открыть <i aria-hidden="true">↗</i></b></div>
+  <div className="academy-portal-copy"><span>{meta}</span><strong>{kind==='lessons'?<>Твои <em>уроки</em></>:kind==='faq'?<>Частые <em>вопросы</em></>:<>Мои <em>знания</em></>}</strong><b className="academy-portal-link" aria-hidden="true">↗</b></div>
   <img src={mascotImage(readMascotSkin(),pose)} className="academy-portal-nex" alt=""/>
  </button>
 }
-function BadgeEmblem({id}:{id:string}){return id==='training'?<AcademyEmblem name="weight"/>:id==='recovery'?<AcademyEmblem name="moon"/>:id==='nutrition'?<AcademyEmblem name="plate"/>:<BookIcon/>}
+function BadgeEmblem({id}:{id:string}){return <AcademyEmblem name={id==='training'?'award-training':id==='recovery'?'award-recovery':id==='nutrition'?'award-nutrition':'award-academy'}/>}
+function ExamPoster({verdict,course}:{verdict:Verdict;course?:Course}){
+ const earned=verdict.passed&&(verdict.awarded??0)>0
+ return <>
+  <div className={'academy-result-poster '+(verdict.passed?'passed':'retry')+(earned?' newly-earned':'')}>
+   <div className="academy-result-copy"><span className="academy-eyebrow">{course?.short?.toUpperCase()??'АКАДЕМИЯ NEX'} / РЕЗУЛЬТАТ</span>
+    <h2>{verdict.passed?'Отличная':'Есть над чем'}<em>{verdict.passed?'работа!':'поработать'}</em></h2>
+    <div className="academy-score"><strong>{verdict.score}</strong><span> / {verdict.total}</span></div>
+    <p>верных ответов</p>
+    <div className="academy-score-segments" aria-hidden="true">{Array.from({length:verdict.total},(_,i)=><i key={i} className={i<verdict.score?'correct':''}/>)}</div>
+   </div><div className="academy-result-nex"><Nex pose={verdict.passed?'celebrate':'encouraging'}/>{earned&&<div className="academy-reward-sparkles" aria-hidden="true">{Array.from({length:5},(_,i)=><i key={i}/>)}</div>}</div>
+  </div>
+  {verdict.passed&&<section className={'academy-result-award '+(earned?'newly-earned':'')} aria-label={earned?'Новая награда':'Награда уже получена'}>
+   <div className="academy-result-medal"><BadgeEmblem id={course?.id??verdict.course_id??''}/></div>
+   <div className="academy-result-award-copy"><small>{earned?'НОВЫЙ ЗНАК':'ЗНАК УЖЕ ПОЛУЧЕН'}</small><h3>{course?.badge??'Знак Академии'}</h3>
+   {earned?<><div className="academy-award-gems"><DiamondGem size={27}/><b>+{verdict.awarded} алмазов</b></div><p>Доступны через два календарных дня</p></>:<p>Повторное обучение не начисляет алмазы</p>}</div>
+  </section>}
+ </>
+}
 
 export default function Academy(props:Props){
  const {entryCourse,entryFaq,onBack,onEconomyChanged,onApply}=props
@@ -77,9 +106,10 @@ export default function Academy(props:Props){
  const [error,setError]=useState(''),[busy,setBusy]=useState(false),[loadKey,reload]=useState(0),[lessonCategory,setLessonCategory]=useState('all')
  const frame=useRef<HTMLElement|null>(null),heading=useRef<HTMLHeadingElement|null>(null),origin=useRef<Document['activeElement']>(null),pendingScroll=useRef(0),lastScroll=useRef(0)
  const course=state?.courses.find(c=>c.id===courseId)
- const courses=state?[...state.courses].sort((a,b)=>rank(a.id)-rank(b.id)):[]
+ const courses=state?[...state.courses].sort((a,b)=>Number(a.badge_earned)-Number(b.badge_earned)||rank(a.id)-rank(b.id)):[]
  const categories=Array.from(new Set(courses.map(c=>c.short)))
  const visibleCourses=lessonCategory==='all'?courses:courses.filter(c=>c.short===lessonCategory)
+ const recommended=courses.find(c=>!c.badge_earned)?.id
  const openGuide=async(id:string,selected:Mode=preferredMode(id,owner),scroll=0)=>{
   if(!current())return
   setBusy(true);setError('');setVerdict(null)
@@ -202,9 +232,9 @@ export default function Academy(props:Props){
    {state&&page==='catalog'&&<>
     <div className="academy-catalog-intro"><span className="academy-eyebrow">АКАДЕМИЯ NEX</span><h2>Больше сил.<br/><em>Больше жизни.</em></h2><p>Знания, которые помогают лучше понимать своё тело и менять привычки.</p></div>
     <div className="academy-portal-list">
-      <AcademyPortal kind="lessons" title="Уроки" detail="Тренировки, питание и восстановление" meta={'МАТЕРИАЛЫ · '+courses.length} onClick={()=>{setLessonCategory('all');setPage('lessons')}}/>
-      <AcademyPortal kind="faq" title="Частые вопросы" detail="Ответы на то, что важно прямо сейчас" meta="СПРАВОЧНИК NEX" onClick={()=>setPage('faq')}/>
-      <AcademyPortal kind="collection" title="Мои знания" detail={state.completed_count?'Твои освоенные навыки и награды':'Собери коллекцию знаков за освоенные навыки'} meta={state.completed_count+' / '+courses.length+' · УРОКИ ОСВОЕНЫ'} onClick={()=>setPage('collection')}/>
+      <AcademyPortal kind="lessons" title="Уроки" meta={'МАТЕРИАЛЫ · '+courses.length} onClick={()=>{setLessonCategory('all');setPage('lessons')}}/>
+      <AcademyPortal kind="faq" title="Частые вопросы" meta="СПРАВОЧНИК NEX" onClick={()=>setPage('faq')}/>
+      <AcademyPortal kind="collection" title="Мои знания" meta={state.completed_count+' / '+courses.length+' · УРОКИ ОСВОЕНЫ'} onClick={()=>setPage('collection')}/>
     </div>
     {getResume(owner,state.version)&&<button className="academy-primary" disabled={busy} onClick={continueGuide}>{state.all_badges?'Моя коллекция':'Продолжить обучение'} <span aria-hidden="true">→</span></button>}
     <p className="academy-foot">Образовательные материалы для взрослых. Источники и рекомендации по безопасности в каждом уроке.</p>
@@ -212,7 +242,11 @@ export default function Academy(props:Props){
    {state&&page==='lessons'&&<>
     <div className="academy-catalog-intro"><span className="academy-eyebrow">АКАДЕМИЯ NEX / УРОКИ</span><h2>Развивай <em>себя.</em></h2><p>Выбери тему, прочитай материал и проверь, что запомнил.</p></div>
     <div className="academy-lesson-filters" role="group" aria-label="Темы уроков"><button aria-pressed={lessonCategory==='all'} onClick={()=>setLessonCategory('all')}>Все · {courses.length}</button>{categories.map(cat=><button key={cat} aria-pressed={lessonCategory===cat} onClick={()=>setLessonCategory(cat)}>{cat}</button>)}</div>
-    {categories.filter(cat=>lessonCategory==='all'||cat===lessonCategory).map(cat=><section className="academy-lesson-group" key={cat} aria-label={cat}><h3>{cat}<small>{visibleCourses.filter(c=>c.short===cat).length}</small></h3><div className="guide-catalog-list">{visibleCourses.filter(c=>c.short===cat).map(c=><button type="button" className="guide-catalog-card" onClick={()=>chooseGuide(c.id)} disabled={busy} key={c.id} aria-label={c.title}><GuidePoster id={c.id} title={c.title} compact/><div className="guide-catalog-caption"><p>{c.description}</p><b>{c.badge_earned?'✓ Освоено':'Читать ↗'}</b></div></button>)}</div></section>)}
+    {[false,true].map(completed=>{const group=visibleCourses.filter(c=>c.badge_earned===completed);if(!group.length)return null
+     return <section key={String(completed)} className="academy-status-group" aria-label={completed?'Завершённые уроки':'Незавершённые уроки'}>
+      <h3>{completed?'Уже освоено':'Твой следующий шаг'} <small>{group.length}</small></h3>
+      {Array.from(new Set(group.map(c=>c.short))).map(cat=><section className="academy-lesson-group" key={cat} aria-label={cat}><h4>{cat}</h4><div className="guide-catalog-list">{group.filter(c=>c.short===cat).map(c=><button type="button" className="guide-catalog-card" onClick={()=>chooseGuide(c.id)} disabled={busy} key={c.id} aria-label={c.title}><GuidePoster id={c.id} title={c.title} compact completed={c.badge_earned} recommended={c.id===recommended}/></button>)}</div></section>)}
+     </section>})}
     <button className="academy-subtle" disabled={busy} onClick={continueGuide}>{state.all_badges?'Моя коллекция':'Продолжить обучение'} →</button>
    </>}
    {state&&page==='faq'&&<Faq embedded initialTopic={entryFaq?.topic} initialQuestionId={entryFaq?.questionId} onBack={back} onNavigate={()=>{if(frame.current)frame.current.scrollTop=0}}/>}
@@ -241,8 +275,7 @@ export default function Academy(props:Props){
     <button className="academy-primary" disabled={busy||attempt.questions.some(q=>!answers[q.id])} onClick={submit}>{busy?'Проверяем…':'Проверить ответы'} <span aria-hidden="true">→</span></button>
    </>}
    {verdict&&page==='exam-result'&&<>
-    <div className="academy-hero academy-result"><div><span className="academy-eyebrow">ТВОЙ РЕЗУЛЬТАТ</span><h2>{verdict.passed?'Знания закреплены!':'Давай разберёмся'}</h2><p>{verdict.score} / {verdict.total} правильных ответов</p></div><Nex pose={verdict.passed?'celebrate':'encouraging'}/></div>
-    {verdict.passed&&<div className="academy-reward"><DiamondGem size={36}/><div><b>{verdict.awarded?'+5 алмазов':'Знак уже получен'}</b><small>{verdict.awarded?'Доступны через два календарных дня':'Повторное обучение не начисляет алмазы'}</small><p>{course?.badge}</p></div></div>}
+    <ExamPoster verdict={verdict} course={course}/>
     {!verdict.passed&&verdict.safety_passed===false&&<p className="academy-note">Нужно верно решить все вопросы безопасности. Никаких штрафов — прочитай разбор и попробуй снова.</p>}
     <FeedbackList feedback={verdict.feedback}/>
     {verdict.passed?<><button className="academy-primary" onClick={()=>setPage('collection')}>Моя коллекция →</button>{onApply&&course&&<button className="academy-subtle" onClick={()=>onApply(course.target)}>К практике в приложении ↗</button>}</>:<><button className="academy-primary" onClick={()=>beginExam()} disabled={busy}>Новая попытка →</button><button className="academy-subtle" onClick={back}>Вернуться к материалу</button></>}

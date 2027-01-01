@@ -16,7 +16,7 @@ export const LIGHT: Record<string, { fill: string; text: string; display: string
   '#c8f169': { fill: '#4e6800', text: '#4e6800', display: '#719700', tint: '#dce8c6' },
   '#5ef2b0': { fill: '#007253', text: '#007253', display: '#009c73', tint: '#cce6dc' },
   '#a98bff': { fill: '#7746db', text: '#7746db', display: '#9165f8', tint: '#e2d9f3' },
-  '#ff8a5b': { fill: '#bb3d25', text: '#bb3d25', display: '#e65e40', tint: '#f2d9ce' },
+  '#ff8a5b': { fill: '#b8491c', text: '#b8491c', display: '#e06121', tint: '#fae1d4' },
 }
 
 const BG: Record<Theme, string> = { dark: '#0e0f12', light: '#f5f7fb', green: '#0e1510' }

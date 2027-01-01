@@ -3716,33 +3716,47 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 [data-theme='light'] .card.progress-overview .progress-summary > .card,
 [data-theme='light'] .card.progress-overview .progress-summary > .card:first-child {background:var(--card-2);border-color:var(--line);}
 
-/* Pearl neon: ordinary reading ink stays sharp; only accent headline figures
-   and meaningful indicators use the luminous, lighter colour. No coloured wash on cards. */
+/* Light mode: preserve the identity of the selected accent without dark-mode light effects.
+   Readable ink is for small text and filled buttons; a brighter solid marker is for
+   geometry (bars, rings, muscle maps and selected icons). Neutral numbers remain neutral. */
 [data-theme='light'] {
-  --light-neon:var(--accent-display,var(--accent-text));
-  --light-neon-halo:color-mix(in srgb,var(--light-neon) 24%,transparent);
+  --accent-mark:var(--accent-display,var(--accent-text));
+  --protein:#297eaf;--fat:#ad741c;--carbs:#8054bd;--water:#287cad;--water-soft:#e4f1fa;
+  --streak:#b76518;--warn:#ab571e;
 }
 [data-theme='light'] .day-card-mascot .daily-progress-center strong,
-[data-theme='light'] .nutrition-summary .nutrition-total strong {
-  color:var(--light-neon);text-shadow:0 0 9px var(--light-neon-halo) !important;
-}
+[data-theme='light'] .nutrition-summary .nutrition-total strong {color:var(--accent-text);text-shadow:none;}
 [data-theme='light'] .day-card-mascot .daily-ring-value:not(.over),
-[data-theme='light'] .nutrition-summary .nutrition-ring-value:not(.is-over) {
-  stroke:var(--light-neon);filter:drop-shadow(0 0 3px var(--light-neon-halo));
-}
-[data-theme='light'] .day-card-mascot .daily-progress-ring::before {
-  display:block;background:color-mix(in srgb,var(--light-neon) 7%,transparent);filter:blur(19px);
-}
+[data-theme='light'] .nutrition-summary .nutrition-ring-value:not(.is-over) {stroke:var(--accent-mark);filter:none;}
+[data-theme='light'] .day-card-mascot .daily-progress-ring::before {display:none;}
 [data-theme='light'] :is(.day-menu-head,.nutrition-summary-title,.progress-header ~ .card h2,.checkin h2,.home-actions-sheet h2,.settings-heading h1) em,
 [data-theme='light'] .home-streak em,
-[data-theme='light'] .session-rest-time > strong {
-  color:var(--accent-text);text-shadow:0 0 6px var(--light-neon-halo) !important;
-}
+[data-theme='light'] .session-rest-time > strong {color:var(--accent-text);text-shadow:none;}
 [data-theme='light'] .progress-title::before,
-[data-theme='light'] .progress-summary .tile-stat::before {
-  background:var(--light-neon);box-shadow:0 0 5px var(--light-neon-halo);
+[data-theme='light'] .progress-summary .tile-stat::before {background:var(--accent-mark);box-shadow:none;}
+[data-theme='light'] .nav button[aria-current='page'] {background:color-mix(in srgb,var(--accent-mark) 13%,white);color:var(--accent-text);}
+[data-theme='light'] .nav button[aria-current='page'] svg {color:var(--accent-mark);filter:none;}
+[data-theme='light'] :is(.day-menu-icon,.home-row-icon,.usual-icon,.meal-plan-icon,.lib-entry-icon,.reminders-header-icon) {
+  background:color-mix(in srgb,var(--accent-mark) 11%,white);border-color:color-mix(in srgb,var(--accent-mark) 22%,transparent);color:var(--accent-text);
 }
-[data-theme='light'] .nav button[aria-current='page'] svg {filter:drop-shadow(0 0 2px var(--light-neon-halo));}
+[data-theme='light'] .day-menu-row.is-water .day-menu-icon {background:var(--water-soft);color:var(--water);}
+[data-theme='light'] :is(.day-menu-row:not(.is-water) .day-menu-track i,.profile-level .bar > i,.meal-plan-progress span,.sleep-bar-col i) {background-color:var(--accent-mark);}
+/* Workout: the small solid markers and the muscle map are the accent, not the white card or title. */
+[data-theme='light'] .card.workout-feature.workout-feature-efficient {
+  background:linear-gradient(140deg,color-mix(in srgb,var(--accent-mark) 4%,white),white 42%);
+  border-color:color-mix(in srgb,var(--accent-mark) 24%,var(--panel-edge));
+}
+[data-theme='light'] .workout-overview-body .muscle-map-wrap.compact {--accent:var(--accent-mark);}
+[data-theme='light'] :is(.workout-info-notes p,.workout-feature-efficient .row,.program-pick-icon,.workout-choices button,.session-prescription-below)::before {
+  background:var(--accent-mark);box-shadow:none;
+}
+[data-theme='light'] .workout-feature-efficient .row::before {width:4px;height:24px;}
+[data-theme='light'] .workout-feature-efficient .list > .row {padding-left:12px;}
+[data-theme='light'] .workout-feature-efficient .row-btn .chev {color:var(--accent-mark);}
+[data-theme='light'] .workout-feature-efficient button.workout-start {
+  color:var(--accent-text);background:color-mix(in srgb,var(--accent-mark) 13%,white);border-color:color-mix(in srgb,var(--accent-mark) 52%,white);box-shadow:none;
+}
+[data-theme='light'] .compact-session .session-prescription-below {background:color-mix(in srgb,var(--accent-mark) 7%,white);border-color:color-mix(in srgb,var(--accent-mark) 22%,var(--line));}
 
 /* Keep decorative poster orbits clipped without creating an internal scroll container on focus return. */
 .card.day-card-mascot{overflow:clip}

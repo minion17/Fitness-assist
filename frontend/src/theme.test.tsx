@@ -46,3 +46,14 @@ test('rapid theme changes coalesce while the previous account save is pending',a
   await act(async()=>{release();await Promise.resolve()})
   expect(capture).toHaveBeenCalledTimes(2);expect(capture).toHaveBeenLastCalledWith({theme:'dark',accent:ACCENTS[2]})
 })
+
+// Visible markers are a distinct palette role; strong ink is reserved for text and filled controls.
+test('light orange is a warm, vivid accent rather than rust; display never replaces readable text',()=>{
+  const {result}=renderHook(()=>useTheme())
+  act(()=>{result.current.setPref('light');result.current.setAccent('#ff8a5b')})
+  const root=document.documentElement.style
+  expect(root.getPropertyValue('--accent-display')).toBe('#e06121')
+  expect(root.getPropertyValue('--accent-text')).toBe('#b8491c')
+  expect(contrast(root.getPropertyValue('--accent-display'),'#ffffff')).toBeGreaterThan(3)
+  expect(contrast(root.getPropertyValue('--accent-text'),'#f2f3f5')).toBeGreaterThan(4.5)
+})

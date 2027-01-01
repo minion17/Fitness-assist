@@ -63,9 +63,9 @@ def product_out(p: Product) -> dict:
     )):
         reference = {}  # never label a mismatching or user-specific product as manufacturer-verified
     nutrition_source = None
-    if reference.get("source") == "Home recipe estimate":
+    if not p.unverified and reference.get("source") == "Home recipe estimate":
         nutrition_source = {"kind": "home_estimate", "kcal_range": reference["estimated_kcal_range"]}
-    elif reference.get("source") == "Official retailer product card":
+    elif not p.unverified and reference.get("source") == "Official retailer product card":
         nutrition_source = {"kind": "retailer_label", "retailer": reference["source_retailer"],
                             "url": reference["source_url"], "pack_g": reference["source_pack_g"],
                             "checked_at": reference["source_date"]}

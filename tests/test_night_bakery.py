@@ -103,3 +103,27 @@ def test_bakery_sources_import_and_diary(client, bakery_catalog):
 def test_bakery_broad_queries(client,bakery_catalog,query,expected):
     response=client.get('/api/products/search',params={'q':query});response.raise_for_status()
     assert any(expected in p['name'] for p in response.json()),(query,response.json())
+
+@pytest.mark.parametrize('query,expected,brand',[
+    ('лаваш армянский лавина магнит','Лаваш армянский тонкий 300 г (Магнит)','ХК Лавина'),
+    ('хлеб дарницкий постный краснодарский','Хлеб Дарницкий ржано-пшеничный нарезанный 580 г (Магнит, постный состав)','Краснодарский'),
+    ('сосиска в тесте магнит','Сосиска в тесте 100 г','Магнит'),
+    ('самса магнит мясная','Пирожок печёный Самса с мясной начинкой 100 г','Магнит'),
+    ('улитка корицей магнит','Улитка с корицей 80 г','Магнит'),
+    ('пирог курица картошка грибы магнит','Пирог с начинкой из мяса птицы (курицы), картофеля и грибов 300 г','Магнит'),
+    ('плов курицей магнит','Плов с курицей 500 г (Магнит)','М Кухня'),
+    ('круассан 7дейс ваниль','Круассан с кремом Ваниль 65 г (Магнит)','7 Days'),
+])
+def test_bakery_second_batch_priorities(client,bakery_catalog,query,expected,brand):
+    response=client.get('/api/products/search',params={'q':query});response.raise_for_status()
+    assert (expected,brand) in [(p['name'],p.get('brand')) for p in response.json()[:3]],(query,response.json()[:3])
+
+def test_bakery_provenance_never_attached_to_private_changed_or_unverified_rows():
+    from types import SimpleNamespace
+    from backend.api.quick_food import product_out
+    source=next(r for r in json.loads(REFERENCE.read_text()) if r.get('source_sku')=='1000347768')
+    base=dict(id=42,owner_user_id=None,name=source['name'],brand=source['brand'],category=source['category'],**{m:source[m] for m in MACROS},
+              ml_g=None,tbsp_g=None,portion_g=None,portion_name=None,piece_g=180,piece_name='шт',barcode=None,unverified=False)
+    assert product_out(SimpleNamespace(**base))['nutrition_source']['kind']=='retailer_label'
+    for changes in ({'owner_user_id':3},{'kcal':300},{'category':'Мои продукты'},{'unverified':True}):
+        assert 'nutrition_source' not in product_out(SimpleNamespace(**(base|changes)))

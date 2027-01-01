@@ -37,5 +37,16 @@ it('shows actual official product reference and separate pack mass without assum
   fireEvent.change(screen.getByRole('textbox',{name:'Поиск продукта'}),{target:{value:'Шоколадный батончик'}})
   fireEvent.click(await screen.findByRole('button',{name:/^Шоколадный батончик/}))
   expect(screen.getByRole('link',{name:'Магнит'}).getAttribute('href')).toBe('https://magnit.ru/product/example')
-  expect(screen.getByText(/упаковка 82 г/i)).toBeTruthy()
+  expect(screen.getByText(/масса по карточке: 82 г/i)).toBeTruthy()
+})
+
+it('shows catalog item weight independently of package assumptions for unpackaged bakery',async()=>{
+  const product={id:21804,name:'Хот-дог из пекарни',brand:'Магнит',category:'Фастфуд',kcal:295,protein_g:7.5,fat_g:21.4,carbs_g:18,piece_g:180,piece_name:'шт',nutrition_source:{kind:'retailer_label',retailer:'Магнит',url:'https://magnit.ru/product/example',pack_g:180,checked_at:'2027-01-01'}}
+  vi.mocked(api).mockImplementation(async path=>path.startsWith('/api/products/search')?[product] as never:path==='/api/products/recent'||path==='/api/favorites'?[] as never:null)
+  render(<Food day={{date:'',items:[],totals:{kcal:0,protein_g:0,fat_g:0,carbs_g:0}}} canEdit onAdd={vi.fn()} onDelete={vi.fn()}/>)
+  fireEvent.click(screen.getByRole('button',{name:'Добавить продукт: Завтрак'}))
+  fireEvent.change(screen.getByRole('textbox',{name:'Поиск продукта'}),{target:{value:'Хот-дог'}})
+  fireEvent.click(await screen.findByRole('button',{name:/^Хот-дог из пекарни/}))
+  expect(screen.getByText(/1 шт\. — 180 г/)).toBeTruthy()
+  expect(screen.queryByText(/упаковка 180 г/i)).toBeNull()
 })

@@ -170,4 +170,5 @@ test('all curated bakery records are searchable on a cold device using the real 
     expect(localSearch(query,40).some(x=>x.name.includes(label)),query).toBe(true)
   }
   expect(localSearch('кутаб пятерочка курицей картофелем')).toEqual([])
+  expect(localSearch('круассан 7дейс ваниль').some(x=>x.brand==='7 Days'&&x.name.includes('Ваниль'))).toBe(true)
 })

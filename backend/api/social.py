@@ -22,6 +22,7 @@ from backend.core.gamification import BOOST_HOURS, BOOST_MAX_BONUS, MAX_INVITE_R
 from backend.database.db import AsyncSession, get_session
 from backend.database.models import Cheer, Duel, Friendship, Outbox, Profile, User, WorkoutLog, WorkoutSet, XpEvent
 from backend.database.rewards import award_xp
+from backend.database import economy as economy_v2
 
 router = APIRouter(prefix="/api")
 USERNAME_FILE = Path(__file__).resolve().parents[2] / ".bot_username"  # written by the bot at startup
@@ -210,6 +211,8 @@ async def score(session: AsyncSession, user_id: int, metric: str, start, end) ->
 
 async def no_reward_reason(session: AsyncSession, d: Duel, winner: User, loser: User, won: int, lost: int) -> str | None:
     """Why this win earns nothing (anti-abuse), or None if it is rewarded."""
+    if await economy_v2.managed(session,winner.id) or await economy_v2.managed(session,loser.id):
+        return "в новой системе наград старая дуэль завершена без валютной награды"
     scale = d.days / 3
     for u in (winner, loser):
         if not await session.get(Profile, u.id) or u.created_at > d.starts_at - timedelta(days=MIN_ACCOUNT_AGE_DAYS):
@@ -316,6 +319,8 @@ async def challenge(body: DuelIn, tg: dict = Depends(telegram_user), session: As
     user = await get_or_create_user(tg, session)
     if not await session.get(Friendship, (user.id, body.friend_id)):
         raise HTTPException(404, "Сначала добавь друга по ссылке")
+    if await economy_v2.managed(session,user.id) or await economy_v2.managed(session,body.friend_id):
+        raise HTTPException(409,"Новые дуэли временно недоступны для новой системы наград")
     if not await session.get(Profile, user.id):
         raise HTTPException(403, "Заполни анкету, чтобы участвовать в дуэлях")
     if not await session.get(Profile, body.friend_id):
@@ -348,6 +353,8 @@ async def incoming(session: AsyncSession, duel_id: int, user: User) -> Duel:
 async def accept(duel_id: int, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     user = await get_or_create_user(tg, session)
     d = await incoming(session, duel_id, user)
+    if await economy_v2.managed(session,user.id) or await economy_v2.managed(session,d.challenger_id):
+        raise HTTPException(409,"Новые дуэли временно недоступны для новой системы наград")
     d.status, d.starts_at = "active", clock.now()
     d.ends_at = d.starts_at + timedelta(days=d.days)
     notify(session, await session.get(User, d.challenger_id), f"⚔️ {name(user)} принял(а) вызов. Дуэль началась — {plural_days(d.days)}, вперёд!", about=[user.id])

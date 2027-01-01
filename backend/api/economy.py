@@ -17,6 +17,10 @@ async def owner(tg,s):
 async def get(tg:dict=Depends(telegram_user),s:AsyncSession=Depends(get_session)):
     if not e.enabled():raise HTTPException(404,"Экономика недоступна")
     u=await s.scalar(select(User).where(User.telegram_id==tg["id"]))
+    # All wallet writers serialize on User. A read must not combine the
+    # owner's old XP with claims/purchases committed by another transaction.
+    # This read locks only the existing owner and creates no account or claim.
+    u=await e.lock_owner(s,u.id) if u else None
     a=await s.get(e.RewardAccount,u.id) if u else None
     return await e.state(s,u,a) if a else {"enabled":True,"activated":False}
 @router.post("/activate")

@@ -1993,13 +1993,14 @@ async def complete_workout(log_id: int, body: CompleteIn | None = None, tg: dict
                            session: AsyncSession = Depends(get_session)):
     user = await get_or_create_user(tg, session)
     await economy_v2.lock_if_managed(session,user.id)
+    managed = await economy_v2.managed(session,user.id)
     w = await own_workout(log_id, user, session, lock=True)
     if not await session.scalar(select(WorkoutSet.id).where(WorkoutSet.workout_log_id == w.id).limit(1)):
         raise HTTPException(400, "Добавь хотя бы один подход")  # no XP for empty workouts
     first = w.completed_at is None
     if first:
         w.completed_at = clock.client_time(body and body.completed_at, w.started_at)
-        if await economy_v2.managed(session,user.id):
+        if managed:
             await session.flush()
         else:
             await session.commit()
@@ -2009,13 +2010,14 @@ async def complete_workout(log_id: int, body: CompleteIn | None = None, tg: dict
     await session.refresh(w)
     minutes = (w.completed_at - w.started_at).total_seconds() / 60
     real = sets >= MIN_WORKOUT_SETS and minutes >= MIN_WORKOUT_MINUTES
-    if await economy_v2.managed(session,user.id):
+    if managed:
         xp=await economy_v2.movement(session,user.id,w.completed_at) if real and first else 0
     else: xp = await award_xp(session, user.id, "workout_completed", f"workout:{w.id}") if real else 0
     await sync_evolution(session, user.id, "iron_will")
     await session.commit()
     note = (None if xp or not first else f"XP за тренировку — от {MIN_WORKOUT_SETS} подходов" if sets < MIN_WORKOUT_SETS
             else f"XP за тренировку — от {MIN_WORKOUT_MINUTES} минут" if minutes < MIN_WORKOUT_MINUTES
+            else "XP за движение начисляется один раз за день. Тренировка сохранена." if managed
             else "XP дают за одну тренировку в сутки и до 6 в неделю. Эта сохранена без XP")
     profile = await session.get(Profile, user.id)
     tip = profile and body_facts.workout_tip(profile.sex, w.id, profile.weight_kg, profile.height_cm)
@@ -2029,6 +2031,7 @@ class EffortIn(BaseModel):
 
 
 class PastWorkoutIn(BaseModel):
+    client_request_id: UUID | None = None
     planned_round: int | None = Field(default=None,ge=1,le=12)
     program_day_id: int | None = None
     title: str = Field(default="Тренировка", min_length=1, max_length=200)
@@ -2044,11 +2047,29 @@ async def past_workout(body: PastWorkoutIn, tg: dict = Depends(telegram_user), s
     training-day norm; XP is half and it stays out of duels and group ratings (nothing proves it happened)."""
     user = await get_or_create_user(tg, session)
     await session.scalar(select(User.id).where(User.id==user.id).with_for_update())
+    request_id = str(body.client_request_id) if body.client_request_id else None
+    # The same immutable manual request can be retried after a lost response,
+    # even when midnight has passed. The owner lock also serializes live starts.
+    fingerprint = hashlib.sha256(json.dumps({"kind":"past", "body":body.model_dump(mode="json",exclude={"client_request_id"})},sort_keys=True).encode()).hexdigest() if request_id else None
+    if request_id:
+        existing=await session.scalar(select(WorkoutLog).where(WorkoutLog.user_id==user.id, WorkoutLog.client_request_id==request_id))
+        if existing:
+            if not existing.after or existing.request_fingerprint!=fingerprint:
+                raise HTTPException(409,"Запрос уже использован для другой тренировки")
+            return {"id":existing.id,"xp_awarded":0,"xp_note":"Эта тренировка уже сохранена.","tip":None,
+                    "started_at":existing.started_at.isoformat(),"completed_at":existing.completed_at.isoformat()}
     today = clock.today()
     if body.day not in (today, today - timedelta(days=1)):
         raise HTTPException(422, "Записать можно тренировку за сегодня или вчера")
     h, m = map(int, body.start.split(":"))
-    started = clock.local_start(body.day) + timedelta(hours=h, minutes=m)
+    zone=clock.local_start(body.day).tzinfo
+    wall=datetime.combine(body.day,datetime.min.time()).replace(hour=h,minute=m)
+    local_started=wall.replace(tzinfo=zone)
+    started=local_started.astimezone(timezone.utc)
+    # A clock change can skip or repeat a local wall time. Without a recorded
+    # offset we cannot know which occurrence was meant; never invent it.
+    if started.astimezone(zone).replace(tzinfo=None)!=wall or local_started.replace(fold=1).utcoffset()!=local_started.utcoffset():
+        raise HTTPException(422,"В это время переводят часы. Укажи однозначное местное время начала.")
     completed = started + timedelta(minutes=body.minutes)
     if completed > clock.now() + timedelta(minutes=5):
         raise HTTPException(422, "Эта тренировка ещё не закончилась — проверь время")
@@ -2083,17 +2104,19 @@ async def past_workout(body: PastWorkoutIn, tg: dict = Depends(telegram_user), s
                 raise HTTPException(422,"Подход не соответствует назначению")
             slots.add(slot)
     body_mass=await workout_bodyweight(session,user.id,body.day)
-    w = WorkoutLog(user_id=user.id, program_day_id=body.program_day_id, title=body.title, started_at=started, completed_at=completed, after=True,planned_round=planned_round,plan_snapshot=snapshot,**body_mass)
+    w = WorkoutLog(user_id=user.id, program_day_id=body.program_day_id, title=body.title, started_at=started, completed_at=completed, after=True,planned_round=planned_round,plan_snapshot=snapshot,client_request_id=request_id,request_fingerprint=fingerprint,**body_mass)
     w.sets = [WorkoutSet(**s.model_dump(exclude={"client_request_id"})) for s in body.sets]
     session.add(w)
     await session.flush()
     real = len(body.sets) >= MIN_WORKOUT_SETS and body.minutes >= MIN_WORKOUT_MINUTES
-    if await economy_v2.managed(session,user.id):
+    managed=await economy_v2.managed(session,user.id)
+    if managed:
         xp=await economy_v2.movement(session,user.id,w.completed_at) if real else 0
     else: xp = await award_xp(session, user.id, "workout_logged", f"workout:{w.id}") if real else 0
     await sync_evolution(session, user.id, "iron_will")
     await session.commit()
     note = None if xp else (f"XP — от {MIN_WORKOUT_SETS} подходов и {MIN_WORKOUT_MINUTES} минут" if not real
+                            else "XP за движение начисляется один раз за день. Тренировка сохранена." if managed
                             else "XP за запись после — одна тренировка в сутки. Эта сохранена без XP")
     profile = await session.get(Profile, user.id)
     tip = profile and body_facts.workout_tip(profile.sex, w.id, profile.weight_kg, profile.height_cm)

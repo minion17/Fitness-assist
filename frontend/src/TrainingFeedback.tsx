@@ -10,7 +10,7 @@ export type Feedback = { exercise_id: number; code: string; message: string; nex
 // A prescribed starter/calibration is not an observed past workout. Workload
 // counts include only actual recorded sets, not the planned dose.
 const historicalCodes = new Set(['return','hard','below_range','more_reps','hold','bodyweight','bodyweight_unknown','recovery','review_stall','ready','maintain','less_assistance','skill_progression','recent_hard_hold','weekly_recovery_hold','phase_transition','assistance_unknown','support_unknown'])
-const independentSafety = new Set(['review_required','sleep_hold','cardio_hold','phase_hold'])
+const independentSafety = new Set(['review_required','sleep_hold','cardio_hold','phase_hold','recent_hard_hold','weekly_recovery_hold'])
 export function hasRecordedFeedback(row:Feedback) {
   if ((row.workload?.recent_sets??0)+(row.workload?.previous_sets??0)>0) return true
   // Historical decisions can also refer to observations older than 14 days.
@@ -53,7 +53,7 @@ export default function TrainingFeedback({ programId, day, revision }: {
     <ul className="training-feedback-list">{recorded.map(row =>
       <li key={row.exercise_id} className="training-feedback-item">
         <h3>{names.get(row.exercise_id)??'Упражнение'}</h3>
-        <p>{row.message}</p>
+        {trainingSafetyMessage(row)!==row.message&&<p>{row.message}</p>}
         {row.next_target && (row.next_target.weights_kg || !["ready", "hard", "below_range", "recovery"].includes(row.code)) &&
           <div className="training-feedback-target">
             <Icon name="target" size={17}/><div><small>Цель на подходы</small><b>{row.next_target.reps.join(" / ")} повт.{row.next_target.weights_kg ? ` · ${row.next_target.weights_kg.join(" / ")} кг по подходам` : (row.next_target.weight_kg ?? 0) > 0 && ` · ${row.next_target.weight_kg} кг`}</b></div>

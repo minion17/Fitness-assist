@@ -1,5 +1,6 @@
 import {useCallback, useEffect, useRef, useState, type FormEvent} from 'react'
 import {api, postJson, publicGet} from './telegram'
+import {accountOwner, readPrivate, writePrivate, removePrivate} from './accountCache'
 import {Icon} from './icons'
 import {mascotImage,readMascotSkin} from './mascotSkins'
 import MovementMediaStage from './MovementMediaStage'
@@ -43,10 +44,13 @@ const ROUTINE_META:Record<string,{label:string;summary:string}> = {
  fitball_stretch:{label:'С ФИТБОЛОМ',summary:'Подготовь устойчивый мяч. Мягкие повороты, грудь и спина — без рывков.'},
  foam_roller:{label:'С МАССАЖНЫМ РОЛИКОМ',summary:'Небольшое мягкое давление на мышцы ног и ягодиц. Не катай ролик по позвоночнику, костям и суставам.'},
 }
-const uuid=()=>crypto.randomUUID()
+const uuid=()=>globalThis.crypto?.randomUUID?.()??'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const n=Math.floor(Math.random()*16);return(c==='x'?n:(n&3)|8).toString(16)})
+const PENDING_KEY='nextly-activity-pending'
+const statusOf=(e:unknown)=>e instanceof Error?(e as Error&{status?:number}).status:undefined
 const errorText=(e:unknown)=>e instanceof Error?e.message:'Не удалось сохранить. Попробуй снова.'
 
 export function ActivityJournal({canEdit,profile,onBack}:{canEdit:boolean;profile?:ProfileData|null;onBack:()=>void}) {
+  const [owner]=useState(accountOwner)
   const [catalog,setCatalog]=useState<Catalog|null>(null)
   const [history,setHistory]=useState<Diary|null>(null)
   const [loadError,setLoadError]=useState('')
@@ -64,7 +68,10 @@ export function ActivityJournal({canEdit,profile,onBack}:{canEdit:boolean;profil
   const [mass,setMass]=useState('')
   const [age,setAge]=useState('')
   const [routine,setRoutine]=useState<Routine|null>(null)
-  const [pending,setPending]=useState<Session|null>(null)
+  const [pending,setPending]=useState<Session|null>(()=>{
+    const saved=canEdit?readPrivate<Session|null>(PENDING_KEY,null,owner):null
+    return saved&&typeof saved.request_id==='string'&&typeof saved.activity_id==='string'&&Number.isInteger(saved.duration_seconds)?saved:null
+  })
   const [busy,setBusy]=useState(false)
   const [deleted,setDeleted]=useState<Entry|null>(null)
   const [deleteTarget,setDeleteTarget]=useState<Entry|null>(null)
@@ -74,9 +81,9 @@ export function ActivityJournal({canEdit,profile,onBack}:{canEdit:boolean;profil
   const refreshHistory=useCallback(async()=>{
     if(!canEdit)return
     const id=++generation.current
-    try {const d=await api<Diary>(`/api/activity-sessions?days=${days}`);if(id===generation.current)setHistory(d)}
+    try {const d=await api<Diary>(`/api/activity-sessions?days=${days}`);if(id===generation.current&&accountOwner()===owner){setHistory(d);setLoadError('')}}
     catch(e){if(id===generation.current)setLoadError(errorText(e))}
-  },[canEdit,days])
+  },[canEdit,days,owner])
   useEffect(()=>{
     let alive=true
     publicGet<Catalog>('/api/activity-catalog').then(d=>{if(alive)setCatalog(d)}).catch(e=>{if(alive)setLoadError(errorText(e))})
@@ -84,6 +91,7 @@ export function ActivityJournal({canEdit,profile,onBack}:{canEdit:boolean;profil
     return()=>{alive=false;generation.current++}
   },[])
   useEffect(()=>{void refreshHistory()},[refreshHistory])
+  useEffect(()=>{const retire=()=>{setPending(null);setHistory(null)};window.addEventListener('nextly-account-retired',retire);return()=>window.removeEventListener('nextly-account-retired',retire)},[])
   const back=()=>{if(inFlight.current)return;if(pending){setFailure('Сначала повтори отправку или проверь журнал.');return}if(routine){setRoutine(null);return} onBack()}
   useBack(back)
   const activity=catalog?.cardio.find(a=>a.id===selected)
@@ -91,15 +99,28 @@ export function ActivityJournal({canEdit,profile,onBack}:{canEdit:boolean;profil
   const estimate=variantRow && Number(mass)>=20 && Number(mass)<=350 && Number(age)>=19 && Number(age)<=59 && Number(minutes)>0
     ?Math.round((variantRow.met-1)*Number(mass)*Number(minutes)/60):null
 
+  function clearPending(record:Session) {
+    // Do not clear a newer request from another tab by accident.
+    if(readPrivate<Session|null>(PENDING_KEY,null,owner)?.request_id===record.request_id)removePrivate(PENDING_KEY,owner)
+    setPending(null)
+  }
   async function save(record:Session) {
-    if(!canEdit||inFlight.current)return
+    if(!canEdit||inFlight.current||accountOwner()!==owner)return
     inFlight.current=true;setBusy(true);setPending(record);setFailure('');setNotice('')
+    const persisted=writePrivate(PENDING_KEY,record,owner)
     try {
       const row=await api<Entry>('/api/activity-sessions',postJson(record))
-      if(!row)throw new Error('Войди через Telegram, чтобы сохранить запись.')
-      setPending(null);setNotice('Запись сохранена');setRoutine(null);setMinutes('');setDistance('');setRpe('');setBegin('');setHasPauses(false);setEnd(localDateTime());setDeleted(null)
+      if(accountOwner()!==owner)return
+      if(!row||row.request_id!==record.request_id)throw new Error('Не удалось подтвердить запись. Повтори отправку.')
+      clearPending(record);setNotice('Запись сохранена');setRoutine(null);setMinutes('');setDistance('');setRpe('');setBegin('');setHasPauses(false);setEnd(localDateTime());setDeleted(null)
       await refreshHistory()
-    } catch(e){setFailure(errorText(e))}
+    } catch(e){
+      if(accountOwner()!==owner)return
+      // A server-side validation error is definitive: allow correcting the
+      // original form. Connection loss and other uncertain errors retain UUID.
+      if(statusOf(e)===422){clearPending(record);setFailure(errorText(e))}
+      else setFailure(errorText(e)+(!persisted?' Не закрывай страницу: запрос не удалось сохранить на устройстве.':''))
+    }
     finally{inFlight.current=false;setBusy(false)}
   }
   function submit(e:FormEvent) {
@@ -114,10 +135,19 @@ export function ActivityJournal({canEdit,profile,onBack}:{canEdit:boolean;profil
       variant_code:variant||null,weight_kg:variant&&mass?Number(mass):null,age:variant&&age?Number(age):null})
   }
   async function discardPending() {
-    if(inFlight.current)return
-    // User explicitly opts out of retry; reload the server first, so an accepted
-    // request whose reply was lost is shown rather than silently duplicated.
-    setPending(null);setFailure('');setRoutine(null);await refreshHistory()
+    if(!pending||inFlight.current||accountOwner()!==owner)return
+    const record=pending
+    inFlight.current=true;setBusy(true);setFailure('')
+    try{
+      const found=await api<Entry>('/api/activity-sessions/'+record.request_id)
+      if(accountOwner()!==owner)return
+      if(!found||found.request_id!==record.request_id)throw new Error('Не удалось проверить запись. Повтори проверку или отправку.')
+      clearPending(record);setRoutine(null);setNotice('Запись уже была сохранена');await refreshHistory()
+    }catch(error){
+      if(accountOwner()!==owner)return
+      if(statusOf(error)===404&&errorText(error)==='Запись не найдена'){clearPending(record);setRoutine(null);setNotice('Запись на сервере не найдена. Можно внести заново.');await refreshHistory()}
+      else setFailure(errorText(error))
+    }finally{inFlight.current=false;setBusy(false)}
   }
   async function remove(row:Entry) {
     if(!canEdit||inFlight.current)return

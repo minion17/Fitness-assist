@@ -55,3 +55,17 @@ it('uses matching per-slot weights without overwriting saved or edited slots',()
     [{exercise_id:18,message:'',code:'ready',next_target:{weights_kg:[82.5,70,60],reps:[8,10,10]}}],new Set(['0:1']))
   expect(out[0].map(x=>x.weight)).toEqual(['82.5','',''])
 })
+
+it.each(['recent_hard_hold','weekly_recovery_hold','cardio_hold','phase_hold','hold','ready'])('clears a stale starter when %s provides no comparable target',code=>{
+ const s={reps:'6',weight:'100',saved:false}
+ const rows=[{exercise_id:18,message:'Не прибавляй, уточни рабочий вес',code,next_target:null}]
+ const out=fillTrainingTargets([[s,s,{...s,saved:true}]], [{exercise_id:18,planned_weights:[100,100,100]}], rows, new Set(['0:1']),true)
+ expect(out[0].map(x=>x.weight)).toEqual(['','100','100'])
+})
+
+it('can replace an earlier automatic weight after resuming, without replacing edited or saved values',()=>{
+ const s={reps:'6',weight:'87.5',saved:false}
+ const rows=[{exercise_id:18,message:'Условия изменились',code:'review_required',next_target:null}]
+ const out=fillTrainingTargets([[s,s,{...s,saved:true}]], [{exercise_id:18,planned_weights:[80,80,80]}], rows, new Set(['0:1']),true,true)
+ expect(out[0].map(x=>x.weight)).toEqual(['','87.5','87.5'])
+})

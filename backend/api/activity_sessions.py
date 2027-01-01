@@ -140,6 +140,18 @@ async def create(body: ActivityIn, tg: dict = Depends(telegram_user),
     return _out(row)
 
 
+@router.get('/{request_id}')
+async def request_status(request_id: UUID4, tg: dict = Depends(telegram_user),
+                         session: AsyncSession = Depends(get_session)):
+    """Resolve one uncertain request without pagination or exposing another owner."""
+    user = await _owner(tg, session)
+    row = await session.scalar(select(ActivitySession).where(
+        ActivitySession.user_id == user.id, ActivitySession.request_id == str(request_id)))
+    if row is None:
+        raise HTTPException(404, 'Запись не найдена')
+    return _out(row)
+
+
 @router.delete('/{request_id}', status_code=204)
 async def remove(request_id: UUID4, tg: dict = Depends(telegram_user),
                  session: AsyncSession = Depends(get_session)):

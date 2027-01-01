@@ -134,3 +134,22 @@ def test_activity_export_contains_only_live_owned_records(client):
     assert rows[-1]['Расстояние, км']=='4.0'
     assert rows[-1]['Вес для расчёта, кг']=='80.0'
     assert rows[-1]['Возраст для расчёта']=='30'
+
+
+def test_activity_request_status_is_owner_only_and_returns_exact_committed_row(client, seeded):
+    from conftest import new_user_headers
+    from datetime import datetime, timedelta, timezone
+    from uuid import uuid4
+    h = new_user_headers(); other = new_user_headers()
+    # Use the same legal setup as the actual activity history UI.
+    consent(client,h);consent(client,other)
+    request=str(uuid4());end=datetime.now(timezone.utc)-timedelta(minutes=1)
+    body={'request_id':request,'activity_id':'walking_outdoor','session_type':'cardio','started_at':(end-timedelta(minutes=10)).isoformat(),'ended_at':end.isoformat(),'duration_seconds':600,'rpe':3}
+    stored=client.post('/api/activity-sessions',headers=h,json=body)
+    assert stored.status_code==200,stored.text
+    state=client.get('/api/activity-sessions/'+request,headers=h)
+    assert state.status_code==200,state.text
+    assert state.json()==stored.json()
+    assert client.get('/api/activity-sessions/'+request,headers=other).status_code==404
+    client.delete('/api/activity-sessions/'+request,headers=h)
+    assert client.get('/api/activity-sessions/'+request,headers=h).status_code==404

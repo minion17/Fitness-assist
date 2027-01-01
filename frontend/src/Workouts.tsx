@@ -165,6 +165,15 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
   const [activityOpen,setActivityOpen]=useState(false)
   const [breathingOpen,setBreathingOpen]=useState(false)
   const [library, setLibrary] = useState<'browse' | 'build' | null>(null)
+  // A bootstrap may arrive after mounting. Resume the actual owner-scoped
+  // active assignment independently of the currently selected program.
+  useEffect(()=>{
+    if(!canEdit||!programs||session)return
+    const a=loadActive()
+    const d=a&&programs.find(p=>p.id===a.programId)?.days.find(day=>day.id===a.dayId)
+    if(d)setSession(d)
+  },[canEdit,programs,session])
+  const sessionProgram=session&&programs?.find(p=>p.days.some(d=>d.id===session.id))
   const program = programs?.find((p) => p.id === programId)
   // A legacy profile with only calorie data is not a completed training questionnaire.
   const questionnaireComplete = Boolean(profile?.experience && Array.isArray(profile.equipment)
@@ -249,6 +258,11 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
     return <WorkoutSummary result={historyResult} records={[]} effort={historyLog&&isAdaptive?<ExerciseEffort logId={historyLog.id} exercises={groups}/>:undefined} onExit={() => { setHistoryResult(null); setHistoryAttempt(v=>v+1);onChanged(0) }} />
   }
   if (programs === null) return <><h1>Тренировки</h1><p className="sub">Загружаем программы…</p></>
+  if(session&&sessionProgram){
+    const currentDay=sessionProgram.days.find(d=>d.id===session.id)??session
+    return <Session program={sessionProgram} day={currentDay} onExit={()=>morph(()=>{saveActive(null);setSession(null)})} onChanged={onChanged} onRecord={onRecord} onMinimize={onMinimize}/>
+  }
+
 
   function beginContextGoal(){goalGate.close();if(!profile){setGoalProfileError('Сначала заполни анкету профиля.');return}openPlan(program??null,undefined,true)}
   function checkContextGoal(){setGoalProfileError('');void goalGate.check(beginContextGoal)}
@@ -262,9 +276,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
     </div>
   }
 
-  if (session && program) {
-    return <Session program={program} day={session} onExit={() => morph(() => { saveActive(null); setSession(null) })} onChanged={onChanged} onRecord={onRecord} onMinimize={onMinimize} />
-  }
+
 
   if (past !== null && program) return <PastWorkout program={program} dayId={past} onDone={onChanged} onClose={() => setPast(null)} />
 
@@ -475,7 +487,7 @@ const workoutRequestId = () => globalThis.crypto?.randomUUID?.() ?? 'xxxxxxxx-xx
 
 type Rest = { until: number; total: number; next: string }
 
-function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimize }: {
+function Session({ program, day: incoming, onExit, onChanged, onRecord, onMinimize }: {
   program: Program
   day: ProgramDay
   onExit: () => void
@@ -484,7 +496,8 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
   onRecord?: (text: string) => void
 }) {
   const [owner]=useState(accountOwner)
-  const [kept] = useState(() => { const a = loadActive(owner); return a && a.programId === program.id && a.dayId === planned.id ? a : null })
+  const [kept] = useState(() => { const a = loadActive(owner); return a && a.programId === program.id && a.dayId === incoming.id ? a : null })
+  const [planned] = useState(()=>kept?.plannedDay??incoming)
   // exercises swapped for today only («стойка занята»): by their place in the day; the program stays as it is
   const [swapped, setSwapped] = useState<Record<number, PlannedExercise>>(kept?.swapped ?? {})
   const day = useMemo(() => ({ ...planned, exercises: planned.exercises.map((e, i) => swapped[i] ?? e) }), [planned, swapped])
@@ -563,16 +576,23 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
   const [sets, setSets] = useState<SetState[][]>(() => kept?.sets ??
     day.exercises.map((e) => Array.from({ length: e.sets }, (_, i) => ({ reps: firstNumber(e.reps), weight: !usesWeight(e) || e.planned_weights?.[i] == null ? '' : String(e.planned_weights[i]), saved: false, requestId: workoutRequestId() }))),
   )
-  const changedSets = useRef(new Set<string>())
+  const changedSets = useRef(new Set<string>(kept?.changedSlots??(kept?kept.sets.flatMap((row,ei)=>row.map((_,si)=>`${ei}:${si}`)):[])))
   const [sessionFeedback,setSessionFeedback]=useState<Feedback[]>([])
   useEffect(() => {
-    if (program.goal !== 'nextly_adaptive_v1' || kept) return
+    if (program.goal !== 'nextly_adaptive_v1') return
     let active = true
     api<Feedback[]>(`/api/programs/${program.id}/days/${day.id}/feedback`).then(rows => {
-      if (rows && active) { setSessionFeedback(rows); setSets(prev => fillTrainingTargets(prev, day.exercises, rows, changedSets.current, true)) }
+      if (rows && active) {
+        setSessionFeedback(rows)
+        // Refresh safety on resume, but never replace a legacy draft with
+        // unknown provenance or manually edited/saved slots. The immutable
+        // live phase can also differ from the current program assignment.
+        if ((!kept||kept.changedSlots!==undefined)&&planned.planned_round===incoming.planned_round)
+          setSets(prev => fillTrainingTargets(prev, day.exercises, rows, changedSets.current, true, true))
+      }
     }).catch(() => {}) // manual entry and offline still work
     return () => { active = false }
-  }, [day, kept, program.goal, program.id])
+  }, [day, kept, program.goal, program.id,planned.planned_round,incoming.planned_round])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [last, setLast] = useState<Last>({})
@@ -783,7 +803,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
     }
     const workClock = timer?.phase === 'work' ? { exercise: timer.exercise, set: timer.set, start: timer.start, stoppedSeconds: timer.stoppedSeconds } : null
     const restClock = timer?.phase === 'rest' ? { end: timer.end, result: timer.result, ei: timer.ei, si: timer.si } : null
-    saveActive({ programId: program.id, dayId: day.id, title: day.day_name, logId, sessionRequestId, startedAt, cur, sets, records, rest, workClock, restClock, swapped, list },owner)
+    saveActive({ programId: program.id, dayId: day.id, title: day.day_name, logId, sessionRequestId, startedAt, cur, sets, records, rest, workClock, restClock, swapped, list,plannedDay:planned,changedSlots:[...changedSets.current] },owner)
   }, [program.id, day.id, day.day_name, logId, sessionRequestId, startedAt, cur, sets, records, rest, timer, summary, swapped,list])
 
   function requestFinish() {
@@ -815,7 +835,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
     <>
       <div className="session-progress" role="group" aria-label={list?`Подходы всей тренировки: ${savedCount} из ${sets.flat().length}`:`Подходы текущего упражнения: ${currentSaved} из ${currentSets.length}`}>
         <div className="player-top session-control-row">
-          <SessionMenu onMinimize={onMinimize} onFinish={() => savedCount > 0 ? (list?requestFinish():void finish()) : exit()} disabled={busy || timer?.phase === 'work'} hideFinish={list} />
+          <SessionMenu onMinimize={onMinimize} onFinish={() => savedCount > 0 ? requestFinish() : exit()} disabled={busy || timer?.phase === 'work'} minimizeDisabled={busy} hideFinish={list} empty={savedCount===0} />
           <div className="player-dots" role="tablist" aria-label="Упражнения">
             {day.exercises.map((e, ei) => (
               <button key={ei} role="tab" aria-selected={!list && ei === cur} aria-label={`${ei + 1}. ${e.name}`}
@@ -827,6 +847,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
           {total > 1 && <button className="link session-icon-action" onClick={() => setList(!list)} aria-label={list ? 'По одному' : 'Все упражнения'} title={list ? 'По одному упражнению' : 'Все упражнения'}><Icon name="list" /></button>}
         </div>
       </div>
+      {planned.planned_round!==incoming.planned_round&&<p className="session-up" role="status">Сохраняем план, с которым ты начал занятие. Новый план применится в следующей тренировке.</p>}
       {timer?.phase === 'work' && <div className="session-clock">
         <div><small>{day.exercises[timer.exercise].name} · подход {timer.set + 1}</small>
           <strong role="timer">{clockLabel(timer.stoppedSeconds ?? Math.max(0, Math.floor((now - timer.start) / 1000)))}</strong></div>
@@ -980,7 +1001,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
         if(skipped<0)return null
         const pending=sets[skipped].filter(s=>!s.saved).length
         return <div className="session-finish">
-          <button className="btn" disabled={busy} onClick={() => void finish()}>Завершить тренировку</button>
+          <button className="btn" disabled={busy} onClick={requestFinish}>Завершить тренировку</button>
           <button className="session-return" disabled={busy || timer?.phase==='work'} aria-label={`Вернуться к «${day.exercises[skipped].name}»`} onClick={() => setCur(skipped)}>
             <span className="session-return-icon"><Icon name="repeat" /></span><span className="session-return-copy"><b>Вернуться к упражнению</b><span>{day.exercises[skipped].name}</span></span><span className="session-return-count">{pending} {plural(pending,'подход','подхода','подходов')}</span>
           </button>
@@ -1056,7 +1077,7 @@ function EffortPick({ logId }: { logId: number }) {
 }
 
 /** Closing the menu keeps fullscreen mounted and active. */
-function SessionMenu({ onMinimize, onFinish, disabled,hideFinish=false }: { onMinimize?: () => void; onFinish: () => void; disabled: boolean;hideFinish?:boolean }) {
+function SessionMenu({ onMinimize, onFinish, disabled,hideFinish=false,minimizeDisabled=false,empty=false }: { onMinimize?: () => void; onFinish: () => void; disabled: boolean;hideFinish?:boolean;minimizeDisabled?:boolean;empty?:boolean }) {
   const menu = useRef<HTMLDetailsElement>(null)
   useEffect(() => {
     const outside = (event: PointerEvent) => {
@@ -1076,8 +1097,8 @@ function SessionMenu({ onMinimize, onFinish, disabled,hideFinish=false }: { onMi
     <summary aria-label="Меню тренировки" title="Свернуть или завершить тренировку"><Icon name="close" /></summary>
     <div onClick={event => { if ((event.target as Element).closest('button')) menu.current?.removeAttribute('open') }}>
       {canFullscreen() && <FullscreenToggle />}
-      {onMinimize && <button className="link" onClick={onMinimize}><Chevron dir="down" />Свернуть</button>}
-      <button className="link" disabled={disabled} onClick={onFinish}><Icon name="flag" size={18} />{hideFinish?'Завершить из меню':'Завершить тренировку'}</button>
+      {onMinimize && <button className="link" disabled={minimizeDisabled} onClick={onMinimize}><Chevron dir="down" />Свернуть</button>}
+      <button className="link" disabled={disabled} onClick={onFinish}><Icon name="flag" size={18} />{empty?'Выйти без записи':hideFinish?'Завершить из меню':'Завершить тренировку'}</button>
     </div>
   </details>
 }

@@ -74,6 +74,7 @@ test('workout session: logs sets, then completes', async () => {
 
   fireEvent.click(screen.getByLabelText('Меню тренировки'))
   fireEvent.click(screen.getByRole('button', { name: 'Завершить тренировку' }))
+  fireEvent.click(screen.getByRole('button',{name:'Завершить'}))
   await waitFor(() => expect(onChanged).toHaveBeenCalledWith(50))
   expect(apiMock.mock.calls.map((c) => c[0])).toContain('/api/workout-logs/99/complete')
   // the summary: sets and kilograms lifted (6 × 62,5)
@@ -99,6 +100,7 @@ test('a workout left to log food comes back with its saved set', async () => {
   expect(JSON.parse(localStorage.getItem('setly-active-workout:731')!).sets[0][0].saved).toBe(true) // the same workout, the set kept
   fireEvent.click(screen.getByLabelText('Меню тренировки'))
   fireEvent.click(screen.getByRole('button', { name: 'Завершить тренировку' }))
+  fireEvent.click(screen.getByRole('button',{name:'Завершить'}))
   await waitFor(() => expect(localStorage.getItem('setly-active-workout:731')).toBeNull())
 })
 

@@ -1,4 +1,4 @@
-import type { PlannedExercise } from './types'
+import type { PlannedExercise, ProgramDay } from './types'
 import {accountOwner,readPrivate,writePrivate,removePrivate} from './accountCache'
 // The workout in progress, kept on the phone: leave it to log food and come back to the same set, timer and records.
 // Saved sets are on the server already; this keeps what is only on screen (inputs, current exercise, rest).
@@ -9,6 +9,8 @@ export type ActiveWorkout = {
   workClock?: { exercise: number; set: number; start: number; stoppedSeconds?: number } | null
   restClock?: { end: number; result: string; ei: number; si: number } | null // the «Отдых» clock over the set table
   list?: boolean // restore the all-exercise view across minimize/reload
+  plannedDay?: ProgramDay // keep the exact live assignment if a phase changes elsewhere
+  changedSlots?: string[] // provenance: older drafts lacking this are never overwritten
   swapped?: Record<number, PlannedExercise> // exercises replaced for this workout only
 }
 

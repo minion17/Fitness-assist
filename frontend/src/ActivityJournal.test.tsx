@@ -2,7 +2,8 @@ import {cleanup,fireEvent,render,screen} from '@testing-library/react'
 import {afterEach,beforeEach,expect,it,vi} from 'vitest'
 import {ActivityJournal,compactLocalDateTime} from './ActivityJournal'
 import {api,publicGet} from './telegram'
-vi.mock('./telegram',()=>({api:vi.fn(),publicGet:vi.fn(),postJson:(body:unknown)=>({method:'POST',body:JSON.stringify(body)})}))
+const identity=vi.hoisted(()=>({id:904}))
+vi.mock('./telegram',()=>({tgUser:identity,api:vi.fn(),publicGet:vi.fn(),postJson:(body:unknown)=>({method:'POST',body:JSON.stringify(body)})}))
 const catalog={cardio:[{id:'walking_outdoor',name:'Ходьба на улице',distance_optional:true,location:'outdoor',variants:[{code:'17190',met:3.8,label:'4,5–5,5 км/ч',source_url:'https://pacompendium.com/walking/'}],notes:''}],
   routines:[{id:'morning',name:'Зарядка',description:'Спокойное движение',duration_seconds:30,steps:[{exercise_source_id:'march',duration_seconds:30,name:'Ходьба на месте',description:'Мягко',notes:'Не спеши'}]}],routine_safety:'Прекрати при боли',calorie_note:'Только оценка'}
 let records:Record<string,unknown>[]=[]
@@ -10,7 +11,7 @@ let fail=false
 beforeEach(()=>{
   vi.stubGlobal('crypto',{randomUUID:()=> '3bc268a4-2301-4bb5-b303-6d3bcfde9f21'})
   vi.mocked(publicGet).mockResolvedValue(catalog)
-  records=[];fail=false
+  localStorage.clear();identity.id=904;records=[];fail=false
   vi.mocked(api).mockImplementation(async(_path,init)=>{
     if(!init)return {items:records,days:30,limited:false}
     if(init.method==='POST'){
@@ -156,4 +157,30 @@ it('requires explicit equipment readiness for an exercise complex and uses curat
  fireEvent.click(screen.getByText('Техника выполнения'))
  expect(screen.getByText('Опирайся на руки.')).toBeTruthy()
  expect(screen.queryByText('Старая инструкция')).toBeNull()
+})
+
+it('keeps an uncertain activity request by owner across closing the page and retries exactly the same payload',async()=>{
+ await runForm();fail=true
+ fireEvent.click(screen.getByRole('button',{name:'Сохранить занятие'}));await screen.findByText('Нет связи')
+ cleanup();identity.id=905;render(<ActivityJournal canEdit onBack={vi.fn()}/>);await screen.findByText('Ходьба на улице');expect(screen.queryByRole('button',{name:'Повторить отправку'})).toBeNull()
+ cleanup();identity.id=904;render(<ActivityJournal canEdit onBack={vi.fn()}/>);expect(await screen.findByRole('button',{name:'Повторить отправку'})).toBeTruthy()
+ fireEvent.click(screen.getByRole('button',{name:'Повторить отправку'}));await screen.findByText('Запись сохранена')
+ const posts=vi.mocked(api).mock.calls.filter(([,init])=>init?.method==='POST');expect(posts).toHaveLength(2);expect(posts[0]).toEqual(posts[1]);expect(records).toHaveLength(1)
+ cleanup();render(<ActivityJournal canEdit onBack={vi.fn()}/>);await screen.findByRole('button',{name:'Выбрать активность'});expect(screen.queryByRole('button',{name:'Повторить отправку'})).toBeNull()
+})
+it('does not discard the only retry identifier just because checking the server also failed',async()=>{
+ await runForm();fail=true;fireEvent.click(screen.getByRole('button',{name:'Сохранить занятие'}));await screen.findByText('Нет связи')
+ vi.mocked(api).mockRejectedValueOnce(new Error('Связь всё ещё отсутствует'))
+ fireEvent.click(screen.getByRole('button',{name:'Проверить журнал и закрыть отправку'}));expect(await screen.findByText('Связь всё ещё отсутствует')).toBeTruthy()
+ expect(screen.getByRole('button',{name:'Повторить отправку'})).toBeTruthy()
+})
+
+it('accepts verified existing activity or exact owner-scoped missing status, but not a proxy 404',async()=>{
+ await runForm();fail=true;fireEvent.click(screen.getByRole('button',{name:'Сохранить занятие'}));await screen.findByText('Нет связи')
+ const request=JSON.parse(String(vi.mocked(api).mock.calls.find(([,init])=>init?.method==='POST')![1]?.body))
+ vi.mocked(api).mockRejectedValueOnce(Object.assign(new Error('Not Found'),{status:404}))
+ fireEvent.click(screen.getByRole('button',{name:'Проверить журнал и закрыть отправку'}));await screen.findByText('Not Found');expect(screen.getByRole('button',{name:'Повторить отправку'})).toBeTruthy()
+ vi.mocked(api).mockResolvedValueOnce({...request,active_kcal:null,gross_kcal:null,energy_estimated:false})
+ fireEvent.click(screen.getByRole('button',{name:'Проверить журнал и закрыть отправку'}));await screen.findByText('Запись уже была сохранена');expect(screen.queryByRole('button',{name:'Повторить отправку'})).toBeNull()
+ expect(vi.mocked(api).mock.calls.some(([path])=>path==='/api/activity-sessions/'+request.request_id)).toBe(true)
 })

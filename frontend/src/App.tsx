@@ -12,7 +12,7 @@ import {accountOwner,readPrivate,writePrivate,removePrivate} from './accountCach
 import { confirmClosing, keepAwake } from './device'
 import HomeScreenOffer from './HomeScreenOffer'
 import UpdateNotice from './UpdateNotice'
-import { mobileWarmAllowed } from './mobilePerf'
+import { scheduleMobileWarm } from './mobilePerf'
 import MascotSettings, { Mascot } from './Mascot'
 import { plural } from './plural'
 import { nameStyle } from './nameStyle'
@@ -400,6 +400,7 @@ function NextlyApp() {
   },[])
   const [foodDay, setFoodDay] = useState<FoodDay>(()=>boot?mergeProvisionalFood(boot.food_day,pendingFoodEntries(localDay()),pendingFoodUndoIds()):demoFoodDay)
   const [programs, setPrograms] = useState<Program[] | null>(boot?.programs ?? null)
+  const demoFetch = useRef<Promise<Program[]> | null>(null)
   const [logs, setLogs] = useState<WorkoutLog[]>(boot?.workout_logs ?? [])
   // kept on the account (see /api/settings); localStorage only until the account loads
   const [programId, setProgramId] = useState<number | null>(() => {
@@ -432,7 +433,7 @@ function NextlyApp() {
   const [pastDay,setPastDay]=useState<FoodDay|null>(null)
   const [pastUnavailable,setPastUnavailable]=useState(false)
   const [reward, setReward] = useState(false)
-  const [loading, setLoading] = useState(!boot) // no data yet (first open, nothing kept on the phone)
+  const [loading, setLoading] = useState(!boot && Boolean(tg?.initData)) // no data yet (first open, nothing kept on the phone)
   const [quests, setQuests] = useState<QuestWeek | null>(boot?.quests ?? null)
   const [yesterday, setYesterday] = useState(boot?.yesterday)
   const [faqOpen, setFaqOpen] = useState(false)
@@ -503,10 +504,7 @@ function NextlyApp() {
       startup.current.theme.load(snap.auth.settings)
       if (snap.auth.settings.program_id) startup.current.selectProgram(snap.auth.settings.program_id, false)
     }
-    if (!tg?.initData) {
-      publicGet<Program[]>('/api/programs').then(async items => { const demo = await demoPrograms(); setPrograms([...items, ...demo.slice(1).filter(example => !items.some(item => item.name === example.name))]) }).catch(async () => setPrograms(await demoPrograms())).finally(() => setLoading(false))
-      return
-    }
+    if (!tg?.initData) return // guest Home already has local examples; do not wait for programmes
     api<Bootstrap>(`/api/bootstrap?meal_type=${mealNow()}`, { method: 'POST' })
       .then((b) => {
         if (!b||accountOwner()!==owner)return
@@ -522,11 +520,23 @@ function NextlyApp() {
         setEditing(!u.profile) // first visit: questionnaire before anything else
         apply(b)
         saveSnapshot(b,owner)
-        prefetchStats()
       })
-      .catch(() => { setSynced('Нет связи. Показываем сохранённое'); setOffline(snap ? 'saved' : 'demo'); if (!snap) demoPrograms().then(setPrograms) })
+      .catch(() => { setSynced('Нет связи. Показываем сохранённое'); setOffline(snap ? 'saved' : 'demo') })
       .finally(() => setLoading(false))
   }, [apply])
+
+  // Programme browsing is the only place a guest/offline demo needs the catalogue.
+  // Fetch public and compact fallback programmes concurrently, share the request across tab changes.
+  useEffect(() => {
+    if (tab !== 'workouts' || loading || programs !== null || (tg?.initData && offline !== 'demo')) return
+    let cancelled = false
+    if (!demoFetch.current) demoFetch.current = Promise.all([
+      tg?.initData ? Promise.resolve(null) : publicGet<Program[]>('/api/programs').catch(() => null),
+      demoPrograms().catch(() => [] as Program[]),
+    ]).then(([items, demo]) => items === null ? demo : [...items, ...demo.slice(1).filter(example => !items.some(item => item.name === example.name))])
+    void demoFetch.current.then(items => { if (!cancelled && accountOwner() === owner) setPrograms(current => current ?? items) })
+    return () => { cancelled = true }
+  }, [tab, loading, programs, offline, owner])
 
   // a workout open (on any tab): the screen stays on and Telegram asks before closing, so sets aren't lost
   useEffect(() => {
@@ -932,15 +942,16 @@ function NextlyApp() {
       window.scrollTo(0, 0)
     })
   }
+  const warmed = useRef({ workouts: false, stats: false })
+  const consentGate = Boolean(canEdit && consent && !consent.ok)
   useEffect(() => {
-    // Warm only the most-used lazy screen on a good link. The service worker
-    // keeps immutable files for offline use; compile the large meal catalogue on demand.
-    if (!mobileWarmAllowed()) return
-    const load = () => { if (mobileWarmAllowed()) void import('./Workouts').catch(() => {}) }
-    const w = window as unknown as { requestIdleCallback?: (cb: () => void) => number; cancelIdleCallback?: (id: number) => void }
-    const id = w.requestIdleCallback ? w.requestIdleCallback(load) : window.setTimeout(load, 1500)
-    return () => { if (w.requestIdleCallback) w.cancelIdleCallback?.(id); else clearTimeout(id) }
-  }, [])
+    if (loading || tab !== 'home' || editing || consentGate) return
+    return scheduleMobileWarm(() => {
+      // This is optional only: direct navigation always loads its own route regardless of link.
+      if (!warmed.current.workouts) { warmed.current.workouts = true; void import('./Workouts').catch(() => {}) }
+      if (canEdit && !offline && !warmed.current.stats) { warmed.current.stats = true; prefetchStats() }
+    })
+  }, [loading, tab, editing, canEdit, offline, consentGate])
 
   async function saveProfile(p: ProfileData) {
     // Outside Telegram (demo) there is no account: keep answers in memory only.

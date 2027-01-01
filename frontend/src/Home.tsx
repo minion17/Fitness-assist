@@ -294,7 +294,7 @@ export default function Home(props: {
             )}
           </div>
         </header>
-        <Mascot progress={progress} emotion={mascotEmotion} action={{ label: 'Некс: открыть ударный режим', onClick: openStreak }} />
+        <Mascot progress={progress} emotion={mascotEmotion} startupReady={!props.loading} action={{ label: 'Некс: открыть ударный режим', onClick: openStreak }} />
         <button className="daily-progress-ring" aria-haspopup="dialog" disabled={props.loading} aria-label={props.loading ? 'Загрузка' : `Прогресс дня: ${progress}%. Что осталось до 100%`} onClick={() => { haptic('light'); setPlanOpen(true) }}>
           <svg viewBox="0 0 200 200" aria-hidden="true"><circle className="daily-ring-track" cx="100" cy="100" r="86" />{!props.loading && shownProgress > 0 && <circle className={foodRatio > 1.1 ? 'daily-ring-value over' : 'daily-ring-value'} cx="100" cy="100" r="86" pathLength="100" strokeDasharray={`${shownProgress} 100`} />}</svg>
           <div className="daily-progress-center">{props.loading ? <span className="skeleton skeleton-num" /> : <><strong>{shownProgress}%</strong><span className="sub day-why-hint">плана дня</span></>}</div>

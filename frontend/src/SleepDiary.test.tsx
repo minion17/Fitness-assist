@@ -11,6 +11,7 @@ it('range-only and missing nights are not included in the precise average',()=>{
   const s=sleepStats([a,b,c]);expect(s.recorded).toBe(2);expect(s.enough).toBe(2);expect(s.average).toBe(445);expect(s.exact).toBe(1)
 })
 it('loads history and shows missing and range-only readings without invented hours',async()=>{
+  vi.useFakeTimers({toFake:['Date']});vi.setSystemTime(new Date(2026,11,24,9))
   api.mockResolvedValueOnce({detailed_enabled:false,days:[row('2026-12-23',3),row('2026-12-24',null,null,null)]})
   render(<SleepProgress days={7}/>);await screen.findByText('точных записей нет');expect(screen.getByRole('button',{name:/23 дек.*7–8 ч/})).toBeTruthy();expect(screen.queryByText('+ Записать сон')).toBeNull()
 })
@@ -46,4 +47,15 @@ it('opens a full-screen editor instead of a bottom sheet',async()=>{
   expect(document.querySelector('.sheet-backdrop')).toBeNull()
   fireEvent.click(screen.getByRole('button',{name:'Назад'}))
   expect(close).toHaveBeenCalledOnce()
+})
+
+it('crosses New Year without displaying December rows in January',async()=>{
+  vi.useFakeTimers({toFake:['Date']});vi.setSystemTime(new Date(2027,0,1,9))
+  api.mockResolvedValueOnce({detailed_enabled:false,days:[row('2026-12-31',4),row('2027-01-01',3),row('2027-01-02',4)]})
+  render(<SleepProgress days={30}/>)
+  await screen.findByText('январь 2027')
+  expect(screen.getByRole('button',{name:/1 янв.*7–8 ч/})).toBeTruthy()
+  expect(screen.queryByRole('button',{name:/31 дек/})).toBeNull()
+  expect(screen.queryByRole('button',{name:/2 янв/})).toBeNull()
+  expect(screen.queryByText('декабрь 2026')).toBeNull()
 })

@@ -208,6 +208,10 @@ test('NEXT sleeps at 23:00, changes the message overnight, then wakes without re
  expect(screen.getByRole('heading',{level:1}).textContent).toBe('Уже 3 дня в ударном режиме')
  act(()=>vi.advanceTimersByTime(15000))
  expect(screen.getByRole('heading',{level:1}).textContent).toBe('Завтра продолжим ударную серию')
+ // The real still loads before the sleeping layers are mounted; jsdom does not load image files.
+ const restingStill=screen.getByRole('img',{name:'Некс'})
+ expect(restingStill.getAttribute('src')).toContain('/rest-still.webp')
+ fireEvent.load(restingStill)
  expect(screen.getByRole('img',{name:'Некс'}).className).toBe('nex-nap')
  vi.setSystemTime(new Date(2026,11,24,2,0))
  act(()=>document.dispatchEvent(new Event('visibilitychange')))

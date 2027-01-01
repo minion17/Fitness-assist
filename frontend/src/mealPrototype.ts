@@ -599,6 +599,14 @@ function repairBudget(input:PlanInput, plan:MealPlan, locked?:ReadonlyMap<string
 /** `avoid`: dishes of the previous plan, so the next one (the same answers) brings new ones first. */
 /** `locked`: "dayIndex:slot" -> dish kept in its place (🔒 before «Перемешать»). */
 export function createMealPlan(input: PlanInput, avoid: readonly string[] = [], locked?: ReadonlyMap<string, string>, lockedMeals?:ReadonlyMap<string,Meal>): MealPlan {
+  const baseline=createMealPlanReference(input,avoid,locked,lockedMeals)
+  // Renewal / reshuffle explicitly asks for a different menu. Preserve the
+  // existing validated result unless another eligible basket has fewer prior
+  // dishes and meets the same affordability and nutrition safeguards.
+  if(input.foodQuality!=='produce_v1'||!avoid.length)return baseline
+  return improveRenewalVariety(input,baseline,avoid,locked,lockedMeals)
+}
+function createMealPlanReference(input: PlanInput, avoid:readonly string[],locked?:ReadonlyMap<string,string>,lockedMeals?:ReadonlyMap<string,Meal>):MealPlan {
   if(input.foodQuality!=='produce_v1')return createMealPlanCore(input,avoid,locked,lockedMeals)
   // Keep a real, independently generated reference plan. Only promote a
   // produce-aware candidate if it improves this measured food-group gap
@@ -633,6 +641,71 @@ export function createMealPlan(input: PlanInput, avoid: readonly string[] = [], 
   const duplicates=(p:MealPlan)=>p.days.reduce((n,d)=>n+d.meals.length-new Set(d.meals.map(m=>m.id)).size,0)
   if(duplicates(candidate)>duplicates(baseline))return fallback()
   return produceGap(candidate)<produceGap(baseline)-1e-8?candidate:fallback()
+}
+/** A comparison of recipe exposure, not a claim about dietary diversity or
+ * micronutrients. Planned batch leftovers are separate from newly cooked dishes. */
+export function renewalVariety(plan:MealPlan,prior:readonly string[]) {
+  const previous=new Set(prior),meals=plan.days.flatMap(d=>d.meals)
+  return { meals:meals.length, priorMeals:meals.filter(m=>previous.has(m.id)).length,
+    newMeals:meals.filter(m=>!previous.has(m.id)).length,newRecipes:new Set(meals.filter(m=>!previous.has(m.id)).map(m=>m.id)).size,
+    priorCooks:meals.filter(m=>!m.repeat&&previous.has(m.id)).length,
+    distinctRecipes:new Set(meals.map(m=>m.id)).size }
+}
+function improveRenewalVariety(input:PlanInput,baseline:MealPlan,avoid:readonly string[],locked?:ReadonlyMap<string,string>,lockedMeals?:ReadonlyMap<string,Meal>):MealPlan {
+  const base=renewalVariety(baseline,avoid)
+  if(!base.priorMeals||baseline.basketCostRub===null)return baseline
+  const prepared=setup(input)
+  const ceiling=Math.max(baseline.basketCostRub,baseline.budgetRub??baseline.basketCostRub)
+  const balance=mealBalance(input,baseline)
+  const averageOff=(data:typeof balance,k:keyof Nutrients)=>data.reduce((n,d)=>n+d.actual[k],0)/data.reduce((n,d)=>n+d.target[k],0)-1
+  const count=(p:MealPlan,f:(m:Meal)=>boolean)=>p.days.flatMap(d=>d.meals).filter(f).length
+  const liked=(m:Meal)=>Boolean(input.likedRecipeIds?.includes(m.id))
+  const likedTag=(m:Meal)=>m.tags.some(t=>prepared.liked.has(t))
+  const snacks=(m:Meal)=>m.meal==='snack'&&m.tags.includes('proteinSnack')
+  const adjacent=(p:MealPlan)=>p.days.reduce((n,d,i)=>n+(i?d.meals.filter(m=>!m.repeat&&p.days[i-1].meals.some(prev=>prev.meal===m.meal&&prev.id===m.id)).length:0),0)
+  const duplicates=(p:MealPlan)=>p.days.reduce((n,d)=>n+d.meals.length-new Set(d.meals.map(m=>m.id)).size,0)
+  const coverage=foodCoverage(baseline)
+  const allowed=(candidate:MealPlan)=>{
+    const v=renewalVariety(candidate,avoid)
+    if(v.priorMeals>=base.priorMeals||v.priorCooks>base.priorCooks||v.distinctRecipes<base.distinctRecipes)return false
+    if(candidate.basketCostRub===null||candidate.basketCostRub>ceiling+.01)return false
+    if(adjacent(candidate)>adjacent(baseline)||duplicates(candidate)>duplicates(baseline))return false
+    if(count(candidate,liked)<count(baseline,liked)||count(candidate,likedTag)<count(baseline,likedTag)||(input.proteinSnacks&&count(candidate,snacks)<count(baseline,snacks)))return false
+    if(produceGap(candidate)>produceGap(baseline)+1e-8||(foodCoverage(candidate).daysAt400??0)<(coverage.daysAt400??0))return false
+    const next=mealBalance(input,candidate)
+    const valid=(old:number,now:number,tolerance:number)=>Math.abs(now)<=tolerance+1e-8||Math.abs(now)<=Math.abs(old)+1e-8
+    if(next.some((d,i)=>nutrientKeys.some(k=>!valid(balance[i].off[k],d.off[k],k==='kcal'?.10:.25))))return false
+    if(macroKeys.some(k=>!valid(averageOff(balance,k),averageOff(next,k),.15))
+      ||(candidate.quality?.averageMacroMisses??0)>(baseline.quality?.averageMacroMisses??0))return false
+    if(averageOff(next,'protein_g')<Math.min(-.10,averageOff(balance,'protein_g'))-1e-8
+      ||next.some((day,i)=>balance[i].off.protein_g<-.25&&day.off.protein_g<balance[i].off.protein_g-1e-8))return false
+    return true
+  }
+  let best=baseline,bestStats=base
+  const prior=new Set(avoid)
+  // Start from the already feasible basket, not an entirely new one. Replace
+  // at most a few compatible cooking groups; leftover portions move together.
+  // Never touch a locked member of a group.
+  const groups=new Map<string,[number,number][]>()
+  for(const [d,day] of baseline.days.entries())for(const [m,meal] of day.meals.entries()){
+    if(!prior.has(meal.id))continue
+    const key=groupKey(input,prepared.selected,d,meal.meal)??`single:${d}:${m}`
+    const cells=groups.get(key)??[]
+    cells.push([d,m]);groups.set(key,cells)
+  }
+  const eligible=[...groups.values()].filter(cells=>!cells.some(([d,m])=>{const key=`${d}:${baseline.days[d].meals[m].meal}`;return locked?.has(key)||lockedMeals?.has(key)}))
+    .sort((a,b)=>b.length-a.length)
+  for(const cells of eligible.slice(0,6)){
+    if(bestStats.priorMeals===0)break
+    const [day,meal]=cells[0]
+    if(!prior.has(best.days[day].meals[meal].id))continue
+    const excludedIds=new Set([...avoid,...best.days.flatMap(d=>d.meals.map(m=>m.id))])
+    let options:ReturnType<typeof replacementOptions>
+    try{options=replacementOptions(input,best,day,meal,{excludedIds,ceiling,limit:8})}catch{continue}
+    const candidate=options.map(o=>o.plan).find(p=>allowed(p)&&renewalVariety(p,avoid).priorMeals<bestStats.priorMeals)
+    if(candidate){best=candidate;bestStats=renewalVariety(best,avoid)}
+  }
+  return best
 }
 function createMealPlanCore(input: PlanInput, avoid: readonly string[] = [], locked?: ReadonlyMap<string, string>, lockedMeals?:ReadonlyMap<string,Meal>): MealPlan {
   // Return the least expensive attempt with a warning if none fits.
@@ -799,7 +872,7 @@ export function whyDish(meal: Meal, input: PlanInput | null): string[] {
 }
 /** Other dishes for one meal of the plan, best first, each with the plan it would make. A dish cooked for several meals
  * (tonight's dinner and tomorrow's lunch, a batch) changes in all of them. */
-export function replacementOptions(input: PlanInput, plan: MealPlan, dayIndex: number, mealIndex: number): { meal: Meal; plan: MealPlan }[] {
+export function replacementOptions(input: PlanInput, plan: MealPlan, dayIndex: number, mealIndex: number, search?:{excludedIds:ReadonlySet<string>;ceiling:number;limit:number}): { meal: Meal; plan: MealPlan }[] {
   const { choices, liked, selected, excluded, fr, notes } = setup(input)
   const ctx: Ctx = { selected, fr, notes }
   const allowedSavedMeal = (meal: Meal) => selected.includes(meal.meal)
@@ -825,7 +898,34 @@ export function replacementOptions(input: PlanInput, plan: MealPlan, dayIndex: n
     uses.set(meal.id, (uses.get(meal.id) ?? 0) + 1)
   }
   const others = day.meals.filter((_, i) => !inGroup(dayIndex, i))
-  const pool = distinct(choices[slots.indexOf(slot)].filter(m => m.id !== day.meals[mealIndex].id), others)
+  let pool = distinct(choices[slots.indexOf(slot)].filter(m => m.id !== day.meals[mealIndex].id), others)
+  if(search){
+    // Cheap, exact whole-pack pre-screen of eligible alternatives. The final
+    // replacements are still independently recalculated and validated below.
+    const share=selectedShare(ctx)
+    pool=pool.filter(m=>!search.excludedIds.has(m.id)).flatMap(candidate=>{
+      const added:Weights=new Map()
+      let residual=0,produceLoss=0
+      for(const [d,m] of cells){
+        const old=plan.days[d].meals[m]
+        const replacement=choices[slots.indexOf(old.meal)].find(x=>x.id===candidate.id)
+        if(!replacement)return []
+        const fresh=scaleMeal({...replacement,...portionsOf(input,old.meal)},factorOf(input,d),input.shop,Math.max(1,input.calories/2600))
+        addMeal(added,fresh)
+        const target=dayGoal(input,d)
+        for(const k of nutrientKeys)target[k]*=share
+        const after={...plan.days[d].totals}
+        for(const k of nutrientKeys)after[k]+=fresh.nutrition[k]-old.nutrition[k]
+        residual+=balanceError(after,target)
+        produceLoss+=Math.max(0,mealProduceGrams(old)-mealProduceGrams(fresh))
+      }
+      const basket=new Map(weights)
+      for(const [id,g] of added)basket.set(id,(basket.get(id)??0)+g)
+      const cost=sumKnown([...basket].map(([id,g])=>packCost(id,buyGrams(g),true,input.shop)))
+      if(cost===null||cost>search.ceiling+.01)return []
+      return [{candidate,score:residual*12/cells.length+produceLoss/400+(cost-search.ceiling)/Math.max(1,search.ceiling)}]
+    }).sort((a,b)=>a.score-b.score).slice(0,search.limit).map(x=>x.candidate)
+  }
   if (!pool.length) throw new Error('С учётом ограничений другой вариант для этого приёма пищи не найден.')
   const baseCost = sumKnown(Array.from(weights, ([id, g]) => packCost(id,buyGrams(g),true,input.shop)))
   const budget = input.budget == null ? Infinity : rub(input.budget * input.days / 7)

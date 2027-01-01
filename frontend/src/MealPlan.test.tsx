@@ -156,9 +156,14 @@ it('сохраняет рацион, открывает его повторно 
   fireEvent.click(await screen.findByRole('button', { name: 'Открыть сохранённый рацион' }))
   expect(screen.getByText('Ориентир — 3300 ккал в день')).toBeTruthy()
   const before = screen.getByRole('button', { name: 'Открыть день 1' }).textContent
+  const oldBasket=(stored as {plan:{basketCostRub:number}}).plan.basketCostRub
   fireEvent.click(screen.getByRole('button', { name: 'Составить следующий рацион' }))
   await waitFor(()=>expect(screen.getByRole('button', { name: 'Открыть день 1' }).textContent).not.toBe(before))
-  expect(screen.getByRole('button', { name: 'Сохранить и использовать рацион' })).toBeTruthy()
+  const message=screen.getByText(/Новые блюда: [1-9]\d* из \d+/).textContent
+  fireEvent.click(screen.getByRole('button', { name: 'Сохранить и использовать рацион' }))
+  await waitFor(()=>expect(screen.getByText('Рацион сохранён в твоём профиле.')).toBeTruthy())
+  const delta=(stored as {plan:{basketCostRub:number}}).plan.basketCostRub-oldBasket
+  if(Math.abs(delta)>=50)expect(message).toContain(`Смета корзины: ${delta>0?'+':'−'}${Math.round(Math.abs(delta)).toLocaleString('ru-RU')} ₽ к прошлому рациону.`)
 })
 
 it('для одного человека пропускает выбор общих приёмов и возвращается обратно', () => {

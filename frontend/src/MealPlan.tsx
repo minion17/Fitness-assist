@@ -6,7 +6,7 @@ import TasteDeck from './TasteDeck'
 import { plural } from './plural'
 import { api, postJson, putJson } from './telegram'
 import { calculateTargets, mealProfileGuard, trainingCarbShifts, type Goal, type ProfileData } from './profile'
-import { ALLERGY_CHIPS, budgetRange, CHILD, cookedFor, cookingAmounts, createMealPlan, DISLIKE_CHIPS, factorOf, lockedDishes, lockedPortions, mealBalance, rebuildDay, reshuffle, replacementOptions, retime, swapIngredient, swapOptions, tagsOf, trainingFactors, type PlanInput, type MealPlan as GeneratedPlan } from './mealPrototype'
+import { ALLERGY_CHIPS, budgetRange, CHILD, cookedFor, cookingAmounts, createMealPlan, DISLIKE_CHIPS, factorOf, lockedDishes, lockedPortions, mealBalance, rebuildDay, renewalVariety, reshuffle, replacementOptions, retime, swapIngredient, swapOptions, tagsOf, trainingFactors, type PlanInput, type MealPlan as GeneratedPlan } from './mealPrototype'
 import MealRange from './MealRange'
 import {foodCoverage} from './mealFoodQuality'
 import PlanShopping from './PlanShopping'
@@ -190,9 +190,14 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
       const norm=input.macros&&input.targetMode!=='manual'&&normFor(savedGoal,savedSex)
       const revised:PlanInput={...input,...restrictions,foodQuality:'produce_v1',...(norm?{calories:norm.calories,macros:{protein_g:norm.protein,fat_g:norm.fat,carbs_g:norm.carbs},targetMode:'profile',targetGoal:savedGoal,...(savedSex?{targetSex:savedSex}:{})}:{})}
       const fresh:PlanInput={...revised,...scheduleFor(start||today,revised)}
-      setPlan(createMealPlan(fresh, previous.days.flatMap(d => d.meals.map(m => m.id)))); setPlanInput(fresh); setCalorieOverride(fresh.targetMode==='profile'?'':String(fresh.calories))
+      const prior=previous.days.flatMap(d => d.meals.map(m => m.id))
+      const next=createMealPlan(fresh,prior), novelty=renewalVariety(next,prior)
+      setPlan(next); setPlanInput(fresh); setCalorieOverride(fresh.targetMode==='profile'?'':String(fresh.calories))
       setIsSaved(false)
-      setError('');setPlanMessage(fresh.calories !== input.calories ? `Ориентир профиля изменился: ${input.calories} → ${fresh.calories} ккал в день. Сохрани новый рацион, чтобы он появился в дневнике.` : 'Новый рацион с теми же настройками. Сохрани, чтобы он появился в дневнике.')
+      const intro=fresh.calories!==input.calories?`Ориентир профиля изменился: ${input.calories} → ${fresh.calories} ккал в день.`:'Новый рацион с теми же настройками.'
+      const delta=next.basketCostRub===null||previous.basketCostRub===null?null:next.basketCostRub-previous.basketCostRub
+      const estimate=delta!==null&&Number.isFinite(delta)&&Math.abs(delta)>=50?` Смета корзины: ${delta>0?'+':'−'}${rub(Math.abs(delta))} к прошлому рациону.`:''
+      setError('');setPlanMessage(`${intro} ${noveltyText(novelty)}${estimate} Сохрани, чтобы он появился в дневнике.`)
     } catch (e) { setError(e instanceof Error ? e.message : 'Не удалось подобрать блюда.') }
     finally {setRenewing(false)}
   }
@@ -604,6 +609,13 @@ function buildLines(plan: GeneratedPlan, input: PlanInput): string[] {
     input.shop && input.shop !== 'magnit' ? `Считаю покупки по ценам ${SHOP_OF[input.shop]}…` : 'Считаю покупки по средним ценам…', `Готово: ${meals} ${plural(meals, 'блюдо', 'блюда', 'блюд')} на ${plan.days.length} ${plural(plan.days.length, 'день', 'дня', 'дней')}`]
 }
 
+/** Count unique recipe IDs, not leftovers or moved portions. Never claim
+ * novelty if all compatible choices in this result appeared last period. */
+function noveltyText(novelty:ReturnType<typeof renewalVariety>):string {
+  return novelty.newRecipes>0?`Новые блюда: ${novelty.newRecipes} из ${novelty.distinctRecipes}.${novelty.newRecipes<novelty.distinctRecipes?' Остальные уже были в прошлом рационе.':''}`:
+    'В этом варианте новых блюд нет. Ограничения питания не ослаблялись.'
+}
+
 /** What a rework changed: the sum, the protein a day, the minutes at the stove. */
 function changes(before: GeneratedPlan, after: GeneratedPlan, kind: 'cheaper' | 'protein' | 'quick' | 'shuffle'): string {
   const perDay = (p: GeneratedPlan, f: (d: GeneratedPlan['days'][number]) => number) => p.days.reduce((n, d) => n + f(d), 0) / p.days.length
@@ -616,7 +628,7 @@ function changes(before: GeneratedPlan, after: GeneratedPlan, kind: 'cheaper' | 
     Math.abs(protein) >= 3 && `белок ${protein > 0 ? '+' : '−'}${Math.abs(protein)} г в день`,
     Math.abs(minutes) >= 5 && `у плиты ${minutes > 0 ? '+' : '−'}${Math.abs(minutes)} мин в день`,
   ].filter(Boolean)
-  if (kind === 'shuffle') return `Новые блюда${parts.length ? ': ' + parts.join(', ') : ''}.`
+  if (kind === 'shuffle') return noveltyText(renewalVariety(after,before.days.flatMap(d=>d.meals.map(m=>m.id))))+(parts.length?' '+parts.join(', ')+'.':'')
   return parts.length ? `Готово: ${parts.join(', ')}.` : 'С твоими ответами лучше уже не собрать: рацион почти не изменился.'
 }
 

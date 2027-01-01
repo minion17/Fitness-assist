@@ -5,13 +5,19 @@ import { MASCOT_SKINS, MASCOT_EMOTIONS, AVATAR_CHOICES, readAvatarPick, saveAvat
 const HELLO_MS = 2600 // one wave
 // Browser-gated motion only; preserve the exact existing artwork.
 const saveData = () => Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData)
+const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 const useStillWhenHidden = () => {
-  const [still, setStill] = useState(() => document.visibilityState === 'hidden' || saveData())
+  const [still, setStill] = useState(() => document.visibilityState === 'hidden' || saveData() || reduceMotion())
   useEffect(() => {
-    const update = () => setStill(document.visibilityState === 'hidden' || saveData())
+    const update = () => setStill(document.visibilityState === 'hidden' || saveData() || reduceMotion())
     const connection = (navigator as Navigator & { connection?: EventTarget }).connection
+    const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)')
     document.addEventListener('visibilitychange', update); connection?.addEventListener?.('change', update)
-    return () => { document.removeEventListener('visibilitychange', update); connection?.removeEventListener?.('change', update) }
+    if (motion?.addEventListener) motion.addEventListener('change', update); else motion?.addListener?.(update)
+    return () => {
+      document.removeEventListener('visibilitychange', update); connection?.removeEventListener?.('change', update)
+      if (motion?.removeEventListener) motion.removeEventListener('change', update); else motion?.removeListener?.(update)
+    }
   }, [])
   return still
 }
@@ -27,13 +33,16 @@ function SleepingNex({ skin, still, onError }: { skin: typeof MASCOT_SKINS[numbe
   </span>
 }
 
-export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, decorative, action }: {
+export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, decorative, action, startupReady }: {
   progress?: number; skin?: typeof MASCOT_SKINS[number]; emotion?: MascotEmotion; decorative?: boolean
   action?: { label: string; onClick: () => void }
+  /** Home: the original small still precedes the large loop, even on a slow link. Omitted on explicit previews. */
+  startupReady?: boolean
 }) {
   const [taps, setTaps] = useState(0)
   const [hello, setHello] = useState(false)
   const [loaded, setLoaded] = useState('')
+  const [stillReady, setStillReady] = useState('')
   const [failedLoop, setFailedLoop] = useState('')
   const preferStill = useStillWhenHidden()
   useEffect(() => {
@@ -50,7 +59,8 @@ export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, decorat
   const mood = hello && !sleeping ? 'happy' : emotion
   const loop = sleeping ? 'nap' : mascotLoop(skin, mood)
   const still = mascotImage(skin, mood)
-  const src = preferStill || failedLoop === loop ? still : loop
+  const waitingForStill = startupReady !== undefined && (!startupReady || stillReady !== still)
+  const src = preferStill || waitingForStill || failedLoop === loop ? still : loop
   const tap = () => { if (sleeping) return; setTaps(v => v + 1); setHello(true) }
   const Tag = decorative ? 'span' : 'button'
   const controls = decorative ? { 'aria-hidden': true } : { 'aria-label': action?.label ?? 'Некс: помахать', onClick: action?.onClick ?? tap }
@@ -59,7 +69,7 @@ export function Mascot({ progress = 0, skin = readMascotSkin(), emotion, decorat
     <span className="mascot-art"><picture className="mascot-figure">
       <source media="(prefers-reduced-motion: reduce)" srcSet={still} />
       {/* the light picture stands in while the loop loads */}
-      {src === 'nap' ? <SleepingNex skin={skin} still={still} onError={() => setFailedLoop(loop)} /> : <img src={src} onLoad={() => setLoaded(src)} onError={() => { if (src === loop) setFailedLoop(loop) }} alt="Некс" width={448} height={448} style={loaded === src ? undefined : { backgroundImage: `url(${still})` }} />}
+      {src === 'nap' ? <SleepingNex skin={skin} still={still} onError={() => setFailedLoop(loop)} /> : <img src={src} onLoad={() => { setLoaded(src); if (src === still) setStillReady(still) }} onError={() => { if (src === loop) setFailedLoop(loop); else if (startupReady !== undefined && src === still) setStillReady(still) }} alt="Некс" width={448} height={448} style={loaded === src ? undefined : { backgroundImage: `url(${still})` }} />}
     </picture></span>
   </Tag>
 }

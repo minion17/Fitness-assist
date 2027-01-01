@@ -218,3 +218,62 @@
 .guide-practice-result p{font-size:14px;line-height:1.45}
 .guide-poster--training h2 em,.guide-poster--recovery h2 em,.guide-poster--nutrition h2 em{font-size:.92em;overflow-wrap:normal}
 @media(max-width:350px){.guide-section-heading{grid-template-columns:30px minmax(0,1fr);gap:7px}.guide-practice{padding:16px 13px}.guide-practice legend{font-size:20px}.guide-points li>span{font-size:14px}.guide-poster h2,.guide-poster.compact h2{font-size:20px}}
+
+/* Discovery surfaces: a single canvas with stage cues and active explanation.
+   All actions remain native buttons; no scoring or gating the final exam. */
+.guide-discovery{display:grid;gap:12px;padding:18px 16px 15px;min-width:0;border-radius:20px;isolation:isolate;background:radial-gradient(ellipse at 0 0,color-mix(in srgb,var(--accent) 13%,transparent),transparent 60%),var(--card-2)}
+.guide-discovery header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.guide-discovery-count{font-size:12px;font-weight:760;color:var(--accent-text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.guide-discovery h3{font-size:clamp(19px,5vw,24px);line-height:1.16;letter-spacing:-.033em;margin:0;font-weight:820;color:var(--text)}
+.guide-discovery-meter{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.guide-discovery-meter i{height:4px;border-radius:4px;background:var(--line);transition:background .25s ease}
+.guide-discovery-meter i.seen{background:var(--accent-text)}
+.guide-discovery-list{display:grid;gap:6px}
+.guide-discovery-step{min-width:0;border-radius:14px;overflow:hidden;animation:guide-discovery-in .26s ease-out both}
+.guide-discovery-step.active{background:color-mix(in srgb,var(--accent) 10%,var(--bg))}
+.guide-discovery-step button{display:grid;grid-template-columns:44px minmax(0,1fr) 25px;align-items:center;text-align:left;gap:10px;width:100%;padding:8px 10px;min-height:60px;color:var(--text);border:0;background:transparent;border-radius:14px}
+.guide-discovery-step button:focus-visible,.guide-balance-choices button:focus-visible{outline:2px solid var(--accent-text);outline-offset:-3px}
+.guide-discovery-step:not(.seen) button{background:color-mix(in srgb,var(--accent) 7%,var(--bg))}
+.guide-discovery-icon{display:grid;place-items:center;width:44px;height:44px;color:var(--accent-text);border-radius:12px;background:color-mix(in srgb,var(--accent) 13%,transparent)}
+.guide-discovery-icon svg{width:29px;height:29px}
+.guide-discovery-title{min-width:0;font-size:17px;font-weight:770;line-height:1.22}
+.guide-discovery-arrow{font-size:21px;font-weight:750;text-align:center;color:var(--accent-text);line-height:1}
+.guide-discovery-detail:not([hidden]){padding:0 12px 13px 12px;animation:guide-discovery-in .22s ease-out both}
+.guide-discovery-detail p{font-size:15px;line-height:1.48;margin:0}
+.guide-discovery p.guide-discovery-hint,.guide-discovery-done{font-size:12px;line-height:1.45;color:var(--muted);margin:0}
+.guide-discovery-done{display:flex;align-items:center;gap:8px}
+.guide-discovery-done span{font-size:17px;color:var(--accent-text);font-weight:800}
+.guide-balance-lab{padding:4px 4px 0}
+.guide-balance-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.guide-balance-choices button{min-width:0;min-height:44px;padding:8px 3px;font-size:12px;line-height:1.2;font-weight:650;border-radius:9px;background:var(--bg);color:var(--muted);border:0}
+.guide-balance-choices button[aria-pressed=true]{color:var(--accent-text);background:color-mix(in srgb,var(--accent) 14%,var(--bg));box-shadow:inset 0 -2px var(--accent-text)}
+.guide-balance-live{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:300px;width:100%;margin:4px auto;text-align:center}
+.guide-balance-live>div{display:grid;gap:8px}
+.guide-balance-track{height:98px;display:flex;justify-content:center;align-items:end;border-bottom:1px solid var(--line);background:repeating-linear-gradient(0deg,transparent 0 23px,var(--line) 23px 24px)}
+.guide-balance-track i{width:52%;max-width:54px;background:var(--accent-text);border-radius:7px 7px 0 0;transition:height .35s cubic-bezier(.2,.8,.2,1)}
+.guide-balance-live>div:nth-child(2) i{background:var(--muted);opacity:.65}
+.guide-discovery-response{display:grid;gap:5px;padding-top:10px;border-top:1px solid var(--line)}
+.guide-discovery-response>b{color:var(--accent-text)}
+.guide-discovery-response p{font-size:14px;line-height:1.48}
+@keyframes guide-discovery-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:350px){.guide-discovery{padding:15px 12px}.guide-discovery-step button{gap:8px;padding:7px 8px}.guide-discovery-title{font-size:16px}.guide-balance-choices button{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.guide-discovery *, .guide-balance-track i{animation:none!important;transition:none!important}}
+.guide-explore-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.guide-explore-tiles button{position:relative;display:grid;align-content:start;justify-items:center;gap:7px;min-width:0;min-height:90px;padding:10px 4px;border:0;border-radius:13px;background:var(--bg);color:var(--muted);text-align:center}
+.guide-explore-tiles button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 15%,var(--bg));color:var(--text);box-shadow:inset 0 -2px var(--accent-text)}
+.guide-explore-tiles button:focus-visible{outline:2px solid var(--accent-text);outline-offset:-3px}
+.guide-explore-tiles b{font-size:13px;line-height:1.18;font-weight:700;overflow-wrap:anywhere}
+.guide-explore-tiles i{position:absolute;right:5px;top:5px;font-style:normal;font-size:11px;color:var(--accent-text)}
+.guide-discovery .guide-discovery-response{animation:guide-discovery-in .2s ease-out both}
+.guide-week-title{display:flex;justify-content:space-between;gap:5px;align-items:center}
+.guide-week-title span{color:var(--accent-text);font-size:13px;font-weight:760}
+.guide-week-picker{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.guide-week-picker button{display:flex;flex-direction:column;align-items:center;gap:5px;min-height:54px;padding:7px 1px;border:0;border-radius:9px;background:var(--bg);color:var(--muted);font-size:12px}
+.guide-week-picker button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 16%,var(--bg));color:var(--accent-text);font-weight:800;box-shadow:inset 0 -2px var(--accent-text)}
+.guide-week-picker button:disabled{opacity:.58}
+.guide-week-picker button svg{width:21px;height:21px}
+.guide-week-picker button:focus-visible{outline:2px solid var(--accent-text);outline-offset:-3px}
+@media(max-width:350px){.guide-explore-tiles b{font-size:12px}.guide-explore-tiles button{padding:9px 3px}.guide-explore-tiles .guide-discovery-icon{width:38px;height:38px}}
+.guide-discovery-done .guide-discovery-finished{color:var(--muted);font-size:12px;font-weight:550;flex:1}
+.guide-discovery-done button{font-size:12px;font-weight:760;min-height:44px;color:var(--accent-text);padding:5px;border:0;background:none;white-space:nowrap}
+.guide-discovery-done button:focus-visible{outline:2px solid var(--accent-text);outline-offset:-2px}

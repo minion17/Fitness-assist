@@ -5,7 +5,7 @@ import {mascotImage,readMascotSkin} from './mascotSkins'
 import type {EconomyState} from './Economy'
 import {accountOwner} from './accountCache'
 import {preferredMode,saveMode,getResume,saveResume,clearResume,restoreDraft,writeDraft,clearDraft,type Mode} from './academyResume'
-import {GuidePoster,GuideFigure,GuideScene,hasGuideScene} from './AcademyGuideVisuals'
+import {GuidePoster,GuideFigure,GuideScene,hasGuideScene,GuideDiscovery,hasGuideDiscovery} from './AcademyGuideVisuals'
 import DiamondGem from './DiamondGem'
 import Faq from './Faq'
 import './academy.css'
@@ -76,9 +76,10 @@ export default function Academy(props:Props){
   if(!current())return
   setBusy(true);setError('');setVerdict(null)
   try{
-   const g=await api<Guide>('/api/academy/guides/'+encodeURIComponent(id)+'?mode='+selected)
+   const received=await api<Guide>('/api/academy/guides/'+encodeURIComponent(id)+'?mode='+selected)
    if(!current())return
-   if(!g)throw Error('Не удалось открыть материал')
+   if(!received)throw Error('Не удалось открыть материал')
+   const g={...received,reading_revision:received.reading_revision?received.reading_revision+'.interactive1':undefined}
    const previous=getResume(owner,g.version)
    // Layout revisions reset stale pixel offsets, not exam versions/drafts or badges.
    const outdated=Boolean(g.reading_revision&&previous?.kind==='guide'&&previous.courseId===g.course_id&&previous.readingRevision!==g.reading_revision)
@@ -204,12 +205,12 @@ export default function Academy(props:Props){
     <article className="guide-article" aria-label={guide.title}>
      <p className="guide-lead">{guide.intro}</p>
      {guide.sections[0]&&<GuideScene course={guide.course_id} section={guide.sections[0].id}/>}
-     {guide.sections.map((s,i)=>{const picture=hasGuideScene(guide.course_id,s.id);return <section className="guide-section" key={s.id} id={'guide-'+s.id}>
+     {guide.sections.map((s,i)=>{const picture=hasGuideScene(guide.course_id,s.id),discovery=hasGuideDiscovery(s.figure??'',s.bullets);return <section className="guide-section" key={s.id} id={'guide-'+s.id}>
       <div className="guide-section-heading"><span aria-hidden="true">{String(i+1).padStart(2,'0')}</span><h2>{s.heading}</h2></div>
       {s.paragraphs.map((p,j)=><p key={j}>{p}</p>)}
-      {s.bullets?.length&&<ul className="guide-points">{s.bullets.map((point,j)=><li key={j}><b>{point.title}</b><span>{point.text}</span></li>)}</ul>}
+      {!discovery&&s.bullets?.length&&<ul className="guide-points">{s.bullets.map((point,j)=><li key={j}><b>{point.title}</b><span>{point.text}</span></li>)}</ul>}
       {picture&&i>0&&<GuideScene course={guide.course_id} section={s.id}/>}
-      {s.figure&&<GuideFigure key={s.figure+mode} kind={s.figure} mode={mode} caption={s.caption}/>}
+      {discovery&&s.bullets&&s.figure?<GuideDiscovery key={guide.course_id+mode+s.id} kind={s.figure} points={s.bullets} scope={[guide.version,guide.reading_revision??'interactive1',guide.course_id,mode,s.id].join('.')} owner={owner}/>:s.figure&&<GuideFigure key={s.figure+mode} kind={s.figure} mode={mode} caption={s.caption}/>}
       {s.practice&&<GuidePractice key={guide.course_id+mode+s.id} id={guide.course_id+s.id} practice={s.practice}/>}
       {i===guide.sections.length-2&&guide.nex&&<aside className="guide-nex-note"><Nex/><div><b>NEX</b><p>{guide.nex}</p></div></aside>}</section>})}
      <section className="guide-takeaway"><h2>Что важно запомнить</h2><p>{guide.takeaway}</p><button className="academy-primary" disabled={busy} onClick={()=>beginExam()}>{course.badge_earned?'Повторить проверку знаний':'Проверить знания'} <span aria-hidden="true">→</span></button><p className="guide-cta-copy">5 практических вопросов · без таймера. {course.badge_earned?'Знак уже получен.':'За первое успешное прохождение — знак и 5 алмазов.'}</p></section>

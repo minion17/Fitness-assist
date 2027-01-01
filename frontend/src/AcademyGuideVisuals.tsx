@@ -1,4 +1,5 @@
-import {useState} from 'react'
+import {useId,useState} from 'react'
+import {accountOwner,readPrivate,writePrivate} from './accountCache'
 import {mascotImage,readMascotSkin,type MascotEmotion} from './mascotSkins'
 import type {Mode} from './academyResume'
 
@@ -59,10 +60,21 @@ function EnergyFlow(){return <div className="guide-energy" role="img" aria-label
  <div className="guide-energy-origin"><FigureIcon name="plate"/><b>Энергия из пищи</b></div><div className="guide-spine" aria-hidden="true"><i/><i/><i/></div>
  <div className="guide-energy-dest"><div><FigureIcon name="heart"/><b>В покое</b><small>Органы и дыхание</small></div><div><FigureIcon name="move"/><b>Движение</b><small>Быт и тренировки</small></div><div><FigureIcon name="digest"/><b>Пища</b><small>Переваривание</small></div></div>
 </div>}
-function Balance(){return <div className="guide-balance-wrap" role="img" aria-label="Поступление и расход энергии за период: меньше, примерно равно или больше">
- <div className="guide-balance-legend"><span><i/> Получено</span><span><i/> Использовано</span></div>
- <div className="guide-balance"><div><div className="guide-balance-bars"><i style={{height:'48%'}}/><i style={{height:'82%'}}/></div><b>Меньше</b><small>Расход выше</small></div><div><div className="guide-balance-bars"><i style={{height:'68%'}}/><i style={{height:'68%'}}/></div><b>Близко</b><small>Примерно равно</small></div><div><div className="guide-balance-bars"><i style={{height:'82%'}}/><i style={{height:'48%'}}/></div><b>Больше</b><small>Поступление выше</small></div></div>
- </div>}
+function Balance(){
+ const [selected,setSelected]=useState(1)
+ const cases=[
+  {name:'Расход выше',levels:[46,83],explanation:'Если расход устойчиво превышает поступление, запасы энергии могут уменьшаться. Вес за один день не показывает эту тенденцию.'},
+  {name:'Примерно равно',levels:[69,69],explanation:'Если поступление и расход близки на протяжении периода, запасы энергии могут оставаться относительно стабильными.'},
+  {name:'Поступление выше',levels:[83,46],explanation:'Если поступление устойчиво превышает расход, запасы энергии могут увеличиваться. Это не прогноз изменения веса.'},
+ ]
+ const item=cases[selected]
+ return <div className="guide-lab guide-balance-lab">
+  <span className="guide-lab-kicker">ЛАБОРАТОРИЯ · МОДЕЛЬ БАЛАНСА</span>
+  <div role="group" aria-label="Выбери соотношение энергии" className="guide-balance-choices">{cases.map((c,i)=><button type="button" key={c.name} aria-pressed={selected===i} onClick={()=>setSelected(i)}>{c.name}</button>)}</div>
+  <div className="guide-balance-live" aria-label={item.name} role="img">{item.levels.map((h,i)=><div key={i}><div className="guide-balance-track"><i style={{height:h+'%'}}/></div><b>{i===0?'Получено':'Использовано'}</b></div>)}</div>
+  <div className="guide-discovery-response" aria-live="polite"><b>Что происходит?</b><p>{item.explanation}</p></div>
+ </div>
+}
 function LabelLab({mode}:{mode:Mode}){
  const [amount,setAmount]=useState(75)
  const gentle=mode==='gentle',base=gentle?8:240,unit=gentle?'г белка':'ккал',answer=base*amount/100
@@ -86,12 +98,20 @@ function ProgressLab(){
  </div>
 }
 function WeekLab(){
- const [place,setPlace]=useState('home'),home=place==='home'
+ const [place,setPlace]=useState('home'),home=place==='home',[days,setDays]=useState([0,3])
+ const weekdays=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье']
+ const short=['Пн','Вт','Ср','Чт','Пт','Сб','Вс']
+ const gap=days.length===2?Math.abs(days[0]-days[1]):0
+ const feedback=days.length<2?'Можно начать с одного дня или выбрать ещё одно свободное окно.':gap===1||gap===6?'Получились дни подряд, если такую неделю повторять. Для примера попробуй оставить между силовыми занятиями день отдыха.':'В примере есть день между занятиями и время для восстановления. В реальности учитывай своё самочувствие.'
+ function toggle(i:number){setDays(old=>old.includes(i)?old.filter(n=>n!==i):old.length<2?[...old,i]:[old[0],i])}
  return <div className="guide-lab">
-  <span className="guide-lab-kicker">СТАРТ · ПРИМЕР ДЛЯ ОБЩЕГО ПОНИМАНИЯ</span>
+  <span className="guide-lab-kicker">ПОПРОБУЙ СОБРАТЬ НЕДЕЛЮ</span>
   <div className="guide-toggle" role="group" aria-label="Условия тренировок"><button aria-pressed={home} onClick={()=>setPlace('home')}>Дома</button><button aria-pressed={!home} onClick={()=>setPlace('gym')}>В зале</button></div>
-  <div className="guide-week-lines"><div><FigureIcon name="weight"/><span>Пн · Чт</span><b>Посильные силовые</b></div><div><FigureIcon name="move"/><span>Вт · Пт</span><b>Удобное движение</b></div><div><FigureIcon name="moon"/><span>Другие дни</span><b>Отдых или прогулка</b></div></div>
-  <p aria-live="polite">{home?'В силовой день: контролируемое приседание к устойчивому стулу, отжимание от опоры и доступная тяга с резинкой. В остальные дни — удобная прогулка или отдых.':'В силовой день: подходящие движения ног, жим и тяга с комфортным сопротивлением. В остальные дни — прогулка, велосипед или отдых.'}</p><small>Не выполнять через боль. Пример меняют под условия и самочувствие.</small>
+  <div className="guide-week-title"><b>Выбери два свободных дня</b><span>{days.length}/2</span></div>
+  <div className="guide-week-picker" role="group" aria-label="Дни учебной недели">{weekdays.map((day,i)=><button type="button" key={day} aria-label={day} aria-pressed={days.includes(i)} onClick={()=>toggle(i)}><span>{short[i]}</span><FigureIcon name={days.includes(i)?'weight':'moon'}/></button>)}</div>
+  <small>Нажми на другой день, чтобы изменить второе окно.</small>
+  <div className="guide-discovery-response" aria-live="polite"><b>Что скажет NEX</b><p>{feedback}</p></div>
+  <p aria-live="polite">{home?'В силовой день: контролируемое приседание к устойчивому стулу, отжимание от опоры и доступная тяга с резинкой. В остальные дни — удобная прогулка или отдых.':'В силовой день: подходящие движения ног, жим и тяга с комфортным сопротивлением. В остальные дни — прогулка, велосипед или отдых.'}</p><small>Не выполнять через боль.</small>
  </div>
 }
 function RecoveryCycle(){return <div className="guide-recovery-cycle" role="img" aria-label="Нагрузка, восстановление и следующее посильное занятие образуют повторяемый процесс">
@@ -101,6 +121,63 @@ function SignalLab(){
  const cases=[{name:'Обычная усталость',heading:'Небольшая усталость после привычного занятия',response:'Если самочувствие нормальное, дай себе время на отдых, сон и питание. Не нужно добиваться боли, чтобы считать тренировку удачной.'},{name:'Накопилась усталость',heading:'Несколько занятий подряд даются непривычно тяжело',response:'Уменьши нагрузку или отдохни, обрати внимание на сон и другие обстоятельства. При сохраняющейся проблеме обсуди её со специалистом.'},{name:'Тревожный сигнал',heading:'Внезапное давление в груди и сильная одышка',response:'Прекратить нагрузку и срочно обратиться за медицинской помощью. Не ждать окончания таймера и не пытаться завершить упражнение.'}]
  const [idx,setIdx]=useState(0),item=cases[idx]
  return <div className="guide-lab guide-signal-lab"><span className="guide-lab-kicker">РАЗБЕРЁМ СИТУАЦИЮ</span><div className="guide-signal-choice" role="group" aria-label="Примеры состояния">{cases.map((x,i)=><button key={i} aria-pressed={idx===i} onClick={()=>setIdx(i)}>{x.name}</button>)}</div><div className="guide-signal-answer" aria-live="polite"><b>{item.heading}</b><p>{item.response}</p></div></div>
+}
+type GuidePoint={title:string;text:string}
+const discoveryStyles:Record<string,{icons:IconName[];ordered:boolean;prompt:string}> = {
+ trainingTypes:{icons:['weight','move','heart'],ordered:true,prompt:'Открой три возможности своего тела'},
+ adapt:{icons:['weight','moon','repeat'],ordered:true,prompt:'Проследи, как возникает адаптация'},
+ recoveryCycle:{icons:['weight','moon','repeat'],ordered:true,prompt:'Разбери цикл — шаг за шагом'},
+ energy:{icons:['heart','move','digest'],ordered:false,prompt:'Куда уходит энергия? Выбери любой пункт'},
+ essentials:{icons:['moon','plate','sun'],ordered:false,prompt:'Исследуй три опоры восстановления'},
+ macros:{icons:['protein','fat','plate'],ordered:false,prompt:'Узнай, что даёт организму пища'},
+}
+export function hasGuideDiscovery(kind:string,points?:GuidePoint[]){return Boolean(discoveryStyles[kind]&&points?.length===3)}
+type ExploreState={opened:number[];active:number}
+function readExplore(key:string,owner:number|null):ExploreState{
+ const raw=readPrivate<ExploreState|null>(key,null,owner)
+ if(!raw||!Array.isArray(raw.opened))return {opened:[],active:-1}
+ const opened=Array.from(new Set(raw.opened.filter(x=>Number.isInteger(x)&&x>=0&&x<3)))
+ // Preserve only a valid reachable prefix in sequential mode.
+ const active=raw.active===-1?-1:opened.includes(raw.active)?raw.active:opened[opened.length-1]??-1
+ return {opened,active}
+}
+export function GuideDiscovery({kind,points,scope,owner}:{kind:string;points:GuidePoint[];scope:string;owner:number|null}){
+ const config=discoveryStyles[kind],key='fa.academy.discovery.'+scope,uid=useId()
+ const [explore,setExplore]=useState(()=>{const saved=readExplore(key,owner);if(!config.ordered)return saved;const ordered=[0,1,2].filter(i=>[0,1,2].slice(0,i+1).every(n=>saved.opened.includes(n)));return {opened:ordered,active:saved.active===-1?-1:ordered.includes(saved.active)?saved.active:ordered[ordered.length-1]??-1}})
+ const count=explore.opened.length
+ function select(i:number){
+  const next={opened:explore.opened.includes(i)?explore.opened:[...explore.opened,i],active:config.ordered&&explore.active===i?-1:i}
+  setExplore(next)
+  if(owner!==null&&accountOwner()===owner)writePrivate(key,next,owner)
+ }
+ function restart(){
+  const next={opened:[],active:-1}
+  setExplore(next)
+  if(owner!==null&&accountOwner()===owner)writePrivate(key,next,owner)
+ }
+ return <section className={'guide-discovery'+(config.ordered?' sequence':' explore')} aria-label={config.prompt}>
+  <header><span className="guide-lab-kicker">{config.ordered?'NEX · ОТКРОЙ ПО ПОРЯДКУ':'NEX · ИССЛЕДУЙ'}</span><span className="guide-discovery-count" aria-live="polite">{count} из 3</span></header>
+  <h3>{config.prompt}</h3>
+  <div className="guide-discovery-meter" aria-hidden="true">{points.map((_,i)=><i key={i} className={explore.opened.includes(i)?'seen':''}/>)}</div>
+  {config.ordered?<div className="guide-discovery-list">
+   {points.map((point,i)=>{
+    const viewed=explore.opened.includes(i),active=explore.active===i
+    if(i>count)return null
+    return <div className={'guide-discovery-step'+(viewed?' seen':'')+(active?' active':'')} key={i}>
+     <button type="button" aria-expanded={active} aria-label={point.title} aria-controls={uid+'-'+i} onClick={()=>select(i)}>
+      <span className="guide-discovery-icon"><FigureIcon name={config.icons[i]}/></span>
+      <span className="guide-discovery-title">{point.title}</span>
+      <span className="guide-discovery-arrow" aria-hidden="true">{active?'−':viewed?'✓':'↗'}</span>
+     </button>
+     <div className="guide-discovery-detail" id={uid+'-'+i} hidden={!active}>{active&&<p>{point.text}</p>}</div>
+    </div>
+   })}
+  </div>:<>
+   <div className="guide-explore-tiles" role="group" aria-label={config.prompt}>{points.map((point,i)=><button type="button" key={i} aria-pressed={explore.active===i} onClick={()=>select(i)}><span className="guide-discovery-icon"><FigureIcon name={config.icons[i]}/></span><b>{point.title}</b>{explore.opened.includes(i)&&<i aria-hidden="true">✓</i>}</button>)}</div>
+   {explore.active>=0&&<div className="guide-discovery-response" key={explore.active} aria-live="polite"><b>{points[explore.active].title}</b><p>{points[explore.active].text}</p></div>}
+  </>}
+  {count===3?<div className="guide-discovery-done"><span aria-hidden="true">✓</span><span className="guide-discovery-finished">Все три раскрыты</span><button type="button" onClick={restart}>Ещё раз ↺</button></div>:<p className="guide-discovery-hint">{config.ordered?'Нажми, чтобы открыть объяснение и следующий шаг.':'Нажми на любую иконку, чтобы увидеть объяснение.'}</p>}
+ </section>
 }
 export function GuideFigure({kind,mode,caption}:{kind:string;mode:Mode;caption?:string|null}){
  const graphic=kind==='energy'?<EnergyFlow/>:kind==='balance'?<Balance/>:kind==='label'?<LabelLab mode={mode}/>:kind==='macros'?<Macros/>:kind==='trainingTypes'?<TrainingTypes/>:kind==='adapt'?<Adaptation/>:kind==='progressLab'?<ProgressLab/>:kind==='weekLab'?<WeekLab/>:kind==='recoveryCycle'?<RecoveryCycle/>:kind==='essentials'?<Essentials/>:kind==='signalLab'?<SignalLab/>:null

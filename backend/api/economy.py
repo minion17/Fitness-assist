@@ -65,14 +65,25 @@ class PurchaseIn(BaseModel):
     price_version:str="v1"
 @router.post("/purchase")
 async def purchase(body:PurchaseIn,tg:dict=Depends(telegram_user),s:AsyncSession=Depends(get_session)):
-    u,a=await owner(tg,s);await e.refresh(s,u,a)
+    u,a=await owner(tg,s)
+    # A pause can leave legitimate diary/water/habit source corrections
+    # unapplied to existing reward claims. Every spend or receipt replay
+    # must reconcile those sources under the same owner lock before checking
+    # spendable currency; a GET remains a pure snapshot.
+    await e.reconcile(s,u,a)
     existing=await s.scalar(select(e.RewardPurchase).where(e.RewardPurchase.user_id==u.id,e.RewardPurchase.request_id==str(body.request_id)))
     if existing:
-        if existing.code!=body.code:raise HTTPException(409,"Номер запроса уже использован")
+        if existing.code!=body.code:
+            await s.commit()
+            raise HTTPException(409,"Номер запроса уже использован")
     else:
         p=await e.state(s,u,a)
         item=next((x for x in p["items"] if x["code"]==body.code),None)
-        if body.price_version!="v1" or not item or item["owned"] or item["price"]>p["available"]:raise HTTPException(409,"Покупка недоступна")
+        if body.price_version!="v1" or not item or item["owned"] or item["price"]>p["available"]:
+            # The spend failed but source reconciliation is valid. Keep it
+            # committed so a subsequent read never repeats the stale balance.
+            await s.commit()
+            raise HTTPException(409,"Покупка недоступна")
         s.add(e.RewardPurchase(user_id=u.id,code=body.code,request_id=str(body.request_id),amount=item["price"]))
         s.add(e.RewardLedger(user_id=u.id,key="purchase:"+body.code,currency="diamonds",delta=-item["price"],revision=1,day=e.today(a)))
     p=await e.state(s,u,a);await s.commit();return p

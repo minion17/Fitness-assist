@@ -60,7 +60,7 @@
 .progress-header { display:flex;align-items:center;justify-content:space-between;gap:9px;min-width:0; }
 .progress-header .progress-title {margin:0;min-width:0;}
 .progress-wrap-short {display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 9px;min-height:38px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));border-radius:14px;color:var(--accent-text);background:var(--panel-gradient);font-weight:750;font-size:12px;white-space:nowrap;}
-.progress-wrap-short.is-seen {border-color:var(--line);background:none;width:39px;flex:none;}
+.progress-wrap-short.is-seen {border-color:var(--line);background:none;}
 .progress-section-picker {flex:none;position:relative;z-index:3;}
 .progress-section-picker .progress-picker-current {width:100%;min-height:42px;text-align:left;font-weight:750;border:1px solid var(--line);background:var(--panel-gradient);}
 
@@ -178,11 +178,6 @@
 .screen[data-screen='progress'] .progress-summary .tile-stat:first-child .stat { color:var(--text); }
 
 /* A clear, focused entry point; month cards also open their own recap. */
-.progress-month-story-entry{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:14px 3px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);margin:5px 0 16px;font-size:16px;font-weight:760}
-.progress-month-story-entry>.icon{color:var(--accent-text);flex:none}
-.progress-month-story-entry>span{flex:1;display:grid;gap:3px}
-.progress-month-story-entry small{font-size:12px;font-weight:550;color:var(--muted);text-transform:capitalize}
-.progress-month-story-entry:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:9px}
 
 .energy-target-editor{min-width:0}
 .energy-target-editor .energy-clear-target{display:block;margin:5px 0 0 auto;font-size:12px;min-height:36px}
@@ -192,13 +187,9 @@
 /* Body records: one technical diagram, measured labels aligned in a readable column. */
 .body-measure-schematic{display:grid;grid-template-columns:minmax(90px,.9fr) minmax(0,1.1fr);gap:12px 14px;min-width:0;padding:2px 0 4px}
 .body-measure-map{display:grid;align-content:center;justify-items:center;min-width:0;color:var(--muted)}
-.body-measure-figure{display:block;width:100%;max-width:150px;height:auto;overflow:visible}
-.body-measure-map>span{font:550 11px/1.3 var(--font);color:var(--muted);text-align:center;margin-top:3px}
-.body-measure-grid-lines{stroke:var(--line);stroke-width:.8}
-.body-measure-outline{fill:color-mix(in srgb,var(--accent) 7%,var(--card-2));stroke:var(--muted);stroke-width:1.5;stroke-linejoin:round}
-.body-measure-detail{stroke:color-mix(in srgb,var(--muted) 48%,transparent);stroke-width:.8;stroke-linecap:round}
-.body-measure-guides{stroke:var(--accent-mark,var(--accent));stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:3.5 2.6}
-.body-measure-dots{fill:var(--accent-mark,var(--accent))}
+.body-measure-figure{display:block;width:100%;max-width:145px;height:auto;overflow:hidden}
+.body-measure-guides line{stroke:var(--accent-mark,var(--accent));stroke-width:1.5;stroke-linecap:round}
+.body-measure-guides circle{fill:var(--accent-mark,var(--accent));stroke:none}
 .body-measure-values{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));align-items:stretch;min-width:0;padding:16px 0 7px}
 .body-schematic-metric{display:flex;flex-direction:column;justify-content:center;gap:5px;min-width:0}
 .body-measure-values>.body-schematic-metric+.body-schematic-metric{border-top:1px solid var(--line)}
@@ -210,3 +201,18 @@
 .body-composition-metric>span{display:flex;align-items:center;gap:10px}
 .body-composition-metric>.body-metric-date{flex-basis:100%;text-align:right}
 @media(max-width:350px){.body-measure-schematic{gap:8px;grid-template-columns:minmax(80px,.9fr) minmax(0,1.1fr)}.body-measure-values{padding:6px 0}.body-schematic-metric>strong{font-size:23px}}
+/* Body: primary figures first; secondary explanations open only on demand. */
+.profile-overview .mydata-disclosure,.energy-details{min-width:0;border-bottom:1px solid var(--line);margin:0;padding:0}
+.mydata-disclosure>summary,.energy-details>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;color:var(--accent-text);font:700 14px/1.3 var(--font);cursor:pointer}
+.mydata-disclosure>summary::-webkit-details-marker,.energy-details>summary::-webkit-details-marker{display:none}
+.mydata-disclosure>summary:focus-visible,.energy-details>summary:focus-visible{outline:2px solid var(--accent-text);outline-offset:3px;border-radius:6px}
+.mydata-disclosure[open]>summary .chev,.energy-details[open]>summary .chev{transform:rotate(180deg)}
+.mydata-disclosure>div,.energy-details>div{padding-bottom:10px}
+.profile-overview .mydata-norm{display:grid;min-width:0;gap:4px}
+.mydata-norm-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.mydata-norm-head h3{margin:0;font:750 16px/1.3 var(--font-display)}
+.mydata-norm-number{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0}
+.mydata-norm-number>b{font:italic 850 clamp(30px,8vw,40px)/1.15 var(--font-display);color:var(--accent-text);letter-spacing:-.03em}
+.mydata-norm-number>small{font:600 13px/1.3 var(--font);color:var(--muted)}
+.profile-overview .mydata-norm>p{margin:5px 0 0;line-height:1.45}
+.profile-overview .profile-health-row{margin-top:0;padding-block:9px;min-height:50px}

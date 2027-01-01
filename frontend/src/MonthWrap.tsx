@@ -115,7 +115,11 @@ function Count({metric,delay=360}:{metric:Metric;delay?:number}){
   </div>
 }
 
-export default function MonthWrap({month,onClose}:{month:string;onClose:()=>void}){
+export default function MonthWrap({month,onClose,onMonthChange}:{month:string;onClose:()=>void;onMonthChange?:(month:string)=>void}){
+  const [yearNum,monthNum]=month.split('-').map(Number)
+  const today=new Date(),thisMonth=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`
+  const shiftMonth=(delta:number)=>{const index=yearNum*12+monthNum-1+delta;return `${Math.floor(index/12).toString().padStart(4,'0')}-${String(index%12+1).padStart(2,'0')}`}
+  const monthTitle=new Date(yearNum,monthNum-1,1,12).toLocaleDateString('ru-RU',{year:'numeric',month:'long'})
   const [w,setW]=useState<Wrap|null>(null)
   const [error,setError]=useState('')
   const [retry,setRetry]=useState(0)
@@ -197,6 +201,11 @@ export default function MonthWrap({month,onClose}:{month:string;onClose:()=>void
         <div className="month-story-top"><span className="month-story-brand"><i/> NEXTLY</span>
           <button ref={firstFocus} type="button" className="month-story-close" aria-label="Закрыть итоги" onClick={close} disabled={busy!==null}><Icon name="close" size={24}/></button>
         </div>
+        {onMonthChange&&<div className="month-story-month-picker" role="group" aria-label="Выбор месяца">
+          <button type="button" aria-label="Предыдущий месяц" disabled={busy!==null||month==='0001-01'} onClick={()=>onMonthChange(shiftMonth(-1))}>‹</button>
+          <span>{monthTitle}</span>
+          <button type="button" aria-label="Следующий месяц" disabled={busy!==null||month>=thisMonth} onClick={()=>onMonthChange(shiftMonth(1))}>›</button>
+        </div>}
       </header>
       {!w||!scene?<div className="month-story-loading" role="status">
         <Mascot decorative skin={skin} emotion={error?'calm':'thinking'}/>

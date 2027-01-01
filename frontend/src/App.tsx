@@ -1,5 +1,6 @@
 import { activateEconomy, type EconomyState } from "./Economy"
-import RewardsHub,{RewardsHubEntry} from "./RewardsHub"
+import RewardsHub from "./RewardsHub"
+import ProfileHubPoster from "./ProfileHubPoster"
 import Academy, { AcademyEntry, type AcademyFaqEntry } from "./Academy"
 import { Icon, NavIcon } from './icons'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
@@ -268,7 +269,6 @@ function MyData({ data, weights, onEdit, onGoal, activeGoal, onHealth }: {
   return (
     <section className="card profile-overview">
       <div className="card-head"><h2>Мои <em>данные</em></h2><button className="link" aria-label={data ? 'Изменить анкету' : 'Заполнить анкету'} onClick={onEdit}>{data ? 'Моя анкета' : 'Заполнить'}</button></div>
-    {data && <GoalPath data={data} weights={weights} />}
     <div className="profile-metrics profile-facts" role="group" aria-label="Основные данные">
       <section className="profile-fact"><span className="sub">Возраст</span><div className="stat">{shown.age}<small>лет</small></div></section>
       <section className="profile-fact"><span className="sub">Рост</span><div className="stat">{shown.height}<small>см</small></div></section>
@@ -277,19 +277,20 @@ function MyData({ data, weights, onEdit, onGoal, activeGoal, onHealth }: {
         ? <button type="button" className="profile-goal profile-goal-link" onClick={onGoal} aria-label={'Моя цель: '+(activeGoal ?? shown.goal)}><span className="sub"><Icon name="target" size={21} /> Моя цель</span><span className="row-title">{activeGoal ?? shown.goal}<Chevron dir="right" /></span></button>
         : <section className="profile-goal"><span className="sub"><Icon name="target" size={21} /> Моя цель</span><div className="row-title">{shown.goal}</div></section>}
     </div>
-    {norm && <>
-      <div className="card-head"><h2>Дневная <em>норма</em></h2><span className="sub">{data?.kcal_override ? 'по твоим данным' : 'по формуле'}</span></div>
-      <div className="profile-norm profile-norm-schematic" role="group" aria-label="Дневная норма КБЖУ">
-        <div className="profile-norm-energy"><b>{norm.calories.toLocaleString('ru-RU')}</b><small>ккал в день</small></div>
+    {data&&(data.target_weight_kg!=null||(data.body_now!=null&&data.body_target!=null))&&<details className="mydata-disclosure"><summary>Путь к цели <Chevron/></summary><GoalPath data={data} weights={weights}/></details>}
+    {norm && <div className="mydata-norm" role="group" aria-label="Дневная норма КБЖУ">
+      <div className="mydata-norm-head"><h3>Дневная норма</h3><span className="sub">{data?.kcal_override ? 'по твоим данным' : 'по формуле'}</span></div>
+      <div className="mydata-norm-number"><b>{norm.calories.toLocaleString('ru-RU')}</b><small>ккал в день</small></div>
+      <details className="mydata-disclosure"><summary>Белки, жиры, углеводы <Chevron/></summary><div className="profile-norm profile-norm-schematic">
         <div className="profile-norm-band" aria-hidden="true">{[norm.protein*4,norm.fat*9,norm.carbs*4].map((v,i)=><i key={i} style={{flex:Math.max(0,v)}} data-macro={i}/>)}</div>
         <div className="profile-norm-macro"><small>Белки</small><b>{norm.protein}<small> г</small></b></div>
         <div className="profile-norm-macro"><small>Жиры</small><b>{norm.fat}<small> г</small></b></div>
         <div className="profile-norm-macro"><small>Углеводы</small><b>{norm.carbs}<small> г</small></b></div>
-      </div>
+      </div></details>
       {data?.targets?.day && data.targets.calories !== norm.calories && <p className="sub">
         {data.targets.day === 'training' ? 'Сегодня день тренировки' : 'Сегодня день отдыха'}: {data.targets.calories.toLocaleString('ru-RU')} ккал,
         углеводы {data.targets.carbs} г — это норма в «Питании» на сегодня.</p>}
-    </>}
+    </div>}
     {onHealth&&<button type="button" className="profile-health-row" onClick={onHealth}><Icon name="heart" size={23}/><span><b>Моё здоровье</b><small className="sub">Анализы и БАДы</small></span><Chevron dir="right"/></button>}
     </section>
   )
@@ -297,9 +298,9 @@ function MyData({ data, weights, onEdit, onGoal, activeGoal, onHealth }: {
 
 function ProfileSettingsBack({onBack}:{onBack:()=>void}) { useBack(onBack); return null }
 
-function Profile({ synced, progress, data, onEdit, onData, top, share, faq, help, privacy, theme, canEdit, onShopChanged, awards = [], onAwards, streak = 0, economy, onEconomyChanged, academy, rewardsOpen, onRewardsChange }: {
+function Profile({ synced, progress, data, onEdit, onData, top, share, faq, help, privacy, theme, canEdit, onShopChanged, awards = [], onAwards, streak = 0, economy, onEconomyChanged, academy, onAcademy, rewardsOpen, onRewardsChange }: {
   synced: string; progress: Progress; data: ProfileData | null; onEdit: () => void; onData: () => void // the questionnaire; «Прогресс» → «Тело»
-  economy?: EconomyState|null; onEconomyChanged: (p:EconomyState)=>void; academy?:React.ReactNode
+  economy?: EconomyState|null; onEconomyChanged: (p:EconomyState)=>void; academy?:React.ReactNode;onAcademy?:()=>void
   rewardsOpen:boolean;onRewardsChange:(open:boolean)=>void
   streak?: number // days in a row
   top?: React.ReactNode; share?: React.ReactNode; faq?: React.ReactNode; help?: React.ReactNode; privacy?: React.ReactNode // coach board; coach + PDF; feedback; data
@@ -329,6 +330,15 @@ function Profile({ synced, progress, data, onEdit, onData, top, share, faq, help
       <p className="sub credits">Данные о продуктах: <a href="https://world.openfoodfacts.org" target="_blank" rel="noreferrer">Open Food Facts</a> (лицензия ODbL), USDA FoodData и пользователи Nextly.</p>
     </>
   )
+  if(economy)return <>
+    {top}
+    <ProfileHubPoster displayName={<span className={nameStyle(progress.style)}>{name}</span>} username={tgUser?.username} synced={synced}
+      avatar={progress.style?<span className={'avatar-ring style-'+progress.style}><Avatar/></span>:<Avatar/>}
+      mascot={<div className="profile-nex profile-nex-settings"><Mascot emotion="happy" action={{label:"Настроить NEX",onClick:()=>setMascotSettings(true)}}/><span className="profile-nex-edit" aria-hidden="true"><Icon name="settings" size={14}/></span></div>}
+      economy={economy} awards={awards} onRewards={()=>onRewardsChange(true)} onAcademy={onAcademy}
+      onData={data?onData:onEdit} hasData={Boolean(data)} onSettings={()=>morph(()=>setSettings(true))} onAwards={onAwards}/>
+    {faq}
+  </>
   return (
     <>
       {top}
@@ -354,7 +364,6 @@ function Profile({ synced, progress, data, onEdit, onData, top, share, faq, help
         )}
       </section>
       {academy}
-      {economy&&<RewardsHubEntry onOpen={()=>onRewardsChange(true)}/>}
       <button className="card profile-settings-entry profile-support-entry" aria-label={data ? 'Мои данные' : 'Заполнить анкету'} onClick={data ? onData : onEdit}>
         <Icon name="profile" size={23} />
         <span><b>{data ? 'Мои данные' : 'Заполнить анкету'}</b><small className="sub">{data ? `${age(data)}, ${data.height_cm} см, ${kg(data.weight_kg)} кг. Цель и норма` : 'Посчитаем норму и подберём программу'}</small></span><Chevron dir="right" />
@@ -1123,13 +1132,13 @@ function NextlyApp() {
               onHealth={localHealth?openHealth:undefined}
               activeGoal={me ? trainingGoalTitle(me.goal,program?.training_context?.request?.goal) : undefined}
               onGoal={me?()=>{setOpenAdaptiveFromProfile('profile');go('workouts')}:undefined} />}
-            bodyTop={canEdit && me && <EnergyCard calories={(me.targets_base ?? me.targets)?.calories} onNormChanged={() => {
+            bodyTop={canEdit && me && <EnergyCard compact calories={(me.targets_base ?? me.targets)?.calories} onNormChanged={() => {
               void refreshJournal().catch(()=>api<ProfileData>('/api/profile').then(p=>p&&setMe(p)).catch(()=>{}))
             }} />}
-            body={<Body measurements={canEdit ? measurements : demoMeasurements} canEdit={canEdit} hideWeight={canEdit} onSave={saveMeasurement} onDelete={deleteMeasurement} />} />
+            body={<Body sex={me?.sex??'male'} measurements={canEdit ? measurements : demoMeasurements} canEdit={canEdit} hideWeight={canEdit} onSave={saveMeasurement} onDelete={deleteMeasurement} />} />
         )}
         {tab === 'profile' && !faqOpen && (
-          <Profile academy={academyEntry("Академия NEX","Три основы и коллекция знаков")} economy={economy} onEconomyChanged={economyChanged} synced={synced} progress={xp} onShopChanged={() => { refreshJournal().catch(() => {}) }} data={me} streak={week.streak}
+          <Profile academy={academyEntry("Академия NEX","Три основы и коллекция знаков")} onAcademy={academyAvailable?()=>setAcademyOpen({}):undefined} economy={economy} onEconomyChanged={economyChanged} synced={synced} progress={xp} onShopChanged={() => { refreshJournal().catch(() => {}) }} data={me} streak={week.streak}
             onEdit={() => setEditing(true)} onData={() => { setProgressView('body'); go('progress') }} theme={theme} canEdit={canEdit}
             awards={ach.items} rewardsOpen={profileRewards} onRewardsChange={open=>{setProfileRewards(open);window.scrollTo(0,0)}} onAwards={() => { awardsFromRewards.current=Boolean(economy&&profileRewards);setProgressView('awards'); go('progress') }}
             top={canEdit && <CoachClients />} share={canEdit && <ShareProgress />} faq={canEdit&&!academyAvailable && <FaqEntry onOpen={() => { setFaqOpen(true); window.scrollTo(0, 0) }} />} help={canEdit && <FeedbackCard />}

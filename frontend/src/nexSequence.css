@@ -356,3 +356,6 @@
   .nex-sequence-key { transition: none; }
   .nex-sequence-key:active { transform: none; }
 }
+.nex-sequence-title h1{font-size:clamp(25px,7.3vw,37px);overflow-wrap:anywhere}
+.nex-sequence-kicker{font-size:12px;letter-spacing:.08em}
+.nex-sequence-title>p,.nex-sequence-caption,.nex-sequence-intro-copy>p{font-size:14px}

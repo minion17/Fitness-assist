@@ -15,11 +15,10 @@ function HubPage({state,onChanged,onBack,onAwards,count,onShop,onSequence}:{stat
  useBack(onBack);useEffect(()=>{window.scrollTo(0,0)},[])
  return <section className="screen rewards-hub" aria-label="Награды и развитие">
   <header className="rewards-hub-header"><button type="button" className="link" onClick={onBack}><Chevron dir="left"/> Профиль</button><small>NEXTLY / ТВОЙ ПРОГРЕСС</small><h1>Награды и <em>развитие</em></h1></header>
-  <EconomyPanel state={state} onChanged={onChanged} onShop={onShop}/>
-  <div className="rewards-hub-links">
-   {onAwards&&<button type="button" className="card profile-settings-entry profile-support-entry" aria-label="Все награды" onClick={onAwards}><Icon name="trophy" size={24}/><span><b>Достижения</b><small className="sub">{count}</small></span><Chevron dir="right"/></button>}
-   <button type="button" className="card profile-settings-entry profile-support-entry" aria-label="NEX Последовательность" onClick={onSequence}><Icon name="sparkles" size={24}/><span><b>NEX Последовательность</b><small className="sub">Мини-игра для памяти · без наград</small></span><Chevron dir="right"/></button>
-  </div>
+  <EconomyPanel state={state} onChanged={onChanged} onShop={onShop} navigation={<>
+   {onAwards&&<button type="button" className="economy-hub-action reward-awards-action" aria-label="Достижения" onClick={onAwards}><span className="economy-action-icon"><Icon name="trophy" size={28}/></span><span className="economy-action-copy"><strong>Достижения</strong><small>{count}</small></span><span className="economy-action-arrow" aria-hidden="true">↗</span></button>}
+   <button type="button" className="economy-hub-action reward-games-action" aria-label="Мини-игры NEX" onClick={onSequence}><span className="economy-action-icon"><Icon name="target" size={28}/></span><span className="economy-action-copy"><strong>Мини-игры NEX</strong><small>Последовательность · игра для памяти</small></span><span className="economy-action-arrow" aria-hidden="true">↗</span></button>
+  </>}/>
  </section>
 }
 export default function RewardsHub({state,onChanged,onBack,onAwards,count}:{state:EconomyState;onChanged:(s:EconomyState)=>void;onBack:()=>void;onAwards?:()=>void;count:string}){

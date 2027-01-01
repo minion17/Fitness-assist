@@ -33,10 +33,16 @@ it('week is Monday to Sunday, year displays twelve months, quarter three; switch
  expect(screen.getByRole('group',{name:'Месяцы'}).querySelectorAll('.week-day svg')).toHaveLength(12)
  await waitFor(()=>expect(api).toHaveBeenCalledWith('/api/stats?days=358'))
 })
-it('uses one section switch and makes the month story icon-only after opening it',async()=>{
+it('uses one top month story entry and allows current/previous month selection without duplicated entry',async()=>{
+ vi.setSystemTime(new Date(2027,0,3,12))
  setup();const nav=within(screen.getByRole('group',{name:'Раздел'}));expect(nav.getAllByRole('button')).toHaveLength(1)
  fireEvent.click(nav.getByRole('button',{name:'Мой прогресс'}));expect(nav.getByRole('button',{name:'Челлендж'})).toBeTruthy();expect(nav.getByRole('button',{name:'Лига'})).toBeTruthy();expect(nav.getByRole('button',{name:'Друзья'})).toBeTruthy()
- const wrap=screen.getByRole('button',{name:'Твой декабрь'});expect(wrap.textContent).toContain('Твой декабрь');fireEvent.click(wrap);expect(wrap.textContent).not.toContain('Твой декабрь');await screen.findByText('Итоги этого месяца пока недоступны.');fireEvent.click(screen.getByRole('button',{name:'Закрыть итоги'}));expect(screen.getByRole('button',{name:'Твой декабрь'})).toBeTruthy()
+ const wrap=screen.getByRole('button',{name:'История месяца'});expect(wrap.textContent).toContain('История месяца');expect(document.querySelector('.progress-month-story-entry')).toBeNull()
+ fireEvent.click(wrap);await waitFor(()=>expect(api).toHaveBeenCalledWith('/api/month-wrap?month=2026-12'))
+ const chooseMonth=await screen.findByRole('group',{name:'Выбор месяца'});fireEvent.click(within(chooseMonth).getByRole('button',{name:'Следующий месяц'}));await waitFor(()=>expect(api).toHaveBeenCalledWith('/api/month-wrap?month=2027-01'))
+ expect((within(chooseMonth).getByRole('button',{name:'Следующий месяц'}) as HTMLButtonElement).disabled).toBe(true)
+ fireEvent.click(within(chooseMonth).getByRole('button',{name:'Предыдущий месяц'}));await waitFor(()=>expect(api).toHaveBeenCalledWith('/api/month-wrap?month=2026-12'))
+ fireEvent.click(screen.getByRole('button',{name:'Закрыть итоги'}));expect(screen.getByRole('button',{name:'История месяца'})).toBe(wrap)
 })
 
 it('keeps observations in nutrition only, removes streak from the section selector and dismisses the popovers',async()=>{

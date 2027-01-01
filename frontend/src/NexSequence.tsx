@@ -149,16 +149,16 @@ export default function NexSequence({ onBack }: { onBack: () => void }) {
   }, [game.phase])
   const start = () => dispatch({ type: 'start', sequences: newSeries() })
 
-  return <section className="screen nex-sequence" aria-label="NEX Последовательность">
+  return <section className="screen nex-sequence" aria-label="Мини-игра Последовательность">
     <header className="nex-sequence-heading">
       <button type="button" className="nex-sequence-back" onClick={onBack} aria-label="Назад">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
         <span>Назад</span>
       </button>
-      <span className="nex-sequence-kicker">NEXTLY / ARENA</span>
+      <span className="nex-sequence-kicker">МИНИ-ИГРЫ NEX</span>
     </header>
     <div className="nex-sequence-title">
-      <h1>NEX <em>Последовательность</em></h1>
+      <h1><em>Последовательность</em></h1>
       <p>Мини-игра на запоминание порядка символов.</p>
     </div>
 

@@ -13,7 +13,7 @@ import { AchievementUnlocked } from './Reward'
 // "Прогресс": period summary, charts (calories, weight, water, macros, exercise records) and achievements.
 import { useEffect, useRef, useState } from 'react'
 import { insights } from './insights'
-import MonthWrap, { wrapMonth } from './MonthWrap'
+import MonthWrap from './MonthWrap'
 import { BarChart, LineChart } from './charts'
 import Empty from './Empty'
 import Friends from './Friends'
@@ -140,14 +140,13 @@ export default function Progress({ canEdit, achievements, freezes, body, top, ab
   const [view, setView] = useState<View>(() => start === 'friends' ? 'friends' : start === 'month' ? 'month' : 'me')
   const views:[View,string,IconName][]=[['me','Мой прогресс','progress'],['month','Челлендж','flag'],['league','Лига','trophy'],['friends','Друзья','profile']]
   const periodOptions: [Period,string,IconName][] = PERIODS.map(([n,title])=>[n,title,'clock'])
-  const now=new Date(), wrapLabel=now.getDate()<=7?`Итоги: ${wrapMonth(now)}`:`Твой ${wrapMonth(now)}`
+  const now=new Date()
   const wrapDate=new Date(now.getFullYear(),now.getMonth()-(now.getDate()<=7?1:0),1)
   const wrapKey=`nextly-wrap-seen-${wrapDate.getFullYear()}-${wrapDate.getMonth()+1}`
   const [wrapSeen,setWrapSeen]=useState(()=>readPrivate(wrapKey,false))
   const isoMonth=(d:Date)=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`
   const openWrap=(month=isoMonth(wrapDate))=>{closePicker();setWrapOpen(month);if(month===isoMonth(wrapDate)){setWrapSeen(true);writePrivate(wrapKey,true)}}
   const selectBucket=(b:Bucket|null)=>{setSelection(b);if(b&&days>=90)openWrap(b.start.slice(0,7))}
-  const visibleMonth=days===30?win.start.slice(0,7):days>=90&&selected?selected.start.slice(0,7):null
 
   useEffect(() => {
     if (!canEdit) return
@@ -181,9 +180,9 @@ export default function Progress({ canEdit, achievements, freezes, body, top, ab
       {awardsOnly&&onAwardsClose&&!selectedAward&&<AwardsPageBack onBack={onAwardsClose}/>}
       <div className="progress-header"><h1 className="progress-title">{awardsOnly ? 'Награды' : 'Прогресс'}</h1>
         {awardsOnly && onAwardsClose && <button className="link" onClick={onAwardsClose}>Назад</button>}
-        {!awardsOnly&&canEdit&&<button className={`progress-wrap-short${wrapSeen?' is-seen':''}`} aria-label={wrapLabel} onClick={()=>openWrap()}><Icon name="sparkles" size={20}/>{!wrapSeen&&<span>{wrapLabel}</span>}</button>}
+        {!awardsOnly&&canEdit&&<button className={`progress-wrap-short${wrapSeen?' is-seen':''}`} aria-label="История месяца" onClick={()=>openWrap(days>=90&&selected?selected.start.slice(0,7):undefined)}><Icon name="sparkles" size={20}/><span>История месяца</span></button>}
       </div>
-      {wrapOpen && <MonthWrap key={wrapOpen} month={wrapOpen} onClose={() => setWrapOpen(null)} />}
+      {wrapOpen && <MonthWrap month={wrapOpen} onMonthChange={openWrap} onClose={() => setWrapOpen(null)} />}
       {!awardsOnly&&canEdit&&<ProgressPicker id="view" label="Раздел" value={view} options={views} open={picker==='view'} onToggle={()=>togglePicker('view')} onClose={closePicker} onChoose={setView}/>}
       {!awardsOnly && view === 'friends' ? <Friends/> : !awardsOnly && view==='league' ? <League/> : !awardsOnly && view === 'month' ? <Month /> : <>
       {!awardsOnly && !canEdit && <p className="sub">Демо-режим: графики появятся, когда откроешь приложение из Telegram и начнёшь вести дневник.</p>}
@@ -194,7 +193,7 @@ export default function Progress({ canEdit, achievements, freezes, body, top, ab
       </div>}
       {!awardsOnly && error && <Offline text={error} />}
       {canEdit && part!=='awards'&&part!=='sleep'&&<PeriodCalendar period={days} window={win} stats={full} part={part} selected={selected} onSelect={selectBucket} onRecap={onRecap}/>}
-      {canEdit&&!awardsOnly&&view==='me'&&part!=='sleep'&&visibleMonth&&<button className="progress-month-story-entry" type="button" onClick={()=>openWrap(visibleMonth)}><Icon name="sparkles" size={22}/><span>История месяца<small>{new Date(visibleMonth+'-01T12:00:00').toLocaleDateString('ru-RU',{month:'long',year:'numeric'})}</small></span><Chevron/></button>}
+
       {part === 'food' && found.length > 0 && !observationClosed && <NexInsight title="Замечено" kind="НАБЛЮДЕНИЯ" items={found} closeLabel="Скрыть наблюдения" onClose={closeObservation}/>}
 
       {canEdit && part === 'sleep' && <SleepProgress days={days}/>}

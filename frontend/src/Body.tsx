@@ -4,6 +4,9 @@ import { useState } from 'react'
 import { latestValues, MEASURES, weightTrend, type MeasureKey, type Measurement } from './types'
 import { Sheet } from './ui'
 import { Icon } from './icons'
+import { FIGURE } from './muscleFigure'
+import type { Sex } from './bodyShape'
+import './MuscleMap.css'
 
 const ru = (n: number) => n.toLocaleString('ru-RU', { maximumFractionDigits: 1 }) // 70,2, not 70.2
 
@@ -26,8 +29,22 @@ function Sparkline({ values }: { values: number[] }) {
   )
 }
 
-export default function Body({ measurements, canEdit, onSave, onDelete, hideWeight = false }: {
+// The front-view paths are the very same anatomy shown in training. Guides
+// indicate where to measure, not a reconstruction of somebody's body shape.
+function BodyMeasureMap({sex}:{sex:Sex}){
+  const front=FIGURE[sex].front
+  const guides=sex==='female'?[[213,430,362],[255,402,542],[211,442,689]]:[[258,469,385],[270,456,545],[252,475,704]]
+  return <svg viewBox={front.box} className="body-measure-figure muscle-view" aria-hidden="true">
+    <g className="muscle-base">{[front.outline,...front.head].map(d=><path key={d} d={d}/>)}</g>
+    <g className="muscle-rest">{front.rest.map(d=><path key={d} d={d}/>)}</g>
+    {Object.entries(front.zones).map(([m,paths])=><g key={m} className="muscle-zone">{paths.map(d=><path key={d} d={d}/>)}</g>)}
+    <g className="body-measure-guides">{guides.map(([left,right,y])=><g key={y}><line x1={left} x2={right} y1={y} y2={y} vectorEffect="non-scaling-stroke"/><circle cx={left} cy={y} r={8}/><circle cx={right} cy={y} r={8}/></g>)}</g>
+  </svg>
+}
+
+export default function Body({ measurements, canEdit, onSave, onDelete, hideWeight = false, sex = 'male' }: {
   measurements: Measurement[]
+  sex?:Sex
   hideWeight?: boolean // the Progress screen draws the weight chart itself
   canEdit: boolean
   onSave: (m: MeasurementInput) => Promise<void>
@@ -55,17 +72,7 @@ export default function Body({ measurements, canEdit, onSave, onDelete, hideWeig
         <div className="card-head"><h2>Параметры тела</h2><Icon name="scale" size={22}/></div>
         <div className="body-measure-schematic" role="group" aria-label="Схема замеров тела">
           <div className="body-measure-map">
-            <svg viewBox="0 0 138 228" aria-hidden="true" className="body-measure-figure">
-              <g className="body-measure-grid-lines" fill="none"><path d="M12 20H126M12 65H126M12 110H126M12 155H126M12 200H126M43 10V216M69 10V216M95 10V216"/><circle cx="69" cy="96" r="51"/><path d="M16 96h106M69 12v206"/></g>
-              <g className="body-measure-outline">
-                <ellipse cx="69" cy="22" rx="12" ry="15"/>
-                <path d="M62 36v8L45 49Q34 53 30 65L24 104 19 132Q20 139 27 136L39 104 46 79 49 101 45 128Q44 143 49 160L53 199 53 212Q54 217 62 216L68 172 69 158 71 172 77 216Q85 217 86 212L85 199 90 160Q95 143 93 128L89 101 92 79 99 104 111 136Q118 139 119 132L114 104 108 65Q104 53 93 49L76 44V36Z"/>
-              </g>
-              <g className="body-measure-detail" fill="none"><path d="M48 58Q69 47 90 58M46 81Q69 88 92 81M54 100Q69 105 84 100M50 127Q69 139 88 127M69 87V120M58 150 60 189M80 150 78 189"/></g>
-              <g className="body-measure-guides" fill="none"><path d="M44 70H95L111 60H136"/><path d="M48 105H90L112 114H136"/><path d="M45 135H93L111 166H136"/></g>
-              <g className="body-measure-dots"><circle cx="95" cy="70" r="3"/><circle cx="90" cy="105" r="3"/><circle cx="93" cy="135" r="3"/></g>
-            </svg>
-            <span>Схема замеров</span>
+            <BodyMeasureMap sex={sex}/>
           </div>
           <div className="body-measure-values">
             {(['chest_cm','waist_cm','hips_cm'] as const).map(key => {

@@ -1,7 +1,7 @@
 // Estimate from the user's diary and weigh-ins; not a measured metabolic expenditure.
 import { useEffect, useRef, useState } from 'react'
 import { api, postJson } from './telegram'
-import { Bar } from './ui'
+import { Bar, Chevron } from './ui'
 import { Icon } from './icons'
 import { NexInsight } from './NexNote'
 
@@ -19,7 +19,7 @@ const kg = (n: number) => `${n > 0 ? '+' : ''}${String(n).replace('.', ',')} к�
 const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value)
 const date = (iso: string) => new Date(iso).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })
 
-export default function EnergyCard({ calories, onNormChanged }: { calories?: number; onNormChanged: () => void }) {
+export default function EnergyCard({ calories, onNormChanged, compact=false }: { calories?: number; onNormChanged: () => void;compact?:boolean }) {
   const [e, setE] = useState<Energy | null>(null)
   const [target, setTarget] = useState('')
   const [busy, setBusy] = useState(false)
@@ -113,18 +113,20 @@ export default function EnergyCard({ calories, onNormChanged }: { calories?: num
     </NexInsight>
   ) : null
 
+  const detail=(children:React.ReactNode)=>compact?<details className="energy-details"><summary>Данные и настройки <Chevron/></summary><div>{children}</div></details>:children
   if (!estimateReady) {
     const done = Math.min(e.days_logged / e.need_days, 1) * 0.7 + Math.min(e.weighins / e.need_weighins, 1) * 0.3
     return (
       <section className="card energy">
-        <div className="card-head"><h2>Оценка расхода</h2><span className="sub">по формуле {fmt(e.formula)} ккал</span></div>
-        <p className="sub">Оценим расход по записям питания и динамике веса. Для оценки нужны {e.need_days} дней с полным дневником
+        <div className="card-head"><h2>Оценка расхода</h2>{!compact&&<span className="sub">по формуле {fmt(e.formula)} ккал</span>}</div>
+        {compact&&<><div className="energy-main"><div><b>{fmt(e.formula)}</b><span>ккал в день · по формуле</span></div><span className="energy-hero-icon"><Icon name="bolt" size={28}/></span></div><p className="sub">Пока недостаточно записей для оценки по дневнику.</p></>}
+        {note}
+        {detail(<><p className="sub">Оценим расход по записям питания и динамике веса. Для оценки нужны {e.need_days} дней с полным дневником
           (есть {e.days_logged}) и {e.need_weighins} взвешивания за 10+ дней (есть {e.weighins}).</p>
         <Bar value={done * 100} goal={100} />
-        {note}
         {plateau}
         {autoRow}
-        {goalRow}
+        {goalRow}</>)}
         {actionWarning}
       </section>
     )
@@ -137,16 +139,16 @@ export default function EnergyCard({ calories, onNormChanged }: { calories?: num
     <section className="card energy">
       <div className="card-head"><h2>Оценка расхода</h2><span className="sub">по записям за 4 недели</span></div>
       <div className="energy-main"><div><b>{fmt(tdee)}</b><span>ккал в день</span></div><span className="energy-hero-icon"><Icon name="bolt" size={28}/></span></div>
-      <div className="energy-metrics" role="group" aria-label="Данные за 4 недели">
+      {note}
+      {plateau}
+      {detail(<><div className="energy-metrics" role="group" aria-label="Данные за 4 недели">
         <div><span>По формуле</span><strong>{fmt(e.formula)}<small>ккал</small></strong></div>
         <div><span>Питание</span><strong>{fmt(e.intake!)}<small>ккал</small></strong></div>
         <div><span>Вес / нед.</span><strong>{perWeek === 0 ? '0 кг' : kg(perWeek)}</strong></div>
       </div>
-      {note}
-      {plateau}
       {forecastVisible&&<div className="energy-forecast"><Icon name="target" size={21}/><div><span>Прогноз при текущем темпе</span><p>{e.eta ? <>Цель {String(e.target_weight_kg).replace('.', ',')} кг — примерно <b>к {date(e.eta)}</b></>
         : <>Через 30 дней — около <b>{String(e.in_30_days).replace('.', ',')} кг</b></>}</p></div></div>}
-      <div className="energy-settings">{autoRow}{goalRow}</div>
+      <div className="energy-settings">{autoRow}{goalRow}</div></>)}
       {differs && (
         <button className="btn" disabled={busy} onClick={() => applyNorm(suggest!)}>
           Сделать норму {fmt(suggest!)} ккал

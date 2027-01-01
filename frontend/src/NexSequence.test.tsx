@@ -20,7 +20,7 @@ describe('NEX Sequence',()=>{
   it('starts on intentional tap, supports leaving with Nextly back controls',()=>{
     const back=vi.fn()
     render(<NexSequence onBack={back}/>)
-    expect(screen.getByRole('heading',{name:'NEX Последовательность'})).toBeTruthy()
+    expect(screen.getByRole('heading',{name:'Последовательность'})).toBeTruthy()
     expect(screen.queryByRole('list',{name:'Последовательность для запоминания'})).toBeNull()
     fireEvent.click(screen.getByRole('button',{name:'Назад'}))
     expect(back).toHaveBeenCalledTimes(1)

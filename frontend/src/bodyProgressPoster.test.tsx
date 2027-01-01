@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import Body from './Body'
 import EnergyCard from './Energy'
 import { api } from './telegram'
+import { FIGURE } from './muscleFigure'
 vi.mock('./telegram',()=>({api:vi.fn(),postJson:(body:unknown)=>({method:'POST',body:JSON.stringify(body)})}))
 afterEach(()=>{cleanup();vi.clearAllMocks()})
 const measurements=Array.from({length:12},(_,i)=>({id:i+1,measured_on:`2026-12-${24-i}`,weight_kg:81.5+i*.1,waist_cm:87.1+i*.1,chest_cm:102.4,hips_cm:98,body_fat_pct:19.8}))
@@ -44,4 +45,16 @@ it('shows a clearly identified body measurement diagram and preserves missing va
  expect(within(diagram).getAllByText('—')).toHaveLength(2)
  expect(within(diagram).getByText('Грудь')).toBeTruthy()
  expect(screen.getByRole('button',{name:'+ Добавить замер'})).toBeTruthy()
+})
+
+it.each(['male','female'] as const)('uses the existing neutral %s training anatomy with three measurement guides, not a weight-driven silhouette',sex=>{
+ const props={canEdit:true,hideWeight:true,onSave:vi.fn(),onDelete:vi.fn(),sex}
+ const {container,rerender}=render(<Body {...props} measurements={measurements}/>)
+ const svg=container.querySelector('.body-measure-figure')!
+ expect(svg.getAttribute('viewBox')).toBe(FIGURE[sex].front.box)
+ expect(svg.querySelector('.muscle-base path')?.getAttribute('d')).toBe(FIGURE[sex].front.outline)
+ expect(svg.querySelectorAll('.body-measure-guides line')).toHaveLength(3)
+ expect(svg.querySelectorAll('.muscle-zone.on')).toHaveLength(0)
+ expect(screen.queryByText('Схема замеров')).toBeNull()
+ const before=svg.innerHTML;rerender(<Body {...props} measurements={[{...measurements[0],weight_kg:125,chest_cm:140}]}/>);expect(container.querySelector('.body-measure-figure')!.innerHTML).toBe(before)
 })

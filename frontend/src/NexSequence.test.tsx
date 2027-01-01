@@ -20,7 +20,7 @@ describe('NEX Sequence',()=>{
   it('starts on intentional tap, supports leaving with Nextly back controls',()=>{
     const back=vi.fn()
     render(<NexSequence onBack={back}/>)
-    expect(screen.getByRole('heading',{name:'NEX Sequence'})).toBeTruthy()
+    expect(screen.getByRole('heading',{name:'NEX Последовательность'})).toBeTruthy()
     expect(screen.queryByRole('list',{name:'Последовательность для запоминания'})).toBeNull()
     fireEvent.click(screen.getByRole('button',{name:'Назад'}))
     expect(back).toHaveBeenCalledTimes(1)
@@ -127,4 +127,13 @@ describe('NEX Sequence',()=>{
     expect(screen.getByText('3 / 3')).toBeTruthy()
     expect(screen.queryByRole('button',{name:/Круг/})).toBeNull()
   })
+})
+
+it('shows symbols without visible positional numbers but preserves accessible sequence order and round',()=>{
+ render(<NexSequence onBack={()=>{}}/>);begin()
+ const list=screen.getByRole('list',{name:'Последовательность для запоминания'})
+ expect(list.textContent).toBe('')
+ expect(within(list).getAllByRole('listitem').map(li=>li.getAttribute('aria-label')?.split('.')[0])).toEqual(['1','2','3'])
+ expect(screen.getByText('Раунд',{exact:false})).toBeTruthy()
+ hide();const recalled=screen.getByRole('list',{name:'Твои сигналы'});expect(recalled.textContent).toBe('')
 })

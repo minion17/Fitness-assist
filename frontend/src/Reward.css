@@ -1,0 +1,52 @@
+/* The small award dialog is not the full-screen unlock ceremony. Its replay
+   has a dedicated circular effect surface; only this decorative layer clips,
+   so neither the badge artwork nor the keyboard focus outline is cropped. */
+.award-modal .achievement-reveal:has(> .achievement-burst)::before,
+.award-modal .achievement-reveal:has(> .achievement-burst)::after { display: none; }
+.award-modal .award-display:has(.achievement-burst)::before { width: min(225px, 52vw); }
+.award-modal .achievement-burst {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+}
+.award-modal .achievement-burst::before,
+.award-modal .achievement-burst::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+}
+.award-modal .achievement-burst::before {
+  inset: 0;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 25%, transparent) 0%, transparent 68%);
+  animation: award-burst-light .9s ease-out both;
+}
+.award-modal .achievement-burst::after {
+  inset: 10%;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 65%, transparent);
+  animation: award-burst-ring .85s cubic-bezier(.16,.7,.25,1) .18s both;
+}
+@keyframes award-burst-light {
+  0% { opacity: 0; transform: scale(.64); }
+  38% { opacity: .8; }
+  100% { opacity: 0; transform: scale(1.05); }
+}
+/* The largest ring is 92% of the icon width (80% × 1.15), with the
+   strongest fade complete before it reaches that point. */
+@keyframes award-burst-ring {
+  0% { opacity: 0; transform: scale(.58); }
+  18% { opacity: .7; }
+  64% { opacity: .22; }
+  100% { opacity: 0; transform: scale(1.15); }
+}
+[data-theme='light'] .award-modal .achievement-burst::before { display: none; }
+[data-theme='light'] .award-modal .achievement-burst::after {
+  border-color: color-mix(in srgb, var(--accent-mark) 55%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .award-modal .achievement-burst { display: none; }
+}

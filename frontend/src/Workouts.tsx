@@ -2,7 +2,7 @@ import { recordLabel, type WorkoutRecord } from './workoutRecord'
 import './WorkoutSession.css'
 import './programPassport.css'
 import './workoutStarter.css'
-import { Mascot } from './Mascot'
+import TrainingStarterHero from './TrainingStarterHero'
 import TrainingFeedback, { trainingSafetyMessage, type Feedback } from './TrainingFeedback'
 import { fillTrainingTargets } from './trainingTargets'
 import CoachMenu, { CoachEntry } from './CoachMenu'
@@ -97,8 +97,9 @@ function ExerciseThumbnail({ name, index }: { name: string; index: number }) {
   </span>
 }
 
-export default function Workouts({ programs, logs, programId, onSelectProgram, canEdit, onChanged, recommended = null, onProgramsChange, onRecord, profile = null, onMinimize, openAdaptiveOnEntry, openProgramsOnEntry, onAdaptiveEntryClose, onTrainingIntake, academy, academyRecovery, onAcademyFaq }: {
+export default function Workouts({ programs, logs, programId, onSelectProgram, canEdit, onChanged, recommended = null, onProgramsChange, onRecord, profile = null, onMinimize, openAdaptiveOnEntry, openProgramsOnEntry, onAdaptiveEntryClose, onTrainingIntake, academy, academyRecovery, onAcademyFaq, onAcademyTraining }: {
   onAcademyFaq?: (topic:string,questionId?:number)=>void
+  onAcademyTraining?:()=>void
   academy?: React.ReactNode
   academyRecovery?: React.ReactNode
   openAdaptiveOnEntry?: 'profile' | 'onboarding' | null
@@ -357,10 +358,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
     return <section className="workout-starter" aria-label="Начало тренировок">
       <WorkoutSyncNotice />
       <header className="starter-heading"><span>NEXTLY / ТРЕНИРОВКИ</span><h1>Тренировки</h1></header>
-      <button className="starter-hero" type="button" aria-label="Программы" onClick={()=>{setPersonalList(true);window.scrollTo(0,0)}}>
-        <span className="starter-hero-copy"><span className="starter-kicker">Программа не выбрана</span><strong>Выбери <em>программу</em></strong><span className="starter-hero-cta">Готовые программы <span aria-hidden="true">→</span></span></span>
-        <span className="starter-hero-nex" aria-hidden="true"><Mascot decorative emotion="encouraging"/></span>
-      </button>
+      <TrainingStarterHero onPrograms={()=>{setPersonalList(true);window.scrollTo(0,0)}} onPro={canEdit&&profile?()=>openPlan(null):undefined} onAcademy={onAcademyTraining}/>
       {picks.length > 0 && <section className="starter-picks" aria-label={profile?'По твоей анкете':'С чего начать'}>
         <h2>{profile?<>По твоей <em>анкете</em></>:<>С чего <em>начать</em></>}</h2>
         {picks.map(p=><button type="button" className="starter-suggestion" key={p.id} onClick={()=>{setPersonalList(true);setPreviewProgramId(p.id)}}>
@@ -369,11 +367,6 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
           <Chevron dir="right"/>
         </button>)}
       </section>}
-      {canEdit&&profile&&<button type="button" className="starter-personal" aria-label="Создать персональную программу" onClick={()=>openPlan(null)}>
-        <span className="starter-personal-icon"><Icon name="target" size={28}/></span>
-        <span className="starter-personal-copy"><span className="starter-pro">NEXTLY PRO</span><strong>Персональная <em>программа</em></strong></span><Chevron dir="right"/>
-      </button>}
-      {academy}
       <section className="starter-tools" aria-label="Самостоятельные тренировки">
         <h2>Тренируйся <em>по-своему</em></h2>
         <button className="starter-tool" type="button" onClick={()=>setLibrary('build')}><span className="starter-tool-icon"><Icon name="dumbbell" size={23}/></span><strong>Собрать тренировку</strong><Chevron dir="right"/></button>

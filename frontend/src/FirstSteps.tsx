@@ -65,7 +65,7 @@ export function FirstStepsHeading({steps=[]}:{steps?:Step[]}){
  const visible=steps.length>done
  return <>
   <div className="day-menu-head day-menu-head-with-steps"><h2>Прогресс <em>дня</em></h2>
-   {visible&&<button className="first-steps-trigger" type="button" aria-expanded={open} aria-controls="home-first-steps" aria-label={`Первые шаги: ${done} из ${steps.length}`} title="Первые шаги" onClick={()=>setOpen(v=>!v)}><Icon name="check" size={21}/><span>{done}/{steps.length}</span><Chevron dir={open?'down':'right'}/></button>}
+   {visible&&<button className="first-steps-trigger" type="button" aria-expanded={open} aria-controls="home-first-steps" aria-label={`Первые шаги: ${done} из ${steps.length}`} title="Первые шаги" onClick={()=>setOpen(v=>!v)}><span className="first-steps-medallion" aria-hidden="true"><Icon name="flag" size={19}/></span><span className="first-steps-label">Первые шаги<span className="first-steps-segments" aria-hidden="true">{steps.map(step=><i key={step.key} className={step.done?'is-done':''}/>)}</span></span><Chevron dir={open?'down':'right'}/></button>}
   </div>
   {visible&&open&&<div className="first-steps-inline" id="home-first-steps">
     <div className="first-steps-inline-head"><h3>Первые шаги</h3><small>{done} из {steps.length}</small></div>

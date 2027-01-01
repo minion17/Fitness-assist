@@ -84,3 +84,12 @@ def test_editorial_guides_address_real_decisions_without_personal_targets(client
         assert all(x["text"] and x["feedback"] for x in scenarios[0]["options"])
     gentle=call(client,h,"GET","/guides/nutrition?mode=gentle")
     assert "ккал" not in str(gentle["sections"])
+
+def test_training_guide_starts_with_actionable_outcomes_and_keeps_safety(client,academy_enabled):
+    guide=call(client,new_user_headers(),"GET","/guides/training")
+    assert len(guide["outcomes"])==3
+    assert "неуязвим" not in guide["intro"]
+    assert "сил" in guide["intro"] and "внуками" in guide["intro"]
+    progress=next(s for s in guide["sections"] if s["id"]=="progress")
+    assert progress["paragraphs"][0].startswith("Не пытайся побить рекорд каждую неделю")
+    assert any("срочно обратись" in p["text"] for p in guide["sections"][-1]["bullets"])

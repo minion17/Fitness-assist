@@ -17,24 +17,19 @@ function Meter({value,max,label}:{value:number;max:number;label:string}){
  const safeMax=Math.max(1,max),safeValue=Math.max(0,Math.min(safeMax,value))
  return <div className="economy-meter" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={safeMax} aria-valuenow={safeValue}><i style={{width:safeValue/safeMax*100+'%'}}/></div>
 }
-function GemArt(){
- return <div className="economy-gem" aria-hidden="true"><div className="economy-orbit"/><DiamondGem size={110}/><span className="economy-gem-flare">✦</span></div>
+function GemBalance({amount}:{amount:number}){
+ return <div className="economy-hero-number" role="img" aria-label={`Доступно ${fmt(amount)} алмазов`}><DiamondGem size={42}/><strong>{fmt(amount)}</strong></div>
 }
-export function EconomyPanel({state,onChanged,onShop,compact=false}:{state:EconomyState;onChanged:(s:EconomyState)=>void;onShop:()=>void;compact?:boolean}){
+export function EconomyPanel({state,onChanged,onShop}:{state:EconomyState;onChanged:(s:EconomyState)=>void;onShop:()=>void}){
  const [busy,setBusy]=useState(false),[error,setError]=useState('')
  async function diary(){setBusy(true);setError('');try{const p=await api<EconomyState>('/api/economy/complete-diary',{method:'POST'});if(p)onChanged(p)}catch{setError('Сначала добавь еду в дневник за сегодня.')}finally{setBusy(false)}}
  async function rest(path:'plan-rest'|'complete-rest'|'undo-rest'){setBusy(true);setError('');try{const p=await api<EconomyState>('/api/economy/'+path,{method:'POST'});if(p)onChanged(p)}catch{setError('Не удалось сохранить день восстановления. Проверь график тренировок.')}finally{setBusy(false)}}
- if(compact)return <button type="button" className="economy-compact" aria-label="Открыть прогресс и оформление" onClick={onShop}>
-   <div className="economy-compact-level"><div><b>Уровень {state.level}</b><span>{fmt(state.level_xp)} / {fmt(state.level_xp_needed)} XP</span></div>
-   <small>{state.today_xp}/80 XP сегодня</small><Meter label="XP до следующего уровня" value={state.level_xp} max={state.level_xp_needed}/></div>
-   <div className="economy-compact-gems"><DiamondGem size={34}/><div><strong>{fmt(state.available)}</strong><span>Алмазы</span></div><span className="economy-entry-arrow">→</span></div>
- </button>
  return <section className="economy-panel">
   <header className="economy-banner">
-    <div className="economy-banner-copy"><small>NEXTLY / ТВОИ НАГРАДЫ</small><h2>Каждый день <em>сильнее</em></h2><div className="economy-hero-number"><strong>{fmt(state.available)}</strong><span>Алмазы</span></div>
-      <p>Уровень {state.level} · {fmt(state.xp)} XP</p></div><GemArt/>
+    <div className="economy-banner-copy"><small>NEXTLY / ТВОИ НАГРАДЫ</small><h2>Каждый день <em>сильнее</em></h2><div className="economy-banner-footer"><GemBalance amount={state.available}/><p>Уровень {state.level} · {fmt(state.xp)} XP</p></div></div>
   </header>
   <div className="economy-panel-body">
+  <div className="economy-level-progress"><div className="economy-level-caption"><span>До следующего уровня</span><b>{fmt(state.level_xp)} / {fmt(state.level_xp_needed)} XP</b></div><Meter label="XP до следующего уровня" value={state.level_xp} max={state.level_xp_needed}/></div>
   <div className="economy-stat-head"><div><span className="economy-number">{state.today_xp}<i>/80 XP</i></span><small>Опыт за сегодня</small></div><span className="economy-domains-count">{state.domains.filter(d=>d.done).length} / {state.domains.length} выполнено</span></div>
   <Meter label="Дневной прогресс" value={state.today_xp} max={80}/>
   <div className="economy-pending">
@@ -53,7 +48,7 @@ export function EconomyPanel({state,onChanged,onShop,compact=false}:{state:Econo
   </div>
  </section>
 }
-export function EconomyShop({state,onChanged,onBack}:{state:EconomyState;onChanged:(s:EconomyState)=>void;onBack:()=>void}){
+export function EconomyShop({state,onChanged,onBack,backLabel='Профиль'}:{state:EconomyState;onChanged:(s:EconomyState)=>void;onBack:()=>void;backLabel?:string}){
  useBack(onBack);useEffect(()=>{window.scrollTo(0,0)},[])
  const [kind,setKind]=useState<'nick'|'theme'>('nick'),[busy,setBusy]=useState(false),[error,setError]=useState('')
  const receipts=useRef(new Map<string,string>())
@@ -67,8 +62,8 @@ export function EconomyShop({state,onChanged,onBack}:{state:EconomyState;onChang
  }catch{setError('Не удалось выполнить действие. Проверь баланс и попробуй снова.')}finally{setBusy(false)}
  }
  async function reset(){setBusy(true);try{const p=await api<EconomyState>('/api/economy/equip',postJson({code:null,kind}));if(p)onChanged(p)}catch{setError('Не удалось снять оформление')}finally{setBusy(false)}}
- return <section className="screen economy-shop"><button className="link" onClick={onBack}>‹ Профиль</button>
- <header className="economy-banner economy-shop-banner"><div className="economy-banner-copy"><small>NEXTLY / КОЛЛЕКЦИЯ</small><h1>Твой <em>стиль</em></h1><div className="economy-hero-number"><strong>{fmt(state.available)}</strong><span>Доступные алмазы</span></div><p>Оформление без влияния на прогресс</p></div><GemArt/></header>
+ return <section className="screen economy-shop"><button className="link" onClick={onBack}>‹ {backLabel}</button>
+ <header className="economy-banner economy-shop-banner"><div className="economy-banner-copy"><small>NEXTLY / КОЛЛЕКЦИЯ</small><h1>Твой <em>стиль</em></h1><div className="economy-banner-footer"><GemBalance amount={state.available}/><p>Оформление без влияния на прогресс</p></div></div></header>
  <div className="economy-shop-pending"><DiamondGem size={26}/><span>Ожидают подтверждения</span><strong>{fmt(state.pending)}</strong></div>
  <div className="economy-tabs"><button aria-pressed={kind==='nick'} onClick={()=>setKind('nick')}>Никнеймы</button><button aria-pressed={kind==='theme'} onClick={()=>setKind('theme')}>Темы</button></div>
  <div className="economy-catalog">{state.items.filter(x=>x.kind===kind).map(item=>{const active=item.code===(kind==='nick'?state.active_nick:state.active_theme);return <article key={item.code} className="economy-item"><div className={`economy-swatch swatch-${item.code}`}>{kind==='nick'?<b className={`name-style style-${item.code}`}>NEXTLY</b>:<Icon name="sparkles" size={30}/>}</div><h3>{item.title}</h3><button aria-label={!item.owned?`Купить ${item.title} за ${item.price} алмазов`:undefined} disabled={busy||active||(!item.owned&&state.available<item.price)} onClick={()=>action(item)}>{active?'Выбрано':item.owned?'Применить':<><DiamondGem size={22}/><strong>{fmt(item.price)}</strong></>}</button></article>})}</div>

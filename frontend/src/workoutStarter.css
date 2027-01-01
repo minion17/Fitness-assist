@@ -50,3 +50,16 @@
 .workout-personal-go{display:grid;place-items:center;width:26px;height:26px;border-radius:9px;background:var(--primary-bg);color:var(--primary-fg)}
 .workout-personal-go .chev{width:13px;height:13px}
 .workout-personal-entry:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px}
+
+/* A single stable poster with visible, equal-width manual alternatives. */
+.starter-carousel{display:grid;min-width:0;gap:8px}
+.starter-carousel .starter-hero{min-height:180px}
+.starter-carousel .starter-hero[data-hero=pro]::before{background:linear-gradient(90deg,#10151bf7 0%,#10151bcc 55%,#11162867 100%),linear-gradient(125deg,#2c2d49,#11151b)}
+.starter-carousel .starter-hero[data-hero=academy]{background-image:linear-gradient(125deg,#26313c,#10151b 72%);background-position:center}
+.starter-carousel .starter-hero[data-hero=academy]::before{background:linear-gradient(90deg,#10151bf5 0%,#10151be5 52%,#10151baa 100%)}
+.starter-carousel .starter-hero-copy>strong{overflow-wrap:normal;word-break:normal;font-size:clamp(23px,6.1vw,36px)}
+.starter-carousel .starter-hero[data-hero=academy] .starter-hero-copy,.starter-carousel .starter-hero[data-hero=pro] .starter-hero-copy{max-width:70%}
+.starter-carousel-switch{display:grid;gap:4px;padding:3px;background:var(--card-2);border-radius:14px;min-width:0}
+.starter-carousel-switch button{min-width:0;min-height:44px;border:0;border-radius:11px;padding:6px 3px;color:var(--muted);background:transparent;font:750 clamp(10px,3vw,13px)/1.2 var(--font);overflow-wrap:normal}
+.starter-carousel-switch button[aria-pressed=true]{color:var(--accent-text);background:color-mix(in srgb,var(--accent) 11%,var(--card));}
+@media(max-width:360px){.starter-carousel .starter-hero{min-height:170px}.starter-carousel .starter-hero-copy>strong{font-size:clamp(21px,7vw,25px)}.starter-carousel .starter-hero-nex{width:30%;right:2%}.starter-carousel .starter-hero-cta{font-size:12px;gap:4px}}

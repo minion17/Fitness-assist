@@ -21,23 +21,23 @@ export default function AcademyEmblem({name}:{name:AcademyIcon}){
    <rect x="14" y="28" width="36" height="8" rx="4" fill={edge} {...stroke}/>
    <path d="M25 29H39" stroke="#fff" opacity=".7" strokeWidth="1.5" strokeLinecap="round"/>
    <rect x="8" y="21" width="10" height="22" rx="4" fill={edge} {...stroke}/>
-   <rect x="14" y="12" width="12" height="40" rx="5" fill={face} {...stroke}/>
+   <rect x="14" y="12" width="12" height="40" rx="5" fill={face} {...stroke}/><path d="M15 21h10m-10 22h10" stroke="#fff" strokeOpacity=".38" strokeWidth="1.5"/><path d="M12 26v12" stroke="#fff" strokeOpacity=".5" strokeWidth="1.5"/>
    <path d="M18 17V45" stroke="#fff" strokeOpacity=".52" strokeWidth="2.5" strokeLinecap="round"/>
    <rect x="46" y="21" width="10" height="22" rx="4" fill={edge} {...stroke}/>
-   <rect x="38" y="12" width="12" height="40" rx="5" fill={face} {...stroke}/>
+   <rect x="38" y="12" width="12" height="40" rx="5" fill={face} {...stroke}/><path d="M39 21h10m-10 22h10" stroke="#fff" strokeOpacity=".38" strokeWidth="1.5"/><path d="M52 26v12" stroke="#fff" strokeOpacity=".5" strokeWidth="1.5"/>
    <path d="M42 17V45" stroke="#fff" strokeOpacity=".52" strokeWidth="2.5" strokeLinecap="round"/>
   </g>}
   {name==='move'&&<g>
    <path d="M8 43a24 24 0 1 1 48 0l-9 5H17Z" fill={edge} {...stroke}/>
    <path d="M13 41a19 19 0 0 1 38 0" fill="none" stroke="#fff" strokeOpacity=".62" strokeWidth="3" strokeLinecap="round"/>
-   <path d="M17 34l4 2m11-19v5m15 12-4 2" fill="none" stroke="#fff" strokeOpacity=".8" strokeWidth="2" strokeLinecap="round"/>
+   <path d="M17 34l4 2m2-12 3 4m6-11v5m9 2-3 4m9 6-4 2" fill="none" stroke="#fff" strokeOpacity=".8" strokeWidth="2" strokeLinecap="round"/>
    <g className="emblem-motion emblem-needle"><path d="M29 41 45 24 36 45Z" fill="#fff" opacity=".95"/><circle cx="32" cy="42" r="4.5" fill={face} stroke="#fff" strokeWidth="1.1"/></g>
    <path d="M19 49h26" stroke="#fff" opacity=".38" strokeWidth="2" strokeLinecap="round"/>
   </g>}
   {name==='heart'&&<g>
    <path d="M32 5 53 14V31c0 14-10 22-21 28C21 53 11 45 11 31V14Z" fill={edge} {...stroke}/>
    <path d="M32 10 48 17V31c0 11-7 18-16 23-9-5-16-12-16-23V17Z" fill={face}/>
-   <path d="M32 42 21 31c-7-8 4-14 11-6 7-8 18-2 11 6Z" fill="#fff" opacity=".89"/>
+   <path d="M32 42 21 31c-7-8 4-14 11-6 7-8 18-2 11 6Z" fill="#fff" opacity=".96"/><path d="M19 18 32 12 45 18M16 40l4 7 12 8 12-8 4-7" fill="none" stroke="#fff" strokeOpacity=".38" strokeWidth="1.4" strokeLinecap="round"/>
    <path className="emblem-motion emblem-pulse" d="M18 33H26L29 27 34 38 38 31H46" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"/>
    <path d="M16 17 32 10" stroke="#fff" opacity=".46" strokeWidth="2" strokeLinecap="round"/>
   </g>}

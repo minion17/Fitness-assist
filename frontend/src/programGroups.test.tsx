@@ -3,7 +3,7 @@ import { afterEach, expect, test, vi } from 'vitest'
 import Workouts from './Workouts'
 import type { Program } from './types'
 
-afterEach(cleanup)
+afterEach(()=>{cleanup();sessionStorage.clear()})
 const makeProgram = (id: number, name: string, level: string): Program => ({ id, name, level, goal: '', days_per_week: 2, description: null, days: [{ id, day_name: 'День 1', day_order: 1, exercises: [] }] })
 
 test('готовые программы сгруппированы по уровню и доступны для просмотра', () => {
@@ -156,7 +156,10 @@ test('start screen does not present a generic recommendation as personalized for
  render(<Workouts programs={[p]} logs={[]} programId={null} onSelectProgram={select} canEdit onChanged={()=>{}} profile={{sex:'male',goal:'maintenance',birth_year:1995,height_cm:180,weight_kg:80,activity:'moderate'}} recommended={{program_id:3,score:50,reasons:['цель программы соответствует твоей цели']}}/>)
  expect(screen.queryByText('Домашняя тренировка (без инвентаря)')).toBeNull()
  expect(screen.getByRole('button',{name:'Программы'})).toBeTruthy()
+ expect(screen.getByRole('button',{name:'Персональная'})).toBeTruthy()
+ fireEvent.click(screen.getByRole('button',{name:'Персональная'}))
  expect(screen.getByRole('button',{name:'Создать персональную программу'})).toBeTruthy()
+ fireEvent.click(screen.getByRole('button',{name:'Готовые'}))
  fireEvent.click(screen.getByRole('button',{name:'Программы'}))
  fireEvent.click(screen.getByRole('button',{name:'Для новичков'}))
  expect(screen.getByText(p.name)).toBeTruthy()

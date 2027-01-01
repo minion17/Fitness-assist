@@ -265,7 +265,8 @@
 .nex-sequence-symbols .is-unanswered { color: var(--muted); }
 .nex-sequence-track > span { min-height: 54px; }
 .nex-sequence-track .is-next { border-color: var(--accent-text); }
-.nex-sequence-placeholder { color: var(--muted); font-size: 15px; }
+.nex-sequence-symbols > span > .nex-sequence-placeholder { display:block; min-height:0; width:6px; height:6px; border-radius:50%; background:var(--muted); opacity:.6; }
+.nex-sequence-title h1 em { overflow-wrap:anywhere; }
 .nex-sequence-keys {
   display: grid;
   grid-template-columns: repeat(2,minmax(0,1fr));

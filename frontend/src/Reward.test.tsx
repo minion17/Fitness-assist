@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import Progress from './Progress'
-import Reward, { LevelPreview } from './Reward'
+import Reward, { AchievementUnlocked, LevelPreview } from './Reward'
 
 vi.mock('./haptics', () => ({ haptic: vi.fn() }))
 afterEach(() => { cleanup(); sessionStorage.clear() })
@@ -37,4 +37,23 @@ test('visual level preview closes and replays without changing XP', () => {
   expect(screen.queryByRole('dialog')).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: 'Повторить повышение уровня' }))
   expect(screen.getByRole('dialog', { name: 'Новый уровень 2' })).toBeTruthy()
+})
+
+test('achievement modal replays in a confined decorative layer without replacing the dialog or tap target',()=>{
+  const onClose=vi.fn()
+  render(<AchievementUnlocked code="first_meal" icon="🍎" title="Первый шаг" more={0} viewing hint="Запиши блюдо" onClose={onClose}/>)
+  const dialog=screen.getByRole('dialog',{name:'Достижение: Первый шаг'})
+  const button=screen.getByRole('button',{name:'Повторить анимацию награды'})
+  const stage=dialog.querySelector('.award-display')
+  const effect=button.querySelector('.achievement-burst')
+  expect(effect?.getAttribute('aria-hidden')).toBe('true')
+  expect(effect?.parentElement?.classList.contains('achievement-reveal')).toBe(true)
+  expect(effect?.parentElement?.querySelector('.achievement-art')).toBeTruthy()
+  fireEvent.click(button)
+  expect(button.querySelector('.achievement-burst')).not.toBe(effect)
+  expect(effect?.isConnected).toBe(false)
+  expect(screen.getByRole('dialog',{name:'Достижение: Первый шаг'})).toBe(dialog)
+  expect(dialog.querySelector('.award-display')).toBe(stage)
+  expect(screen.getByRole('button',{name:'Повторить анимацию награды'})).toBe(button)
+  expect(onClose).not.toHaveBeenCalled()
 })

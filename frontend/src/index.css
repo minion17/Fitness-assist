@@ -3787,10 +3787,16 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 
 /* Onboarding is now a quiet, discoverable action inside daily progress. */
 .day-menu-head-with-steps{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px}
-.first-steps-trigger{display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;min-width:54px;flex:none;padding:6px 9px;border:1px solid var(--line);border-radius:12px;background:var(--card-2);color:var(--accent-text);font:700 11px/1 var(--font);cursor:pointer}
-.first-steps-trigger .chev{width:11px;height:11px;color:var(--muted)}
-.first-steps-trigger[aria-expanded=true]{border-color:color-mix(in srgb,var(--accent) 35%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--card))}
-.first-steps-trigger:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px}
+.first-steps-trigger{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-height:44px;flex:none;padding:3px 0 3px 4px;border:0;background:transparent;color:var(--text);font:700 11px/1.15 var(--font);text-align:left;cursor:pointer}
+.first-steps-medallion{display:grid;place-items:center;width:31px;height:31px;flex:none;border-radius:50%;color:var(--accent-text);background:radial-gradient(circle at 38% 35%,color-mix(in srgb,var(--accent) 23%,var(--card-2)),var(--card-2));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 28%,transparent),0 0 13px color-mix(in srgb,var(--accent) 15%,transparent)}
+.first-steps-label{display:grid;gap:5px;white-space:nowrap}
+.first-steps-segments{display:flex;gap:3px}
+.first-steps-segments i{display:block;flex:1;height:3px;border-radius:5px;background:var(--ring-track)}
+.first-steps-segments i.is-done{background:var(--accent-mark,var(--accent))}
+.first-steps-trigger .chev{width:10px;height:10px;color:var(--muted)}
+.first-steps-trigger[aria-expanded=true],.first-steps-trigger:hover{color:var(--accent-text)}
+.first-steps-trigger:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px;border-radius:9px}
+@media(max-width:350px){.first-steps-trigger{gap:4px}.first-steps-medallion{width:27px;height:27px}.first-steps-label{font-size:10px}.day-menu-head-with-steps{gap:4px}}
 .first-steps-inline{padding:7px 2px 10px;margin:0 0 7px;border-bottom:1px solid var(--line)}
 .first-steps-inline-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
 .first-steps-inline-head h3{font-size:14px;margin:0;font-weight:800}
@@ -3801,6 +3807,7 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 .first-steps-inline .step-text .sub{font-size:11px;line-height:1.35}
 .first-steps-inline .step-mark{width:21px;height:21px}
 [data-theme=light] .first-steps-trigger{box-shadow:none}
+[data-theme=light] .first-steps-medallion{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 40%,transparent)}
 .profile-nex-settings .profile-nex-edit{position:absolute;bottom:0;right:0;width:24px;height:24px;display:grid;place-items:center;background:var(--card-2);border-radius:8px;border:1px solid var(--line);color:var(--accent-text);pointer-events:none;z-index:3}
 .profile-nex-settings .day-mascot:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px;border-radius:12px}
 /* Guest figures are illustrative, never imply real personal journal data. */

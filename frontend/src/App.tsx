@@ -1,5 +1,5 @@
-import { EconomyPanel, EconomyShop, activateEconomy, type EconomyState } from "./Economy"
-import NexSequence from "./NexSequence"
+import { activateEconomy, type EconomyState } from "./Economy"
+import RewardsHub,{RewardsHubEntry} from "./RewardsHub"
 import Academy, { AcademyEntry, type AcademyFaqEntry } from "./Academy"
 import { Icon, NavIcon } from './icons'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
@@ -297,9 +297,10 @@ function MyData({ data, weights, onEdit, onGoal, activeGoal, onHealth }: {
 
 function ProfileSettingsBack({onBack}:{onBack:()=>void}) { useBack(onBack); return null }
 
-function Profile({ synced, progress, data, onEdit, onData, top, share, faq, help, privacy, theme, canEdit, onShopChanged, awards = [], onAwards, streak = 0, economy, onEconomyChanged, academy }: {
+function Profile({ synced, progress, data, onEdit, onData, top, share, faq, help, privacy, theme, canEdit, onShopChanged, awards = [], onAwards, streak = 0, economy, onEconomyChanged, academy, rewardsOpen, onRewardsChange }: {
   synced: string; progress: Progress; data: ProfileData | null; onEdit: () => void; onData: () => void // the questionnaire; «Прогресс» → «Тело»
   economy?: EconomyState|null; onEconomyChanged: (p:EconomyState)=>void; academy?:React.ReactNode
+  rewardsOpen:boolean;onRewardsChange:(open:boolean)=>void
   streak?: number // days in a row
   top?: React.ReactNode; share?: React.ReactNode; faq?: React.ReactNode; help?: React.ReactNode; privacy?: React.ReactNode // coach board; coach + PDF; feedback; data
   onShopChanged?: () => void
@@ -311,10 +312,8 @@ function Profile({ synced, progress, data, onEdit, onData, top, share, faq, help
   const [mascotSettings, setMascotSettings] = useState(false)
   const [proOpen, setProOpen] = useState(false)
   const [shopOpen, setShopOpen] = useState(false)
-  const [sequenceOpen,setSequenceOpen]=useState(false)
   if (proOpen) return <NextlyPro canEdit={canEdit} onBack={()=>setProOpen(false)}/>
-  if(sequenceOpen)return <NexSequence onBack={()=>setSequenceOpen(false)}/>
-  if(shopOpen&&economy)return <EconomyShop state={economy} onChanged={onEconomyChanged} onBack={()=>setShopOpen(false)}/>
+  if(rewardsOpen&&economy)return <RewardsHub state={economy} onChanged={onEconomyChanged} onBack={()=>onRewardsChange(false)} onAwards={onAwards} count={`${awards.filter(a=>a.unlocked_at).length} из ${awards.length} получено`}/>
   if (shopOpen) return <Suspense fallback={<Skeletons rows={3} />}><Shop name={name} onChanged={() => onShopChanged?.()} onBack={() => setShopOpen(false)} /></Suspense>
   if (mascotSettings) return <MascotSettings onClose={() => setMascotSettings(false)} backLabel="Профиль" />
   if (settings) return (
@@ -339,15 +338,15 @@ function Profile({ synced, progress, data, onEdit, onData, top, share, faq, help
           <div className="profile-name">
             <h1>
               <span className="profile-display-name" title={name}><span className={nameStyle(progress.style)}>{name}</span></span>
-              {streak > 0 && <span className="streak-chip" title="Ударные дни подряд" aria-label={`Ударных дней подряд: ${streak}`}><Icon name="flame" size={16} />{streak}</span>}
+              {!economy && streak > 0 && <span className="streak-chip" title="Ударные дни подряд" aria-label={`Ударных дней подряд: ${streak}`}><Icon name="flame" size={16} />{streak}</span>}
             </h1>
             {tgUser?.username && <div className="sub profile-meta">@{tgUser.username}</div>}
             {synced && <div className="sub">{synced}</div>}
           </div>
           <div className="profile-nex profile-nex-settings"><Mascot emotion="happy" action={{label:"Настроить NEX",onClick:()=>setMascotSettings(true)}}/><span className="profile-nex-edit" aria-hidden="true"><Icon name="settings" size={14}/></span></div>
         </div>
-        <LevelCard p={progress} onShop={canEdit&&!economy ? () => { setShopOpen(true); window.scrollTo(0, 0) } : undefined} />
-        {awards.length > 0 && (
+        {!economy&&<LevelCard p={progress} onShop={canEdit ? () => { setShopOpen(true); window.scrollTo(0, 0) } : undefined} />}
+        {!economy&&awards.length > 0 && (
           <button className="medals" onClick={onAwards} aria-label="Все награды">
             <span className="profile-award-label"><Icon name="trophy" size={19} />Награды</span>
             <span className="medals-more">{awards.filter((a) => a.unlocked_at).length} из {awards.length} <Chevron dir="right" /></span>
@@ -355,7 +354,7 @@ function Profile({ synced, progress, data, onEdit, onData, top, share, faq, help
         )}
       </section>
       {academy}
-      {economy&&<><EconomyPanel state={economy} onChanged={onEconomyChanged} onShop={()=>setShopOpen(true)}/><button className="card profile-settings-entry profile-support-entry" onClick={()=>setSequenceOpen(true)}><Icon name="sparkles" size={23}/><span><b>Последовательность NEX</b><small className="sub">Мини-игра для памяти · без наград</small></span><Chevron dir="right"/></button></>}
+      {economy&&<RewardsHubEntry onOpen={()=>onRewardsChange(true)}/>}
       <button className="card profile-settings-entry profile-support-entry" aria-label={data ? 'Мои данные' : 'Заполнить анкету'} onClick={data ? onData : onEdit}>
         <Icon name="profile" size={23} />
         <span><b>{data ? 'Мои данные' : 'Заполнить анкету'}</b><small className="sub">{data ? `${age(data)}, ${data.height_cm} см, ${kg(data.weight_kg)} кг. Цель и норма` : 'Посчитаем норму и подберём программу'}</small></span><Chevron dir="right" />
@@ -416,6 +415,8 @@ function NextlyApp() {
   const [toast, setToast] = useState<{ id: number; text: string; undo?: () => Promise<void> } | null>(null)
   const [usual, setUsual] = useState<Usual | null>(null) // "Как обычно" on Home
   const [invites, setInvites] = useState<Invites | null>(null) // friends' calls not answered yet
+  const [profileRewards,setProfileRewards]=useState(false)
+  const awardsFromRewards=useRef(false)
   const [progressView, setProgressView] = useState<'friends' | 'awards' | 'body' | 'month' | undefined>(()=>new URLSearchParams(window.location.search).get('open')==='month'?'month':undefined)
   const usualFor = useRef<number | null>(null) // food entries count the bootstrap brought «Как обычно» for
   const [,refreshRejected]=useState(0)
@@ -935,7 +936,8 @@ function NextlyApp() {
   const program = programs?.find((p) => p.id === programId)
   const unlocked = (code: string) => ach.items.some((a) => a.code === code && a.unlocked_at)
 
-  const go = (t: Tab) => {
+  const go = (t: Tab,openRewards=false) => {
+    setProfileRewards(t==='profile'&&openRewards)
     if (faqOpen) setFaqOpen(false)
     if (healthOpen) setHealthOpen(false)
     if (habitsOpen) setHabitsOpen(false)
@@ -1081,7 +1083,7 @@ function NextlyApp() {
               { key: 'workout', title: 'Проведи первую тренировку', hint: 'Отмечай подходы прямо во время занятия',
                 done: unlocked('first_workout') || logs.some((l) => l.completed_at), action: () => go('workouts') },
             ] : []}
-            intro={canEdit && <><HomeScreenOffer />{economy&&<EconomyPanel compact state={economy} onChanged={economyChanged} onShop={()=>go("profile")}/>}{invites && invites.teams + invites.challenges + invites.duels > 0 && (
+            intro={canEdit && <><HomeScreenOffer />{invites && invites.teams + invites.challenges + invites.duels > 0 && (
               <button className="card invite-card" onClick={() => { setInvites(null); setProgressView('friends'); go('progress') }}>
                 <b>Друзья ждут ответа</b>
                 <span className="sub">{[invites.teams && `в команду: ${invites.teams}`, invites.challenges && `в челлендж: ${invites.challenges}`, invites.duels && `на дуэль: ${invites.duels}`].filter(Boolean).join(', ')}</span>
@@ -1096,6 +1098,7 @@ function NextlyApp() {
             academy={academyEntry("Как выбрать рабочий вес?","Разумная нагрузка · Академия NEX","training","training.effort",true)}
             academyRecovery={academyEntry("Как понять готовность мышц?","Баланс · Академия NEX","recovery","recovery.signals",true)}
             onAcademyFaq={academyAvailable?openAcademyFaq:undefined}
+            onAcademyTraining={academyAvailable?()=>setAcademyOpen({course:'training',lesson:'training.effort'}):undefined}
             canEdit={canEdit} profile={me} onChanged={workoutChanged} onProgramsChange={setPrograms} onRecord={(t) => { celebrate(t); refreshJournal().catch(() => {}) }}
             openAdaptiveOnEntry={openAdaptiveFromProfile}
             openProgramsOnEntry={openProgramsFromProfile}
@@ -1106,7 +1109,7 @@ function NextlyApp() {
         )}
         {tab === 'progress' && healthOpen&&localHealth&&tgUser&&<HealthPreview devId={tgUser.id} backLabel="Мои данные" onBack={closeHealth}/>}
         {tab === 'progress' && !(healthOpen&&localHealth) && (
-          <Progress start={progressView} onAwardsClose={() => {setProgressView(undefined);go('profile')}} onTitle={async code => {
+          <Progress start={progressView} onAwardsClose={() => {setProgressView(undefined);go('profile',awardsFromRewards.current&&Boolean(economy));awardsFromRewards.current=false}} onTitle={async code => {
             await api('/api/achievements/title', putJson({ code }))
             setAch(a => ({ ...a, items: a.items.map(i => ({ ...i, title_selected: i.code === code })) }))
           }} onShowcase={async (codes, pinned) => {
@@ -1128,7 +1131,7 @@ function NextlyApp() {
         {tab === 'profile' && !faqOpen && (
           <Profile academy={academyEntry("Академия NEX","Три основы и коллекция знаков")} economy={economy} onEconomyChanged={economyChanged} synced={synced} progress={xp} onShopChanged={() => { refreshJournal().catch(() => {}) }} data={me} streak={week.streak}
             onEdit={() => setEditing(true)} onData={() => { setProgressView('body'); go('progress') }} theme={theme} canEdit={canEdit}
-            awards={ach.items} onAwards={() => { setProgressView('awards'); go('progress') }}
+            awards={ach.items} rewardsOpen={profileRewards} onRewardsChange={open=>{setProfileRewards(open);window.scrollTo(0,0)}} onAwards={() => { awardsFromRewards.current=Boolean(economy&&profileRewards);setProgressView('awards'); go('progress') }}
             top={canEdit && <CoachClients />} share={canEdit && <ShareProgress />} faq={canEdit&&!academyAvailable && <FaqEntry onOpen={() => { setFaqOpen(true); window.scrollTo(0, 0) }} />} help={canEdit && <FeedbackCard />}
             privacy={canEdit && consent && <PrivacyCard consent={consent} onAi={(ai) => setConsent({ ...consent, ai })} onDeleted={()=>{setCanEdit(false);setAccountDeleted(true);setQueued(0)}} onHealth={(health) => {
               setConsent({ ...consent, health })

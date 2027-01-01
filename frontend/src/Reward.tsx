@@ -2,6 +2,7 @@ import AchievementBadge from './AchievementBadge'
 // Full-screen level-up celebration (Duolingo-style), shown when the level grows during the session.
 import { useEffect, useId, useState } from 'react'
 import { haptic } from './haptics'
+import './Reward.css'
 
 const CONFETTI = Array.from({ length: 18 }, (_, i) => i)
 
@@ -55,7 +56,7 @@ export function AchievementUnlocked({ code, icon, title, more, onClose, actionLa
     return () => { document.removeEventListener('keydown', escape); previous?.focus() }
   }, [onClose])
   const badge = (<button className="achievement-replay" aria-label="Повторить анимацию награды" onClick={() => setReplay((n) => n + 1)}>
-          <span className="achievement-reveal" key={`${code}-${replay}`}><AchievementBadge code={code} fallback={icon} large /></span>
+          <span className="achievement-reveal" key={`${code}-${replay}`}>{viewing&&<span className="achievement-burst" aria-hidden="true"/>}<AchievementBadge code={code} fallback={icon} large /></span>
         </button>)
   if (viewing) return (
     <div className="award-overlay" role="presentation" onClick={onClose}>

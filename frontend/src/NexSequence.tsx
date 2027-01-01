@@ -103,7 +103,7 @@ function DisplaySequence({ sequence, result }: { sequence: Signal[]; result?: Ro
       const label = `${i+1}. ${SIGNAL_NAMES[signal]}${result ? i < result.points ? ', верно' : i === result.missed ? ', ошибка' : ', пропуск' : ''}`
       return <li className={status} key={i} aria-label={label}>
         <Shape signal={signal}/>
-        <span aria-hidden="true">{result ? i < result.points ? <Icon name="tick" size={14}/> : i === result.missed ? <Icon name="close" size={14}/> : '–' : i+1}</span>
+        {result && <span aria-hidden="true">{i < result.points ? <Icon name="tick" size={14}/> : i === result.missed ? <Icon name="close" size={14}/> : '–'}</span>}
       </li>
     })}
   </ol>
@@ -115,7 +115,7 @@ function RecallTrack({ length, entered }: { length: number; entered: readonly Si
     {Array.from({ length }, (_, i) => <span key={i} role="listitem"
       className={i < entered.length ? 'is-correct' : i === entered.length ? 'is-next' : ''}
       aria-label={i < entered.length ? `${i+1}. ${SIGNAL_NAMES[entered[i]]}, верно` : `${i+1}. Не заполнено`}>
-      {i < entered.length ? <Shape signal={entered[i]}/> : <span className="nex-sequence-placeholder" aria-hidden="true">{i+1}</span>}
+      {i < entered.length ? <Shape signal={entered[i]}/> : <span className="nex-sequence-placeholder" aria-hidden="true"/>}
       {i < entered.length ? <Icon name="tick" size={13}/> : null}
     </span>)}
   </div>
@@ -149,7 +149,7 @@ export default function NexSequence({ onBack }: { onBack: () => void }) {
   }, [game.phase])
   const start = () => dispatch({ type: 'start', sequences: newSeries() })
 
-  return <section className="screen nex-sequence" aria-label="NEX Sequence">
+  return <section className="screen nex-sequence" aria-label="NEX Последовательность">
     <header className="nex-sequence-heading">
       <button type="button" className="nex-sequence-back" onClick={onBack} aria-label="Назад">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
@@ -158,7 +158,7 @@ export default function NexSequence({ onBack }: { onBack: () => void }) {
       <span className="nex-sequence-kicker">NEXTLY / ARENA</span>
     </header>
     <div className="nex-sequence-title">
-      <h1>NEX <em>Sequence</em></h1>
+      <h1>NEX <em>Последовательность</em></h1>
       <p>Мини-игра на запоминание порядка символов.</p>
     </div>
 

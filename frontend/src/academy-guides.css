@@ -350,3 +350,90 @@
 @keyframes academy-rep-rise{from{transform:scaleY(.15);opacity:.45}to{transform:scaleY(1);opacity:1}}
 @media(max-width:350px){.guide-discovery-step button{grid-template-columns:42px minmax(0,1fr) 21px;gap:8px;padding:7px 6px;min-height:57px}.guide-discovery-step.seen:not(:last-child):before{left:27px;top:51px}.guide-discovery-step .guide-discovery-icon{width:42px;height:42px}.guide-discovery-step .guide-discovery-icon svg{width:39px;height:39px}.guide-discovery-detail:not([hidden]){padding-left:57px;padding-right:4px}.guide-discovery-title{font-size:16px}.guide-explore-tiles .guide-discovery-icon{width:43px;height:43px}.guide-explore-tiles .guide-discovery-icon svg{width:40px;height:40px}.guide-week-picker button .academy-emblem{width:22px;height:22px}}
 @media(prefers-reduced-motion:reduce){.guide-discovery *, .guide-discovery *:before,.guide-discovery *:after,.guide-balance-beam-motion,.guide-balance-track i,.guide-portion-visual i,.guide-progress-graphic *,.guide-week-picker button{animation:none!important;transition:none!important}}
+
+/* A scalable academy entrance: equal discovery paths, rather than burying the reference and collection. */
+.academy-portal-list{display:grid;gap:12px}
+.academy-portal{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,.85fr);align-items:center;text-align:left;min-height:166px;width:100%;padding:19px 15px;border-radius:21px;color:#f7f8fd;background:radial-gradient(ellipse at 88% 45%,#51477b70,transparent 64%),linear-gradient(130deg,#151a27,#10131c);border:1px solid #ffffff18}
+.academy-portal--lessons{background:linear-gradient(90deg,#10131cf5 12%,#10131cbb 55%,#10131c22),url('/images/mascot/workout-poster-gym.jpg') center/cover no-repeat,#141824}
+.academy-portal--faq{background:radial-gradient(ellipse at 80% 48%,#403d817d,transparent 67%),linear-gradient(130deg,#151a27,#10131c)}
+.academy-portal--collection{background:radial-gradient(ellipse at 79% 44%,#73548978,transparent 64%),linear-gradient(130deg,#151a27,#10131c)}
+.academy-portal:before{position:absolute;content:'';width:170px;height:120px;border-radius:50%;border:1px solid #e0d9ff2e;right:-14px;top:25px;transform:rotate(-28deg);z-index:-1;pointer-events:none}
+.academy-portal-copy{display:grid;gap:7px;min-width:0;z-index:1}
+.academy-portal-copy span{font:750 11px/1.2 var(--font);letter-spacing:.08em;color:color-mix(in srgb,var(--accent) 40%,white)}
+.academy-portal-copy strong{font:850 clamp(24px,6.9vw,34px)/1.02 var(--font-display);letter-spacing:-.04em;overflow-wrap:anywhere}
+.academy-portal-copy p{font-size:14px;line-height:1.35;color:#e3e4f2;margin:0;max-width:24ch}
+.academy-portal-copy b{font:750 13px/1.3 var(--font);color:color-mix(in srgb,var(--accent) 48%,white);margin-top:3px}
+.academy-portal-copy b i{font-style:normal;margin-left:4px}
+.academy-portal-nex{object-fit:contain;width:122%;max-width:none;max-height:176px;transform:translateX(-5%);filter:drop-shadow(0 6px 10px #0008);pointer-events:none}
+.academy-portal:focus-visible{outline:2px solid var(--accent-text);outline-offset:3px}
+.academy-lesson-filters{display:flex;flex-wrap:wrap;gap:8px}
+.academy-lesson-filters button{min-height:44px;padding:8px 14px;border:1px solid var(--line);background:var(--card-2);border-radius:12px;font-size:14px;font-weight:650;color:var(--text)}
+.academy-lesson-filters button[aria-pressed=true]{color:var(--accent-text);border-color:var(--accent-text);background:color-mix(in srgb,var(--accent) 11%,var(--card))}
+.academy-lesson-group{display:grid;gap:10px;min-width:0}
+.academy-lesson-group>h3{display:flex;align-items:center;justify-content:space-between;font:800 19px/1.2 var(--font-display);color:var(--text);margin:4px 0 0}
+.academy-lesson-group>h3 small{color:var(--accent-text);font-size:14px}
+.academy-knowledge-poster{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center;gap:4px;min-height:212px;padding:24px 18px;border-radius:22px;color:#fff;background:radial-gradient(ellipse at 84% 48%,#6553a97d,transparent 63%),linear-gradient(125deg,#131823,#10121d)}
+.academy-knowledge-poster:before{content:'';position:absolute;width:180px;height:120px;right:-12px;top:46px;border:1px solid #cfc6ff35;border-radius:50%;transform:rotate(-25deg);z-index:-1}
+.academy-knowledge-poster .academy-eyebrow{color:color-mix(in srgb,var(--accent) 40%,white)}
+.academy-knowledge-poster h2{color:#fff;font:850 clamp(27px,7.5vw,39px)/1 var(--font-display);letter-spacing:-.04em;margin:8px 0}
+.academy-knowledge-poster h2 em{color:color-mix(in srgb,var(--accent) 44%,white)}
+.academy-knowledge-poster strong{font:850 italic 39px/1 var(--font-display);color:#fff}
+.academy-knowledge-poster strong small{font-size:22px;color:#c8c7d8;font-style:normal}
+.academy-knowledge-poster p{font-size:14px;line-height:1.4;color:#e3e4f2;margin:9px 0 0}
+.academy-knowledge-poster .academy-nex{width:125%;height:auto;max-height:195px;max-width:none;transform:translateX(-8%);object-fit:contain}
+.academy-collection-heading{font:820 23px/1.2 var(--font-display);color:var(--text);margin:4px 0}
+.academy-collection-heading em{color:var(--accent-text)}
+.academy-knowledge-badge{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:12px 0;gap:13px}
+.academy-knowledge-badge h3{font-size:17px;color:var(--text);margin:0 0 4px}
+.academy-knowledge-badge>div>span{font-size:14px;color:var(--muted);line-height:1.45}
+.academy-knowledge-badge .academy-course-icon{display:grid;place-items:center;width:56px;height:56px;background:radial-gradient(ellipse at 34% 22%,#42425e,#171b29 74%);border:1px solid #7e7f9b44;border-radius:16px;color:color-mix(in srgb,var(--accent) 48%,white)}
+.academy-knowledge-badge:not(.earned) .academy-course-icon{color:#a2a4be}
+.academy-knowledge-badge .academy-course-icon .academy-emblem{color:inherit;width:44px;height:44px;filter:drop-shadow(0 0 4px currentColor)}
+.academy-knowledge-badge:not(.earned) .academy-course-icon .academy-emblem{filter:none;opacity:.85}
+.academy-knowledge-badge> b{font-size:21px}
+.academy-knowledge-badge:not(.earned)>b{color:var(--muted)}
+/* Editorial reading: useful promises first, sharp contrast, labels not tiny decoration. */
+.guide-outcomes{padding:16px 15px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 12%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--accent) 24%,var(--line));display:grid;gap:8px}
+.guide-outcomes h3{font:850 clamp(20px,5.4vw,25px)/1.2 var(--font-display);letter-spacing:-.025em;margin:0;color:var(--text)}
+.guide-outcomes h3 em{color:var(--accent-text)}
+.guide-outcomes ul{list-style:none;padding:0;margin:0;display:grid;gap:0}
+.guide-outcomes li{display:grid;grid-template-columns:27px minmax(0,1fr);gap:8px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line)}
+.guide-outcomes li:last-child{border-bottom:0;padding-bottom:3px}
+.guide-outcomes li span{color:var(--accent-text);font:italic 800 18px/1.1 var(--font-display)}
+.guide-outcomes li b{font:680 15px/1.4 var(--font);color:var(--text)}
+.guide-article>.guide-scene{margin-top:0}
+.guide-scene figcaption{color:var(--accent-text);font-weight:700;font-size:15px;line-height:1.45}
+.guide-points li{grid-template-columns:8px minmax(0,1fr);gap:5px 9px;padding:13px 0}
+.guide-points li:before{position:static;grid-column:1;grid-row:1;align-self:center;width:6px;height:6px;margin:0;background:var(--accent-mark,var(--accent-text))}
+.guide-points b{grid-column:2;grid-row:1;font:780 17px/1.3 var(--font);color:var(--accent-text)}
+.guide-points li>span{grid-column:2;grid-row:2;font-size:16px;line-height:1.48;color:var(--text)}
+.guide-progress-lab h3{font:850 clamp(20px,5.5vw,27px)/1.15 var(--font-display);color:var(--text);margin:0}
+.guide-progress-lab h3 em{color:var(--accent-text)}
+.guide-progress-lab .guide-lab-context{font:650 14px/1.35 var(--font);color:var(--accent-text)}
+.guide-progress-lab .guide-toggle button{font-size:14px;color:var(--text)}
+.guide-progress-lab .guide-toggle button[aria-pressed=true]{color:var(--primary-fg)}
+.guide-progress-lab .guide-comparison>div>span{font-size:14px;font-weight:700;color:var(--accent-text)}
+.guide-progress-lab .guide-comparison b{font-size:clamp(26px,7vw,34px);color:var(--text)}
+.guide-progress-lab .guide-comparison>div:last-child b{color:var(--accent-text)}
+.guide-progress-lab .guide-comparison small{font-size:13px;line-height:1.35;color:var(--text)}
+.guide-progress-lab p{font-size:16px;line-height:1.5;color:var(--text)}
+/* Sculpted neon objects on graphite tiles retain clarity even in the light theme;
+   light-theme glow is confined to the dark object tile, never muddy text. */
+.guide-discovery-icon{background:radial-gradient(ellipse at 38% 25%,#41425d,#181d2b 73%);border:1px solid #78799460;box-shadow:inset 0 1px #ffffff30;overflow:hidden}
+.guide-discovery-icon:before{inset:2px;background:radial-gradient(ellipse at 52% 48%,color-mix(in srgb,var(--accent) 48%,transparent),transparent 72%);opacity:.8}
+.guide-discovery-icon .academy-emblem{color:color-mix(in srgb,var(--accent) 54%,white);filter:drop-shadow(0 0 3px currentColor) drop-shadow(0 3px 2px #0007);width:47px;height:47px}
+.guide-discovery-step.seen .guide-discovery-icon{border-color:color-mix(in srgb,var(--accent) 65%,#8385aa)}
+.guide-discovery-detail:not([hidden]){padding-top:4px;padding-bottom:17px}
+.guide-discovery-detail p{font-size:16px;color:var(--text);line-height:1.48}
+.guide-discovery-count,.guide-discovery .guide-lab-kicker{font-size:13px}
+.guide-discovery-step.seen:not(:last-child):before{top:65px}
+@media(max-width:350px){
+ .academy-portal{min-height:153px;padding:16px 12px}
+ .academy-portal-copy p{font-size:13px}
+ .academy-portal-copy span{font-size:10px}
+ .guide-discovery-icon .academy-emblem{width:38px;height:38px}
+ .guide-discovery-step.seen:not(:last-child):before{top:55px}
+ .guide-discovery-detail p,.guide-points li>span{font-size:15px}
+ .guide-progress-lab .guide-toggle button{font-size:12px}
+ .guide-progress-lab .guide-comparison small{font-size:12px}
+}

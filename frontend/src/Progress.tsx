@@ -74,6 +74,8 @@ function ProgressPicker<T extends string | number>({ id, label, value, options, 
   </div>
 }
 
+function AwardsPageBack({onBack}:{onBack:()=>void}){useBack(onBack);return null}
+
 export default function Progress({ canEdit, achievements, freezes, body, top, aboutMe, bodyTop, weightGoal, onShowcase, onTitle, start, onRecap, onAwardsClose }: {
   canEdit: boolean; achievements: Achievement[]; freezes: number; body: React.ReactNode
   start?: 'friends' | 'awards' | 'body' | 'month' // explicit entry from Home/Profile or the initial bot link
@@ -176,6 +178,7 @@ export default function Progress({ canEdit, achievements, freezes, body, top, ab
 
   return (
     <>
+      {awardsOnly&&onAwardsClose&&!selectedAward&&<AwardsPageBack onBack={onAwardsClose}/>}
       <div className="progress-header"><h1 className="progress-title">{awardsOnly ? 'Награды' : 'Прогресс'}</h1>
         {awardsOnly && onAwardsClose && <button className="link" onClick={onAwardsClose}>Назад</button>}
         {!awardsOnly&&canEdit&&<button className={`progress-wrap-short${wrapSeen?' is-seen':''}`} aria-label={wrapLabel} onClick={()=>openWrap()}><Icon name="sparkles" size={20}/>{!wrapSeen&&<span>{wrapLabel}</span>}</button>}

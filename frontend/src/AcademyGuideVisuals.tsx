@@ -10,14 +10,13 @@ const visuals:Record<CourseId,{image?:string;pose: MascotEmotion;eyebrow:string;
  training:{image:'/images/mascot/workout-poster-gym.jpg',pose:'encouraging',eyebrow:'ТРЕНИРОВКИ / АДАПТАЦИЯ',lines:['Тело, которое','не подводит']},
  recovery:{pose:'rest',eyebrow:'ВОССТАНОВЛЕНИЕ / БАЛАНС',lines:['Энергия, а не','выгорание']},
 }
-const art=(id:string)=>visuals[id as CourseId]??visuals.nutrition
 function NightArt(){return <svg className="academy-night-art" viewBox="0 0 350 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="nightSlope" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#20243c"/><stop offset="1" stopColor="#0e101b"/></linearGradient><radialGradient id="nightGlow"><stop stopColor="#cecaff" stopOpacity=".34"/><stop offset="1" stopColor="#a99bff" stopOpacity="0"/></radialGradient></defs><path fill="url(#nightSlope)" d="M0 0H350V300H0Z"/><circle cx="247" cy="75" r="112" fill="url(#nightGlow)"/><path d="M266 33a40 40 0 1 0 30 65 43 43 0 0 1-30-65Z" fill="#f0efff"/><g stroke="#c8c0e5" fill="none" opacity=".48"><path d="M0 166Q82 118 174 170T350 149M0 191Q85 146 177 191T350 170M0 216Q100 163 190 221T350 197"/><circle cx="119" cy="42" r="1.5"/><path d="M202 23v8m-4-4h8M326 76v10m-5-5h10M155 82v6m-3-3h6"/></g></svg>}
-export function GuidePoster({id,subtitle,compact=false}:{id:string;subtitle?:string;compact?:boolean}){
- const v=art(id)
+export function GuidePoster({id,subtitle,compact=false,title}:{id:string;subtitle?:string;compact?:boolean;title?:string}){
+ const v=visuals[id as CourseId]??{pose:'thinking' as MascotEmotion,eyebrow:'УРОК АКАДЕМИИ',lines:[title??'Новый урок',''] as [string,string],image:undefined}
  return <div className={'guide-poster guide-poster--'+id+(compact?' compact':'')}>
   {v.image?<img className="guide-poster-photo" src={v.image} alt="" />:<NightArt/>}
   <div className="guide-poster-shade" aria-hidden="true"/>
-  <div className="guide-poster-copy"><span className="guide-poster-kicker">{v.eyebrow}</span><h2><span>{v.lines[0]}</span><em>{v.lines[1]}</em></h2>{subtitle&&!compact&&<p>{subtitle}</p>}</div>
+  <div className="guide-poster-copy"><span className="guide-poster-kicker">{v.eyebrow}</span><h2><span>{v.lines[0]}</span>{v.lines[1]&&<em>{v.lines[1]}</em>}</h2>{subtitle&&!compact&&<p>{subtitle}</p>}</div>
   <div className="guide-poster-portrait"><img className="guide-poster-nex" src={mascotImage(readMascotSkin(),v.pose)} alt=""/></div>
  </div>
 }
@@ -26,8 +25,8 @@ export function GuidePoster({id,subtitle,compact=false}:{id:string;subtitle?:str
 const scenes:Record<string,{image:string;alt:string;caption:string}> = {
  'nutrition:energy':{image:'/images/academy/nutrition-control.webp',alt:'NEX собирает простую еду в контейнер: чечевицу, крупу, овощи и яйца',caption:'Доступные продукты и немного подготовки упрощают выбор еды.'},
  'nutrition:label':{image:'/images/academy/nutrition-label.webp',alt:'NEX и кухонные весы с порцией овсяных хлопьев, рядом упаковка продукта',caption:'Масса продукта и состав на упаковке помогают понять размер порции.'},
- 'training:function':{image:'/images/academy/training-capacity.webp',alt:'NEX рядом с человеческим скафандром как метафорой физических возможностей',caption:'Скафандр — метафора развиваемого запаса возможностей, не обещание защиты от болезней.'},
- 'training:progress':{image:'/images/academy/training-progress.webp',alt:'NEX сравнивает две гантели разного размера, лежащие на полу',caption:'Меняй нагрузку постепенно. Не обязательно повышать вес на каждом занятии.'},
+ 'training:function':{image:'/images/academy/training-capacity.webp',alt:'NEX рядом с человеческим скафандром как метафорой физических возможностей',caption:'Развивай свой скафандр сегодня, чтобы сохранять силу и свободу движения завтра.'},
+ 'training:progress':{image:'/images/academy/training-progress.webp',alt:'NEX сравнивает две гантели разного размера, лежащие на полу',caption:'Каждое уверенное повторение — шаг к следующему результату.'},
  'recovery:cycle':{image:'/images/academy/recovery-energy.webp',alt:'NEX закрывает ноутбук после напряжённого рабочего дня',caption:'Рабочая нагрузка, сон и тренировки влияют на общий ресурс восстановления.'},
  'recovery:return':{image:'/images/academy/recovery-return.webp',alt:'NEX держит стакан воды у входа на прогулочную дорожку в свете утра',caption:'День отдыха может включать спокойное движение и обычную жизнь.'},
 }
@@ -79,12 +78,12 @@ function TrainingTypes(){return <div className="guide-training-types" role="img"
 function Adaptation(){return <div className="guide-adaptation" role="img" aria-label="Посильная нагрузка даёт стимул, восстановление поддерживает адаптацию, повторяемая работа развивает навык"><div><FigureIcon name="weight"/><b>Стимул</b><small>Посильная работа</small></div><span aria-hidden="true">→</span><div><FigureIcon name="moon"/><b>Отдых</b><small>Ресурсы и адаптация</small></div><span aria-hidden="true">→</span><div><FigureIcon name="repeat"/><b>Повтор</b><small>Наблюдаем динамику</small></div></div>}
 function ProgressLab(){
  const [caseId,setCase]=useState('reps'),reps=caseId==='reps'
- return <div className="guide-lab">
-  <span className="guide-lab-kicker">ОДИНАКОВОЕ УПРАЖНЕНИЕ · УСЛОВНЫЙ ПРИМЕР</span>
+ return <div className="guide-lab guide-progress-lab">
+  <h3>Увидь <em>свой прогресс</em></h3><span className="guide-lab-context">Пример: одно упражнение, тот же вес</span>
   <div className="guide-toggle" role="group" aria-label="Сравнение"><button aria-pressed={reps} onClick={()=>setCase('reps')}>Повторения</button><button aria-pressed={!reps} onClick={()=>setCase('effort')}>Ощущение нагрузки</button></div>
   <div className="guide-comparison"><div><span>Прошлый раз</span><b>2 × 8</b><small>Тот же вес · {reps?'уверенно':'тяжело'}</small></div><span aria-hidden="true">→</span><div><span>Сегодня</span><b>{reps?'2 × 10':'2 × 8'}</b><small>Тот же вес · {reps?'уверенно':'легче'}</small></div></div>
   <div className="guide-progress-graphic" key={caseId} aria-hidden="true">{reps?<>{[8,10].map((n,i)=><div className="guide-reps-track" key={i}>{Array.from({length:10},(_,j)=><i key={j} className={j<n?'filled':''} style={{animationDelay:j*22+'ms'}}/>)}</div>)}</>:<>{['hard','easy'].map((variant)=><div className={'guide-effort-visual '+variant} key={variant}><AcademyEmblem name="move"/><span>{variant==='hard'?'Тяжело':'Легче'}</span><svg viewBox="0 0 80 18"><path d={variant==='hard'?'M1 14 14 4 24 15 35 3 46 14 56 4 69 15 79 6':'M1 13Q20 8 32 10T60 7 79 6'} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg></div>)}</>}</div>
-  <p aria-live="polite">{reps?'При сопоставимой технике больше повторений — возможный признак прогресса. Не обязательно сразу добавлять вес.':'Даже при тех же повторениях меньшая субъективная трудность может указывать на улучшение. Подтверди это несколькими занятиями.'}</p>
+  <p aria-live="polite">{reps?'Больше уверенных повторений с тем же весом? Это один из признаков, что ты становишься сильнее.':'Выполнил столько же, но стало легче? Это тоже признак возможной адаптации. Сравни несколько похожих тренировок.'}</p>
  </div>
 }
 function WeekLab(){

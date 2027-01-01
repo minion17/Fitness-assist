@@ -24,6 +24,8 @@ it('month deep link is consumed at first entry; later Profile MyData is not hija
  fireEvent.click(screen.getByRole('button',{name:'Мои данные'}))
  expect(await screen.findByRole('button',{name:'Изменить анкету'})).toBeTruthy()
  expect(screen.getByRole('heading',{name:'Мои данные'})).toBeTruthy()
+ expect(screen.getByRole('group',{name:'Основные данные'})).toBeTruthy()
+ expect(screen.getByRole('group',{name:'Дневная норма КБЖУ'})).toBeTruthy()
 })
 it('settings is a proper back-stack layer on keyboard and returns to profile',async()=>{
  start()

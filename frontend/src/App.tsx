@@ -269,21 +269,22 @@ function MyData({ data, weights, onEdit, onGoal, activeGoal, onHealth }: {
     <section className="card profile-overview">
       <div className="card-head"><h2>Мои <em>данные</em></h2><button className="link" aria-label={data ? 'Изменить анкету' : 'Заполнить анкету'} onClick={onEdit}>{data ? 'Моя анкета' : 'Заполнить'}</button></div>
     {data && <GoalPath data={data} weights={weights} />}
-    <div className="grid2 profile-metrics">
-      <section className="card"><span className="sub">Возраст</span><div className="stat">{shown.age}<small>лет</small></div></section>
-      <section className="card"><span className="sub">Рост</span><div className="stat">{shown.height}<small>см</small></div></section>
-      <section className="card"><span className="sub">Вес</span><div className="stat">{Number(shown.weight).toLocaleString("ru-RU", { maximumFractionDigits: 1 })}<small>кг</small></div></section>
+    <div className="profile-metrics profile-facts" role="group" aria-label="Основные данные">
+      <section className="profile-fact"><span className="sub">Возраст</span><div className="stat">{shown.age}<small>лет</small></div></section>
+      <section className="profile-fact"><span className="sub">Рост</span><div className="stat">{shown.height}<small>см</small></div></section>
+      <section className="profile-fact"><span className="sub">Вес</span><div className="stat">{Number(shown.weight).toLocaleString("ru-RU", { maximumFractionDigits: 1 })}<small>кг</small></div></section>
       {data && onGoal
-        ? <button type="button" className="card profile-goal profile-goal-link" onClick={onGoal} aria-label={'Моя цель: '+(activeGoal ?? shown.goal)}><span className="sub"><Icon name="target" size={21} /> Моя цель</span><span className="row-title">{activeGoal ?? shown.goal}<Chevron dir="right" /></span></button>
-        : <section className="card profile-goal"><span className="sub"><Icon name="target" size={21} /> Моя цель</span><div className="row-title">{shown.goal}</div></section>}
+        ? <button type="button" className="profile-goal profile-goal-link" onClick={onGoal} aria-label={'Моя цель: '+(activeGoal ?? shown.goal)}><span className="sub"><Icon name="target" size={21} /> Моя цель</span><span className="row-title">{activeGoal ?? shown.goal}<Chevron dir="right" /></span></button>
+        : <section className="profile-goal"><span className="sub"><Icon name="target" size={21} /> Моя цель</span><div className="row-title">{shown.goal}</div></section>}
     </div>
     {norm && <>
       <div className="card-head"><h2>Дневная <em>норма</em></h2><span className="sub">{data?.kcal_override ? 'по твоим данным' : 'по формуле'}</span></div>
-      <div className="profile-norm">
-        <div><b>{norm.calories.toLocaleString('ru-RU')}</b><small>ккал</small></div>
-        <div><b>{norm.protein}</b><small>белки, г</small></div>
-        <div><b>{norm.fat}</b><small>жиры, г</small></div>
-        <div><b>{norm.carbs}</b><small>углеводы, г</small></div>
+      <div className="profile-norm profile-norm-schematic" role="group" aria-label="Дневная норма КБЖУ">
+        <div className="profile-norm-energy"><b>{norm.calories.toLocaleString('ru-RU')}</b><small>ккал в день</small></div>
+        <div className="profile-norm-band" aria-hidden="true">{[norm.protein*4,norm.fat*9,norm.carbs*4].map((v,i)=><i key={i} style={{flex:Math.max(0,v)}} data-macro={i}/>)}</div>
+        <div className="profile-norm-macro"><small>Белки</small><b>{norm.protein}<small> г</small></b></div>
+        <div className="profile-norm-macro"><small>Жиры</small><b>{norm.fat}<small> г</small></b></div>
+        <div className="profile-norm-macro"><small>Углеводы</small><b>{norm.carbs}<small> г</small></b></div>
       </div>
       {data?.targets?.day && data.targets.calories !== norm.calories && <p className="sub">
         {data.targets.day === 'training' ? 'Сегодня день тренировки' : 'Сегодня день отдыха'}: {data.targets.calories.toLocaleString('ru-RU')} ккал,

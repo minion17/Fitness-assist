@@ -210,3 +210,29 @@
 .plan-phase-range{display:block;font-size:12px;font-weight:780;letter-spacing:.02em;color:var(--text);font-variant-numeric:tabular-nums}
 .plan-phase-row h4{font:800 17px/1.25 var(--font-display);color:var(--text);margin:4px 0;letter-spacing:-.015em}
 .plan-phase-row p{color:var(--muted);font-size:14px;line-height:1.46;margin:0}
+
+/* No cards within the body profile card: an editorial fact row, goal and a single nutrition chart. */
+.profile-overview .profile-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.profile-facts .profile-fact{display:grid;gap:6px;min-width:0;padding:13px 8px 14px}
+.profile-facts .profile-fact:first-child{padding-left:0}
+.profile-facts .profile-fact+.profile-fact{border-left:1px solid var(--line);padding-left:13px}
+.profile-facts .profile-fact>.sub{color:var(--accent-text);font-weight:650;font-size:13px}
+.profile-facts .profile-fact>.stat{color:var(--text);font:italic 850 clamp(20px,5.9vw,29px)/1.12 var(--font-display);white-space:nowrap}
+.profile-facts .profile-fact .stat small{font:550 11px/1.2 var(--font);margin-left:3px}
+.profile-facts>.profile-goal{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:9px;padding:13px 0;border-top:1px solid var(--line);min-height:48px;background:none;border-radius:0}
+.profile-facts>.profile-goal .row-title{display:flex;align-items:center;gap:5px;text-align:right;font-weight:700;min-width:0}
+.profile-facts>.profile-goal .chev{color:var(--accent-text);flex:none}
+.profile-overview .profile-norm-schematic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 0}
+.profile-overview .profile-norm-schematic>div{padding:0;border:0;background:none;box-shadow:none;border-radius:0}
+.profile-overview .profile-norm-schematic>div::before{display:none}
+.profile-overview .profile-norm-schematic>.profile-norm-energy{grid-column:1/-1;display:flex;flex-direction:row;align-items:baseline;gap:8px;justify-content:flex-start}
+.profile-overview .profile-norm-schematic>.profile-norm-energy b{font:italic 850 clamp(31px,9vw,43px)/1.1 var(--font-display);color:var(--text)}
+.profile-overview .profile-norm-schematic>.profile-norm-energy small{font:650 13px/1.3 var(--font);color:var(--muted)}
+.profile-overview .profile-norm-schematic>.profile-norm-band{grid-column:1/-1;display:flex;flex-direction:row;align-items:stretch;gap:4px;height:8px;border-radius:6px;overflow:hidden}
+.profile-norm-band>i{height:100%;border-radius:3px;min-width:0}.profile-norm-band>i[data-macro="0"]{background:var(--protein)}.profile-norm-band>i[data-macro="1"]{background:var(--fat)}.profile-norm-band>i[data-macro="2"]{background:var(--carbs)}
+.profile-overview .profile-norm-schematic>.profile-norm-macro{position:relative;display:flex;flex-direction:column;gap:6px;padding-top:4px;min-width:0}
+.profile-overview .profile-norm-schematic>.profile-norm-macro+.profile-norm-macro{border-left:1px solid var(--line);padding-left:12px}
+.profile-overview .profile-norm-schematic>.profile-norm-macro>small{font-size:13px;font-weight:650;color:var(--accent-text)}
+.profile-overview .profile-norm-schematic>.profile-norm-macro>b{color:var(--text);font:italic 850 clamp(21px,6.7vw,30px)/1.15 var(--font-display);white-space:nowrap}
+.profile-overview .profile-norm-schematic>.profile-norm-macro>b small{font:600 12px/1.15 var(--font);color:var(--muted)}
+@media(max-width:350px){.profile-facts .profile-fact+.profile-fact{padding-left:8px}.profile-overview .profile-norm-schematic>.profile-norm-macro+.profile-norm-macro{padding-left:8px}.profile-overview .profile-norm-schematic>.profile-norm-macro>small{font-size:12px}}

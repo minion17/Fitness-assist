@@ -53,15 +53,35 @@ export default function Body({ measurements, canEdit, onSave, onDelete, hideWeig
 
       <section className="card body-measures">
         <div className="card-head"><h2>Параметры тела</h2><Icon name="scale" size={22}/></div>
-        <div className="body-measures-grid">
-          {MEASURES.filter((m) => m.key !== 'weight_kg').map((m) => {
-            const last = latest[m.key]
-            return <div className="body-metric" key={m.key}>
-              <span>{m.label}</span>
-              {last ? <strong>{ru(last.value)}<small>{m.unit}</small></strong> : <strong className="body-metric-empty">—</strong>}
-              {last && last.on !== measurements[0]?.measured_on && <small className="body-metric-date">{dateRu(last.on)}</small>}
-            </div>
-          })}
+        <div className="body-measure-schematic" role="group" aria-label="Схема замеров тела">
+          <div className="body-measure-map">
+            <svg viewBox="0 0 138 228" aria-hidden="true" className="body-measure-figure">
+              <g className="body-measure-grid-lines" fill="none"><path d="M12 20H126M12 65H126M12 110H126M12 155H126M12 200H126M43 10V216M69 10V216M95 10V216"/><circle cx="69" cy="96" r="51"/><path d="M16 96h106M69 12v206"/></g>
+              <g className="body-measure-outline">
+                <ellipse cx="69" cy="22" rx="12" ry="15"/>
+                <path d="M62 36v8L45 49Q34 53 30 65L24 104 19 132Q20 139 27 136L39 104 46 79 49 101 45 128Q44 143 49 160L53 199 53 212Q54 217 62 216L68 172 69 158 71 172 77 216Q85 217 86 212L85 199 90 160Q95 143 93 128L89 101 92 79 99 104 111 136Q118 139 119 132L114 104 108 65Q104 53 93 49L76 44V36Z"/>
+              </g>
+              <g className="body-measure-detail" fill="none"><path d="M48 58Q69 47 90 58M46 81Q69 88 92 81M54 100Q69 105 84 100M50 127Q69 139 88 127M69 87V120M58 150 60 189M80 150 78 189"/></g>
+              <g className="body-measure-guides" fill="none"><path d="M44 70H95L111 60H136"/><path d="M48 105H90L112 114H136"/><path d="M45 135H93L111 166H136"/></g>
+              <g className="body-measure-dots"><circle cx="95" cy="70" r="3"/><circle cx="90" cy="105" r="3"/><circle cx="93" cy="135" r="3"/></g>
+            </svg>
+            <span>Схема замеров</span>
+          </div>
+          <div className="body-measure-values">
+            {(['chest_cm','waist_cm','hips_cm'] as const).map(key => {
+              const m=MEASURES.find(x=>x.key===key)!,last=latest[key]
+              return <div className="body-schematic-metric" key={key}>
+                <span>{m.label}</span>
+                {last?<strong>{ru(last.value)}<small>{m.unit}</small></strong>:<strong className="body-metric-empty">—</strong>}
+                {last&&last.on!==measurements[0]?.measured_on&&<small className="body-metric-date">{dateRu(last.on)}</small>}
+              </div>
+            })}
+          </div>
+          <div className="body-composition-metric body-schematic-metric">
+            <span><Icon name="scale" size={22}/>% жира</span>
+            {latest.body_fat_pct?<strong>{ru(latest.body_fat_pct.value)}<small>%</small></strong>:<strong className="body-metric-empty">—</strong>}
+            {latest.body_fat_pct&&latest.body_fat_pct.on!==measurements[0]?.measured_on&&<small className="body-metric-date">{dateRu(latest.body_fat_pct.on)}</small>}
+          </div>
         </div>
         {canEdit
           ? <button className="btn btn-ghost body-add-measure" onClick={() => setAdding(true)}>+ Добавить замер</button>

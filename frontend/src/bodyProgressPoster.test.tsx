@@ -34,3 +34,14 @@ it('reports separate estimate inputs and never claims a fixed rate for the sugge
  expect(screen.getByRole('button',{name:/^Сделать норму 2\s180 ккал$/})).toBeTruthy()
  expect(screen.getByRole('switch',{name:'Пересчитывать норму автоматически'})).toBeTruthy()
 })
+
+it('shows a clearly identified body measurement diagram and preserves missing values without inferring measurements',()=>{
+ const partial=[{id:1,measured_on:'2026-12-24',weight_kg:81.5,waist_cm:87.1,chest_cm:null,hips_cm:98,body_fat_pct:null}]
+ render(<Body measurements={partial} canEdit hideWeight onDelete={vi.fn()} onSave={vi.fn()}/>)
+ const diagram=screen.getByRole('group',{name:'Схема замеров тела'})
+ expect(within(diagram).getByText('87,1')).toBeTruthy()
+ expect(within(diagram).getByText('98')).toBeTruthy()
+ expect(within(diagram).getAllByText('—')).toHaveLength(2)
+ expect(within(diagram).getByText('Грудь')).toBeTruthy()
+ expect(screen.getByRole('button',{name:'+ Добавить замер'})).toBeTruthy()
+})

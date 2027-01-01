@@ -620,3 +620,15 @@ it('отделяет тематические подписи от фактиче
   expect(screen.getByRole('heading',{name:'День 7'}).querySelector('.plan-value')?.textContent).toBe('7')
   expect(document.querySelector('.plan-day-total .plan-value')?.textContent).toBe(String(plan.days[6].totals.kcal))
 })
+
+it('stale saved plan is not presented as a current safe menu after restrictions change',async()=>{
+ const {createMealPlan}=await import('./mealPrototype')
+ const input={days:7,calories:2200,allergies:'',liked:'',disliked:''}
+ const plan=createMealPlan(input)
+ vi.mocked(api).mockImplementation(async(path)=>path==='/api/meal-plan'?{input,plan,restrictions_changed:true}:null)
+ render(<MealPlan onClose={vi.fn()} showSaved canEdit/>)
+ expect(await screen.findByText(/Ограничения изменились. Старое меню больше не предлагаем/)).toBeTruthy()
+ expect(screen.queryByRole('button',{name:'Открыть день 1'})).toBeNull()
+ expect(screen.queryByText('Список продуктов')).toBeNull()
+ expect(screen.getByRole('button',{name:'Пересобрать рацион'})).toBeTruthy()
+})

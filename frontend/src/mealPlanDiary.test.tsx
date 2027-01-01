@@ -418,3 +418,26 @@ test('подтверждение закрывает только соответ�
   expect(screen.getByRole('button',{name:/^Завтрак/,expanded:true})).toBeTruthy()
   expect(screen.queryByRole('checkbox',{name:'Отменить: Рис с курицей'})).toBeNull()
 })
+
+test('changed restrictions suppress active meal recommendations and explain rebuild', async () => {
+  vi.mocked(api).mockImplementation(async path=>path==='/api/meal-plan/today'?{finished:false,meals:[],restrictions_changed:true} as never:null)
+  render(<Food day={{date:'2026-11-15',items:[],totals:{kcal:0,protein_g:0,fat_g:0,carbs_g:0}}} canEdit onAdd={vi.fn()} onDelete={vi.fn()}/>)
+  expect(await screen.findByText(/Ограничения изменились. Старое меню больше не предлагаем/)).toBeTruthy()
+  expect(screen.getByRole('button',{name:'Пересобрать рацион'})).toBeTruthy()
+  expect(screen.queryByRole('checkbox',{name:/Отметить:/})).toBeNull()
+})
+
+test('server 409 on cached plan reloads restrictions instead of showing an internet error',async()=>{
+ const meal={id:'old',name:'Неактуальное блюдо',meal:'lunch',completed:false,nutrition:{kcal:420,protein_g:30,fat_g:10,carbs_g:50}}
+ let invalid=false
+ vi.mocked(api).mockImplementation(async(path,init)=>{
+   if(path==='/api/meal-plan/today')return (invalid?{finished:false,meals:[],restrictions_changed:true}:{finished:false,day:1,meals:[meal]}) as never
+   if(path==='/api/meal-plan/today/0'&&init?.method==='PUT'){invalid=true;throw Object.assign(Error('Ограничения изменились'),{status:409})}
+   return null as never
+ })
+ render(<Food day={{date:'2026-11-15',items:[],totals:{kcal:0,protein_g:0,fat_g:0,carbs_g:0}}} canEdit onAdd={vi.fn()} onDelete={vi.fn()}/>)
+ fireEvent.click(await screen.findByRole('checkbox',{name:'Отметить: Неактуальное блюдо'}))
+ expect(await screen.findByText(/Ограничения изменились. Старое меню больше не предлагаем/)).toBeTruthy()
+ expect(screen.queryByRole('checkbox',{name:'Отметить: Неактуальное блюдо'})).toBeNull()
+ expect(screen.queryByText(/нет связи. Попробуй ещё раз/)).toBeNull()
+})

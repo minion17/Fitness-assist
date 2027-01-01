@@ -119,10 +119,41 @@ def promote(payload: dict, today: date) -> dict | None:
     return {"input": queued["input"], "plan": queued["plan"], "_tracking": {"start": queued["start"], "logs": {}}}
 
 
+async def restrictions_changed(session: AsyncSession, user: User, payload: dict) -> bool:
+    """An old plan is not a new recommendation under changed restrictions.
+
+    Compare the current, explicit constraints to the inputs validated at creation.
+    Keep the saved snapshot and diary intact, including old unchecked snapshots.
+    Ordinary votes remain preferences for the *next* plan (set_vote mirrors IDs).
+    """
+    inp = payload.get("input") or {}
+    profile = await session.get(Profile, user.id)
+    prefs = await session.get(MealPreferences, user.id)
+    current_a = parse_text(prefs.allergies if prefs and user.health_consent_at else "")
+    required = {PROFILE_TAGS.get(a, a) for a in (profile.allergies or [])} if profile and user.health_consent_at else set()
+    plan_a = parse_text(inp.get("allergies", ""))
+    if (required or current_a[0] or current_a[1] or current_a[2]) and (
+        "catalogVersion" not in payload.get("plan", {}) or current_a[2] or plan_a[2]
+        or not (required | current_a[0]).issubset(plan_a[0])
+        or not current_a[1].issubset(plan_a[1])
+    ):
+        return True
+    if prefs:
+        current_d = parse_text(prefs.disliked)
+        plan_d = parse_text(inp.get("disliked", ""))
+        if (current_d[2] or not current_d[0].issubset(plan_d[0] | plan_a[0])
+            or not current_d[1].issubset(plan_d[1] | plan_a[1])
+            or not set(DIETS.get(prefs.dietary_type, ())).issubset(DIETS.get(inp.get("dietary", "omnivore"), ()))
+            or not set(prefs.disliked_recipe_ids or ()).issubset(inp.get("dislikedRecipeIds", []) or [])):
+            return True
+    return False
+
+
 @router.get("")
 async def get_saved_plan(tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     user = await get_or_create_user(tg, session)
-    row = await session.get(SavedMealPlan, user.id)
+    # Promotion is also a writer; serialize against concurrent plan updates.
+    row = await session.scalar(select(SavedMealPlan).where(SavedMealPlan.user_id == user.id).with_for_update())
     if not row:
         return None
     if (promoted := promote(row.payload, clock.today())) is not None:
@@ -131,6 +162,8 @@ async def get_saved_plan(tg: dict = Depends(telegram_user), session: AsyncSessio
     out = {k: v for k, v in row.payload.items() if k in ("input", "plan")}
     out["start"] = (row.payload.get("_tracking") or {}).get("start")
     out["next_start"] = (row.payload.get("queued") or {}).get("start")
+    if await restrictions_changed(session, user, row.payload):
+        out["restrictions_changed"] = True
     return out
 
 
@@ -257,7 +290,10 @@ async def plan_today(tg: dict = Depends(telegram_user), session: AsyncSession = 
         return None
     if "_tracking" not in row.payload:
         row.payload = {**row.payload, "_tracking": {k: v for k, v in tracking.items() if k != "upcoming"}}
+    stale = await restrictions_changed(session, user, row.payload)
     await session.commit()
+    if stale:
+        return {"finished": False, "meals": [], "restrictions_changed": True}
     if day is None:
         if tracking.get("upcoming"):
             return {"finished": False, "upcoming": tracking["upcoming"], "meals": []}
@@ -285,6 +321,8 @@ async def confirm_plan_meal(meal_index: int, body: MealConfirmation, tg: dict = 
     if existing and existing.user_id != user.id:
         raise HTTPException(409, "Ошибка связи с дневником")
     if body.completed and not existing:
+        if await restrictions_changed(session, user, row.payload):
+            raise HTTPException(409, "Ограничения изменились. Пересобери рацион или запиши съеденное вручную.")
         try:
             name = meal["name"]
             slot = meal["meal"]

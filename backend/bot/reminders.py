@@ -247,7 +247,7 @@ DEFROST = " Мясо или рыбу из морозилки переложи в
 
 async def plan_reminders(session, user: User, now: datetime) -> list[tuple[str, str, Render, Buttons]]:
     """The saved meal plan in the chat: the morning's menu, and in the evening what to cook tomorrow."""
-    from backend.api.saved_meal_plan import day_on
+    from backend.api.saved_meal_plan import day_on, promote, restrictions_changed
     from backend.database.models import SavedMealPlan
 
     row = await session.get(SavedMealPlan, user.id)
@@ -257,7 +257,7 @@ async def plan_reminders(session, user: User, now: datetime) -> list[tuple[str, 
     out = []
     if due(PLAN_MORNING_AT, now):
         day, _ = day_on(row.payload, today)
-        if day and day.get("meals"):
+        if day and day.get("meals") and not await restrictions_changed(session, user, promote(row.payload, today) or row.payload):
             lines = [f"{SLOTS.get(m.get('meal'), '')}: {m.get('name')}" + (" (вчерашний ужин)" if m.get("repeat") and m.get("meal") == "lunch" else "")
                      for m in day["meals"]]
             kcal = round(sum(float(m.get("nutrition", {}).get("kcal", 0)) for m in day["meals"]))
@@ -266,7 +266,7 @@ async def plan_reminders(session, user: User, now: datetime) -> list[tuple[str, 
     if due(PLAN_COOK_AT, now):
         tomorrow, today_day = day_on(row.payload, today + timedelta(days=1))
         cook = [m for m in (tomorrow or {}).get("meals", []) if m.get("meal") in ("lunch", "dinner") and not m.get("repeat")]
-        if cook:
+        if cook and not await restrictions_changed(session, user, promote(row.payload, today + timedelta(days=1)) or row.payload):
             batch = row.payload.get("input", {}).get("cookingMode") == "batch"
             daily = row.payload.get("input", {}).get("cookingMode") == "daily"
             names = " и ".join(f"«{m.get('name')}»" for m in cook)

@@ -42,7 +42,7 @@ const shift = (day: string, n: number) => { const d = new Date(`${day}T12:00`); 
 const dayName = (day: string) => new Date(`${day}T12:00`).toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' })
 const PANTRY_KEY = 'nextly-pantry'
 const SHOP_OF: Record<Shop, string> = { magnit: 'Магнита', auchan: 'Ашана', vkusvill: 'ВкусВилла' }
-type Saved = { input: PlanInput; plan: GeneratedPlan; start?: string | null; next_start?: string | null }
+type Saved = { input: PlanInput; plan: GeneratedPlan; restrictions_changed?:boolean; start?: string | null; next_start?: string | null }
 function AnswerGroup({ title, entries }: { title: string; entries: string[][] }) {
   return <section className="answer-group"><h2>{title}</h2><dl>
     {entries.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
@@ -63,7 +63,7 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
 }) {
   useBack(onClose)
   const withPro = (action: () => void) => onRequirePro ? onRequirePro(action) : action()
-  const [view, setView] = useState<'form' | 'review' | 'result' | 'loading'>(showSaved || renew ? 'loading' : 'form')
+  const [view, setView] = useState<'form' | 'review' | 'result' | 'loading' | 'stale'>(showSaved || renew ? 'loading' : 'form')
   const [step, setStep] = useState(0)
   const [dayIndex, setDayIndex] = useState<number | null>(null)
   const [days, setDays] = useState('7 дней')
@@ -195,7 +195,7 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
       const prior=previous.days.flatMap(d => d.meals.map(m => m.id))
       const next=createMealPlan(fresh,prior), novelty=renewalVariety(next,prior)
       setPlan(next); setPlanInput(fresh); setCalorieOverride(fresh.targetMode==='profile'?'':String(fresh.calories))
-      setIsSaved(false)
+      setIsSaved(false);setView('result')
       const intro=fresh.calories!==input.calories?`Ориентир профиля изменился: ${input.calories} → ${fresh.calories} ккал в день.`:'Новый рацион с теми же настройками.'
       const delta=next.basketCostRub===null||previous.basketCostRub===null?null:next.basketCostRub-previous.basketCostRub
       const estimate=delta!==null&&Number.isFinite(delta)&&Math.abs(delta)>=50?` Смета корзины: ${delta>0?'+':'−'}${rub(Math.abs(delta))} к прошлому рациону.`:''
@@ -215,7 +215,7 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
     setLikedRecipes(saved.input.likedRecipeIds ?? []); setDislikedRecipes(saved.input.dislikedRecipeIds ?? [])
     setCalorieOverride(saved.input.targetMode==='profile'?'':String(saved.input.calories))
     if (saved.input.goalLabel && Object.values(GOALS).includes(saved.input.goalLabel)) setGoal(saved.input.goalLabel)
-    setPlanMessage(''); setView('result')
+    setPlanMessage(''); setView(saved.restrictions_changed?'stale':'result')
     if (next) nextPlan(saved.input, saved.plan)
   }
   useEffect(() => {
@@ -327,6 +327,13 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
   }
   if (view === 'loading') return <section className="meal-plan"><div className="meal-plan-heading"><h1>Весь рацион</h1><button className="link" onClick={onClose}>Назад</button></div>
     <p role="status">{planMessage || 'Открываем меню…'}</p></section>
+  if(view==='stale'&&plan&&planInput)return <section className="meal-plan">
+    <div className="meal-plan-heading"><h1>Проверим ограничения</h1><button className="link" onClick={onClose}>Назад</button></div>
+    <div className="card meal-plan-card"><p role="status">Ограничения изменились. Старое меню больше не предлагаем. Сохранённые записи о питании не изменились.</p>
+    {error&&<p role="alert" className="error">{error}</p>}
+    <button className="btn meal-plan-next jan-food-primary" disabled={renewing} onClick={()=>withPro(()=>void nextPlan(planInput,plan))}>{renewing?'Проверяем ограничения…':'Пересобрать рацион'}</button>
+    <button className="link" onClick={onClose}>Вернуться в дневник</button></div>
+  </section>
   if (view === 'result' && dayIndex !== null && plan?.days[dayIndex] && planInput) {
     return <MealDay day={plan.days[dayIndex]} batch={planInput.cookingMode === 'batch'} error={error} input={planInput}
       locked={slot => locks.has(`${dayIndex}:${slot}`)} onLock={slot => toggleLock(`${dayIndex}:${slot}`)}

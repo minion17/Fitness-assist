@@ -101,3 +101,70 @@ def test_changed_diet_blocks_exact_repeat_without_rewriting_existing_menu(client
     result=client.put('/api/meal-plan',headers=h,json=body)
     assert result.status_code==422,result.text
     assert saved(client,h)==body
+
+
+def test_new_allergy_suspends_active_menu_but_keeps_diary_and_saved_snapshot(client):
+    from conftest import PROFILE
+    h = new_user_headers()
+    grant_pro(client,h)
+    assert client.post('/api/consent',headers=h,json={'health':True}).status_code==200
+    body=versioned_meal_fixture(1)
+    assert client.put('/api/meal-plan',headers=h,json=body).status_code==200
+    before=client.get('/api/meal-plan/today',headers=h).json()
+    assert before['meals']
+    assert client.put('/api/meal-plan/today/0',headers=h,json={'completed':True}).status_code==200
+    diary=client.get('/api/food-logs',headers=h).json()
+    assert diary['items']
+    assert client.put('/api/profile',headers=h,json={**PROFILE,'allergies':['nuts']}).status_code==200
+    active=client.get('/api/meal-plan/today',headers=h).json()
+    assert active['restrictions_changed'] is True and active['meals']==[]
+    assert client.get('/api/meal-plan',headers=h).json()['restrictions_changed'] is True
+    assert saved(client,h)==body  # no hidden rewrite or deletion
+    assert client.put('/api/meal-plan/today/1',headers=h,json={'completed':True}).status_code==409
+    assert client.get('/api/food-logs',headers=h).json()['items']==diary['items']
+    # The user must retain the ability to undo a prior real diary entry.
+    assert client.put('/api/meal-plan/today/0',headers=h,json={'completed':False}).status_code==200
+    assert not client.get('/api/food-logs',headers=h).json()['items']
+
+
+def test_changed_preference_suspends_stale_menu_and_rebuilt_menu_is_available(client):
+    h=new_user_headers()
+    grant_pro(client,h)
+    assert client.post('/api/consent',headers=h,json={'health':True}).status_code==200
+    assert client.put('/api/meal-plan',headers=h,json=versioned_meal_fixture()).status_code==200
+    prefs={'days':3,'goal':'maintenance','dietary_type':'vegan','allergies':'глютен'}
+    assert client.put('/api/meal-preferences',headers=h,json=prefs).status_code==200
+    assert client.get('/api/meal-plan/today',headers=h).json()=={'finished':False,'meals':[],'restrictions_changed':True}
+    assert client.put('/api/meal-plan/today/0',headers=h,json={'completed':True}).status_code==409
+    updated=versioned_meal_fixture(1)
+    assert client.put('/api/meal-plan',headers=h,json=updated).status_code==200
+    current=client.get('/api/meal-plan/today',headers=h).json()
+    assert current['meals'] and not current.get('restrictions_changed')
+
+
+def test_bot_does_not_recommend_stale_menu_or_tomorrow_prep(client):
+    from datetime import datetime
+    from backend.bot.reminders import plan_reminders
+    from backend.database.db import SessionLocal
+    from backend.database.models import User
+    from backend.core import clock
+
+    h=new_user_headers()
+    grant_pro(client,h)
+    assert client.post('/api/consent',headers=h,json={'health':True}).status_code==200
+    meal={'id':'synthetic','name':'Тестовое блюдо','meal':'dinner','ingredients':[{'grams':300}],
+          'nutrition':{'kcal':300,'protein_g':20,'fat_g':10,'carbs_g':30}}
+    seed_legacy_meal_plan(client,h,{'input':{'allergies':'','cookingMode':'daily'},
+      'plan':{'days':[{'day':1,'meals':[meal]},{'day':2,'meals':[meal]}],'shopping':[],'warnings':[]}})
+    uid=client.post('/api/auth',headers=h).json()['id']
+    morning=datetime.combine(clock.today(),datetime.strptime('08:31','%H:%M').time())
+    evening=datetime.combine(clock.today(),datetime.strptime('20:31','%H:%M').time())
+    async def reminders(now):
+        async with SessionLocal() as s:
+            user=await s.get(User,uid)
+            return await plan_reminders(s,user,now)
+    assert client.portal.call(reminders,morning)
+    assert client.portal.call(reminders,evening)
+    assert client.put('/api/meal-preferences',headers=h,json={'days':3,'goal':'maintenance','dietary_type':'vegan','allergies':'орехи'}).status_code==200
+    assert client.portal.call(reminders,morning)==[]
+    assert client.portal.call(reminders,evening)==[]

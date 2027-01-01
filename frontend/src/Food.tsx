@@ -61,7 +61,7 @@ const MACROS = [
 
 const r1 = (n: number) => (Math.round(n * 10) / 10).toLocaleString('ru-RU') // 35,5, not 35.5
 type RecentProduct = Product & { last_amount_g: number; meals?: Partial<Record<MealType, number>> }
-type TodayPlan = { finished: boolean; day?: number; upcoming?: string; next_start?: string | null; meals: (Meal & { completed: boolean; logged_id?: number | null; away?: boolean; vote?: 'like' | 'dislike' | null })[] }
+type TodayPlan = { finished: boolean; restrictions_changed?:boolean; day?: number; upcoming?: string; next_start?: string | null; meals: (Meal & { completed: boolean; logged_id?: number | null; away?: boolean; vote?: 'like' | 'dislike' | null })[] }
 const planDay = (day: string) => new Date(`${day}T12:00`).toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })
 
 const MEAL_ICON = { breakfast: 'sunrise', lunch: 'sun', dinner: 'moon', snack: 'apple' } as const
@@ -448,7 +448,19 @@ export default function Food({ day, date = today(), onDate, queued = 0, legacyQu
       try{await onPlanLogged()}catch{journalReady=false}
       if(current()&&(!fresh||!journalReady))setPlanError('Сервер принял изменение, но дневник не обновился. Проверь записи после восстановления связи.')
       return true
-    } catch { if(current())setPlanError(accepted?'Сервер принял изменение. Проверь запись после восстановления связи.':'Не удалось подтвердить запись приёма пищи: нет связи. Попробуй ещё раз');return accepted }
+    } catch (e) {
+      if(current()&&!accepted&&(e as {status?:number})?.status===409){
+        // A server-side restriction conflict is not an internet failure.
+        // Hide cached recommendations until they have been checked again.
+        const fresh=await api<TodayPlan>('/api/meal-plan/today').catch(()=>null)
+        if(current()){
+          if(fresh&&Array.isArray(fresh.meals)){setTodayPlan(fresh);setPlanError(fresh.restrictions_changed?'':'Рацион изменился. Проверь меню заново.')}
+          else {setTodayPlan(p=>p?{...p,meals:[]}:p);setPlanError('Не удалось проверить актуальный рацион. Открой его заново.')}
+        }
+        return false
+      }
+      if(current())setPlanError(accepted?'Сервер принял изменение. Проверь запись после восстановления связи.':'Не удалось подтвердить запись приёма пищи: нет связи. Попробуй ещё раз');return accepted
+    }
     finally { planLock.current=false;setPlanBusy(null) }
   }
   const votePlanMeal = async (id: string, vote: 'like' | 'dislike' | null) => {
@@ -629,6 +641,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, legacyQu
         </div>)}
         {rejectedError&&<p role="alert" className="queued">Не удалось убрать запись из списка. Попробуй ещё раз.</p>}
       </details>}
+      {isToday && todayPlan?.restrictions_changed && <div className="plan-finished" role="status"><p className="sub">Ограничения изменились. Старое меню больше не предлагаем. Уже записанная еда остаётся в дневнике.</p><button className="btn btn-ghost" onClick={()=>setPlanning('saved')}>Пересобрать рацион</button></div>}
       {isToday && todayPlan?.upcoming && <p className="sub plan-day-label">Рацион начнётся: {planDay(todayPlan.upcoming)}.</p>}
       {isToday && todayPlan?.finished && todayPlan.next_start && <p className="sub plan-day-label">Новый рацион начнётся: {planDay(todayPlan.next_start)}.</p>}
       {isToday && todayPlan?.finished && !todayPlan.next_start && editable && <div className="plan-finished">

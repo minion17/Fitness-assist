@@ -140,3 +140,20 @@ it('keeps the local timestamp and exact seconds while displaying a Russian compa
  expect(start.value).toBe('2026-12-31T19:44:58')
  expect(screen.getByText('31.12.26 19:44')).toBeTruthy()
 })
+
+it('requires explicit equipment readiness for an exercise complex and uses curated technique only',async()=>{
+ vi.mocked(publicGet).mockResolvedValue({...catalog,routines:[...catalog.routines,{
+   id:'foam_roller',name:'Ролик · ноги',description:'Спокойное движение',duration_seconds:60,equipment:['Ролик'],
+   steps:[{exercise_source_id:'Calves-SMR',name:'Икры',duration_seconds:60,description:'Старая инструкция',notes:'Только мягкое давление, без суставов.',technique_override:'Опирайся на руки.'}]
+ }]})
+ render(<ActivityJournal canEdit onBack={vi.fn()}/>)
+ await screen.findByRole('button',{name:'Мобильность'})
+ fireEvent.click(screen.getByRole('button',{name:'Мобильность'}))
+ fireEvent.click(screen.getByRole('button',{name:/Ролик · ноги/}))
+ expect((screen.getByRole('button',{name:'Начать'}) as HTMLButtonElement).disabled).toBe(true)
+ fireEvent.click(screen.getByRole('checkbox',{name:'У меня есть Ролик'}))
+ expect((screen.getByRole('button',{name:'Начать'}) as HTMLButtonElement).disabled).toBe(false)
+ fireEvent.click(screen.getByText('Техника выполнения'))
+ expect(screen.getByText('Опирайся на руки.')).toBeTruthy()
+ expect(screen.queryByText('Старая инструкция')).toBeNull()
+})

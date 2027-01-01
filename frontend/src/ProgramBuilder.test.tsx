@@ -200,3 +200,19 @@ test('does not offer to create an existing exercise with ё instead of е',()=>{
  expect(screen.getByRole('button',{name:'Жим штанги лежа'})).toBeTruthy()
  expect(screen.queryByRole('button',{name:/Добавить «Жим штанги лёжа»/})).toBeNull()
 })
+
+test('archive is available only on an owned saved program, requires confirmation, and explains preservation', async () => {
+  const personal = {id: 20, is_personal:true, name:'Моя программа', goal:'Своя программа', level:'beginner', days_per_week:1, description:null, days:[{id:21,day_name:'Тренировка',day_order:1,exercises:[{exercise_id:1, name:'Планка',sets:3,reps:'10',rest_seconds:60,notes:null}]}]}
+  const archive = vi.fn().mockResolvedValue(undefined)
+  render(<ProgramBuilder exercises={[{id:1,name:'Планка'}]} initial={personal} onSave={vi.fn()} onCancel={vi.fn()} onArchive={archive} activeProgram/>)
+  fireEvent.click(screen.getByRole('button',{name:'Удалить программу'}))
+  expect(screen.getByRole('dialog',{name:'Убрать программу в архив?'})).toBeTruthy()
+  expect(screen.getByText(/История тренировок останется/)).toBeTruthy()
+  expect(screen.getByText(/Выбранная программа будет снята/)).toBeTruthy()
+  expect(archive).not.toHaveBeenCalled()
+  fireEvent.click(screen.getByRole('button',{name:'Отмена'}))
+  expect(archive).not.toHaveBeenCalled()
+  fireEvent.click(screen.getByRole('button',{name:'Удалить программу'}))
+  fireEvent.click(screen.getByRole('button',{name:'Переместить в архив'}))
+  await waitFor(()=>expect(archive).toHaveBeenCalledOnce())
+})

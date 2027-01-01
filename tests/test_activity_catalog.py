@@ -34,7 +34,7 @@ def test_routines_are_low_dose_timed_separate_and_refer_to_exercise_catalog():
     catalog = activity_catalog()
     exercises = {e.get('source_id'): e for name in ('exercises.json', 'translated_exercises.json')
                  for e in json.loads((ROOT / 'content/exercises' / name).read_text())}
-    assert {r['name'] for r in catalog['routines']} == {'Зарядка', 'Перед сном', 'Разминка', 'Заминка'}
+    assert {r['name'] for r in catalog['routines']} == {'Зарядка', 'Перед сном', 'Разминка', 'Заминка', 'Мобильность · всё тело', 'Растяжка · фитбол', 'Самомассаж · ролик'}
     for routine in catalog['routines']:
         assert routine['session_type'] == 'mobility_recovery'
         assert routine['strength_sets'] is False
@@ -90,3 +90,19 @@ def test_reference_endpoints_are_read_only_and_validate_body():
                     {**payload, 'variant_code': 'invalid'}, {**payload, 'user_id': 123}):
         assert client.post('/api/activity-energy/estimate', json=invalid).status_code == 422
     assert client.post('/api/activity-energy/estimate', json={**payload, 'weight_kg': None}).json()['active_kcal'] is None
+
+
+def test_equipment_routines_are_grounded_in_catalog_with_curated_safe_technique():
+    catalog = activity_catalog()
+    routines = {r['id']: r for r in catalog['routines']}
+    assert routines['mobility']['equipment'] == []
+    assert routines['fitball_stretch']['equipment'] == ['Фитбол']
+    assert routines['foam_roller']['equipment'] == ['Ролик']
+    assert {'Torso_Rotation', 'Chest_Stretch_on_Stability_Ball', 'Hug_A_Ball'} <= {s['exercise_source_id'] for s in routines['fitball_stretch']['steps']}
+    foam = routines['foam_roller']
+    assert {'Calves-SMR', 'Hamstring-SMR', 'Quadriceps-SMR'} <= {s['exercise_source_id'] for s in foam['steps']}
+    assert all(s['exercise_source_id'] not in {'Lower_Back-SMR', 'Neck-SMR'} for s in foam['steps'])
+    for routine in (routines['fitball_stretch'], foam):
+        assert routine['source_url'].startswith('https://')
+        for s in routine['steps']:
+            assert s.get('technique_override') and s['description'] == s['technique_override']

@@ -5,7 +5,7 @@ from conftest import new_user_headers
 def test_calories_is_one_coherent_guide_and_final_test_without_lesson_gate(client,academy_enabled):
     h=new_user_headers()
     guide=call(client,h,"GET","/guides/nutrition")
-    assert guide["title"]=="Что такое калории?" and len(guide["sections"])>=4
+    assert guide["title"]=="Питание, которым ты управляешь" and len(guide["sections"])>=4
     assert {s.get("figure") for s in guide["sections"]}>={"energy","balance","label"}
     assert all(s["paragraphs"] for s in guide["sections"])
     assert guide["mode"]=="standard"
@@ -66,3 +66,21 @@ def test_guide_stale_server_attempt_cannot_award(client,academy_enabled,monkeypa
     assert balance(client,h)["pending"]==0
     fresh=call(client,h,"POST","/exams/start",{"course_id":"recovery","mode":"standard","guide":True})
     assert fresh["version"]=="2027-01-01-guide" and fresh["attempt_id"]!=a["attempt_id"]
+
+def test_editorial_guides_address_real_decisions_without_personal_targets(client,academy_enabled):
+    h=new_user_headers()
+    for course,title in (
+        ("training","Тело, которое не подводит"),
+        ("recovery","Энергия, а не выгорание"),
+        ("nutrition","Питание, которым ты управляешь"),
+    ):
+        guide=call(client,h,"GET",f"/guides/{course}")
+        assert guide["title"]==title
+        assert guide["reading_revision"]=="2027-01-01.audience"
+        assert all(1<=len(s["paragraphs"])<=2 and s["bullets"] for s in guide["sections"])
+        scenarios=[s["practice"] for s in guide["sections"] if s.get("practice")]
+        assert len(scenarios)==1
+        assert len(scenarios[0]["options"])==3
+        assert all(x["text"] and x["feedback"] for x in scenarios[0]["options"])
+    gentle=call(client,h,"GET","/guides/nutrition?mode=gentle")
+    assert "ккал" not in str(gentle["sections"])

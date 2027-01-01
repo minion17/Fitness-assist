@@ -58,3 +58,25 @@ test('replacement changes one position only and confirms a new time prescription
   expect(items.find((item: { exercise_id: number }) => item.exercise_id === 3)).toMatchObject({ unit: 'seconds', reps: '20-30' })
   expect(items.map((item: { exercise_id: number }) => item.exercise_id).sort()).toEqual([2, 3, 4, 5, 7])
 })
+
+test('the replacement list is a themed searchable chooser with full-size inputs and equipment labels', async () => {
+  await build()
+  fireEvent.click(screen.getByRole('button', {name:'Заменить: Жим'}))
+  const dialog=screen.getByRole('dialog',{name:'Заменить: Жим'})
+  expect(within(dialog).getByRole('textbox',{name:'Поиск замены'}).closest('.planner-search')).toBeTruthy()
+  expect(within(dialog).getByRole('button',{name:'Полный список группы'}).getAttribute('aria-pressed')).toBe('false')
+  fireEvent.click(within(dialog).getByRole('button',{name:'Полный список группы'}))
+  expect(within(dialog).getByRole('button',{name:'Сходные движения'}).getAttribute('aria-pressed')).toBe('true')
+  expect(within(dialog).getByRole('button',{name:'Удержание рук'}).querySelector('.planner-swap-thumb')).toBeTruthy()
+})
+
+test('an unavailable catalog photo falls back to an exercise icon rather than a broken image', async () => {
+  api.mockResolvedValue([{...e(11, 'Тестовое упражнение', 'triceps'), images:['Example/0.jpg']}])
+  render(<Library canEdit={false} profile={profile} mode="browse" onClose={vi.fn()} onSaveWorkout={vi.fn()} />)
+  const row=await screen.findByRole('button',{name:/Тестовое упражнение/})
+  const img=row.querySelector('img')!
+  expect(img).toBeTruthy()
+  fireEvent.error(img)
+  expect(row.querySelector('img')).toBeNull()
+  expect(row.querySelector('.lib-noimg')).toBeTruthy()
+})

@@ -6,10 +6,11 @@ import { getExerciseGuideImage } from './KettlebellExercise'
 import { useBack } from './back'
 import { plural } from './plural'
 import './programBuilderPoster.css'
+import './programArchive.css'
 import { usesWeight } from './exerciseLoad'
 import { repsLabel } from './reps'
 import type { Program, TrainingSchedule } from './types'
-import { Chevron } from './ui'
+import { Chevron, Sheet } from './ui'
 import { matchesExercise } from './workoutSelection'
 
 const formatRest = (seconds: number) => seconds >= 60 ? `${Math.floor(seconds / 60)} мин${seconds % 60 ? ` ${seconds % 60} с` : ''}` : `${seconds} с`
@@ -54,8 +55,8 @@ function WorkoutCards({items,exercises,onEdit}:{items:DraftExercise[];exercises:
     return block.superset?<div className="builder-superset-block" role="group" aria-label={`Позиция ${position}. Суперсет`} key={`s-${block.superset}`}><SupersetHeading position={position} count={block.indices.length}/>{block.indices.map(card)}</div>:card(block.indices[0])
   })}</div>
 }
-export default function ProgramBuilder({ exercises, initial, onSave, onCancel, onCreateExercise }: {
-  exercises: ExerciseOption[]; initial?: Program; onSave: (draft: ProgramDraft) => Promise<void>; onCancel: () => void; onCreateExercise?: (name: string) => Promise<ExerciseOption>
+export default function ProgramBuilder({ exercises, initial, onSave, onCancel, onCreateExercise, onArchive, activeProgram = false }: {
+  exercises: ExerciseOption[]; initial?: Program; onSave: (draft: ProgramDraft) => Promise<void>; onCancel: () => void; onCreateExercise?: (name: string) => Promise<ExerciseOption>; onArchive?: () => Promise<void>; activeProgram?: boolean
 }) {
   const [draft, setDraft] = useState<ProgramDraft>(() => initial ? {
     name: initial.name, days: initial.days.map(d => ({ id: d.id, name: d.day_name, exercises: d.exercises.map(e => ({ exercise_id: e.exercise_id, sets: e.sets, reps: e.reps, rest_seconds: e.rest_seconds, unit: e.unit, notes:e.notes, superset: e.superset, planned_weights: e.planned_weights })) }))
@@ -66,9 +67,16 @@ export default function ProgramBuilder({ exercises, initial, onSave, onCancel, o
   const [activeDay, setActiveDay] = useState(0)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [archiveOpen,setArchiveOpen] = useState(false)
+  const [archiveError,setArchiveError] = useState('')
+  const [archiveBusy,setArchiveBusy] = useState(false)
+  const canArchive=Boolean(initial?.is_personal && initial.goal==='Своя программа' && onArchive)
+  const closeArchive=()=>{if(!archiveBusy){setArchiveOpen(false);setArchiveError('')}}
+  async function archive(){if(!canArchive||!onArchive||archiveBusy)return;setArchiveBusy(true);setArchiveError('');try{await onArchive();setArchiveOpen(false)}catch{setArchiveError('Не удалось убрать программу. Повтори попытку.')}finally{setArchiveBusy(false)}}
   const [equipmentFilter, setEquipmentFilter] = useState('Все')
   const [searches, setSearches] = useState<Record<string, string>>({})
   const goBack=()=>{
+    if(archiveOpen){closeArchive();return}
     setError('')
     if(Object.keys(searches).length){setSearches({});return}
     if(stage==='preview')setStage('day')
@@ -117,7 +125,7 @@ export default function ProgramBuilder({ exercises, initial, onSave, onCancel, o
     :stage==='days'?<header className="builder-section-poster"><span className="builder-poster-kicker">МОЯ ПРОГРАММА</span><h1>{draft.name}</h1><div className="builder-metrics"><span><b>{dayCount}</b> {plural(dayCount,'тренировка','тренировки','тренировок')}</span><span><b>{totalExercises}</b> {hasSuperset?plural(totalExercises,'позиция','позиции','позиций'):plural(totalExercises,'упражнение','упражнения','упражнений')}</span></div></header>
     :<header className="builder-section-poster"><span className="builder-poster-kicker">{editingItem!==null?'ПАРАМЕТРЫ НАГРУЗКИ':stage==='preview'?'ПРОСМОТР ТРЕНИРОВКИ':'РЕДАКТОР ТРЕНИРОВКИ'}</span><h1>{editingItem!==null?'Упражнение':currentDay?.name||'Тренировка'}</h1>{editingItem===null&&<div className="builder-metrics"><span><b>{currentCount}</b> {currentHasSuperset?plural(currentCount,'позиция','позиции','позиций'):plural(currentCount,'упражнение','упражнения','упражнений')}</span><span><b>{currentSets}</b> {plural(currentSets,'подход','подхода','подходов')}</span></div>}</header>}
     {stage === 'name' && <div className="builder-name-content"><label className="builder-name">Название программы<input aria-label="Название программы" placeholder="Например, тренировки дома" value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })} /></label><button className="btn" onClick={() => { if (draft.name.trim()) { setError(''); setStage('days') } else setError('Введи название программы') }}>Продолжить</button></div>}
-    {stage === 'days' && <><h2 className="builder-block-title">Твои <em>тренировки</em></h2>{draft.days.map((d, i) => <button className="builder-day-entry" key={i} onClick={() => { setActiveDay(i); setStage('day') }}><span className="builder-day-number" aria-hidden="true">{i+1}.</span><span className="builder-day-title"><strong>{d.name}</strong><small>{positionLabel(d.exercises)}</small></span><span className="builder-day-arrow" aria-hidden="true"><Chevron dir="right" /></span></button>)}<button className="btn btn-ghost builder-add-day" onClick={() => { setActiveDay(draft.days.length); setDraft(d => ({ ...d, days: [...d.days, { name: `Тренировка ${d.days.length + 1}`, exercises: [] }] })); setStage('day') }}>+ Добавить тренировку</button>{draft.days.some(d => d.exercises.length > 0) && <button className="btn" disabled={busy} onClick={save}>Сохранить программу</button>}</>}
+    {stage === 'days' && <><h2 className="builder-block-title">Твои <em>тренировки</em></h2>{draft.days.map((d, i) => <button className="builder-day-entry" key={i} onClick={() => { setActiveDay(i); setStage('day') }}><span className="builder-day-number" aria-hidden="true">{i+1}.</span><span className="builder-day-title"><strong>{d.name}</strong><small>{positionLabel(d.exercises)}</small></span><span className="builder-day-arrow" aria-hidden="true"><Chevron dir="right" /></span></button>)}<button className="btn btn-ghost builder-add-day" onClick={() => { setActiveDay(draft.days.length); setDraft(d => ({ ...d, days: [...d.days, { name: `Тренировка ${d.days.length + 1}`, exercises: [] }] })); setStage('day') }}>+ Добавить тренировку</button>{draft.days.some(d => d.exercises.length > 0) && <button className="btn" disabled={busy} onClick={save}>Сохранить программу</button>}{canArchive&&<button type="button" className="builder-archive-action" disabled={busy} onClick={()=>setArchiveOpen(true)}>Удалить программу</button>}</>}
     {stage === 'day' && draft.days.map((day, di) => di === activeDay && <section className={editingItem !== null ? "builder-day builder-day-editing" : "builder-day"} key={di}>
       {editingItem === null && <div className="builder-day-head"><label>Название<input aria-label={`Название тренировки ${di + 1}`} value={day.name} onChange={e => updateDay(di, { name: e.target.value })} /></label>
       {draft.days.length > 1 && <button className="link" onClick={() => { setSearches({}); setDraft(d => ({ ...d, days: d.days.filter((_, n) => n !== di) }));setStage('days');setActiveDay(0) }}>Удалить</button>}</div>}
@@ -154,5 +162,11 @@ export default function ProgramBuilder({ exercises, initial, onSave, onCancel, o
     {stage === 'day' && editingItem === null && (draft.days[activeDay]?.exercises.length ?? 0) > 0 && <button className="btn" onClick={() => { if (Object.keys(searches).length) { setError('Выбери упражнение из списка или добавь своё.'); return } if (!draft.days[activeDay]?.exercises.length) { setError('Добавь хотя бы одно упражнение.'); return } setError(''); setStage('preview') }}>Готово</button>}
     {stage === 'preview' && currentDay && <><WorkoutCards items={currentDay.exercises} exercises={exercises} onEdit={i=>{setEditingItem(i);setStage('day')}}/><div className="builder-footer-actions"><button className="btn btn-ghost" onClick={()=>setStage('day')}>Редактировать</button><button className="btn" onClick={()=>setStage('days')}>Сохранить</button></div></>}
     {error && <p className="error" role="alert">{error}</p>}
+    {archiveOpen&&<Sheet title="Убрать программу в архив?" className="program-archive-sheet" onClose={closeArchive}>
+      <p className="archive-explanation"><strong>«{initial?.name}»</strong><span>История тренировок останется. Программу можно вернуть в разделе «Архив программ».</span>{activeProgram&&<span>Выбранная программа будет снята. Другой план ты сможешь выбрать сам.</span>}<span>Несохранённые изменения не попадут в архив.</span></p>
+      {archiveError&&<p role="alert" className="error">{archiveError}</p>}
+      <button className="btn btn-ghost archive-confirm" type="button" disabled={archiveBusy} onClick={()=>void archive()}>{archiveBusy?'Перемещаем…':'Переместить в архив'}</button>
+      <button className="link archive-cancel" disabled={archiveBusy} onClick={closeArchive}>Отмена</button>
+    </Sheet>}
   </div>
 }

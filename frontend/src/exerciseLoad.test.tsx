@@ -21,6 +21,9 @@ const program: Program = { id: 1, name: 'Тест', goal: '', level: 'beginner',
 
 test('logging a past bodyweight workout has repetitions only and sends zero kilograms', async () => {
   render(<PastWorkout program={program} dayId={2} onDone={() => {}} onClose={() => {}} />)
+  fireEvent.click(screen.getByRole('radio',{name:'Вчера'}))
+  fireEvent.change(screen.getByLabelText('Начало'),{target:{value:'12:00'}})
+  fireEvent.change(screen.getByLabelText('Минут'),{target:{value:'45'}})
   expect(screen.queryByLabelText('Подъём ног в висе, подход 1: вес')).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: /Сохранить/ }))
   await waitFor(() => expect(vi.mocked(api)).toHaveBeenCalled())
@@ -51,6 +54,9 @@ test('stock weighted work keeps canonical movement history without inventing a k
 test('past stock weighted workout requires explicit actual load instead of saving an invented zero', async () => {
   const weighted: Program = {...program,days:[{...program.days[0],exercises:[{exercise_id:3,name:"Отжимания на брусьях",source_id:"Parallel_Bar_Dip",is_bodyweight:true,notes:"Дополнительный вес: знакомый рабочий груз",sets:1,reps:"4",rest_seconds:180}]}]}
   render(<PastWorkout program={weighted} dayId={2} onDone={()=>{}} onClose={()=>{}}/>)
+  fireEvent.click(screen.getByRole('radio',{name:'Вчера'}))
+  fireEvent.change(screen.getByLabelText('Начало'),{target:{value:'12:00'}})
+  fireEvent.change(screen.getByLabelText('Минут'),{target:{value:'45'}})
   const field=screen.getByLabelText("Отжимания на брусьях, подход 1: вес")
   expect((field as HTMLInputElement).value).toBe("")
   fireEvent.click(screen.getByRole("button",{name:/Сохранить/}))

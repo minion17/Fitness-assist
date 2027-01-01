@@ -267,7 +267,7 @@ async def plan_today(tg: dict = Depends(telegram_user), session: AsyncSession = 
     away = set(tracking.get("away", {}).get(clock.today().isoformat(), []))
     taste = row.payload.get("input") or {}
     vote = lambda rid: "like" if rid in (taste.get("likedRecipeIds") or []) else "dislike" if rid in (taste.get("dislikedRecipeIds") or []) else None
-    return {"finished": False, "day": day.get("day"), "meals": [{**meal, "completed": logs.get(str(i)) in existing, "away": str(i) in away, "vote": vote(meal.get("id"))}
+    return {"finished": False, "day": day.get("day"), "meals": [{**meal, "completed": logs.get(str(i)) in existing, "logged_id": logs.get(str(i)) if logs.get(str(i)) in existing else None, "away": str(i) in away, "vote": vote(meal.get("id"))}
                                                                for i, meal in enumerate(day.get("meals", []))]}
 
 

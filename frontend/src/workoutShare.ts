@@ -1,7 +1,7 @@
 import { plural } from './plural'
 
 export type WorkoutResult = {
-  title: string; completedAt: string; minutes: number; sets: number; plannedSets: number | null; tonnage: number; xp: number
+  title: string; completedAt: string; minutes: number | null; manualTime?:boolean; sets: number; plannedSets: number | null; tonnage: number; xp: number
   note?: string | null; tip?: string | null
   exercises: { name: string; sets: number; plannedSets: number; reps: number; seconds: number; maxWeight: number }[]
 }
@@ -10,7 +10,7 @@ export function workoutMetrics(result: WorkoutResult) {
   const reps = result.exercises.reduce((n, e) => n + e.reps, 0)
   const seconds = result.exercises.reduce((n, e) => n + e.seconds, 0)
   return [
-    { value: fmt(result.minutes), label: 'мин' },
+    { value: result.minutes===null?'—':result.minutes===0?'<1':fmt(result.minutes), label: result.minutes===null?'время неизвестно':result.manualTime?'мин (вручную)':'мин' },
     { value: fmt(result.sets), label: plural(result.sets, 'подход', 'подхода', 'подходов') },
     result.tonnage > 0 ? { value: fmt(result.tonnage), label: 'кг объёма' }
       : reps > 0 ? { value: fmt(reps), label: plural(reps, 'повтор', 'повтора', 'повторов') }
@@ -143,8 +143,14 @@ export function downloadWorkoutCard(file: File) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
+export function historicalMinutes(log:{started_at:string;completed_at:string|null}):number|null {
+  if(!log.completed_at)return null
+  const elapsed=Date.parse(log.completed_at)-Date.parse(log.started_at)
+  return Number.isFinite(elapsed)&&elapsed>=0?Math.round(elapsed/60000):null
+}
+
 /** Historical logs do not preserve the old plan, so never invent a completion percentage or XP. */
-export function resultFromHistory(log: { title: string; started_at: string; completed_at: string | null }, sets: {
+export function resultFromHistory(log: { title: string; started_at: string; completed_at: string | null; after?:boolean }, sets: {
   name: string; reps: number | null; duration_seconds: number | null; weight_kg: number
 }[]): WorkoutResult {
   const grouped = new Map<string, WorkoutResult['exercises'][number]>()
@@ -157,7 +163,7 @@ export function resultFromHistory(log: { title: string; started_at: string; comp
     grouped.set(set.name, exercise)
   }
   return { title: log.title, completedAt: log.completed_at ?? log.started_at,
-    minutes: Math.max(1, Math.round((Date.parse(log.completed_at ?? log.started_at) - Date.parse(log.started_at)) / 60000)),
+    minutes: historicalMinutes(log), manualTime:log.after===true,
     sets: sets.length, plannedSets: null, xp: 0,
     tonnage: sets.reduce((n, set) => n + (set.duration_seconds == null ? (set.reps ?? 0) * set.weight_kg : 0), 0),
     exercises: [...grouped.values()] }

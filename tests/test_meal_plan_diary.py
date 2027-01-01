@@ -8,17 +8,20 @@ def test_plan_meal_confirmation_is_idempotent_and_reversible(client):
     meal = {'id': 'test', 'name': 'Тестовый обед', 'meal': 'lunch', 'ingredients': [{'grams': 200}], 'nutrition': {'kcal': 300, 'protein_g': 25, 'fat_g': 10, 'carbs_g': 30}}
     body = {'input': {'allergies': ''}, 'plan': {'days': [{'day': 1, 'meals': [meal]}], 'shopping': [], 'warnings': []}}
     seed_legacy_meal_plan(client, headers, body)
-    assert client.get('/api/meal-plan/today', headers=headers).json()['meals'][0]['completed'] is False
+    unlogged = client.get('/api/meal-plan/today', headers=headers).json()['meals'][0]
+    assert unlogged['completed'] is False and unlogged['logged_id'] is None
     for _ in range(2):
         assert client.put('/api/meal-plan/today/0', headers=headers, json={'completed': True}).status_code == 200
     diary = client.get('/api/food-logs', headers=headers).json()
     assert len(diary['items']) == 1
     assert diary['totals']['kcal'] == 300
     assert diary['items'][0]['meal_type'] == 'lunch'
-    assert client.get('/api/meal-plan/today', headers=headers).json()['meals'][0]['completed'] is True
+    logged = client.get('/api/meal-plan/today', headers=headers).json()['meals'][0]
+    assert logged['completed'] is True and logged['logged_id'] == diary['items'][0]['id']
     assert client.put('/api/meal-plan/today/0', headers=headers, json={'completed': False}).status_code == 200
     assert client.get('/api/food-logs', headers=headers).json()['items'] == []
-    assert client.get('/api/meal-plan/today', headers=headers).json()['meals'][0]['completed'] is False
+    undone = client.get('/api/meal-plan/today', headers=headers).json()['meals'][0]
+    assert undone['completed'] is False and undone['logged_id'] is None
 
 
 def test_family_plan_tells_about_the_shared_shopping_list_once(client):

@@ -1,0 +1,44 @@
+.workout-journal-page,.workout-plan-detail{min-width:0;width:100%;max-width:680px;margin:0 auto;display:grid;gap:20px;padding:4px 0 24px;color:var(--text);text-align:left}
+.workout-journal-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--accent-text)}
+.workout-journal-top button{display:inline-flex;align-items:center;gap:5px;font:700 14px/1.2 var(--font);letter-spacing:normal;min-height:44px;padding:0 6px;max-width:100%;white-space:normal}
+.workout-journal-hero{position:relative;min-width:0;padding:24px clamp(14px,4vw,25px);border-radius:24px;background:radial-gradient(ellipse at 92% 10%,color-mix(in srgb,var(--accent) 17%,transparent),transparent 68%),var(--card);border:1px solid var(--line);display:grid;gap:12px}
+.workout-journal-hero>span{font:800 12px/1.4 var(--font-display);letter-spacing:.06em;color:var(--accent-text)}
+.workout-journal-hero h1{font:850 clamp(28px,8.5vw,43px)/1.07 var(--font-display);letter-spacing:-.04em;margin:0;overflow-wrap:anywhere;max-width:100%}
+.workout-journal-hero h1 em,.workout-journal-section-title em,.workout-journal-muscles h2 em{color:var(--accent-text)}
+.workout-journal-hero>p{margin:0;color:var(--muted);font:500 14px/1.5 var(--font)}
+.workout-journal-figures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border-top:1px solid var(--line);padding-top:16px;margin-top:8px}
+.workout-journal-figures.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.workout-journal-figures>div{display:grid;align-content:start;gap:5px;min-width:0}
+.workout-journal-figures>div+div{border-left:1px solid var(--line);padding-left:9px}
+.workout-journal-figures b{font:italic 850 clamp(22px,6.5vw,38px)/1.1 var(--font-display);color:var(--accent-text);font-variant-numeric:tabular-nums;letter-spacing:-.04em;overflow-wrap:anywhere}
+.workout-journal-figures span{font:650 12px/1.35 var(--font);color:var(--muted)}
+.workout-journal-section-title,.workout-journal-muscles h2{margin:0;font:800 clamp(21px,5.7vw,27px)/1.2 var(--font-display);letter-spacing:-.03em}
+.workout-journal-action{min-height:50px;display:flex;align-items:center;justify-content:flex-start;gap:10px;font:750 15px/1.3 var(--font);padding:11px 15px;white-space:normal;text-align:left;width:100%;color:var(--accent-text)}
+.workout-journal-action>svg{flex:none}.workout-journal-action>.chev{margin-left:auto}
+.workout-journal-list{display:grid;min-width:0}
+.workout-journal-log{display:grid;grid-template-columns:minmax(56px,auto) minmax(0,1fr) 16px;gap:12px;align-items:center;text-align:left;padding:14px 0;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);min-height:74px;width:100%;font:inherit}
+.workout-journal-log:focus-visible,.workout-journal-top button:focus-visible{outline:2px solid var(--accent-text);outline-offset:3px;border-radius:8px}
+.workout-journal-date{display:grid;place-items:start;gap:2px;padding:5px 8px;border-left:3px solid var(--accent-text)}
+.workout-journal-date strong{font:italic 800 17px/1.1 var(--font-display);color:var(--accent-text)}.workout-journal-date small{font-size:12px;color:var(--muted)}
+.workout-journal-log-copy{display:grid;gap:5px;min-width:0}.workout-journal-log-copy>b{font:780 16px/1.25 var(--font-display);overflow-wrap:anywhere}.workout-journal-log-copy>span,.workout-journal-log-copy>small{font-size:13px;line-height:1.35;color:var(--muted)}.workout-journal-log-copy>small{color:var(--accent-text)}
+.workout-journal-log>.chev{color:var(--accent-text)}
+.workout-journal-muscles{display:grid;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);min-width:0}.workout-journal-muscles .muscle-map-wrap{max-width:340px;width:100%;margin:auto}.workout-journal-muscles .muscle-map{width:100%;gap:8px}.workout-journal-muscles p{margin:0;color:var(--muted);font-size:13px;line-height:1.45}
+.workout-journal-muscle-labels{display:grid;gap:8px;font-size:14px;line-height:1.45}.workout-journal-muscle-labels>span{display:grid;gap:3px}.workout-journal-muscle-labels b{color:var(--accent-text);font-weight:750}
+.workout-journal-exercise{padding:16px 0;border-bottom:1px solid var(--line);min-width:0}.workout-journal-exercise-heading{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;align-items:start}.workout-journal-exercise-heading>span:first-child{font:italic 800 20px/1.2 var(--font-display);color:var(--accent-text)}.workout-journal-exercise-heading>span:last-child{font:600 12px/1.3 var(--font);color:var(--muted);white-space:nowrap;margin-top:4px}.workout-journal-exercise-heading h3{margin:0;font:750 16px/1.35 var(--font-display);overflow-wrap:anywhere}
+.workout-journal-exercise table{width:100%;border-collapse:collapse;table-layout:fixed;margin:12px 0 0;text-align:left;font:500 14px/1.4 var(--font)}.workout-journal-exercise tr>*{padding:9px 5px;text-align:left;border-bottom:1px solid var(--line);overflow-wrap:anywhere;white-space:normal}.workout-journal-exercise tr>*:first-child{width:23%}.workout-journal-exercise tr>*:nth-child(2){width:34%}.workout-journal-exercise thead th{font-size:12px;color:var(--muted);font-weight:650}.workout-journal-exercise tbody th{color:var(--accent-text);font-weight:750}.workout-journal-exercise tbody td{font-variant-numeric:tabular-nums}.workout-journal-exercise td strong{font-weight:800}
+.workout-journal-effort-link{font-size:14px;min-height:40px;margin-top:8px}.workout-journal-effort{font-size:13px;color:var(--muted)}
+.workout-journal-import .workout-import button{white-space:normal;font-size:14px;text-align:left;min-height:44px}
+.workout-plan-detail .workout-info-list{display:grid;gap:10px;margin:0}.workout-plan-detail .workout-info-list>div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:0 0 10px;margin:0}.workout-plan-detail .workout-info-list dt{font-size:14px}.workout-plan-detail .workout-info-list dd{font-size:16px;color:var(--text);margin:0}.workout-plan-detail .workout-share-copy,.workout-plan-detail .workout-info-notes{font-size:14px;line-height:1.55}.workout-plan-detail .workout-shares h3{font-size:19px}.workout-plan-detail .workout-shares li{grid-template-columns:minmax(0,1fr) minmax(50px,34%) 40px;gap:7px}.workout-plan-detail .workout-shares li span{overflow-wrap:anywhere}
+.workout-plan-detail .workout-record-later{padding:12px 0 0;text-align:left}.workout-plan-detail .workout-record-later p{font-size:14px;color:var(--muted)}.workout-plan-detail .workout-note-toggle>summary{font-size:15px;cursor:pointer;padding:12px 0;color:var(--accent-text);font-weight:750}.workout-plan-detail .workout-info-notes p{font-size:14px;color:var(--text)}
+@media (max-width:360px){.workout-journal-top{font-size:11px}.workout-journal-figures.three{gap:6px}.workout-journal-figures>div+div{padding-left:6px}.workout-journal-log{gap:8px}.workout-journal-muscles .muscle-map-wrap{max-width:290px}}
+
+/* The muscle silhouette inherits the active app accent; the key uses the exact same palette. */
+.workout-journal-muscles .muscle-map{max-width:340px}
+.workout-journal-muscles .muscle-key{font-size:12px;gap:8px 12px;padding-top:5px}
+.workout-journal-muscles .muscle-sides{font-size:12px}
+.workout-journal-muscles .muscle-dot{background:var(--accent);width:9px;height:9px}
+.workout-journal-muscles .muscle-dot.assist{background:color-mix(in srgb,var(--accent) 42%,var(--card))}
+.workout-plan-detail .workout-journal-start{background:linear-gradient(115deg,color-mix(in srgb,var(--accent) 16%,var(--card)),var(--card));border:1px solid var(--accent-text);justify-content:center;min-height:52px;color:var(--accent-text);font-size:16px}
+.workout-journal-effort-link > summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;min-height:44px;font-weight:650;color:var(--accent-text)}
+.workout-journal-effort-link > summary::-webkit-details-marker{display:none}
+.workout-journal-effort-link[open] > summary .chev{transform:rotate(180deg)}

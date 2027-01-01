@@ -8,6 +8,7 @@ export type ActiveWorkout = {
   records: string[]; rest: { until: number; total: number; next: string } | null
   workClock?: { exercise: number; set: number; start: number; stoppedSeconds?: number } | null
   restClock?: { end: number; result: string; ei: number; si: number } | null // the «Отдых» clock over the set table
+  list?: boolean // restore the all-exercise view across minimize/reload
   swapped?: Record<number, PlannedExercise> // exercises replaced for this workout only
 }
 

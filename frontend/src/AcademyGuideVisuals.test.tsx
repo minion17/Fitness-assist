@@ -6,17 +6,17 @@ import { GuideScene, hasGuideScene } from './AcademyGuideVisuals'
 afterEach(cleanup)
 
 it.each([
- ['nutrition','energy','NEX сравнивает две порции'],
- ['nutrition','label','NEX и кухонные весы'],
- ['training','function','NEX около лестницы'],
- ['training','progress','NEX сравнивает две гантели'],
- ['recovery','cycle','NEX отдыхает'],
- ['recovery','return','NEX держит стакан воды'],
-])('renders a distinct accessible original photographic poster for %s / %s',(course,section,label)=>{
+ ['nutrition','energy','NEX собирает простую еду','nutrition-control.webp'],
+ ['nutrition','label','NEX и кухонные весы','nutrition-label.webp'],
+ ['training','function','NEX рядом с человеческим скафандром','training-capacity.webp'],
+ ['training','progress','NEX сравнивает две гантели','training-progress.webp'],
+ ['recovery','cycle','NEX закрывает ноутбук','recovery-energy.webp'],
+ ['recovery','return','NEX держит стакан воды','recovery-return.webp'],
+])('renders a distinct accessible original photographic poster for %s / %s',(course,section,label,assetName)=>{
  const {container}=render(<GuideScene course={course} section={section}/>)
  expect(hasGuideScene(course,section)).toBe(true)
  const poster=screen.getByRole('img',{name:new RegExp(label)})
- const filename=course+'-'+section+'.webp'
+ const filename=assetName??course+'-'+section+'.webp'
  expect(poster.getAttribute('src')).toBe('/images/academy/'+filename)
  expect(poster.getAttribute('width')).toBe('1024')
  expect(poster.getAttribute('height')).toBe('512')

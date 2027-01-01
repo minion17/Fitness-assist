@@ -10,9 +10,11 @@ vi.mock('./telegram', () => ({
 
 afterEach(cleanup)
 const next = () => fireEvent.click(screen.getByRole('button',{name:'Далее'}))
+const finishGear = () => {for(let i=0;i<5&&screen.queryByRole('heading',{name:'Инвентарь',level:1});i++)next()}
 function begin(step = 0) {
   fireEvent.click(screen.getByRole('button',{name:'Уточнить цели'}))
-  for (let i=0;i<step;i++) next()
+  for (let i=0;i<Math.min(step,2);i++) next()
+  if(step===3)finishGear()
 }
 
 it('sends only checked equipment, previews the priority, and saves only when asked', async () => {
@@ -33,6 +35,7 @@ it('sends only checked equipment, previews the priority, and saves only when ask
   fireEvent.change(screen.getByLabelText('Сколько повторов в подходе'), { target: { value: '8' } })
   next()
   fireEvent.click(screen.getByLabelText('Штанга'))
+  next();next();next()
   fireEvent.change(screen.getByLabelText('Минимальный шаг общего веса штанги'), { target: { value: '2.5' } })
   next()
   fireEvent.click(screen.getByRole('button', { name: 'Показать план' }))
@@ -115,9 +118,9 @@ it('different push-up geometry is explicit and switching variants clears stale r
   fireEvent.change(screen.getByLabelText('Отжимания: вариант'),{target:{value:'incline'}})
   expect((screen.getByLabelText('Отжимания: текущие повторы') as HTMLInputElement).value).toBe('')
   fireEvent.change(screen.getByLabelText('Отжимания: текущие повторы'),{target:{value:'8'}})
-  next()
+  next();next()
   fireEvent.click(screen.getByLabelText('Устойчивая опора'))
-  next()
+  finishGear()
   fireEvent.click(screen.getByRole('button',{name:'Показать план'}))
   await screen.findByText(/Отжимания от опоры/)
   const payload=JSON.parse(vi.mocked(api).mock.calls.at(-1)![1]!.body as string)
@@ -173,7 +176,7 @@ it('prefills the exact saved plan and only changes checked gear, goal and availa
   expect((screen.getByLabelText('Гантели') as HTMLInputElement).checked).toBe(false)
   for (const box of screen.getAllByRole('checkbox') as HTMLInputElement[]) { if (box.checked) fireEvent.click(box) }
   fireEvent.click(screen.getByLabelText('Гиря'))
-  next()
+  finishGear()
   expect((screen.getByRole('radio',{name:'Вахта 7/7 · тренировки на межвахте'}) as HTMLInputElement).checked).toBe(true)
   expect(screen.queryByRole('radiogroup',{name:'Длительность блока'})).toBeNull()
   fireEvent.click(screen.getByRole('radio',{name:'20 мин'}))
@@ -194,7 +197,7 @@ it('uses accessible goal posters and compact time controls while keeping the ver
   fireEvent.click(screen.getByRole('radio',{name:'Набрать мышцы'}))
   next(); next()
   fireEvent.click(screen.getByRole('checkbox',{name:'Гантели'}))
-  next()
+  finishGear()
   fireEvent.click(screen.getByRole('radio',{name:'20 мин'}))
   expect(screen.queryByRole('radiogroup',{name:'Длительность блока'})).toBeNull()
   fireEvent.click(screen.getByRole('button',{name:'Показать план'}))
@@ -229,12 +232,11 @@ it('restores the original flexible gear ordering and keeps neon section numberin
   expect(document.querySelector('.intent-step-number')?.textContent).toEqual('2.')
   next()
   expect(document.querySelector('.intent-step-number')?.textContent).toEqual('3.')
-  const options = Array.from(document.querySelectorAll('.intent-gear-options'),group=>Array.from(group.querySelectorAll('input'),input=>input.getAttribute('aria-label')))
-  expect(options).toEqual([
-    ['Штанга','Стойки','Скамья','EZ-гриф','Гантели','Гиря'],
-    ['Турник','Брусья','Резиновая петля','Эспандер','Устойчивая опора'],
-  ])
+  const options = ()=>Array.from(document.querySelectorAll('.intent-gear-options'),group=>Array.from(group.querySelectorAll('input'),input=>input.getAttribute('aria-label')))
+  expect(options()).toEqual([['Штанга','Стойки','Скамья','EZ-гриф','Гантели','Гиря']])
   next()
+  expect(options()).toEqual([['Турник','Брусья','Резиновая петля','Эспандер','Устойчивая опора']])
+  finishGear()
   expect(document.querySelector('.intent-step-number')?.textContent).toEqual('4.')
 })
 
@@ -283,19 +285,21 @@ it('keeps every workout collapsed initially and offers compact exercise rows and
 it('selects machine availability separately from confirmed types and clears them when switched to none', async () => {
   vi.mocked(api).mockResolvedValue({goal_label:'Поддерживать форму',explanation:'План',cycle_weeks:8,days:[]})
   render(<TrainingIntentPreview initiallyOpen profileGoal="maintenance" onSave={vi.fn()}/>)
-  begin(); next(); next()
+  begin(); next(); next(); next(); next()
   expect(screen.queryByRole('checkbox',{name:'Жим ногами'})).toBeNull()
   fireEvent.click(screen.getByRole('radio',{name:'Много'}))
+  next()
   fireEvent.click(screen.getByRole('checkbox',{name:'Жим ногами'}))
   fireEvent.click(screen.getByRole('checkbox',{name:'Верхний блок'}))
-  next(); fireEvent.click(screen.getByRole('button',{name:'Показать план'}))
+  finishGear(); fireEvent.click(screen.getByRole('button',{name:'Показать план'}))
   await screen.findByRole('heading',{name:'Твой план'})
   expect(JSON.parse(vi.mocked(api).mock.calls.at(-1)![1]!.body as string)).toMatchObject({equipment:[],machine_access:{level:'many',types:['leg_press','lat_pulldown']}})
-  fireEvent.click(screen.getByRole('button',{name:'Изменить'})); next(); next()
+  fireEvent.click(screen.getByRole('button',{name:'Изменить'})); next(); next();next();next();next()
   expect(screen.getByRole('checkbox',{name:'Жим ногами'})).toHaveProperty('checked',true)
+  fireEvent.click(screen.getByRole('button',{name:'Назад'}))
   fireEvent.click(screen.getByRole('radio',{name:'Нет'}))
   expect(screen.queryByRole('checkbox',{name:'Жим ногами'})).toBeNull()
-  next(); fireEvent.click(screen.getByRole('button',{name:'Показать план'}))
+  finishGear(); fireEvent.click(screen.getByRole('button',{name:'Показать план'}))
   await screen.findByRole('heading',{name:'Твой план'})
   expect(JSON.parse(vi.mocked(api).mock.calls.at(-1)![1]!.body as string)).toMatchObject({equipment:[],machine_access:{level:'none',types:[]}})
 })

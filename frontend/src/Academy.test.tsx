@@ -131,8 +131,38 @@ it('shows a contextual NEX illustration within the article rather than only in i
  vi.mocked(api).mockImplementation(async(path)=>path==='/api/academy'?state:path.includes('/guides/')?guide:Promise.reject(Error(path)))
  render(<Academy {...props} entryCourse="nutrition"/>)
  await screen.findByText('Энергия нужна даже во сне.')
- expect(screen.getByRole('img',{name:/NEX сравнивает две порции ягод и орехов/})).toBeTruthy()
+ expect(screen.getByRole('img',{name:/NEX собирает простую еду/})).toBeTruthy()
  expect(screen.getByRole('img',{name:/NEX и кухонные весы/})).toBeTruthy()
- expect(screen.getByText('Если масса порций одинакова, энергетическая ценность может отличаться.')).toBeTruthy()
+ expect(screen.getByText('Доступные продукты и немного подготовки упрощают выбор еды.')).toBeTruthy()
  expect(screen.getByRole('slider',{name:/Масса порции/})).toBeTruthy()
+})
+
+it('offers a practical decision with immediate explanation and no exam or reward request',async()=>{
+ const changed=vi.fn()
+ vi.mocked(api).mockImplementation(async(path)=>path==='/api/academy'?state:path.includes('/guides/')?{...guide,sections:[{...guide.sections[0],bullets:[{title:'Проверь контекст',text:'Не делай вывод по одной цифре.'}],practice:{title:'Что выберешь?',situation:'У тебя две свободные паузы на неделе.',options:[{id:'a',text:'Распределю работу',feedback:'Это позволяет повторять нагрузку.'},{id:'b',text:'Сделаю всё сразу',feedback:'Не обязательно складывать всё в один день.'}]}}]}:Promise.reject(Error(path)))
+ render(<Academy {...props} entryCourse="nutrition" onEconomyChanged={changed}/>)
+ expect(await screen.findByText('Проверь контекст')).toBeTruthy()
+ fireEvent.click(screen.getByRole('radio',{name:'Сделаю всё сразу'}))
+ expect(screen.getByRole('status').textContent).toContain('Не обязательно складывать всё')
+ fireEvent.click(screen.getByRole('radio',{name:'Распределю работу'}))
+ expect(screen.getByRole('status').textContent).toContain('Это позволяет')
+ expect(changed).not.toHaveBeenCalled()
+ expect(vi.mocked(api).mock.calls.every(([path])=>!String(path).includes('/exams/'))).toBe(true)
+})
+
+it('resets only stale reading pixels after a layout change while keeping the selected guide and mode',async()=>{
+ const original={...guide,reading_revision:'editorial-v1'}
+ let current=original
+ vi.mocked(api).mockImplementation(async(path)=>path==='/api/academy'?state:path.includes('/guides/')?{...current,mode:path.includes('gentle')?'gentle':'standard'}:Promise.reject(Error(path)))
+ let view=render(<Academy {...props} entryCourse="nutrition"/>)
+ fireEvent.click(await screen.findByRole('button',{name:'Без подсчёта калорий'}))
+ await waitFor(()=>expect(screen.getByRole('button',{name:'Без подсчёта калорий'}).getAttribute('aria-pressed')).toBe('true'))
+ const dialog=screen.getByRole('dialog');dialog.scrollTop=450;fireEvent.scroll(dialog)
+ fireEvent.click(screen.getByRole('button',{name:'Выйти из Академии'}));view.unmount()
+ current={...original,reading_revision:'editorial-v2'}
+ view=render(<Academy {...props}/>)
+ fireEvent.click(await screen.findByRole('button',{name:/Продолжить обучение/}))
+ await screen.findByText('Энергия нужна даже во сне.')
+ expect(screen.getByRole('dialog').scrollTop).toBe(0)
+ expect(screen.getByRole('button',{name:'Без подсчёта калорий'}).getAttribute('aria-pressed')).toBe('true')
 })

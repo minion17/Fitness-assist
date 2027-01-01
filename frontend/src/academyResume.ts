@@ -1,7 +1,7 @@
 import {accountKey,accountOwner,readPrivate,writePrivate,removePrivate} from './accountCache'
 
 export type Mode='standard'|'gentle'
-export type Resume={version:string;courseId:string;mode:Mode;kind:'lesson'|'practice'|'exam'|'guide';id:string;scroll?:number}
+export type Resume={version:string;courseId:string;mode:Mode;kind:'lesson'|'practice'|'exam'|'guide';id:string;scroll?:number;readingRevision?:string}
 type DraftScope={version:string;courseId:string;mode:Mode;kind:'practice'|'review'|'exam';id:string}
 type Draft={scope:DraftScope;answers:Record<string,string>}
 type Question={id:string;options:{id:string}[]}

@@ -47,7 +47,8 @@
           "intensity": "very_light",
           "notes": "Комфортная амплитуда."
         }
-      ]
+      ],
+      "equipment": []
     },
     {
       "id": "evening",
@@ -94,7 +95,8 @@
           "intensity": "very_light",
           "notes": "Если положение удобно коленям и спине; расслабься, дыши обычно."
         }
-      ]
+      ],
+      "equipment": []
     },
     {
       "id": "warmup",
@@ -135,7 +137,8 @@
           "intensity": "light",
           "notes": "Сохраняй умеренно лёгкое усилие; не доводи до усталости."
         }
-      ]
+      ],
+      "equipment": []
     },
     {
       "id": "cooldown",
@@ -175,6 +178,140 @@
           "duration_seconds": 30,
           "intensity": "very_light",
           "notes": "Только если удобно; дыши свободно."
+        }
+      ],
+      "equipment": []
+    },
+    {
+      "id": "mobility",
+      "name": "Мобильность · всё тело",
+      "session_type": "mobility_recovery",
+      "strength_sets": false,
+      "description": "Плавно разомни голеностоп, таз и плечевой пояс. Только комфортная амплитуда, без веса и рывков.",
+      "equipment": [],
+      "duration_seconds": 300,
+      "source_url": "https://www.nhs.uk/live-well/exercise/flexibility-exercises/",
+      "steps": [
+        {
+          "exercise_source_id": "NEXTLY_EasyMarch",
+          "duration_seconds": 90,
+          "intensity": "very_light",
+          "notes": "Мягко переступай на месте."
+        },
+        {
+          "exercise_source_id": "NEXTLY_AnkleKneeWall",
+          "duration_seconds": 60,
+          "intensity": "very_light",
+          "notes": "Около 30 секунд на каждую сторону."
+        },
+        {
+          "exercise_source_id": "NEXTLY_StandingChestOpen",
+          "duration_seconds": 45,
+          "intensity": "very_light",
+          "notes": "Плавно разводи руки; поясница остаётся нейтральной."
+        },
+        {
+          "exercise_source_id": "NEXTLY_HipSwitch9090",
+          "duration_seconds": 45,
+          "intensity": "very_light",
+          "notes": "Не продавливай колени. Если положение некомфортно, пропусти."
+        },
+        {
+          "exercise_source_id": "NEXTLY_ThoracicOpenBook",
+          "duration_seconds": 60,
+          "intensity": "very_light",
+          "notes": "Около 30 секунд на каждую сторону."
+        }
+      ]
+    },
+    {
+      "id": "fitball_stretch",
+      "name": "Растяжка · фитбол",
+      "session_type": "mobility_recovery",
+      "strength_sets": false,
+      "description": "Мягкие движения с устойчивым фитболом: лёгкие повороты корпуса стоя, грудь и спина. Подходит только тем, кому удобно работать с мячом.",
+      "equipment": [
+        "Фитбол"
+      ],
+      "duration_seconds": 240,
+      "source_url": "https://www.nhs.uk/live-well/exercise/flexibility-exercises/",
+      "steps": [
+        {
+          "exercise_source_id": "NEXTLY_EasyMarch",
+          "duration_seconds": 120,
+          "intensity": "very_light",
+          "notes": "Начни с очень спокойной ходьбы.",
+          "technique_override": "Встань устойчиво на нескользкой поверхности. Мягко переступай, при необходимости держись за устойчивую опору."
+        },
+        {
+          "exercise_source_id": "Torso_Rotation",
+          "duration_seconds": 40,
+          "intensity": "very_light",
+          "notes": "Без веса и рывков. Не вращайся через боль.",
+          "technique_override": "Держи лёгкий фитбол обеими руками перед грудью. Ноги стоят устойчиво. Мягко поворачивай верх корпуса в пределах комфортной амплитуды, чередуя стороны."
+        },
+        {
+          "exercise_source_id": "Chest_Stretch_on_Stability_Ball",
+          "duration_seconds": 40,
+          "intensity": "very_light",
+          "notes": "До 20 секунд на сторону. Пропусти при дискомфорте плеча или колена.",
+          "technique_override": "Зафиксируй мяч у стены на нескользкой поверхности. Опираясь на колени и устойчивую руку, положи предплечье другой руки на мяч. Слегка отведи таз назад до мягкого натяжения груди. Без давления, затем поменяй сторону."
+        },
+        {
+          "exercise_source_id": "Hug_A_Ball",
+          "duration_seconds": 40,
+          "intensity": "very_light",
+          "notes": "Только устойчивое сидячее положение. Не тяни себя к мячу.",
+          "technique_override": "Сядь на коврик, согни колени и расположи мяч перед собой так, чтобы он не укатывался. Мягко обхвати мяч, сохраняя устойчивость. Расслабь плечи и дыши свободно."
+        }
+      ]
+    },
+    {
+      "id": "foam_roller",
+      "name": "Самомассаж · ролик",
+      "session_type": "mobility_recovery",
+      "strength_sets": false,
+      "description": "Мягкий массаж мышц ног и ягодиц. Не катай ролик по позвоночнику, костям или суставам. Без сильного давления и боли; по желанию пропускай движения.",
+      "equipment": [
+        "Ролик"
+      ],
+      "duration_seconds": 240,
+      "source_url": "https://www.acefitness.org/resources/everyone/blog/5624/foam-rolling-101/",
+      "steps": [
+        {
+          "exercise_source_id": "NEXTLY_EasyMarch",
+          "duration_seconds": 120,
+          "intensity": "very_light",
+          "notes": "Сначала слегка разогрейся.",
+          "technique_override": "Медленно шагай на месте, не увеличивая нагрузку через дискомфорт."
+        },
+        {
+          "exercise_source_id": "Calves-SMR",
+          "duration_seconds": 30,
+          "intensity": "very_light",
+          "notes": "До 15 секунд на ногу; давление уменьшай опорной ногой.",
+          "technique_override": "Сядь на коврик и положи валик под мягкую часть икры одной ноги. Вторую ногу оставь на полу, опирайся на руки. Мягко прокатай небольшой участок мышцы, не доходя до колена или ахиллова сухожилия. Поменяй ногу."
+        },
+        {
+          "exercise_source_id": "Hamstring-SMR",
+          "duration_seconds": 30,
+          "intensity": "very_light",
+          "notes": "До 15 секунд на ногу; не катай подколенную область.",
+          "technique_override": "Сядь, поставь руки и вторую стопу на пол. Расположи валик под мягкой частью задней поверхности бедра. Плавно перекатывай небольшой участок, не доходя до сустава, затем поменяй сторону."
+        },
+        {
+          "exercise_source_id": "Quadriceps-SMR",
+          "duration_seconds": 30,
+          "intensity": "very_light",
+          "notes": "До 15 секунд на ногу; не опирайся всем весом.",
+          "technique_override": "На коврике обопрись на предплечья и вторую ногу. Размести мягкий валик под передней поверхностью бедра. Прокатай небольшую область между тазом и коленом. Не дави на сустав."
+        },
+        {
+          "exercise_source_id": "Piriformis-SMR",
+          "duration_seconds": 30,
+          "intensity": "very_light",
+          "notes": "До 15 секунд на сторону; не скрещивай ноги через дискомфорт.",
+          "technique_override": "Сядь на мягкий валик, обе стопы и руки на полу для устойчивости. Слегка перенеси вес на одну ягодицу, без давления на крестец. Медленно перемести валик по мягкой ткани, затем поменяй сторону."
         }
       ]
     }

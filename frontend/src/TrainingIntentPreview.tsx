@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent, type CSSProperties } from 'react'
 import { api, postJson } from './telegram'
 import { ProOffer, useProAccess } from './ProAccess'
 import TrainingProIntro from './TrainingProIntro'
@@ -14,6 +14,10 @@ import { MACHINE_LEVELS, MACHINES } from './trainingMachines'
 import { getExerciseGuideImage } from './KettlebellExercise'
 
 import { BlockCalendar, ROLE_LABELS, type CalendarDose } from './TrainingCalendarVolume'
+import {PlanSchedule,estimatedCalendarWeeks,plannedMinutesRange,plannedSessionPhrase} from './TrainingPlanVisual'
+import {plural} from './plural'
+import {storedAccent,ACCENTS} from './theme'
+import './personalPlanVisual.css'
 const GEAR: [string, string[]][] = [
   ['Штанга', ['Штанга']], ['Стойки', ['Стойки']], ['Скамья', ['Скамья']], ['EZ-гриф', ['EZ-гриф']],
   ['Гантели', ['Гантели', 'Гантель']], ['Гиря', ['Гиря', 'Гири']],
@@ -110,6 +114,7 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
   const gate=useProAccess(canChange)
   const [view,setView] = useState<'summary'|'intro'|'edit'|'preview'>(startEditing && canChange ? proGated && !accessConfirmed ? 'intro' : 'edit' : 'summary')
   const [question,setQuestion] = useState(0)
+  const [inventoryStep,setInventoryStep] = useState<'weights'|'accessories'|'machines'|'machineTypes'|'increments'>('weights')
   const [pathSlide,setPathSlide] = useState(0)
   const [committed,setCommitted] = useState(false)
   const [goal, setGoal] = useState(originalGoal)
@@ -131,6 +136,11 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
   const [minutes,setMinutes]=useState(originalMinutes)
   const [gear, setGear] = useState<string[]>(originalGear)
   const [machineAccess,setMachineAccess] = useState<MachineAccess>(originalMachine)
+  const increments=([['dumbbell','Гантели',gear.includes('Гантели')],['kettlebell','Гири',gear.includes('Гиря')],['machine','Тренажёры',machineAccess.types.length>0],['added_weight','Дополнительное отягощение',gear.includes('Турник')||gear.includes('Брусья')]] as const).filter(x=>x[2])
+  const inventorySteps: (typeof inventoryStep)[] = ['weights','accessories','machines',...(machineAccess.level!=='none'?['machineTypes' as const]:[]),...(gear.includes('Штанга')||increments.length?['increments' as const]:[])]
+  const inventoryIndex=inventorySteps.indexOf(inventoryStep)
+  const selectedRotation=mode==='2_2'?2:mode==='weekly'?weekdays.length:mode==='profile'?(profileTrainingDays?.length||profileSessions||3):sessions
+  const durationWeeks=estimatedCalendarWeeks(weeks,schedule,selectedRotation)
   const savedAnswers = useRef({goal:originalGoal,intake:originalIntake,mode:originalMode as TrainingSchedule['kind']|'profile',anchor:originalAnchor,
     sessions:originalSessions,weekdays:originalWeekdays,step:originalStep,weeks:initialRequest?.cycle_weeks??8,equipmentSteps:initialRequest?.equipment_steps??{},minutes:originalMinutes,gear:originalGear,machineAccess:originalMachine})
   const [result, setResult] = useState<Preview | null>(null)
@@ -140,20 +150,25 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
     if (!navigated.current) { navigated.current = true; return }
     pageRef.current?.scrollIntoView?.({block:'start', behavior:'auto'})
     pageRef.current?.querySelector<HTMLElement>('[data-view-heading]')?.focus({preventScroll:true})
-  }, [view,question])
+  }, [view,question,inventoryStep])
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
   const clear = () => { setResult(null); setError('') }
-  const begin = () => { clear();setQuestion(0);setView('edit') }
-  const edit = () => { if(!canChange)return; clear();setQuestion(0);if(proGated)void gate.check(begin);else begin() }
+  const begin = () => { clear();setQuestion(0);setInventoryStep('weights');setView('edit') }
+  const edit = () => { if(!canChange)return; clear();setQuestion(0);setInventoryStep('weights');if(proGated)void gate.check(begin);else begin() }
   function discard() {
     const saved=savedAnswers.current
     setGoal(saved.goal);setIntake(saved.intake);setMode(saved.mode);setAnchor(saved.anchor);
     setSessions(saved.sessions);setWeekdays(saved.weekdays);setStep(saved.step);setWeeks(saved.weeks);setEquipmentSteps(saved.equipmentSteps);setMinutes(saved.minutes);setGear(saved.gear);setMachineAccess(saved.machineAccess)
-    clear();setQuestion(0);setView('summary')
+    clear();setQuestion(0);setInventoryStep('weights');setView('summary')
   }
-  const previous = () => { clear();setQuestion(q=>Math.max(0,q-1)) }
+  const previous = () => {
+    clear()
+    if(question===2&&inventoryIndex>0){setInventoryStep(inventorySteps[inventoryIndex-1]);return}
+    if(question===3)setInventoryStep(inventorySteps[inventorySteps.length-1])
+    setQuestion(q=>Math.max(0,q-1))
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -161,7 +176,8 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
     clear()
     const problem = question===1 || question===3 ? checkTrainingFocus(intake) : null
     if (problem) { setError(problem); return }
-    if (question<3) { setQuestion(q=>q+1); return }
+    if(question===2&&inventoryIndex<inventorySteps.length-1){setInventoryStep(inventorySteps[inventoryIndex+1]);return}
+    if (question<3) { if(question===1)setInventoryStep('weights');setQuestion(q=>q+1); return }
     if ((rotating && !anchor) || (mode === 'weekly' && (weekdays.length < 2 || weekdays.length > 4))) {
       setError('Укажи первый выходной или от 2 до 4 дней недели'); return
     }
@@ -227,7 +243,7 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
     {label:'График',icon:'list' as const,known:mode!=='profile'||!!profileTrainingDays?.length||!!profileSessions},
     {label:'Длительность',icon:'clock' as const,known:!!(minutes||profileMinutes)},
   ]
-  const ambiguousGear = !initialRequest && (profileEquipment ?? []).filter(k=>k==='band'||k==='pullup_bar').map(k=>PROFILE_GEAR_LABELS[k])
+  const ambiguousGear = initialRequest ? [] : (profileEquipment ?? []).filter(k=>k==='band'||k==='pullup_bar').map(k=>PROFILE_GEAR_LABELS[k])
 
   if(view==='summary'&&gate.offer)return <><NextlyPro canEdit={canChange} onBack={gate.close} backLabel="Назад к цели" onContinue={edit}/>{gate.error&&<p className="error" role="alert">{gate.error}</p>}</>
   if(view==='intro')return <><TrainingProIntro onBack={()=>setView('summary')} onStart={()=>void gate.check(begin)} checking={gate.checking} error={gate.error}/><ProOffer gate={gate} canEdit={canChange} feature="training"/></>
@@ -276,11 +292,13 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
         {question===1 && <section className="intent-section intent-focus">
           <TrainingFocusFields value={intake} onChange={next => { setIntake(next); clear() }} />
         </section>}
-        {question===2 && <section className="intent-section">
-          {ambiguousGear && ambiguousGear.length>0 && <p className="intent-hint">В анкете было указано: {ambiguousGear.join(", ")}. Уточни, что именно доступно.</p>}
-          <div className="intent-equipment">
-            {GEAR_GROUPS.map(group=><div key={group.name} className="intent-gear-group" role="group" aria-label={group.name}>
-              <h3><Icon name={group.icon} size={19}/>{group.name}</h3>
+        {question===2 && <section className="intent-section intent-inventory" aria-label="Уточнение инвентаря">
+          <div className="inventory-step-progress" aria-label={`Инвентарь: часть ${inventoryIndex+1} из ${inventorySteps.length}`}><span>Часть {inventoryIndex+1} из {inventorySteps.length}</span><div aria-hidden="true">{inventorySteps.map((id,i)=><i key={id} className={i<=inventoryIndex?'is-active':''}/>)}</div></div>
+          {ambiguousGear.length>0 && inventoryStep==='accessories' && <p className="intent-hint">В анкете было указано: {ambiguousGear.join(", ")}. Уточни, что именно доступно.</p>}
+          {(inventoryStep==='weights'||inventoryStep==='accessories')&&<div className="intent-equipment">
+            {GEAR_GROUPS.filter((_,i)=>i===(inventoryStep==='weights'?0:1)).map(group=><div key={group.name} className="intent-gear-group" role="group" aria-label={group.name}>
+              <h3><Icon name={group.icon} size={23}/>{group.name}</h3>
+              <p className="intent-inventory-note">{inventoryStep==='weights'?'Что есть там, где ты тренируешься?':'Отметь доступные опоры и аксессуары.'} Можно ничего не выбирать.</p>
               <div className="intent-gear-options">{group.items.map(([label])=><label key={label} className="intent-choice intent-gear-option">
                 <input type="checkbox" aria-label={label} checked={gear.includes(label)} onChange={e=>{
                   const checked=e.target.checked
@@ -289,24 +307,27 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
                 }}/><span>{label}</span><i aria-hidden="true">{gear.includes(label)&&<Icon name="tick" size={13}/>}</i>
               </label>)}</div>
             </div>)}
-            <div className="intent-gear-group intent-machine-group" role="group" aria-label="Тренажёры">
-              <h3><Icon name="settings" size={19}/>Тренажёры</h3>
+          </div>}
+          {inventoryStep==='machines'&&<div className="intent-gear-group intent-machine-group" role="group" aria-label="Тренажёры">
+              <h3><Icon name="settings" size={23}/>Тренажёры</h3>
+              <p className="intent-inventory-note">Сколько тренажёров доступно? На следующем экране уточнишь виды, если они есть.</p>
               {legacyMachine && !committed && <p className="intent-hint">Ранее были указаны тренажёры. Уточни доступные типы.</p>}
               <div className="intent-machine-levels" role="radiogroup" aria-label="Количество тренажёров">{MACHINE_LEVELS.map(([id,label])=><label key={id} className="intent-choice intent-gear-option">
                 <input type="radio" aria-label={label} name={uid+'-machine-level'} checked={machineAccess.level===id} onChange={()=>{setMachineAccess(prev=>({level:id,types:id==='none'?[]:prev.types}));clear()}}/><span>{label}</span><i aria-hidden="true">{machineAccess.level===id&&<Icon name="tick" size={13}/>}</i>
               </label>)}</div>
-              {machineAccess.level!=='none' && <div className="intent-machine-types"><p className="intent-field-caption">Какие есть в зале?</p><div className="intent-gear-options">{MACHINES.map(([id,label])=><label key={id} className="intent-choice intent-gear-option">
-                <input type="checkbox" aria-label={label} checked={machineAccess.types.includes(id)} onChange={e=>{const checked=e.target.checked;setMachineAccess(prev=>({...prev,types:checked?[...prev.types,id]:prev.types.filter(t=>t!==id)}));clear()}}/><span>{label}</span><i aria-hidden="true">{machineAccess.types.includes(id)&&<Icon name="tick" size={13}/>}</i>
-              </label>)}</div><p className="intent-hint">Отметь только доступные. Не знаешь — пропусти, упражнения на неподтверждённых тренажёрах не попадут в план.</p></div>}
-            </div>
-          </div>
-          {gear.includes('Штанга') && <label className="intent-field">Минимальный шаг общего веса штанги
-            <select value={step} onChange={e => { setStep(e.target.value); clear() }}>
-              <option value="">Не знаю / без автоматического подбора веса</option>
-              {[0.5, 1, 2, 2.5, 5].map(n => <option key={n} value={n}>{n} кг</option>)}
-            </select>
-          </label>}
-          {(gear.includes('Гантели')||gear.includes('Гиря')||gear.includes('Турник')||gear.includes('Брусья')||machineAccess.types.length>0)&&<details className="intent-field"><summary>Шаг увеличения нагрузки (необязательно)</summary><p className="sub">Укажи только реально доступный шаг веса. Для разных тренажёров оставь пустым, если шаг отличается.</p>{([['dumbbell','Гантели',gear.includes('Гантели')],['kettlebell','Гири',gear.includes('Гиря')],['machine','Тренажёры',machineAccess.types.length>0],['added_weight','Дополнительное отягощение',gear.includes('Турник')||gear.includes('Брусья')]] as const).filter(x=>x[2]).map(([key,label])=><label className="intent-field" key={key}>{label}<select value={equipmentSteps[key]??''} onChange={e=>{setEquipmentSteps(prev=>({...prev,[key]:e.target.value?Number(e.target.value):undefined}));clear()}}><option value="">Не знаю</option>{[0.5,1,1.25,2,2.5,5].map(n=><option key={n} value={n}>{n} кг</option>)}</select></label>)}</details>}
+          </div>}
+          {inventoryStep==='machineTypes'&&<div className="intent-gear-group intent-machine-types"><h3><Icon name="settings" size={23}/>Какие есть в зале?</h3><p className="intent-inventory-note">Отметь только доступные типы. Не знаешь — пропусти, неподтверждённые тренажёры не попадут в план.</p><div className="intent-gear-options">{MACHINES.map(([id,label])=><label key={id} className="intent-choice intent-gear-option">
+              <input type="checkbox" aria-label={label} checked={machineAccess.types.includes(id)} onChange={e=>{const checked=e.target.checked;setMachineAccess(prev=>({...prev,types:checked?[...prev.types,id]:prev.types.filter(t=>t!==id)}));clear()}}/><span>{label}</span><i aria-hidden="true">{machineAccess.types.includes(id)&&<Icon name="tick" size={13}/>}</i>
+          </label>)}</div></div>}
+          {inventoryStep==='increments'&&<div className="intent-gear-group inventory-increments"><h3><Icon name="progress" size={23}/>Шаг увеличения веса</h3><p className="intent-inventory-note">Необязательно. Укажи только реально доступную прибавку. Для разных тренажёров оставь пустым, если шаг отличается.</p>
+            {gear.includes('Штанга') && <label className="intent-field">Минимальный шаг общего веса штанги
+              <select value={step} onChange={e => { setStep(e.target.value); clear() }}>
+                <option value="">Не знаю / без автоматического подбора веса</option>
+                {[0.5, 1, 2, 2.5, 5].map(n => <option key={n} value={n}>{n} кг</option>)}
+              </select>
+            </label>}
+            {increments.map(([key,label])=><label className="intent-field" key={key}>{label}<select value={equipmentSteps[key]??''} onChange={e=>{setEquipmentSteps(prev=>({...prev,[key]:e.target.value?Number(e.target.value):undefined}));clear()}}><option value="">Не знаю</option>{[0.5,1,1.25,2,2.5,5].map(n=><option key={n} value={n}>{n} кг</option>)}</select></label>)}
+          </div>}
         </section>}
         {question===3 && <section className="intent-section">
           <div className="intent-rhythm">
@@ -330,8 +351,8 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
               <input type="checkbox" aria-label={day} checked={weekdays.includes(i)} onChange={e=>{setWeekdays(prev=>e.target.checked?[...prev,i].sort((a,b)=>a-b):prev.filter(x=>x!==i));clear()}}/><span>{day}</span><i aria-hidden="true"><Icon name="tick" size={15}/></i></label>)}</div>
             <p className="intent-hint">2–4 дня, с временем на восстановление.</p>
           </div>}
-          <div className="intent-field intent-meter"><div className="intent-meter-head"><span>Длина блока</span><strong>{weeks}<small> кругов</small></strong></div>
-            <div className="intent-scale intent-scale-three" role="radiogroup" aria-label="Длина тренировочного блока">{([4,8,12] as const).map(n=><label className="intent-choice intent-tick" key={n}><input type="radio" name={uid+'-rounds'} aria-label={`${n} кругов`} checked={weeks===n} onChange={()=>{setWeeks(n);clear()}}/><span>{n}</span></label>)}</div><p className="intent-hint">Круг — все занятия по плану. Это не обязательно одна календарная неделя.</p></div>
+          <div className="intent-field intent-meter"><div className="intent-meter-head"><span>Повторить программу</span><strong>{weeks}<small> раз</small></strong></div>
+            <div className="intent-scale intent-scale-three" role="radiogroup" aria-label="Сколько раз пройти программу">{([4,8,12] as const).map(n=><label className="intent-choice intent-tick" key={n}><input type="radio" name={uid+'-rounds'} aria-label={`${n} ${plural(n,"повторение","повторения","повторений")} плана`} checked={weeks===n} onChange={()=>{setWeeks(n);clear()}}/><span>{n}</span></label>)}</div><div className="intent-rotation-note">{selectedRotation>=2&&selectedRotation<=4?<><strong>{plannedSessionPhrase(weeks*selectedRotation)}</strong><p>Один полный проход — все {selectedRotation} {plural(selectedRotation,"тренировка","тренировки","тренировок")} программы. Пропущенные занятия не засчитываются.</p>{durationWeeks&&<p>По выбранному графику — около {durationWeeks} календарных недель. Это ориентир до пересмотра программы, не срок достижения цели.</p>}</>:<p>Сначала выбери 2–4 тренировочных дня, чтобы рассчитать число занятий.</p>}</div></div>
           <div className="intent-field intent-meter">
             <div className="intent-meter-head"><span>Время на тренировку</span><strong>{minutes||profileMinutes||45}<small> мин</small></strong></div>
             <div className="intent-scale intent-time" role="radiogroup" aria-label="Время на тренировку">
@@ -354,17 +375,20 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
         <h1 tabIndex={-1} data-view-heading>Твой план</h1>
         <p className="sub">План начнёт действовать после подтверждения.</p>
       </header>
-      <section className="intent-plan-poster" aria-label="Постер программы"><div className="intent-plan-art" aria-hidden="true"><img src={trainingGoalPhoto(goal,profileSex)} alt=""/></div><div className="intent-result-head"><div className="intent-result-copy"><small>ПЕРСОНАЛЬНАЯ ПРОГРАММА</small><h3>{result.goal_label}</h3><p>{result.days.length} {result.days.length===1?"тренировка":result.days.length<5?"тренировки":"тренировок"} в программе</p></div></div>
+      <section className="intent-plan-poster" aria-label="Постер программы"><div className="intent-plan-intro" style={{"--plan-photo-accent":ACCENTS.includes(storedAccent())?storedAccent():ACCENTS[0]} as CSSProperties}><div className="intent-plan-art" aria-hidden="true"><img src={trainingGoalPhoto(goal,profileSex)} alt=""/></div><div className="intent-result-head"><div className="intent-result-copy"><small>ПЕРСОНАЛЬНАЯ ПРОГРАММА</small><h3>{result.goal_label}</h3><p>{result.days.length} {result.days.length===1?"тренировка":result.days.length<5?"тренировки":"тренировок"} в программе</p></div></div>
       <div className="intent-result-metrics">
         <div><b>{result.days.length}</b><small>разных тренировок</small></div><div><b>{result.cycle_weeks * result.days.length}</b><small>занятий до пересмотра</small></div>
-        <div><b>{result.days.length ? Math.round(result.days.reduce((n,d)=>n+d.estimated_minutes,0)/result.days.length) : '—'}</b><small>мин в среднем</small></div>
+        <div><b>{plannedMinutesRange(result.days)}</b><small>мин на занятие<br/>плановая оценка</small></div>
       </div>
-      {result.quality && <div className="training-intent-quality">
-        <p className="sub">Состав, инвентарь и время проверены.{!!result.quality.repairs && ` Убрано дублирующих позиций: ${result.quality.repairs}.`}</p>
+      </div>
+      <PlanSchedule schedule={result.schedule} dates={result.schedule_dates}/>
+      {result.schedule&&<p className="plan-estimate-note">График — ориентир, не срок достижения цели. Пропуск не закрывает тренировку.</p>}
+      {result.quality && <div className="training-intent-quality plan-quality-block">
+        <h3 className="plan-visual-title">Что учтено <em>в программе</em></h3><div className="plan-quality-check"><Icon name="tick" size={20}/><span>Цель, инвентарь и время проверены при расчёте.{!!result.quality.repairs && ` Убрано дублирующих позиций: ${result.quality.repairs}.`}</span></div>
         {result.quality.limitations.length > 0 && <><b>Ограничения плана</b><ul>
           {result.quality.limitations.map((issue,index)=><li key={issue.code+index}>{issue.message}</li>)}
         </ul></>}
-        {result.quality.calibration_exercises > 0 && <p className="sub">Калибровка нагрузки: {result.quality.calibration_exercises} упражнений.</p>}
+        {result.quality.calibration_exercises > 0 && <p className="plan-quality-check"><Icon name="dumbbell" size={20}/><span>Калибровка нагрузки: {result.quality.calibration_exercises} упражнений — подобрать удобный стартовый вес.</span></p>}
         <details className="intent-plan-explanation"><summary>Как построен план</summary>
           <p className="sub">{result.explanation} Всего занятий по плану: {result.cycle_weeks * result.days.length}. После них можно пересмотреть цель и нагрузку. Пропуск не закрывает тренировку.</p>
           {result.quality.calibration_exercises > 0 && <p className="sub">На первом занятии подбери комфортный вес или помощь, запиши выполненные повторы и усилие.</p>}
@@ -375,10 +399,11 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
         </details>
       </div>}
       {!result.quality && <details className="training-intent-quality intent-plan-explanation"><summary>Как построен план</summary><p className="sub">{result.explanation} Всего занятий по плану: {result.cycle_weeks * result.days.length}. После них можно пересмотреть цель и нагрузку. Пропуск не закрывает тренировку.</p></details>}
-      {result.schedule_dates?.length ? <p className="sub">Ближайшие занятия: {result.schedule_dates.map(formatTrainingDate).join(' · ')}.</p> : null}
-      {!!result.phase_plan?.length&&<details className="intent-plan-explanation"><summary>Фазы тренировочного блока</summary>{result.phase_plan.map(x=><div key={x.from_round} className="row"><div className="row-main"><b>{x.label} · круг {x.from_round}{x.to_round!==x.from_round?`–${x.to_round}`:''}</b><p className="sub">{x.description}</p></div></div>)}<p className="sub">Рабочая фаза показана ниже. Вход и облегчённые круги уменьшают число подходов; силовая практика может изменить диапазон повторов. Веса зависят от фактических результатов.</p></details>}
+      {!result.schedule&&result.schedule_dates?.length ? <p className="sub">Ближайшие занятия: {result.schedule_dates.map(formatTrainingDate).join(' · ')}.</p> : null}
+      {!!result.phase_plan?.length&&<details className="intent-plan-explanation"><summary>Фазы тренировочного блока</summary>{result.phase_plan.map(x=><div key={x.from_round} className="row"><div className="row-main"><b>{x.label} · проход {x.from_round}{x.to_round!==x.from_round?`–${x.to_round}`:''}</b><p className="sub">{x.description}</p></div></div>)}<p className="sub">Рабочая фаза показана ниже. Вход и облегчённые проходы уменьшают число подходов; силовая практика может изменить диапазон повторов. Веса зависят от фактических результатов.</p></details>}
+      <h3 className="plan-visual-title plan-days-heading">Тренировки <em>программы</em></h3>
       {result.days.map((d, index) => <details className="intent-session" key={index}>
-        <summary>{d.name} · ~{d.estimated_minutes} мин</summary>
+        <summary><span className="plan-session-name">{d.name} · ~{d.estimated_minutes} мин</span><span className="plan-session-meta">{d.exercises.length} {plural(d.exercises.length,"упражнение","упражнения","упражнений")}</span><i aria-hidden="true">⌄</i></summary>
         <ul className="intent-exercise-list">{d.exercises.map((i,index) =>
           <li key={i.exercise_id}>
             <ExercisePreviewThumb name={i.name} index={index}/>

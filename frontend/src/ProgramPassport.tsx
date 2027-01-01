@@ -2,7 +2,7 @@ import {useEffect,useState} from 'react'
 import {plural} from './plural'
 import { Icon } from './icons'
 import { repsLabel } from './reps'
-import { formatTrainingDate, scheduleLabel, type Program, type ProgramDay } from './types'
+import { type Program, type ProgramDay } from './types'
 import { GOAL_POSTERS } from './trainingGoals'
 import { GOALS as PROFILE_GOALS, type Goal } from './profile'
 import { PRIORITIES } from './TrainingFocusFields'
@@ -10,6 +10,8 @@ import { machineAccessLabel } from './trainingMachines'
 import { getExerciseGuideImage } from './KettlebellExercise'
 import {api} from './telegram'
 import {BlockCalendar,type CalendarDose} from './TrainingCalendarVolume'
+import {PlanSchedule,plannedMinutesRange} from './TrainingPlanVisual'
+import './personalPlanVisual.css'
 
 function DayDetails({day,status,showStart}:{day:ProgramDay;status?:string;showStart:boolean}) {
   const [expanded,setExpanded]=useState(false)
@@ -51,26 +53,26 @@ export default function ProgramPassport({program,title,onSchedule,onGoal,goalBus
   const roles:Record<string,string>={knee:'Ноги · колено',hip:'Задняя цепь',press:'Горизонтальный жим',row:'Горизонтальная тяга',vertical_pull:'Вертикальная тяга',vertical_press:'Жим вверх',hamstrings:'Задняя поверхность бедра',core:'Корпус',glutes:'Ягодицы',biceps:'Бицепс',triceps:'Трицепс',calves:'Голень'}
   return <div className="program-passport" aria-label="Паспорт программы">
     <section className="passport-hero"><span className="program-kicker">NEXTLY / ТВОЯ ПРОГРАММА</span><h2>{title.replace(/^Мой план · /,'')}</h2>
-      <div className="passport-metrics"><div><strong>{count}</strong><small>{plural(count,'тренировка','тренировки','тренировок')} в круге</small></div>{numberRounds>0&&<div><strong>{numberRounds}</strong><small>кругов до пересмотра</small></div>}{numberRounds>0&&<div><strong>{count*numberRounds}</strong><small>занятий в блоке</small></div>}</div>
+      <div className="passport-metrics"><div><strong>{count}</strong><small>разных тренировок</small></div>{numberRounds>0&&<div><strong>{prescribedTotal}</strong><small>занятий до пересмотра</small></div>}<div><strong>{plannedMinutesRange(program.days)}</strong><small>мин на занятие<br/>плановая оценка</small></div></div>
+      {cycle&&numberRounds>0&&prescribedTotal>0&&<div className="passport-progress plan-session-progress"><p>По плану выполнено: <b>{doneSessions} из {prescribedTotal} · {Math.round(doneSessions/prescribedTotal*100)}%</b></p><div role="progressbar" aria-label="Выполненные занятия программы" aria-valuemin={0} aria-valuemax={prescribedTotal} aria-valuenow={doneSessions}><i style={{width:`${Math.min(100,doneSessions/prescribedTotal*100)}%`}}/></div><span>{completed} из {numberRounds} полных проходов программы</span></div>}
     </section>
     <section className="passport-section"><h3 className="program-section-title">1. <em>Цель</em></h3>{goal?<p className="passport-goal">{goal}</p>:onGoal?<div className="passport-goal-entry"><p>Поставь личную цель, и NEX подберёт программу под тебя.</p><button className="btn passport-goal-cta" disabled={goalBusy} onClick={onGoal}><Icon name="target" size={19}/><span>Задать цель</span><small>PRO</small><span aria-hidden="true">→</span></button>{goalError&&<p role="alert" className="error">{goalError}</p>}</div>:<p className="sub">Для этой программы отдельная цель не указана.</p>}{priority&&<p className="passport-focus"><Icon name="target"/>{priority}</p>}{target&&<p className="passport-focus">{targetExercise??'Целевое упражнение'}: {target.weight_kg>0?`${target.weight_kg} кг × `:''}{target.reps} повт.{target.reached?' · цель достигнута':''}</p>}
-      {request&&<p className="sub">Инвентарь: {equipment||'без инвентаря'}{program.training_context?.session_minutes?` · ${program.training_context.session_minutes} мин на занятие`:''}.</p>}
+      {request&&<div className="passport-equipment"><Icon name="dumbbell" size={21}/><span><b>Инвентарь</b><small>{equipment||'Без инвентаря'}{program.training_context?.session_minutes?` · до ${program.training_context.session_minutes} мин на занятие`:''}</small></span></div>}
     </section>
-    <section className="passport-section"><h3 className="program-section-title">2. <em>Почему такая программа</em></h3>{program.description?<p>{program.description}</p>:<p className="sub">Обоснование для этой программы не сохранено.</p>}
+    <section className="passport-section"><h3 className="program-section-title">2. <em>Как программа работает</em></h3>{program.description?<details className="passport-volume passport-explanation"><summary>Почему такая программа <span aria-hidden="true">⌄</span></summary><p>{program.description}</p></details>:<p className="sub">Обоснование для этой программы не сохранено.</p>}
       {program.training_context?.origin==='verified_preview'&&<p className="sub">Состав проверен при сохранении по цели, инвентарю и времени. Рабочие веса уточняются по журналу; результат не гарантирован к определённому сроку.</p>}
       {program.training_context?.origin==='verified_review'&&<p className="sub">Блок сформирован на основе записанных подходов предыдущего блока.</p>}
       {program.training_context?.origin==='legacy_unverified'&&<p className="sub">План прежней версии. Пересобери его для новой проверки.</p>}
-      {volume.length>0&&<details className="passport-volume"><summary>{program.phase_prescriptions?.length?'Нагрузка в рабочей фазе':'Нагрузка за круг'} <span aria-hidden="true">⌄</span></summary><dl>{volume.map(([role,sets])=><div key={role}><dt>{roles[role]??role}</dt><dd>{sets} {plural(sets,'подход','подхода','подходов')}</dd></div>)}</dl></details>}
+      {volume.length>0&&<details className="passport-volume"><summary>{program.phase_prescriptions?.length?'Нагрузка в рабочей фазе':'Нагрузка за полный проход'} <span aria-hidden="true">⌄</span></summary><dl>{volume.map(([role,sets])=><div key={role}><dt>{roles[role]??role}</dt><dd>{sets} {plural(sets,'подход','подхода','подходов')}</dd></div>)}</dl></details>}
       <SavedCalendar program={program}/>
       {!!program.training_context?.quality?.limitations.length&&<div className="passport-limits"><b>Ограничения</b><ul>{program.training_context.quality.limitations.map((x,i)=><li key={x.code+i}>{x.message}</li>)}</ul></div>}
     </section>
-    <section className="passport-section"><h3 className="program-section-title">3. <em>{numberRounds?'Циклы и тренировки':'Тренировки программы'}</em></h3>
-      {program.schedule&&<div className="passport-schedule"><div><b>{scheduleLabel(program.schedule.kind)}</b>{program.schedule.next_date&&<small>Следующее занятие {formatTrainingDate(program.schedule.next_date)}</small>}</div>{onSchedule&&<button type="button" className="link" onClick={onSchedule}>Изменить график</button>}</div>}
-      {numberRounds>0 ? <><p className="sub">Один круг — все тренировки программы. Следующий круг начинается после их выполнения; при сменном графике он может длиться не одну неделю. Вес корректируется по записанным результатам.</p>
+    <section className="passport-section"><h3 className="program-section-title">3. <em>{numberRounds?'Этапы и тренировки':'Тренировки программы'}</em></h3>
+      {program.schedule&&<><PlanSchedule schedule={program.schedule} dates={program.schedule.next_date?[program.schedule.next_date]:undefined} remaining/>{onSchedule&&<button type="button" className="link passport-schedule-edit" onClick={onSchedule}>Изменить график</button>}</>}
+      {numberRounds>0 ? <><p className="sub">Один полный проход программы — все {count} {plural(count,"тренировка","тренировки","тренировок")} по порядку. Повтори программу {numberRounds} раз, затем пересмотрим план. При сменном графике это может занять больше недель. Вес уточняется по журналу.</p>
         {!!(cycle?.partial_sessions||cycle?.substituted_sessions)&&<p className="sub">{cycle?.partial_sessions?`Частично выполненных тренировок: ${cycle.partial_sessions}. `:''}{cycle?.substituted_sessions?`Тренировок с заменой: ${cycle.substituted_sessions}. `:''}Они сохранены в дневнике, но не засчитаны как полное выполнение исходного плана.</p>}
-        {cycle&&<div className="passport-progress"><p className="sub">Выполнено назначений: {doneSessions} из {prescribedTotal} · {prescribedTotal?Math.round(doneSessions/prescribedTotal*100):0}%</p><b>{completed} из {numberRounds}</b><span>кругов завершено</span><div role="progressbar" aria-label="Завершённые круги" aria-valuemin={0} aria-valuemax={numberRounds} aria-valuenow={completed}><i style={{width:`${Math.min(100,completed/numberRounds*100)}%`}}/></div></div>}
         <div className="passport-rounds">{Array.from({length:numberRounds},(_,i)=>{const n=i+1;const done=n<=completed;const current=!!cycle&&n===completed+1;const phase=program.phase_prescriptions?.find(x=>x.from_round<=n&&x.to_round>=n);return <details key={n} className={'passport-round'+(current?' is-current':'')} open={current || !cycle&&n===1}>
-          <summary aria-label={`Круг ${n}`}><b aria-hidden="true">{`${n}.`}</b><div><strong>{phase?.label??'Круг'}</strong><small>{done?'Завершён':current?'Текущий':`${count} ${plural(count,'тренировка','тренировки','тренировок')} · впереди`}</small></div><span className="passport-chevron" aria-hidden="true">⌄</span></summary>
+          <summary aria-label={`Проход программы ${n}`}><b aria-hidden="true">{`${n}.`}</b><div><strong>{phase?.label??'Проход программы'}</strong><small>{done?'Завершён':current?'Текущий':`${count} ${plural(count,'тренировка','тренировки','тренировок')} · впереди`}</small></div><span className="passport-chevron" aria-hidden="true">⌄</span></summary>
           {phase&&<p className="sub">{phase.description}</p>}
           {(phase?.days??program.days).map(day=>{const dayDone=done||(cycle?.completed_by_day?.[day.id]??0)>=n;const next=current&&cycle?.next_day_id===day.id;return <DayDetails key={day.id} day={day} status={dayDone?'Выполнено':next?'Следующая':'В плане'} showStart={n===1&&!dayDone}/>})}
         </details>})}</div></> : <div className="passport-rounds">{program.days.map(day=><DayDetails key={day.id} day={day} showStart/>)}</div>}

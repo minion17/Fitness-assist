@@ -73,13 +73,13 @@ test('program passport shows actual goals and every round with expandable workou
   expect(within(dialog).getByText('Набрать мышцы')).toBeTruthy()
   expect(within(dialog).getByText('Увеличить жим')).toBeTruthy()
   expect(within(dialog).getByText('Силовой и объёмный дни.')).toBeTruthy()
-  const round=within(dialog).getByLabelText('Круг 2').closest('details')!
+  const round=within(dialog).getByLabelText('Проход программы 2').closest('details')!
   expect(round.open).toBe(true)
   expect(within(round).getByText('Жим · силовой')).toBeTruthy()
   expect(within(round).getByText('Жим · объём')).toBeTruthy()
   expect(within(round).getByText('Выполнено')).toBeTruthy()
   expect(within(round).getByText('Следующая')).toBeTruthy()
-  expect(within(dialog).getByLabelText('Круг 4')).toBeTruthy()
+  expect(within(dialog).getByLabelText('Проход программы 4')).toBeTruthy()
 })
 
 test('catalog search finds programs by name and shows only matching groups without selecting',()=>{
@@ -181,7 +181,7 @@ test('passport shows actual different set prescriptions across phases, not repea
  render(<Workouts programs={[p]} logs={[]} programId={p.id} onSelectProgram={vi.fn()} canEdit={false} onChanged={()=>{}} />)
  fireEvent.click(screen.getByRole('button',{name:'О программе'}))
  const dialog=screen.getByRole('dialog',{name:'О программе'})
- const round1=within(dialog).getByLabelText('Круг 1').closest('details')!,round2=within(dialog).getByLabelText('Круг 2').closest('details')!
+ const round1=within(dialog).getByLabelText('Проход программы 1').closest('details')!,round2=within(dialog).getByLabelText('Проход программы 2').closest('details')!
  expect(within(round1).getByText('Калибровка')).toBeTruthy();expect(within(round2).getByText('Рабочая фаза')).toBeTruthy()
  const openDay=(r:Element)=>{const day=r.querySelector('.passport-day') as HTMLDetailsElement;day.open=true;fireEvent(day,new Event('toggle'))}
  openDay(round1);openDay(round2)

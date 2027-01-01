@@ -1,4 +1,6 @@
 import './trainingIntentPreview.css'
+import './personalPlanVisual.css'
+import {Icon} from './icons'
 
 export const PRIORITIES = [
   ['none','Без дополнительной цели'], ['bench','Увеличить жим'], ['squat','Увеличить присед'],
@@ -92,7 +94,7 @@ export default function TrainingFocusFields({value, onChange}: {value:TrainingIn
   const fields=ms.map(m => {
       const b = value.benchmarks[m]
       const mode = b?.mode ?? 'bodyweight'
-      return <fieldset key={m} className="field"><legend>{NAMES[m]}</legend>
+      return <fieldset key={m} className="field focus-benchmark" aria-label={NAMES[m]}><h3>{NAMES[m]}</h3>
         {(m === 'pullups' || m === 'dips' || m === 'pushups') && <label>{NAMES[m]}: вариант
           <select value={mode} onChange={e=>update(m,{mode:e.target.value as Mode, weight_kg:undefined,reps:undefined})}>
             <option value="bodyweight">{m==='pushups'?'От пола':'С собственным весом'}</option>
@@ -108,31 +110,31 @@ export default function TrainingFocusFields({value, onChange}: {value:TrainingIn
       </fieldset>
     })
   return <>
-    <label>Силовой приоритет<select value={value.priority} onChange={e => {
+    <label className="focus-priority">Силовой приоритет<select value={value.priority} onChange={e => {
       const priority = e.target.value as TrainingIntake['priority']
       onChange({priority, athlete_load:value.athlete_load, benchmarks:Object.fromEntries(movements(priority).map(m=>[m,value.benchmarks[m]]))})
     }}>
       {PRIORITIES.map(([id,label]) => <option key={id} value={id}>{label}</option>)}
     </select></label>
-    {general ? <details><summary>Рабочие веса (необязательно)</summary><p className="sub">Если знаешь недавние рабочие результаты, укажи их. Не нужно проходить максимальный тест.</p>{fields}</details> : <>{ms.length>0&&<p className="sub">Укажи недавний рабочий подход, если помнишь. Если не знаешь — оставь пустым: проверять максимум не нужно.</p>}{fields}</>}
-    <details><summary>Другой спорт и текущая нагрузка</summary>
+    {general ? <details className="focus-disclosure"><summary><span><Icon name="dumbbell" size={21}/><span>Рабочие веса (необязательно)</span></span><i aria-hidden="true">⌄</i></summary><p className="sub">Если знаешь недавние рабочие результаты, укажи их. Не нужно проходить максимальный тест.</p>{fields}</details> : <>{ms.length>0&&<p className="sub">Укажи недавний рабочий подход, если помнишь. Если не знаешь — оставь пустым: проверять максимум не нужно.</p>}{fields}</>}
+    <details className="focus-disclosure"><summary><span><Icon name="progress" size={21}/><span>Другой спорт и текущая нагрузка</span></span><i aria-hidden="true">⌄</i></summary><div className="focus-disclosure-content">
       <p className="sub">Необязательно. Укажи обычную активную неделю. Только действительно тяжёлые занятия и смены вне будущего силового плана; прогулки и лёгкую разминку не считай. Не знаешь — оставь пустым.</p>
-      {LOAD_ACTIVITIES.map(([id,label])=><label key={id}>{label}<input type="number" min="0" max="7" step="1"
+      <div className="focus-load-fields">{LOAD_ACTIVITIES.map(([id,label])=><label key={id}>{label}<input type="number" min="0" max="7" step="1"
         value={load.hard_sessions?.[id]??''} onChange={e=>{
           const n=numeric(e.target.value),hard_sessions={...load.hard_sessions}
           if(n==null)delete hard_sessions[id];else hard_sessions[id]=n
           updateLoad({hard_sessions})
-        }}/></label>)}
+        }}/></label>)}</div>
       <p className="sub">Недавние силовые тренировки, которые заменит новый план. Считай рабочие подходы по всем упражнениям, без разминки.</p>
-      <label>Силовые занятия, раз в неделю<input type="number" min="0" max="7" step="1" value={load.recent_strength_days??''}
+      <div className="focus-load-fields"><label>Силовые занятия, раз в неделю<input type="number" min="0" max="7" step="1" value={load.recent_strength_days??''}
         onChange={e=>updateLoad({recent_strength_days:numeric(e.target.value)})}/></label>
       <label>Рабочие подходы за неделю<input type="number" min="0" max="200" step="1" value={load.recent_working_sets??''}
-        onChange={e=>updateLoad({recent_working_sets:numeric(e.target.value)})}/></label>
+        onChange={e=>updateLoad({recent_working_sets:numeric(e.target.value)})}/></label></div></div>
     </details>
-    {hasTarget && <details><summary>Задать измеримую цель</summary>
+    {hasTarget && <details className="focus-disclosure"><summary><span><Icon name="target" size={21}/><span>Задать измеримую цель</span></span><i aria-hidden="true">⌄</i></summary><div className="focus-disclosure-content">
       {kgTarget && <label>{has(value.priority)&&barbell(value.priority)?'Целевой вес штанги, кг':'Целевой дополнительный вес, кг'}<input type="number" min="1" max="500" step="any" value={value.target_weight_kg ?? ''} onChange={e=>onChange({...value,target_weight_kg:numeric(e.target.value)})} /></label>}
       <label>Сколько повторов в подходе<input type="number" min="1" max="30" value={value.target_reps ?? ''} onChange={e=>onChange({...value,target_reps:numeric(e.target.value)})} /></label>
-      <p className="sub">Цель не используется как стартовая нагрузка. Цель по отжиманиям — строгие от пола; для подтягиваний и брусьев с отягощением укажи дополнительный вес.</p>
+      <p className="sub">Цель не используется как стартовая нагрузка. Цель по отжиманиям — строгие от пола; для подтягиваний и брусьев с отягощением укажи дополнительный вес.</p></div>
     </details>}
   </>
 }

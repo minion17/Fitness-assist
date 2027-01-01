@@ -21,7 +21,7 @@ it('retains workload when changing priority and includes it in preview and verif
   fireEvent.change(screen.getByLabelText('Силовые занятия, раз в неделю'),{target:{value:'2'}})
   fireEvent.change(screen.getByLabelText('Рабочие подходы за неделю'),{target:{value:'18'}})
   fireEvent.change(screen.getByLabelText('Силовой приоритет'),{target:{value:'bench'}})
-  next();next()
+  next();for(let i=0;i<5&&screen.queryByRole('heading',{name:'Инвентарь',level:1});i++)next()
   fireEvent.click(screen.getByRole('button',{name:'Показать план'}))
   await screen.findByText('Присед')
   expect(JSON.parse(vi.mocked(api).mock.calls.at(-1)![1]!.body as string).athlete_load).toEqual(athlete_load)

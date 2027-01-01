@@ -4,9 +4,9 @@ import type {Mode} from './academyResume'
 
 type CourseId='nutrition'|'training'|'recovery'
 const visuals:Record<CourseId,{image?:string;pose: MascotEmotion;eyebrow:string;lines:[string,string]}> = {
- nutrition:{image:'/images/recipes/chicken-quinoa-salad.jpg',pose:'eating',eyebrow:'ПИТАНИЕ / ЭНЕРГИЯ',lines:['Что такое','калории?']},
- training:{image:'/images/mascot/workout-poster-gym.jpg',pose:'encouraging',eyebrow:'ТРЕНИРОВКИ / АДАПТАЦИЯ',lines:['Зачем','тренироваться?']},
- recovery:{pose:'rest',eyebrow:'ВОССТАНОВЛЕНИЕ / БАЛАНС',lines:['Как','восстанавливаться?']},
+ nutrition:{image:'/images/recipes/chicken-quinoa-salad.jpg',pose:'eating',eyebrow:'ПИТАНИЕ / ЭНЕРГИЯ',lines:['Питание, которым','ты управляешь']},
+ training:{image:'/images/mascot/workout-poster-gym.jpg',pose:'encouraging',eyebrow:'ТРЕНИРОВКИ / АДАПТАЦИЯ',lines:['Тело, которое','не подводит']},
+ recovery:{pose:'rest',eyebrow:'ВОССТАНОВЛЕНИЕ / БАЛАНС',lines:['Энергия, а не','выгорание']},
 }
 const art=(id:string)=>visuals[id as CourseId]??visuals.nutrition
 function NightArt(){return <svg className="academy-night-art" viewBox="0 0 350 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="nightSlope" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#20243c"/><stop offset="1" stopColor="#0e101b"/></linearGradient><radialGradient id="nightGlow"><stop stopColor="#cecaff" stopOpacity=".34"/><stop offset="1" stopColor="#a99bff" stopOpacity="0"/></radialGradient></defs><path fill="url(#nightSlope)" d="M0 0H350V300H0Z"/><circle cx="247" cy="75" r="112" fill="url(#nightGlow)"/><path d="M266 33a40 40 0 1 0 30 65 43 43 0 0 1-30-65Z" fill="#f0efff"/><g stroke="#c8c0e5" fill="none" opacity=".48"><path d="M0 166Q82 118 174 170T350 149M0 191Q85 146 177 191T350 170M0 216Q100 163 190 221T350 197"/><circle cx="119" cy="42" r="1.5"/><path d="M202 23v8m-4-4h8M326 76v10m-5-5h10M155 82v6m-3-3h6"/></g></svg>}
@@ -22,11 +22,11 @@ export function GuidePoster({id,subtitle,compact=false}:{id:string;subtitle?:str
 // Original NEX in purpose-made photographic editorial scenes.  Keep the
 // explanatory content as real DOM text; never bake measurements into artwork.
 const scenes:Record<string,{image:string;alt:string;caption:string}> = {
- 'nutrition:energy':{image:'/images/academy/nutrition-energy.webp',alt:'NEX сравнивает две порции ягод и орехов на кухонных весах',caption:'Если масса порций одинакова, энергетическая ценность может отличаться.'},
+ 'nutrition:energy':{image:'/images/academy/nutrition-control.webp',alt:'NEX собирает простую еду в контейнер: чечевицу, крупу, овощи и яйца',caption:'Доступные продукты и немного подготовки упрощают выбор еды.'},
  'nutrition:label':{image:'/images/academy/nutrition-label.webp',alt:'NEX и кухонные весы с порцией овсяных хлопьев, рядом упаковка продукта',caption:'Масса продукта и состав на упаковке помогают понять размер порции.'},
- 'training:function':{image:'/images/academy/training-function.webp',alt:'NEX около лестницы, сумки с продуктами и спортивной обуви',caption:'Подниматься по лестнице, переносить покупки, ходить пешком — физические возможности важны каждый день.'},
+ 'training:function':{image:'/images/academy/training-capacity.webp',alt:'NEX рядом с человеческим скафандром как метафорой физических возможностей',caption:'Скафандр — метафора развиваемого запаса возможностей, не обещание защиты от болезней.'},
  'training:progress':{image:'/images/academy/training-progress.webp',alt:'NEX сравнивает две гантели разного размера, лежащие на полу',caption:'Меняй нагрузку постепенно. Не обязательно повышать вес на каждом занятии.'},
- 'recovery:cycle':{image:'/images/academy/recovery-cycle.webp',alt:'NEX отдыхает на кровати; рядом часы и отложенная гантель',caption:'Между нагрузками есть время для сна, питания и отдыха. Универсального таймера готовности нет.'},
+ 'recovery:cycle':{image:'/images/academy/recovery-energy.webp',alt:'NEX закрывает ноутбук после напряжённого рабочего дня',caption:'Рабочая нагрузка, сон и тренировки влияют на общий ресурс восстановления.'},
  'recovery:return':{image:'/images/academy/recovery-return.webp',alt:'NEX держит стакан воды у входа на прогулочную дорожку в свете утра',caption:'День отдыха может включать спокойное движение и обычную жизнь.'},
 }
 export function GuideScene({course,section}:{course:string;section:string}){

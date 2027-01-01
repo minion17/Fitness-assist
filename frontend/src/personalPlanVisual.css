@@ -1,0 +1,188 @@
+/* January 1 UX: focus, deliberate breathing room, and a single material accent. */
+/* Strength and optional questions: legend used to sit outside the field's own box. */
+.intent-flow .intent-focus {gap:16px}
+.intent-flow .intent-focus label {color:var(--text);font-size:13px;font-weight:650;line-height:1.35;gap:7px}
+.intent-flow .intent-focus .focus-priority {font-size:15px;gap:8px;font-weight:750}
+.intent-flow .intent-focus .sub {font-size:14px;line-height:1.5;color:var(--muted)}
+.intent-flow .intent-focus fieldset.focus-benchmark {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px;border:0;border-radius:20px;background:var(--card-2)}
+.focus-benchmark h3 {grid-column:1/-1;font:850 19px/1.2 var(--font-display);letter-spacing:-.025em;color:var(--text);margin:0;padding:0 1px}
+.focus-benchmark label {align-content:start}
+.intent-flow .intent-focus input[type=number],.intent-flow .intent-focus select {border:1px solid var(--card-border);border-radius:13px;min-height:50px;background-color:var(--bg);font-size:16px}
+.intent-flow .intent-focus .focus-disclosure {display:block;border:0;border-top:1px solid var(--line);border-radius:0;padding:0;background:transparent;min-width:0}
+.intent-flow .intent-focus .focus-disclosure>summary {list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:8px 0;color:var(--text);font:800 16px/1.25 var(--font-display);cursor:pointer}
+.focus-disclosure summary::-webkit-details-marker {display:none}
+.focus-disclosure summary::marker {content:''}
+.focus-disclosure summary>span {display:flex;align-items:center;min-width:0;gap:10px}
+.focus-disclosure summary svg {flex:none;color:var(--accent-text)}
+.focus-disclosure summary i {font-size:22px;font-style:normal;color:var(--accent-text);line-height:1;flex:none;transition:transform .18s ease}
+.focus-disclosure[open]>summary i {transform:rotate(180deg)}
+.focus-disclosure-content {display:grid;gap:11px;padding:0 0 15px 0}
+.focus-load-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px}
+.intent-flow .focus-disclosure-content label {margin:0}
+.intent-flow .focus-disclosure .focus-benchmark {margin:8px 0}
+/* Inventory: only one group is mounted at a time (real draft, not hidden selectors). */
+.intent-inventory {gap:14px}
+.inventory-step-progress {display:grid;gap:7px;padding:2px 0 8px}
+.inventory-step-progress>span {font-size:13px;color:var(--muted);font-weight:650}
+.inventory-step-progress>div {display:flex;gap:6px}
+.inventory-step-progress i {height:4px;flex:1;background:var(--ring-track);border-radius:8px}
+.inventory-step-progress i.is-active {background:var(--accent-text)}
+.intent-inventory .intent-gear-group {display:grid;gap:12px;margin:0;padding:0;min-width:0}
+.intent-inventory .intent-gear-group h3 {font:850 clamp(20px,5.4vw,27px)/1.16 var(--font-display);color:var(--text);letter-spacing:-.03em;gap:8px;margin:0}
+.intent-inventory-note,.intent-inventory .intent-hint {margin:0;color:var(--muted);font:500 14px/1.45 var(--font)}
+.intent-inventory :is(.intent-gear-options,.intent-machine-levels) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
+.intent-inventory .intent-gear-option {justify-content:space-between;min-height:53px;padding:12px;gap:7px;border-radius:15px;background:var(--card-2);font-size:15px;line-height:1.25;overflow-wrap:anywhere;border:1px solid var(--card-border)}
+.intent-inventory .intent-gear-option:has(input:checked) {background:color-mix(in srgb,var(--accent) 10%,var(--card));border-color:color-mix(in srgb,var(--accent-text) 34%,transparent)}
+.intent-inventory .intent-gear-option i {width:22px;height:22px}
+.intent-inventory .intent-gear-option:has(input:checked)>i {color:var(--primary-fg)}
+.intent-inventory .inventory-increments label {font-size:14px;color:var(--text);font-weight:650;gap:8px}
+.intent-inventory select {background-color:var(--card-2);font-size:15px;min-height:50px}
+/* Rhythm: no overflowing numeric suffix. Labels and numbers share the accent. */
+.intent-flow .intent-field-caption,.intent-flow :is(.intent-week-head,.intent-meter-head)>span {font:italic 780 18px/1.25 var(--font-display);color:var(--accent-text);min-width:0;overflow-wrap:anywhere}
+.intent-flow :is(.intent-week-head,.intent-meter-head) {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:9px;padding-inline:0;min-width:0}
+.intent-flow :is(.intent-week-head,.intent-meter-head)>strong {text-align:right;padding-right:9px;max-width:100%;font-size:clamp(24px,7vw,32px);letter-spacing:-.03em;white-space:nowrap;line-height:1.14;min-width:0}
+.intent-flow :is(.intent-week-head,.intent-meter-head)>strong small {font-size:12px;margin-left:1px;letter-spacing:0}
+.intent-flow .intent-rhythm-note,.intent-flow .intent-week .intent-hint,.intent-flow .intent-hint {font-size:13px;line-height:1.4}
+.intent-rotation-note {border-left:3px solid var(--accent-text);padding:10px 0 10px 13px;display:grid;gap:6px;color:var(--text);font-size:14px;line-height:1.45}
+.intent-rotation-note>strong {font:800 17px/1.25 var(--font-display);color:var(--text)}
+.intent-rotation-note>p {font-size:13px;color:var(--muted);line-height:1.45}
+.intent-flow .intent-profile-time {min-height:44px;font-size:13px}
+/* Photo and figures are one poster, supporting content is arranged beneath it on theme surfaces. */
+.intent-result .intent-plan-poster {display:grid;gap:15px;padding:0;background:none;color:var(--text);border-radius:0;overflow:visible}
+.intent-plan-intro {position:relative;isolation:isolate;overflow:hidden;border-radius:26px;padding:16px 14px 15px;background:#151922;color:#f2f3f5;min-width:0}
+.intent-plan-intro .intent-plan-art {height:100%;inset:0}
+.intent-plan-intro .intent-plan-art::after {background:linear-gradient(90deg,#10141ce8 0%,#10141c8a 48%,#10141c28 100%),linear-gradient(0deg,#151922 0%,#151922e8 21%,#15192225 73%)}
+.intent-plan-intro .intent-result-head {padding:8px 4px 20px;min-height:clamp(136px,37vw,190px)}
+.intent-plan-intro .intent-result-copy {max-width:76%;gap:8px}
+.intent-plan-intro .intent-result-copy>small {color:var(--plan-photo-accent,#c8f169);font-size:11px}
+.intent-plan-intro .intent-result-copy>h3 {font:850 clamp(25px,7vw,36px)/1.08 var(--font-display);overflow-wrap:anywhere;letter-spacing:-.035em;color:#f2f3f5}
+.intent-plan-intro .intent-result-copy>p {font-size:14px;line-height:1.3}
+.intent-plan-intro .intent-result-metrics {grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.28fr);gap:10px;padding:12px 0 2px;text-align:left;border-top:1px solid #ffffff24}
+.intent-plan-intro .intent-result-metrics>div {padding:0 4px;gap:5px}
+.intent-plan-intro .intent-result-metrics>div+div {border-color:#ffffff20;padding-left:9px}
+.intent-plan-intro .intent-result-metrics b {font:italic 850 clamp(24px,6.6vw,32px)/1.12 var(--font-display);color:var(--plan-photo-accent,#c8f169);letter-spacing:-.045em;white-space:nowrap;text-shadow:none}
+.intent-plan-intro .intent-result-metrics>div:last-child b {font-size:clamp(19px,5.8vw,30px)}
+.intent-plan-intro .intent-result-metrics small {color:#ebedf1;font-size:12px;line-height:1.26;overflow-wrap:normal}
+.intent-plan-poster :is(.sub,.intent-hint) {color:var(--muted);font-size:14px;line-height:1.5}
+.plan-schedule-visual {display:grid;gap:14px;min-width:0;padding:15px 14px;background:var(--card-2);border:1px solid var(--card-border);border-radius:21px}
+.plan-schedule-visual-head {display:flex;align-items:start;gap:10px;min-width:0;color:var(--text)}
+.plan-schedule-visual-head>svg {margin-top:3px;flex:none;color:var(--accent-text)}
+.plan-schedule-visual-head>span {display:grid;gap:4px;min-width:0}
+.plan-schedule-visual-head strong {font:800 17px/1.2 var(--font-display);letter-spacing:-.02em;color:var(--text)}
+.plan-schedule-visual-head small {font-size:13px;line-height:1.4;color:var(--muted)}
+.plan-week-visual {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;min-width:0}
+.plan-week-visual>div {min-width:0;display:grid;gap:6px;justify-items:center;align-content:center;color:var(--muted);font-size:12px;font-weight:650}
+.plan-week-visual i {width:clamp(24px,7.3vw,34px);height:clamp(24px,7.3vw,34px);max-width:100%;display:grid;place-items:center;border-radius:50%;background:var(--ring-track);font-style:normal;font-size:18px;color:var(--muted)}
+.plan-week-visual i.is-selected {background:var(--accent);color:var(--primary-fg)}
+.plan-shift-visual {display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px;line-height:1.35}
+.plan-shift-visual :is(span,strong) {padding:10px;border-radius:12px;background:var(--ring-track);font-weight:650;color:var(--muted)}
+.plan-shift-visual strong {background:color-mix(in srgb,var(--accent) 15%,var(--card));color:var(--accent-text)}
+.plan-flex-visual {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.plan-flex-visual i {height:11px;background:var(--ring-track);border-radius:6px}.plan-flex-visual i.is-selected{background:var(--accent)}
+.plan-flex-visual small {grid-column:1/-1;font-size:12px;color:var(--muted);line-height:1.3}
+.plan-upcoming {display:grid;gap:7px;border-top:1px solid var(--line);padding-top:10px}
+.plan-upcoming>b {font-size:13px;color:var(--text)}
+.plan-upcoming>div {display:flex;flex-wrap:wrap;gap:7px}
+.plan-upcoming>div span {font:italic 800 17px/1.25 var(--font-display);color:var(--accent-text);padding:5px 8px;background:var(--card);border-radius:9px;font-variant-numeric:tabular-nums}
+.plan-estimate-note {font-size:13px;line-height:1.45;color:var(--muted);margin: -5px 4px 0}
+.plan-visual-title {font:850 21px/1.15 var(--font-display);color:var(--text);letter-spacing:-.035em;margin:0}
+.plan-visual-title em {color:var(--accent-text);font-style:italic}
+.intent-plan-poster .training-intent-quality {display:grid;gap:12px;padding:6px 1px;background:none;border:0;border-radius:0;color:var(--text)}
+.plan-quality-check {display:flex;gap:9px;align-items:flex-start;color:var(--text);font-size:14px;line-height:1.45}
+.plan-quality-check svg {color:var(--accent-text);flex:none;margin-top:1px}
+.intent-plan-poster .intent-plan-explanation {border-top:1px solid var(--line);padding:5px 0;min-width:0}
+.intent-plan-poster .intent-plan-explanation summary,.intent-plan-poster .intent-session>summary {min-height:44px;color:var(--text);font:750 16px/1.35 var(--font-display);cursor:pointer}
+.intent-plan-poster .intent-plan-explanation>summary,.intent-plan-poster .intent-exercise-advice>summary {display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none}
+.intent-plan-poster :is(.intent-plan-explanation,.intent-exercise-advice)>summary::-webkit-details-marker {display:none}
+.intent-plan-poster :is(.intent-plan-explanation,.intent-exercise-advice)>summary::marker {content:''}
+.intent-plan-poster :is(.intent-plan-explanation,.intent-exercise-advice)>summary::after {content:'⌄';font-size:22px;line-height:1;color:var(--accent-text);flex:none;transition:transform .18s ease}
+.intent-plan-poster :is(.intent-plan-explanation,.intent-exercise-advice)[open]>summary::after {transform:rotate(180deg)}
+.intent-plan-poster .intent-plan-explanation .sub,.intent-plan-poster .intent-plan-explanation li {font-size:14px;line-height:1.45}
+.intent-plan-poster .intent-session {background:var(--card-2);border:1px solid var(--card-border);border-radius:17px;padding:10px 12px;min-width:0}
+.intent-plan-poster .intent-session>summary {display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;gap:3px 10px;align-items:center;list-style:none;color:var(--text)}
+.intent-session>summary::-webkit-details-marker {display:none}
+.plan-session-name {overflow-wrap:anywhere}
+.plan-session-meta {grid-column:1;font-size:13px;line-height:1.3;color:var(--muted);font-weight:550}
+.intent-session>summary>i {grid-column:2;grid-row:1/3;color:var(--accent-text);font-style:normal;font-size:22px;line-height:1;transition:transform .18s ease}
+.intent-session[open]>summary>i {transform:rotate(180deg)}
+.intent-plan-poster .intent-exercise-list>li {border-color:var(--line)}
+.intent-plan-poster .intent-exercise-list>li .sub {font-size:13px;line-height:1.45}
+.intent-plan-poster .intent-exercise-advice>summary {font-size:13px;min-height:36px;color:var(--accent-text)}
+/* Saved program passport uses the same metrics and calendar graphic. */
+.program-passport {gap:20px}
+.program-passport .passport-hero {background:var(--panel-gradient),var(--card-2);padding:17px 15px;border-radius:23px;border:1px solid var(--card-border)}
+.program-passport .passport-hero h2 {font:850 clamp(25px,7vw,34px)/1.1 var(--font-display);letter-spacing:-.035em}
+.program-passport .passport-metrics {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.25fr);gap:7px;padding-top:12px;border-top:1px solid var(--line)}
+.program-passport .passport-metrics>div {min-width:0;gap:7px}
+.program-passport .passport-metrics>div+div {padding-left:9px}
+.program-passport .passport-metrics strong {font-size:clamp(23px,6.5vw,36px);line-height:1.1;white-space:nowrap}
+.program-passport .passport-metrics>div:last-child strong {font-size:clamp(19px,5.4vw,29px)}
+.program-passport .passport-metrics small {font-size:12px;line-height:1.35;color:var(--muted)}
+.plan-session-progress {display:grid;grid-template-columns:minmax(0,1fr);gap:6px;border-top:1px solid var(--line);padding-top:12px}
+.plan-session-progress>p {font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:5px;line-height:1.4}
+.plan-session-progress>p b {font:italic 850 20px/1.15 var(--font-display);color:var(--accent-text)}
+.plan-session-progress>div {height:7px;grid-column:auto}
+.plan-session-progress>span {font-size:13px;color:var(--muted)}
+.program-passport .passport-section {gap:14px;padding:0 2px}
+.program-passport .program-section-title {font:850 21px/1.2 var(--font-display)}
+.program-passport .program-section-title em {font-style:italic}
+.program-passport .passport-section :is(p,.sub) {font-size:14px;line-height:1.5}
+.passport-equipment {display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding-top:12px;font-size:14px;line-height:1.4}
+.passport-equipment svg {flex:none;color:var(--accent-text);margin-top:2px}
+.passport-equipment>span {display:grid;gap:4px;min-width:0}
+.passport-equipment small{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.program-passport .passport-volume {background:transparent;border-radius:0;padding:0;border-top:1px solid var(--line)}
+.program-passport .passport-volume>summary {min-height:48px;align-items:center;gap:6px;font-size:15px;color:var(--text)}
+.program-passport .passport-volume>summary>span {font-size:21px;color:var(--accent-text);transition:transform .18s ease}
+.program-passport .passport-volume[open]>summary>span {transform:rotate(180deg)}
+.program-passport .passport-volume dl>div {font-size:13px}
+.program-passport .passport-explanation>p{margin:0 0 8px}
+.program-passport .passport-schedule-edit {min-height:44px;text-align:left;font-size:14px}
+.program-passport .passport-round {border:1px solid var(--card-border);background:var(--card-2);border-radius:16px}
+.program-passport .passport-round>summary{min-height:58px;gap:9px;padding:11px 12px}
+.program-passport .passport-round>summary strong,.program-passport .passport-day>summary strong{font:800 16px/1.3 var(--font-display);overflow-wrap:anywhere}
+.program-passport .passport-round>summary small,.program-passport .passport-day>summary small{font-size:13px;line-height:1.4}
+.program-passport .passport-round>p,.program-passport .passport-day>p{padding:0 12px 12px}
+.program-passport .passport-day-status {font-size:12px;line-height:1.3;max-width:30%;overflow-wrap:anywhere}
+.program-passport .passport-exercises b {font-size:14px;line-height:1.3}
+.program-passport .passport-exercises small {font-size:13px;line-height:1.4}
+.program-passport .intent-plan-explanation>summary {min-height:44px;font-size:15px;line-height:1.35;color:var(--accent-text);font-weight:750}
+/* The body visual compares numeric values exactly; silhouettes are choices, not predictions. */
+.profile-overview .goal-path {background:transparent;border:0;padding:2px 0 10px;gap:13px}
+.profile-overview .goal-path-bodies {gap:8px;justify-content:space-around;--goal-figure-height:clamp(125px,36vw,170px)}
+.profile-overview .goal-path-bodies figure {font-size:15px;gap:5px;font-weight:700;color:var(--text)}
+.profile-overview .goal-path-bodies .is-target {color:var(--accent-text)}
+.goal-path-weight {gap:10px}
+.goal-path-progress-head {font:750 16px/1.2 var(--font-display);color:var(--text)}
+.goal-path-progress-head strong {font-size:clamp(22px,6vw,29px)}
+.goal-weight-comparison {display:grid;gap:10px;min-width:0}
+.goal-weight-comparison>div {display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:6px;min-width:0}
+.goal-weight-comparison>div>span {font-weight:650;font-size:13px;color:var(--muted)}
+.goal-weight-comparison>div>b {font:850 26px/1.1 var(--font-display);font-variant-numeric:tabular-nums;letter-spacing:-.035em;color:var(--text)}
+.goal-weight-comparison b small {font:650 13px/1.3 var(--font);color:var(--muted)}
+.goal-weight-comparison .is-target>b {color:var(--accent-text);font-style:italic}
+.goal-weight-comparison i {grid-column:1/-1;height:12px;max-width:100%;border-radius:2px;display:block;background:radial-gradient(circle at 5px 6px,currentColor 3.5px,transparent 4px) repeat-x;background-size:11px 12px;color:var(--muted)}
+.goal-weight-comparison .is-target i {color:var(--accent-text)}
+.goal-start-data,.goal-figure-caption {font:550 13px/1.4 var(--font);color:var(--muted);margin:0}
+.goal-path-status {font:650 14px/1.4 var(--font);color:var(--text);text-align:left}
+.profile-overview .profile-norm {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.profile-overview .profile-norm>div {align-items:flex-start;text-align:left;padding:12px 13px;gap:5px;min-width:0}
+.profile-overview .profile-norm b {font:italic 850 clamp(19px,5.6vw,25px)/1.15 var(--font-display);color:var(--accent-text);text-shadow:none}
+.profile-overview .profile-norm small {font-size:13px;line-height:1.3;color:var(--muted)}
+.profile-overview .profile-norm>div::before {align-self:flex-start;background:var(--accent);box-shadow:none;width:24px}
+[data-theme=light] :is(.intent-flow .intent-wizard-progress>span,.inventory-step-progress i,.intent-flow .intent-step-number) {box-shadow:none;text-shadow:none}
+@media (max-width:350px) {
+  .intent-flow .intent-focus .focus-benchmark {padding:12px;gap:9px}
+  .focus-load-fields {grid-template-columns:1fr}
+  .intent-inventory .intent-gear-option {font-size:14px;padding:9px;min-height:53px}
+  .intent-flow :is(.intent-week-head,.intent-meter-head)>span{font-size:16px}
+  .intent-flow :is(.intent-week-head,.intent-meter-head)>strong{font-size:24px}
+  .intent-plan-intro,.program-passport .passport-hero{padding:14px 11px}
+  .intent-plan-intro .intent-result-metrics{gap:4px}
+  .intent-plan-intro .intent-result-metrics>div+div,.program-passport .passport-metrics>div+div{padding-left:5px}
+  .intent-plan-intro .intent-result-metrics small,.program-passport .passport-metrics small{font-size:11px}
+  .intent-plan-intro .intent-result-metrics>div:last-child b,.program-passport .passport-metrics>div:last-child strong{font-size:19px}
+  .profile-overview .goal-path-bodies {--goal-figure-height:115px;gap:5px}
+  .profile-overview .profile-norm small{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.focus-disclosure summary i,.intent-session>summary>i,.passport-volume>summary>span{transition:none}}

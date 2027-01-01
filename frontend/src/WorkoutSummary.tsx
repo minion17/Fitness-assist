@@ -4,12 +4,14 @@ import { Mascot } from './Mascot'
 import { mascotImage, readMascotSkin } from './mascotSkins'
 import { Icon } from './icons'
 import { Chevron } from './ui'
+import {useBack} from './back'
 import { NexInsight } from './NexNote'
 import { createWorkoutCard, downloadWorkoutCard, workoutCaption, workoutMetrics, workoutCompletion, workoutPresentationTitle, workoutPosterDate, type WorkoutResult } from './workoutShare'
 
 export default function WorkoutSummary({ result, records, effort, recovery, onExit, celebrate=false }: {
   result: WorkoutResult; records: string[]; effort?: ReactNode; recovery?: string; onExit: () => void; celebrate?: boolean
 }) {
+  useBack(onExit)
   const [skin] = useState(readMascotSkin)
   const [card, setCard] = useState<File | null>(null)
   const [preparing, setPreparing] = useState(true)

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import type { Effort } from './types'
 import { sendOrQueue } from './offline'
 import { api } from './telegram'
+import { Chevron } from './ui'
 
 export type RatedExercise = {name: string; sets: {id: number; number: number; effort?:Effort|null}[]}
 const OPTIONS: {value: Effort; label: string}[] = [{value:'easy',label:'Легко'}, {value:'ok',label:'Нормально'}, {value:'hard',label:'Тяжело'}]
@@ -30,10 +31,10 @@ export default function ExerciseEffort({logId, exercises}: {logId: number; exerc
     </div>
   }
   return <section className="effort exercise-effort"><h3>Усилие <em>по упражнениям</em></h3>
-    <p className="sub">Оцени последний рабочий подход. Легко — повторы с запасом, тяжело — почти без запаса. Это поможет подобрать следующую нагрузку.</p>
+    <p className="sub">Оцени последний рабочий подход. Легко — есть запас повторов, нормально — небольшой запас, тяжело — почти без запаса.</p>
     {exercises.filter(x=>x.sets.length).map((exercise,i)=>{const last=exercise.sets[exercise.sets.length-1];return <div className="exercise-effort-item" key={`${i}:${last.id}`}>
       <b>{exercise.name}</b>{choices(exercise.name,last)}
-      {exercise.sets.length>1&&<details><summary className="sub">Уточнить предыдущие подходы</summary>{exercise.sets.slice(0,-1).map(set=><div key={set.id}>{choices(exercise.name,set)}</div>)}</details>}
+      {exercise.sets.length>1&&<details><summary className="sub">Уточнить предыдущие подходы <Chevron/></summary>{exercise.sets.slice(0,-1).map(set=><div key={set.id}>{choices(exercise.name,set)}</div>)}</details>}
     </div>})}
     {error&&<p role="alert" className="sub">{error}</p>}
   </section>

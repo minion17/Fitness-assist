@@ -15,8 +15,9 @@ type Option={id:string;text:string}
 type Question={id:string;prompt:string;options:Option[];safety_critical:boolean}
 type Course={id:string;title:string;short:string;description:string;badge:string;target:string;badge_earned:boolean;completed_on:string|null}
 type State={enabled:true;version:string;review_status:string;courses:Course[];completed_count:number;all_badges:boolean}
-type GuideSection={id:string;heading:string;paragraphs:string[];figure?:string|null;caption?:string|null}
-type Guide={course_id:string;title:string;subtitle:string;intro:string;sections:GuideSection[];nex:string;takeaway:string;sources:{name:string;url:string}[];mode:Mode;version:string}
+type Practice={title:string;situation:string;options:{id:string;text:string;feedback:string}[]}
+type GuideSection={id:string;heading:string;paragraphs:string[];bullets?:{title:string;text:string}[];figure?:string|null;caption?:string|null;practice?:Practice|null}
+type Guide={course_id:string;title:string;subtitle:string;intro:string;sections:GuideSection[];nex:string;takeaway:string;sources:{name:string;url:string}[];mode:Mode;version:string;reading_revision?:string}
 type Attempt={attempt_id:string;course_id:string;mode:Mode;version:string;questions:Question[]}
 type Feedback={id:string;prompt:string;correct:boolean;correct_choice:string;explanation:string;safety_critical:boolean}
 type Verdict={score:number;total:number;passed:boolean;feedback:Feedback[];state:State;awarded?:number;economy?:EconomyState;safety_passed?:boolean;course_id?:string}
@@ -40,6 +41,17 @@ function Quiz({questions,answers,setAnswers}:{questions:Question[];answers:Recor
     <legend><span className="academy-question-number">{String(i+1).padStart(2,'0')}</span>{q.prompt}</legend>
     {q.options.map(o=><label key={o.id} className={'academy-option'+(answers[q.id]===o.id?' chosen':'')}><input type="radio" name={q.id} value={o.id} checked={answers[q.id]===o.id} onChange={()=>setAnswers({...answers,[q.id]:o.id})}/><span className="academy-choice" aria-hidden="true">{answers[q.id]===o.id?'✓':''}</span><span>{o.text}</span></label>)}
    </fieldset>)}</div>
+}
+function GuidePractice({practice,id}:{practice:Practice;id:string}){
+ const [chosen,setChosen]=useState<string>('')
+ const option=practice.options.find(o=>o.id===chosen)
+ return <section className="guide-practice" aria-label="Решение на практике">
+   <span className="guide-practice-kicker">NEX · СИТУАЦИЯ ИЗ ЖИЗНИ</span>
+   <fieldset><legend>{practice.title}</legend><p>{practice.situation}</p>
+   {practice.options.map(o=><label className={'guide-practice-option'+(chosen===o.id?' chosen':'')} key={o.id}><input type="radio" name={'practice-'+id} value={o.id} checked={chosen===o.id} onChange={()=>setChosen(o.id)}/><span className="guide-practice-dot" aria-hidden="true"/><span>{o.text}</span></label>)}
+   </fieldset>
+   <div role="status" aria-live="polite" className={'guide-practice-result'+(option?' revealed':'')}>{option?<><b>Что скажет NEX</b><p>{option.feedback}</p></>:<span>Выбери вариант, чтобы увидеть объяснение. Без оценки и награды.</span>}</div>
+ </section>
 }
 function FeedbackList({feedback}:{feedback:Feedback[]}) {return <section className="academy-feedback" aria-label="Разбор ответов">{feedback.map(f=><div key={f.id}>
   <span className="academy-feedback-status">{f.correct?'✓ Верно':'↺ Нужно повторить'}</span><h3>{f.prompt}</h3>{!f.correct&&<p><b>Правильно:</b> {f.correct_choice}</p>}<p>{f.explanation}</p>
@@ -67,9 +79,12 @@ export default function Academy(props:Props){
    const g=await api<Guide>('/api/academy/guides/'+encodeURIComponent(id)+'?mode='+selected)
    if(!current())return
    if(!g)throw Error('Не удалось открыть материал')
-   pendingScroll.current=Number.isFinite(scroll)?Math.max(0,scroll):0
+   const previous=getResume(owner,g.version)
+   // Layout revisions reset stale pixel offsets, not exam versions/drafts or badges.
+   const outdated=Boolean(g.reading_revision&&previous?.kind==='guide'&&previous.courseId===g.course_id&&previous.readingRevision!==g.reading_revision)
+   pendingScroll.current=!outdated&&Number.isFinite(scroll)?Math.max(0,scroll):0
    lastScroll.current=pendingScroll.current
-   saveResume(owner,{version:g.version,courseId:g.course_id,mode:g.mode,kind:'guide',id:g.course_id,scroll:pendingScroll.current})
+   saveResume(owner,{version:g.version,courseId:g.course_id,mode:g.mode,kind:'guide',id:g.course_id,scroll:pendingScroll.current,readingRevision:g.reading_revision})
    setCourseId(g.course_id);setMode(g.mode);setGuide(g);setPage('guide')
   }catch(e){if(current())setError(msg(e))}finally{if(current())setBusy(false)}
  }
@@ -104,10 +119,10 @@ export default function Academy(props:Props){
   // Keep writes modest, but always save the final position on explicit exit/back.
   if(Math.abs(scroll-lastScroll.current)<12)return
   lastScroll.current=scroll
-  saveResume(owner,{version:guide.version,courseId:guide.course_id,mode:guide.mode,kind:'guide',id:guide.course_id,scroll})
+  saveResume(owner,{version:guide.version,courseId:guide.course_id,mode:guide.mode,kind:'guide',id:guide.course_id,scroll,readingRevision:guide.reading_revision})
  }
  const setReadingPosition=()=>{
-  if(page==='guide'&&guide&&current()&&frame.current){saveResume(owner,{version:guide.version,courseId:guide.course_id,mode:guide.mode,kind:'guide',id:guide.course_id,scroll:Math.max(0,frame.current.scrollTop)})}
+  if(page==='guide'&&guide&&current()&&frame.current){saveResume(owner,{version:guide.version,courseId:guide.course_id,mode:guide.mode,kind:'guide',id:guide.course_id,scroll:Math.max(0,frame.current.scrollTop),readingRevision:guide.reading_revision})}
  }
  const exit=()=>{setReadingPosition();onBack()}
  const back=()=>{
@@ -175,7 +190,7 @@ export default function Academy(props:Props){
    {!state&&<div className="academy-loading" role="status">{busy?'Открываем Академию…':'Академия пока недоступна'}</div>}
    {error&&<div className="academy-error" role="alert"><p>{error}</p>{!state?<button className="academy-primary" onClick={()=>reload(v=>v+1)}>Повторить загрузку</button>:page==='exam'?<button className="academy-subtle" onClick={back}>Вернуться к материалу</button>:null}</div>}
    {state&&page==='catalog'&&<>
-    <div className="academy-catalog-intro"><span className="academy-eyebrow">АКАДЕМИЯ NEX</span><h2>Понимай<br/><em>своё тело.</em></h2><p>Три основы, которые помогают принимать решения о тренировках, отдыхе и еде.</p></div>
+    <div className="academy-catalog-intro"><span className="academy-eyebrow">АКАДЕМИЯ NEX</span><h2>Больше сил.<br/><em>Больше жизни.</em></h2><p>Три практических гайда: как развивать свои возможности, восстанавливать ресурс и управлять питанием.</p></div>
     <button className="academy-primary" disabled={busy} onClick={continueGuide}>{state.all_badges?'Моя коллекция':'Продолжить обучение'} <span aria-hidden="true">→</span></button>
     <div className="guide-catalog-list">{courses.map(c=><button type="button" className="guide-catalog-card" onClick={()=>chooseGuide(c.id)} disabled={busy} key={c.id} aria-label={c.title}><GuidePoster id={c.id} compact/><div className="guide-catalog-caption"><p>{c.description}</p><b>{c.badge_earned?'✓ Освоено':'Читать ↗'}</b></div></button>)}</div>
     <button className="academy-entry academy-faq-entry" onClick={()=>setPage('faq')}><span className="academy-entry-mark"><BookIcon/></span><span><strong>Частые вопросы</strong><small>Справочник NEX · питание, тренировки, сон и привычки</small></span><span className="academy-arrow" aria-hidden="true">↗</span></button>
@@ -189,7 +204,13 @@ export default function Academy(props:Props){
     <article className="guide-article" aria-label={guide.title}>
      <p className="guide-lead">{guide.intro}</p>
      {guide.sections[0]&&<GuideScene course={guide.course_id} section={guide.sections[0].id}/>}
-     {guide.sections.map((s,i)=>{const picture=hasGuideScene(guide.course_id,s.id);return <section className="guide-section" key={s.id} id={'guide-'+s.id}><h2>{s.heading}</h2><p>{s.paragraphs[0]}</p>{picture&&i>0&&<GuideScene course={guide.course_id} section={s.id}/>} {picture&&i>0&&s.paragraphs[1]&&<p>{s.paragraphs[1]}</p>}{s.figure&&<GuideFigure key={s.figure+mode} kind={s.figure} mode={mode} caption={s.caption}/>} {s.paragraphs.slice(picture&&i>0?2:1).map((p,j)=><p key={j}>{p}</p>)}
+     {guide.sections.map((s,i)=>{const picture=hasGuideScene(guide.course_id,s.id);return <section className="guide-section" key={s.id} id={'guide-'+s.id}>
+      <div className="guide-section-heading"><span aria-hidden="true">{String(i+1).padStart(2,'0')}</span><h2>{s.heading}</h2></div>
+      {s.paragraphs.map((p,j)=><p key={j}>{p}</p>)}
+      {s.bullets?.length&&<ul className="guide-points">{s.bullets.map((point,j)=><li key={j}><b>{point.title}</b><span>{point.text}</span></li>)}</ul>}
+      {picture&&i>0&&<GuideScene course={guide.course_id} section={s.id}/>}
+      {s.figure&&<GuideFigure key={s.figure+mode} kind={s.figure} mode={mode} caption={s.caption}/>}
+      {s.practice&&<GuidePractice key={guide.course_id+mode+s.id} id={guide.course_id+s.id} practice={s.practice}/>}
       {i===guide.sections.length-2&&guide.nex&&<aside className="guide-nex-note"><Nex/><div><b>NEX</b><p>{guide.nex}</p></div></aside>}</section>})}
      <section className="guide-takeaway"><h2>Что важно запомнить</h2><p>{guide.takeaway}</p><button className="academy-primary" disabled={busy} onClick={()=>beginExam()}>{course.badge_earned?'Повторить проверку знаний':'Проверить знания'} <span aria-hidden="true">→</span></button><p className="guide-cta-copy">5 практических вопросов · без таймера. {course.badge_earned?'Знак уже получен.':'За первое успешное прохождение — знак и 5 алмазов.'}</p></section>
      <details className="guide-source"><summary>На чём основан материал</summary>{guide.sources.map(s=><a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer">{s.name} ↗</a>)}<p>Образовательный материал, не индивидуальная медицинская рекомендация.</p></details>

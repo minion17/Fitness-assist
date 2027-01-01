@@ -278,6 +278,7 @@ class Program(Base):
     training_assignment_state: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))  # calendar-only deferrals; never workout records
     strength_target: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
     training_context: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))  # immutable generation provenance for personal adaptive plans
+    archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # reversible removal of an owned manual plan; keep days and logs
     description: Mapped[str | None] = mapped_column(Text)
     days: Mapped[list["ProgramDay"]] = relationship(cascade="all, delete-orphan", order_by="ProgramDay.day_order")
 

@@ -119,6 +119,7 @@ ADDED_COLUMNS = [
     "ALTER TABLE programs ADD COLUMN IF NOT EXISTS training_assignment_state JSON",
     "ALTER TABLE programs ADD COLUMN IF NOT EXISTS strength_target JSON",
     "ALTER TABLE programs ADD COLUMN IF NOT EXISTS training_context JSON",
+    "ALTER TABLE programs ADD COLUMN IF NOT EXISTS archived_at TIMESTAMPTZ",
     "ALTER TABLE workout_sets ADD COLUMN IF NOT EXISTS assistance VARCHAR(80)",
     "ALTER TABLE workout_sets ADD COLUMN IF NOT EXISTS effort VARCHAR(5)",
     "ALTER TABLE workout_logs ADD COLUMN IF NOT EXISTS client_request_id VARCHAR(36)",

@@ -8,11 +8,12 @@ import {useBack} from './back'
 import type {ProfileData} from './profile'
 import './activityJournal.css'
 import './movementPoster.css'
+import './routineEquipment.css'
 
 type Variant = {code:string; met:number; label:string; source_url:string}
 type Cardio = {id:string; name:string; location:string; variants:Variant[]; distance_optional:boolean; notes:string}
-type Step = {exercise_source_id:string; duration_seconds:number; notes:string; name:string; description:string}
-type Routine = {id:string; name:string; description:string; duration_seconds:number; steps:Step[];source_url?:string}
+type Step = {exercise_source_id:string; duration_seconds:number; notes:string; name:string; description:string;technique_override?:string}
+type Routine = {id:string; name:string; description:string; duration_seconds:number; steps:Step[];source_url?:string;equipment?:string[]}
 type Catalog = {cardio:Cardio[]; routines:Routine[]; routine_safety:string; calorie_note:string}
 type Session = {request_id:string; activity_id:string; session_type:'cardio'|'mobility_recovery'; started_at:string; ended_at:string;
   duration_seconds:number; distance_km:number|null; rpe:number|null; variant_code:string|null; weight_kg:number|null; age:number|null}
@@ -38,6 +39,9 @@ const ROUTINE_META:Record<string,{label:string;summary:string}> = {
  evening:{label:'СПОКОЙНЫЙ ВЕЧЕР',summary:'Очень лёгкое движение и комфортные положения. Не стремись растянуться сильнее.'},
  warmup:{label:'ДО ТРЕНИРОВКИ',summary:'Начни с ходьбы, включи суставы и закончи лёгким движением. Перед силовой работой добавь разминочные подходы.'},
  cooldown:{label:'ПОСЛЕ ТРЕНИРОВКИ',summary:'Постепенно снижай темп, затем по желанию мягкие движения и растяжка.'},
+ mobility:{label:'БЕЗ СПЕЦИАЛЬНОГО ИНВЕНТАРЯ',summary:'Комфортная амплитуда и спокойный темп. Не стремись к максимальной растяжке.'},
+ fitball_stretch:{label:'С ФИТБОЛОМ',summary:'Подготовь устойчивый мяч. Мягкие повороты, грудь и спина — без рывков.'},
+ foam_roller:{label:'С МАССАЖНЫМ РОЛИКОМ',summary:'Небольшое мягкое давление на мышцы ног и ягодиц. Не катай ролик по позвоночнику, костям и суставам.'},
 }
 const uuid=()=>crypto.randomUUID()
 const errorText=(e:unknown)=>e instanceof Error?e.message:'Не удалось сохранить. Попробуй снова.'
@@ -161,7 +165,7 @@ export function ActivityJournal({canEdit,profile,onBack}:{canEdit:boolean;profil
           <button type="submit" className="movement-primary" disabled={!canEdit||busy||!!pending||!rpe}>Сохранить занятие</button>
         </fieldset>
       </form>}
-      {tab==='routines'&&!routine&&<div className="activity-routines"><h2>Комплексы <em>движения</em></h2>{catalog.routines.map(r=><button type="button" className="activity-routine" key={r.id} onClick={()=>{setNotice('');setRoutine(r);window.scrollTo(0,0)}}><Icon name="clock" size={26}/><span><strong>{r.name}</strong><small>{ROUTINE_META[r.id]?.label??"КОМПЛЕКС"} · {formatTime(r.duration_seconds)}</small></span><Chevron dir="right"/></button>)}<p className="sub">{catalog.routine_safety}</p></div>}
+      {tab==='routines'&&!routine&&<div className="activity-routines"><h2>Комплексы <em>движения</em></h2>{catalog.routines.map(r=><button type="button" className="activity-routine" key={r.id} onClick={()=>{setNotice('');setRoutine(r);window.scrollTo(0,0)}}><Icon name="clock" size={26}/><span><strong>{r.name}</strong><small>{ROUTINE_META[r.id]?.label??"КОМПЛЕКС"} · {formatTime(r.duration_seconds)}</small>{r.equipment?.length?<span className="routine-gear-label">Нужен: {r.equipment.join(' · ')}</span>:null}</span><Chevron dir="right"/></button>)}<p className="sub">{catalog.routine_safety}</p></div>}
       {tab==='routines'&&routine&&<RoutinePlayer routine={routine} disabled={!!pending||busy} canEdit={canEdit} onFinish={(started,ended,seconds)=>void save({request_id:uuid(),activity_id:routine.id,session_type:'mobility_recovery',started_at:started,ended_at:ended,duration_seconds:seconds,distance_km:null,rpe:null,variant_code:null,weight_kg:null,age:null})} onClose={()=>setRoutine(null)}/>}
     </>}
     {failure&&<p className="activity-error" role="alert">{failure}</p>}
@@ -215,6 +219,9 @@ function CardioGuide({activity}:{activity:Cardio}){
 function RoutinePlayer({routine,canEdit,disabled,onFinish,onClose}:{routine:Routine;canEdit:boolean;disabled:boolean;onFinish:(start:string,end:string,seconds:number)=>void;onClose:()=>void}) {
   const [step,setStep]=useState(0),[remaining,setRemaining]=useState(routine.steps[0].duration_seconds),[running,setRunning]=useState(false)
   const [actual,setActual]=useState(0),[hasStarted,setHasStarted]=useState(false)
+  const [gearConfirmed,setGearConfirmed]=useState(false)
+  const needsGear=Boolean(routine.equipment?.length)
+  const canPlay=!needsGear||gearConfirmed
   const start=useRef<string|null>(null)
   const tickAt=useRef<number|null>(null)
   const remainingRef=useRef(remaining)
@@ -229,7 +236,7 @@ function RoutinePlayer({routine,canEdit,disabled,onFinish,onClose}:{routine:Rout
     if(remainingRef.current===0){tickAt.current=null;setRunning(false)}
   }
   function pause(){tick();tickAt.current=null;setRunning(false)}
-  function play(){if(!remainingRef.current||disabled)return;if(!start.current){start.current=new Date().toISOString();setHasStarted(true)}tickAt.current=performance.now();setRunning(true)}
+  function play(){if(!remainingRef.current||disabled||!canPlay)return;if(!start.current){start.current=new Date().toISOString();setHasStarted(true)}tickAt.current=performance.now();setRunning(true)}
   useEffect(()=>{
     if(!running)return
     const interval=window.setInterval(tick,200)
@@ -240,12 +247,14 @@ function RoutinePlayer({routine,canEdit,disabled,onFinish,onClose}:{routine:Rout
   function next(){pause();if(step>=routine.steps.length-1)return;const nextStep=step+1;remainingRef.current=routine.steps[nextStep].duration_seconds;setStep(nextStep);setRemaining(remainingRef.current)}
   function finish(){pause();if(!start.current||actualRef.current<=0||disabled)return;onFinish(start.current,new Date().toISOString(),actualRef.current)}
   return <section className="activity-player"><header className="movement-poster routine-hero" data-routine={routine.id}><div className="movement-poster-copy"><span>{ROUTINE_META[routine.id]?.label??"КОМПЛЕКС ДВИЖЕНИЯ"}</span><h1>{routine.name}</h1><p><b>{formatTime(routine.duration_seconds)}</b> · {routine.steps.length} движений</p></div><img className="movement-poster-nex" src={mascotImage(readMascotSkin(),routine.id==="evening"||routine.id==="cooldown"?"calm":"encouraging")} alt=""/></header>
-    <p className="routine-description">{ROUTINE_META[routine.id]?.summary??routine.description}</p><div className="routine-progress"><span>ДВИЖЕНИЕ {step+1} ИЗ {routine.steps.length}</span><div>{routine.steps.map((_,i)=><i key={i} data-active={i<=step||undefined}/>)}</div></div>
+    <p className="routine-description">{ROUTINE_META[routine.id]?.summary??routine.description}</p>
+    {needsGear&&<label className="routine-gear-check"><span><strong>Подготовь инвентарь</strong><small>{routine.equipment!.join(' · ')} · отметь, если готов</small></span><input type="checkbox" aria-label={`У меня есть ${routine.equipment!.join(' · ')}`} checked={gearConfirmed} disabled={disabled} onChange={e=>{if(!e.target.checked)pause();setGearConfirmed(e.target.checked)}}/></label>}
+    <div className="routine-progress"><span>ДВИЖЕНИЕ {step+1} ИЗ {routine.steps.length}</span><div>{routine.steps.map((_,i)=><i key={i} data-active={i<=step||undefined}/>)}</div></div>
     <section className="routine-session"><header><h2>{stepInfo.name}</h2><span>{formatTime(stepInfo.duration_seconds)}</span></header><MovementMediaStage key={stepInfo.exercise_source_id} assetKey={stepInfo.exercise_source_id} name={stepInfo.name} running={running}/>
-    <details className="activity-guide" key={stepInfo.exercise_source_id}><summary><Icon name="book" size={18}/><span>Техника выполнения</span><Chevron dir="down"/></summary><p>{stepInfo.notes}</p>{stepInfo.description&&<p>{stepInfo.description}</p>}</details>
+    <details className="activity-guide" key={'guide-'+step}><summary><Icon name="book" size={18}/><span>Техника выполнения</span><Chevron dir="down"/></summary><p>{stepInfo.notes}</p>{(stepInfo.technique_override||stepInfo.description)&&<p>{stepInfo.technique_override||stepInfo.description}</p>}</details>
     <div className="activity-clock" aria-label="Оставшееся время">{formatTime(remaining)}</div>
     <p className="routine-actual">Активное время <b>{formatTime(actual)}</b> · без пауз</p>
-    <div className="activity-player-actions"><button type="button" className="movement-primary" disabled={disabled||remaining===0} onClick={running?pause:play}>{running?'Пауза':hasStarted?'Продолжить':'Начать'}</button>
+    <div className="activity-player-actions"><button type="button" className="movement-primary" disabled={disabled||remaining===0||!canPlay} onClick={running?pause:play}>{running?'Пауза':hasStarted?'Продолжить':'Начать'}</button>
       <button type="button" className="movement-secondary" disabled={disabled||step===routine.steps.length-1} onClick={next}>{remaining===0?'Следующее движение':'Пропустить движение'}</button></div>
     </section><details className="routine-plan"><summary>Порядок движений</summary><ol>{routine.steps.map((item,i)=><li key={i}><span>{i+1}. {item.name}</span><b>{formatTime(item.duration_seconds)}</b></li>)}</ol><p className="sub">{routine.description}</p>{routine.source_url&&<a className="routine-source" href={routine.source_url} target="_blank" rel="noreferrer noopener">На чём основан комплекс ↗</a>}</details>
     <button type="button" className="movement-primary" disabled={!canEdit||disabled||actual===0} onClick={finish}>Завершить и записать {formatTime(actual)}</button>

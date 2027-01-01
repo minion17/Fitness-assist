@@ -84,7 +84,8 @@ test('short questionnaire offers ready programs without forcing a personal plan'
   expect(await screen.findByText('Снижение веса')).toBeTruthy()
   expect(screen.getByRole('button',{name:'Прогресс'}).getAttribute('aria-current')).toBe('page')
   expect(screen.getByRole('button',{name:'Изменить анкету'})).toBeTruthy()
-  expect(screen.getByText('168')).toBeTruthy();expect(screen.getByText('61,5')).toBeTruthy()
+  const metrics=within(document.querySelector('.profile-metrics')!)
+  expect(metrics.getByText('168')).toBeTruthy();expect(metrics.getByText('61,5')).toBeTruthy()
 })
 
 test('home water tracker, food shortcut and theme picker work in demo mode', async () => {

@@ -11,7 +11,9 @@ import { MUSCLES, MUSCLE_GROUPS, type Muscle } from './muscles'
 import type { ProfileData } from './profile'
 import type { ProgramDraft } from './ProgramBuilder'
 import { api, publicGet } from './telegram'
-import { Sheet } from './ui'
+import { Sheet,Chevron } from './ui'
+import {Icon} from './icons'
+import './libraryPlanner.css'
 import { availableExercise, matchesExercise, workoutCandidates, pickWorkout, exercisePrescription, similarMovement, EQUIPMENT } from './workoutSelection'
 
 export type LibExercise = {
@@ -29,7 +31,7 @@ const GEAR: Record<string, string[]> = {
   machine: ['Тренажёр', 'Блок', 'Римский стул'], ball: ['Фитбол', 'Медбол'], other: ['Петли TRX', 'Тумба', 'Скакалка', 'Ролик'], bike: ['Велосипед'], pool: ['Бассейн'], skates: ['Роликовые коньки'],
 }
 const GEAR_NAMES: Record<string, string> = {
-  bodyweight: 'Без инвентаря', cable_machine: 'Блочный тренажёр',
+  bodyweight: 'Без инвентаря', cable_machine: 'Блочный тренажёр', treadmill:'Беговая дорожка',exercise_bike:'Велотренажёр',pullup_bar:'Турник / брусья',
   none: 'Без инвентаря', dumbbells: 'Гантели', barbell: 'Штанга', bench: 'Скамья', kettlebell: 'Гиря', bar: 'Турник / брусья',
   band: 'Резина', machine: 'Тренажёры', ball: 'Мяч', other: 'TRX, тумба, ролик', bike: 'Велосипед', pool: 'Бассейн', skates: 'Роликовые коньки',
 }
@@ -107,12 +109,19 @@ export function ExerciseCard({ e, onClose, onAdd, onMuscle }: { e: LibExercise; 
   )
 }
 
+function ExerciseListThumb({src,swap=false}:{src:string|null;swap?:boolean}){
+  const [unavailable,setUnavailable]=useState(false)
+  const image=src&&!unavailable?<img src={src} alt="" loading="lazy" onError={()=>setUnavailable(true)}/>:null
+  return swap?<span className="planner-swap-thumb" aria-hidden="true">{image??<Icon name="dumbbell" size={23}/>}</span>:
+    image??<span className="lib-noimg" aria-hidden="true"><Icon name="dumbbell" size={23}/></span>
+}
+
 function Row({ e, onOpen, end, subtitle }: { subtitle?: React.ReactNode; e: LibExercise; onOpen: () => void; end?: React.ReactNode }) {
   const img = photo(e)
   return (
     <div className="lib-row">
       <button className="lib-row-main" onClick={onOpen}>
-        {img ? <img src={img} alt="" loading="lazy" /> : <span className="lib-noimg" aria-hidden="true">🏋️</span>}
+        <ExerciseListThumb key={img??'none'} src={img}/>
         <span className="step-text"><b>{e.name}</b><span className="sub">{subtitle || e.primary.map((m) => MUSCLES[m as Muscle] ?? m).join(', ') || '—'}</span></span>
       </button>
       {end}
@@ -195,6 +204,19 @@ export default function Library({ canEdit, profile, mode, onClose, onSaveWorkout
   )
 }
 
+function PlannerSearch({label,placeholder,value,onChange}:{label:string;placeholder:string;value:string;onChange:(value:string)=>void}){
+ return <div className="planner-search">
+   <Icon name="search" size={21}/><input aria-label={label} placeholder={placeholder} value={value} onChange={e=>onChange(e.target.value)}/>
+   {value&&<button type="button" aria-label="Очистить поиск" onClick={()=>onChange('')}>×</button>}
+ </div>
+}
+function SwapOption({e,onChoose}:{e:LibExercise;onChoose:()=>void}){
+ const img=photo(e)
+ return <button type="button" className="planner-swap-option" aria-label={e.name} onClick={onChoose}>
+   <ExerciseListThumb key={img??'none'} src={img} swap/>
+   <span className="planner-swap-copy"><strong>{e.name}</strong><small>{e.equipment.filter(v=>v!=='Оборудование не указано').join(' · ')||'Инвентарь не указан'}</small></span><Chevron dir="right"/>
+ </button>
+}
 function WorkoutPlan({ plan: initial, all, profile, muscles, onBack, onSave }: {
   plan: LibExercise[]; all: LibExercise[]; profile: ProfileData | null; muscles: Muscle[]; onBack: () => void; onSave: (d: ProgramDraft, names?: Map<number, string>) => Promise<void>
 }) {
@@ -249,22 +271,23 @@ function WorkoutPlan({ plan: initial, all, profile, muscles, onBack, onSave }: {
     </button>
     {catalogOpen && <>
       <div className="lib-chips" role="tablist" aria-label="Списки мышц">{muscles.map(m => <button key={m} role="tab" aria-selected={active === m} className="habit-chip" onClick={() => { setActive(m); setQuery(''); setShown(PAGE) }}>{MUSCLES[m]}</button>)}</div>
-      <div className="planner-filter"><span className="sub">{equipment ? `Оборудование: ${equipment.map(x => GEAR_NAMES[x === 'bodyweight' ? 'none' : x === 'pullup_bar' ? 'bar' : x] ?? x).join(', ')}` : 'Всё оборудование'}</span><button className="link" onClick={() => setEquipment(equipment ? null : profile?.equipment ?? ['bodyweight'])}>{equipment ? 'Снять фильтр оборудования' : 'Моё оборудование'}</button></div>
+      <div className="planner-filter"><div><strong>{equipment?'Моё оборудование':'Всё оборудование'}</strong>{equipment&&<small>{equipment.map(x=>GEAR_NAMES[x]??x).join(' · ')}</small>}</div><button type="button" className="link" onClick={() => setEquipment(equipment ? null : profile?.equipment ?? ['bodyweight'])}>{equipment ? 'Снять фильтр оборудования' : 'Моё оборудование'}</button></div>
       <div role="tabpanel" aria-label={MUSCLES[active]}>
-        <input aria-label={`Поиск: ${MUSCLES[active]}`} placeholder="Название или синоним" value={query} onChange={e => { setQuery(e.target.value); setShown(PAGE) }} />
-        <p className="sub">Нашлось: {filtered.length} · все уровни сложности</p>
+        <PlannerSearch label={`Поиск: ${MUSCLES[active]}`} placeholder="Название или синоним" value={query} onChange={v=>{setQuery(v);setShown(PAGE)}}/>
+        <p className="planner-count" role="status">Найдено <strong>{filtered.length}</strong> · все уровни сложности</p>
         {!filtered.length && <><p>Ничего не найдено для этой мышцы и фильтров.</p><button className="link" onClick={() => { setQuery(''); setEquipment(null) }}>Сбросить поиск и фильтры</button></>}
         {filtered.slice(0, shown).map(e => <Row key={e.id} e={e} onOpen={() => setOpen(e)} end={<button className="icon-btn" disabled={plan.some(item => item.e.id === e.id)} aria-label={`Добавить: ${e.name}`} onClick={() => setPlan(items => [...items, { e, ...exercisePrescription(e, profile) }])}>{plan.some(item => item.e.id === e.id) ? '✓' : '+'}</button>} />)}
         {filtered.length > shown && <button className="link" onClick={() => setShown(n => n + PAGE)}>Показать ещё</button>}
       </div>
     </>}
     {open && <ExerciseCard e={open} onClose={() => setOpen(null)} />}
-    {original && <Sheet title={`Заменить: ${original.e.name}`} onClose={() => setReplacement(null)}>
-      <p className="sub">Та же основная мышца{fullGroup ? ' · вся группа' : ' и тип движения'} · {equipment ? 'моё оборудование' : 'всё оборудование'}</p>
-      <input aria-label="Поиск замены" placeholder="Найти упражнение" value={swapQuery} onChange={e => setSwapQuery(e.target.value)} />
-      <button className="link" onClick={() => setFullGroup(!fullGroup)}>{fullGroup ? 'Сходные движения' : 'Полный список группы'}</button>
+    {original && <Sheet title={`Заменить: ${original.e.name}`} className="planner-swap-sheet" onClose={() => setReplacement(null)}>
+      <div className="planner-swap-filter"><span>Основная мышца</span><strong>{group?MUSCLES[group as Muscle]??group:'Не указана'}</strong><small>{fullGroup?'Вся группа':'Сходные движения'} · {equipment?'моё оборудование':'всё оборудование'}</small></div>
+      <PlannerSearch label="Поиск замены" placeholder="Найти упражнение" value={swapQuery} onChange={setSwapQuery}/>
+      <button type="button" className="planner-filter-toggle" aria-pressed={fullGroup} onClick={() => setFullGroup(!fullGroup)}>{fullGroup ? 'Сходные движения' : 'Полный список группы'}<Chevron dir="right"/></button>
+      <p className="planner-count">Вариантов <strong>{alternatives.length}</strong></p>
       {!alternatives.length && <><p>Совместимых вариантов не найдено.</p><button className="link" onClick={() => { setSwapQuery(''); setFullGroup(true) }}>Сбросить поиск и открыть группу</button></>}
-      {alternatives.map(e => <button className="planner-swap-option" key={e.id} onClick={() => choose(e)}>{e.name}</button>)}
+      {alternatives.map(e => <SwapOption key={e.id} e={e} onChoose={()=>choose(e)}/>)}
       {pending && <div role="alert"><p>Тип нагрузки изменится: {exercisePrescription(pending, profile).sets} × {exercisePrescription(pending, profile).reps} {exercisePrescription(pending, profile).unit === 'seconds' ? 'секунд' : 'повторений'}, отдых {exercisePrescription(pending, profile).rest_seconds} с.</p><button className="btn btn-ghost" onClick={() => choose(pending)}>Подтвердить замену</button><button className="link" onClick={() => setPending(null)}>Отмена</button></div>}
     </Sheet>}
   </div>

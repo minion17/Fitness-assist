@@ -187,3 +187,34 @@
 .guide-poster-nex,.guide-poster.compact .guide-poster-nex{inset:-17%;width:134%;height:134%}
 .guide-lead{font-size:16px;font-weight:500;line-height:1.49;padding:0}
 .guide-article>.guide-scene{margin-top:-8px}
+
+/* Audience-led editorial rhythm. No frame around each point: one visual
+   level per section, soft dividers and a distinct single practice surface. */
+.guide-section-heading{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:baseline;gap:8px;border-top:1px solid var(--line);padding-top:18px}
+.guide-section-heading>span{font-size:clamp(23px,6.3vw,34px);line-height:1;font-weight:850;font-style:italic;letter-spacing:-.06em;color:var(--accent-text)}
+.guide-section-heading h2{font-size:clamp(22px,6vw,30px);letter-spacing:-.04em}
+.guide-section-heading h2:before{display:none}
+.guide-points{display:grid;gap:0;list-style:none;padding:0;margin:0}
+.guide-points li{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:12px 0 12px 15px;position:relative}
+.guide-points li+li{border-top:1px solid var(--line)}
+.guide-points li:before{content:'';position:absolute;left:1px;top:17px;width:5px;height:5px;border-radius:50%;background:var(--accent-text)}
+.guide-points b{font-size:16px;line-height:1.35;color:var(--text);font-weight:780}
+.guide-points li>span{font-size:15px;line-height:1.48;color:var(--muted)}
+.guide-practice{padding:18px 16px 16px;border-radius:20px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 10%,var(--card-2)),var(--card-2) 65%);display:grid;gap:12px;min-width:0}
+.guide-practice-kicker{font-size:11px;font-weight:800;letter-spacing:.07em;color:var(--accent-text)}
+.guide-practice fieldset{margin:0;padding:0;border:0;min-width:0;display:grid;gap:8px}
+.guide-practice legend{font-size:22px;font-weight:850;line-height:1.2;color:var(--text);margin:0 0 7px;padding:0;letter-spacing:-.03em}
+.guide-practice fieldset p{font-size:15px;line-height:1.45;margin:0 0 8px}
+.guide-practice-option{position:relative;display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:center;min-height:44px;padding:11px;border:1px solid var(--line);border-radius:11px;color:var(--text);font-size:14px;line-height:1.35;cursor:pointer;transition:background .15s}
+.guide-practice-option input{position:absolute;width:18px;height:18px;left:12px;opacity:0}
+.guide-practice-option:has(input:focus-visible){outline:2px solid var(--accent-text);outline-offset:2px}
+.guide-practice-option.chosen{border-color:var(--accent-text);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.guide-practice-dot{width:18px;height:18px;border:1px solid var(--muted);border-radius:50%;display:grid;place-items:center}
+.guide-practice-option.chosen .guide-practice-dot{border-color:var(--accent-text)}
+.guide-practice-option.chosen .guide-practice-dot:after{content:'';width:8px;height:8px;border-radius:50%;background:var(--accent-text)}
+.guide-practice-result{font-size:13px;line-height:1.4;color:var(--muted);padding-top:9px;border-top:1px solid var(--line)}
+.guide-practice-result.revealed{padding:12px 0 0;color:var(--text)}
+.guide-practice-result b{display:block;color:var(--accent-text);font-size:13px;margin-bottom:4px}
+.guide-practice-result p{font-size:14px;line-height:1.45}
+.guide-poster--training h2 em,.guide-poster--recovery h2 em,.guide-poster--nutrition h2 em{font-size:.92em;overflow-wrap:normal}
+@media(max-width:350px){.guide-section-heading{grid-template-columns:30px minmax(0,1fr);gap:7px}.guide-practice{padding:16px 13px}.guide-practice legend{font-size:20px}.guide-points li>span{font-size:14px}.guide-poster h2,.guide-poster.compact h2{font-size:20px}}

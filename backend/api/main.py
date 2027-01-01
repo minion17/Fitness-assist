@@ -264,9 +264,12 @@ async def get_settings(tg: dict = Depends(telegram_user), session: AsyncSession 
 async def save_settings(body: SettingsIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     user = await get_or_create_user(tg, session)
     changes = body.model_dump(exclude_unset=True)
+    if "program_id" in changes:
+        # Owner row lock also serializes selection with reversible archiving.
+        user = await session.scalar(select(User).where(User.id == user.id).with_for_update().execution_options(populate_existing=True))
     if changes.get("program_id") is not None:
         selected = await session.get(Program, changes["program_id"])
-        if selected is None or selected.owner_user_id not in (None, user.id):
+        if selected is None or selected.owner_user_id not in (None, user.id) or selected.archived_at is not None:
             raise HTTPException(404, "Программа не найдена")
     for k, v in changes.items():
         setattr(user, k, v)
@@ -558,7 +561,7 @@ async def list_programs(tg: dict | None = Depends(optional_telegram_user), sessi
         access = access | (Program.owner_user_id == user.id)
     rows = (await session.scalars(
         select(Program)
-        .where(access)
+        .where(access, Program.archived_at.is_(None))
         .options(selectinload(Program.days).selectinload(ProgramDay.items).selectinload(ProgramExercise.exercise))
         .order_by(Program.id)
     )).all()
@@ -1354,10 +1357,56 @@ async def reschedule_program(program_id: int, body: TrainingScheduleIn, tg: dict
     return next(p for p in rows if p["id"] == program_id)
 
 
+@app.get("/api/programs/archive")
+async def list_archived_programs(tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+    """The owner can recover manual plans; never expose another user's archive."""
+    user = await get_or_create_user(tg, session)
+    rows = (await session.scalars(select(Program).where(Program.owner_user_id == user.id,
+        Program.goal == "Своя программа", Program.archived_at.is_not(None)).order_by(Program.archived_at.desc(), Program.id))).all()
+    return [{"id": p.id, "name": p.name, "days_per_week": p.days_per_week} for p in rows]
+
+
+async def own_manual_program(program_id: int, tg: dict, session: AsyncSession):
+    user = await get_or_create_user(tg, session)
+    user = await session.scalar(select(User).where(User.id == user.id).with_for_update().execution_options(populate_existing=True))
+    program = await session.scalar(select(Program).where(Program.id == program_id, Program.owner_user_id == user.id,
+        Program.goal == "Своя программа").options(selectinload(Program.days).selectinload(ProgramDay.items).selectinload(ProgramExercise.exercise)))
+    if program is None:
+        raise HTTPException(404, "Программа не найдена")
+    return user, program
+
+
+@app.post("/api/programs/{program_id}/archive")
+async def archive_personal_program(program_id: int, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+    """Reversible state change, not deletion: no workout or set is erased."""
+    user, program = await own_manual_program(program_id, tg, session)
+    if program.archived_at is None:
+        program.archived_at = datetime.now(timezone.utc)
+    if user.program_id == program.id:
+        user.program_id = None
+    result = {"id": program.id, "program_id": user.program_id}
+    await session.commit()
+    return result
+
+
+@app.post("/api/programs/{program_id}/restore")
+async def restore_personal_program(program_id: int, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
+    """Restore without selecting the plan or altering recorded training."""
+    _, program = await own_manual_program(program_id, tg, session)
+    program.archived_at = None
+    result = {"id": program.id, "name": program.name, "goal": program.goal, "level": program.level,
+              "days_per_week": program.days_per_week, "description": program.description, "is_personal": True,
+              "cycle": None, "strength_target": None, "days": [program_day_out(day) for day in program.days]}
+    await session.commit()
+    return result
+
+
 @app.put("/api/programs/{program_id}")
 async def edit_personal_program(program_id: int, body: PersonalProgramIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     user = await get_or_create_user(tg, session)
-    program = await session.scalar(select(Program).where(Program.id == program_id, Program.owner_user_id == user.id).options(selectinload(Program.days).selectinload(ProgramDay.items)))
+    await session.scalar(select(User.id).where(User.id == user.id).with_for_update())
+    program = await session.scalar(select(Program).where(Program.id == program_id, Program.owner_user_id == user.id,
+        Program.archived_at.is_(None)).options(selectinload(Program.days).selectinload(ProgramDay.items)))
     if program is None:
         raise HTTPException(404, "Программа не найдена")
     return await save_personal_program(body, user, session, tg, program)
@@ -1733,7 +1782,7 @@ async def start_workout(body: WorkoutLogIn, tg: dict = Depends(telegram_user), s
     planned_round=None; snapshot=None
     if body.program_day_id is not None:
         program = await session.scalar(select(Program).join(ProgramDay, ProgramDay.program_id == Program.id).where(ProgramDay.id == body.program_day_id))
-        if program is None or program.owner_user_id not in (None, user.id):
+        if program is None or program.owner_user_id not in (None, user.id) or program.archived_at is not None:
             raise HTTPException(404, "День программы не найден")
         if phases_of(program) and program.cycle_weeks:
             clock.use_tz(user.device_tz)
@@ -1972,7 +2021,7 @@ async def complete_workout(log_id: int, body: CompleteIn | None = None, tg: dict
     tip = profile and body_facts.workout_tip(profile.sex, w.id, profile.weight_kg, profile.height_cm)
     items = snapshot_items(w.plan_snapshot) if w.plan_snapshot is not None else (await session.scalars(select(ProgramExercise).where(ProgramExercise.program_day_id==w.program_day_id))).all() if w.program_day_id is not None else []
     actual = (await session.scalars(select(WorkoutSet).where(WorkoutSet.workout_log_id==w.id))).all()
-    return {"ok": True, "xp_awarded": xp, "xp_note": note, "tip": tip, "plan_completion":plan_completion(items,actual)}
+    return {"ok": True, "xp_awarded": xp, "xp_note": note, "tip": tip, "started_at":w.started_at.isoformat(), "completed_at":w.completed_at.isoformat(), "plan_completion":plan_completion(items,actual)}
 
 
 class EffortIn(BaseModel):
@@ -2010,7 +2059,7 @@ async def past_workout(body: PastWorkoutIn, tg: dict = Depends(telegram_user), s
     planned_round=None; snapshot=None; plan_items=[]
     if body.program_day_id is not None:
         program = await session.scalar(select(Program).join(ProgramDay, ProgramDay.program_id == Program.id).where(ProgramDay.id == body.program_day_id))
-        if program is None or program.owner_user_id not in (None, user.id):
+        if program is None or program.owner_user_id not in (None, user.id) or program.archived_at is not None:
             raise HTTPException(404, "День программы не найден")
         plan_items=(await session.scalars(select(ProgramExercise).where(ProgramExercise.program_day_id==body.program_day_id).order_by(ProgramExercise.position).options(selectinload(ProgramExercise.exercise)))).all()
         if phases_of(program) and program.cycle_weeks:
@@ -2048,7 +2097,7 @@ async def past_workout(body: PastWorkoutIn, tg: dict = Depends(telegram_user), s
                             else "XP за запись после — одна тренировка в сутки. Эта сохранена без XP")
     profile = await session.get(Profile, user.id)
     tip = profile and body_facts.workout_tip(profile.sex, w.id, profile.weight_kg, profile.height_cm)
-    return {"id": w.id, "xp_awarded": xp, "xp_note": note, "tip": tip}
+    return {"id": w.id, "xp_awarded": xp, "xp_note": note, "tip": tip, "started_at":w.started_at.isoformat(), "completed_at":w.completed_at.isoformat()}
 
 
 @app.post("/api/workout-logs/{log_id}/effort")

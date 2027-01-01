@@ -1,0 +1,31 @@
+/* The chooser is usable on narrow iPhone WebViews; nothing depends on native input default sizing. */
+.workout-planner{gap:16px}
+.workout-planner h3{font:800 19px/1.25 var(--font-display);margin:12px 0 7px;color:var(--accent-text)}
+.workout-planner .planner-add{justify-self:stretch;border-radius:15px;min-height:48px;color:var(--accent-text);background:var(--card);font-weight:750}
+.planner-search{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-width:0;min-height:54px;padding:0 12px;border:1px solid var(--line);border-radius:16px;background:var(--card-2);color:var(--accent-text)}
+.planner-search:focus-within{outline:2px solid var(--accent-text);outline-offset:-1px}
+.planner-search input{font:650 16px/1.4 var(--font);color:var(--text);background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;padding:12px 0!important;min-height:52px;width:100%;min-width:0}
+.planner-search input::placeholder{font-weight:500;color:var(--muted)}
+.planner-search button{font-size:23px;display:grid;place-items:center;min-width:44px;min-height:44px;margin-right:-5px;color:var(--muted)}
+.planner-filter{display:flex;flex-direction:column;align-items:start;gap:8px;padding:13px 15px;border-radius:16px;background:var(--card);min-width:0}
+.planner-filter>div{display:grid;gap:5px;min-width:0}
+.planner-filter strong{font:750 15px/1.3 var(--font-display);color:var(--text)}
+.planner-filter small{font:550 14px/1.45 var(--font);color:var(--muted);overflow-wrap:anywhere}
+.planner-filter .link{min-height:44px;color:var(--accent-text);font-weight:700}
+.planner-count{margin:14px 0 6px;font:550 14px/1.4 var(--font);color:var(--muted)}
+.planner-count strong{font:italic 800 17px/1 var(--font-display);color:var(--accent-text)}
+.planner-swap-sheet{min-width:0}
+.planner-swap-sheet .sheet-grab h2{font:800 20px/1.2 var(--font-display);overflow-wrap:anywhere}
+.planner-swap-filter{display:grid;gap:5px;padding:12px 0 14px;min-width:0}
+.planner-swap-filter span{font-size:12px;font-weight:650;color:var(--muted)}
+.planner-swap-filter strong{font:800 20px/1.2 var(--font-display);color:var(--text)}
+.planner-swap-filter small{font:550 14px/1.4 var(--font);color:var(--muted)}
+.planner-filter-toggle{display:flex;justify-content:space-between;align-items:center;text-align:left;width:100%;min-height:46px;gap:10px;margin-top:8px;background:transparent;color:var(--accent-text);font:750 14px/1.3 var(--font);border-bottom:1px solid var(--line)}
+.planner-swap-sheet .planner-swap-option{width:100%;display:grid;grid-template-columns:52px minmax(0,1fr) 18px;gap:12px;align-items:center;min-height:72px;padding:10px 0;border-bottom:1px solid var(--line);text-align:left;color:var(--text);background:none}
+.planner-swap-thumb{display:grid;place-items:center;width:52px;height:52px;overflow:hidden;border-radius:12px;background:var(--card-2);color:var(--accent-text)}
+.planner-swap-thumb img{width:100%;height:100%;object-fit:cover}
+.planner-swap-copy{display:grid;gap:5px;min-width:0}
+.planner-swap-copy strong{font:750 15px/1.3 var(--font);overflow-wrap:anywhere}
+.planner-swap-copy small{color:var(--muted);font:550 13px/1.3 var(--font);overflow-wrap:anywhere}
+.planner-swap-sheet .planner-swap-option>.chev{color:var(--accent-text)}
+@media(max-width:360px){.planner-swap-sheet .planner-swap-option{grid-template-columns:46px minmax(0,1fr) 16px;gap:9px}.planner-swap-thumb{width:46px;height:46px}.planner-search{gap:8px}}

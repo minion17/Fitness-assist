@@ -27,7 +27,7 @@ def _catalog():
         for step in routine['steps']:
             exercise = exercises[step['exercise_source_id']]
             step['name'] = exercise['name']
-            step['description'] = exercise.get('description') or ''
+            step['description'] = step.get('technique_override') or exercise.get('description') or ''
     return {'version': cardio['version'], 'age_range': cardio['age_range'],
             'source_url': cardio['source_url'], 'met_definition_url': cardio['met_definition_url'],
             'calorie_note': NOTE, 'routine_safety': routines['audience'],

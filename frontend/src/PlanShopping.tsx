@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import { Icon } from './icons'
+import { plural } from './plural'
+import './FoodJan01.css'
 import { haptic } from './haptics'
 import { INGREDIENTS, PIECES, SEARCH_SITES, shopSearch, type SearchSite, type Shop } from './mealCatalog'
 import type { MealPlan } from './mealPrototype'
@@ -40,12 +43,23 @@ function ShareList({ items, title }: { items: MealPlan['shopping']; title: strin
 const AISLES = ['Овощи', 'Фрукты и ягоды', 'Хлеб и выпечка', 'Крупы и гарниры', 'Бобовые', 'Масла и соусы', 'Соусы и приправы',
   'Орехи и семена', 'Сухофрукты', 'Молочные продукты', 'Яйца', 'Мясо и птица', 'Рыба и морепродукты']
 const aisle = (c: string) => { const i = AISLES.indexOf(c); return i < 0 ? AISLES.length : i }
+function byAisle(items: MealPlan['shopping']) {
+  const groups = new Map<string, MealPlan['shopping']>()
+  for (const item of items) {
+    const key = INGREDIENTS[item.productId]?.category ?? 'Другие продукты'
+    if (!groups.has(key)) groups.set(key, [])
+    groups.get(key)!.push(item)
+  }
+  return [...groups.entries()].sort(([a],[b]) => aisle(a) - aisle(b) || a.localeCompare(b, 'ru'))
+}
 
-/** The whole list as text, one product per line: pasted into a shop's chat or a notes app, or read to Алиса in Лавка. */
-function copyList(items: MealPlan['shopping'], done: (note: string) => void) {
-  const text = items.map(i => `${i.product} — ${qty(i.productId,i.grams)}${PIECES[i.productId] ? ` (≈ ${weight(i.grams)} нужно)` : ''}; фасовка по смете: ${packQty(i)}`).join('\n')
-  navigator.clipboard?.writeText(text).then(() => done('Список скопирован: вставь его в заметки или в чат с магазином.'), () => done('Не получилось скопировать. Отправь список в чат кнопкой ниже.'))
-    ?? done('Не получилось скопировать. Отправь список в чат кнопкой ниже.')
+/** Copy the actual shopping basket (not the currently visible filter) as readable notes.
+ * The same quantities/pack assumptions as the displayed list are preserved. */
+export function shoppingText(items: MealPlan['shopping'], days?: number) {
+  const title = days ? `Покупки на ${days} ${plural(days, 'день', 'дня', 'дней')}` : 'Список покупок'
+  return [title, ...byAisle(items).map(([category, rows]) => [category, ...rows.map(i =>
+    `${i.product} — ${qty(i.productId,i.grams)}${PIECES[i.productId] ? ` (≈ ${weight(i.grams)} нужно)` : ''}; фасовка по смете: ${packQty(i)}`
+  )].join('\n'))].join('\n\n')
 }
 
 export default function PlanShopping({ items: all, canShare = false, days, home = new Set(), onHome, shop = 'magnit' }: {
@@ -55,20 +69,36 @@ export default function PlanShopping({ items: all, canShare = false, days, home 
   const [category, setCategory] = useState('')
   const [buyAt, setBuyAt] = useState<SearchSite>(shop)
   const [copied, setCopied] = useState('')
+  const [manualCopy, setManualCopy] = useState(false)
   const items = all.filter(i => !home.has(i.productId))
-  const groups = new Map<string, typeof all>()
-  for (const item of all) {
-    const key = INGREDIENTS[item.productId]?.category ?? 'Другие продукты'
-    if (!groups.has(key)) groups.set(key, [])
-    groups.get(key)!.push(item)
+  const groups=byAisle(all)
+  const categories=groups.map(([category])=>category)
+  const filter = categories.includes(category) ? category : ''
+  const text=shoppingText(items,days)
+  const title=days ? `Покупки на ${days} ${plural(days, 'день', 'дня', 'дней')}` : 'Список покупок'
+  async function copyList() {
+    try {
+      if(!navigator.clipboard?.writeText)throw Error('clipboard unavailable')
+      await navigator.clipboard.writeText(text)
+      setManualCopy(false)
+      setCopied('Список скопирован. Можно вставить в заметки.')
+    }catch{
+      setManualCopy(true)
+      setCopied('Буфер обмена недоступен. Выдели текст ниже и скопируй вручную.')
+    }
   }
-  const categories = [...groups.keys()].sort((a, b) => aisle(a) - aisle(b) || a.localeCompare(b, 'ru'))
-  const filter = groups.has(category) ? category : ''
-  return <><details className="meal-result-shopping plan-basket">
+  return <details className="meal-result-shopping plan-basket jan-food-basket">
     <summary><span><small>На весь период</small><strong>Список продуктов</strong></span>
-      <span className="plan-basket-count">{items.length} поз.{all.length > items.length ? ` · ${all.length - items.length} дома` : ''}</span><span className="plan-basket-chevron" aria-hidden="true"><Chevron /></span>
+      <span className="plan-basket-count">{items.length} {plural(items.length,'позиция','позиции','позиций')}{all.length > items.length ? <small>{all.length - items.length} дома</small> : ''}</span><span className="plan-basket-chevron" aria-hidden="true"><Chevron /></span>
     </summary>
-    {onHome && <p className="sub">Отметь, что уже есть дома: уберём из суммы и из списка для чата.</p>}
+    <div className="basket-tools">
+      {onHome && <p>Отметь продукты, которые уже есть дома. Их стоимость и позиции будут исключены из списка покупок.</p>}
+      {items.length > 0 && <button type="button" className="btn btn-ghost copy-list" onClick={()=>void copyList()}><Icon name="list" size={18}/><span>Скопировать весь список</span></button>}
+      {copied && <p className="basket-copy-message" role="status">{copied}</p>}
+      {manualCopy&&items.length>0&&<textarea className="basket-copy-text" aria-label="Текст списка покупок" value={text} readOnly rows={7} onFocus={e=>e.currentTarget.select()}/>}
+      {canShare&&items.length>90&&<p>В одно сообщение в боте помещается до 90 позиций. Скопируй полный список выше.</p>}
+      {canShare && items.length > 0 && items.length<=90 && <ShareList items={items} title={title} />}
+    </div>
     {categories.length > 1 && <label className="basket-filter">Категория
       <select value={filter} onChange={e => setCategory(e.target.value)}>
         <option value="">Все продукты</option>{categories.map(c => <option key={c}>{c}</option>)}
@@ -77,20 +107,16 @@ export default function PlanShopping({ items: all, canShare = false, days, home 
       <span className="sub">Найти в магазине:</span>
       {(Object.keys(SEARCH_SITES) as SearchSite[]).map(s => <button type="button" key={s} role="radio" aria-checked={buyAt === s} onClick={() => setBuyAt(s)}>{SEARCH_SITES[s][0]}</button>)}
     </div>
-    {categories.filter(c => !filter || c === filter).map(c => <section key={c}><h3>{c}</h3>
-      <ul>{groups.get(c)!.map(item => {
+    {groups.filter(([c]) => !filter || c === filter).map(([c,products]) => <section key={c}><h3>{c}<span>{products.filter(item=>!home.has(item.productId)).length}</span></h3>
+      <ul>{products.map(item => {
         const have = home.has(item.productId)
-        return <li key={item.product} className={have ? 'at-home' : undefined}>
-          {onHome ? <label><input type="checkbox" checked={have} onChange={() => onHome(item.productId)} aria-label={`${item.product}: есть дома`} />{item.product}</label> : <span>{item.product}</span>}
-          <strong>{have ? 'дома' : <>{qty(item.productId,item.grams)}<small className="basket-pack-qty">{PIECES[item.productId]?`${weight(item.grams)} нужно · `:''}{packQty(item)}</small></>}</strong>
+        return <li key={item.productId} className={have ? 'at-home' : undefined}>
+          {onHome ? <label className="basket-item-name"><input type="checkbox" checked={have} onChange={() => {onHome(item.productId);setCopied('');setManualCopy(false)}} aria-label={`${item.product}: есть дома`} /><span>{item.product}</span></label> : <span className="basket-item-name">{item.product}</span>}
+          <div className={`basket-item-amount${onHome?' with-checkbox':''}`}><strong>{have ? 'Дома' : qty(item.productId,item.grams)}</strong>{!have&&<small className="basket-pack-qty">{PIECES[item.productId]?`${weight(item.grams)} нужно · `:''}{packQty(item)}</small>}</div>
           {!have && <a className="buy-link" href={shopSearch(buyAt, item.product)} target="_blank" rel="noreferrer" aria-label={`Найти «${item.product}»: ${SEARCH_SITES[buyAt][0]}`}>↗</a>}</li>
       })}</ul>
     </section>)}
-    <p>Вес — для покупки сырых продуктов; пересчёт из приготовленного веса и вес одной штуки примерные. Количество округляется вверх, фасовка взята из сметы и может отличаться в магазине. ↗ открывает поиск продукта на сайте магазина: добавь нужный в корзину там.</p>
-    {items.length > 0 && <button type="button" className="btn btn-ghost copy-list" onClick={() => copyList(items, setCopied)}>Скопировать весь список</button>}
-    {copied && <p className="sub" role="status">{copied}</p>}
+    {!items.length&&<p role="status">Все продукты уже дома.</p>}
+    <p className="basket-estimate-note">Вес — для покупки сырых продуктов; пересчёт из приготовленного веса и вес одной штуки примерные. Количество округляется вверх, фасовка взята из сметы и может отличаться в магазине. ↗ открывает поиск продукта на сайте магазина: добавь нужный в корзину там.</p>
   </details>
-  {canShare&&items.length>90&&<p className="sub">Для одного сообщения в боте доступно до 90 позиций. Скопируй полный список выше.</p>}
-  {canShare && items.length > 0 && items.length<=90 && <ShareList items={items} title={days ? `Покупки на ${days} ${days === 1 ? 'день' : days < 5 ? 'дня' : 'дней'}` : 'Список покупок'} />}
-  </>
 }

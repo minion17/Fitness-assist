@@ -11,6 +11,8 @@ import MealRange from './MealRange'
 import {foodCoverage} from './mealFoodQuality'
 import PlanShopping from './PlanShopping'
 import './MealOverview.css'
+import './FoodJan01.css'
+import { Mascot } from './Mascot'
 import MealDay, { labels } from './MealDay'
 import DishPhoto from './DishPhoto'
 import { INGREDIENTS, pricesAge, RECIPES, shopCoverage, SHOPS, type Shop, APPLIANCES, type Appliance } from './mealCatalog'
@@ -445,17 +447,43 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
         <p className="sub">{persons > 1 && `Общие блюда рассчитываются порциями по твоей норме${children ? ', детские — меньше' : ''}. `}{canEdit ? 'Ответы можно сохранить.' : 'В деморежиме ответы не сохраняются.'}</p>
         {saved && <p role="status">Ответы сохранены</p>}</>}
       {view === 'result' && plan && <>
-        <div className="meal-result-intro"><h2>Рацион на {days}</h2><p>{`Ориентир — ${planInput?.calories ?? '—'} ккал в день`}</p>
-          {plan.basketCostRub != null && homeRub > 0 && <p className="plan-cost">Докупить ≈ {rub(plan.basketCostRub - homeRub)}: часть продуктов есть дома</p>}
-          {plan.basketCostRub != null && <p className="plan-cost">Продукты ≈ {rub(plan.basketCostRub)} на весь срок{canCompareWeekly && plan.days.length > 7 ? ` · ≈ ${rub(plan.basketCostRub / 2)} в неделю на весь рацион` : ''}
-            {plan.costBasis==='whole-pack' && plan.budgetRub != null && plan.basketCostRub <= plan.budgetRub && <span className="pos"> · в рамках бюджета по оценке</span>}
-            {canCompareWeekly && Number(currentSpend) > plan.basketCostRub / plan.days.length * 7 && <span className="pos"> · по оценке на {rub(Number(currentSpend) - plan.basketCostRub / plan.days.length * 7)} в неделю меньше, чем сейчас</span>}</p>}
-          {plan.costBasis==='whole-pack'&&plan.budgetRub!=null&&<p className="sub">Бюджет на выбранный срок ≈ {rub(plan.budgetRub)}.</p>}
-          {plan.costBasis==='whole-pack'&&plan.days.length<7&&<p className="sub">Короткий рацион учитывает покупку целых упаковок; остатки упаковок можно использовать в следующие дни.</p>}
-          {plan.costBasis==='whole-pack'&&plan.portionCostRub!==null&&plan.basketCostRub!==null&&plan.basketCostRub-plan.portionCostRub>100&&<p className="sub">Стоимость использованного количества продуктов ≈ {rub(plan.portionCostRub)}.</p>}
-          <div className="meal-result-disclaimer">{planInput?.shop && planInput.shop !== 'magnit'
-            ? <>Смета по справочным ценам сети «{SHOPS[planInput.shop]}» на {pricesAge(planInput.shop).date} для {Math.round(shopCoverage(planInput.shop,plan.shopping.map(i=>i.productId))*100)}% позиций этой корзины; по остальным — ориентир из общей базы; отдельные позиции уточнены 27 декабря 2026 г.{pricesAge(planInput.shop).stale ? '. С тех пор цены могли вырасти, держи запас 10–15%' : ''}; в твоём магазине могут отличаться.</>
-            : <>{AVERAGE_PRICES}{pricesAge().stale ? ' С тех пор цены могли вырасти, держи запас 10–15%.' : ''}</>} {plan.costBasis==='whole-pack'?'Считаем целыми упаковками, для консервов — массу продукта без заливки (если не проверена, используем оценку); отметки «дома» уменьшают сумму.':'Сохранённая ранее оценка может не включать целые упаковки масла, муки и других продуктов длительного хранения; пересобери рацион для полной сметы.'} {persons > 1 && `Общие блюда рассчитаны на порции по твоей норме${children ? `, детские — около ${Math.round(CHILD * 100)}% взрослой только для расчёта закупки, не детская норма питания` : ''}. `}При аллергии проверяй состав и следы аллергенов. Учитываем калории и БЖУ, но не гарантируем клетчатку, витамины, минералы или медицинскую пригодность. Это ориентир для здорового взрослого, не лечебная диета; при беременности, грудном вскармливании и назначенной диете согласуй рацион со специалистом.</div></div>
+        <section className="meal-result-intro jan-food-summary" aria-label="Обзор рациона">
+          <header className="jan-food-poster">
+            <div className="jan-food-poster-copy">
+              <span className="jan-food-kicker"><Icon name="utensils" size={15}/> NEXTLY / ПИТАНИЕ</span>
+              <h2>Рацион на <em>{plan.days.length} {plural(plan.days.length,'день','дня','дней')}</em></h2>
+              {planInput?.goalLabel&&<p>{planInput.goalLabel}</p>}
+              <p>{isSaved?'Сохранённое меню':'Подобранное меню'}</p>
+            </div>
+            <div className="jan-food-poster-art"><Mascot emotion="eating" decorative startupReady={false}/></div>
+          </header>
+          <div className="jan-food-figures" role="group" aria-label="Показатели рациона">
+            <div><span>Ориентир</span><strong>{planInput?.calories ?? '—'}</strong><small>ккал в день</small></div>
+            <div><span>Продукты</span><strong>{plan.basketCostRub!=null?`≈ ${rub(plan.basketCostRub)}`:'—'}</strong><small>{plan.basketCostRub!=null?'на весь срок':'нет полной сметы'}</small></div>
+          </div>
+          <div className="jan-food-cost-notes">
+            {plan.basketCostRub != null && homeRub > 0 && <p className="jan-food-cost-home"><Icon name="wallet" size={20}/><span>Докупить <strong>≈ {rub(Math.max(0,plan.basketCostRub - homeRub))}</strong><small>Часть продуктов есть дома</small></span></p>}
+            {plan.costBasis==='whole-pack'&&plan.budgetRub!=null&&<p>Бюджет на выбранный срок ≈ {rub(plan.budgetRub)}.{plan.basketCostRub!=null&&plan.basketCostRub<=plan.budgetRub&&<span className="jan-food-budget-match"><Icon name="tick" size={18}/> В рамках бюджета по оценке</span>}</p>}
+            {plan.basketCostRub!=null&&canCompareWeekly&&plan.days.length>7&&<p>≈ {rub(plan.basketCostRub / 2)} в неделю на весь рацион.</p>}
+            {plan.basketCostRub!=null&&canCompareWeekly&&Number(currentSpend)>plan.basketCostRub/plan.days.length*7&&<p>По оценке на {rub(Number(currentSpend) - plan.basketCostRub / plan.days.length * 7)} в неделю меньше, чем сейчас.</p>}
+            {plan.costBasis==='whole-pack'&&plan.portionCostRub!=null&&plan.basketCostRub!=null&&plan.basketCostRub-plan.portionCostRub>100&&<p>Использовано продуктов примерно на <strong>{rub(plan.portionCostRub)}</strong>.</p>}
+          </div>
+          <p className="jan-food-caveat">Цены приблизительные. При аллергии проверяй состав и следы аллергенов. При беременности, кормлении грудью или назначенной диете согласуй рацион со специалистом.</p>
+          {children>0&&<p className="jan-food-caveat">Детские порции здесь только для расчёта закупки, не норма детского питания.</p>}
+          <details className="jan-food-details">
+            <summary><strong>Подробнее о расчёте</strong><Chevron/></summary>
+            <div className="jan-food-details-content">
+              <p>{planInput?.shop && planInput.shop !== 'magnit'
+                ? <>Смета по справочным ценам сети «{SHOPS[planInput.shop]}» на {pricesAge(planInput.shop).date} для {Math.round(shopCoverage(planInput.shop,plan.shopping.map(i=>i.productId))*100)}% позиций этой корзины; по остальным — ориентир из общей базы; отдельные позиции уточнены 27 декабря 2026 г.{pricesAge(planInput.shop).stale ? '. С тех пор цены могли вырасти, держи запас 10–15%' : ''}; в твоём магазине могут отличаться.</>
+                : <>{AVERAGE_PRICES}{pricesAge().stale ? ' С тех пор цены могли вырасти, держи запас 10–15%.' : ''}</>}</p>
+              <p>{plan.costBasis==='whole-pack'?'Считаем целыми упаковками, для консервов — массу продукта без заливки (если не проверена, используем оценку); отметки «дома» уменьшают сумму.':'Сохранённая ранее оценка может не включать целые упаковки масла, муки и других продуктов длительного хранения; пересобери рацион для полной сметы.'}</p>
+              {plan.costBasis==='whole-pack'&&plan.days.length<7&&<p>Короткий рацион учитывает покупку целых упаковок; остатки упаковок можно использовать в следующие дни.</p>}
+              {persons>1&&<p>Общие блюда рассчитаны на порции по твоей норме{children ? `, детские — около ${Math.round(CHILD * 100)}% взрослой только для расчёта закупки, не детская норма питания` : ''}.</p>}
+              <p>Учитываем калории и БЖУ, но не гарантируем клетчатку, витамины, минералы или медицинскую пригодность. Это ориентир для здорового взрослого, не лечебная диета; при беременности, грудном вскармливании и назначенной диете согласуй рацион со специалистом.</p>
+            </div>
+          </details>
+        </section>
+        <div className="jan-food-variant-head"><h2>Подстрой <em>под себя</em></h2><p>Открой день и закрепи любимое блюдо замком, чтобы не менять его при перемешивании.</p></div>
         <div className="plan-variants" role="group" aria-label="Пересобрать рацион">
           <button className="chip" onClick={() => withPro(() => rework('cheaper'))}><Icon name="wallet" size={16} /> Дешевле</button>
           <button className="chip" onClick={() => withPro(() => rework('protein'))}><Icon name="dumbbell" size={16} /> Больше белка</button>
@@ -463,7 +491,7 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
           <button className="chip" onClick={() => withPro(() => rework('shuffle'))}><Icon name="shuffle" size={16} /> Перемешать{locks.size ? <> · <Icon name="lock" size={14} /> {locks.size}</> : ''}</button>
         </div>
         {variantNote ? <p className="sub plan-variant-note" role="status">{variantNote}{previous && <> <button className="link" onClick={undo}>Вернуть как было</button></>}</p>
-          : !locks.size && <p className="sub">Понравилось блюдо — открой день и нажми замок: «Перемешать» его оставит, остальное подберёт заново.</p>}
+          : null}
         {planInput?.dayCarbShifts?.some(v=>v>0) ? <p className="sub">В дни тренировок ориентир углеводов выше на {Math.max(...planInput.dayCarbShifts)} г; белок и жир не меняются. За полную неделю общий ориентир почти тот же из-за округления. Фактическое КБЖУ зависит от блюд.</p> : planInput?.dayFactors?.some(f => f > 1) && <p className="sub">В дни тренировок порции на {Math.round((Math.max(...planInput.dayFactors) - 1) * 100)}% больше, в остальные — чуть меньше: ориентир за полную неделю остаётся тем же; фактическое КБЖУ зависит от блюд.</p>}
         {snack && !planInput?.selectedMeals?.includes('snack') && <p className="sub">Добавили перекус: при {planInput?.calories} ккал три тарелки вышли бы слишком большими.</p>}
         {diet === 'vegan' && <p className="sub">Белок в растительном меню — из тофу, нута, чечевицы, маша, орехов и соевого протеина. Если протеин не нужен, напиши «протеин» в «Что не ешь».</p>}
@@ -495,37 +523,45 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
           ] as const).filter(([k,_,threshold])=>Math.abs(balance.off[k])>threshold)
             .map(([k,label])=>`${label} ${balance.off[k]>0?'+':''}${Math.round(balance.off[k]*100)}%`):[]
 
-          return <button key={day.day} className="plan-day-link" aria-label={`Открыть день ${day.day}`} onClick={() => setDayIndex(index)}>
-            {featured && <DishPhoto id={featured.id} name={featured.name} />}
-            <span className="plan-day-copy"><strong>День {day.day}{planInput && factorOf(planInput,index) > 1 && <span className="plan-day-tag"> · тренировка</span>}</strong>
-              {day.meals.map(m => <small key={m.meal}>{labels[m.meal]}: {m.name}</small>)}
-              <span>Б {day.totals.protein_g} · Ж {day.totals.fat_g} · У {day.totals.carbs_g} г</span>
-              {balance&&<span className="plan-day-target">Ориентир: {Math.round(balance.target.kcal)} ккал{planInput&&` · Б ${Math.round(balance.target.protein_g)} / Ж ${Math.round(balance.target.fat_g)} / У ${Math.round(balance.target.carbs_g)} г`}</span>}
-              {deviations.length>0&&<span className="plan-day-deviation">Отклонение: {deviations.join(' · ')}</span>}
+          return <button type="button" key={day.day} className="plan-day-link jan-food-day" aria-label={`Открыть день ${day.day}`} onClick={() => setDayIndex(index)}>
+            <span className="jan-food-day-head">
+              {featured && <DishPhoto id={featured.id} name={featured.name} />}
+              <span className="jan-food-day-title"><strong>День {day.day}</strong>{planInput && factorOf(planInput,index) > 1 && <span className="plan-day-tag"><Icon name="dumbbell" size={14}/> тренировка</span>}</span>
+              <span className="plan-day-energy"><strong>≈ {day.totals.kcal}</strong><small>ккал</small></span>
+              <span className="plan-arrow" aria-hidden="true"><Chevron dir="right" /></span>
             </span>
-            <span className="plan-day-energy">≈ {day.totals.kcal}<small>ккал</small></span>
-            <span className="plan-arrow" aria-hidden="true"><Chevron dir="right" /></span>
+            <span className="plan-day-copy">
+              {day.meals.map(m => <small key={m.meal} className="plan-day-meal"><span>{labels[m.meal]}:</span> <span>{m.name}</span></small>)}
+            </span>
+            <span className="jan-food-day-macros" aria-label={`Белки ${day.totals.protein_g} г, жиры ${day.totals.fat_g} г, углеводы ${day.totals.carbs_g} г`}>
+              <span>Б <b>{day.totals.protein_g}</b> г</span><span>Ж <b>{day.totals.fat_g}</b> г</span><span>У <b>{day.totals.carbs_g}</b> г</span>
+            </span>
+            {balance&&<span className="plan-day-target">Ориентир: {Math.round(balance.target.kcal)} ккал{planInput&&` · Б ${Math.round(balance.target.protein_g)} / Ж ${Math.round(balance.target.fat_g)} / У ${Math.round(balance.target.carbs_g)} г`}</span>}
+            {deviations.length>0&&<span className="plan-day-deviation">Отклонение: {deviations.join(' · ')}</span>}
           </button>
         })}</div>
         <PlanShopping items={plan.shopping} canShare={canEdit} days={plan.days.length} home={home} onHome={toggleHome} shop={planInput?.shop} />
-        {canEdit && <AskFamily plan={plan} />}
       </>}
     </section>
     {error && <p role="alert">{error}</p>}
     {planMessage && <p role="status">{planMessage}</p>}
-    {view === 'result' && canEdit && !isSaved && <div className="plan-start" role="radiogroup" aria-label="Начать рацион">
-      <span className="sub">Начать</span>
-      {startOptions.map(([day, label]) => <button key={day} className="chip" role="radio" aria-checked={(start || today) === day} onClick={() => pickStart(day)}>{label}</button>)}
-    </div>}
-    {view === 'result' && canEdit && !isSaved && <button className="btn meal-plan-next" disabled={savingPlan} onClick={() => withPro(() => void savePlan())}>{savingPlan ? 'Сохраняем…' : 'Сохранить и использовать рацион'}</button>}
-    {view === 'result' && canEdit && isSaved && plan && planInput && <button className="btn meal-plan-next" disabled={renewing} onClick={() => withPro(() => void nextPlan(planInput, plan))}>{renewing?'Проверяем ограничения…':'Составить следующий рацион'}</button>}
-    {view === 'result' && canEdit && isSaved && savedPlan && !savedPlan.next_start && <button className="btn btn-ghost meal-plan-next" disabled={savingPlan} onClick={() => withPro(() => void repeat())}>Повторить эти блюда</button>}
-    {view === 'result' && !canEdit && <p className="sub">В деморежиме рацион доступен до закрытия страницы. Чтобы сохранить, открой Nextly в своём аккаунте.</p>}
+    {view === 'result' && plan && <section className="jan-food-actions" aria-label="Действия с рационом">
+      <h2>Что <em>дальше?</em></h2>
+      {canEdit && !isSaved && <><div className="plan-start" role="radiogroup" aria-label="Начать рацион">
+        <span className="sub">Начать</span>
+        {startOptions.map(([day, label]) => <button key={day} className="chip" role="radio" aria-checked={(start || today) === day} onClick={() => pickStart(day)}>{label}</button>)}
+      </div><button className="btn meal-plan-next jan-food-primary" disabled={savingPlan} onClick={() => withPro(() => void savePlan())}>{savingPlan ? 'Сохраняем…' : 'Сохранить и использовать рацион'}</button></>}
+      {canEdit && isSaved && planInput && <button className="btn meal-plan-next jan-food-primary" disabled={renewing} onClick={() => withPro(() => void nextPlan(planInput, plan))}>{renewing?'Проверяем ограничения…':'Составить следующий рацион'}</button>}
+      {canEdit && isSaved && savedPlan && !savedPlan.next_start && <button className="jan-food-action-row" disabled={savingPlan} onClick={() => withPro(() => void repeat())}><Icon name="repeat" size={19}/><span>Повторить эти блюда</span><Chevron dir="right"/></button>}
+      {canEdit && <AskFamily plan={plan} />}
+      {!canEdit && <p className="sub">В деморежиме рацион доступен до закрытия страницы. Чтобы сохранить, открой Nextly в своём аккаунте.</p>}
+      <button className="jan-food-action-row" onClick={() => withPro(() => setView('review'))}><Icon name="settings" size={19}/><span>К ответам</span><Chevron dir="right"/></button>
+    </section>}
     {view === 'form' && preview && <Preview plan={preview} />}
     {view === 'form' && step < flow.length - 1 && current !== 'days' && <button className="link plan-skip" onClick={() => { setError(''); setStep(flow.length - 1) }}>Остальное по умолчанию</button>}
     {view === 'form' ? <button className="btn meal-plan-next" disabled={loading} onClick={next}>{step >= flow.length - 1 ? 'Посмотреть ответы' : 'Продолжить'}</button>
       : view === 'review' ? <><button className="btn meal-plan-next" onClick={() => withPro(generate)}>Составить рацион</button>{canEdit && <button className="btn btn-ghost meal-plan-next" disabled={loadFailed} onClick={save}>Сохранить ответы</button>}<button className="btn btn-ghost meal-plan-next" onClick={() => withPro(() => { setSaved(false); setStep(0); setView('form') })}>Изменить ответы</button></>
-      : <button className="btn btn-ghost meal-plan-next" onClick={() => withPro(() => setView('review'))}>К ответам</button>}
+      : null}
   </div>
 }
 
@@ -652,7 +688,7 @@ function AskFamily({ plan }: { plan: GeneratedPlan }) {
   const send = (groupId: number) => api('/api/meal-plan/poll', postJson({ group_id: groupId, dishes }))
     .then(() => setState('Меню отправлено: голоса семьи учтём в следующем рационе.')).catch(() => setState('Не отправилось. Попробуй ещё раз'))
   if (state) return <p className="sub" role="status">{state}</p>
-  if (!chats) return <button className="btn btn-ghost meal-plan-next" onClick={() => api<{ id: number; title: string }[]>('/api/shopping/chats').then(r => setChats(r ?? [])).catch(() => setState('Нет связи. Попробуй ещё раз'))}>🗳 Спросить семью</button>
+  if (!chats) return <button className="jan-food-action-row" onClick={() => api<{ id: number; title: string }[]>('/api/shopping/chats').then(r => setChats(r ?? [])).catch(() => setState('Нет связи. Попробуй ещё раз'))}><Icon name="profile" size={19}/><span>Спросить семью</span><Chevron dir="right"/></button>
   return <div className="share-list-to">
     <p className="sub">В какой чат отправить? Каждый проголосует 👍 или 👎 за блюда.</p>
     {chats.map(c => <button key={c.id} className="btn btn-ghost" onClick={() => send(c.id)}>{c.title}</button>)}

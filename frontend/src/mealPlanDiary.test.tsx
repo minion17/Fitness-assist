@@ -120,19 +120,14 @@ test.each([true, false])('рекомендации учитывают выбра
   if (chosen) await screen.findByRole('button', { name: /Открыть .*Выбранное блюдо/ })
   fireEvent.click(screen.getByRole('button', {name:/Книга рецептов/}))
   await screen.findByRole('heading',{name:'Книга рецептов'})
-  if (chosen) {
-    expect(screen.queryByRole('heading', { name: /^Подсказка NEX/ })).toBeNull()
-    expect(mock.mock.calls.some(([path]) => path.startsWith('/api/suggest/'))).toBe(false)
-    fireEvent.click(screen.getByRole('button',{name:'Спросить NEX о питании'}))
-    expect(await screen.findByRole('heading',{name:/Подсказка NEX/})).toBeTruthy()
-  } else {
-    expect(await screen.findByRole('heading', { name: /^Подсказка NEX/ })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: /Идея для еды/ })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Идеи блюд' }))
-    expect(screen.queryByRole('dialog')).toBeNull()
-    expect(screen.getByRole('button', { name: 'Идеи блюд', expanded: true })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /Идея для еды/ })).toBeTruthy()
-  }
+  expect(await screen.findByRole('heading', { name: /^Подсказка NEX/ })).toBeTruthy()
+  expect(screen.queryByRole('button',{name:'Спросить NEX о питании'})).toBeNull()
+  expect(screen.queryByRole('button', { name: /Идея для еды/ })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Идеи блюд' }))
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(screen.getByRole('button', { name: 'Идеи блюд', expanded: true })).toBeTruthy()
+  expect(screen.getByRole('button', { name: /Идея для еды/ })).toBeTruthy()
+
 })
 
 test('голодание доступно в закрытом по умолчанию разделе дополнительных функций', async () => {
@@ -148,30 +143,59 @@ test('голодание доступно в закрытом по умолча�
 })
 
 
-test('a glyph-only meal tick records and cancels a planned meal', async () => {
+test('галочка сохраняет строку на месте и явно показывает состояние; подтверждение можно отменить', async () => {
   let completed = false
+  let release:()=>void=()=>{}
+  const pending=new Promise<void>(resolve=>{release=resolve})
   const mock = vi.mocked(api)
   mock.mockReset()
   mock.mockImplementation(async (path, init) => {
-    if (path === '/api/meal-plan/today/0' && init) { completed = JSON.parse(String(init.body)).completed; return {} as never }
+    if (path === '/api/meal-plan/today/0' && init) {
+      const body=JSON.parse(String(init.body))
+      if(body.completed)await pending
+      completed = body.completed
+      return {completed,away:false} as never
+    }
     if (path === '/api/meal-plan/today') return { meals: [{ id: 'rice', name: 'Рис с курицей', meal: 'lunch', completed, nutrition: { kcal: 420, protein_g: 30, fat_g: 10, carbs_g: 50 } }] } as never
     return null
   })
   render(<Food day={{ date: '', items: [], totals: { kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0 } }} canEdit onAdd={vi.fn()} onDelete={vi.fn()} />)
   const tick = await screen.findByRole('checkbox', { name: 'Отметить: Рис с курицей' })
-  expect(tick.querySelector('svg')).toBeTruthy() // visible affordance even before eating
+  const row=tick.closest('.planned-meal')
+  expect(tick.querySelector('svg')).toBeTruthy()
   expect(tick.getAttribute('aria-checked')).toBe('false')
   fireEvent.click(tick)
-  await screen.findByRole('button', { name: 'Обед', expanded: false })
-  expect(screen.queryByRole('checkbox', { name: 'Отменить: Рис с курицей' })).toBeNull()
-  fireEvent.click(screen.getByRole('button',{name:'Обед',expanded:false}))
+  expect(tick.getAttribute('aria-checked')).toBe('false')
+  expect(screen.getByText('Записываем…')).toBeTruthy()
+  fireEvent.click(tick)
+  expect(mock.mock.calls.filter(([url,init])=>url.endsWith('/today/0')&&init?.method==='PUT')).toHaveLength(1)
+  await act(async()=>release())
   const done = await screen.findByRole('checkbox', { name: 'Отменить: Рис с курицей' })
+  expect(done).toBe(tick)
+  expect(done.closest('.planned-meal')).toBe(row)
   expect(done.getAttribute('aria-checked')).toBe('true')
-  expect(done.classList.contains('is-done')).toBe(true)
+  expect(screen.getByText('Записано в дневник')).toBeTruthy()
   fireEvent.click(done)
   await screen.findByRole('checkbox', { name: 'Отметить: Рис с курицей' })
   expect(completed).toBe(false)
 })
+
+test('при ошибке записи галочка не показывает неподтверждённый результат',async()=>{
+  const mock=vi.mocked(api);mock.mockReset()
+  mock.mockImplementation(async(path,init)=>{
+    if(path.endsWith('/today/0')&&init?.method==='PUT')throw Error('offline')
+    if(path==='/api/meal-plan/today')return {meals:[{id:'rice',name:'Рис с курицей',meal:'lunch',completed:false,nutrition:{kcal:420,protein_g:30,fat_g:10,carbs_g:50}}]} as never
+    return null
+  })
+  render(<Food day={{date:'',items:[],totals:{kcal:0,protein_g:0,fat_g:0,carbs_g:0}}} canEdit onAdd={vi.fn()} onDelete={vi.fn()}/>)
+  const tick=await screen.findByRole('checkbox',{name:'Отметить: Рис с курицей'})
+  fireEvent.click(tick)
+  expect(await screen.findByText(/Не удалось подтвердить запись приёма пищи/)).toBeTruthy()
+  expect(tick.getAttribute('aria-checked')).toBe('false')
+  expect(screen.queryByText('Записано в дневник')).toBeNull()
+  expect(tick.hasAttribute('disabled')).toBe(false)
+})
+
 
 
 test('add-food tools stay behind dots; Escape and outside close only the tools', async () => {
@@ -327,4 +351,29 @@ test('подтверждение полноты дня только явным �
   expect(mock).toHaveBeenCalledWith('/api/food-day/review',expect.objectContaining({method:'PUT',body:JSON.stringify({day:date,complete:true})}))
   fireEvent.click(await screen.findByRole('checkbox',{name:'Отметить: Рис с курицей'}))
   await waitFor(()=>expect(mock).toHaveBeenCalledWith('/api/meal-plan/today/0',expect.objectContaining({method:'PUT',body:JSON.stringify({completed:true,away:false})})))
+})
+
+test('запланированный перекус находится в той же строке до и после записи, ручной перекус не маскируется',async()=>{
+  const mock=vi.mocked(api);mock.mockReset()
+  let completed=false
+  const snack={id:'rice',name:'Рис с курицей',meal:'snack',nutrition:{kcal:420,protein_g:30,fat_g:10,carbs_g:50}}
+  const item=(id:number,slot:string)=>({id,meal_type:'snack' as const,snack_slot:slot,amount_g:150,logged_at:new Date().toISOString(),product:{id,name:snack.name,brand:null,category:id===9?'Блюда из рациона':null,kcal:300,protein_g:20,fat_g:6,carbs_g:30},kcal:420,protein_g:30,fat_g:10,carbs_g:50})
+  mock.mockImplementation(async(path,init)=>{
+    if(path.endsWith('/today/0')&&init?.method==='PUT'){completed=JSON.parse(String(init.body)).completed;return {completed,away:false} as never}
+    if(path==='/api/meal-plan/today')return {meals:[{...snack,completed,logged_id:completed?9:null}]} as never
+    return null
+  })
+  const day={date:'',items:[item(8,'11:00')],totals:{kcal:420,protein_g:30,fat_g:10,carbs_g:50}}
+  const props={canEdit:true,onAdd:vi.fn(),onDelete:vi.fn()}
+  const view=render(<Food {...props} day={day}/>)
+  const tick=await screen.findByRole('checkbox',{name:'Отметить: Рис с курицей'})
+  const group=tick.closest('.meal-group')
+  expect(group?.querySelector('h2')?.textContent).toBe('Перекус')
+  fireEvent.click(tick)
+  const done=await screen.findByRole('checkbox',{name:'Отменить: Рис с курицей'})
+  view.rerender(<Food {...props} day={{...day,items:[...day.items,item(9,'16:00')],totals:{kcal:840,protein_g:60,fat_g:20,carbs_g:100}}}/>)
+  expect(done.closest('.meal-group')).toBe(group)
+  expect(screen.getByRole('button',{name:/^Перекус 11:00/})).toBeTruthy()
+  fireEvent.click(screen.getByRole('button',{name:/^Перекус 11:00/}))
+  expect(screen.getAllByText(snack.name,{exact:true})).toHaveLength(2)
 })

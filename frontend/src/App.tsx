@@ -39,6 +39,7 @@ import FeedbackCard from './Feedback'
 import EnergyCard from './Energy'
 import IntakeSheet from './Intake'
 import './Settings.css'
+import './personalPlanVisual.css'
 import NextlyPro, { SubscriptionSettingsEntry } from './NextlyPro'
 import ReportCard from './Report'
 import { CoachAccess, CoachClients } from './Coach'
@@ -217,10 +218,15 @@ export function GoalPath({ data, weights }: { data: ProfileData; weights: number
     </div>}
     {goal!=null&&<div className="goal-path-weight">
       <div className="goal-path-progress-head"><span>{maintenance?'Поддержание веса':'Прогресс по весу'}</span><strong>{maintenance?(atGoal?'В цели':'Вне цели'):`${pct}%`}</strong></div>
-      <div className="goal-path-labels"><b>{fmtKg(start)} кг<small>Старт</small></b><span><b>{fmtKg(now)} кг</b><small>Сейчас</small></span><b>{fmtKg(goal)} кг<small>Цель</small></b></div>
+      <div className="goal-weight-comparison" role="img" aria-label="Сравнение текущего и целевого веса" aria-description={`Сейчас ${fmtKg(now)} кг, цель ${fmtKg(goal)} кг`}>
+        <div><span>Сейчас</span><b>{fmtKg(now)} <small>кг</small></b><i style={{width:`${Math.max(0,now/Math.max(now,goal,1)*100)}%`}}/></div>
+        <div className="is-target"><span>Цель</span><b>{fmtKg(goal)} <small>кг</small></b><i style={{width:`${Math.max(0,goal/Math.max(now,goal,1)*100)}%`}}/></div>
+      </div>
+      <p className="goal-start-data">Старт: {fmtKg(start)} кг</p>
       {maintenance?<div className="goal-path-track" aria-hidden="true"><i style={{width:atGoal?'100%':'0%'}}/></div>:<div className="goal-path-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Путь к цели по весу"><i style={{width:`${done*100}%`}}/></div>}
       <p className="goal-path-status">{status}</p>
     </div>}
+    {bodies&&<p className="goal-figure-caption">Иллюстрация цели, не прогноз изменений тела.</p>}
   </div>
 }
 
@@ -514,9 +520,10 @@ function NextlyApp() {
         void refreshEconomy(b.auth.economy_preview)
         if (knownLevel.current === null) { knownLevel.current = u.progress.level; knownXp.current = u.progress.xp }
         startup.current.theme.load(u.settings)
-        const local = startup.current.programId
-        if (u.settings.program_id) startup.current.selectProgram(u.settings.program_id, false)
-        else if (local) api('/api/settings', putJson({ program_id: local })).catch(() => {}) // upload this device's choice once
+        // The authenticated server selection includes an intentional null (e.g. plan archived
+        // on another device). Never turn an old local fallback into a new server selection.
+        if (u.settings.program_id !== undefined && (!u.settings.documents || u.settings.consent))
+          startup.current.selectProgram(u.settings.program_id, false)
         setEditing(!u.profile) // first visit: questionnaire before anything else
         apply(b)
         saveSnapshot(b,owner)
@@ -1013,7 +1020,7 @@ function NextlyApp() {
       const b = await api<Bootstrap>(`/api/bootstrap?meal_type=${mealNow()}`, { method: 'POST' })
       if (!b || accountOwner() !== owner || !b.auth.settings.consent) throw new Error('Consent refresh failed')
       knownLevel.current = b.auth.progress.level; knownXp.current = b.auth.progress.xp
-      if (b.auth.settings.program_id) selectProgram(b.auth.settings.program_id, false)
+      if (b.auth.settings.program_id !== undefined) selectProgram(b.auth.settings.program_id, false)
       setEditing(!b.auth.profile)
       apply(b); saveSnapshot(b,owner);void refreshEconomy(b.auth.economy_preview)
     }} /></div>

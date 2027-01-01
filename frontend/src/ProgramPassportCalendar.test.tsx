@@ -12,7 +12,8 @@ it('shows actual performed assignment count and forecasts only remaining weeks',
     cycle:{weeks:4,completed_rounds:1,next_day_id:2,completed_by_day:{1:2,2:1}},
     schedule:{kind:'weekly',weekdays:[0,3],next_date:'2026-12-21'}} satisfies Program
   render(<ProgramPassport program={program} title="QA"/>)
-  expect(screen.getByText('Выполнено назначений: 3 из 8 · 38%')).toBeTruthy()
+  expect(screen.getByText('3 из 8 · 38%')).toBeTruthy()
+  expect(screen.getByRole('progressbar',{name:'Выполненные занятия программы'}).getAttribute('aria-valuenow')).toBe('3')
   expect(await screen.findByText('Нагрузка оставшихся недель')).toBeTruthy()
   expect(vi.mocked(api)).toHaveBeenCalledWith('/api/programs/10/calendar')
 })

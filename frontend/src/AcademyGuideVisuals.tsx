@@ -1,5 +1,6 @@
 import {useId,useState} from 'react'
 import {accountOwner,readPrivate,writePrivate} from './accountCache'
+import AcademyEmblem,{type AcademyIcon} from './AcademyEmblem'
 import {mascotImage,readMascotSkin,type MascotEmotion} from './mascotSkins'
 import type {Mode} from './academyResume'
 
@@ -39,23 +40,8 @@ export function GuideScene({course,section}:{course:string;section:string}){
  </figure>
 }
 export const hasGuideScene=(course:string,section:string)=>Boolean(scenes[course+':'+section])
-type IconName='plate'|'heart'|'move'|'digest'|'protein'|'fat'|'carb'|'weight'|'moon'|'sun'|'repeat'
-function FigureIcon({name}:{name:IconName}){
- const common={fill:'none',stroke:'currentColor',strokeWidth:1.8,strokeLinecap:'round' as const,strokeLinejoin:'round' as const}
- return <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" {...common}>
- {name==='plate'&&<><circle cx="24" cy="24" r="18"/><circle cx="24" cy="24" r="12"/><path d="M24 12v12l10 7M24 24l-9 8"/><circle cx="29" cy="19" r="1.5" fill="currentColor"/><circle cx="20" cy="29" r="1.5" fill="currentColor"/><path d="M15 19l4 2"/></>}
- {name==='heart'&&<><path d="M24 38 8 23C-1 11 13 3 24 15 35 3 49 11 40 23Z"/><path d="M7 24h10l4-7 5 13 5-6h10"/></>}
- {name==='move'&&<><path d="M9 28c7 0 10-7 12-15l6 3 3 12 12 6c2 1 3 4 0 6H10c-6 0-7-4-4-7l3-5Z"/><path d="M10 35h31m-16-14 5 1m-6 3 6 1M5 16h10M3 22h6"/></>}
- {name==='digest'&&<><path d="M23 6v12c6-1 9 2 11 5 3-6 10-4 10 3-1 13-22 16-28 10-4-4-3-11 4-15V6"/><path d="M18 32c5 4 13 0 17-4"/></>}
- {name==='protein'&&<><path d="M9 14 23 7 38 15 39 30 24 40 10 32Z"/><path d="m9 14 15 10 14-9M24 24v16"/><circle cx="24" cy="24" r="4" fill="currentColor"/></>}
- {name==='fat'&&<><path d="M24 6C18 16 10 24 10 31a14 14 0 0 0 28 0c0-7-8-15-14-25Z"/><path d="M16 32c0 4 3 7 7 8"/></>}
- {name==='carb'&&<><path d="M24 42V7M24 30C10 31 9 23 10 17c10 0 15 6 14 13Zm0-9c1-9 8-12 15-10 0 9-6 13-15 10Zm0 19c10-9 16-6 18-1-6 5-12 6-18 1Z"/></>}
- {name==='weight'&&<><path d="M5 19v10m6-16v22m7-16v10m12-10v10m7-16v22m6-16v10M11 24h26"/><path d="M18 24h12"/></>}
- {name==='moon'&&<><path d="M28 5A19 19 0 1 0 42 35 20 20 0 0 1 28 5Z"/><path d="M36 5v8m-4-4h8M42 18v6m-3-3h6"/></>}
- {name==='sun'&&<><circle cx="24" cy="24" r="10"/><path d="M24 3v8m0 26v8M3 24h8m26 0h8M9 9l6 6m18 18 6 6m0-30-6 6M15 33l-6 6"/></>}
- {name==='repeat'&&<><path d="M38 16A15 15 0 0 0 12 10l-4 6M8 6v10h10M10 32a15 15 0 0 0 26 6l4-6m0 10V32H30"/></>}
- </svg>
-}
+type IconName=AcademyIcon
+const FigureIcon=AcademyEmblem
 function EnergyFlow(){return <div className="guide-energy" role="img" aria-label="Энергия пищи используется в покое, для движения и переваривания">
  <div className="guide-energy-origin"><FigureIcon name="plate"/><b>Энергия из пищи</b></div><div className="guide-spine" aria-hidden="true"><i/><i/><i/></div>
  <div className="guide-energy-dest"><div><FigureIcon name="heart"/><b>В покое</b><small>Органы и дыхание</small></div><div><FigureIcon name="move"/><b>Движение</b><small>Быт и тренировки</small></div><div><FigureIcon name="digest"/><b>Пища</b><small>Переваривание</small></div></div>
@@ -71,7 +57,10 @@ function Balance(){
  return <div className="guide-lab guide-balance-lab">
   <span className="guide-lab-kicker">ЛАБОРАТОРИЯ · МОДЕЛЬ БАЛАНСА</span>
   <div role="group" aria-label="Выбери соотношение энергии" className="guide-balance-choices">{cases.map((c,i)=><button type="button" key={c.name} aria-pressed={selected===i} onClick={()=>setSelected(i)}>{c.name}</button>)}</div>
-  <div className="guide-balance-live" aria-label={item.name} role="img">{item.levels.map((h,i)=><div key={i}><div className="guide-balance-track"><i style={{height:h+'%'}}/></div><b>{i===0?'Получено':'Использовано'}</b></div>)}</div>
+  <div className="guide-balance-instrument" role="img" aria-label={item.name}>
+   <div className="guide-balance-live">{item.levels.map((h,i)=><div key={i}><div className="guide-balance-track"><i style={{height:h+'%'}}/></div><b>{i===0?'Получено':'Использовано'}</b></div>)}</div>
+   <svg className="guide-balance-scale-art" viewBox="0 0 260 48" aria-hidden="true"><path d="M130 20 115 40h30Z" fill="currentColor" opacity=".42"/><path d="M109 41h42" stroke="currentColor" strokeWidth="2" strokeLinecap="round" opacity=".65"/><g className="guide-balance-beam-motion" style={{transform:'rotate('+((item.levels[1]-item.levels[0])*.22)+'deg)'}}><path d="M27 20H233" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/><circle cx="27" cy="20" r="4" fill="currentColor"/><circle cx="233" cy="20" r="4" fill="currentColor"/><circle cx="130" cy="20" r="5" fill="currentColor"/></g></svg>
+  </div>
   <div className="guide-discovery-response" aria-live="polite"><b>Что происходит?</b><p>{item.explanation}</p></div>
  </div>
 }
@@ -80,7 +69,7 @@ function LabelLab({mode}:{mode:Mode}){
  const gentle=mode==='gentle',base=gentle?8:240,unit=gentle?'г белка':'ккал',answer=base*amount/100
  return <div className="guide-label-lab">
   <div className="guide-label-top"><span>УЧЕБНАЯ ЭТИКЕТКА</span><strong>{base}<small> {unit}</small></strong><span>на 100 г</span><div className="guide-barcode" aria-hidden="true"/></div>
-  <div className="guide-label-controls"><label htmlFor="guide-portion">Масса порции <b>{amount} г</b></label><input id="guide-portion" type="range" min={25} max={200} step={25} value={amount} onChange={e=>setAmount(Number(e.target.value))}/><div className="guide-label-scale"><span>25 г</span><span>100 г</span><span>200 г</span></div>
+  <div className="guide-label-controls"><label htmlFor="guide-portion">Масса порции <b>{amount} г</b></label><input id="guide-portion" type="range" min={25} max={200} step={25} value={amount} onChange={e=>setAmount(Number(e.target.value))}/><div className="guide-label-scale"><span>25 г</span><span>100 г</span><span>200 г</span></div><div className="guide-portion-visual" aria-hidden="true">{Array.from({length:8},(_,i)=><i key={i} className={i<amount/25?'filled':''}/>)}</div>
    <div className="guide-label-result" aria-live="polite"><span>{base} × {amount} ÷ 100</span><output>{Number(answer.toFixed(2)).toLocaleString('ru-RU')} <small>{unit}</small></output></div><small>Условный пример. Не цель питания.</small>
   </div>
  </div>
@@ -93,7 +82,8 @@ function ProgressLab(){
  return <div className="guide-lab">
   <span className="guide-lab-kicker">ОДИНАКОВОЕ УПРАЖНЕНИЕ · УСЛОВНЫЙ ПРИМЕР</span>
   <div className="guide-toggle" role="group" aria-label="Сравнение"><button aria-pressed={reps} onClick={()=>setCase('reps')}>Повторения</button><button aria-pressed={!reps} onClick={()=>setCase('effort')}>Ощущение нагрузки</button></div>
-  <div className="guide-comparison"><div><span>Прошлый раз</span><b>{reps?'2 × 8':'2 × 8'}</b><small>Тот же вес · {reps?'уверенно':'тяжело'}</small></div><span aria-hidden="true">→</span><div><span>Сегодня</span><b>{reps?'2 × 10':'2 × 8'}</b><small>Тот же вес · {reps?'уверенно':'легче'}</small></div></div>
+  <div className="guide-comparison"><div><span>Прошлый раз</span><b>2 × 8</b><small>Тот же вес · {reps?'уверенно':'тяжело'}</small></div><span aria-hidden="true">→</span><div><span>Сегодня</span><b>{reps?'2 × 10':'2 × 8'}</b><small>Тот же вес · {reps?'уверенно':'легче'}</small></div></div>
+  <div className="guide-progress-graphic" key={caseId} aria-hidden="true">{reps?<>{[8,10].map((n,i)=><div className="guide-reps-track" key={i}>{Array.from({length:10},(_,j)=><i key={j} className={j<n?'filled':''} style={{animationDelay:j*22+'ms'}}/>)}</div>)}</>:<>{['hard','easy'].map((variant)=><div className={'guide-effort-visual '+variant} key={variant}><AcademyEmblem name="move"/><span>{variant==='hard'?'Тяжело':'Легче'}</span><svg viewBox="0 0 80 18"><path d={variant==='hard'?'M1 14 14 4 24 15 35 3 46 14 56 4 69 15 79 6':'M1 13Q20 8 32 10T60 7 79 6'} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg></div>)}</>}</div>
   <p aria-live="polite">{reps?'При сопоставимой технике больше повторений — возможный признак прогресса. Не обязательно сразу добавлять вес.':'Даже при тех же повторениях меньшая субъективная трудность может указывать на улучшение. Подтверди это несколькими занятиями.'}</p>
  </div>
 }
@@ -126,10 +116,10 @@ type GuidePoint={title:string;text:string}
 const discoveryStyles:Record<string,{icons:IconName[];ordered:boolean;prompt:string}> = {
  trainingTypes:{icons:['weight','move','heart'],ordered:true,prompt:'Открой три возможности своего тела'},
  adapt:{icons:['weight','moon','repeat'],ordered:true,prompt:'Проследи, как возникает адаптация'},
- recoveryCycle:{icons:['weight','moon','repeat'],ordered:true,prompt:'Разбери цикл — шаг за шагом'},
- energy:{icons:['heart','move','digest'],ordered:false,prompt:'Куда уходит энергия? Выбери любой пункт'},
+ recoveryCycle:{icons:['weight','moon','clock'],ordered:true,prompt:'Разбери цикл — шаг за шагом'},
+ energy:{icons:['heart','move','person'],ordered:false,prompt:'Куда уходит энергия? Выбери любой пункт'},
  essentials:{icons:['moon','plate','sun'],ordered:false,prompt:'Исследуй три опоры восстановления'},
- macros:{icons:['protein','fat','plate'],ordered:false,prompt:'Узнай, что даёт организму пища'},
+ macros:{icons:['protein','fuel','plate'],ordered:false,prompt:'Узнай, что даёт организму пища'},
 }
 export function hasGuideDiscovery(kind:string,points?:GuidePoint[]){return Boolean(discoveryStyles[kind]&&points?.length===3)}
 type ExploreState={opened:number[];active:number}
@@ -146,7 +136,7 @@ export function GuideDiscovery({kind,points,scope,owner}:{kind:string;points:Gui
  const [explore,setExplore]=useState(()=>{const saved=readExplore(key,owner);if(!config.ordered)return saved;const ordered=[0,1,2].filter(i=>[0,1,2].slice(0,i+1).every(n=>saved.opened.includes(n)));return {opened:ordered,active:saved.active===-1?-1:ordered.includes(saved.active)?saved.active:ordered[ordered.length-1]??-1}})
  const count=explore.opened.length
  function select(i:number){
-  const next={opened:explore.opened.includes(i)?explore.opened:[...explore.opened,i],active:config.ordered&&explore.active===i?-1:i}
+  const next={opened:explore.opened.includes(i)?explore.opened:[...explore.opened,i],active:i}
   setExplore(next)
   if(owner!==null&&accountOwner()===owner)writePrivate(key,next,owner)
  }
@@ -164,17 +154,17 @@ export function GuideDiscovery({kind,points,scope,owner}:{kind:string;points:Gui
     const viewed=explore.opened.includes(i),active=explore.active===i
     if(i>count)return null
     return <div className={'guide-discovery-step'+(viewed?' seen':'')+(active?' active':'')} key={i}>
-     <button type="button" aria-expanded={active} aria-label={point.title} aria-controls={uid+'-'+i} onClick={()=>select(i)}>
+     <button type="button" aria-expanded={viewed} aria-label={point.title} aria-controls={uid+'-'+i} onClick={()=>select(i)}>
       <span className="guide-discovery-icon"><FigureIcon name={config.icons[i]}/></span>
       <span className="guide-discovery-title">{point.title}</span>
-      <span className="guide-discovery-arrow" aria-hidden="true">{active?'−':viewed?'✓':'↗'}</span>
+      <span className="guide-discovery-arrow" aria-hidden="true">{viewed?'✓':'↗'}</span>
      </button>
-     <div className="guide-discovery-detail" id={uid+'-'+i} hidden={!active}>{active&&<p>{point.text}</p>}</div>
+     <div className="guide-discovery-detail" id={uid+'-'+i} hidden={!viewed}>{viewed&&<p>{point.text}</p>}</div>
     </div>
    })}
   </div>:<>
    <div className="guide-explore-tiles" role="group" aria-label={config.prompt}>{points.map((point,i)=><button type="button" key={i} aria-pressed={explore.active===i} onClick={()=>select(i)}><span className="guide-discovery-icon"><FigureIcon name={config.icons[i]}/></span><b>{point.title}</b>{explore.opened.includes(i)&&<i aria-hidden="true">✓</i>}</button>)}</div>
-   {explore.active>=0&&<div className="guide-discovery-response" key={explore.active} aria-live="polite"><b>{points[explore.active].title}</b><p>{points[explore.active].text}</p></div>}
+   <div className="guide-explore-details" aria-live="polite">{explore.opened.map(i=><div className="guide-discovery-response" key={i}><b>{points[i].title}</b><p>{points[i].text}</p></div>)}</div>
   </>}
   {count===3?<div className="guide-discovery-done"><span aria-hidden="true">✓</span><span className="guide-discovery-finished">Все три раскрыты</span><button type="button" onClick={restart}>Ещё раз ↺</button></div>:<p className="guide-discovery-hint">{config.ordered?'Нажми, чтобы открыть объяснение и следующий шаг.':'Нажми на любую иконку, чтобы увидеть объяснение.'}</p>}
  </section>

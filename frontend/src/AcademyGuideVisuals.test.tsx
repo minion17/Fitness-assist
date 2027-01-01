@@ -48,6 +48,8 @@ it.each([
  expect(screen.getByText('Пояснение 0')).toBeTruthy()
  fireEvent.click(screen.getByRole('button',{name:b}))
  fireEvent.click(screen.getByRole('button',{name:c}))
+ expect(screen.getByText('Пояснение 0')).toBeTruthy()
+ expect(screen.getByText('Пояснение 1')).toBeTruthy()
  expect(screen.getByText('Пояснение 2')).toBeTruthy()
  expect(screen.getByText('3 из 3')).toBeTruthy()
 })
@@ -59,6 +61,7 @@ it.each(['energy','essentials','macros'])('lets learners inspect any of three po
  expect(screen.getByText('1 из 3')).toBeTruthy()
  fireEvent.click(screen.getByRole('button',{name:'Первый'}))
  expect(screen.getByText('Пояснение 0')).toBeTruthy()
+ expect(screen.getByText('Пояснение 2')).toBeTruthy()
  expect(screen.getByText('2 из 3')).toBeTruthy()
  fireEvent.click(screen.getByRole('button',{name:'Третий'}))
  expect(screen.getByText('2 из 3')).toBeTruthy()
@@ -84,4 +87,30 @@ it('lets the reader try an example weekly calendar without forcing a training ta
  fireEvent.click(screen.getByRole('button',{name:'Вторник'}))
  fireEvent.click(screen.getByRole('button',{name:'Пятница'}))
  expect(screen.getByText(/есть день между занятиями/)).toBeTruthy()
+})
+
+it('renders distinct, collision-free vector emblems for all three body capabilities',()=>{
+ const points=[{title:'Сила',text:'О силе'},{title:'Выносливость',text:'О выносливости'},{title:'Здоровье',text:'О здоровье'}]
+ const {container}=render(<GuideDiscovery kind="trainingTypes" points={points} scope="art" owner={null}/>)
+ for(const {title} of points)fireEvent.click(screen.getByRole('button',{name:title}))
+ const emblems=[...container.querySelectorAll('.academy-emblem')]
+ expect(emblems.map(x=>x.classList[1])).toEqual(['academy-emblem--weight','academy-emblem--move','academy-emblem--heart'])
+ const ids=[...container.querySelectorAll('linearGradient[id]')].map(x=>x.id)
+ expect(ids).toHaveLength(6)
+ expect(new Set(ids).size).toBe(6)
+ expect(container.querySelectorAll('.guide-discovery-detail:not([hidden])')).toHaveLength(3)
+})
+it('animates the qualitative beam in the direction of the selected balance',()=>{
+ const {container}=render(<GuideFigure kind="balance" mode="standard"/>)
+ const beam=container.querySelector<SVGGElement>('.guide-balance-beam-motion')!
+ expect(beam.style.transform).toBe('rotate(0deg)')
+ fireEvent.click(screen.getByRole('button',{name:'Поступление выше'}));expect(parseFloat(beam.style.transform.slice(7))).toBeLessThan(0)
+ fireEvent.click(screen.getByRole('button',{name:'Расход выше'}));expect(parseFloat(beam.style.transform.slice(7))).toBeGreaterThan(0)
+})
+it('shows extra reps as exactly two additional bars, not a fictitious health score',()=>{
+ const {container}=render(<GuideFigure kind="progressLab" mode="standard"/>)
+ expect([...container.querySelectorAll('.guide-reps-track')].map(x=>x.querySelectorAll('.filled').length)).toEqual([8,10])
+ fireEvent.click(screen.getByRole('button',{name:'Ощущение нагрузки'}))
+ expect(container.querySelectorAll('.guide-effort-visual')).toHaveLength(2)
+ expect(container.querySelectorAll('.guide-reps-track')).toHaveLength(0)
 })

@@ -397,9 +397,25 @@ function NextlyApp() {
   const [economy,setEconomy]=useState<EconomyState|null>(null)
   const [academyEnabled,setAcademyEnabled]=useState(false)
   const [academyOpen,setAcademyOpen]=useState<{course?:string;lesson?:string;faq?:AcademyFaqEntry}|null>(()=>new URLSearchParams(location.search).get("open")==="academy"?{}:null)
-  const economyChanged=useCallback((p:EconomyState)=>{setEconomy(p);setXp(old=>({...old,xp:p.xp,level:p.level,level_xp:p.level_xp,level_xp_needed:p.level_xp_needed,style:p.active_nick}))},[])
+  // The wallet is authoritative once loaded. A read that started before
+  // a purchase/exam/other later response must not overwrite it on arrival.
+  const economyVersion=useRef(0)
+  const economyRef=useRef<EconomyState|null>(null)
+  const economyChanged=useCallback((p:EconomyState)=>{
+    if(accountOwner()!==owner)return
+    economyVersion.current++
+    economyRef.current=p
+    setEconomy(p)
+    setXp(old=>({...old,xp:p.xp,level:p.level,level_xp:p.level_xp,level_xp_needed:p.level_xp_needed,style:p.active_nick}))
+  },[owner])
   useEffect(()=>{if(economy?.active_theme)document.documentElement.dataset.economyTheme=economy.active_theme;else delete document.documentElement.dataset.economyTheme;if(economy)document.documentElement.dataset.economyActive="true";else delete document.documentElement.dataset.economyActive;return()=>{delete document.documentElement.dataset.economyTheme;delete document.documentElement.dataset.economyActive}},[economy?.active_theme,economy?.enabled])
-  const refreshEconomy=useCallback(async(enabled?:boolean)=>{if(!enabled){setEconomy(null);return}const p=await activateEconomy();if(p)economyChanged(p)},[economyChanged])
+  const refreshEconomy=useCallback(async(enabled?:boolean)=>{
+    if(accountOwner()!==owner)return
+    const version=++economyVersion.current
+    if(!enabled){economyRef.current=null;setEconomy(null);return}
+    const p=await activateEconomy()
+    if(p&&accountOwner()===owner&&economyVersion.current===version)economyChanged(p)
+  },[economyChanged,owner])
   const [boostUntil, setBoostUntil] = useState<string | null>(boot?.auth.settings.boost_until ?? null) // x2 XP after a duel win
   const [me, setMe] = useState<ProfileData | null>(boot?.auth.profile ?? null)
   const [editing, setEditing] = useState(false)
@@ -486,7 +502,8 @@ function NextlyApp() {
 
   const apply = useCallback((b: Bootstrap) => {
     const u = b.auth
-    setXp(u.progress); setMe(u.profile); setRecommended(u.recommended_program); setAcademyEnabled(Boolean(u.academy_preview))
+    if(!u.economy_preview||!economyRef.current)setXp(u.progress)
+    setMe(u.profile); setRecommended(u.recommended_program); setAcademyEnabled(Boolean(u.academy_preview))
     setBoostUntil(u.economy_preview ? null : u.settings.boost_until ?? null)
     setConsent(consentOf(b))
     if (b.ai) setAiEnabled(Boolean(b.ai.enabled))

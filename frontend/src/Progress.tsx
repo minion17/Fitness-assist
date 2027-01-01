@@ -315,7 +315,7 @@ export default function Progress({ canEdit, achievements, freezes, body, top, ab
         </section>
       )}
       </>}
-      {selectedAward && <AchievementUnlocked {...selectedAward} more={0} viewing hint={selectedAward.stage !== undefined ? `${selectedAward.hint}. Ступень ${selectedAward.stage} из 5. ${selectedAward.stage === 5 ? "Все ступени получены." : `Прогресс ${selectedAward.progress} из ${selectedAward.target}, +${selectedAward.stage_xp} XP за ступень.`}` : selectedAward.unlocked_at ? selectedAward.hint : `Пока не получено. ${selectedAward.hint}`} extra={canEdit && onShowcase && <div className="award-actions">
+      {selectedAward && <AchievementUnlocked {...selectedAward} more={0} viewing hint={selectedAward.stage !== undefined ? `${selectedAward.hint}. Ступень ${selectedAward.stage} из 5. ${selectedAward.stage === 5 ? "Все ступени получены." : `Прогресс ${selectedAward.progress} из ${selectedAward.target}. ${selectedAward.stage_xp===0?"Без дополнительного XP.":`+${selectedAward.stage_xp??25} XP за ступень.`}`}` : selectedAward.unlocked_at ? selectedAward.hint : `Пока не получено. ${selectedAward.hint}`} extra={canEdit && onShowcase && <div className="award-actions">
         <button className="btn" disabled={!selectedAward.unlocked_at || saving || (!featured.includes(selectedAward.code) && featured.length >= 3)}
           onClick={() => saveDisplay(featured.includes(selectedAward.code) ? featured.filter(c => c !== selectedAward.code) : [...featured, selectedAward.code], pinned)}>
           {featured.includes(selectedAward.code) ? 'Убрать с профиля' : 'На профиль'}

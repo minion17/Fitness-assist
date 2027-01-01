@@ -59,3 +59,23 @@ test('retrospective workout never fabricates a default start or duration and sha
  expect(await screen.findByRole('article',{name:'Постер тренировки'})).toBeTruthy();expect(screen.getByText('45')).toBeTruthy();expect(screen.getByText(/Время указано вручную/)).toBeTruthy()
  expect(JSON.parse(apiMock.mock.calls.find(([u])=>u==='/api/workout-logs/past')![1]!.body as string)).toMatchObject({start:'13:00',minutes:45})
 })
+
+test('schedule controls live in workout information, not the next workout card',async()=>{
+ const assigned:Program={...program,schedule:{kind:'weekly',weekdays:[0,2],next_date:'2027-01-01',assignment:{status:'due',due_date:'2027-01-01',next_date:'2027-01-04',day_id:11,round:1,events:[]}}}
+ render(<Workouts programs={[assigned]} logs={[]} programId={1} onSelectProgram={()=>{}} canEdit onChanged={()=>{}}/>)
+ expect(screen.queryByRole('region',{name:'Назначение тренировки'})).toBeNull()
+ fireEvent.click(screen.getByRole('button',{name:'О тренировке: Жим · силовой'}))
+ const info=screen.getByRole('region',{name:'О тренировке'})
+ expect(within(info).getByRole('button',{name:'Перенести на следующую дату'})).toBeTruthy()
+ expect(within(info).getByRole('button',{name:'Отметить пропуск даты'})).toBeTruthy()
+})
+
+test('manual exercise notes without a technique asset remain accessible and explicit pain warning visible',()=>{
+ const custom:Program={...program,days:[{...program.days[0],exercises:[{exercise_id:1920,name:'Уникальное движение для теста',sets:2,reps:'6',rest_seconds:60,notes:'Начни с знакомой нагрузки. При резкой боли остановись.'}]}]}
+ render(<Workouts programs={[custom]} logs={[]} programId={1} onSelectProgram={()=>{}} canEdit onChanged={()=>{}}/>);fireEvent.click(screen.getByRole('button',{name:'Начать тренировку'}));expect(screen.queryByText('Подсказка по нагрузке')).toBeNull();expect(screen.getByText('При резкой боли остановись.')).toBeTruthy();fireEvent.click(screen.getByRole('button',{name:'Рекомендации Уникальное движение для теста'}));expect(screen.getByText('Начни с знакомой нагрузки. При резкой боли остановись.')).toBeTruthy()
+})
+test('current adaptive safety warning survives after starting without previous workout records',async()=>{
+ const warning='Условия изменились. Автоматическую нагрузку не назначаем.';const adaptive:Program={...program,goal:'nextly_adaptive_v1'}
+ apiMock.mockImplementation(async url=>url.endsWith('/feedback')?[{exercise_id:7,code:'review_required',message:warning}]:url.startsWith('/api/exercises/last')?{}:null)
+ render(<Workouts programs={[adaptive]} logs={[]} programId={1} onSelectProgram={()=>{}} canEdit onChanged={()=>{}}/>);expect(await screen.findByText(warning)).toBeTruthy();fireEvent.click(screen.getByRole('button',{name:'Начать тренировку'}));expect(await screen.findByText(warning)).toBeTruthy();expect(screen.queryByText('Подсказка по нагрузке')).toBeNull()
+})

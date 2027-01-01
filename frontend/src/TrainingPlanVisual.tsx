@@ -1,6 +1,6 @@
 import {Icon} from './icons'
 import {plural} from './plural'
-import {formatTrainingDate,type TrainingSchedule} from './types'
+import {formatTrainingDate,type TrainingSchedule,type TrainingPhase} from './types'
 import './personalPlanVisual.css'
 
 const DAY_NAMES = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс']
@@ -16,6 +16,26 @@ export function estimatedCalendarWeeks(passes:number,schedule?:TrainingSchedule,
   return String(Math.round(days/7))
 }
 export const plannedSessionPhrase=(n:number)=>`${n} ${plural(n,'занятие','занятия','занятий')} до пересмотра`
+
+// Translate the engine's stable phase kind, not its internal/legacy wording.
+const PHASE_COPY:Record<string,{title:string;text:string}>={
+ calibrate:{title:'Подбираем нагрузку',text:'Начнём с меньшего числа подходов. Выбери посильный вес и запиши, сколько повторений сделал и насколько тяжело было.'},
+ build:{title:'Постепенно развиваемся',text:'Выполняй все подходы по плану. Приложение будет учитывать твои записи и ощущения при подборе веса, а не прибавлять его просто по календарю.'},
+ strength_practice:{title:'Больше внимания силе',text:'В основных подходах выбранного силового упражнения может быть 3–5 вместо 4–6 повторений. Вес уточняется по результатам, а не по дате.'},
+ review:{title:'Снизим нагрузку и сверим результаты',text:'Сделай меньше подходов в тех же упражнениях. Оценим результаты и самочувствие. Проверять максимальный вес не нужно.'},
+}
+export function describeTrainingPhase(phase:TrainingPhase){
+ return PHASE_COPY[phase.kind]??{title:phase.label,text:phase.description}
+}
+export function plainPhaseLabel(label:string){
+ const old:Record<string,string>={'Вход и калибровка':'calibrate','Калибровка':'calibrate','Рабочая фаза':'build','Силовая практика':'strength_practice','Облегчённый круг и оценка':'review','Облегчённый круг':'review'}
+ return PHASE_COPY[old[label]]?.title??label
+}
+export function phaseWorkoutRange(phase:TrainingPhase,days:number){
+ if(!Number.isInteger(days)||days<=0)return `Повтор программы ${phase.from_round}${phase.to_round!==phase.from_round?'–'+phase.to_round:''}`
+ const first=(phase.from_round-1)*days+1,last=phase.to_round*days
+ return first===last?`Занятие ${first}`:`Занятия ${first}–${last}`
+}
 
 /** A calendar graphic displays the chosen schedule, never a promised completion. */
 export function PlanSchedule({schedule,dates,remaining=false}:{schedule?:TrainingSchedule|null;dates?:string[];remaining?:boolean}){

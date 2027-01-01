@@ -186,3 +186,27 @@
   .profile-overview .profile-norm small{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.focus-disclosure summary i,.intent-session>summary>i,.passport-volume>summary>span{transition:none}}
+
+/* Quiet rhythm screen: ink for measured values and headings, accent only on
+   selection indicators. Keep the light theme legible and don't tint digits. */
+.intent-flow{--intent-number:#f2f3f5}
+[data-theme=light] .intent-flow{--intent-number:var(--text)}
+.intent-flow .intent-rhythm-step .intent-field-caption,.intent-flow .intent-rhythm-step :is(.intent-week-head,.intent-meter-head)>span{color:var(--text);font-style:normal}
+.intent-flow .intent-rhythm-step :is(.intent-week-head,.intent-meter-head)>strong,.intent-flow .intent-rhythm-step .intent-value,.intent-flow .intent-rhythm-step .intent-tick:has(input:checked)>span{color:var(--intent-number);text-shadow:none}
+.intent-flow .intent-rhythm-step :is(.intent-week-head,.intent-meter-head)>strong small{color:var(--muted);font-weight:650}
+.intent-flow .intent-rhythm-step .intent-tick>span{color:var(--intent-number);opacity:.8}
+.intent-flow .intent-rhythm-step .intent-tick:has(input:checked)>span{opacity:1}
+.intent-flow .intent-rhythm-step .intent-profile-time:has(input:checked){color:var(--text)}
+.intent-flow .intent-rhythm-step .intent-profile-time svg{color:var(--accent-text)}
+.intent-flow .intent-wizard-head h1 .intent-step-number,.intent-flow .intent-gear-count b{color:var(--intent-number);text-shadow:none}
+.intent-flow .intent-wizard-progress>span.is-on{box-shadow:none}
+.intent-flow .intent-plan-intro .intent-result-metrics b{color:#f2f3f5;text-shadow:none}
+.intent-flow .plan-upcoming>div span{color:var(--intent-number)}
+.intent-flow .plan-shift-visual strong{color:var(--text)}
+.plan-phase-explanation .plan-phase-list{display:grid;gap:0;margin:11px 0}
+.plan-phase-row{display:grid;grid-template-columns:39px minmax(0,1fr);align-items:start;gap:11px;padding:13px 0;border-bottom:1px solid var(--line)}
+.plan-phase-row:last-child{border-bottom:0}
+.plan-phase-icon{width:39px;height:39px;border-radius:12px;display:grid;place-items:center;color:var(--accent-text);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.plan-phase-range{display:block;font-size:12px;font-weight:780;letter-spacing:.02em;color:var(--text);font-variant-numeric:tabular-nums}
+.plan-phase-row h4{font:800 17px/1.25 var(--font-display);color:var(--text);margin:4px 0;letter-spacing:-.015em}
+.plan-phase-row p{color:var(--muted);font-size:14px;line-height:1.46;margin:0}

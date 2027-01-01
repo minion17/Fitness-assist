@@ -600,3 +600,23 @@ it('результат выделяет реальные показатели в
   expect(day.querySelectorAll('.plan-day-meal')).toHaveLength(plan.days[6].meals.length)
   expect(day.querySelector('.plan-day-energy')).toBeTruthy()
 })
+
+it('отделяет тематические подписи от фактических чисел во всём результате рациона',async()=>{
+  const input={days:7,calories:2200,allergies:'',liked:'',disliked:''}
+  const plan=(await import('./mealPrototype')).createMealPlan(input)
+  vi.mocked(api).mockImplementation(async path=>path==='/api/meal-plan'?{input,plan}:null)
+  render(<MealPlan onClose={vi.fn()} showSaved canEdit/>)
+  const day=await screen.findByRole('button',{name:'Открыть день 7'})
+  expect(day.querySelector('.jan-food-day-title .plan-accent-label')?.textContent).toBe('День')
+  expect(day.querySelector('.jan-food-day-title .plan-value')?.textContent).toBe('7')
+  expect(day.querySelector('.plan-day-energy .plan-value')?.textContent).toBe(String(plan.days[6].totals.kcal))
+  expect([...day.querySelectorAll('.jan-food-day-macros .plan-accent-label')].map(x=>x.textContent)).toEqual(['Б','Ж','У'])
+  expect([...day.querySelectorAll('.jan-food-day-macros .plan-value')].map(x=>x.textContent)).toEqual([plan.days[6].totals.protein_g,plan.days[6].totals.fat_g,plan.days[6].totals.carbs_g].map(String))
+  expect([...day.querySelectorAll('.plan-day-meal .plan-accent-label')]).toHaveLength(plan.days[6].meals.length)
+  expect(day.querySelectorAll('.plan-day-target .plan-value')).toHaveLength(4)
+  expect(document.querySelector('.jan-food-poster h2 .plan-value')?.textContent).toBe('7')
+  expect(document.querySelector('.plan-basket-count .plan-value')?.textContent).toBe(String(plan.shopping.length))
+  fireEvent.click(day)
+  expect(screen.getByRole('heading',{name:'День 7'}).querySelector('.plan-value')?.textContent).toBe('7')
+  expect(document.querySelector('.plan-day-total .plan-value')?.textContent).toBe(String(plan.days[6].totals.kcal))
+})

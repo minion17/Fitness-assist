@@ -106,7 +106,7 @@ it('shows missing movement coverage and calibration instead of claiming a balanc
   begin(3)
   fireEvent.click(screen.getByRole('button',{name:'Показать план'}))
   expect(await screen.findByText('Не хватает полноценной тяги для спины.')).toBeTruthy()
-  expect(screen.getByText(/Калибровка нагрузки: 2/)).toBeTruthy()
+  expect(screen.getByText(/Подбери стартовый вес в 2 упражнениях/)).toBeTruthy()
   expect(screen.getByText(/Калибровка: подбери рабочий вес/)).toBeTruthy()
 })
 
@@ -321,4 +321,28 @@ it('shows whole block weekly workload, separates primary and assisting sets and 
   expect(screen.getByText('Грудь: 3')).toBeTruthy()
   expect(screen.getByText('Трицепс: 3')).toBeTruthy()
   expect(screen.getByText('По выбранному графику занятий нет.')).toBeTruthy()
+})
+
+it('explains each phase as numbered workouts and clear actions without changing the backend plan',async()=>{
+ const phases=[
+  {from_round:1,to_round:2,kind:'calibrate',label:'Вход и калибровка',description:'Старый термин',set_delta:-1},
+  {from_round:3,to_round:4,kind:'build',label:'Рабочая фаза',description:'Плановый объём',set_delta:0},
+  {from_round:5,to_round:5,kind:'review',label:'Облегчённый круг и оценка',description:'Старый термин',set_delta:-1},
+  {from_round:6,to_round:7,kind:'strength_practice',label:'Силовая практика',description:'Старый термин',set_delta:0},
+  {from_round:8,to_round:8,kind:'review',label:'Облегчённый круг и оценка',description:'Старый термин',set_delta:-1},
+ ]
+ vi.mocked(api).mockResolvedValue({goal_label:'Поддерживать форму',explanation:'План',cycle_weeks:8,phase_plan:phases,days:['A','B','C'].map(name=>({name,estimated_minutes:20,exercises:[]}))})
+ render(<TrainingIntentPreview initiallyOpen profileGoal="maintenance" profileMinutes={45} onSave={vi.fn()}/>)
+ begin(3)
+ expect(document.querySelector('.intent-rhythm-step .intent-meter-head strong .intent-value')?.textContent).toBe('8')
+ expect([...document.querySelectorAll('.intent-rhythm-step .intent-meter-head strong .intent-value')].map(x=>x.textContent)).toEqual(['8','45'])
+ fireEvent.click(screen.getByRole('button',{name:'Показать план'}))
+ const detail=(await screen.findByText('Как будет меняться нагрузка')).closest('details')!
+ expect([...detail.querySelectorAll('.plan-phase-range')].map(x=>x.textContent)).toEqual(['Занятия 1–6','Занятия 7–12','Занятия 13–15','Занятия 16–21','Занятия 22–24'])
+ expect(detail.textContent).toContain('Подбираем нагрузку')
+ expect(detail.textContent).toContain('Постепенно развиваемся')
+ expect(detail.textContent).toContain('Снизим нагрузку и сверим результаты')
+ expect(detail.textContent).toContain('3–5 вместо 4–6 повторений')
+ expect(detail.textContent).not.toContain('Вход и калибровка')
+ expect(detail.textContent).not.toContain('Плановый объём')
 })

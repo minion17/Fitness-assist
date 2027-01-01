@@ -14,7 +14,7 @@ import { MACHINE_LEVELS, MACHINES } from './trainingMachines'
 import { getExerciseGuideImage } from './KettlebellExercise'
 
 import { BlockCalendar, ROLE_LABELS, type CalendarDose } from './TrainingCalendarVolume'
-import {PlanSchedule,estimatedCalendarWeeks,plannedMinutesRange,plannedSessionPhrase} from './TrainingPlanVisual'
+import {PlanSchedule,estimatedCalendarWeeks,plannedMinutesRange,plannedSessionPhrase,describeTrainingPhase,phaseWorkoutRange} from './TrainingPlanVisual'
 import {plural} from './plural'
 import {storedAccent,ACCENTS} from './theme'
 import './personalPlanVisual.css'
@@ -329,7 +329,7 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
             {increments.map(([key,label])=><label className="intent-field" key={key}>{label}<select value={equipmentSteps[key]??''} onChange={e=>{setEquipmentSteps(prev=>({...prev,[key]:e.target.value?Number(e.target.value):undefined}));clear()}}><option value="">Не знаю</option>{[0.5,1,1.25,2,2.5,5].map(n=><option key={n} value={n}>{n} кг</option>)}</select></label>)}
           </div>}
         </section>}
-        {question===3 && <section className="intent-section">
+        {question===3 && <section className="intent-section intent-rhythm-step">
           <div className="intent-rhythm">
             <p className="intent-field-caption">График тренировок</p>
             <div className="intent-rhythm-options" role="radiogroup" aria-label="График тренировок">
@@ -341,23 +341,23 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
             <p className="intent-hint intent-rhythm-note">{RHYTHMS.find(item=>item.id===mode)?.description}.</p>
           </div>
           {rotating && <label className="intent-field">Первый выходной<input type="date" value={anchor} onChange={e=>{setAnchor(e.target.value);clear()}} required/></label>}
-          {(mode==='7_7'||free) && <div className="intent-field intent-meter"><div className="intent-meter-head"><span>{free?'Тренировок в неделю':'Тренировок за неделю отдыха'}</span><strong>{sessions}</strong></div>
+          {(mode==='7_7'||free) && <div className="intent-field intent-meter"><div className="intent-meter-head"><span>{free?'Тренировок в неделю':'Тренировок за неделю отдыха'}</span><strong><span className="intent-value">{sessions}</span></strong></div>
             <div className="intent-scale intent-scale-three" role="radiogroup" aria-label={free?'Тренировок в неделю':'Тренировок за неделю отдыха'}>
-              {[2,3,4].map(n=><label key={n} className="intent-choice intent-tick"><input type="radio" aria-label={String(n)} name={uid+'-sessions'} checked={sessions===n} onChange={()=>{setSessions(n);clear()}}/><span>{n}</span></label>)}
+              {[2,3,4].map(n=><label key={n} className="intent-choice intent-tick"><input type="radio" aria-label={String(n)} name={uid+'-sessions'} checked={sessions===n} onChange={()=>{setSessions(n);clear()}}/><span className="intent-value">{n}</span></label>)}
             </div>
           </div>}
-          {mode==='weekly' && <div className="intent-week"><div className="intent-week-head"><span>Дни тренировок</span><strong>{weekdays.length}<small> в неделю</small></strong></div>
+          {mode==='weekly' && <div className="intent-week"><div className="intent-week-head"><span>Дни тренировок</span><strong><span className="intent-value">{weekdays.length}</span><small> в неделю</small></strong></div>
             <div className="intent-weekdays" role="group" aria-label="Дни недели">{WEEKDAYS.map((day,i)=><label className="intent-choice intent-day" key={day}>
               <input type="checkbox" aria-label={day} checked={weekdays.includes(i)} onChange={e=>{setWeekdays(prev=>e.target.checked?[...prev,i].sort((a,b)=>a-b):prev.filter(x=>x!==i));clear()}}/><span>{day}</span><i aria-hidden="true"><Icon name="tick" size={15}/></i></label>)}</div>
             <p className="intent-hint">2–4 дня, с временем на восстановление.</p>
           </div>}
-          <div className="intent-field intent-meter"><div className="intent-meter-head"><span>Повторить программу</span><strong>{weeks}<small> раз</small></strong></div>
-            <div className="intent-scale intent-scale-three" role="radiogroup" aria-label="Сколько раз пройти программу">{([4,8,12] as const).map(n=><label className="intent-choice intent-tick" key={n}><input type="radio" name={uid+'-rounds'} aria-label={`${n} ${plural(n,"повторение","повторения","повторений")} плана`} checked={weeks===n} onChange={()=>{setWeeks(n);clear()}}/><span>{n}</span></label>)}</div><div className="intent-rotation-note">{selectedRotation>=2&&selectedRotation<=4?<><strong>{plannedSessionPhrase(weeks*selectedRotation)}</strong><p>Один полный проход — все {selectedRotation} {plural(selectedRotation,"тренировка","тренировки","тренировок")} программы. Пропущенные занятия не засчитываются.</p>{durationWeeks&&<p>По выбранному графику — около {durationWeeks} календарных недель. Это ориентир до пересмотра программы, не срок достижения цели.</p>}</>:<p>Сначала выбери 2–4 тренировочных дня, чтобы рассчитать число занятий.</p>}</div></div>
+          <div className="intent-field intent-meter"><div className="intent-meter-head"><span>Повторить программу</span><strong><span className="intent-value">{weeks}</span><small> раз</small></strong></div>
+            <div className="intent-scale intent-scale-three" role="radiogroup" aria-label="Сколько раз пройти программу">{([4,8,12] as const).map(n=><label className="intent-choice intent-tick" key={n}><input type="radio" name={uid+'-rounds'} aria-label={`${n} ${plural(n,"повторение","повторения","повторений")} плана`} checked={weeks===n} onChange={()=>{setWeeks(n);clear()}}/><span className="intent-value">{n}</span></label>)}</div><div className="intent-rotation-note">{selectedRotation>=2&&selectedRotation<=4?<><strong>{plannedSessionPhrase(weeks*selectedRotation)}</strong><p>Один полный проход — все {selectedRotation} {plural(selectedRotation,"тренировка","тренировки","тренировок")} программы. Пропущенные занятия не засчитываются.</p>{durationWeeks&&<p>По выбранному графику — около {durationWeeks} календарных недель. Это ориентир до пересмотра программы, не срок достижения цели.</p>}</>:<p>Сначала выбери 2–4 тренировочных дня, чтобы рассчитать число занятий.</p>}</div></div>
           <div className="intent-field intent-meter">
-            <div className="intent-meter-head"><span>Время на тренировку</span><strong>{minutes||profileMinutes||45}<small> мин</small></strong></div>
+            <div className="intent-meter-head"><span>Время на тренировку</span><strong><span className="intent-value">{minutes||profileMinutes||45}</span><small> мин</small></strong></div>
             <div className="intent-scale intent-time" role="radiogroup" aria-label="Время на тренировку">
-              {[20,30,45,60,90].map(n=><label className="intent-choice intent-tick" key={n}><input type="radio" name={uid+'-minutes'} value={n} aria-label={n+' мин'} checked={minutes===String(n)} onChange={()=>{setMinutes(String(n));clear()}}/><span>{n}</span></label>)}
-              <label className="intent-choice intent-profile-time"><input type="radio" name={uid+'-minutes'} value="" aria-label={'По анкете · '+(profileMinutes??45)+' мин'} checked={minutes===''} onChange={()=>{setMinutes('');clear()}}/><span><Icon name={minutes===''?'tick':'repeat'} size={15}/> По анкете · {profileMinutes??45} мин</span></label>
+              {[20,30,45,60,90].map(n=><label className="intent-choice intent-tick" key={n}><input type="radio" name={uid+'-minutes'} value={n} aria-label={n+' мин'} checked={minutes===String(n)} onChange={()=>{setMinutes(String(n));clear()}}/><span className="intent-value">{n}</span></label>)}
+              <label className="intent-choice intent-profile-time"><input type="radio" name={uid+'-minutes'} value="" aria-label={'По анкете · '+(profileMinutes??45)+' мин'} checked={minutes===''} onChange={()=>{setMinutes('');clear()}}/><span><Icon name={minutes===''?'tick':'repeat'} size={15}/> По анкете · <b className="intent-value">{profileMinutes??45}</b> мин</span></label>
             </div>
           </div>
         </section>}
@@ -388,11 +388,11 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
         {result.quality.limitations.length > 0 && <><b>Ограничения плана</b><ul>
           {result.quality.limitations.map((issue,index)=><li key={issue.code+index}>{issue.message}</li>)}
         </ul></>}
-        {result.quality.calibration_exercises > 0 && <p className="plan-quality-check"><Icon name="dumbbell" size={20}/><span>Калибровка нагрузки: {result.quality.calibration_exercises} упражнений — подобрать удобный стартовый вес.</span></p>}
+        {result.quality.calibration_exercises > 0 && <p className="plan-quality-check"><Icon name="dumbbell" size={20}/><span>Подбери стартовый вес в {result.quality.calibration_exercises} {plural(result.quality.calibration_exercises,"упражнении","упражнениях","упражнениях")}.</span></p>}
         <details className="intent-plan-explanation"><summary>Как построен план</summary>
           <p className="sub">{result.explanation} Всего занятий по плану: {result.cycle_weeks * result.days.length}. После них можно пересмотреть цель и нагрузку. Пропуск не закрывает тренировку.</p>
           {result.quality.calibration_exercises > 0 && <p className="sub">На первом занятии подбери комфортный вес или помощь, запиши выполненные повторы и усилие.</p>}
-          <details><summary>Объём по двигательным задачам</summary><p className="sub">Рабочие подходы за все тренировки программы, не обязательно за календарную неделю.</p><ul>
+          <details><summary>Сколько подходов в программе</summary><p className="sub">Число подходов по видам движений за все тренировки программы, не обязательно за неделю.</p><ul>
           {Object.entries(result.quality.sets_per_rotation).map(([role,sets])=><li key={role}>{ROLE_LABELS[role] ?? role}: {sets}</li>)}
         </ul></details>
           {!!result.quality.calendar_volume?.length&&<BlockCalendar weeks={result.quality.calendar_volume}/>}
@@ -400,7 +400,7 @@ export default function TrainingIntentPreview({ profileGoal, profileSex, initial
       </div>}
       {!result.quality && <details className="training-intent-quality intent-plan-explanation"><summary>Как построен план</summary><p className="sub">{result.explanation} Всего занятий по плану: {result.cycle_weeks * result.days.length}. После них можно пересмотреть цель и нагрузку. Пропуск не закрывает тренировку.</p></details>}
       {!result.schedule&&result.schedule_dates?.length ? <p className="sub">Ближайшие занятия: {result.schedule_dates.map(formatTrainingDate).join(' · ')}.</p> : null}
-      {!!result.phase_plan?.length&&<details className="intent-plan-explanation"><summary>Фазы тренировочного блока</summary>{result.phase_plan.map(x=><div key={x.from_round} className="row"><div className="row-main"><b>{x.label} · проход {x.from_round}{x.to_round!==x.from_round?`–${x.to_round}`:''}</b><p className="sub">{x.description}</p></div></div>)}<p className="sub">Рабочая фаза показана ниже. Вход и облегчённые проходы уменьшают число подходов; силовая практика может изменить диапазон повторов. Веса зависят от фактических результатов.</p></details>}
+      {!!result.phase_plan?.length&&<details className="intent-plan-explanation plan-phase-explanation"><summary>Как будет меняться нагрузка</summary><p className="sub">Вместо одинаковых тренировок весь срок программа чередует разные этапы. Считаются завершённые занятия, не календарные даты.</p><div className="plan-phase-list">{result.phase_plan.map(x=>{const copy=describeTrainingPhase(x);return <section key={x.from_round} className="plan-phase-row"><span className="plan-phase-icon"><Icon name={x.kind==='review'?'moon':x.kind==='calibrate'?'dumbbell':'progress'} size={21}/></span><div><span className="plan-phase-range">{phaseWorkoutRange(x,result.days.length)}</span><h4>{copy.title}</h4><p>{copy.text}</p></div></section>})}</div><p className="sub">Ниже показаны упражнения и обычное число подходов. На первых и лёгких занятиях подходов будет меньше. Вес зависит от твоих записей.</p></details>}
       <h3 className="plan-visual-title plan-days-heading">Тренировки <em>программы</em></h3>
       {result.days.map((d, index) => <details className="intent-session" key={index}>
         <summary><span className="plan-session-name">{d.name} · ~{d.estimated_minutes} мин</span><span className="plan-session-meta">{d.exercises.length} {plural(d.exercises.length,"упражнение","упражнения","упражнений")}</span><i aria-hidden="true">⌄</i></summary>

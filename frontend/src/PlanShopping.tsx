@@ -89,7 +89,7 @@ export default function PlanShopping({ items: all, canShare = false, days, home 
   }
   return <details className="meal-result-shopping plan-basket jan-food-basket">
     <summary><span><small>На весь период</small><strong>Список продуктов</strong></span>
-      <span className="plan-basket-count">{items.length} {plural(items.length,'позиция','позиции','позиций')}{all.length > items.length ? <small>{all.length - items.length} дома</small> : ''}</span><span className="plan-basket-chevron" aria-hidden="true"><Chevron /></span>
+      <span className="plan-basket-count"><b className="plan-value">{items.length}</b> {plural(items.length,'позиция','позиции','позиций')}{all.length > items.length ? <small><b className="plan-value">{all.length-items.length}</b> дома</small> : ''}</span><span className="plan-basket-chevron" aria-hidden="true"><Chevron /></span>
     </summary>
     <div className="basket-tools">
       {onHome && <p>Отметь продукты, которые уже есть дома. Их стоимость и позиции будут исключены из списка покупок.</p>}
@@ -107,7 +107,7 @@ export default function PlanShopping({ items: all, canShare = false, days, home 
       <span className="sub">Найти в магазине:</span>
       {(Object.keys(SEARCH_SITES) as SearchSite[]).map(s => <button type="button" key={s} role="radio" aria-checked={buyAt === s} onClick={() => setBuyAt(s)}>{SEARCH_SITES[s][0]}</button>)}
     </div>
-    {groups.filter(([c]) => !filter || c === filter).map(([c,products]) => <section key={c}><h3>{c}<span>{products.filter(item=>!home.has(item.productId)).length}</span></h3>
+    {groups.filter(([c]) => !filter || c === filter).map(([c,products]) => <section key={c}><h3>{c}<span className="plan-value">{products.filter(item=>!home.has(item.productId)).length}</span></h3>
       <ul>{products.map(item => {
         const have = home.has(item.productId)
         return <li key={item.productId} className={have ? 'at-home' : undefined}>

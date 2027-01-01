@@ -10,7 +10,7 @@ import { machineAccessLabel } from './trainingMachines'
 import { getExerciseGuideImage } from './KettlebellExercise'
 import {api} from './telegram'
 import {BlockCalendar,type CalendarDose} from './TrainingCalendarVolume'
-import {PlanSchedule,plannedMinutesRange} from './TrainingPlanVisual'
+import {PlanSchedule,plannedMinutesRange,describeTrainingPhase} from './TrainingPlanVisual'
 import './personalPlanVisual.css'
 
 function DayDetails({day,status,showStart}:{day:ProgramDay;status?:string;showStart:boolean}) {
@@ -63,7 +63,7 @@ export default function ProgramPassport({program,title,onSchedule,onGoal,goalBus
       {program.training_context?.origin==='verified_preview'&&<p className="sub">Состав проверен при сохранении по цели, инвентарю и времени. Рабочие веса уточняются по журналу; результат не гарантирован к определённому сроку.</p>}
       {program.training_context?.origin==='verified_review'&&<p className="sub">Блок сформирован на основе записанных подходов предыдущего блока.</p>}
       {program.training_context?.origin==='legacy_unverified'&&<p className="sub">План прежней версии. Пересобери его для новой проверки.</p>}
-      {volume.length>0&&<details className="passport-volume"><summary>{program.phase_prescriptions?.length?'Нагрузка в рабочей фазе':'Нагрузка за полный проход'} <span aria-hidden="true">⌄</span></summary><dl>{volume.map(([role,sets])=><div key={role}><dt>{roles[role]??role}</dt><dd>{sets} {plural(sets,'подход','подхода','подходов')}</dd></div>)}</dl></details>}
+      {volume.length>0&&<details className="passport-volume"><summary>{program.phase_prescriptions?.length?'Подходы в обычных тренировках':'Подходы за все тренировки программы'} <span aria-hidden="true">⌄</span></summary><dl>{volume.map(([role,sets])=><div key={role}><dt>{roles[role]??role}</dt><dd>{sets} {plural(sets,'подход','подхода','подходов')}</dd></div>)}</dl></details>}
       <SavedCalendar program={program}/>
       {!!program.training_context?.quality?.limitations.length&&<div className="passport-limits"><b>Ограничения</b><ul>{program.training_context.quality.limitations.map((x,i)=><li key={x.code+i}>{x.message}</li>)}</ul></div>}
     </section>
@@ -72,8 +72,8 @@ export default function ProgramPassport({program,title,onSchedule,onGoal,goalBus
       {numberRounds>0 ? <><p className="sub">Один полный проход программы — все {count} {plural(count,"тренировка","тренировки","тренировок")} по порядку. Повтори программу {numberRounds} раз, затем пересмотрим план. При сменном графике это может занять больше недель. Вес уточняется по журналу.</p>
         {!!(cycle?.partial_sessions||cycle?.substituted_sessions)&&<p className="sub">{cycle?.partial_sessions?`Частично выполненных тренировок: ${cycle.partial_sessions}. `:''}{cycle?.substituted_sessions?`Тренировок с заменой: ${cycle.substituted_sessions}. `:''}Они сохранены в дневнике, но не засчитаны как полное выполнение исходного плана.</p>}
         <div className="passport-rounds">{Array.from({length:numberRounds},(_,i)=>{const n=i+1;const done=n<=completed;const current=!!cycle&&n===completed+1;const phase=program.phase_prescriptions?.find(x=>x.from_round<=n&&x.to_round>=n);return <details key={n} className={'passport-round'+(current?' is-current':'')} open={current || !cycle&&n===1}>
-          <summary aria-label={`Проход программы ${n}`}><b aria-hidden="true">{`${n}.`}</b><div><strong>{phase?.label??'Проход программы'}</strong><small>{done?'Завершён':current?'Текущий':`${count} ${plural(count,'тренировка','тренировки','тренировок')} · впереди`}</small></div><span className="passport-chevron" aria-hidden="true">⌄</span></summary>
-          {phase&&<p className="sub">{phase.description}</p>}
+          <summary aria-label={`Проход программы ${n}`}><b aria-hidden="true">{`${n}.`}</b><div><strong>{phase?describeTrainingPhase(phase).title:'Повтор программы'}</strong><small>{done?'Завершён':current?'Текущий':`${count} ${plural(count,'тренировка','тренировки','тренировок')} · впереди`}</small></div><span className="passport-chevron" aria-hidden="true">⌄</span></summary>
+          {phase&&<p className="sub">{describeTrainingPhase(phase).text}</p>}
           {(phase?.days??program.days).map(day=>{const dayDone=done||(cycle?.completed_by_day?.[day.id]??0)>=n;const next=current&&cycle?.next_day_id===day.id;return <DayDetails key={day.id} day={day} status={dayDone?'Выполнено':next?'Следующая':'В плане'} showStart={n===1&&!dayDone}/>})}
         </details>})}</div></> : <div className="passport-rounds">{program.days.map(day=><DayDetails key={day.id} day={day} showStart/>)}</div>}
     </section>

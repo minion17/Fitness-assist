@@ -1,4 +1,4 @@
-import { useLayoutEffect,useState } from 'react'
+import { useLayoutEffect,useState,type ReactNode } from 'react'
 import type { ProgramDay } from './types'
 import { Chevron } from './ui'
 import { useBack } from './back'
@@ -26,7 +26,7 @@ export default function WorkoutOverview({day,primary,secondary=[],shares=[],unkn
     <button type="button" className="workout-overview-trigger" aria-label={`О тренировке: ${day.day_name}`} onClick={onOpen??(()=>setInfo(true))}/>
   </div>
 }
-export function WorkoutPlanDetail({day,primary,secondary=[],shares=[],unknown=0,onRecord,onBack,onStart}:OverviewProps&{onBack:()=>void;onStart?:()=>void}){
+export function WorkoutPlanDetail({day,primary,secondary=[],shares=[],unknown=0,onRecord,onBack,onStart,schedule}:OverviewProps&{onBack:()=>void;onStart?:()=>void;schedule?:ReactNode}){
   useBack(onBack);useLayoutEffect(()=>window.scrollTo(0,0),[])
   const sets=day.exercises.reduce((total,e)=>total+e.sets,0),notes=day.exercises.filter(e=>e.notes)
   const muscles=primary.map(name),main=shares.filter(s=>primary.includes(s.muscle)),helpers=shares.filter(s=>!primary.includes(s.muscle))
@@ -44,6 +44,7 @@ export function WorkoutPlanDetail({day,primary,secondary=[],shares=[],unknown=0,
     <dl className="workout-info-list"><div><dt>Отдых между подходами</dt><dd>{restLabel}</dd></div></dl>
     <p className="workout-share-copy">Объём оценён по числу подходов: основные мышцы учитываем полностью, вспомогательные наполовину. Сложность зависит от веса и темпа.</p>
     {notes.length>0&&<details className="workout-note-toggle"><summary>Подсказки к подходам</summary><div className="workout-info-notes">{notes.map((e,i)=><p key={i}><b>{e.name}</b> {e.notes}</p>)}</div></details>}
+    {schedule}
     {onStart&&<button className="btn btn-ghost workout-journal-action workout-journal-start" onClick={onStart}>Начать тренировку</button>}
     {onRecord&&<div className="workout-record-later"><p>Уже потренировался без приложения?</p><button className="btn btn-ghost workout-journal-action" onClick={onRecord}>Записать выполненную тренировку</button></div>}
   </section>

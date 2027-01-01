@@ -182,7 +182,7 @@ test('passport shows actual different set prescriptions across phases, not repea
  fireEvent.click(screen.getByRole('button',{name:'О программе'}))
  const dialog=screen.getByRole('dialog',{name:'О программе'})
  const round1=within(dialog).getByLabelText('Проход программы 1').closest('details')!,round2=within(dialog).getByLabelText('Проход программы 2').closest('details')!
- expect(within(round1).getByText('Калибровка')).toBeTruthy();expect(within(round2).getByText('Рабочая фаза')).toBeTruthy()
+ expect(within(round1).getByText('Подбираем нагрузку')).toBeTruthy();expect(within(round2).getByText('Постепенно развиваемся')).toBeTruthy()
  const openDay=(r:Element)=>{const day=r.querySelector('.passport-day') as HTMLDetailsElement;day.open=true;fireEvent(day,new Event('toggle'))}
  openDay(round1);openDay(round2)
  expect(await within(round1).findByText(/2 × 6[–-]8/)).toBeTruthy()

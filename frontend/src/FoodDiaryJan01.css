@@ -1,5 +1,9 @@
-/* The planned dish is in the same row for both pending and confirmed states.
-   Acknowledgement comes from the server; no disappearing/reappearing list item. */
+/* Keep the planned dish in place while saving, then collapse into the meal
+   disclosure after acknowledgement. */
+.meal-diary .planned-meal-collapse { display:grid; grid-template-rows:1fr; min-width:0; }
+.meal-diary .planned-meal-collapse-inner { min-height:0; min-width:0; overflow:hidden; }
+.meal-diary .planned-meal-collapse.is-collapsing { pointer-events:none; animation:jan-meal-collapse .26s cubic-bezier(.25,.65,.3,1) both; }
+@keyframes jan-meal-collapse { 0% { grid-template-rows:1fr; opacity:1; } 100% { grid-template-rows:0fr; opacity:0; } }
 .meal-diary .jan-food-planned { display:grid; grid-template-columns:minmax(0,1fr) 32px 57px; padding:6px 2px; min-height:72px; border-radius:12px; gap:5px; background:transparent; transition:background .28s ease; }
 .meal-diary .jan-food-planned.is-completed { background:color-mix(in srgb,var(--accent) 8%,transparent); }
 .meal-diary .jan-food-planned .planned-recipe-link { min-width:0; gap:8px; }
@@ -10,9 +14,9 @@
 .meal-diary .jan-food-planned.is-completed .planned-meal-state { color:var(--accent-text); }
 .meal-diary .jan-food-planned .meal-more { width:32px; min-width:32px; height:44px; margin:0; }
 .meal-diary .jan-food-planned .planned-meal-check { width:57px; min-height:59px; height:auto; margin:0; display:grid; gap:3px; justify-items:center; align-content:center; border-radius:9px; font-size:12px; color:var(--muted); }
-.meal-diary .jan-food-planned .planned-meal-check-art { display:grid; place-items:center; width:34px; height:34px; border-radius:11px; color:var(--accent-text); border:1px solid color-mix(in srgb,var(--accent-text) 46%,var(--line)); transition:background .24s,color .24s,transform .24s; }
-.meal-diary .jan-food-planned .planned-meal-check.is-done .planned-meal-check-art { background:var(--accent); color:#171717; border-color:transparent; }
-[data-theme=light] .meal-diary .jan-food-planned .planned-meal-check.is-done .planned-meal-check-art { background:var(--accent-text); color:#fff; }
+.meal-diary .jan-food-planned .planned-meal-check-art { display:grid; place-items:center; width:34px; height:34px; border:0; background:none; box-shadow:none; color:var(--accent-text); transition:color .24s,transform .24s; }
+.meal-diary .jan-food-planned .planned-meal-check.is-done .planned-meal-check-art { background:none; color:var(--accent-text); }
+
 .meal-diary .jan-food-planned .planned-meal-check.is-done .planned-meal-check-art svg { filter:none; }
 .meal-diary .jan-food-planned .planned-meal-check-label { font-size:11px; line-height:1.1; color:var(--muted); }
 .meal-diary .jan-food-planned .planned-meal-check.is-done .planned-meal-check-label { color:var(--accent-text); }
@@ -24,6 +28,7 @@
   .meal-diary .jan-food-planned .planned-recipe-link { gap:6px; }
 }
 @media (prefers-reduced-motion:reduce) {
+  .meal-diary .planned-meal-collapse.is-collapsing { animation:none; grid-template-rows:0fr; opacity:0; }
   .meal-diary .jan-food-planned,.meal-diary .jan-food-planned .planned-meal-check-art { transition:none; }
   .meal-diary .jan-food-planned .planned-meal-check:active .planned-meal-check-art { transform:none; }
 }

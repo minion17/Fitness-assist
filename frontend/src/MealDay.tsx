@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { forWhom, whyDish, type MealPlan, type PlanInput, type cookingAmounts } from './mealPrototype'
 import { ingredientWeightState } from './mealCatalog'
 import './MealDay.css'
+import './FoodJan01.css'
 import { useBack } from './back'
 import { Chevron } from './ui'
 import DishPhoto from './DishPhoto'
@@ -53,7 +54,7 @@ export function RecipeCard({ meal, batch = false, error, onClose, options, onPic
         <h2 id="plan-recipe-title">{meal.name}</h2></div></div>
         <dl className="plan-nutrients" aria-label="КБЖУ одной порции">
           {[[meal.nutrition.kcal, 'ккал'], [meal.nutrition.protein_g, 'белки, г'], [meal.nutrition.fat_g, 'жиры, г'], [meal.nutrition.carbs_g, 'углеводы, г']].map(([value, label]) =>
-            <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+            <div key={label}><dt className="plan-accent-label">{label}</dt><dd className="plan-value">{value}</dd></div>)}
         </dl>
         <section className="meal-result-ingredients"><h3>Ингредиенты на порцию</h3>
           {meal.ingredients.map(i => {
@@ -107,8 +108,8 @@ export default function MealDay({ day, batch, error, options, onPick, onBack, on
   const title = useRef<HTMLHeadingElement>(null)
   useEffect(() => { title.current?.focus() }, [])
   return <div className="meal-plan">
-    <div className="meal-plan-heading"><div><span className="plan-slot">Рацион</span><h1 ref={title} tabIndex={-1}>День {day.day}</h1></div><button className="link" onClick={onBack}>Назад</button></div>
-    <p className="plan-day-total">≈ {day.totals.kcal} ккал <span>· Б {day.totals.protein_g} · Ж {day.totals.fat_g} · У {day.totals.carbs_g} г</span></p>
+    <div className="meal-plan-heading"><div><span className="plan-slot">Рацион</span><h1 ref={title} tabIndex={-1}><span className="plan-accent-label">День</span> <span className="plan-value">{day.day}</span></h1></div><button className="link" onClick={onBack}>Назад</button></div>
+    <p className="plan-day-total"><span className="plan-day-total-energy">≈ <b className="plan-value">{day.totals.kcal}</b> <span className="plan-accent-label">ккал</span></span><span className="plan-day-total-macros"><span><span className="plan-accent-label">Б</span> <b className="plan-value">{day.totals.protein_g}</b> г</span><span><span className="plan-accent-label">Ж</span> <b className="plan-value">{day.totals.fat_g}</b> г</span><span><span className="plan-accent-label">У</span> <b className="plan-value">{day.totals.carbs_g}</b> г</span></span></p>
     <CookingPlan cooking={cooking} />
     <div className="plan-day-menu">{day.meals.map((meal, index) => {
       const why = whyDish(meal, input)
@@ -116,7 +117,7 @@ export default function MealDay({ day, batch, error, options, onPick, onBack, on
       return <div className="plan-meal-row" key={meal.meal}>
         <button className="plan-meal-link" aria-label={`Открыть ${labels[meal.meal]} — ${meal.name}`} onClick={() => setActive(index)}>
           <DishPhoto id={meal.id} name={meal.name} />
-          <span className="plan-meal-copy"><span className="plan-slot">{labels[meal.meal]}</span><strong>{meal.name}</strong><small>{meal.nutrition.kcal} ккал{meal.minutes && !meal.repeat ? ` · ${meal.minutes} мин` : ''}{meal.repeat ? (meal.meal === 'lunch' && !batch ? ' · вчерашний ужин' : ' · из партии') : ''}{forWhom(meal) && ` · ${forWhom(meal)}`}</small>
+          <span className="plan-meal-copy"><span className="plan-slot">{labels[meal.meal]}</span><strong>{meal.name}</strong><small><b className="plan-value">{meal.nutrition.kcal}</b> ккал{meal.minutes && !meal.repeat ? <> · <b className="plan-value">{meal.minutes}</b> мин</> : ''}{meal.repeat ? (meal.meal === 'lunch' && !batch ? ' · вчерашний ужин' : ' · из партии') : ''}{forWhom(meal) && ` · ${forWhom(meal)}`}</small>
             {why.length > 0 && <small className="plan-why">{why.join(' · ')}</small>}</span>
           <span className="plan-arrow" aria-hidden="true"><Chevron dir="right" /></span>
         </button>

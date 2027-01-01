@@ -451,15 +451,15 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
           <header className="jan-food-poster">
             <div className="jan-food-poster-copy">
               <span className="jan-food-kicker"><Icon name="utensils" size={15}/> NEXTLY / ПИТАНИЕ</span>
-              <h2>Рацион на <em>{plan.days.length} {plural(plan.days.length,'день','дня','дней')}</em></h2>
+              <h2>Рацион на <em><span className="plan-value">{plan.days.length}</span> {plural(plan.days.length,'день','дня','дней')}</em></h2>
               {planInput?.goalLabel&&<p>{planInput.goalLabel}</p>}
               <p>{isSaved?'Сохранённое меню':'Подобранное меню'}</p>
             </div>
             <div className="jan-food-poster-art"><Mascot emotion="eating" decorative startupReady={false}/></div>
           </header>
           <div className="jan-food-figures" role="group" aria-label="Показатели рациона">
-            <div><span>Ориентир</span><strong>{planInput?.calories ?? '—'}</strong><small>ккал в день</small></div>
-            <div><span>Продукты</span><strong>{plan.basketCostRub!=null?`≈ ${rub(plan.basketCostRub)}`:'—'}</strong><small>{plan.basketCostRub!=null?'на весь срок':'нет полной сметы'}</small></div>
+            <div><span>Ориентир</span><strong className="plan-value">{planInput?.calories ?? '—'}</strong><small>ккал в день</small></div>
+            <div><span>Продукты</span><strong className="plan-value">{plan.basketCostRub!=null?`≈ ${rub(plan.basketCostRub)}`:'—'}</strong><small>{plan.basketCostRub!=null?'на весь срок':'нет полной сметы'}</small></div>
           </div>
           <div className="jan-food-cost-notes">
             {plan.basketCostRub != null && homeRub > 0 && <p className="jan-food-cost-home"><Icon name="wallet" size={20}/><span>Докупить <strong>≈ {rub(Math.max(0,plan.basketCostRub - homeRub))}</strong><small>Часть продуктов есть дома</small></span></p>}
@@ -512,7 +512,7 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
           <small>Приблизительно по весам известных ингредиентов. Клетчатка, соль и витамины не рассчитаны.</small>
         </section>}
         {plan.warnings.map(w => <p className="sub" key={w}>{w}</p>)}
-        <div className="meal-result-section-head"><h2>Меню по дням</h2><span>{plan.days.length} {plural(plan.days.length, 'день', 'дня', 'дней')}</span></div>
+        <div className="meal-result-section-head"><h2>Меню по дням</h2><span><b className="plan-value">{plan.days.length}</b> {plural(plan.days.length, 'день', 'дня', 'дней')}</span></div>
         <div className="meal-result-days plan-days-list">{plan.days.map((day, index) => {
           // the dish that's new this day: with cooking for several days lunch repeats, and every row would show the same photo
           const before = plan.days[index - 1]?.meals.map(m => m.id) ?? []
@@ -521,23 +521,23 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
           const deviations=balance?([
             ['kcal','ккал',.10],['protein_g','Б',.25],['fat_g','Ж',.25],['carbs_g','У',.25],
           ] as const).filter(([k,_,threshold])=>Math.abs(balance.off[k])>threshold)
-            .map(([k,label])=>`${label} ${balance.off[k]>0?'+':''}${Math.round(balance.off[k]*100)}%`):[]
+            .map(([k,label])=>({label,value:`${balance.off[k]>0?'+':''}${Math.round(balance.off[k]*100)}%`})):[]
 
           return <button type="button" key={day.day} className="plan-day-link jan-food-day" aria-label={`Открыть день ${day.day}`} onClick={() => setDayIndex(index)}>
             <span className="jan-food-day-head">
               {featured && <DishPhoto id={featured.id} name={featured.name} />}
-              <span className="jan-food-day-title"><strong>День {day.day}</strong>{planInput && factorOf(planInput,index) > 1 && <span className="plan-day-tag"><Icon name="dumbbell" size={14}/> тренировка</span>}</span>
-              <span className="plan-day-energy"><strong>≈ {day.totals.kcal}</strong><small>ккал</small></span>
+              <span className="jan-food-day-title"><strong><span className="plan-accent-label">День</span> <span className="plan-value">{day.day}</span></strong>{planInput && factorOf(planInput,index) > 1 && <span className="plan-day-tag"><Icon name="dumbbell" size={14}/> тренировка</span>}</span>
+              <span className="plan-day-energy"><strong><span className="plan-approx">≈</span> <span className="plan-value">{day.totals.kcal}</span></strong><small>ккал</small></span>
               <span className="plan-arrow" aria-hidden="true"><Chevron dir="right" /></span>
             </span>
             <span className="plan-day-copy">
-              {day.meals.map(m => <small key={m.meal} className="plan-day-meal"><span>{labels[m.meal]}:</span> <span>{m.name}</span></small>)}
+              {day.meals.map(m => <small key={m.meal} className="plan-day-meal"><span className="plan-accent-label">{labels[m.meal]}:</span> <span>{m.name}</span></small>)}
             </span>
             <span className="jan-food-day-macros" aria-label={`Белки ${day.totals.protein_g} г, жиры ${day.totals.fat_g} г, углеводы ${day.totals.carbs_g} г`}>
-              <span>Б <b>{day.totals.protein_g}</b> г</span><span>Ж <b>{day.totals.fat_g}</b> г</span><span>У <b>{day.totals.carbs_g}</b> г</span>
+              <span><span className="plan-accent-label">Б</span> <b className="plan-value">{day.totals.protein_g}</b> г</span><span><span className="plan-accent-label">Ж</span> <b className="plan-value">{day.totals.fat_g}</b> г</span><span><span className="plan-accent-label">У</span> <b className="plan-value">{day.totals.carbs_g}</b> г</span>
             </span>
-            {balance&&<span className="plan-day-target">Ориентир: {Math.round(balance.target.kcal)} ккал{planInput&&` · Б ${Math.round(balance.target.protein_g)} / Ж ${Math.round(balance.target.fat_g)} / У ${Math.round(balance.target.carbs_g)} г`}</span>}
-            {deviations.length>0&&<span className="plan-day-deviation">Отклонение: {deviations.join(' · ')}</span>}
+            {balance&&<span className="plan-day-target"><span className="plan-accent-label">Ориентир:</span> <span className="plan-value">{Math.round(balance.target.kcal)}</span> ккал{planInput&&<> · <span className="plan-accent-label">Б</span> <span className="plan-value">{Math.round(balance.target.protein_g)}</span> / <span className="plan-accent-label">Ж</span> <span className="plan-value">{Math.round(balance.target.fat_g)}</span> / <span className="plan-accent-label">У</span> <span className="plan-value">{Math.round(balance.target.carbs_g)}</span> г</>}</span>}
+            {deviations.length>0&&<span className="plan-day-deviation">Отклонение: {deviations.map((item,n)=><span key={item.label}>{n>0?' · ':''}{item.label} <b className="plan-value">{item.value}</b></span>)}</span>}
           </button>
         })}</div>
         <PlanShopping items={plan.shopping} canShare={canEdit} days={plan.days.length} home={home} onHome={toggleHome} shop={planInput?.shop} />

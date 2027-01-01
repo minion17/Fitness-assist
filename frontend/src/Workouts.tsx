@@ -3,7 +3,7 @@ import './WorkoutSession.css'
 import './programPassport.css'
 import './workoutStarter.css'
 import { Mascot } from './Mascot'
-import TrainingFeedback, { type Feedback } from './TrainingFeedback'
+import TrainingFeedback, { trainingSafetyMessage, type Feedback } from './TrainingFeedback'
 import { fillTrainingTargets } from './trainingTargets'
 import CoachMenu, { CoachEntry } from './CoachMenu'
 import TrainingGuidance, {TRAINING_GUIDANCE_FAQ_ID} from './TrainingGuidance'
@@ -390,7 +390,7 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
     onBack={()=>setHistoryLog(null)} onRetry={()=>setHistoryAttempt(v=>v+1)}
     onPoster={historyLog.completed_at&&historySets?.length&&!historyError?()=>setHistoryResult(resultFromHistory(historyLog,historySets)):undefined}/>
     :<WorkoutHistoryPage programs={programs} logs={logs} scroll={historyScroll.current} onBack={()=>{setExtraView(null);window.scrollTo(0,0)}} onOpen={log=>{historyScroll.current=window.scrollY;setHistorySets(null);setHistoryLog(log)}} onAdd={canEdit&&!finishedCycle?()=>{historyScroll.current=window.scrollY;setPast(next.id)}:undefined} onChanged={canEdit?()=>onChanged(0):undefined}/>
-  if(extraView==='workout-info')return <WorkoutPlanDetail day={next} {...dayMuscles(next)} onBack={()=>{setExtraView(null);window.scrollTo(0,0)}} onStart={canEdit?()=>morph(()=>{setExtraView(null);setSession(next)}):undefined} onRecord={canEdit?()=>setPast(next.id):undefined}/>
+  if(extraView==='workout-info')return <WorkoutPlanDetail day={next} {...dayMuscles(next)} onBack={()=>{setExtraView(null);window.scrollTo(0,0)}} onStart={canEdit?()=>morph(()=>{setExtraView(null);setSession(next)}):undefined} onRecord={canEdit?()=>setPast(next.id):undefined} schedule={canEdit&&program.schedule?.assignment?<TrainingAssignment key={program.id} program={program} onSaved={updated=>onProgramsChange?.((programs??[]).map(p=>p.id===updated.id?updated:p))}/>:undefined}/>
   if(extraView==='days'&&canEdit&&!finishedCycle&&program.days.length>1)return <ProgramDays title={programLabel(program).replace(/^Мой план · /,'')} days={program.days} nextId={next.id} onBack={()=>{setExtraView(null);window.scrollTo(0,0)}} onStart={day=>morph(()=>{setExtraView(null);setCoachOpen(false);setSession(day)})}/>
   return (
     <>
@@ -424,7 +424,6 @@ export default function Workouts({ programs, logs, programId, onSelectProgram, c
             onSave={draft=>saveProgram(draft,'new')} onNewGoal={newAdaptiveGoal}/>}
         </div>}
         <WorkoutOverview day={next} {...dayMuscles(next)} onOpen={()=>setExtraView('workout-info')} />
-        {canEdit&&program.schedule?.assignment&&<TrainingAssignment key={program.id} program={program} onSaved={updated=>onProgramsChange?.((programs??[]).map(p=>p.id===updated.id?updated:p))}/>}
         <div className="list">
           {next.exercises.map((e, i) => (
             <button type="button" className="row row-btn" key={i} aria-haspopup="dialog"
@@ -572,11 +571,12 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
     day.exercises.map((e) => Array.from({ length: e.sets }, (_, i) => ({ reps: firstNumber(e.reps), weight: !usesWeight(e) || e.planned_weights?.[i] == null ? '' : String(e.planned_weights[i]), saved: false, requestId: workoutRequestId() }))),
   )
   const changedSets = useRef(new Set<string>())
+  const [sessionFeedback,setSessionFeedback]=useState<Feedback[]>([])
   useEffect(() => {
     if (program.goal !== 'nextly_adaptive_v1' || kept) return
     let active = true
     api<Feedback[]>(`/api/programs/${program.id}/days/${day.id}/feedback`).then(rows => {
-      if (rows && active) setSets(prev => fillTrainingTargets(prev, day.exercises, rows, changedSets.current, true))
+      if (rows && active) { setSessionFeedback(rows); setSets(prev => fillTrainingTargets(prev, day.exercises, rows, changedSets.current, true)) }
     }).catch(() => {}) // manual entry and offline still work
     return () => { active = false }
   }, [day, kept, program.goal, program.id])
@@ -849,8 +849,11 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
         const loadField = weighted || bandAssisted(e) || Boolean(skill)
         // The validation can require a real external load in any program, not just adaptive plans.
         const separateWeight=weighted&&!timed&&!skill
-        // Priority movement prescriptions remain in the exercise information. Keep calibration/safety text here.
-        const activeNote=hasExerciseGuide(e.name)?e.notes?.replace(/^Приоритетное движение:[^.]*\.?\s*/i, "").trim():e.notes?.trim()
+        const guideAvailable=hasExerciseGuide(e.name)
+        // Ordinary technique/load notes belong to exercise information, while
+        // current safety restrictions stay visible at point of action.
+        const urgentNote=e.notes?.split(/(?<=[.!?])\s+|\n+/).filter(note=>/при (?:резкой |острой )?бол[ьи]|головокружен|не выполняй|остановись|прекрати упражнение|противопоказан/i.test(note)).join(' ')
+        const safetyNotes=[...new Set([urgentNote, ...sessionFeedback.filter(row=>row.exercise_id===e.exercise_id).map(trainingSafetyMessage)].filter(Boolean))]
         const activeRest = timer?.phase === 'rest' && (!list || timer.ei===ei) ? timer : null
         const setTable = (
           <>
@@ -884,11 +887,11 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
           {!list && total > 1 && <span className="sr-only">Упражнение {ei + 1} из {total}</span> /* the dots above show it */}
           <div className="session-exercise-title">
             <div className="session-heading-row">
-            {hasExerciseGuide(e.name)
-              ? <button className="session-guide-trigger" onClick={() => setGuideExercise(e)} aria-label={`Как выполнять ${e.name}`}>
+            {(guideAvailable||e.notes?.trim())
+              ? <button className="session-guide-trigger" onClick={() => setGuideExercise(e)} aria-label={`${guideAvailable?'Как выполнять':'Рекомендации'} ${e.name}`}>
                   <ExerciseThumbnail name={e.name} index={ei} />
                   <span className="session-heading-copy"><span className="row-title">{e.name}</span>
-                    <small className="session-guide-caption">Как выполнять?</small>
+                    <small className="session-guide-caption">{guideAvailable?'Как выполнять?':'Рекомендации'}</small>
                   </span>
                 </button>
               : <div className="session-guide-trigger session-heading-static">
@@ -908,7 +911,7 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
               </div>}
               {activeRest && activeRest.ei!==ei && <small className="session-rest-source">Отдых после: {day.exercises[activeRest.ei]?.name??'предыдущего упражнения'}</small>}
             </div>
-            {(program.goal === 'nextly_adaptive_v1' || explicitAddedLoad(e)) && activeNote && <details className="session-guidance"><summary><Icon name="target" size={17}/> Подсказка по нагрузке <Chevron/></summary><p>{activeNote}</p></details>}
+            {safetyNotes.map((message,i)=><p key={i} className="session-up" role="status">{message}</p>)}
             {e.superset && !timed && <small className="sub">{program.name.startsWith('Гиря ·') ? 'Круг' : 'Суперсет'} {e.superset}</small>}
 
             {swapped[ei] && <small className="sub">На сегодня вместо «{planned.exercises[ei].name}»</small>}
@@ -1004,7 +1007,11 @@ function Session({ program, day: planned, onExit, onChanged, onRecord, onMinimiz
             <div className="row-end row-go">Выбрать</div></button>)}</div>}
         {swapped[swapFor.ei] && <button className="link" onClick={() => swap(swapFor.ei, null)}>Вернуть «{planned.exercises[swapFor.ei].name}»</button>}
       </Sheet>}
-      {guideExercise && <KettlebellExercise exercise={guideExercise} onClose={() => setGuideExercise(null)} />}
+      {guideExercise && (hasExerciseGuide(guideExercise.name)
+        ? <KettlebellExercise exercise={guideExercise} onClose={() => setGuideExercise(null)} />
+        : <Sheet smooth className="exercise-poster" title={guideExercise.name} onClose={() => setGuideExercise(null)}>
+            <ExercisePlan exercise={guideExercise}/><ExerciseNote text={guideExercise.notes}/>
+          </Sheet>)}
       {error && <p className="error" role="alert">{error}</p>}
       {offline && <p className="queued" role="status">Нет связи. Подходы сохраняются на телефоне и отправятся сами</p>}
       {!list&&restActions}

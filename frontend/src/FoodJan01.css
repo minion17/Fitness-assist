@@ -139,3 +139,36 @@
 }
 .jan-food-basket .basket-item-name input:focus-visible { outline:2px solid var(--accent-text); outline-offset:3px; }
 @media (prefers-reduced-motion:reduce) { .jan-food-basket .basket-item-name input { transition:none; } }
+
+/* One visual hierarchy for the whole ration: neutral quantities, theme-coloured
+   labels and controls. Dark themes use a shared neutral white; light uses ink. */
+.meal-plan,.plan-recipe,.jan-food-basket { --plan-value-color:#f2f3f5; }
+[data-theme=light] :is(.meal-plan,.plan-recipe,.jan-food-basket) { --plan-value-color:var(--text); }
+:is(.meal-plan,.plan-recipe,.jan-food-basket) .plan-value { color:var(--plan-value-color); font-variant-numeric:tabular-nums; }
+:is(.meal-plan,.plan-recipe,.jan-food-basket) .plan-accent-label { color:var(--accent-text); }
+.jan-food-figures > div > span { color:var(--accent-text);font-weight:750; }
+.jan-food-figures strong,.meal-food-coverage-grid strong { color:var(--plan-value-color); }
+.jan-food-figures small,.meal-food-coverage-grid strong small { color:var(--accent-text); }
+.jan-food-day-title > strong { font-size:20px; }
+.jan-food-day .plan-day-energy strong { color:var(--plan-value-color);font-size:21px; }
+.jan-food-day .plan-day-energy .plan-approx { color:var(--plan-value-color);font-weight:650; }
+.jan-food-day .plan-day-energy small { color:var(--accent-text);font-weight:600; }
+.jan-food-day .plan-day-meal span:first-child { color:var(--accent-text);font-weight:680; }
+.jan-food-day-macros { font-size:14px; }
+.jan-food-day-macros .plan-accent-label { font-weight:800; }
+.jan-food-day-macros .plan-value { font-size:16px; }
+.jan-food-day .plan-day-target .plan-accent-label { font-weight:650; }
+.jan-food-day .plan-day-target .plan-value { font-weight:650; }
+.jan-food-basket > summary .plan-basket-count { color:var(--accent-text); }
+.jan-food-basket .plan-basket-count .plan-value { font-size:15px;font-weight:800; }
+.jan-food-basket > section h3 .plan-value { color:var(--plan-value-color);font-weight:800; }
+.meal-plan .plan-day-total { display:grid;gap:8px;margin:0;padding:13px 0;border-bottom:1px solid var(--line); }
+.meal-plan .plan-day-total .plan-day-total-energy { font:800 25px/1.15 var(--font-display);color:var(--plan-value-color); }
+.meal-plan .plan-day-total-energy .plan-accent-label { font:650 14px/1 var(--font);color:var(--accent-text); }
+.meal-plan .plan-day-total-macros { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px; }
+.meal-plan .plan-day-total-macros .plan-accent-label { color:var(--accent-text);font-size:14px;font-weight:750; }
+.meal-plan .plan-day-total-macros .plan-value { color:var(--plan-value-color);font-size:16px;font-weight:800; }
+.meal-plan .plan-meal-copy .plan-value { font-weight:750; }
+.plan-recipe .plan-nutrients .plan-accent-label { color:var(--accent-text);font-weight:650; }
+.plan-recipe .plan-nutrients .plan-value { color:var(--plan-value-color); }
+@media(max-width:360px){.jan-food-day-title > strong{font-size:18px}.jan-food-day .plan-day-energy strong{font-size:18px}.jan-food-day-macros .plan-value{font-size:15px}}

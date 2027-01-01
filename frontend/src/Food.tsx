@@ -404,6 +404,12 @@ export default function Food({ day, date = today(), onDate, queued = 0, legacyQu
   useEffect(() => { if (planReady&&planOwner!==null&&accountOwner()===planOwner) planCache.set(planOwner,todayPlan) }, [todayPlan, planReady,planOwner])
   const [extrasOpen, setExtrasOpen] = useState(() => new URLSearchParams(window.location.search).get('open') === 'fasting')
   const [planBusy,setPlanBusy]=useState<{index:number;completing:boolean}|null>(null)
+  const [planExit,setPlanExit]=useState<{id:string;index:number;date:string}|null>(null)
+  useEffect(()=>{
+    if(!planExit)return
+    const timer=window.setTimeout(()=>setPlanExit(null),280)
+    return ()=>window.clearTimeout(timer)
+  },[planExit])
   const planReadVersion=useRef(0)
   const planLock=useRef(false)
   const [planMenu, setPlanMenu] = useState<TodayPlan['meals'][number] | null>(null) // «⋯» of a plan dish: eaten out, like / dislike
@@ -423,7 +429,18 @@ export default function Food({ day, date = today(), onDate, queued = 0, legacyQu
       // the actual linked diary row, never a guess based on a product name.
       const fresh=await api<TodayPlan>('/api/meal-plan/today').catch(()=>null)
       if(!current())return false
-      if(fresh&&Array.isArray(fresh.meals))setTodayPlan(fresh)
+      const confirmedPlan=fresh&&Array.isArray(fresh.meals)?fresh:null
+      const confirmed=confirmedPlan?confirmedPlan.meals[index]:result
+      if(completed&&!away&&!meal.completed&&confirmed?.completed===true&&!confirmed.away&&
+        (!confirmedPlan||confirmedPlan.meals[index]?.id===meal.id)){
+        const key=meal.meal==='snack'?`snack-${MEAL_TIME.snack}`:meal.meal
+        const focused=document.activeElement
+        if(focused instanceof HTMLElement&&focused.matches('.planned-meal-check'))
+          focused.closest('.meal-group')?.querySelector<HTMLButtonElement>('.meal-toggle:not(:disabled)')?.focus()
+        setMealDisclosure(state=>state.date===date?{...state,keys:state.keys.filter(k=>k!==key)}:state)
+        if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)setPlanExit({id:meal.id,index,date})
+      }
+      if(confirmedPlan)setTodayPlan(confirmedPlan)
       else if(typeof result?.completed==='boolean'&&typeof result?.away==='boolean'){
         setTodayPlan(p=>p&&p.meals[index]?.id===meal.id?{...p,meals:p.meals.map((m,i)=>i===index?{...m,completed:result.completed,away:result.away,logged_id:result.completed?m.logged_id:null}:m)}:p)
       }
@@ -506,8 +523,8 @@ export default function Food({ day, date = today(), onDate, queued = 0, legacyQu
 
   const plannedSnack = isToday ? todayPlan?.meals.find(p => p.meal === 'snack') : undefined
   const groups = mealGroups(day,Boolean(plannedSnack))
-  // The recipe row is always mounted, independently of the diary disclosure.
-  // A verified tick changes its appearance and available undo, not its position.
+  // A verified completion collapses the visible plan row, then the saved
+  // dish becomes part of the expandable meal section. Undo stays there.
   const plannedBlock = (planned: TodayPlan['meals'][number], title: string) => {
     if(!todayPlan)return null
     const index=todayPlan.meals.indexOf(planned)
@@ -630,7 +647,8 @@ export default function Food({ day, date = today(), onDate, queued = 0, legacyQu
         const detailId = `meal-detail-${encodeURIComponent(key)}`
         // Hide only the exact linked diary row, not another same-name user entry.
         const rows = planned?.completed&&planned.logged_id!=null ? items.filter(i=>i.id!==planned.logged_id) : items
-        const canExpand = rows.length>0
+        const exiting=Boolean(planned?.completed&&planExit?.date===date&&planExit.id===planned.id&&todayPlan?.meals[planExit.index]===planned)
+        const canExpand = rows.length>0 || planned?.completed===true
         const repeat = !pastIncomplete && main && items.length === 0 && before?.items.some((i) => i.meal_type === meal)
         return (
           <section className={items.length ? 'meal-group' : 'meal-group meal-empty'} key={key}>
@@ -644,9 +662,10 @@ export default function Food({ day, date = today(), onDate, queued = 0, legacyQu
               </button>
               {editable && <button className="link meal-add" aria-label={`Добавить продукт: ${title}`} onClick={() => setAdding({ meal, slot })}><span aria-hidden="true">+</span></button>}
             </div>
-            {planned && plannedBlock(planned, title)}
+            {planned && (!planned.completed||exiting) && <div className={`planned-meal-collapse${exiting?' is-collapsing':''}`} aria-hidden={exiting||undefined} inert={exiting||undefined}><div className="planned-meal-collapse-inner">{plannedBlock(planned,title)}</div></div>}
             {canExpand && <div id={detailId} className="meal-disclosure-content" hidden={!open}>
               {open && <>
+                {planned?.completed&&!exiting&&plannedBlock(planned,title)}
                 {rows.length > 0 && <div className="list">
                   {rows.map((i) => (
                     <FoodRow key={i.id} item={i} canEdit={editable && i.id > 0} onDelete={onDelete} onGrams={onGrams} onMove={onMove} onCopyToday={isToday ? undefined : onCopyToday} />

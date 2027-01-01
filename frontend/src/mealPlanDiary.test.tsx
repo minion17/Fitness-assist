@@ -143,7 +143,7 @@ test('голодание доступно в закрытом по умолча�
 })
 
 
-test('галочка сохраняет строку на месте и явно показывает состояние; подтверждение можно отменить', async () => {
+test('после подтверждения строка плавно сворачивается, а в раскрытом приёме доступна отмена', async () => {
   let completed = false
   let release:()=>void=()=>{}
   const pending=new Promise<void>(resolve=>{release=resolve})
@@ -170,11 +170,14 @@ test('галочка сохраняет строку на месте и явно
   fireEvent.click(tick)
   expect(mock.mock.calls.filter(([url,init])=>url.endsWith('/today/0')&&init?.method==='PUT')).toHaveLength(1)
   await act(async()=>release())
+  await waitFor(()=>expect(row?.closest('.planned-meal-collapse')?.classList.contains('is-collapsing')).toBe(true))
+  await waitFor(()=>expect(screen.queryByRole('button',{name:'Открыть Обед — Рис с курицей'})).toBeNull())
+  const heading=screen.getByRole('button',{name:/^Обед/,expanded:false})
+  expect(heading.hasAttribute('disabled')).toBe(false)
+  fireEvent.click(heading)
   const done = await screen.findByRole('checkbox', { name: 'Отменить: Рис с курицей' })
-  expect(done).toBe(tick)
-  expect(done.closest('.planned-meal')).toBe(row)
+  expect(done.closest('.meal-disclosure-content')).toBeTruthy()
   expect(done.getAttribute('aria-checked')).toBe('true')
-  expect(screen.getByText('Записано в дневник')).toBeTruthy()
   fireEvent.click(done)
   await screen.findByRole('checkbox', { name: 'Отметить: Рис с курицей' })
   expect(completed).toBe(false)
@@ -370,10 +373,48 @@ test('запланированный перекус находится в той
   const group=tick.closest('.meal-group')
   expect(group?.querySelector('h2')?.textContent).toBe('Перекус')
   fireEvent.click(tick)
-  const done=await screen.findByRole('checkbox',{name:'Отменить: Рис с курицей'})
+  await waitFor(()=>expect(screen.queryByRole('checkbox',{name:'Отметить: Рис с курицей'})).toBeNull())
+  await waitFor(()=>expect(screen.queryByRole('button',{name:'Открыть Перекус — Рис с курицей'})).toBeNull())
   view.rerender(<Food {...props} day={{...day,items:[...day.items,item(9,'16:00')],totals:{kcal:840,protein_g:60,fat_g:20,carbs_g:100}}}/>)
+  fireEvent.click(screen.getByRole('button',{name:/^Перекус(?! 11:00)/,expanded:false}))
+  const done=await screen.findByRole('checkbox',{name:'Отменить: Рис с курицей'})
   expect(done.closest('.meal-group')).toBe(group)
+  expect(done.closest('.meal-disclosure-content')).toBeTruthy()
   expect(screen.getByRole('button',{name:/^Перекус 11:00/})).toBeTruthy()
   fireEvent.click(screen.getByRole('button',{name:/^Перекус 11:00/}))
   expect(screen.getAllByText(snack.name,{exact:true})).toHaveLength(2)
+})
+
+test('после нового открытия подтверждённое блюдо находится только в своём раскрытии; одноимённая ручная запись остаётся видимой',async()=>{
+  const mock=vi.mocked(api);mock.mockReset()
+  const plan={id:'rice',name:'Рис с курицей',meal:'lunch',completed:true,logged_id:9,nutrition:{kcal:420,protein_g:30,fat_g:10,carbs_g:50}}
+  const item=(id:number)=>({id,meal_type:'lunch' as const,amount_g:150,logged_at:new Date().toISOString(),product:{id,name:plan.name,brand:null,category:id===9?'Блюда из рациона':null,kcal:300,protein_g:20,fat_g:6,carbs_g:30},kcal:420,protein_g:30,fat_g:10,carbs_g:50})
+  mock.mockImplementation(async(path)=>path==='/api/meal-plan/today'?{meals:[plan]} as never:null)
+  const day={date:'',items:[item(8),item(9)],totals:{kcal:840,protein_g:60,fat_g:20,carbs_g:100}}
+  render(<Food day={day} canEdit onAdd={vi.fn()} onDelete={vi.fn()}/>)
+  await screen.findByRole('button',{name:/Весь рацион/})
+  expect(screen.queryByRole('checkbox',{name:'Отменить: Рис с курицей'})).toBeNull()
+  fireEvent.click(screen.getByRole('button',{name:/^Обед/,expanded:false}))
+  expect(screen.getAllByText(plan.name,{exact:true})).toHaveLength(2)
+  expect(screen.getByRole('checkbox',{name:'Отменить: Рис с курицей'})).toBeTruthy()
+  expect(mock.mock.calls.filter(([url,init])=>url.endsWith('/today/0')&&init?.method==='PUT')).toHaveLength(0)
+})
+
+test('подтверждение закрывает только соответствующий раскрытый приём пищи',async()=>{
+  const mock=vi.mocked(api);mock.mockReset()
+  let completed=false
+  const plan={id:'rice',name:'Рис с курицей',meal:'lunch',nutrition:{kcal:420,protein_g:30,fat_g:10,carbs_g:50}}
+  const item=(id:number,meal_type:'lunch'|'breakfast')=>({id,meal_type,amount_g:150,logged_at:new Date().toISOString(),product:{id,name:'Ручная запись '+id,brand:null,category:null,kcal:300,protein_g:20,fat_g:6,carbs_g:30},kcal:420,protein_g:30,fat_g:10,carbs_g:50})
+  mock.mockImplementation(async(path,init)=>{
+    if(path.endsWith('/today/0')&&init?.method==='PUT'){completed=JSON.parse(String(init.body)).completed;return {completed,away:false} as never}
+    if(path==='/api/meal-plan/today')return {meals:[{...plan,completed,logged_id:completed?9:null}]} as never
+    return null
+  })
+  render(<Food day={{date:'',items:[item(1,'breakfast'),item(2,'lunch')],totals:{kcal:840,protein_g:60,fat_g:20,carbs_g:100}}} canEdit onAdd={vi.fn()} onDelete={vi.fn()}/>)
+  fireEvent.click(screen.getByRole('button',{name:/^Завтрак/,expanded:false}))
+  fireEvent.click(screen.getByRole('button',{name:/^Обед/,expanded:false}))
+  fireEvent.click(await screen.findByRole('checkbox',{name:'Отметить: Рис с курицей'}))
+  expect(await screen.findByRole('button',{name:/^Обед/,expanded:false})).toBeTruthy()
+  expect(screen.getByRole('button',{name:/^Завтрак/,expanded:true})).toBeTruthy()
+  expect(screen.queryByRole('checkbox',{name:'Отменить: Рис с курицей'})).toBeNull()
 })

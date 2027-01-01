@@ -1,3 +1,4 @@
+import {StrictMode} from 'react'
 import {cleanup, fireEvent, render, screen, waitFor} from '@testing-library/react'
 import {afterEach, expect, it, vi} from 'vitest'
 const mock=vi.hoisted(()=>({api:vi.fn(),save:vi.fn()}))
@@ -31,4 +32,34 @@ it('keeps secondary evidence collapsed and removes small metric notes from final
  expect(chapter.querySelector('ul.month-story-details')).toBeNull()
  fireEvent.click(screen.getByRole('button',{name:'К постеру'}))
  expect(screen.getByRole('region',{name:'Постер итогов месяца'}).querySelectorAll('.month-story-poster-metric small')).toHaveLength(0)
+})
+
+it('while the private poster is prepared, the modal traps Tab even when every control is disabled',async()=>{
+ mock.api.mockResolvedValue(data)
+ let finish!:(value:string)=>void
+ mock.save.mockImplementation(()=>new Promise<string>(resolve=>{finish=resolve}))
+ const close=vi.fn()
+ render(<MonthWrap month="2024-02" onClose={close} onMonthChange={()=>{}}/>)
+ fireEvent.click(await screen.findByRole('button',{name:'К постеру'}))
+ const save=screen.getByRole('button',{name:'Сохранить постер'})
+ save.focus();fireEvent.click(save)
+ const dialog=screen.getByRole('dialog')
+ expect((save as HTMLButtonElement).disabled).toBe(true)
+ fireEvent.keyDown(dialog,{key:'Tab'})
+ expect(document.activeElement).toBe(dialog)
+ fireEvent.keyDown(window,{key:'Escape'})
+ expect(close).not.toHaveBeenCalled()
+ finish('png')
+ await screen.findByText(/Постер подготовлен/)
+ expect(screen.getByRole('button',{name:'Закрыть итоги'}).hasAttribute('disabled')).toBe(false)
+})
+
+it('sets focus after StrictMode replays the mount effect, and restores the opener on close',async()=>{
+ mock.api.mockResolvedValue(data)
+ const opener=document.createElement('button');document.body.appendChild(opener);opener.focus()
+ const view=render(<StrictMode><MonthWrap month="2024-02" onClose={()=>{}}/></StrictMode>)
+ expect(document.activeElement).toBe(screen.getByRole('button',{name:'Закрыть итоги'}))
+ view.unmount()
+ expect(document.activeElement).toBe(opener)
+ opener.remove()
 })

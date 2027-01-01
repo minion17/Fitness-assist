@@ -135,7 +135,6 @@ export default function MonthWrap({month,onClose,onMonthChange}:{month:string;on
   const surface=useRef<HTMLDivElement>(null)
   const dialog=useRef<HTMLDivElement>(null)
   const firstFocus=useRef<HTMLButtonElement>(null)
-  const loaded=useRef(false)
   useEffect(()=>{
     let cancelled=false
     setW(null);setError('');setNote('');setAt(0)
@@ -151,8 +150,10 @@ export default function MonthWrap({month,onClose,onMonthChange}:{month:string;on
   },[month,retry,owner])
   useEffect(()=>{
     const previous=document.activeElement
-    if(!loaded.current){firstFocus.current?.focus();loaded.current=true}
-    return()=>{if(previous instanceof HTMLElement&&previous.isConnected)previous.focus()}
+    const oldOverflow=document.body.style.overflow
+    document.body.style.overflow='hidden'
+    firstFocus.current?.focus({preventScroll:true})
+    return()=>{document.body.style.overflow=oldOverflow;if(previous instanceof HTMLElement&&previous.isConnected)previous.focus({preventScroll:true})}
   },[])
   const scenes=w?slides(w):[]
   const scene=scenes[at]
@@ -175,7 +176,7 @@ export default function MonthWrap({month,onClose,onMonthChange}:{month:string;on
   }
   async function action(kind:'share'|'save'){
     if(!w||!isBusy(w)||locked.current||accountOwner()!==owner)return
-    locked.current=true;setBusy(kind);setNote('');setError('')
+    locked.current=true;dialog.current?.focus({preventScroll:true});setBusy(kind);setNote('');setError('')
     const body:MonthStory={kind:'wrap',month:w.month,skin:skin.id as 'original'|'lime'|'black',theme:(theme==='green'||theme==='light'||theme==='dark')?theme:undefined}
     try{
       await (kind==='share'?shareStory(body):saveMonthStory(body))
@@ -184,13 +185,17 @@ export default function MonthWrap({month,onClose,onMonthChange}:{month:string;on
     finally{setBusy(null);locked.current=false}
   }
 
-  return <div ref={dialog} className="month-story" role="dialog" aria-modal="true" aria-label={w?`${w.complete?'Итоги месяца':'Итоги на сегодня'}: ${w.title}`:'Итоги месяца'}
+  return <div ref={dialog} className="month-story" role="dialog" aria-modal="true" tabIndex={-1} aria-label={w?`${w.complete?'Итоги месяца':'Итоги на сегодня'}: ${w.title}`:'Итоги месяца'}
     style={{'--month-gym':`url("/images/week-posters/${skin.id}.webp")`} as CSSProperties}
     onKeyDown={e=>{
       if(scenes.length&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();next(e.key==='ArrowRight'?1:-1)}
       if(e.key==='Tab'&&dialog.current){
         const focusable=Array.from(dialog.current.querySelectorAll<HTMLElement>('button:not([disabled]),a[href],input:not([disabled]),summary,[tabindex="0"]'))
-        if(focusable.length&&(e.shiftKey?document.activeElement===focusable[0]:document.activeElement===focusable.at(-1))){e.preventDefault();(e.shiftKey?focusable.at(-1):focusable[0])?.focus()}
+        const active=document.activeElement
+        const edge=e.shiftKey?focusable.at(-1):focusable[0]
+        if(!focusable.length||!focusable.includes(active as HTMLElement)||(e.shiftKey?active===focusable[0]:active===focusable.at(-1))){
+          e.preventDefault();(edge??dialog.current).focus({preventScroll:true})
+        }
       }
     }}>
     <div className="month-story-shell">

@@ -62,6 +62,13 @@ def product_out(p: Product) -> dict:
         getattr(p, field) != reference[field] for field in ("kcal", "protein_g", "fat_g", "carbs_g")
     )):
         reference = {}  # never label a mismatching or user-specific product as manufacturer-verified
+    nutrition_source = None
+    if reference.get("source") == "Home recipe estimate":
+        nutrition_source = {"kind": "home_estimate", "kcal_range": reference["estimated_kcal_range"]}
+    elif reference.get("source") == "Official retailer product card":
+        nutrition_source = {"kind": "retailer_label", "retailer": reference["source_retailer"],
+                            "url": reference["source_url"], "pack_g": reference["source_pack_g"],
+                            "checked_at": reference["source_date"]}
     nutrition_basis_ml = reference.get("source_basis_ml")
     density_approximate = bool(reference.get("density_approximate")) or (ml_g is not None and p.ml_g is None)
     return {
@@ -70,6 +77,7 @@ def product_out(p: Product) -> dict:
         "portion_g": p.portion_g, "portion_name": p.portion_name,
         "piece_g": p.piece_g, "piece_name": p.piece_name, "ml_g": ml_g, "tbsp_g": p.tbsp_g or (round(15 * ml_g, 1) if ml_g else None),
         "barcode": p.barcode, "unverified": bool(p.unverified),
+        **({"nutrition_source": nutrition_source} if nutrition_source else {}),
         **({"nutrition_basis_ml": nutrition_basis_ml} if nutrition_basis_ml else {}),
         **({"density_approximate": True} if density_approximate else {}),
     }
@@ -136,7 +144,7 @@ def curated_offline_records() -> dict[tuple[str, str], dict]:
     """New curated reference foods are kept available on a cold offline install."""
     root = Path(__file__).resolve().parents[2] / "content" / "products"
     return {(row["name"], row.get("brand") or ""): row
-            for filename in ("sr28_expansion.json", "label_expansion_20261224.json", "label_expansion_20261227.json", "label_expansion_20261227_batch2.json")
+            for filename in ("sr28_expansion.json", "label_expansion_20261224.json", "label_expansion_20261227.json", "label_expansion_20261227_batch2.json", "bakery_expansion_20270101.json")
             for row in json.loads((root / filename).read_text(encoding="utf-8"))}
 
 

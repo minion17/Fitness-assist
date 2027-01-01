@@ -1,0 +1,1403 @@
+[
+  {
+    "name": "Хот-дог с сосиской из мяса свинины на пшеничной булочке 180 г",
+    "brand": "Магнит",
+    "category": "Фастфуд",
+    "kcal": 295,
+    "protein_g": 7.5,
+    "fat_g": 21.4,
+    "carbs_g": 18,
+    "source": "Official retailer product card",
+    "source_date": "2027-01-01",
+    "source_url": "https://magnit.ru/product/1000347768-khot_dog_psh_s_svin_sosiskoy_miks_nachinka_0_18kg_ne_upakovan_sp_gm",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 295,
+      "protein_g": 7.5,
+      "fat_g": 21.4,
+      "carbs_g": 18
+    },
+    "source_retailer": "Магнит",
+    "source_pack_g": 180,
+    "source_sku": "1000347768",
+    "source_note": "КБЖУ по карточке на 100 г; проверяй свою этикетку, состав и массу могут менять. Соус на выбор; фактическое КБЖУ может отличаться.",
+    "source_manufacturer": "Тандер",
+    "piece_g": 180,
+    "piece_name": "шт"
+  },
+  {
+    "name": "Френч-дог с сосиской из мяса говядины 160 г",
+    "brand": "Магнит",
+    "category": "Фастфуд",
+    "kcal": 248,
+    "protein_g": 10,
+    "fat_g": 12,
+    "carbs_g": 25,
+    "source": "Official retailer product card",
+    "source_date": "2027-01-01",
+    "source_url": "https://magnit.ru/product/1000296948-french_dog_s_sosiskoy_myasnoy160g_sp_gm",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 248,
+      "protein_g": 10,
+      "fat_g": 12,
+      "carbs_g": 25
+    },
+    "source_retailer": "Магнит",
+    "source_pack_g": 160,
+    "source_sku": "1000296948",
+    "source_note": "КБЖУ по карточке на 100 г; проверяй свою этикетку, состав и массу могут менять. ",
+    "source_manufacturer": "Тандер",
+    "piece_g": 160,
+    "piece_name": "шт"
+  },
+  {
+    "name": "Френч-дог с сосиской из мяса птицы 160 г",
+    "brand": "Магнит",
+    "category": "Фастфуд",
+    "kcal": 266,
+    "protein_g": 10,
+    "fat_g": 14,
+    "carbs_g": 25,
+    "source": "Official retailer product card",
+    "source_date": "2027-01-01",
+    "source_url": "https://magnit.ru/product/1000296950-french_dog_s_sosiskoy_kurinoy160g_sp_gm",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 266,
+      "protein_g": 10,
+      "fat_g": 14,
+      "carbs_g": 25
+    },
+    "source_retailer": "Магнит",
+    "source_pack_g": 160,
+    "source_sku": "1000296950",
+    "source_note": "КБЖУ по карточке на 100 г; проверяй свою этикетку, состав и массу могут менять. ",
+    "source_manufacturer": "Тандер",
+    "piece_g": 160,
+    "piece_name": "шт"
+  },
+  {
+    "name": "Френч-дог с сосиской из мяса свинины 160 г",
+    "brand": "Магнит",
+    "category": "Фастфуд",
+    "kcal": 275,
+    "protein_g": 10,
+    "fat_g": 15,
+    "carbs_g": 25,
+    "source": "Official retailer product card",
+    "source_date": "2027-01-01",
+    "source_url": "https://magnit.ru/product/1000296949-french_dog_s_sosiskoy_svinoy_sp_gm",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 275,
+      "protein_g": 10,
+      "fat_g": 15,
+      "carbs_g": 25
+    },
+    "source_retailer": "Магнит",
+    "source_pack_g": 160,
+    "source_sku": "1000296949",
+    "source_note": "КБЖУ по карточке на 100 г; проверяй свою этикетку, состав и массу могут менять. ",
+    "source_manufacturer": "Тандер",
+    "piece_g": 160,
+    "piece_name": "шт"
+  },
+  {
+    "name": "Круассан сливочный 85 г (Магнит)",
+    "brand": null,
+    "category": "Хлеб и выпечка",
+    "kcal": 360,
+    "protein_g": 7,
+    "fat_g": 20,
+    "carbs_g": 39,
+    "source": "Official retailer product card",
+    "source_date": "2027-01-01",
+    "source_url": "https://magnit.ru/product/8000107386-kruassan_slivochnyy_85g_kulinariya_?catalogType=3&shopCode=992301&shopType=dostavka",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 360,
+      "protein_g": 7,
+      "fat_g": 20,
+      "carbs_g": 39
+    },
+    "source_retailer": "Магнит",
+    "source_pack_g": 85,
+    "source_sku": "8000107386",
+    "source_note": "КБЖУ по карточке на 100 г; проверяй свою этикетку, состав и массу могут менять. Бренд в карточке не указан. Содержит молочные и яичные ингредиенты, пшеницу.",
+    "piece_g": 85,
+    "piece_name": "шт"
+  },
+  {
+    "name": "Круассан с шоколадной начинкой 75 г (Магнит)",
+    "brand": "Аютинский Хлеб",
+    "category": "Хлеб и выпечка",
+    "kcal": 365,
+    "protein_g": 6.6,
+    "fat_g": 13.3,
+    "carbs_g": 55,
+    "source": "Official retailer product card",
+    "source_date": "2027-01-01",
+    "source_url": "https://magnit.ru/product/1391400210-kruassan_s_shokolad_nachinkoy_0_075kg_p_up_gukovskaya_m_yu",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 365,
+      "protein_g": 6.6,
+      "fat_g": 13.3,
+      "carbs_g": 55
+    },
+    "source_retailer": "Магнит",
+    "source_pack_g": 75,
+    "source_sku": "1391400210",
+    "source_note": "КБЖУ по карточке на 100 г; проверяй свою этикетку, состав и массу могут менять. Не тот же SKU, что Краснодарский хлебозавод №6 (уже есть в каталоге).",
+    "source_manufacturer": "Гуковская М.Ю.",
+    "piece_g": 75,
+    "piece_name": "шт"
+  },
+  {
+    "name": "Круассан с ветчиной и сыром 160 г (Магнит)",
+    "brand": null,
+    "category": "Хлеб и выпечка",
+    "kcal": 253,
+    "protein_g": 11.8,
+    "fat_g": 15.3,
+    "carbs_g": 17.1,
+    "source": "Official retailer product card",
+    "source_date": "2027-01-01",
+    "source_url": "https://magnit.ru/product/8000051008-kruassan_s_vetchinoy_i_syrom_t_kulinariya",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 253,
+      "protein_g": 11.8,
+      "fat_g": 15.3,
+      "carbs_g": 17.1
+    },
+    "source_retailer": "Магнит",
+    "source_pack_g": 160,
+    "source_sku": "8000051008",
+    "source_note": "КБЖУ по карточке на 100 г; проверяй свою этикетку, состав и массу могут менять. Бренд в карточке не указан.",
+    "piece_g": 160,
+    "piece_name": "шт"
+  },
+  {
+    "name": "Пирожок печёный Шаньга с мясом 100 г",
+    "brand": "Магнит",
+    "category": "Хлеб и выпечка",
+    "kcal": 329,
+    "protein_g": 12,
+    "fat_g": 18.1,
+    "carbs_g": 29.6,
+    "source": "Official retailer product card",
+    "source_date": "2027-01-01",
+    "source_url": "https://magnit.ru/product/8000022415-pirozhok_pechyenyy_shanga_s_myasom_100g_kulinariya",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 329,
+      "protein_g": 12,
+      "fat_g": 18.1,
+      "carbs_g": 29.6
+    },
+    "source_retailer": "Магнит",
+    "source_pack_g": 100,
+    "source_sku": "8000022415",
+    "source_note": "КБЖУ по карточке на 100 г; проверяй свою этикетку, состав и массу могут менять. ",
+    "source_manufacturer": "Тандер",
+    "piece_g": 100,
+    "piece_name": "шт"
+  },
+  {
+    "name": "Пирожок печёный с картофелем и грибами 100 г",
+    "brand": "Магнит",
+    "category": "Хлеб и выпечка",
+    "kcal": 245,
+    "protein_g": 6.3,
+    "fat_g": 7.9,
+    "carbs_g": 37.3,
+    "source": "Official retailer product card",
+    "source_date": "2027-01-01",
+    "source_url": "https://magnit.ru/product/8000010077-pirozhok_pechenyy_s_kartofelem_i_gribami_100g_kulinariya",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 245,
+      "protein_g": 6.3,
+      "fat_g": 7.9,
+      "carbs_g": 37.3
+    },
+    "source_retailer": "Магнит",
+    "source_pack_g": 100,
+    "source_sku": "8000010077",
+    "source_note": "КБЖУ по карточке на 100 г; проверяй свою этикетку, состав и массу могут менять. ",
+    "source_manufacturer": "Тандер",
+    "piece_g": 100,
+    "piece_name": "шт"
+  },
+  {
+    "name": "Косичка греческая с мясом кур и овощами 130 г (Магнит)",
+    "brand": null,
+    "category": "Хлеб и выпечка",
+    "kcal": 230,
+    "protein_g": 8,
+    "fat_g": 6.5,
+    "carbs_g": 35,
+    "source": "Official retailer product card",
+    "source_date": "2027-01-01",
+    "source_url": "https://magnit.ru/product/8000034799-kosichka_grecheskaya_s_nachin_iz_myas_kur_i_ovoshch130g_kulinariya",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 230,
+      "protein_g": 8,
+      "fat_g": 6.5,
+      "carbs_g": 35
+    },
+    "source_retailer": "Магнит",
+    "source_pack_g": 130,
+    "source_sku": "8000034799",
+    "source_note": "КБЖУ по карточке на 100 г; проверяй свою этикетку, состав и массу могут менять. Бренд не указан; не кутаб и не выпечка Пятёрочки.",
+    "source_manufacturer": "Тандер",
+    "piece_g": 130,
+    "piece_name": "шт"
+  },
+  {
+    "name": "Хлеб порционный овсяный нарезанный 300 г (Магнит)",
+    "brand": "Аютинский Хлеб",
+    "category": "Хлеб и выпечка",
+    "kcal": 205,
+    "protein_g": 6.6,
+    "fat_g": 5,
+    "carbs_g": 33.4,
+    "source": "Official retailer product card",
+    "source_date": "2027-01-01",
+    "source_url": "https://magnit.ru/product/1000441941-khleb_portsionnyy_ovsyanyy_narezannyy_dlitelnogo_khraneniya_0_3_kg_fl_p_gukovskaya?catalogType=3&shopCode=992301&shopType=dostavka",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 205,
+      "protein_g": 6.6,
+      "fat_g": 5,
+      "carbs_g": 33.4
+    },
+    "source_retailer": "Магнит",
+    "source_pack_g": 300,
+    "source_sku": "1000441941",
+    "source_note": "КБЖУ по карточке на 100 г; проверяй свою этикетку, состав и массу могут менять. Состав по карточке: пшеничная мука (обычная и цельнозерновая), овсяные хлопья, вода, лён, маргарин, сахар, соль, дрожжи, хлебопекарная добавка. Не бездрожжевой. Молочные ингредиенты в списке не обозначены; это не подтверждает отсутствие их следов.",
+    "source_manufacturer": "Гуковская М.Ю."
+  },
+  {
+    "name": "Хлеб ржаной мультизлаковый с семенами цельнозерновой бездрожжевой 450 г (Магнит)",
+    "brand": "Old Town",
+    "category": "Хлеб и выпечка",
+    "kcal": 224,
+    "protein_g": 7.8,
+    "fat_g": 3,
+    "carbs_g": 41.4,
+    "source": "Official retailer product card",
+    "source_date": "2027-01-01",
+    "source_url": "https://magnit.ru/product/1000501555-old_town_khleb_m_zlak_s_sem_ts_zern_bezdr_450g_p_up?catalogType=3&shopCode=992301&shopType=dostavka",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 224,
+      "protein_g": 7.8,
+      "fat_g": 3,
+      "carbs_g": 41.4
+    },
+    "source_retailer": "Магнит",
+    "source_pack_g": 450,
+    "source_sku": "1000501555",
+    "source_note": "КБЖУ по карточке на 100 г; проверяй свою этикетку, состав и массу могут менять. По карточке хлеб на закваске: ржаная мука, вода, зёрна пшеницы и ячменя, семена подсолнечника, льна и тыквы, овёс, ржаной солод, патока, соль. Молочные ингредиенты и добавленные дрожжи не перечислены; нет гарантии отсутствия следов. Закваска содержит собственную микрофлору.",
+    "source_manufacturer": "Салехов Т.С."
+  },
+  {
+    "name": "Хлеб Бородинский классический 400 г",
+    "brand": "Магнит",
+    "category": "Хлеб и выпечка",
+    "kcal": 234,
+    "protein_g": 7.1,
+    "fat_g": 1.1,
+    "carbs_g": 48.1,
+    "source": "Official retailer product card",
+    "source_date": "2027-01-01",
+    "source_url": "https://magnit.ru/product/1119990142-khleb_borodinskiy_klassicheskiy_0_4kg_sp_gm",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 234,
+      "protein_g": 7.1,
+      "fat_g": 1.1,
+      "carbs_g": 48.1
+    },
+    "source_retailer": "Магнит",
+    "source_pack_g": 400,
+    "source_sku": "1119990142",
+    "source_note": "КБЖУ по карточке на 100 г; проверяй свою этикетку, состав и массу могут менять. Состав: пшеничная и ржаная мука, сахар, ферментированный ржаной солод, соль, дрожжи, закваска, улучшитель, вода. Дрожжи заявлены; отсутствие молока в перечне не подтверждает отсутствие следов.",
+    "source_manufacturer": "Тандер"
+  },
+  {
+    "name": "Хлеб Бородинский ржаной нарезанный 330 г (Магнит)",
+    "brand": "Аютинский Хлеб",
+    "category": "Хлеб и выпечка",
+    "kcal": 229,
+    "protein_g": 6.5,
+    "fat_g": 2.1,
+    "carbs_g": 46,
+    "source": "Official retailer product card",
+    "source_date": "2027-01-01",
+    "source_url": "https://magnit.ru/product/1000076773-khleb_borodinskiy_narez_rzhan_0_33kg_fl_p_gukovskaya_m_yu",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 229,
+      "protein_g": 6.5,
+      "fat_g": 2.1,
+      "carbs_g": 46
+    },
+    "source_retailer": "Магнит",
+    "source_pack_g": 330,
+    "source_sku": "1000076773",
+    "source_note": "КБЖУ по карточке на 100 г; проверяй свою этикетку, состав и массу могут менять. Состав: мука пшеничная и ржаная, ржаной солод, сахар, соль, прессованные дрожжи. Не бездрожжевой; отсутствие молока в перечне не подтверждает отсутствие следов.",
+    "source_manufacturer": "Гуковская М.Ю."
+  },
+  {
+    "name": "Хлеб Бородинский особый ржано-пшеничный 450 г (Магнит)",
+    "brand": "ХК Лавина",
+    "category": "Хлеб и выпечка",
+    "kcal": 220,
+    "protein_g": 6.5,
+    "fat_g": 1,
+    "carbs_g": 45,
+    "source": "Official retailer product card",
+    "source_date": "2027-01-01",
+    "source_url": "https://magnit.ru/product/1112034703-khleb_borodinskiy_osobyy_rzhan_pshen_0_45kg_p_up_lavina",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 220,
+      "protein_g": 6.5,
+      "fat_g": 1,
+      "carbs_g": 45
+    },
+    "source_retailer": "Магнит",
+    "source_pack_g": 450,
+    "source_sku": "1112034703",
+    "source_note": "КБЖУ по карточке на 100 г; проверяй свою этикетку, состав и массу могут менять. Состав: пшеничная и ржаная мука, ржаной солод, сахар, пшеничная клейковина, соль, ржано-солодовая смесь, тмин, кориандр, аскорбиновая кислота, дрожжи. Не бездрожжевой; отсутствие молока в перечне не подтверждает отсутствие следов.",
+    "source_manufacturer": "Лавина ХК"
+  },
+  {
+    "name": "Хлеб Золотой на закваске с семечками 290 г",
+    "brand": "Магнит",
+    "category": "Хлеб и выпечка",
+    "kcal": 310,
+    "protein_g": 10.5,
+    "fat_g": 3.5,
+    "carbs_g": 60,
+    "source": "Official retailer product card",
+    "source_date": "2027-01-01",
+    "source_url": "https://magnit.ru/product/8000025491-khleb_zolotoy_na_zakvaske_s_semechkami_290g_kulinariya_gm",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 310,
+      "protein_g": 10.5,
+      "fat_g": 3.5,
+      "carbs_g": 60
+    },
+    "source_retailer": "Магнит",
+    "source_pack_g": 290,
+    "source_sku": "8000025491",
+    "source_note": "КБЖУ по карточке на 100 г; проверяй свою этикетку, состав и массу могут менять. Состав: пшеничная и ржаная мука, вода, подсолнечник, ржаные хлопья, сироп, лён, глютен, рожь, дрожжи, соль, солод, подсолнечное масло, кориандр, тмин. Указаны возможные следы молочных и яичных продуктов, кунжута, орехов и сои; на закваске не значит бездрожжевой.",
+    "source_manufacturer": "Тандер"
+  },
+  {
+    "name": "Торт Наполеон классический 550 г (Магнит)",
+    "brand": "Mirel",
+    "category": "Сладости",
+    "kcal": 430,
+    "protein_g": 4,
+    "fat_g": 24,
+    "carbs_g": 49,
+    "source": "Official retailer product card",
+    "source_date": "2027-01-01",
+    "source_url": "https://magnit.ru/product/1000275684-tort_mirel_napoleon_klassicheskiy_550g",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 430,
+      "protein_g": 4,
+      "fat_g": 24,
+      "carbs_g": 49
+    },
+    "source_retailer": "Магнит",
+    "source_pack_g": 550,
+    "source_sku": "1000275684",
+    "source_note": "КБЖУ по карточке на 100 г; проверяй свою этикетку, состав и массу могут менять. ",
+    "source_manufacturer": "Хлебпром"
+  },
+  {
+    "name": "Торт Наполеон 310 г (Магнит)",
+    "brand": "День Торта",
+    "category": "Сладости",
+    "kcal": 520,
+    "protein_g": 5,
+    "fat_g": 36,
+    "carbs_g": 45,
+    "source": "Official retailer product card",
+    "source_date": "2027-01-01",
+    "source_url": "https://magnit.ru/product/1000545911-den_torta_tort_napoleon_310g_k_up",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 520,
+      "protein_g": 5,
+      "fat_g": 36,
+      "carbs_g": 45
+    },
+    "source_retailer": "Магнит",
+    "source_pack_g": 310,
+    "source_sku": "1000545911",
+    "source_note": "КБЖУ по карточке на 100 г; проверяй свою этикетку, состав и массу могут менять. ",
+    "source_manufacturer": "Черёмушки КБК"
+  },
+  {
+    "name": "Торт Наполеон 110 г",
+    "brand": "Магнит",
+    "category": "Сладости",
+    "kcal": 420,
+    "protein_g": 3,
+    "fat_g": 29,
+    "carbs_g": 34,
+    "source": "Official retailer product card",
+    "source_date": "2027-01-01",
+    "source_url": "https://magnit.ru/product/8000015322-tort_napoleon_110g",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 420,
+      "protein_g": 3,
+      "fat_g": 29,
+      "carbs_g": 34
+    },
+    "source_retailer": "Магнит",
+    "source_pack_g": 110,
+    "source_sku": "8000015322",
+    "source_note": "КБЖУ по карточке на 100 г; проверяй свою этикетку, состав и массу могут менять. ",
+    "source_manufacturer": "Тандер"
+  },
+  {
+    "name": "Пирожное Муравейник 340 г (Магнит)",
+    "brand": "Mirel",
+    "category": "Сладости",
+    "kcal": 406,
+    "protein_g": 6,
+    "fat_g": 16.3,
+    "carbs_g": 58.9,
+    "source": "Official retailer product card",
+    "source_date": "2027-01-01",
+    "source_url": "https://magnit.ru/product/1000469885-mirel_pirozhnoe_muraveynik_340g",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 406,
+      "protein_g": 6,
+      "fat_g": 16.3,
+      "carbs_g": 58.9
+    },
+    "source_retailer": "Магнит",
+    "source_pack_g": 340,
+    "source_sku": "1000469885",
+    "source_note": "КБЖУ по карточке на 100 г; проверяй свою этикетку, состав и массу могут менять. ",
+    "source_manufacturer": "Хлебпром"
+  },
+  {
+    "name": "Пирожное Картошка оригинальная 300 г (Магнит)",
+    "brand": "Bonari",
+    "category": "Сладости",
+    "kcal": 420,
+    "protein_g": 5.5,
+    "fat_g": 20,
+    "carbs_g": 53,
+    "source": "Official retailer product card",
+    "source_date": "2027-01-01",
+    "source_url": "https://magnit.ru/product/1000493539-bonari_pirozhnoe_kartoshka_originalnaya_0_3_kg_korreks_farshe",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 420,
+      "protein_g": 5.5,
+      "fat_g": 20,
+      "carbs_g": 53
+    },
+    "source_retailer": "Магнит",
+    "source_pack_g": 300,
+    "source_sku": "1000493539",
+    "source_note": "КБЖУ по карточке на 100 г; проверяй свою этикетку, состав и массу могут менять. ",
+    "source_manufacturer": "Фарше"
+  },
+  {
+    "name": "Пирожные Эклеры с заварным кремом 220 г (Магнит)",
+    "brand": "Фарше",
+    "category": "Сладости",
+    "kcal": 306,
+    "protein_g": 5,
+    "fat_g": 15,
+    "carbs_g": 38,
+    "source": "Official retailer product card",
+    "source_date": "2027-01-01",
+    "source_url": "https://magnit.ru/product/8000108993-farshe_pirozhnoe_eklery_s_zavarnym_kremom_220g_korr",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 306,
+      "protein_g": 5,
+      "fat_g": 15,
+      "carbs_g": 38
+    },
+    "source_retailer": "Магнит",
+    "source_pack_g": 220,
+    "source_sku": "8000108993",
+    "source_note": "КБЖУ по карточке на 100 г; проверяй свою этикетку, состав и массу могут менять. ",
+    "source_manufacturer": "Фарше"
+  },
+  {
+    "name": "Пирожное Эклер сливочный вкус 270 г",
+    "brand": "Магнит",
+    "category": "Сладости",
+    "kcal": 330,
+    "protein_g": 7,
+    "fat_g": 22,
+    "carbs_g": 27,
+    "source": "Official retailer product card",
+    "source_date": "2027-01-01",
+    "source_url": "https://magnit.ru/product/1000101964-pirozhnoe_zavarnoe_ekler_slivochnyy_vkus_0_27kg_korreks_sp_gm",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 330,
+      "protein_g": 7,
+      "fat_g": 22,
+      "carbs_g": 27
+    },
+    "source_retailer": "Магнит",
+    "source_pack_g": 270,
+    "source_sku": "1000101964",
+    "source_note": "КБЖУ по карточке на 100 г; проверяй свою этикетку, состав и массу могут менять. ",
+    "source_manufacturer": "Тандер"
+  },
+  {
+    "name": "Пирожные Профитроли с пломбирным кремом 180 г (Магнит)",
+    "brand": "Mirel",
+    "category": "Сладости",
+    "kcal": 340,
+    "protein_g": 6.5,
+    "fat_g": 19,
+    "carbs_g": 35,
+    "source": "Official retailer product card",
+    "source_date": "2027-01-01",
+    "source_url": "https://magnit.ru/product/1000153309-mirel_pirozhnoe_profitroli_s_plombirn_krem_0_18kg_khlebprom",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 340,
+      "protein_g": 6.5,
+      "fat_g": 19,
+      "carbs_g": 35
+    },
+    "source_retailer": "Магнит",
+    "source_pack_g": 180,
+    "source_sku": "1000153309",
+    "source_note": "КБЖУ по карточке на 100 г; проверяй свою этикетку, состав и массу могут менять. ",
+    "source_manufacturer": "Хлебпром"
+  },
+  {
+    "name": "Шоколадный батончик Snickers 50,5 г (Магнит)",
+    "brand": "Snickers",
+    "category": "Сладости",
+    "kcal": 500,
+    "protein_g": 7.9,
+    "fat_g": 25.8,
+    "carbs_g": 58.2,
+    "source": "Official retailer product card",
+    "source_date": "2027-01-01",
+    "source_url": "https://magnit.ru/product/1000085322-shokoladnyy_batonchik_snickers_50_5g?shopCode=634428&shopType=1",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 500,
+      "protein_g": 7.9,
+      "fat_g": 25.8,
+      "carbs_g": 58.2
+    },
+    "source_retailer": "Магнит",
+    "source_pack_g": 50.5,
+    "source_sku": "1000085322",
+    "source_note": "КБЖУ по карточке на 100 г; проверяй свою этикетку, состав и массу могут менять. ",
+    "source_manufacturer": "Марс",
+    "piece_g": 50.5,
+    "piece_name": "шт"
+  },
+  {
+    "name": "Шоколад молочный 75 г (Магнит)",
+    "brand": "Алёнка",
+    "category": "Сладости",
+    "kcal": 540,
+    "protein_g": 5.5,
+    "fat_g": 31,
+    "carbs_g": 59,
+    "source": "Official retailer product card",
+    "source_date": "2027-01-01",
+    "source_url": "https://magnit.ru/product/2400022587-shokolad_alenka_molochnyy_100g",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 540,
+      "protein_g": 5.5,
+      "fat_g": 31,
+      "carbs_g": 59
+    },
+    "source_retailer": "Магнит",
+    "source_pack_g": 75,
+    "source_sku": "2400022587",
+    "source_note": "КБЖУ по карточке на 100 г; проверяй свою этикетку, состав и массу могут менять. Несмотря на старый вес в slug URL карточка и поле массы показывают 75 г.",
+    "source_manufacturer": "Объединенные Кондитеры"
+  },
+  {
+    "name": "Шоколад молочный с миндалём 75 г (Магнит)",
+    "brand": "Алёнка",
+    "category": "Сладости",
+    "kcal": 550,
+    "protein_g": 7.5,
+    "fat_g": 34,
+    "carbs_g": 53,
+    "source": "Official retailer product card",
+    "source_date": "2027-01-01",
+    "source_url": "https://magnit.ru/product/8000107414-alenka_shokolad_moloch_s_mindalem_75g",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 550,
+      "protein_g": 7.5,
+      "fat_g": 34,
+      "carbs_g": 53
+    },
+    "source_retailer": "Магнит",
+    "source_pack_g": 75,
+    "source_sku": "8000107414",
+    "source_note": "КБЖУ по карточке на 100 г; проверяй свою этикетку, состав и массу могут менять. ",
+    "source_manufacturer": "Красный Октябрь"
+  },
+  {
+    "name": "Шоколад молочный клубника со сливками 87 г (Магнит)",
+    "brand": "Алёнка",
+    "category": "Сладости",
+    "kcal": 520,
+    "protein_g": 7,
+    "fat_g": 31,
+    "carbs_g": 54,
+    "source": "Official retailer product card",
+    "source_date": "2027-01-01",
+    "source_url": "https://magnit.ru/product/1000389750-alenka_shokolad_molochnyy_klubnika_so_slivkami_87g",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 520,
+      "protein_g": 7,
+      "fat_g": 31,
+      "carbs_g": 54
+    },
+    "source_retailer": "Магнит",
+    "source_pack_g": 87,
+    "source_sku": "1000389750",
+    "source_note": "КБЖУ по карточке на 100 г; проверяй свою этикетку, состав и массу могут менять. ",
+    "source_manufacturer": "Объединенные Кондитеры"
+  },
+  {
+    "name": "Шоколад Элитный 75% какао 75 г (Магнит)",
+    "brand": "Бабаевский",
+    "category": "Сладости",
+    "kcal": 530,
+    "protein_g": 10.5,
+    "fat_g": 37,
+    "carbs_g": 32,
+    "source": "Official retailer product card",
+    "source_date": "2027-01-01",
+    "source_url": "https://magnit.ru/product/1699900781-shokolad_babaevskiy_elitnyy_75_kakao_100g",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 530,
+      "protein_g": 10.5,
+      "fat_g": 37,
+      "carbs_g": 32
+    },
+    "source_retailer": "Магнит",
+    "source_pack_g": 75,
+    "source_sku": "1699900781",
+    "source_note": "КБЖУ по карточке на 100 г; проверяй свою этикетку, состав и массу могут менять. Масса 75 г подтверждена в актуальной карточке (не 100 г из старого slug).",
+    "source_manufacturer": "КК Бабаевский"
+  },
+  {
+    "name": "Шоколадный батончик с кокосом Bounty 55 г (Магнит)",
+    "brand": "Bounty",
+    "category": "Сладости",
+    "kcal": 487,
+    "protein_g": 3,
+    "fat_g": 25.8,
+    "carbs_g": 59.7,
+    "source": "Official retailer product card",
+    "source_date": "2027-01-01",
+    "source_url": "https://magnit.ru/product/1635300004-batonchik_bounty_55g",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 487,
+      "protein_g": 3,
+      "fat_g": 25.8,
+      "carbs_g": 59.7
+    },
+    "source_retailer": "Магнит",
+    "source_pack_g": 55,
+    "source_sku": "1635300004",
+    "source_note": "КБЖУ по карточке на 100 г; проверяй свою этикетку, состав и массу могут менять. 55 г — вся упаковка, не половинка.",
+    "source_manufacturer": "Mars"
+  },
+  {
+    "name": "Шоколадный батончик с карамелью Twix Xtra 82 г (Магнит)",
+    "brand": "Twix",
+    "category": "Сладости",
+    "kcal": 497,
+    "protein_g": 3.9,
+    "fat_g": 24,
+    "carbs_g": 65.4,
+    "source": "Official retailer product card",
+    "source_date": "2027-01-01",
+    "source_url": "https://magnit.ru/product/1635300020-shokoladnyy_batonchik_twix_ekstra_82g",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 497,
+      "protein_g": 3.9,
+      "fat_g": 24,
+      "carbs_g": 65.4
+    },
+    "source_retailer": "Магнит",
+    "source_pack_g": 82,
+    "source_sku": "1635300020",
+    "source_note": "КБЖУ по карточке на 100 г; проверяй свою этикетку, состав и массу могут менять. 82 г — вся упаковка, не отдельная палочка.",
+    "source_manufacturer": "Марс"
+  },
+  {
+    "name": "Оладьи по-домашнему Пятёрочка Кафе 160 г",
+    "brand": "5.Кафе",
+    "category": "Готовые блюда",
+    "kcal": 300,
+    "protein_g": 9,
+    "fat_g": 11.5,
+    "carbs_g": 46.6,
+    "source": "Official retailer product card",
+    "source_date": "2027-01-01",
+    "source_url": "https://www.perekrestok.ru/product/oladi-po-domashnemu-pyaterochka-kafe-160g--4191428",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 300,
+      "protein_g": 9,
+      "fat_g": 11.5,
+      "carbs_g": 46.6
+    },
+    "source_retailer": "Перекрёсток (X5)",
+    "source_pack_g": 160,
+    "source_sku": "4191428",
+    "source_note": "КБЖУ по карточке на 100 г; проверяй свою этикетку, состав и массу могут менять. Точный бренд и название по актуальной карточке официального Перекрёстка (X5); наличие в Пятёрочке не проверено. 160 г — упаковка. Энергетическая ценность по этикетке отличается от грубой формулы 4/9/4.",
+    "source_manufacturer": "Фабрика Кухня"
+  },
+  {
+    "name": "Улитка греческая с курицей и картофелем 150 г (Перекрёсток)",
+    "brand": "Собственное производство",
+    "category": "Хлеб и выпечка",
+    "kcal": 226,
+    "protein_g": 8.7,
+    "fat_g": 6.7,
+    "carbs_g": 32.6,
+    "source": "Official retailer product card",
+    "source_date": "2027-01-01",
+    "source_url": "https://www.perekrestok.ru/product/iz-pekarni-ulitka-perekryostok-grecheskaya-s-kurit--74939",
+    "source_basis_g": 100,
+    "source_nutrition": {
+      "kcal": 226,
+      "protein_g": 8.7,
+      "fat_g": 6.7,
+      "carbs_g": 32.6
+    },
+    "source_retailer": "Перекрёсток (X5)",
+    "source_pack_g": 150,
+    "source_sku": "74939",
+    "source_note": "КБЖУ по карточке на 100 г; проверяй свою этикетку, состав и массу могут менять. Рецепт и SKU именно Перекрёстка; не подмена кутаба Пятёрочки.",
+    "piece_g": 150,
+    "piece_name": "шт"
+  },
+  {
+    "name": "Пирог домашний с мясом и картофелем (оценка, пресное тесто)",
+    "brand": null,
+    "category": "Готовые блюда",
+    "kcal": 230.0,
+    "protein_g": 8.5,
+    "fat_g": 8.8,
+    "carbs_g": 28.0,
+    "source": "Home recipe estimate",
+    "source_date": "2027-01-01",
+    "source_basis_g": 100,
+    "ingredients": [
+      {
+        "name": "Мука пшеничная",
+        "grams": 350,
+        "reference_file": "content/products/products.json",
+        "reference_brand": null,
+        "nutrition_per_100g": {
+          "kcal": 364,
+          "protein_g": 10.3,
+          "fat_g": 1.0,
+          "carbs_g": 76.3
+        }
+      },
+      {
+        "name": "Вода",
+        "grams": 180,
+        "reference_file": "content/products/basics_ru.json",
+        "reference_brand": null,
+        "nutrition_per_100g": {
+          "kcal": 0,
+          "protein_g": 0.0,
+          "fat_g": 0.0,
+          "carbs_g": 0.0
+        }
+      },
+      {
+        "name": "Масло подсолнечное",
+        "grams": 35,
+        "reference_file": "content/products/basics_ru.json",
+        "reference_brand": null,
+        "nutrition_per_100g": {
+          "kcal": 899,
+          "protein_g": 0.0,
+          "fat_g": 99.9,
+          "carbs_g": 0.0
+        }
+      },
+      {
+        "name": "Говяжий фарш",
+        "grams": 350,
+        "reference_file": "content/products/products.json",
+        "reference_brand": "Мираторг",
+        "nutrition_per_100g": {
+          "kcal": 254,
+          "protein_g": 17.0,
+          "fat_g": 20.0,
+          "carbs_g": 0.0
+        }
+      },
+      {
+        "name": "Картофель",
+        "grams": 450,
+        "reference_file": "content/products/products.json",
+        "reference_brand": "Не указан",
+        "nutrition_per_100g": {
+          "kcal": 77,
+          "protein_g": 2.0,
+          "fat_g": 0.4,
+          "carbs_g": 16.3
+        }
+      },
+      {
+        "name": "Лук репчатый",
+        "grams": 120,
+        "reference_file": "content/products/products.json",
+        "reference_brand": "Не указан",
+        "nutrition_per_100g": {
+          "kcal": 40,
+          "protein_g": 1.4,
+          "fat_g": 0.0,
+          "carbs_g": 8.2
+        }
+      },
+      {
+        "name": "Соль",
+        "grams": 8,
+        "reference_file": "content/products/basics_ru.json",
+        "reference_brand": null,
+        "nutrition_per_100g": {
+          "kcal": 0,
+          "protein_g": 0.0,
+          "fat_g": 0.0,
+          "carbs_g": 0.0
+        }
+      }
+    ],
+    "yield_g": 1250,
+    "yield_range_g": [
+      1150,
+      1350
+    ],
+    "estimated_kcal_range": [
+      213,
+      250
+    ],
+    "source_note": "Расчёт на 100 г готового блюда из условного рецепта и предположенной массы после готовки. Не точные КБЖУ твоего блюда. Диапазон отражает только изменение выхода, рецептура тоже влияет. Запекание; предполагается, что сок и жир начинки остаются в пироге. Фарш 20 г жира/100 г, заменяй своим."
+  },
+  {
+    "name": "Пирог домашний с курицей и картофелем (оценка)",
+    "brand": null,
+    "category": "Готовые блюда",
+    "kcal": 192.0,
+    "protein_g": 10.0,
+    "fat_g": 3.9,
+    "carbs_g": 28.0,
+    "source": "Home recipe estimate",
+    "source_date": "2027-01-01",
+    "source_basis_g": 100,
+    "ingredients": [
+      {
+        "name": "Мука пшеничная",
+        "grams": 350,
+        "reference_file": "content/products/products.json",
+        "reference_brand": null,
+        "nutrition_per_100g": {
+          "kcal": 364,
+          "protein_g": 10.3,
+          "fat_g": 1.0,
+          "carbs_g": 76.3
+        }
+      },
+      {
+        "name": "Вода",
+        "grams": 180,
+        "reference_file": "content/products/basics_ru.json",
+        "reference_brand": null,
+        "nutrition_per_100g": {
+          "kcal": 0,
+          "protein_g": 0.0,
+          "fat_g": 0.0,
+          "carbs_g": 0.0
+        }
+      },
+      {
+        "name": "Масло подсолнечное",
+        "grams": 35,
+        "reference_file": "content/products/basics_ru.json",
+        "reference_brand": null,
+        "nutrition_per_100g": {
+          "kcal": 899,
+          "protein_g": 0.0,
+          "fat_g": 99.9,
+          "carbs_g": 0.0
+        }
+      },
+      {
+        "name": "Куриная грудка сырая",
+        "grams": 350,
+        "reference_file": "content/products/usda_basics.json",
+        "reference_brand": null,
+        "nutrition_per_100g": {
+          "kcal": 120,
+          "protein_g": 22.5,
+          "fat_g": 2.6,
+          "carbs_g": 0
+        }
+      },
+      {
+        "name": "Картофель",
+        "grams": 450,
+        "reference_file": "content/products/products.json",
+        "reference_brand": "Не указан",
+        "nutrition_per_100g": {
+          "kcal": 77,
+          "protein_g": 2.0,
+          "fat_g": 0.4,
+          "carbs_g": 16.3
+        }
+      },
+      {
+        "name": "Лук репчатый",
+        "grams": 120,
+        "reference_file": "content/products/products.json",
+        "reference_brand": "Не указан",
+        "nutrition_per_100g": {
+          "kcal": 40,
+          "protein_g": 1.4,
+          "fat_g": 0.0,
+          "carbs_g": 8.2
+        }
+      },
+      {
+        "name": "Соль",
+        "grams": 8,
+        "reference_file": "content/products/basics_ru.json",
+        "reference_brand": null,
+        "nutrition_per_100g": {
+          "kcal": 0,
+          "protein_g": 0.0,
+          "fat_g": 0.0,
+          "carbs_g": 0.0
+        }
+      }
+    ],
+    "yield_g": 1250,
+    "yield_range_g": [
+      1150,
+      1350
+    ],
+    "estimated_kcal_range": [
+      178,
+      209
+    ],
+    "source_note": "Расчёт на 100 г готового блюда из условного рецепта и предположенной массы после готовки. Не точные КБЖУ твоего блюда. Диапазон отражает только изменение выхода, рецептура тоже влияет. Запечённый закрытый пирог с пресным тестом и куриной грудкой; сок остаётся внутри."
+  },
+  {
+    "name": "Пирог домашний с картофелем и луком (оценка)",
+    "brand": null,
+    "category": "Готовые блюда",
+    "kcal": 186.0,
+    "protein_g": 4.3,
+    "fat_g": 3.9,
+    "carbs_g": 32.7,
+    "source": "Home recipe estimate",
+    "source_date": "2027-01-01",
+    "source_basis_g": 100,
+    "ingredients": [
+      {
+        "name": "Мука пшеничная",
+        "grams": 350,
+        "reference_file": "content/products/products.json",
+        "reference_brand": null,
+        "nutrition_per_100g": {
+          "kcal": 364,
+          "protein_g": 10.3,
+          "fat_g": 1.0,
+          "carbs_g": 76.3
+        }
+      },
+      {
+        "name": "Вода",
+        "grams": 180,
+        "reference_file": "content/products/basics_ru.json",
+        "reference_brand": null,
+        "nutrition_per_100g": {
+          "kcal": 0,
+          "protein_g": 0.0,
+          "fat_g": 0.0,
+          "carbs_g": 0.0
+        }
+      },
+      {
+        "name": "Масло подсолнечное",
+        "grams": 40,
+        "reference_file": "content/products/basics_ru.json",
+        "reference_brand": null,
+        "nutrition_per_100g": {
+          "kcal": 899,
+          "protein_g": 0.0,
+          "fat_g": 99.9,
+          "carbs_g": 0.0
+        }
+      },
+      {
+        "name": "Картофель",
+        "grams": 650,
+        "reference_file": "content/products/products.json",
+        "reference_brand": "Не указан",
+        "nutrition_per_100g": {
+          "kcal": 77,
+          "protein_g": 2.0,
+          "fat_g": 0.4,
+          "carbs_g": 16.3
+        }
+      },
+      {
+        "name": "Лук репчатый",
+        "grams": 150,
+        "reference_file": "content/products/products.json",
+        "reference_brand": "Не указан",
+        "nutrition_per_100g": {
+          "kcal": 40,
+          "protein_g": 1.4,
+          "fat_g": 0.0,
+          "carbs_g": 8.2
+        }
+      },
+      {
+        "name": "Соль",
+        "grams": 8,
+        "reference_file": "content/products/basics_ru.json",
+        "reference_brand": null,
+        "nutrition_per_100g": {
+          "kcal": 0,
+          "protein_g": 0.0,
+          "fat_g": 0.0,
+          "carbs_g": 0.0
+        }
+      }
+    ],
+    "yield_g": 1180,
+    "yield_range_g": [
+      1100,
+      1250
+    ],
+    "estimated_kcal_range": [
+      176,
+      199
+    ],
+    "source_note": "Расчёт на 100 г готового блюда из условного рецепта и предположенной массы после готовки. Не точные КБЖУ твоего блюда. Диапазон отражает только изменение выхода, рецептура тоже влияет. Запечённый пирог без животных ингредиентов в расчётном рецепте; не гарантия отсутствия следов."
+  },
+  {
+    "name": "Кутаб домашний с курицей и картофелем (оценка)",
+    "brand": null,
+    "category": "Готовые блюда",
+    "kcal": 194.0,
+    "protein_g": 9.3,
+    "fat_g": 3.6,
+    "carbs_g": 29.9,
+    "source": "Home recipe estimate",
+    "source_date": "2027-01-01",
+    "source_basis_g": 100,
+    "ingredients": [
+      {
+        "name": "Мука пшеничная",
+        "grams": 250,
+        "reference_file": "content/products/products.json",
+        "reference_brand": null,
+        "nutrition_per_100g": {
+          "kcal": 364,
+          "protein_g": 10.3,
+          "fat_g": 1.0,
+          "carbs_g": 76.3
+        }
+      },
+      {
+        "name": "Вода",
+        "grams": 135,
+        "reference_file": "content/products/basics_ru.json",
+        "reference_brand": null,
+        "nutrition_per_100g": {
+          "kcal": 0,
+          "protein_g": 0.0,
+          "fat_g": 0.0,
+          "carbs_g": 0.0
+        }
+      },
+      {
+        "name": "Масло подсолнечное",
+        "grams": 20,
+        "reference_file": "content/products/basics_ru.json",
+        "reference_brand": null,
+        "nutrition_per_100g": {
+          "kcal": 899,
+          "protein_g": 0.0,
+          "fat_g": 99.9,
+          "carbs_g": 0.0
+        }
+      },
+      {
+        "name": "Куриная грудка сырая",
+        "grams": 180,
+        "reference_file": "content/products/usda_basics.json",
+        "reference_brand": null,
+        "nutrition_per_100g": {
+          "kcal": 120,
+          "protein_g": 22.5,
+          "fat_g": 2.6,
+          "carbs_g": 0
+        }
+      },
+      {
+        "name": "Картофель",
+        "grams": 200,
+        "reference_file": "content/products/products.json",
+        "reference_brand": "Не указан",
+        "nutrition_per_100g": {
+          "kcal": 77,
+          "protein_g": 2.0,
+          "fat_g": 0.4,
+          "carbs_g": 16.3
+        }
+      },
+      {
+        "name": "Лук репчатый",
+        "grams": 80,
+        "reference_file": "content/products/products.json",
+        "reference_brand": "Не указан",
+        "nutrition_per_100g": {
+          "kcal": 40,
+          "protein_g": 1.4,
+          "fat_g": 0.0,
+          "carbs_g": 8.2
+        }
+      },
+      {
+        "name": "Соль",
+        "grams": 5,
+        "reference_file": "content/products/basics_ru.json",
+        "reference_brand": null,
+        "nutrition_per_100g": {
+          "kcal": 0,
+          "protein_g": 0.0,
+          "fat_g": 0.0,
+          "carbs_g": 0.0
+        }
+      }
+    ],
+    "yield_g": 770,
+    "yield_range_g": [
+      700,
+      820
+    ],
+    "estimated_kcal_range": [
+      182,
+      213
+    ],
+    "source_note": "Расчёт на 100 г готового блюда из условного рецепта и предположенной массы после готовки. Не точные КБЖУ твоего блюда. Диапазон отражает только изменение выхода, рецептура тоже влияет. Тонкая лепёшка на сковороде, предполагается весь указанный объём масла. Не сетевой продукт."
+  },
+  {
+    "name": "Пирог домашний яблочный (оценка)",
+    "brand": null,
+    "category": "Сладости",
+    "kcal": 248.0,
+    "protein_g": 4.8,
+    "fat_g": 9.0,
+    "carbs_g": 36.8,
+    "source": "Home recipe estimate",
+    "source_date": "2027-01-01",
+    "source_basis_g": 100,
+    "ingredients": [
+      {
+        "name": "Мука пшеничная",
+        "grams": 240,
+        "reference_file": "content/products/products.json",
+        "reference_brand": null,
+        "nutrition_per_100g": {
+          "kcal": 364,
+          "protein_g": 10.3,
+          "fat_g": 1.0,
+          "carbs_g": 76.3
+        }
+      },
+      {
+        "name": "Яйцо куриное",
+        "grams": 150,
+        "reference_file": "content/products/products.json",
+        "reference_brand": "Не указан",
+        "nutrition_per_100g": {
+          "kcal": 157,
+          "protein_g": 12.7,
+          "fat_g": 11.5,
+          "carbs_g": 0.7
+        }
+      },
+      {
+        "name": "Сахар",
+        "grams": 120,
+        "reference_file": "content/products/products.json",
+        "reference_brand": null,
+        "nutrition_per_100g": {
+          "kcal": 387,
+          "protein_g": 0.0,
+          "fat_g": 0.0,
+          "carbs_g": 100.0
+        }
+      },
+      {
+        "name": "Масло сливочное",
+        "grams": 80,
+        "reference_file": "content/products/products.json",
+        "reference_brand": null,
+        "nutrition_per_100g": {
+          "kcal": 717,
+          "protein_g": 0.8,
+          "fat_g": 81.1,
+          "carbs_g": 0.1
+        }
+      },
+      {
+        "name": "Яблоко",
+        "grams": 500,
+        "reference_file": "content/products/basics_ru.json",
+        "reference_brand": null,
+        "nutrition_per_100g": {
+          "kcal": 47,
+          "protein_g": 0.4,
+          "fat_g": 0.4,
+          "carbs_g": 9.8
+        }
+      }
+    ],
+    "yield_g": 960,
+    "yield_range_g": [
+      890,
+      1030
+    ],
+    "estimated_kcal_range": [
+      231,
+      268
+    ],
+    "source_note": "Расчёт на 100 г готового блюда из условного рецепта и предположенной массы после готовки. Не точные КБЖУ твоего блюда. Диапазон отражает только изменение выхода, рецептура тоже влияет. Запечённый яблочный пирог с сахаром и сливочным маслом; порции взвешивать отдельно."
+  },
+  {
+    "name": "Хлеб овсяный домашний постный без молока и дрожжей (оценка)",
+    "brand": null,
+    "category": "Хлеб и выпечка",
+    "kcal": 278.0,
+    "protein_g": 8.8,
+    "fat_g": 7.4,
+    "carbs_g": 45.8,
+    "source": "Home recipe estimate",
+    "source_date": "2027-01-01",
+    "source_basis_g": 100,
+    "ingredients": [
+      {
+        "name": "Хлопья овсяные Геркулес",
+        "grams": 220,
+        "reference_file": "content/products/basics_ru.json",
+        "reference_brand": null,
+        "nutrition_per_100g": {
+          "kcal": 352,
+          "protein_g": 12.3,
+          "fat_g": 6.2,
+          "carbs_g": 61.8
+        }
+      },
+      {
+        "name": "Мука цельнозерновая",
+        "grams": 180,
+        "reference_file": "content/products/products.json",
+        "reference_brand": null,
+        "nutrition_per_100g": {
+          "kcal": 340,
+          "protein_g": 13.2,
+          "fat_g": 2.5,
+          "carbs_g": 72.0
+        }
+      },
+      {
+        "name": "Вода",
+        "grams": 280,
+        "reference_file": "content/products/basics_ru.json",
+        "reference_brand": null,
+        "nutrition_per_100g": {
+          "kcal": 0,
+          "protein_g": 0.0,
+          "fat_g": 0.0,
+          "carbs_g": 0.0
+        }
+      },
+      {
+        "name": "Масло подсолнечное",
+        "grams": 25,
+        "reference_file": "content/products/basics_ru.json",
+        "reference_brand": null,
+        "nutrition_per_100g": {
+          "kcal": 899,
+          "protein_g": 0.0,
+          "fat_g": 99.9,
+          "carbs_g": 0.0
+        }
+      },
+      {
+        "name": "Соль",
+        "grams": 6,
+        "reference_file": "content/products/basics_ru.json",
+        "reference_brand": null,
+        "nutrition_per_100g": {
+          "kcal": 0,
+          "protein_g": 0.0,
+          "fat_g": 0.0,
+          "carbs_g": 0.0
+        }
+      }
+    ],
+    "yield_g": 580,
+    "yield_range_g": [
+      520,
+      650
+    ],
+    "estimated_kcal_range": [
+      248,
+      310
+    ],
+    "source_note": "Расчёт на 100 г готового блюда из условного рецепта и предположенной массы после готовки. Не точные КБЖУ твоего блюда. Диапазон отражает только изменение выхода, рецептура тоже влияет. Плоский хлеб-лепёшка, размолотый овёс и цельнозерновая пшеничная мука, вода, масло, соль. Никаких молочных ингредиентов, яиц или добавленных дрожжей в расчётном рецепте; не безглютеновый, не гарантия отсутствия следов."
+  }
+]

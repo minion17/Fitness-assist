@@ -17,3 +17,25 @@ it('shows a clear label when a drink nutrition basis is 100 ml and mass is estim
   fireEvent.click(await screen.findByRole('button',{name:/^Демо напиток/}))
   expect(screen.getByText('Данные с этикетки на 100 мл. Пересчёт в граммы приблизительный.')).toBeTruthy()
 })
+
+it('separates household estimates from retailer labels, showing estimated kcal range before adding a meal',async()=>{
+  const dish={id:21802,name:'Пирог домашний (оценка)',brand:null,category:'Готовые блюда',kcal:230,protein_g:8,fat_g:9,carbs_g:26,nutrition_source:{kind:'home_estimate',kcal_range:[213,250]}}
+  vi.mocked(api).mockImplementation(async path=>path.startsWith('/api/products/search')?[dish] as never:path==='/api/products/recent'||path==='/api/favorites'?[] as never:null)
+  render(<Food day={{date:'',items:[],totals:{kcal:0,protein_g:0,fat_g:0,carbs_g:0}}} canEdit onAdd={vi.fn()} onDelete={vi.fn()}/>)
+  fireEvent.click(screen.getByRole('button',{name:'Добавить продукт: Завтрак'}))
+  fireEvent.change(screen.getByRole('textbox',{name:'Поиск продукта'}),{target:{value:'Пирог домашний'}})
+  fireEvent.click(await screen.findByRole('button',{name:/^Пирог домашний/}))
+  expect(screen.getByText(/Оценка домашнего рецепта/)).toBeTruthy()
+  expect(screen.getByText(/213–250 ккал\/100 г/)).toBeTruthy()
+})
+
+it('shows actual official product reference and separate pack mass without assuming each piece weighs the whole pack',async()=>{
+  const product={id:21803,name:'Шоколадный батончик (Магнит)',brand:'Бренд',category:'Сладости',kcal:400,protein_g:8,fat_g:21,carbs_g:45,nutrition_source:{kind:'retailer_label',retailer:'Магнит',url:'https://magnit.ru/product/example',pack_g:82,checked_at:'2027-01-01'}}
+  vi.mocked(api).mockImplementation(async path=>path.startsWith('/api/products/search')?[product] as never:path==='/api/products/recent'||path==='/api/favorites'?[] as never:null)
+  render(<Food day={{date:'',items:[],totals:{kcal:0,protein_g:0,fat_g:0,carbs_g:0}}} canEdit onAdd={vi.fn()} onDelete={vi.fn()}/>)
+  fireEvent.click(screen.getByRole('button',{name:'Добавить продукт: Завтрак'}))
+  fireEvent.change(screen.getByRole('textbox',{name:'Поиск продукта'}),{target:{value:'Шоколадный батончик'}})
+  fireEvent.click(await screen.findByRole('button',{name:/^Шоколадный батончик/}))
+  expect(screen.getByRole('link',{name:'Магнит'}).getAttribute('href')).toBe('https://magnit.ru/product/example')
+  expect(screen.getByText(/упаковка 82 г/i)).toBeTruthy()
+})

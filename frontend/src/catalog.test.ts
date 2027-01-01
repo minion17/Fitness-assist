@@ -141,3 +141,33 @@ test('batch 2 retail brands and dry-state constraints work in cold offline searc
   expect(localSearch('фит кит шоколад карамель').map(r=>r.id)).toEqual([56])
   expect(localSearch('фит кит сосиски')).toEqual([])
 })
+
+test('bakery and sweet brand inputs work offline without equating hot-dog with hot-box or french dog',async()=>{
+  state.api.mockResolvedValueOnce([
+    p(71,'Шоколадный батончик Snickers 50,5 г (Магнит)',{brand:'Snickers'}),
+    p(72,'Хот-дог с сосиской из мяса свинины на пшеничной булочке 180 г',{brand:'Магнит'}),
+    p(73,'Френч-дог с сосиской из мяса говядины 160 г',{brand:'Магнит'}),
+    p(74,'Оладьи по-домашнему Пятёрочка Кафе 160 г',{brand:'5.Кафе'}),
+  ])
+  const {syncCatalog,localSearch}=await import('./catalog');await syncCatalog(true)
+  expect(localSearch('сникерс магнит').map(x=>x.id)).toEqual([71])
+  expect(localSearch('хотдог магнит').map(x=>x.id)).toEqual([72])
+  expect(localSearch('хот дог').map(x=>x.id)).toEqual([72])
+  expect(localSearch('френч дог магнит').map(x=>x.id)).toEqual([73])
+  expect(localSearch('хот-бокс магнит')).toEqual([])
+  expect(localSearch('оладьи пятерочка кафе').map(x=>x.id)).toEqual([74])
+})
+
+test('all curated bakery records are searchable on a cold device using the real seed labels',async()=>{
+  const records=(await import('../../content/products/bakery_expansion_20270101.json')).default
+  state.api.mockResolvedValueOnce(records.map((row,i)=>({...row,id:88000+i})))
+  const {syncCatalog,localSearch}=await import('./catalog');await syncCatalog(true)
+  for(const [i,row] of records.entries()){
+    const query=`${row.brand??''} ${row.name}`.trim()
+    expect(localSearch(query,40).some(x=>x.id===88000+i),query).toBe(true)
+  }
+  for(const [query,label] of [['домашний пирог','Пирог домашний'],['хлеб постный','Хлеб овсяный домашний постный'],['хот-дог','Хот-дог с сосиской'],['круассан','Круассан сливочный'],['Наполеон','Торт Наполеон классический'],['Муравейник','Пирожное Муравейник'],['Сникерс','Шоколадный батончик Snickers']]){
+    expect(localSearch(query,40).some(x=>x.name.includes(label)),query).toBe(true)
+  }
+  expect(localSearch('кутаб пятерочка курицей картофелем')).toEqual([])
+})

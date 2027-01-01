@@ -9,7 +9,8 @@ from statistics import mean
 from sqlalchemy import select
 
 from backend.api.daily import MAX_FREEZES, streak_state, water_goal
-from backend.api.energy import FULL_DAY, NEED_DAYS, NEED_WEIGHINS, estimate, formula_norm, slope
+from backend.api.energy import FULL_DAY, REVIEW_DAYS, REVIEW_WEIGHINS, measure, formula_norm, slope
+from backend.database.food_diary_review import reviews
 from backend.api.stats import daily_series, for_day, targets
 from backend.core import clock
 from backend.core.clock import local_start
@@ -63,10 +64,10 @@ class Person:
         self.lose, self.gain = WEEKLY_RATE[self.goal] < 0, WEEKLY_RATE[self.goal] > 0
         self.minor = self.today.year - p.birth_year <= 18
         self.weight = self.weighins[-1][1] if self.weighins else p.weight_kg
-        self.full = [d for d in self.days[:-1] if d["kcal"] >= FULL_DAY]  # today isn't finished yet
+        self.full = [d for d in self.days[:-1] if d["date"] in self.confirmed_days]
         since = date.fromisoformat(self.days[0]["date"])
         points = [((d - since).days, kg) for d, kg in self.weighins]
-        self.est = estimate([d["kcal"] for d in self.full], points)
+        self.est = self.review_est
         self.trend = slope(points) * 7 if len(points) >= 3 and points[-1][0] - points[0][0] >= 7 else None  # kg a week
         self.burn = self.est["tdee"] if self.est else maintenance(p.sex, p.birth_year, p.height_cm, p.weight_kg, p.activity)
         self.norm = self.base["calories"]
@@ -110,9 +111,12 @@ async def load(session, user: User) -> Person | None:
         .where(FoodLog.user_id == user.id, FoodLog.logged_at >= local_start(today - timedelta(days=7)), FoodLog.logged_at < local_start(today)))).all()
     streak, _ = await streak_state(session, user, today)
     base = targets(p)
+    reviewed = await reviews(session, user.id, since, today - timedelta(days=1))
+    est, _, _, quality, _ = await measure(session, user, p)
     return Person(
-        p, days=days, base=base, now=for_day(p, base, days[-1]["workouts"] > 0), checkins=checkins, streak=streak, freezes=user.streak_freezes,
-        weighins=[(m.measured_on, m.weight_kg) for m in body if m.weight_kg is not None and m.measured_on >= since],
+        p, confirmed_days={d.isoformat() for d,v in reviewed.items() if v["complete"]},
+        review_est=est if quality == "usable_for_review" else None, days=days, base=base, now=for_day(p, base, days[-1]["workouts"] > 0), checkins=checkins, streak=streak, freezes=user.streak_freezes,
+        weighins=[(m.measured_on, m.weight_kg) for m in body if m.weight_kg is not None and since <= m.measured_on <= today],
         waists=[(m.measured_on, m.waist_cm) for m in body if m.waist_cm is not None],
         last=last.completed_at.astimezone(clock.tz()).date() if last else None,
         minutes=round((last.completed_at - last.started_at).total_seconds() / 60) if last else None,
@@ -199,10 +203,10 @@ def pace(u):
 def intake(u):
     if not u.full:
         return f"Полностью записанных дней за 4 недели пока нет, поэтому причину не видно. Твоя норма {n(u.norm)} ккал."
-    text = f"За 4 недели полностью записано {many(len(u.full), 'день', 'дня', 'дней')}, в среднем {tens(mean(d['kcal'] for d in u.full))} ккал при норме {n(u.norm)}."
+    text = f"За 4 недели подтверждено тобой {many(len(u.full), 'день', 'дня', 'дней')}, в среднем {tens(mean(d['kcal'] for d in u.full))} ккал при норме {n(u.norm)}."
     if u.est:
-        return text + f" По твоему дневнику и весу реальный расход около {n(u.est['tdee'])} ккал."
-    return text + f" Чтобы посчитать твой реальный расход, нужно {NEED_DAYS} таких дней и {NEED_WEIGHINS} взвешивания: сейчас {len(u.full)} и {len(u.weighins)}."
+        return text + f" По твоему дневнику и весу приблизительный расход около {n(u.est['tdee'])} ккал."
+    return text + f" Чтобы посчитать твой реальный расход, нужно {REVIEW_DAYS} таких дней и {REVIEW_WEIGHINS} взвешивания: сейчас {len(u.full)} и {len(u.weighins)}."
 
 
 def party(u):
@@ -459,17 +463,16 @@ def formula(u):
     p, spend = u.p, maintenance(u.p.sex, u.p.birth_year, u.p.height_cm, u.p.weight_kg, u.p.activity)
     base, plain = spend / ACTIVITY[p.activity], formula_norm(p)
     text = f"Твой расчёт: обмен в покое {n(base)} × активность {dec(ACTIVITY[p.activity], 3)} = {n(spend)} ккал. Для цели «{GOAL_RU[u.goal]}» выходит {n(plain)}."
-    return text + (f" Потом норма поправилась по твоим записям, сейчас {n(u.norm)}." if p.kcal_override and p.kcal_override != plain else "")
+    return text + (f" Текущая сохранённая норма отличается от формулы, сейчас {n(u.norm)}." if p.kcal_override and p.kcal_override != plain else "")
 
 
 def changed(u):
     p, plain = u.p, formula_norm(u.p)
     if p.kcal_override:
-        when = f" Последняя проверка была {day(p.kcal_auto_at)}." if p.kcal_auto_at else ""
-        return f"Сейчас у тебя {n(u.norm)} ккал, по одной формуле было бы {n(plain)}.{when}"
+        return f"Сейчас у тебя {n(u.norm)} ккал, по одной формуле было бы {n(plain)}."
     if u.est:
-        return f"У тебя пока норма по формуле, {n(plain)} ккал. Данных уже хватает: твой реальный расход около {n(u.est['tdee'])} ккал. Проверяю раз в неделю и меняю норму, если разница заметная."
-    return f"У тебя пока норма по формуле, {n(plain)} ккал. Полностью записано {len(u.full)} из {NEED_DAYS} нужных дней, взвешиваний {len(u.weighins)} из {NEED_WEIGHINS}."
+        return f"У тебя пока норма по формуле, {n(plain)} ккал. Расчёт по дневнику и весу около {n(u.est['tdee'])} ккал. При желании включи предложения пересчёта в приложении; без твоего решения норма не изменится."
+    return f"У тебя пока норма по формуле, {n(plain)} ккал. Подтверждено тобой {len(u.full)} из {REVIEW_DAYS} нужных дней, взвешиваний {len(u.weighins)} из {REVIEW_WEIGHINS}."
 
 
 def training_day(u):

@@ -183,3 +183,8 @@
 .progress-month-story-entry>span{flex:1;display:grid;gap:3px}
 .progress-month-story-entry small{font-size:12px;font-weight:550;color:var(--muted);text-transform:capitalize}
 .progress-month-story-entry:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:9px}
+
+.energy-target-editor{min-width:0}
+.energy-target-editor .energy-clear-target{display:block;margin:5px 0 0 auto;font-size:12px;min-height:36px}
+.energy-target-editor .error{margin:6px 0 0;font-size:12px;line-height:1.4}
+.energy-quality-note{margin:8px 0;line-height:1.45}

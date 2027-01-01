@@ -378,6 +378,7 @@ async def save_profile(
     body: ProfileIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)
 ):
     user = await get_or_create_user(tg, session)
+    user = await economy_v2.lock_owner(session,user.id)
     existing = await session.get(Profile, user.id)
     profile = existing or Profile(user_id=user.id)
     data = body.model_dump()
@@ -975,7 +976,9 @@ async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends
     actual=[{'at':at,'log_id':lid,'other_day':other,'exercise_id':eid,'number':number,
              'planned_item_id':slot,'effort':'hard' if workout_effort=='hard' or effort=='hard' else effort}
             for at,lid,other,workout_effort,eid,number,slot,effort in actual_rows]
-    recent=[e for e in actual if e['other_day']]
+    # Same-day duplicate logs and other assignments both contribute fatigue.
+    # The latest comparable session still controls regression in decide().
+    recent=actual
     cross_logs=[]
     if context.get("request") and len(logs)==1:
         # A previous verified block or another day of this owned program can
@@ -1024,19 +1027,36 @@ async def day_training_feedback(program_id: int, day_id: int, tg: dict = Depends
             # The latest dose is from a different phase. Do not fabricate an
             # improvement based on fewer/more sets. Carry a verified, comparable
             # observed load only as a conservative starting point, not a raise.
-            from backend.core.training_phases import phase_starter_weights
+            from backend.core.training_phases import phase_starter_weights, phase_observation_status
             target=None
-            if not band and hold_reason not in {'recent_hard_hold','weekly_recovery_hold'}:
+            sleep_hold=bool(checkin and checkin.sleep==1)
+            added_volume=planned_count>events[0]['prescribed_count']
+            if not band and hold_reason not in {'recent_hard_hold','weekly_recovery_hold'} and not (added_volume and (sleep_hold or cardio_for_item)):
                 weights=phase_starter_weights(events[0],planned_count,planned_reps,now,gap,item.exercise.is_bodyweight)
                 match=re.fullmatch(r'\s*(\d+)(?:\s*[-–—]\s*(\d+))?\s*',planned_reps)
                 if match and weights is not None:
                     target=({'weight_kg':weights[0]} if len(set(weights))==1 else {'weights_kg':weights}) | {'reps':[int(match[1])]*planned_count}
             message='Изменилось назначение подходов или повторений. Начни новую фазу без автоматической прибавки; уточни усилие.'
+            if target is None and not band:
+                observation=phase_observation_status(events[0])
+                if hold_reason in {'recent_hard_hold','weekly_recovery_hold'}:
+                    message+=' Недавние тяжёлые записи: рабочий вес нужно указать по факту.'
+                elif added_volume and (sleep_hold or cardio_for_item):
+                    message+=' Подходов стало больше; прежний вес не подставляем автоматически.'
+                elif observation in {'hard','below_range','insufficient'}:
+                    message+=' Последняя запись была тяжёлой, неполной или ниже назначенных повторов; уточни рабочий вес.'
+                elif added_volume and events[0]['sets'] and max(events[0]['sets'],key=lambda x:x['number']).get('effort') not in ('easy','ok'):
+                    message+=' Усилие последнего подхода не отмечено. При увеличении объёма рабочий вес уточни по факту.'
+                else:
+                    message+=' Не удалось надёжно перенести рабочий вес по журналу; укажи его самостоятельно.'
+            if sleep_hold:
+                message+=' Сегодня отмечен короткий сон; не увеличивай нагрузку при усталости.'
             if cardio_for_item:
                 message+=' Учтено недавнее интенсивное кардио на ноги; при усталости выбери посильный более лёгкий вариант.'
             out.append({'exercise_id':item.exercise_id,'code':'phase_transition','message':message,'next_target':target,'workload':workload})
             continue
-        events=[e for e in events if e['prescribed_count']==planned_count and e['prescribed_reps']==planned_reps]
+        from backend.core.training_phases import contiguous_prescription_history
+        events=contiguous_prescription_history(events,planned_count,planned_reps)
         cross_used=False
         if cross_logs and local_observation_allows_cross(events,planned_count) and comparable_cross_history(prescription,logs,now):
             latest=events[0]['at']
@@ -1144,7 +1164,7 @@ async def program_block_review(program_id: int, tg: dict = Depends(telegram_user
     # mixed-load slots remain manual. Never raise from old base evidence when a
     # recent changed-dose session was incomplete or missed its own rep range.
     if result['draft'] and latest_phase_by_item:
-        from backend.core.training_phases import phase_observation_status, phase_starter_weights
+        from backend.core.training_phases import phase_observation_status, phase_starter_weights, constrain_phase_starter
         gap=comparison_gap(program.training_schedule)
         for di,day in enumerate(data['days']):
             for ei,item in enumerate(day['exercises']):
@@ -1154,14 +1174,26 @@ async def program_block_review(program_id: int, tg: dict = Depends(telegram_user
                 summary=result['days'][di]['exercises'][ei]
                 assigned=result['draft']['days'][di]['exercises'][ei]
                 status=phase_observation_status(event)
-                if status in {'below_range','insufficient'} and summary['code'] not in {'not_comparable','hard','recovery'}:
-                    summary.update(code=status,message='Последняя фаза не подтверждает полное выполнение назначенных повторов и подходов. Не прибавляем по более старой записи; уточни рабочую нагрузку.')
+                if status in {'below_range','insufficient'} and summary['code']!='not_comparable':
+                    message='Последняя фаза не подтверждает полное выполнение назначенных повторов и подходов. Не прибавляем по более старой записи; уточни рабочую нагрузку.'
+                    if summary['code'] in {'hard','recovery'}:
+                        summary['message']+=' '+message
+                    else:
+                        summary.update(code=status,message=message)
                     assigned['planned_weights']=None
-                elif status=='ok' and summary['code'] in {'return','baseline','insufficient'}:
+                    assigned['reps']=item['reps']
+                elif status=='ok' and summary['code'] not in {'not_comparable','bodyweight_unknown'}:
+                    # A repetition increase from an older dose is also stale.
+                    assigned['reps']=item['reps']
                     weights=phase_starter_weights(event,assigned['sets'],assigned['reps'],now,gap,item['is_bodyweight'],allow_partial=True)
-                    if weights is not None:
-                        assigned['planned_weights']=weights
-                        summary.update(code='phase_transition',message='Последняя фаза отличается по объёму или повторам. Переносим только подтверждённый рабочий вес как старт, без прибавки.' + (' Неизвестные подходы заполни по факту.' if None in weights else ''))
+                    conservative=summary['code'] in {'hard','recovery'}
+                    prior=assigned.get('planned_weights')
+                    assigned['planned_weights']=None if conservative and prior is None else constrain_phase_starter(prior,weights)
+                    message='Последняя фаза отличается по объёму или повторам. Не переносим более высокий старый вес; старт по подтверждённой нагрузке.' + (' Неизвестную нагрузку заполни по факту.' if not assigned['planned_weights'] or None in assigned['planned_weights'] else '')
+                    if conservative:
+                        summary['message']+=' '+message
+                    else:
+                        summary.update(code='phase_transition',message=message)
     # A hard final lighter session is informative even when its dose is not
     # directly comparable to the earlier working phase. Do not discard it.
     if result['draft'] and (any(final_hard_by_day.values()) or weekly_recovery_ids):
@@ -1402,7 +1434,7 @@ async def remember_food_cancel(session: AsyncSession, user_id: int, request_id: 
 @app.post("/api/food-logs")
 async def add_food_log(body: FoodLogIn, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     user = await get_or_create_user(tg, session)
-    await economy_v2.lock_if_managed(session,user.id)
+    await economy_v2.lock_owner(session,user.id)
     request_id = str(body.client_request_id) if body.client_request_id else None
     data = body.model_dump(exclude={"day", "client_request_id", "copy_from_log_id"})
     if request_id:
@@ -1473,7 +1505,7 @@ async def remove_food_log(session: AsyncSession, user: User, log: FoodLog) -> di
 @app.delete("/api/food-logs/by-request/{client_request_id}")
 async def delete_food_log_by_request(client_request_id: UUID, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     user = await get_or_create_user(tg, session)
-    await economy_v2.lock_if_managed(session,user.id)
+    await economy_v2.lock_owner(session,user.id)
     request_id = str(client_request_id)
     await lock_food_request(session, user.id, request_id)
     await remember_food_cancel(session, user.id, request_id)
@@ -1487,7 +1519,7 @@ async def delete_food_log_by_request(client_request_id: UUID, tg: dict = Depends
 @app.delete("/api/food-logs/{log_id}")
 async def delete_food_log(log_id: int, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     user = await get_or_create_user(tg, session)
-    await economy_v2.lock_if_managed(session,user.id)
+    await economy_v2.lock_owner(session,user.id)
     log = await session.get(FoodLog, log_id)
     if log is None or log.user_id != user.id:
         raise HTTPException(404, "Запись не найдена")
@@ -1513,7 +1545,7 @@ class FoodLogPatch(BaseModel):
 async def change_food_log(log_id: int, body: FoodLogPatch, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     """Fix the grams of an entry, or move it to another meal of the same day (diary menu)."""
     user = await get_or_create_user(tg, session)
-    await economy_v2.lock_if_managed(session,user.id)
+    await economy_v2.lock_owner(session,user.id)
     log = await session.scalar(select(FoodLog).options(selectinload(FoodLog.product)).where(FoodLog.id == log_id))
     if log is None or log.user_id != user.id:
         raise HTTPException(404, "Запись не найдена")
@@ -1564,6 +1596,7 @@ async def save_measurement(
     if day > clock.today() + timedelta(days=1):  # +1: client may be ahead of the server's timezone
         raise HTTPException(422, "Дата в будущем")
     user = await get_or_create_user(tg, session)
+    user = await economy_v2.lock_owner(session,user.id)
     m = await session.scalar(
         select(BodyMeasurement).where(BodyMeasurement.user_id == user.id, BodyMeasurement.measured_on == day)
     ) or BodyMeasurement(user_id=user.id, measured_on=day)
@@ -1604,6 +1637,7 @@ async def delete_measurement(
     measurement_id: int, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)
 ):
     user = await get_or_create_user(tg, session)
+    user = await economy_v2.lock_owner(session,user.id)
     m = await session.get(BodyMeasurement, measurement_id)
     if m is None or m.user_id != user.id:
         raise HTTPException(404, "Замер не найден")

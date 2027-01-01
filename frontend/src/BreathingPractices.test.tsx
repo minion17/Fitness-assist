@@ -83,3 +83,16 @@ it('explains safety and limitations, including Wim Hof, with source links',()=>{
   expect(screen.getByRole('link',{name:/Исследование 2023/}).getAttribute('href')).toMatch(/^https:\/\/pubmed/)
   expect(screen.getByRole('link',{name:/Обзор метода Вима Хофа/}).getAttribute('href')).toMatch(/^https:\/\/journals\.plos\.org/)
 })
+
+it('uses the exact monotonic clock for orb and NEX amplitude, freezes on pause and resumes continuously',()=>{
+ const {container}=render(<BreathingPractices onBack={()=>{}}/>)
+ const level=()=>Number((container.querySelector('.breathing-player') as HTMLElement).style.getPropertyValue('--breath-level'))
+ choose(/Ровное дыхание/);start();expect(level()).toBe(0)
+ advance(2000);expect(level()).toBeCloseTo(.5,3)
+ advance(2000);expect(level()).toBeCloseTo(1,3)
+ advance(2000);expect(level()).toBeCloseTo(.5,3)
+ fireEvent.click(screen.getByRole('button',{name:'Пауза'}));const paused=level()
+ advance(15000);expect(level()).toBe(paused)
+ fireEvent.click(screen.getByRole('button',{name:'Продолжить'}));expect(level()).toBe(paused)
+ expect(screen.getByRole('status').textContent).toBe('Вдох')
+})

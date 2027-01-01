@@ -63,8 +63,12 @@ async def optional_telegram_user(request: Request, authorization: str = Header(d
 async def get_or_create_user(tg: dict, session: AsyncSession) -> User:
     user = await session.scalar(select(User).where(User.telegram_id == tg["id"]))
     if user is None:
-        user = User(telegram_id=tg["id"])
-        session.add(user)
+        # Multiple initial requests can race before either sees the new account.
+        # PostgreSQL waits for the conflicting insert; a fresh SELECT in READ
+        # COMMITTED then sees the winner. Never overwrite its existing fields.
+        await session.execute(insert(User).values(telegram_id=tg["id"]).on_conflict_do_nothing(
+            index_elements=["telegram_id"]))
+        user = await session.scalar(select(User).where(User.telegram_id == tg["id"]))
     user.username = tg.get("username")
     user.first_name = tg.get("first_name")
     user.language_code = tg.get("language_code")

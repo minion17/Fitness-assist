@@ -55,6 +55,11 @@ def test_feedback_reads_only_owned_program_day_and_recent_records():
         held=client.get("/api/programs/21/days/100/feedback").json()[0]
         assert held["code"]=="recent_hard_hold" and held["next_target"]=={"weight_kg":0,"reps":[10,10]}
         assert held["workload"]=={"recent_sets":1,"previous_sets":0,"recent_sessions":1,"previous_sessions":0,"planned_sets":2}
+        # A hard same-assignment exposure earlier today must not disappear
+        # if a later easy record wins same-date deduplication.
+        ReadOnly.recent=[(now-timedelta(hours=20),123,False,None,99,1,None,"hard")]
+        same=client.get("/api/programs/21/days/100/feedback").json()[0]
+        assert same["code"]=="recent_hard_hold" and same["next_target"]=={"weight_kg":0,"reps":[10,10]}
         ReadOnly.recent=[]
         assert client.get("/api/programs/21/days/101/feedback").status_code == 404
 

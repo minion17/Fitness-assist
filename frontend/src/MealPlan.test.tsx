@@ -157,7 +157,7 @@ it('сохраняет рацион, открывает его повторно 
   expect(screen.getByText('Ориентир — 3300 ккал в день')).toBeTruthy()
   const before = screen.getByRole('button', { name: 'Открыть день 1' }).textContent
   fireEvent.click(screen.getByRole('button', { name: 'Составить следующий рацион' }))
-  expect(screen.getByRole('button', { name: 'Открыть день 1' }).textContent).not.toBe(before)
+  await waitFor(()=>expect(screen.getByRole('button', { name: 'Открыть день 1' }).textContent).not.toBe(before))
   expect(screen.getByRole('button', { name: 'Сохранить и использовать рацион' })).toBeTruthy()
 })
 
@@ -395,7 +395,7 @@ it('следующий рацион берёт норму, обновлённу�
   vi.mocked(api).mockImplementation(async (url) => url === '/api/meal-plan' ? saved : null)
   render(<MealPlan onClose={vi.fn()} canEdit renew profile={{ sex: 'male', birth_year: 1995, height_cm: 180, weight_kg: 80, activity: 'moderate', goal: 'weight_loss',
     targets: { calories: 2440, protein: 150, fat: 70, carbs: 300 }, targets_base: { calories: 2200, protein: 150, fat: 70, carbs: 240 } }} />)
-  expect(await screen.findByText(/Норма обновилась по твоему весу: 2400 → 2200 ккал/)).toBeTruthy()
+  expect(await screen.findByText(/Ориентир профиля изменился: 2400 → 2200 ккал/)).toBeTruthy()
   expect(screen.getByText('Ориентир — 2200 ккал в день')).toBeTruthy()
 })
 
@@ -551,4 +551,28 @@ it('один человек может самостоятельно добави
   fireEvent.click(screen.getByRole('button',{name:'Составить рацион'}))
   fireEvent.click(screen.getByRole('button',{name:'Открыть день 1'}))
   expect(screen.getByRole('button',{name:/открыть перекус/i})).toBeTruthy()
+})
+
+
+it('renew combines questionnaire allergy with newly saved preference before making a new plan', async () => {
+  const input={days:1,calories:2200,allergies:'',disliked:'',liked:'',dietary:'omnivore' as const}
+  const plan=(await import('./mealPrototype')).createMealPlan(input)
+  const mock=vi.mocked(api)
+  mock.mockReset()
+  mock.mockImplementation(async (url,options)=>{
+    if(url==='/api/meal-preferences') return {days:1,goal:'maintenance',allergies:'глютен',liked:'',disliked:'рис',dietary_type:'vegan',budget:null,current_spend:null}
+    if(url==='/api/meal-plan'&&!options)return {input,plan}
+    return null
+  })
+  render(<MealPlan canEdit renew onClose={vi.fn()} profile={{sex:'male',birth_year:1996,height_cm:180,weight_kg:80,activity:'moderate',goal:'maintenance',allergies:['dairy']}}/>)
+  expect(await screen.findByRole('button',{name:'Сохранить и использовать рацион'})).toBeTruthy()
+  expect(mock.mock.calls.some(([url,options])=>url==='/api/meal-plan'&&options?.method==='PUT')).toBe(false)
+  fireEvent.click(screen.getByRole('button',{name:'Сохранить и использовать рацион'}))
+  await waitFor(()=>expect(mock.mock.calls.some(([url,options])=>url==='/api/meal-plan'&&options?.method==='PUT')).toBe(true))
+  const call=mock.mock.calls.find(([url,options])=>url==='/api/meal-plan'&&options?.method==='PUT')!
+  const actual=JSON.parse(String(call[1]?.body))
+  expect(actual.input.allergies).toContain('молочное')
+  expect(actual.input.allergies).toContain('глютен')
+  expect(actual.input.disliked).toContain('рис')
+  expect(actual.input.dietary).toBe('vegan')
 })

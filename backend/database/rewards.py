@@ -71,6 +71,11 @@ MIN_MEAL_KCAL = 50  # a meal worth XP: not "1 g of cucumber"
 async def settle_meal_xp(session: AsyncSession, user_id: int, day, meal_type: str, *, commit: bool = True) -> int:
     """XP for a meal follows what's in it: awarded once it has MIN_MEAL_KCAL (today or yesterday — a forgotten dinner
     counts, older back-fills don't), taken back if it's emptied. Call after any add / delete / move / edit."""
+    # Same owner-first order as diary review and every food mutation, also for legacy XP.
+    # A mutation caller must lock_owner BEFORE adding/flushing FoodLog or taking
+    # any request/row lock: its FK key-share and review trigger otherwise invert
+    # lock order. This reentrant lock also protects standalone settlement.
+    await economy_v2.lock_owner(session,user_id)
     if await economy_v2.managed(session,user_id):
         await economy_v2.nutrition(session,user_id)
         if commit: await session.commit()

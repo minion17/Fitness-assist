@@ -434,6 +434,7 @@ async def log_food(message: Message, text: str = "", image: dict | None = None, 
         ids = [l.id for l in logs]
         if card:
             if meal == "snack":  # one snack group in the diary, not one per message
+                await economy_v2.lock_owner(session,user.id)
                 first = await session.get(FoodLog, card[2][0]) if card[2] else None
                 if first and first.user_id == user.id:
                     for l in logs:
@@ -492,7 +493,7 @@ async def move_food(call: CallbackQuery) -> None:
     meal = CODE.get(code)
     async with SessionLocal() as session:
         user, profile = await me(session, call.from_user)
-        await economy_v2.lock_if_managed(session,user.id)
+        await economy_v2.lock_owner(session,user.id)
         logs = list(await session.scalars(select(FoodLog).where(FoodLog.id.in_(unpack(packed)), FoodLog.user_id == user.id)))
         if not meal or not logs:
             await call.answer("Этих записей уже нет")
@@ -517,7 +518,7 @@ async def move_food(call: CallbackQuery) -> None:
 async def undo_food(call: CallbackQuery) -> None:
     async with SessionLocal() as session:
         user, _ = await me(session, call.from_user)
-        await economy_v2.lock_if_managed(session,user.id)
+        await economy_v2.lock_owner(session,user.id)
         gone = (await session.execute(delete(FoodLog).where(FoodLog.id.in_(unpack(call.data[3:])), FoodLog.user_id == user.id)
                                           .returning(FoodLog.logged_at, FoodLog.meal_type))).all()
         await session.flush()
@@ -703,6 +704,8 @@ async def weight(message: Message, kg: float) -> None:
         return
     async with SessionLocal() as session:
         user, profile = await me(session, message.from_user)
+        await economy_v2.lock_owner(session,user.id)
+        profile = await session.get(Profile, user.id, populate_existing=True)
         today = clock.today()
         prev = (await session.execute(
             select(BodyMeasurement.measured_on, BodyMeasurement.weight_kg).where(
@@ -1033,6 +1036,8 @@ def ideas_text(sug: dict) -> str:
         (f" и {n(sug['protein_left'])} г белка" if sug["protein_left"] > 10 else "") + "."
     lines = [head, ""]
     lines += [f"{i + 1}. {html.escape(o['title'])} — {n(o['kcal'])} ккал, Б {n(o['protein_g'])}" for i, o in enumerate(sug["options"])]
+    if sug.get("note"):
+        lines.append("\n"+html.escape(sug["note"]))
     lines.append("\nНажми номер — запишу.")
     return "\n".join(lines)
 
@@ -1055,10 +1060,8 @@ async def eat_cmd(message: Message, tg_user) -> None:
             await need_profile(message)
             return
         sug = await meal_suggestions(session, user, guess_meal(clock.now().hour))
-    if sug["kcal_left"] < 150:
-        await message.answer("На сегодня норма набрана 👌 Голодно? Овощи, кефир или чай.")
-    elif not sug["options"]:
-        await message.answer(f"Пока не из чего выбирать. Запиши пару дней еды, и начну подсказывать. Осталось {n(sug['kcal_left'])} ккал.")
+    if not sug["options"]:
+        await message.answer(sug.get("note") or "Пока не нашёл подходящих идей. Выбери еду сам и запиши в дневник.")
     else:
         sent = await message.answer(ideas_text(sug), parse_mode="HTML", reply_markup=ideas_keyboard(sug))
         await tidy.later(message.chat.id, sent.message_id)
@@ -1152,46 +1155,10 @@ async def menu_vote(call: CallbackQuery) -> None:
 
 
 @router.callback_query(F.data.startswith("kc:"))
-async def norm_pick(call: CallbackQuery) -> None:
-    """"Сделать норму 1950 ккал" under a plateau note: the accepted norm, as in the app's Реальный расход."""
-    from backend.core.nutrition import MIN_CALORIES
-
-    kcal = int(call.data[3:]) if call.data[3:].isdigit() else 0
-    async with SessionLocal() as session:
-        _, profile = await me(session, call.from_user)
-        if profile is None or not MIN_CALORIES[profile.sex] <= kcal <= 6000:
-            await call.answer("Не получилось — поменяй норму в приложении: Прогресс → Тело")
-            return
-        profile.kcal_override = kcal
-        await session.commit()
-    await call.answer("Готово")
-    try:
-        await call.message.edit_reply_markup(reply_markup=None)
-    except Exception:
-        pass
-    await call.message.answer(f"✓ Новая норма — {kcal} ккал. Через две недели посмотрим, как пошёл вес. "
-                              "Вернуть расчётную можно в приложении: Прогресс → Тело → Реальный расход.")
-
-
 @router.callback_query(F.data.startswith("ka:"))
-async def norm_undo(call: CallbackQuery) -> None:
-    """"Вернуть 2400 ккал" under an automatic recalculation: the previous norm back and no more recalculations."""
-    kcal = int(call.data[3:]) if call.data[3:].isdigit() else 0
-    async with SessionLocal() as session:
-        _, profile = await me(session, call.from_user)
-        if profile is None:
-            await call.answer()
-            return
-        profile.kcal_override = kcal or None  # 0: it was the formula norm
-        profile.kcal_auto = False
-        await session.commit()
-    await call.answer("Вернул")
-    try:
-        await call.message.edit_reply_markup(reply_markup=None)
-    except Exception:
-        pass
-    await call.message.answer("✓ Вернул прежнюю норму и выключил автопересчёт. Включить снова можно в приложении: "
-                              "Прогресс → Тело → Реальный расход.")
+async def stale_norm_action(call: CallbackQuery) -> None:
+    """Old messages must not change the current user's nutrition goal."""
+    await call.answer("Предложение устарело. Открой Прогресс → Тело и проверь текущий расчёт.", show_alert=True)
 
 
 @router.callback_query(F.data.startswith("us:"))
@@ -1235,6 +1202,7 @@ async def correct(message: Message, text: str) -> bool:
         return False
     async with SessionLocal() as session:
         user, profile = await me(session, message.from_user)
+        await economy_v2.lock_owner(session,user.id)
         logs = list(await session.scalars(select(FoodLog).options(selectinload(FoodLog.product))
                                           .where(FoodLog.id.in_(card[2]), FoodLog.user_id == user.id).order_by(FoodLog.id)))
         meal = card[1]
@@ -1303,6 +1271,11 @@ async def menu_photo(message: Message, image: dict) -> None:
     await wait.delete()
     if not menu["items"]:
         await message.answer(html.escape(menu["note"] or "Не нашёл в фото блюд из меню."), parse_mode="HTML")
+        return
+    if sug.get("restrictions_active") or sug.get("status") in ("profile_guard", "incomplete_diary", "little_recorded_remaining"):
+        # The OCR model cannot verify ingredients or traces of allergens. Do not
+        # rank a restaurant dish as suitable from a name/estimated macros.
+        await message.answer("Распознал блюда, но автоматически не рекомендую выбор: состав и следы аллергенов по фото меню проверить нельзя. Уточни данные у ресторана. Дневник остаётся доступен.")
         return
     await message.answer(menu_advice(menu["items"], sug["kcal_left"], sug["protein_left"], aim), parse_mode="HTML")
 

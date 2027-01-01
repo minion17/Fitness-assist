@@ -22,8 +22,8 @@ def bounds(value):
     return n[0], n[-1]
 
 
-@pytest.mark.parametrize('rounds,final_missed', [(4,False),(8,False),(12,False),(4,True)])
-def test_advanced_bench_actual_logged_rounds_and_block_handoff(client, seeded, rounds, final_missed):
+@pytest.mark.parametrize('rounds,final_missed,final_lower', [(4,False,False),(8,False,False),(12,False,False),(4,True,False),(4,False,True)])
+def test_advanced_bench_actual_logged_rounds_and_block_handoff(client, seeded, rounds, final_missed, final_lower):
     owner, other = new_user_headers(), new_user_headers()
     grant_pro(client, owner)
     observed = {}
@@ -41,7 +41,7 @@ def test_advanced_bench_actual_logged_rounds_and_block_handoff(client, seeded, r
               'cycle_weeks':rounds,'schedule':p['schedule'],'training_request':p['training_request'],'days':p['days']})
     pid=saved['id']; ids=[d['id'] for d in saved['days']]
     bench_id=next(e['exercise_id'] for e in saved['days'][0]['exercises'] if e['source_id']==BENCH)
-    hard_round = 2 if rounds==4 and not final_missed else None
+    hard_round = 2 if rounds==4 and not final_missed and not final_lower else None
     visited=[]; regressions=0; increases=0; logged_sets=0
     for number in range(1, rounds+1):
         for di, day_id in enumerate(ids):
@@ -53,7 +53,17 @@ def test_advanced_bench_actual_logged_rounds_and_block_handoff(client, seeded, r
                 assert day['planned_round']==number
                 assert current['cycle']['next_day_id']==day_id
                 assert day['phase_label']==phase['label']
-                advice={r['exercise_id']:r for r in req('GET',f'/api/programs/{pid}/days/{day_id}/feedback')}
+                feedback_path=f'/api/programs/{pid}/days/{day_id}/feedback'
+                advice={r['exercise_id']:r for r in req('GET',feedback_path)}
+                if final_lower and di==0 and number==2:
+                    # Actual endpoint: adding sets + explicitly short sleep must
+                    # leave automatic weight blank, with a user-readable reason.
+                    req('POST','/api/checkin',json={'sleep':1,'energy':2})
+                    held={r['exercise_id']:r for r in req('GET',feedback_path)}[bench_id]
+                    assert held['code']=='phase_transition' and held['next_target'] is None, held
+                    assert 'Подходов стало больше' in held['message'] and 'короткий сон' in held['message'],held
+                    req('POST','/api/checkin',json={'sleep':3,'energy':2})
+                    advice={r['exercise_id']:r for r in req('GET',feedback_path)}
                 lid=req('POST','/api/workout-logs',json={'program_day_id':day_id,'planned_round':number,
                     'started_at':(at-timedelta(minutes=40)).isoformat()})['id']
                 for e in day['exercises']:
@@ -85,6 +95,8 @@ def test_advanced_bench_actual_logged_rounds_and_block_handoff(client, seeded, r
                         increases+=1
                     if is_priority and old and target and row['code'] in ('phase_transition','phase_hold','hard','recovery','below_range'):
                         assert all(w<=old[min(i,len(old)-1)] for i,w in enumerate(weights)), (rounds,number,row,old)
+                    if final_lower and number==rounds and e['unit']=='reps' and not e.get('is_bodyweight'):
+                        weights=[max(2.5,w-10) for w in weights]
                     for i,w in enumerate(weights,1):
                         data={'planned_item_id':e['planned_item_id'],'exercise_id':e['exercise_id'],'set_number':i,'weight_kg':w}
                         if e['unit']=='seconds':
@@ -124,6 +136,12 @@ def test_advanced_bench_actual_logged_rounds_and_block_handoff(client, seeded, r
             assert draft.get('planned_weights'), (rounds,summary['code'],summary['message'],summary['first'],summary['last'])
             if rounds>=8:
                 assert all(w<=observed[(ids[0],bench_id)][0] for w in draft['planned_weights']), (rounds,draft)
+        if final_lower:
+            for day_id,review_day in zip(ids,review['draft']['days']):
+                for e in review_day['exercises']:
+                    measured=observed[(day_id,e['exercise_id'])]
+                    proposed=e.get('planned_weights') or []
+                    assert all(w is None or w<=measured[min(i,len(measured)-1)] for i,w in enumerate(proposed)), (e,measured)
         nxt=req('POST','/api/programs',json=review['draft'])
         assert nxt['cycle']['completed_rounds']==0
         assert nxt['training_context']['source_program_id']==pid

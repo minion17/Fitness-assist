@@ -76,3 +76,28 @@ def test_saved_plan_rejects_negative_non_finite_and_incomplete_meals_before_repl
         assert response.status_code == 422, (bad, response.status_code)
         assert saved(client, headers) == body
     assert client.put('/api/meal-plan/today/0', headers=headers, json={'completed': True}).status_code == 200
+
+
+def test_new_questionnaire_allergy_blocks_repeating_old_menu_without_changing_it(client):
+    from conftest import PROFILE
+    h = new_user_headers()
+    grant_pro(client,h)
+    assert client.post('/api/consent',headers=h,json={'health':True}).status_code==200
+    body=versioned_meal_fixture()
+    assert client.put('/api/meal-plan',headers=h,json=body).status_code==200
+    assert client.put('/api/profile',headers=h,json={**PROFILE,'allergies':['nuts']}).status_code==200
+    response=client.put('/api/meal-plan',headers=h,json=body)
+    assert response.status_code==422,response.text
+    assert saved(client,h)==body
+
+
+def test_changed_diet_blocks_exact_repeat_without_rewriting_existing_menu(client):
+    h = new_user_headers()
+    grant_pro(client,h)
+    assert client.post('/api/consent',headers=h,json={'health':True}).status_code==200
+    body=versioned_meal_fixture()
+    assert client.put('/api/meal-plan',headers=h,json=body).status_code==200
+    assert client.put('/api/meal-preferences',headers=h,json={'days':7,'goal':'maintenance','dietary_type':'vegan','allergies':'арахис'}).status_code==200
+    result=client.put('/api/meal-plan',headers=h,json=body)
+    assert result.status_code==422,result.text
+    assert saved(client,h)==body

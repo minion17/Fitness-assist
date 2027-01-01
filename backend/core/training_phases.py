@@ -97,6 +97,34 @@ def phase_observation_status(event):
     return 'ok'
 
 
+def contiguous_prescription_history(events,count,reps):
+    """Latest contiguous comparable dose; a changed prescription breaks the streak.
+
+    Never resurrect pre-review evidence merely because working volume repeats.
+    Input is newest-first, as read from the ordered session journal.
+    """
+    comparable=[]
+    for event in events:
+        if event.get('prescribed_count')!=count or event.get('prescribed_reps')!=reps:
+            break
+        comparable.append(event)
+    return comparable
+
+
+def constrain_phase_starter(previous,observed):
+    """A new block cannot discard a lower recent working weight.
+
+    Unknown slots remain manual. A lighter phase alone cannot justify a
+    heavier starter than the previous safe recommendation.
+    """
+    if observed is None:
+        return None
+    if previous is None:
+        return list(observed)
+    return [min(old,new) if old is not None and new is not None else None
+            for old,new in zip(previous,observed)] if len(previous)==len(observed) else None
+
+
 def phase_starter_weights(event,next_count,next_reps,now,max_gap_days,is_bodyweight,*,allow_partial=False):
     """Carry observed load, never progression, across a change in prescription.
 
@@ -110,9 +138,13 @@ def phase_starter_weights(event,next_count,next_reps,now,max_gap_days,is_bodywei
             or phase_observation_status(event)!='ok'):
         return None
     rows=sorted(event['sets'],key=lambda x:x['number'])
+    # Expanding the dose after a phase is a new workload even if kg stays
+    # constant. An unrated final set cannot confirm readiness for more sets.
+    if next_count>len(rows) and rows[-1].get('effort') not in ('easy','ok'):
+        return None
     weights=[x['weight'] for x in rows]
     if (any(x.get('assistance') or x['reps']<minimum for x in rows)
-            or any(not isinstance(w,(int,float)) or not isfinite(w) or not 0<=w<=500
+            or any(not isinstance(w,(int,float)) or isinstance(w,bool) or not isfinite(w) or not 0<=w<=500
                    or (w!=0 if is_bodyweight else w==0) for w in weights)):
         return None
     if len(set(weights))==1:

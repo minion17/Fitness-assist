@@ -33,6 +33,7 @@ import HealthPreview from './HealthPreview'
 import { isLocalSleepDev } from './SleepDiary'
 import { markAppSleepPrompt } from './sleepPromptWindow'
 import { animate, morph, tabSwitch } from './motion'
+import { useBack } from './back'
 import Consent, { PrivacyCard, type ConsentState } from './Consent'
 import FeedbackCard from './Feedback'
 import EnergyCard from './Energy'
@@ -287,6 +288,8 @@ function MyData({ data, weights, onEdit, onGoal, activeGoal, onHealth }: {
   )
 }
 
+function ProfileSettingsBack({onBack}:{onBack:()=>void}) { useBack(onBack); return null }
+
 function Profile({ synced, progress, data, onEdit, onData, top, share, faq, help, privacy, theme, canEdit, onShopChanged, awards = [], onAwards, streak = 0, economy, onEconomyChanged, academy }: {
   synced: string; progress: Progress; data: ProfileData | null; onEdit: () => void; onData: () => void // the questionnaire; «Прогресс» → «Тело»
   economy?: EconomyState|null; onEconomyChanged: (p:EconomyState)=>void; academy?:React.ReactNode
@@ -309,6 +312,7 @@ function Profile({ synced, progress, data, onEdit, onData, top, share, faq, help
   if (mascotSettings) return <MascotSettings onClose={() => setMascotSettings(false)} backLabel="Профиль" />
   if (settings) return (
     <>
+      <ProfileSettingsBack onBack={()=>morph(()=>setSettings(false))}/>
       <div className="card-head settings-heading"><h1>Настройки</h1><button className="link" onClick={() => morph(() => setSettings(false))}>← Профиль</button></div>
       <SubscriptionSettingsEntry canEdit={canEdit} onOpen={()=>setProOpen(true)}/>
       {share}
@@ -404,7 +408,7 @@ function NextlyApp() {
   const [toast, setToast] = useState<{ id: number; text: string; undo?: () => Promise<void> } | null>(null)
   const [usual, setUsual] = useState<Usual | null>(null) // "Как обычно" on Home
   const [invites, setInvites] = useState<Invites | null>(null) // friends' calls not answered yet
-  const [progressView, setProgressView] = useState<'friends' | 'awards' | 'body' | undefined>(undefined)
+  const [progressView, setProgressView] = useState<'friends' | 'awards' | 'body' | 'month' | undefined>(()=>new URLSearchParams(window.location.search).get('open')==='month'?'month':undefined)
   const usualFor = useRef<number | null>(null) // food entries count the bootstrap brought «Как обычно» for
   const [,refreshRejected]=useState(0)
   const [queued, setQueued] = useState(() => pending().length) // food logged offline, not sent yet
@@ -1022,6 +1026,7 @@ function NextlyApp() {
   return (
     <div className="app">
       <main inert={academyVisible} aria-hidden={academyVisible||undefined} className="screen" data-screen={tab} key={tab} style={{ '--dir': dir } as React.CSSProperties}>
+        {!tg?.initData&&!offline&&<p className="demo-banner" role="status">Демо-режим · пример данных</p>}
         {offline && <div className="offline-banner" role="alert">
           <span>{offline === 'demo' ? 'Нет связи. Это пример — твои данные появятся, когда вернётся интернет.' : 'Нет связи. Показываем данные с прошлого входа, изменить их пока нельзя.'}</span>
           <button className="link" onClick={() => location.reload()}>Повторить</button>
@@ -1097,7 +1102,7 @@ function NextlyApp() {
               activeGoal={me ? trainingGoalTitle(me.goal,program?.training_context?.request?.goal) : undefined}
               onGoal={me?()=>{setOpenAdaptiveFromProfile('profile');go('workouts')}:undefined} />}
             bodyTop={canEdit && me && <EnergyCard calories={(me.targets_base ?? me.targets)?.calories} onNormChanged={() => {
-              api<ProfileData>('/api/profile').then((p) => p && setMe(p)).catch(() => {})
+              void refreshJournal().catch(()=>api<ProfileData>('/api/profile').then(p=>p&&setMe(p)).catch(()=>{}))
             }} />}
             body={<Body measurements={canEdit ? measurements : demoMeasurements} canEdit={canEdit} hideWeight={canEdit} onSave={saveMeasurement} onDelete={deleteMeasurement} />} />
         )}

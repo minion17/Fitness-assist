@@ -285,3 +285,46 @@ test('персональный рацион выделен машущим NEX, �
   expect(book.querySelector('br')).toBeNull()
   expect(book.querySelector('img')).toBeNull()
 })
+
+test('NEX объясняет почему не смог подобрать совместимое блюдо вместо безмолвного исчезновения', async()=>{
+  localStorage.clear()
+  vi.mocked(api).mockImplementation(async path=>{
+    if(path==='/api/meal-plan/today') return {meals:[]} as never
+    if(path.startsWith('/api/suggest/meal?')) return {kcal_left:900,protein_left:35,options:[],status:'unresolved_restrictions',note:'Уточни ограничения в анкете рациона.'} as never
+    return null
+  })
+  const log=vi.fn()
+  render(<Food day={{date:'',items:[],totals:{kcal:0,protein_g:0,fat_g:0,carbs_g:0}}} canEdit targets={{calories:2000,protein:100,fat:70,carbs:250}} onAdd={vi.fn()} onDelete={vi.fn()} onLogBatch={log}/>)
+  fireEvent.click(screen.getByRole('button',{name:/Книга рецептов/}))
+  expect(await screen.findByText('Уточни ограничения в анкете рациона.')).toBeTruthy()
+  expect(screen.queryByRole('button',{name:'Идеи блюд'})).toBeNull()
+  expect(log).not.toHaveBeenCalled()
+})
+
+test('подтверждение полноты дня только явным действием; порция по галочке не меняется от других записей', async () => {
+  const meal = { id: 'rice', name: 'Рис с курицей', meal: 'lunch', completed: false, nutrition: { kcal: 420, protein_g: 30, fat_g: 10, carbs_g: 50 } }
+  const now=new Date()
+  const date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-')
+  const totals={kcal:950,protein_g:25,fat_g:10,carbs_g:70}
+  const item={id:123, meal_type:'breakfast' as const, amount_g:300, logged_at:now.toISOString(),
+    product:{id:123,name:'Тестовый завтрак',brand:null,category:null,kcal:300,protein_g:10,fat_g:5,carbs_g:25}, ...totals}
+  const mock=vi.mocked(api)
+  mock.mockReset()
+  let complete=false
+  mock.mockImplementation(async (path,init)=>{
+    if(path==='/api/meal-plan/today')return {finished:false,day:1,meals:[meal]} as never
+    if(path.startsWith('/api/food-day/review')){
+      if(init?.method==='PUT')complete=JSON.parse(String(init.body)).complete
+      return {day:date,complete,eligible:true,num_entries:1} as never
+    }
+    return null
+  })
+  render(<Food day={{date,items:[item],totals}} date={date} canEdit onAdd={vi.fn()} onDelete={vi.fn()} />)
+  const review=await screen.findByRole('button',{name:'Все приёмы записаны'})
+  expect(mock.mock.calls.some(([path,init])=>path==='/api/food-day/review'&&init?.method==='PUT')).toBe(false)
+  fireEvent.click(review)
+  expect(await screen.findByRole('button',{name:'Отменить подтверждение'})).toBeTruthy()
+  expect(mock).toHaveBeenCalledWith('/api/food-day/review',expect.objectContaining({method:'PUT',body:JSON.stringify({day:date,complete:true})}))
+  fireEvent.click(await screen.findByRole('checkbox',{name:'Отметить: Рис с курицей'}))
+  await waitFor(()=>expect(mock).toHaveBeenCalledWith('/api/meal-plan/today/0',expect.objectContaining({method:'PUT',body:JSON.stringify({completed:true,away:false})})))
+})

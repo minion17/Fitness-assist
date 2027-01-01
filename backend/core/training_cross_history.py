@@ -17,7 +17,7 @@ def local_observation_allows_cross(events,count):
 
 def comparable_cross_history(prescription,logs,before):
     result=[]
-    for log in logs:
+    for log in sorted(logs, key=lambda x:x.completed_at or before, reverse=True):
         if not log.completed_at or log.completed_at>=before or not log.plan_snapshot:
             continue
         # One identifiable slot only, with all comparable fields frozen.
@@ -35,4 +35,8 @@ def comparable_cross_history(prescription,logs,before):
                    prescribed_count=snapshot["sets"],prescribed_reps=snapshot["reps"],sets=sets)
         if local_observation_allows_cross([event],snapshot["sets"]):
             result.append(event)
+        else:
+            # An exact, later prescription with missing sets or hard effort
+            # breaks the comparable streak; don't borrow an older easy day.
+            break
     return sorted(result,key=lambda e:e["at"],reverse=True)

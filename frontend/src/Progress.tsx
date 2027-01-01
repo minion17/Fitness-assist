@@ -76,7 +76,7 @@ function ProgressPicker<T extends string | number>({ id, label, value, options, 
 
 export default function Progress({ canEdit, achievements, freezes, body, top, aboutMe, bodyTop, weightGoal, onShowcase, onTitle, start, onRecap, onAwardsClose }: {
   canEdit: boolean; achievements: Achievement[]; freezes: number; body: React.ReactNode
-  start?: 'friends' | 'awards' | 'body' // explicit entry from Home or Profile
+  start?: 'friends' | 'awards' | 'body' | 'month' // explicit entry from Home/Profile or the initial bot link
   aboutMe?: React.ReactNode // the person's numbers, goal and norm: the «Тело» part
   onAwardsClose?: () => void
   top?: React.ReactNode // this week + the AI summary: the «Питание» part
@@ -133,9 +133,9 @@ export default function Progress({ canEdit, achievements, freezes, body, top, ab
   const [error, setError] = useState('')
   const [ex, setEx] = useState<number | null>(null)
   const [chart, setChart] = useState<'calories' | 'water'>('calories')
-  // the bot's month-end message opens ?open=month
+  // App consumes the bot's initial month link once; explicit later entries take precedence.
   type View='me'|'friends'|'league'|'month'
-  const [view, setView] = useState<View>(() => start === 'friends' ? 'friends' : (new URLSearchParams(window.location.search).get('open') === 'month' ? 'month' : 'me'))
+  const [view, setView] = useState<View>(() => start === 'friends' ? 'friends' : start === 'month' ? 'month' : 'me')
   const views:[View,string,IconName][]=[['me','Мой прогресс','progress'],['month','Челлендж','flag'],['league','Лига','trophy'],['friends','Друзья','profile']]
   const periodOptions: [Period,string,IconName][] = PERIODS.map(([n,title])=>[n,title,'clock'])
   const now=new Date(), wrapLabel=now.getDate()<=7?`Итоги: ${wrapMonth(now)}`:`Твой ${wrapMonth(now)}`

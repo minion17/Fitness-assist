@@ -52,7 +52,7 @@ async def gather(session: AsyncSession, user: User, days: int, health: bool = Tr
     if profile:
         age = until.year - profile.birth_year
         bmr = round(10 * profile.weight_kg + 6.25 * profile.height_cm - 5 * age + (5 if profile.sex == "male" else -161))
-        est, _, _ = await measure(session, user, profile)
+        est, _, _, quality, _ = await measure(session, user, profile)
         fast = await session.get(FastingPlan, user.id)
         person = {"sex": "мужской" if profile.sex == "male" else "женский", "age": age, "height": profile.height_cm,
                   "goal": GOAL_RU.get(OLD_GOALS.get(profile.goal, profile.goal), profile.goal),
@@ -64,8 +64,8 @@ async def gather(session: AsyncSession, user: User, days: int, health: bool = Tr
                   "fasting": fast and f"{fast.hours}:{24 - fast.hours}, окно питания {fast.eat_from}–{eat_to(fast)}"}
         formula = daily_targets(profile.sex, profile.birth_year, profile.height_cm, profile.weight_kg, profile.activity, profile.goal)
         norms = {"bmr": bmr, "maintenance": maintenance(profile.sex, profile.birth_year, profile.height_cm, profile.weight_kg, profile.activity),
-                 "measured": est and est["tdee"], "formula_kcal": formula["calories"], **t,
-                 "source": "по реальному расходу (дневник и вес)" if profile.kcal_override else "по формуле Миффлина — Сан Жеора",
+                 "measured": est["tdee"] if est and quality == "usable_for_review" else None, "formula_kcal": formula["calories"], **t,
+                 "source": "сохранённая персональная норма" if profile.kcal_override else "по формуле Миффлина — Сан Жеора",
                  "protein_per_kg": round(t["protein"] / profile.weight_kg, 1)}
 
     # --- nutrition by day

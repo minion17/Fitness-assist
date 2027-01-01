@@ -21,3 +21,12 @@ it('shows observed two-week movement counts separately from today’s planned do
   expect(workload.getByText('4')).toBeTruthy()
   expect(workload.getByText('3')).toBeTruthy()
 })
+it('shows the exact phase safety explanation when no automatic weight is provided',async()=>{
+  const message='Подходов стало больше; прежний вес не подставляем автоматически. Сегодня отмечен короткий сон.'
+  vi.mocked(api).mockResolvedValue([{exercise_id:7,code:'phase_transition',message,next_target:null}])
+  render(<TrainingFeedback programId={1} day={{id:2,day_name:'A',day_order:1,exercises:[{exercise_id:7,name:'Жим',sets:3,reps:'6-8',rest_seconds:120,notes:null}]}}/>)
+  const heading=await screen.findByText('Подсказки по прошлым тренировкам')
+  fireEvent.click(heading.closest('summary')!)
+  expect(screen.getByText(message)).toBeTruthy()
+  expect(screen.queryByText('Цель на подходы')).toBeNull()
+})

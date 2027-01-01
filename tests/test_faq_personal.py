@@ -35,7 +35,7 @@ def test_answers_follow_the_profile_and_the_diary(client, seeded):
     assert has and silent == {*faq_personal.WOMEN, 266, 267, 281, *HABITS, *CARDIO_REFERENCE}  # a new person already gets a line nearly everywhere; 266 needs a workout, 267 is for a doctor, 281 is about privacy
     assert f"{norm['protein']} г" in lines[213] and "6,5 ч" in lines[230] and "3 тренировки" in lines[221]
     assert "3 тренировки" in lines[510]
-    assert "0 из 10" in lines[244] and "взвешиваний пока нет" in lines[248]
+    assert "Подтверждено тобой 0 из 18" in lines[244] and "взвешиваний пока нет" in lines[248]
 
     # the diary: 60 g of protein today, two weigh-ins, a waist
     p = client.post("/api/products", headers=h, json={"name": "Белок дня", "kcal": 200, "protein_g": 30, "fat_g": 2, "carbs_g": 8}).json()
@@ -46,6 +46,13 @@ def test_answers_follow_the_profile_and_the_diary(client, seeded):
     _, lines = mine(client, h)
     assert "записано 60 из" in lines[211] and "80 кг" in lines[201] and "81,5 кг" in lines[201] and "11 550 ккал" in lines[201]
     assert "90 см" in lines[202] and "88 см" in lines[202] and "Она уменьшается" in lines[202]
+    # Logged food alone does not count as explicitly confirmed review evidence.
+    assert "Подтверждено тобой 0 из 18" in lines[244]
+    prior = str(today - timedelta(days=1))
+    assert client.post("/api/food-logs", headers=h, json={"product_id": p["id"], "amount_g": 200, "meal_type": "lunch", "day": prior}).status_code == 200
+    assert client.put("/api/food-day/review", headers=h, json={"day": prior, "complete": True}).json()["complete"]
+    assert "Подтверждено тобой 1 из 18" in mine(client, h)[1][244]
+
 
     log: list = []
     client.portal.call(chat.any_text, FakeMsg(tg_id, "Сколько белка нужно, чтобы расти?", log))  # a textbook question in the chat is personal too

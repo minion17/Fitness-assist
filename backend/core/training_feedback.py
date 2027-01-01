@@ -68,6 +68,11 @@ def progression_hold(exercise_id, now, recent, phase=None):
     return None
 
 
+def valid_working_weight(value, *, external=False):
+    return (isinstance(value,(int,float)) and not isinstance(value,bool) and isfinite(value)
+            and 0<=value<=500 and (value>0 or not external))
+
+
 def valid_bodyweight(value):
     return isinstance(value,(int,float)) and not isinstance(value,bool) and isfinite(value) and 20<=value<=350
 
@@ -85,13 +90,13 @@ def decide(reps, count, history, now, *, load_step_kg=None, bodyweight_progressi
     def valid(event):
         sets = event["sets"]
         return (len(sets) == count and sorted(s["number"] for s in sets) == list(range(1, count + 1))
-                and all(s["duration"] is None and s["reps"] and s["reps"] > 0 for s in sets))
+                and all(s["duration"] is None and isinstance(s["reps"],int) and not isinstance(s["reps"],bool) and 0<s["reps"]<=500 for s in sets))
 
     def ready(event):
         # A rating on the final working set is an explicit, low-friction
         # observation. Earlier unrated sets remain unknown (never copied).
         # All prescribed reps must be complete; any known non-easy set vetoes an increase.
-        if not valid(event):
+        if not valid(event) or not all(valid_working_weight(s.get("weight"),external=requires_external_load) for s in event["sets"]):
             return False
         ordered = sorted(event["sets"], key=lambda s: s["number"])
         return (ordered[-1].get("effort") == "easy"
@@ -198,7 +203,7 @@ def decide(reps, count, history, now, *, load_step_kg=None, bodyweight_progressi
     if not valid(last):
         return result("insufficient")
     sets = last["sets"]
-    if requires_external_load and any(not isinstance(s.get("weight"),(int,float)) or s["weight"]<=0 for s in sets):
+    if any(not valid_working_weight(s.get("weight"),external=requires_external_load) for s in sets):
         return result("calibration")
     # Journal weight for weighted bodyweight movements is external load only.
     # Current profile weight cannot reconstruct session-time body mass; a change
@@ -215,7 +220,7 @@ def decide(reps, count, history, now, *, load_step_kg=None, bodyweight_progressi
         return 0 < (local_date(a)-local_date(b)).days < max_gap_days
     def hard(event):
         return any(s.get("effort")=="hard" for s in event["sets"])
-    prev=history[1] if len(history)>1 and close(last,history[1]) and valid(history[1]) else None
+    prev=history[1] if len(history)>1 and close(last,history[1]) and valid(history[1]) and all(valid_working_weight(s.get("weight"),external=requires_external_load) for s in history[1]["sets"]) else None
     if weighted_bodyweight and (not weighted_bodyweight_comparable or not valid_bodyweight(last.get("bodyweight_kg")) or not prev or
             not valid_bodyweight(prev.get("bodyweight_kg")) or last["bodyweight_kg"]!=prev["bodyweight_kg"]):
         # Never infer session mass from the live profile. Even an equal system

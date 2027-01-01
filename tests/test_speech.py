@@ -1,8 +1,10 @@
 from backend.core import speech
+from backend.core.config import settings
 from conftest import new_user_headers
 
 
 def test_voice_recording_becomes_search_text(client, monkeypatch):
+    monkeypatch.setattr(settings, "speech_model", "synthetic-test-mock")
     heard = []
     monkeypatch.setattr(speech, "transcribe", lambda data: heard.append(data) or "Гречка 150 и курица 200.")
     h = new_user_headers()
@@ -16,3 +18,8 @@ def test_voice_recording_becomes_search_text(client, monkeypatch):
     monkeypatch.setattr(speech, "transcribe", broken)
     r = client.post("/api/speech", headers=h, files={"file": ("voice", b"x", "audio/webm")})
     assert r.status_code == 502 and "Попробуй ещё раз" in r.json()["detail"]
+
+def test_voice_disabled_without_model(client, monkeypatch):
+    monkeypatch.setattr(settings, "speech_model", "")
+    h = new_user_headers()
+    assert client.post("/api/speech", headers=h, files={"file": ("voice", b"x", "audio/webm")}).status_code == 503

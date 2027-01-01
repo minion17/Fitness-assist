@@ -3789,3 +3789,7 @@ button.daily-progress-ring:focus-visible { outline: 2px solid var(--accent); out
 [data-theme=light] .first-steps-trigger{box-shadow:none}
 .profile-nex-settings .profile-nex-edit{position:absolute;bottom:0;right:0;width:24px;height:24px;display:grid;place-items:center;background:var(--card-2);border-radius:8px;border:1px solid var(--line);color:var(--accent-text);pointer-events:none;z-index:3}
 .profile-nex-settings .day-mascot:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px;border-radius:12px}
+/* Guest figures are illustrative, never imply real personal journal data. */
+.demo-banner{margin:0 0 12px;padding:7px 10px;color:var(--muted);font-size:12px;line-height:1.35;text-align:center;border-radius:10px;background:var(--card-2)}
+.privacy-withdraw-list{padding-left:20px;margin:8px 0 14px;line-height:1.5;font-size:14px}
+.privacy-withdraw-list li+li{margin-top:7px}

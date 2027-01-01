@@ -24,13 +24,13 @@ class BulkKey:
 CANCELLED = "cancelled"  # never a SHA-256 digest; no deleted nutrition retained
 
 async def lock_bulk(session: AsyncSession, user_id: int, request_id: str) -> None:
-    await economy_v2.lock_if_managed(session,user_id)
+    await economy_v2.lock_owner(session,user_id)
     await session.execute(select(func.pg_advisory_xact_lock(func.hashtextextended(
         f"nextly-food-bulk:{user_id}:{request_id}", 0))))
 
 async def begin_bulk(session: AsyncSession, user_id: int, operation: str, body: BulkFoodIn) -> tuple[BulkKey | None, dict | None]:
     """Check before mutable-source validation; replay is an acknowledgement, not reconstruction."""
-    await economy_v2.lock_if_managed(session,user_id)
+    await economy_v2.lock_owner(session,user_id)
     if body.client_request_id is None:
         return None, None
     request_id = str(body.client_request_id)
@@ -49,7 +49,10 @@ async def begin_bulk(session: AsyncSession, user_id: int, operation: str, body: 
 
 async def commit_bulk(session: AsyncSession, user_id: int, key: BulkKey | None, logs: list[FoodLog],
                       day: date, meal_type: str, count_name: str, *, legacy_ids: bool = False) -> dict:
-    """Rows, any product mutations, receipt and reward commit together."""
+    """Rows, product mutations, receipt and reward commit together.
+
+    Caller must run begin_bulk before creating or flushing any of the rows.
+    """
     await session.flush()
     xp = await settle_meal_xp(session, user_id, day, meal_type, commit=False)
     receipt = {count_name: len(logs)}

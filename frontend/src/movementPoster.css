@@ -14,3 +14,22 @@
 
 /* Keep this long headline intact on compact phones; the mascot still has room. */
 @media(max-width:350px){.activity-hero.movement-poster .movement-poster-copy h1 em{font-size:clamp(20px,6.25vw,22px);white-space:nowrap;overflow-wrap:normal}}
+/* Editorial grid gives the headline and the original mascot independent space. */
+.movement-poster{grid-template-columns:minmax(0,1fr) minmax(70px,30%);gap:8px;padding:20px;min-height:154px}
+.movement-poster .movement-poster-copy{width:auto}
+.movement-poster .movement-poster-copy h1{font-size:clamp(24px,6vw,35px)}
+.movement-poster .movement-poster-nex{position:relative;right:auto;bottom:auto;width:100%;height:auto;max-height:145px;filter:drop-shadow(0 8px 12px #0005)}
+.activity-hero.movement-poster .movement-poster-copy h1 em{font-size:clamp(19px,5.1vw,29px);white-space:nowrap;overflow-wrap:normal}
+[data-theme='light'] .movement-poster{color:var(--text);box-shadow:none;background-color:var(--card)}
+[data-theme='light'] .movement-poster::before{background:linear-gradient(90deg,var(--card) 0%,color-mix(in srgb,var(--card) 95%,transparent) 52%,color-mix(in srgb,var(--card) 80%,transparent))}
+[data-theme='light'] .movement-poster .movement-poster-copy p{color:var(--muted)}
+[data-theme='light'] .movement-poster .movement-poster-copy h1 em,[data-theme='light'] .movement-poster .movement-poster-copy>span{color:var(--accent-text)}
+[data-theme='light'] .movement-poster .movement-poster-nex{filter:none}
+.movement-primary,.movement-secondary{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:15px;padding:12px;color:var(--accent-text);font:750 15px/1.25 var(--font);text-align:center;background:linear-gradient(110deg,color-mix(in srgb,var(--accent) 13%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--accent-text) 65%,var(--line))}
+.movement-secondary{background:var(--card-2);border-color:var(--line);color:var(--text)}
+.movement-primary:disabled,.movement-secondary:disabled{opacity:.42}
+@media(max-width:350px){.movement-poster{padding:15px 12px;min-height:134px;grid-template-columns:minmax(0,1fr) minmax(58px,25%)}.movement-poster .movement-poster-copy h1{font-size:24px}.activity-hero.movement-poster .movement-poster-copy h1 em{font-size:19px}}
+.movement-poster .movement-poster-nex{transform:scale(1.25);transform-origin:center}
+@media(max-width:350px){.movement-poster .movement-poster-nex{transform:scale(1.2)}}
+/* Disabled is visually inactive, not unreadable. */
+.movement-primary:disabled,.movement-secondary:disabled{opacity:1;background:var(--card-2);border-color:var(--line);color:var(--muted);cursor:not-allowed}

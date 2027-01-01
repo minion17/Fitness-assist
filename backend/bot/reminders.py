@@ -357,10 +357,9 @@ async def candidates(session, user: User, cfg: ReminderSettings, now: datetime) 
         from backend.api.energy import recalc, recalc_text
 
         p = await session.get(Profile, user.id)
-        had = p.kcal_override
-        changed = await recalc(session, user, p)
+        changed = await recalc(session, user, p) if p else None
         if changed:
-            out.append((f"{today}:norm", recalc_text(changed), NO_CARD, [(f"Вернуть {changed['old']} ккал", f"cb:ka:{had or 0}")]))
+            out.append((f"{today}:norm", recalc_text(changed), NO_CARD, [("Открыть расчёт", "app:open=progress")]))
     if getattr(cfg, "weekly", True) and now.weekday() == 6 and due(cfg.weekly_at or "19:00", now):
         out.append(await weekly_summary(session, user, today))
     if due(cfg.streak_at, now) and first_day:

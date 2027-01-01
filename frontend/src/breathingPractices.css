@@ -45,3 +45,20 @@
 .breathing-orbit{border-color:color-mix(in srgb,var(--accent-text) 30%,transparent)}.breathing-orb{background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--accent) 42%,var(--card)),color-mix(in srgb,var(--accent) 10%,var(--bg)) 73%);box-shadow:0 0 24px color-mix(in srgb,var(--accent) 16%,transparent)}
 .breathing-count{font-size:55px}.breathing-cue{font-size:17px}.breathing-hint{font-size:13px;max-width:350px;line-height:1.5}.breathing-controls .btn{min-height:51px}.breathing-explanation{gap:12px}.breathing-explanation details{padding:12px;background:var(--card);border:0;border-radius:14px}.breathing-explanation summary{min-height:36px}
 @media(max-width:350px){.breathing-player{padding:15px 11px}.breathing-count{font-size:47px}}
+.breathing-intro.movement-poster{padding:20px;gap:8px;background-image:url('/images/mascot/workout-poster-gym.jpg')}
+.breathing-orb-wrap{width:min(54vw,205px);margin:0 auto;aspect-ratio:1}
+.breathing-player[data-state] .breathing-orb{transform:scale(calc(.76 + .30 * var(--breath-level,0)));transition:none}
+.breathing-player[data-state] .breathing-orb-nex{transform:translateY(calc(-5px * var(--breath-level,0))) scale(calc(1 + .065 * var(--breath-level,0)));transition:none}
+.breathing-player[data-state='running'] .breathing-orb,.breathing-player[data-state='running'] .breathing-orb-nex{transition:transform .1s linear}
+.breathing-controls .movement-primary,.breathing-controls .movement-secondary{flex:1}
+[data-theme='light'] .breathing-player{background:var(--card);box-shadow:inset 0 1px 0 var(--line)}
+[data-theme='light'] .breathing-orb,[data-theme='light'] .breathing-orb-nex{box-shadow:none;filter:none}
+[data-theme='light'] .breathing-intro.movement-poster{background-image:url('/images/mascot/workout-poster-gym.jpg')}
+@media(max-width:350px){.breathing-intro.movement-poster{padding:15px 12px}}
+@media(prefers-reduced-motion:reduce){.breathing-player[data-state] .breathing-orb,.breathing-player[data-state] .breathing-orb-nex{transform:none;transition:none}}
+.breathing-player{scroll-margin-top:14px}
+.breathing-options{gap:6px}
+.breathing-option{min-height:56px;padding:10px 12px}
+.breathing-option:disabled{opacity:1;cursor:not-allowed}
+.breathing-option:disabled:not([aria-pressed=true]){background:var(--card-2);box-shadow:inset 0 1px 0 var(--line)}
+.breathing-option:disabled:not([aria-pressed=true]) strong{color:var(--muted)}

@@ -1,6 +1,6 @@
 import {cleanup,fireEvent,render,screen} from '@testing-library/react'
 import {afterEach,beforeEach,expect,it,vi} from 'vitest'
-import {ActivityJournal} from './ActivityJournal'
+import {ActivityJournal,compactLocalDateTime} from './ActivityJournal'
 import {api,publicGet} from './telegram'
 vi.mock('./telegram',()=>({api:vi.fn(),publicGet:vi.fn(),postJson:(body:unknown)=>({method:'POST',body:JSON.stringify(body)})}))
 const catalog={cardio:[{id:'walking_outdoor',name:'Ходьба на улице',distance_optional:true,location:'outdoor',variants:[{code:'17190',met:3.8,label:'4,5–5,5 км/ч',source_url:'https://pacompendium.com/walking/'}],notes:''}],
@@ -57,7 +57,7 @@ it('keeps recovery player separate and does not award completion without elapsed
   await screen.findByRole('button',{name:'Мобильность'})
   fireEvent.click(screen.getByRole('button',{name:'Мобильность'}))
   fireEvent.click(screen.getByRole('button',{name:/Зарядка/}))
-  expect(screen.getByText('Ходьба на месте')).toBeTruthy()
+  expect(screen.getByRole('heading',{name:'Ходьба на месте'})).toBeTruthy()
   expect((screen.getByRole('button',{name:/Завершить и записать/}) as HTMLButtonElement).disabled).toBe(true)
   expect(vi.mocked(api).mock.calls.filter(([,init])=>init?.method==='POST')).toHaveLength(0)
 })
@@ -105,4 +105,38 @@ it('uses actual cardio stopwatch seconds without posting until explicit save',as
  fireEvent.click(screen.getByRole('button',{name:'Внести время'}))
  expect((screen.getByLabelText('Активное время, мин') as HTMLInputElement).value).toBe('0.0500')
  expect(vi.mocked(api).mock.calls.filter(([,init])=>init?.method==='POST')).toHaveLength(0)
+})
+
+it('allows guests to inspect movement technique and a stopwatch, but cannot save',async()=>{
+ render(<ActivityJournal canEdit={false} onBack={vi.fn()}/>)
+ await screen.findByRole('button',{name:'Выбрать активность'})
+ fireEvent.click(screen.getByRole('button',{name:/Секундомер/}))
+ expect((screen.getByRole('button',{name:'Начать'}) as HTMLButtonElement).disabled).toBe(false)
+ expect((screen.getByRole('button',{name:'Сохранить занятие'}) as HTMLButtonElement).disabled).toBe(true)
+ fireEvent.click(screen.getByRole('button',{name:'Мобильность'}))
+ fireEvent.click(screen.getByRole('button',{name:/Зарядка/}))
+ expect(screen.getByText('Демонстрация готовится')).toBeTruthy()
+ expect(screen.getByText('Техника выполнения')).toBeTruthy()
+ expect(screen.getByText('Порядок движений')).toBeTruthy()
+ expect(screen.queryByText('Подробная техника')).toBeNull()
+ expect((screen.getByRole('button',{name:/Завершить и записать/}) as HTMLButtonElement).disabled).toBe(true)
+ expect(vi.mocked(api).mock.calls.filter(([,init])=>init?.method==='POST')).toHaveLength(0)
+})
+
+it('keeps the local timestamp and exact seconds while displaying a Russian compact date',async()=>{
+ expect(compactLocalDateTime('2026-12-31T19:45:59')).toBe('31.12.26 19:45')
+ expect(compactLocalDateTime('2026-01-01T00:05')).toBe('01.01.26 00:05')
+ expect(compactLocalDateTime('')).toBe('дд.мм.гг чч:мм')
+ render(<ActivityJournal canEdit onBack={vi.fn()}/>)
+ await screen.findByRole('button',{name:'Выбрать активность'})
+ const end=screen.getByLabelText('Дата и время завершения') as HTMLInputElement
+ fireEvent.change(end,{target:{value:'2026-12-31T19:45:59'}})
+ expect(end.value).toBe('2026-12-31T19:45:59')
+ expect(screen.getByText('31.12.26 19:45')).toBeTruthy()
+ expect(end.type).toBe('datetime-local')
+ fireEvent.click(screen.getByRole('switch',{name:'Были паузы?'}))
+ const start=screen.getByLabelText('Дата и время начала') as HTMLInputElement
+ fireEvent.change(start,{target:{value:'2026-12-31T19:44:58'}})
+ expect(start.value).toBe('2026-12-31T19:44:58')
+ expect(screen.getByText('31.12.26 19:44')).toBeTruthy()
 })

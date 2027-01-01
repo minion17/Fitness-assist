@@ -12,9 +12,11 @@ from sqlalchemy.dialects.postgresql import insert
 from backend.core import clock
 from backend.core.meal_snapshot import has_catalog_metadata, validate_catalog_snapshot, validated_write_snapshot
 from backend.core.nutrition import MIN_CALORIES, OLD_GOALS
+from backend.core.meal_recommendation import DIETS, PROFILE_TAGS, parse_text
 from backend.api.deps import get_or_create_user, telegram_user
 from backend.api.subscription import require_pro
 from backend.database.db import AsyncSession, get_session
+from backend.database import economy as economy_v2
 from backend.database.models import FoodLog, MealPreferences, Outbox, Product, Profile, SavedMealPlan, User
 
 router = APIRouter(prefix="/api/meal-plan")
@@ -150,8 +152,30 @@ async def put_saved_plan(body: SavedPlanIn, tg: dict = Depends(telegram_user), s
     except (ValueError, KeyError, TypeError, OverflowError):
         raise HTTPException(422, "Пересоберите рацион по актуальному справочнику продуктов")
     accepted = {key: payload[key] for key in ("input", "plan")}
+    profile = await session.get(Profile, user.id)
+    # New or repeated menus cannot omit a mandatory known questionnaire allergy. Existing reads/history stay intact.
+    if user.health_consent_at and profile and profile.allergies:
+        required = {PROFILE_TAGS.get(a, a) for a in profile.allergies}
+        declared, _, unknown = parse_text(accepted["input"]["allergies"])
+        if unknown or not required.issubset(declared) or "catalogVersion" not in payload["plan"]:
+            raise HTTPException(422, "Обнови ограничения из анкеты и пересобери рацион")
+    if previous and (previous.payload.get("input"), previous.payload.get("plan")) == (accepted["input"], accepted["plan"]):
+        # Repeating is not permission to relax newly saved restrictions. A new
+        # generated menu can explicitly change ordinary tastes in the questionnaire.
+        prefs = await session.get(MealPreferences, user.id)
+        if prefs:
+            current_a = parse_text(prefs.allergies if user.health_consent_at else "")
+            current_d = parse_text(prefs.disliked)
+            plan_a = parse_text(accepted["input"]["allergies"])
+            plan_d = parse_text(accepted["input"].get("disliked", ""))
+            diet = accepted["input"].get("dietary", "omnivore")
+            if (current_a[2] or current_d[2] or not current_a[0].issubset(plan_a[0])
+                or not current_a[1].issubset(plan_a[1]) or not current_d[0].issubset(plan_d[0]|plan_a[0])
+                or not current_d[1].issubset(plan_d[1]|plan_a[1])
+                or not set(DIETS.get(prefs.dietary_type, ())).issubset(DIETS.get(diet, ()))
+                or not set(prefs.disliked_recipe_ids or ()).issubset(accepted["input"].get("dislikedRecipeIds", []))):
+                raise HTTPException(422, "Ограничения изменились. Составь новый рацион.")
     if "catalogVersion" in payload["plan"]:
-        profile = await session.get(Profile, user.id)
         if profile is not None:
             if date.today().year - profile.birth_year < 18:
                 raise HTTPException(422, "Автоматический подбор рациона доступен с 18 лет")
@@ -250,6 +274,7 @@ async def plan_today(tg: dict = Depends(telegram_user), session: AsyncSession = 
 @router.put("/today/{meal_index}")
 async def confirm_plan_meal(meal_index: int, body: MealConfirmation, tg: dict = Depends(telegram_user), session: AsyncSession = Depends(get_session)):
     user = await get_or_create_user(tg, session)
+    await economy_v2.lock_owner(session,user.id)
     row, tracking, day = await _current_plan(session, user.id, lock=True)
     meals = day.get("meals", []) if isinstance(day, dict) else []
     if not row or meal_index < 0 or meal_index >= len(meals):

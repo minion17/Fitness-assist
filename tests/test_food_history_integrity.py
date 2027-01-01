@@ -206,26 +206,36 @@ def test_distinct_transactions_settle_meal_reward_after_predecessor_commit(clien
     uid = client.post("/api/auth", headers=h).json()["id"]
 
     async def race(deleting=False):
+        from backend.database import economy as economy_v2
+
         day = clock.today()
         async with SessionLocal() as first, SessionLocal() as second:
+            ids = list(await first.scalars(select(FoodLog.id).where(FoodLog.user_id == uid))) if deleting else []
             if deleting:
-                ids = list(await first.scalars(select(FoodLog.id).where(FoodLog.user_id == uid)))
                 assert len(ids) == 2
-                await first.delete(await first.get(FoodLog, ids[0]))
-                await second.delete(await second.get(FoodLog, ids[1]))
-            else:
-                for session in (first, second):
+
+            async def mutate(session, index):
+                # Production food writers must take the owner lock before touching
+                # FoodLog (FK key-share) or the review declaration trigger.
+                await economy_v2.lock_owner(session, uid)
+                if deleting:
+                    await session.delete(await session.get(FoodLog, ids[index]))
+                else:
                     session.add(FoodLog(user_id=uid, product_id=p["id"], amount_g=30,
                         meal_type="breakfast", logged_at=clock.local_start(day)+timedelta(hours=8),
                         client_request_id=str(uuid4())))
-            await first.flush()
-            await second.flush()
-            await settle_meal_xp(first, uid, day, "breakfast", commit=False)
-            pending = asyncio.create_task(settle_meal_xp(second, uid, day, "breakfast", commit=False))
-            # The second transaction is already flushed. Give it a chance to calculate
-            # while the first is still uncommitted; correct serialization blocks it.
-            await asyncio.wait({pending}, timeout=0.25)
-            await first.commit()
+                await session.flush()
+                await settle_meal_xp(session, uid, day, "breakfast", commit=False)
+
+            await mutate(first, 0)
+            pending = asyncio.create_task(mutate(second, 1))
+            try:
+                # The second request cannot mutate or calculate XP against
+                # uncommitted predecessor state.
+                await asyncio.wait({pending}, timeout=0.25)
+                assert not pending.done()
+            finally:
+                await first.commit()
             await asyncio.wait_for(pending, timeout=5)
             await second.commit()
         async with SessionLocal() as session:

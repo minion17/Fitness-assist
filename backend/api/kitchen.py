@@ -243,23 +243,6 @@ async def delete_recipe(product_id: int, tg: dict = Depends(telegram_user), sess
 
 # ---- "What to eat": the user's own past meals that fit what is left of today's norm ----
 
-def score(c: dict, kcal_left: float, protein_left: float) -> float:
-    """Lower is better: close to the calories left, and covering the protein still missing."""
-    miss = max(0.0, protein_left - c["protein_g"]) / max(protein_left, 1)
-    return abs(kcal_left - c["kcal"]) / max(kcal_left, 1) + 0.8 * miss
-
-
-SHARE = {"breakfast": 0.25, "lunch": 0.35, "snack": 0.15}  # of the day's norm; dinner gets whatever is left
-# Ideas for someone with little history: plain staples (name prefix in the shared catalog, grams).
-IDEAS = {
-    "breakfast": [[("Овсяные хлопья", 60), ("Банан", 120)], [("Яйцо куриное", 165), ("Хлеб", 40)], [("Творог 5%", 200), ("Банан", 120)]],
-    "lunch": [[("Куриная грудка", 150), ("Гречка", 200)], [("Рис", 200), ("Говядина", 120)], [("Суп", 300), ("Хлеб", 40)]],
-    "dinner": [[("Куриная грудка", 150), ("Огурец", 150)], [("Рыба", 150), ("Картофель", 200)], [("Творог 5%", 200), ("Яблоко", 150)]],
-    "snack": [[("Йогурт", 150)], [("Яблоко", 150), ("Орехи", 20)], [("Творог 5%", 150)], [("Кефир", 250)], [("Творог 5%", 200)],
-              [("Яйцо куриное", 110), ("Хлеб", 30)]],  # the last two close a protein gap in the evening
-}
-
-
 def joined(names) -> str:
     """«Яйцо куриное, хлеб белый»: a list in a sentence; «ГОСТ», «iPhone»-like names keep their case."""
     out = []
@@ -268,87 +251,158 @@ def joined(names) -> str:
     return ", ".join(out)
 
 
-async def idea_options(session: AsyncSession, meal_type: str) -> list[dict]:
+async def idea_options(session: AsyncSession, meal_type: str, policy) -> list[dict]:
+    from backend.core.meal_recommendation import IDEAS, allows, preference_bonus
+
+    combos = IDEAS[meal_type]
+    names = {name for combo in combos for name, _ in combo}
+    found = await session.scalars(select(Product).where(
+        Product.owner_user_id.is_(None), Product.brand.is_(None), Product.name.in_(names)).order_by(Product.id))
+    by_name = {}
+    for p in found:
+        if p.name not in by_name and allows(p, policy):
+            by_name[p.name] = p
     out = []
-    for combo in IDEAS.get(meal_type, IDEAS["snack"]):
-        items = []
-        for prefix, grams in combo:
-            p = await session.scalar(select(Product).where(
-                Product.owner_user_id.is_(None), Product.brand.is_(None), Product.name.ilike(f"{prefix}%"))
-                .order_by(func.length(Product.name)).limit(1))
-            if p is None:
-                break
-            items.append((p, grams))
-        if len(items) == len(combo):
-            out.append({"title": joined(p.name for p, _ in items), "idea": True,  # the card says «пара идей»
-                        "items": [{"product_id": p.id, "name": p.name, "amount_g": g} for p, g in items],
-                        **totals(items)})
+    for combo in combos:
+        if any(name not in by_name for name, _ in combo):
+            continue  # exact catalog form unavailable; no fabricated substitute
+        pairs = [(by_name[name], grams) for name, grams in combo]
+        out.append({"title": joined(p.name for p, _ in pairs), "idea": True, "source": "idea",
+                    "items": [{"product_id": p.id, "name": p.name, "amount_g": g} for p, g in pairs],
+                    "preference": preference_bonus(pairs, policy), **totals(pairs)})
     return out
 
 
 async def meal_suggestions(session: AsyncSession, user: User, meal_type: str) -> dict:
-    """Up to 3 meals that fit what's left of the day: first from what this user ate for this meal lately, then their saved
-    sets, then plain ideas. Shared by the app's "Что поесть" card and the bot's /eat."""
+    """Automatic meal ideas from own recent meals, sets, and exact catalog foods.
+    Today's remaining targets use immutable logged nutrition; future portions use
+    currently available catalog values (never infer an unlabeled ingredient)."""
     from datetime import timedelta
-
+    from math import isfinite
     from backend.api.stats import today_targets
-    from backend.database.models import Profile
+    from backend.core.meal_recommendation import constraints, allows, rank, preference_bonus
+    from backend.database.models import MealPreferences, Profile, SavedMealPlan
 
     meal_type = meal_type if meal_type in MEALS else "dinner"
-    t = await today_targets(session, user, await session.get(Profile, user.id))
+    profile = await session.get(Profile, user.id)
+    t = await today_targets(session, user, profile)
+    out = {"meal_type": meal_type, "kcal_left": 0, "protein_left": 0,
+           "fat_left": 0, "carbs_left": 0, "options": [], "status": "profile_required",
+           "restrictions_active": False,
+           "note": "Сначала заполни анкету, чтобы рассчитать ориентиры для идей блюд."}
     if not t:
-        return {"options": [], "kcal_left": 0, "protein_left": 0}
+        return out
     today = clock.today()
+    from backend.core.nutrition import OLD_GOALS
+    if today.year - profile.birth_year < 18 or (OLD_GOALS.get(profile.goal, profile.goal) in ("weight_loss", "fat_loss")
+            and profile.weight_kg / (profile.height_cm / 100) ** 2 < 18.5):
+        out.update(status="profile_guard", note="Автоматический подбор порций для этой цели недоступен. Обсуди питание со специалистом.")
+        return out
+    # Most recent questionnaire preferences; old plan answers are used only
+    # if preferences are not yet present. Profile-declared allergies are independent.
+    prefs = await session.get(MealPreferences, user.id)
+    saved = await session.get(SavedMealPlan, user.id) if prefs is None else None
+    p = saved.payload.get("input", {}) if saved else {}
+    policy = constraints(
+        allergies=(prefs.allergies if prefs else p.get("allergies", "")) if user.health_consent_at else "",
+        profile_allergies=(profile.allergies or []) if user.health_consent_at else [],
+        disliked=prefs.disliked if prefs else p.get("disliked", ""),
+        liked=prefs.liked if prefs else p.get("liked", ""),
+        dietary=prefs.dietary_type if prefs else p.get("dietary", "omnivore"),
+        liked_recipe_ids=(prefs.liked_recipe_ids or []) if prefs else (p.get("likedRecipeIds") or []),
+        disliked_recipe_ids=(prefs.disliked_recipe_ids or []) if prefs else (p.get("dislikedRecipeIds") or []),
+    )
+    out["restrictions_active"] = policy.restricted
+    targets = {"kcal": t["calories"], "protein_g": t["protein"], "fat_g": t["fat"], "carbs_g": t["carbs"]}
+    if not all(isfinite(v) and v >= 0 for v in targets.values()) or targets["kcal"] <= 0:
+        return out
     logs = list(await session.execute(
         select(FoodLog, Product).join(Product, Product.id == FoodLog.product_id)
-        .where(FoodLog.user_id == user.id, FoodLog.logged_at >= local_start(today - timedelta(days=30))).order_by(FoodLog.logged_at)))
-    eaten = {k: 0.0 for k in MACROS}
+        .where(FoodLog.user_id == user.id, FoodLog.logged_at >= local_start(today - timedelta(days=30)),
+               FoodLog.logged_at < local_start(today + timedelta(days=1)),
+               Product.owner_user_id.is_(None) | (Product.owner_user_id == user.id)).order_by(FoodLog.logged_at, FoodLog.id)))
+    eaten = dict.fromkeys(MACROS, 0.)
     meals: dict[tuple, list] = {}
-    for log, p in logs:
+    for log, product in logs:
         day = log.logged_at.astimezone(clock.tz()).date()
         if day == today:
+            try:
+                values = amount_nutrients(snapshot_of(log, product), log.amount_g)
+                if not all(isfinite(v) and v >= 0 for v in values.values()):
+                    raise ValueError
+            except (KeyError, TypeError, ValueError, OverflowError):
+                out.update(status="incomplete_diary", note="В сегодняшнем дневнике не хватает корректных данных КБЖУ. Автоматическое предложение недоступно.")
+                return out
             for k in MACROS:
-                eaten[k] += getattr(p, k) * log.amount_g / 100
+                eaten[k] += values[k]
         else:
-            meals.setdefault((day, log.meal_type, log.snack_slot), []).append((log, p))
-    kcal_left, protein_left = t["calories"] - eaten["kcal"], t["protein"] - eaten["protein_g"]
-    out = {"meal_type": meal_type, "kcal_left": round(kcal_left), "protein_left": round(max(protein_left, 0)), "options": []}
-    if kcal_left < 150:
+            meals.setdefault((day, log.meal_type, log.snack_slot), []).append((log, product))
+    left = {k: targets[k] - eaten[k] for k in MACROS}
+    out.update(kcal_left=round(left["kcal"]), protein_left=round(max(left["protein_g"], 0)),
+               fat_left=round(max(left["fat_g"], 0)), carbs_left=round(max(left["carbs_g"], 0)))
+    if policy.unresolved:
+        out.update(status="unresolved_restrictions",
+                   note="Не все ограничения распознаны. Уточни их в анкете рациона — пока не буду подбирать блюда автоматически.")
         return out
-    aim = kcal_left if meal_type == "dinner" else min(kcal_left, t["calories"] * SHARE[meal_type] * 1.2)
-    candidates, seen = [], set()
-    same = [v for (d, m, _), v in meals.items() if m == meal_type]
-    other = [v for (d, m, _), v in meals.items() if m != meal_type and m != "snack" and meal_type != "snack"]
-    for items in [*reversed(same), *reversed(other)]:  # this meal's own history first, newest first
-        key = frozenset(p.id for _, p in items)
-        if key in seen:
+    if left["kcal"] < 150:
+        out.update(status="little_recorded_remaining",
+                   note="По записям осталось мало калорий. Это не запрет на еду: ориентир и дневник могут быть неточными. Если голодно, выбери подходящую еду самостоятельно.")
+        return out
+
+    candidates = []
+    same_keys = {}
+    for (_, slot, _), items in meals.items():
+        if slot == meal_type:
+            key = frozenset(p.id for _, p in items)
+            same_keys[key] = same_keys.get(key, 0) + 1
+    for (day, slot, _), items in reversed(list(meals.items())):
+        if slot != meal_type and (slot == "snack" or meal_type == "snack"):
             continue
-        seen.add(key)
+        if len(items) > 30 or not all(allows(p, policy) and isfinite(log.amount_g) and 0 < log.amount_g <= 5000 for log, p in items):
+            continue
+        pairs = [(p, log.amount_g) for log, p in items]
+        key = frozenset(p.id for _, p in items)
         candidates.append({
             "title": joined(p.name for _, p in items[:3]) + ("…" if len(items) > 3 else ""),
             "items": [{"product_id": p.id, "name": p.name, "amount_g": log.amount_g, **counted_for_current_product(log, p)} for log, p in items],
-            **totals((p, log.amount_g) for log, p in items)})
-    for s in await session.scalars(select(MealSet).where(MealSet.user_id == user.id)):
+            "source": "history", "familiarity": (0.24 + min(.20, same_keys.get(key, 0) * .07)) if slot == meal_type else .05,
+            "preference": preference_bonus(pairs, policy), **totals(pairs),
+        })
+    for s in await session.scalars(select(MealSet).where(MealSet.user_id == user.id).order_by(MealSet.id)):
         known = await products(session, user, {i["product_id"] for i in s.items})
-        if len(known) < len({i["product_id"] for i in s.items}):
+        if len(known) < len({i["product_id"] for i in s.items}) or not all(allows(p, policy) for p in known.values()):
             continue
         items = []
         for i in s.items:
-            p = known[i["product_id"]]
+            product = known[i["product_id"]]
+            if not isfinite(i["amount_g"]) or not 0 < i["amount_g"] <= 5000:
+                items = []
+                break
             unit, qty = i.get("unit"), i.get("qty")
             try:
-                validate_counted(product_out(p), i["amount_g"], unit, qty)
+                validate_counted(product_out(product), i["amount_g"], unit, qty)
             except HTTPException:
                 unit, qty = None, None
-            items.append({"product_id": p.id, "name": p.name, "amount_g": i["amount_g"], "unit": unit, "qty": qty})
-        candidates.append({"title": f"☆ {s.name}", "items": items,
-                           **totals((known[i["product_id"]], i["amount_g"]) for i in items)})
-    fit = sorted((c for c in candidates if 0.35 * aim <= c["kcal"] <= 1.1 * aim and c["items"]),
-                 key=lambda c: score(c, aim, protein_left if meal_type != "snack" else 0))[:3]
-    if len(fit) < 3:  # little history yet: plain ideas fill the rest
-        ideas = [c for c in await idea_options(session, meal_type) if c["kcal"] <= 1.15 * aim]
-        fit += sorted(ideas, key=lambda c: score(c, aim, protein_left))[:3 - len(fit)]
-    out["options"] = [{**{k: c[k] for k in ("title", "items", *MACROS)}, "idea": c.get("idea", False)} for c in fit]
+            items.append({"product_id": product.id, "name": product.name, "amount_g": i["amount_g"], "unit": unit, "qty": qty})
+        if items:
+            pairs = [(known[i["product_id"]], i["amount_g"]) for i in items]
+            candidates.append({"title": f"☆ {s.name}", "items": items, "source": "saved_set", "familiarity": .12,
+                               "preference": preference_bonus(pairs, policy), **totals(pairs)})
+    candidates += await idea_options(session, meal_type, policy)
+    selected = (prefs.selected_meals or []) if prefs else (p.get("selectedMeals") or [])
+    fit = rank(candidates, targets, eaten, meal_type, selected=selected)
+    out["options"] = [
+        {**{k: c[k] for k in ("title", "items", *MACROS, "source")}, "idea": c.get("idea", False)}
+        for c in fit
+    ]
+    if not fit:
+        out.update(status="no_compatible",
+                   note="Не нашёл проверяемый по базе вариант под записанный остаток и ограничения. Можно выбрать и записать еду самостоятельно; ограничения автоматически не ослабляю.")
+    else:
+        note = "Идеи по записанному остатку, не подтверждение полноты дневника. Состав, наличие и цены не проверяются онлайн."
+        if policy.allergy or policy.restricted:
+            note += " Проверяй состав и следы аллергенов на упаковке; отсутствие в справочнике не гарантирует безопасность."
+        out.update(status="ok", note=note)
     return out
 
 

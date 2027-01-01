@@ -27,6 +27,7 @@ trgm = False  # pg_trgm is there: search lets the index pick candidates and find
 async def init_db() -> None:
     # shortcut: create_all instead of migrations; switch to Alembic once the schema starts changing
     from backend.database import models, economy, academy  # noqa: F401
+    from backend.database import food_diary_review  # noqa: F401
 
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
@@ -61,6 +62,30 @@ async def init_db() -> None:
                     FOR EACH ROW EXECUTE FUNCTION nextly_capture_food_snapshot();
                 END IF;
             END $$;
+        """))
+        # A changed diary row invalidates a declaration even if the user later restores its prior value.
+        await conn.execute(text("""
+            CREATE OR REPLACE FUNCTION nextly_invalidate_food_review() RETURNS trigger AS $$
+            BEGIN
+                IF TG_OP <> 'INSERT' THEN
+                    DELETE FROM food_diary_reviews WHERE user_id = OLD.user_id
+                        AND OLD.logged_at >= starts_at AND OLD.logged_at < ends_at;
+                END IF;
+                IF TG_OP <> 'DELETE' THEN
+                    DELETE FROM food_diary_reviews WHERE user_id = NEW.user_id
+                        AND NEW.logged_at >= starts_at AND NEW.logged_at < ends_at;
+                END IF;
+                RETURN NULL;
+            END $$ LANGUAGE plpgsql
+        """))
+        await conn.execute(text("""
+            DO $$ BEGIN
+                IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'nextly_invalidate_food_review'
+                               AND tgrelid = 'food_logs'::regclass) THEN
+                    CREATE TRIGGER nextly_invalidate_food_review AFTER INSERT OR UPDATE OR DELETE ON food_logs
+                    FOR EACH ROW EXECUTE FUNCTION nextly_invalidate_food_review();
+                END IF;
+            END $$
         """))
         # Request cancellation retains only random UUIDs for longer than the 30-day backfill.
         await conn.execute(text("DELETE FROM food_request_cancellations WHERE cancelled_at < now() - interval '60 days'"))

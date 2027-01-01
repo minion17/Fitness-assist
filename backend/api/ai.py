@@ -257,7 +257,7 @@ async def save_draft(session: AsyncSession, user: User, meal_type: str, items: l
                      when: dict | None = None, commit: bool = True) -> list[FoodLog]:
     """Write a (possibly edited) draft to the diary; unknown products become the user's own. Shared with the bot."""
     from backend.database import economy as economy_v2
-    if commit:await economy_v2.lock_if_managed(session,user.id)
+    await economy_v2.lock_owner(session,user.id)
     if when is None:  # bot: one snack per recognised meal
         when = {"snack_slot": clock.now().strftime("%H:%M") if meal_type == "snack" else None}
     logs = []

@@ -1,6 +1,6 @@
 // Before anything else: consent to data processing (152-ФЗ), and a separate optional one for health data.
 // Also the Profile card to change the health consent or delete the account.
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import {accountOwner,removePrivate,retireAccountStorage} from './accountCache'
 import { saveSnapshot } from './snapshot'
 import { api, ApiError, postJson, tg } from './telegram'
@@ -55,7 +55,7 @@ export default function Consent({ url, docs, version, hadHealth, onDone }: { url
           <input type="checkbox" checked={health} onChange={(e) => setHealth(e.target.checked)} />
           <span className="consent-mark" aria-hidden="true"><Icon name="tick" size={26} /></span>
           <span><b>Учитывать здоровье — по желанию</b><span className="sub">Аллергии, травмы и, если захочешь, анкета для тренера, чтобы не советовать лишнего. Без этой галочки таких вопросов в анкете не будет. Можно поменять в профиле.{docs && <> <Doc name="health">Текст согласия</Doc></>}</span>
-          {hadHealth && !health && <span className="sub"><b>Раньше ты это включал. Без галочки сохранённые аллергии, травмы, анкета для тренера, список БАДов и рацион сотрутся.</b></span>}</span>
+          {hadHealth && !health && <span className="sub"><b>Раньше ты это включал. Без галочки удалятся сохранённые сведения об аллергиях и травмах, записи дневника здоровья (анализы, БАДы и отметки приёма), анкета для тренера, сохранённый персональный рацион и аллергии из предпочтений питания.</b></span>}</span>
         </label>
         {docs && <label className="consent-check">
           <input type="checkbox" checked={ai} onChange={(e) => setAi(e.target.checked)} />
@@ -66,7 +66,7 @@ export default function Consent({ url, docs, version, hadHealth, onDone }: { url
       {docs && !version && <p className="error" role="alert">Обнови приложение, чтобы загрузить актуальные документы.</p>}
       {error && <p className="error" role="alert">{error}</p>}
       <button className="btn consent-continue" disabled={!main || (docs && (!terms || !version)) || busy} onClick={go}>{busy ? 'Сохраняем…' : 'Продолжить'}</button>
-      <p className="sub">Удалить аккаунт и все данные можно в любой момент: Профиль → «Удалить аккаунт» или команда /delete в боте.</p>
+      <p className="sub">Удалить аккаунт и все данные можно в любой момент: Профиль → Настройки → Данные и конфиденциальность → «Удалить аккаунт и все данные» или команда /delete в боте.</p>
     </main>
   )
 }
@@ -78,6 +78,10 @@ export function PrivacyCard({ consent, onHealth, onAi, onDeleted }: { consent: C
 
   const [exported, setExported] = useState<'idle' | 'busy' | 'sent'>('idle')
   const [exportError, setExportError] = useState('')
+  const [healthAsk,setHealthAsk]=useState(false)
+  const [healthBusy,setHealthBusy]=useState(false)
+  const [healthError,setHealthError]=useState('')
+  const healthLock=useRef(false)
   async function exportData() { // the bot sends a zip of CSV files: the data is yours, take it anywhere
     setExportError('')
     setExported('busy')
@@ -95,10 +99,32 @@ export function PrivacyCard({ consent, onHealth, onAi, onDeleted }: { consent: C
     }
   }
 
-  async function toggleHealth() {
-    const next = !consent.health,owner=accountOwner()
-    try { await api('/api/consent', postJson({ health: next })); if(accountOwner()!==owner)return;if(!next){removePrivate('setly-q-short-v2',owner);saveSnapshot(null,owner)};onHealth(next) } catch { /* the switch stays as it was */ }
+  async function updateHealth(next:boolean) {
+    if(healthLock.current)return
+    const owner=accountOwner()
+    healthLock.current=true;setHealthBusy(true);setHealthError('')
+    try {
+      const result=await api<{health_consent:boolean}>('/api/consent', postJson({health:next}))
+      if(accountOwner()!==owner)return
+      if(result?.health_consent!==next)throw new Error('Consent not confirmed')
+      if(!next){removePrivate('setly-q-short-v2',owner);saveSnapshot(null,owner)}
+      onHealth(next);setHealthAsk(false)
+    } catch {
+      if(accountOwner()===owner)setHealthError('Не удалось сохранить изменение согласия. Попробуй ещё раз.')
+    } finally {
+      healthLock.current=false
+      if(accountOwner()===owner)setHealthBusy(false)
+    }
   }
+  function toggleHealth() {
+    if(healthBusy)return
+    setHealthError('')
+    // Giving consent remains a single action. Withdrawal deletes existing records,
+    // so explain the exact effect and offer cancellation before sending any request.
+    if(consent.health)setHealthAsk(true)
+    else void updateHealth(true)
+  }
+  function cancelHealth(){if(!healthBusy){setHealthAsk(false);setHealthError('')}}
 
   async function toggleAi() {
     const next = !consent.ai, owner = accountOwner()
@@ -121,9 +147,10 @@ export function PrivacyCard({ consent, onHealth, onAi, onDeleted }: { consent: C
       <summary>Данные и конфиденциальность <Chevron /></summary>
       <div className="privacy-content">
       <label className="consent-check">
-        <input type="checkbox" checked={consent.health} onChange={toggleHealth} />
-        <span><b>Учитывать аллергии и травмы</b><span className="sub">{consent.health ? 'Если выключить, сотрутся эти ответы и список БАДов из чата с ботом.' : 'Включи, чтобы указать их в анкете.'}</span></span>
+        <input type="checkbox" checked={consent.health} disabled={healthBusy} onChange={toggleHealth} />
+        <span><b>Учитывать данные о здоровье</b><span className="sub">{consent.health ? 'Отзыв согласия удаляет связанные записи. Перед удалением покажем список.' : 'Включи, чтобы учитывать аллергии и травмы в анкете.'}</span></span>
       </label>
+      {healthError&&!healthAsk&&<p className="error" role="alert">{healthError}</p>}
       {consent.docs && <label className="consent-check">
         <input type="checkbox" checked={Boolean(consent.ai)} onChange={toggleAi} />
         <span><b>Разрешить ИИ</b><span className="sub">Фото еды и вопросы Нексу обрабатывает сервис в США, без имени и данных о здоровье. <Doc name="ai">Подробнее</Doc></span></span>
@@ -137,6 +164,19 @@ export function PrivacyCard({ consent, onHealth, onAi, onDeleted }: { consent: C
       {consent.docs && <><Doc name="terms">Пользовательское соглашение</Doc><Doc name="consent">Согласие на обработку данных</Doc><Doc name="health">Согласие на данные о здоровье</Doc></>}
       <button className="link danger" onClick={() => setAsk(true)}>Удалить аккаунт и все данные</button>
       </div>
+      {healthAsk && <Sheet title="Отозвать согласие?" onClose={cancelHealth}>
+        <p className="sub">При отзыве согласия будут удалены:</p>
+        <ul className="privacy-withdraw-list">
+          <li>Сохранённые сведения об аллергиях и травмах, включая аллергии в предпочтениях питания.</li>
+          <li>Записи дневника здоровья: анализы и БАДы, отметки о приёме.</li>
+          <li>Заполненная анкета для тренера.</li>
+          <li>Сохранённый персональный рацион.</li>
+        </ul>
+        <p className="sub">Обычный дневник питания, вода и тренировки не удаляются. Вернуть удалённые записи включением согласия нельзя.</p>
+        {healthError&&<p className="error" role="alert">{healthError}</p>}
+        <button className="btn btn-danger" disabled={healthBusy} onClick={()=>void updateHealth(false)}>{healthBusy?'Отзываем согласие…':'Отозвать и удалить данные'}</button>
+        <button className="btn btn-ghost" disabled={healthBusy} onClick={cancelHealth}>Отмена</button>
+      </Sheet>}
       {ask && (
         <Sheet title="Удалить аккаунт?" onClose={() => state !== 'busy' && setAsk(false)}>
           {state === 'done' ? <p>Готово: аккаунт и данные удалены. Вернёшься, начнём с чистого листа.</p> : <>

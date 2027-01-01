@@ -34,7 +34,7 @@ import { haptic } from './haptics'
 import { useBack } from './back'
 import NextlyPro from './NextlyPro'
 import {useProAccess} from './ProAccess'
-import { repeatSaved, restOfDay } from './planDay'
+import { repeatSaved } from './planDay'
 
 const DEFAULT_GOALS: Targets = { calories: 2000, protein: 120, fat: 70, carbs: 230 }
 // a rough split of the day for an empty meal's hint («≈ 550 ккал»)
@@ -230,7 +230,7 @@ function DateBar({ date, onDate }: { date: string; onDate: (iso: string) => void
   )
 }
 
-type Suggest = { kcal_left: number; protein_left: number; options: { title: string; idea?: boolean; items: { product_id: number; name?: string; amount_g: number; unit?: string | null; qty?: number | null }[]; kcal: number; protein_g: number }[] }
+type Suggest = { kcal_left: number; protein_left: number; fat_left?: number; carbs_left?: number; status?: string; note?: string; options: { title: string; idea?: boolean; source?: 'history'|'saved_set'|'idea'; items: { product_id: number; name?: string; amount_g: number; unit?: string | null; qty?: number | null }[]; kcal: number; protein_g: number }[] }
 
 /** Lunch and dinner time: the user's own past meals that fit what's left of today's norm. */
 function WhatToEat({ eaten, onLog }: { eaten: number; onLog: (meal: MealType, items: Suggest['options'][0]['items']) => Promise<void> }) {
@@ -252,10 +252,14 @@ function WhatToEat({ eaten, onLog }: { eaten: number; onLog: (meal: MealType, it
   const ideaLock=useRef(false)
   const show = !hidden
   useEffect(() => {
-    if (show) api<Suggest>(`/api/suggest/meal?meal_type=${meal}`).then((r) => setS(r)).catch(() => {})
+    let active=true
+    setS(null)
+    if (show) api<Suggest>(`/api/suggest/meal?meal_type=${meal}`).then(r => {if(active)setS(r)}).catch(() => {})
+    return () => {active=false}
   }, [show, meal, eaten])
   if (!show) return <button className="link" onClick={() => { setHidden(false); try { localStorage.removeItem(key) } catch { /* private mode */ } }}>Вернуть подсказку NEX</button>
-  if (!s?.options.length) return null
+  if (!s) return null
+  if (!s.options.length) return s.note ? <section aria-label="Подсказка NEX"><h2 className="sr-only">Подсказка NEX</h2><p className="sub" role="status">{s.note}</p></section> : null
   const remaining = Math.max(0, Math.round(s.kcal_left)).toLocaleString('ru-RU')
   const protein = Math.max(0, Math.round(s.protein_left))
   async function logIdea(items: Suggest['options'][0]['items']) {
@@ -272,10 +276,11 @@ function WhatToEat({ eaten, onLog }: { eaten: number; onLog: (meal: MealType, it
   return (
     <section aria-label="Подсказка NEX">
       <h2 className="sr-only">Подсказка NEX</h2>
-      <NexAssistant role="Питание" title="Идеи блюд" detail={`Осталось ${remaining} ккал · ${protein} г белка`}
+      <NexAssistant role="Питание" title="Идеи блюд" detail={s.options.length ? `По дневнику осталось ${remaining} ккал · ${protein} г белка` : "Уточнение по подбору"}
         open={ideasOpen} onToggle={() => { setLogError(false); setIdeasOpen(v => !v) }}>
         <div className="nex-choices nutrition-ideas">
-          <h3>{MEALS[meal]}</h3>
+          {s.note&&<p className="sub" role="status">{s.note}</p>}
+          {s.options.length>0&&<h3>{MEALS[meal]}</h3>}
           {s.options.map(o => {
             const photo = o.items.length === 1 && o.items[0].name ? photos.get(o.items[0].name) : undefined
             return (
@@ -300,6 +305,42 @@ function WhatToEat({ eaten, onLog }: { eaten: number; onLog: (meal: MealType, it
 const planCache=new Map<number,TodayPlan|null>()
 /** Tests start each case without the previous one's plan. */
 export const resetPlanCache = () => { planCache.clear() }
+
+type DayReview = { day: string; complete: boolean; eligible: boolean; num_entries: number }
+function FoodDayReview({date, items, blocked}: {date: string; items: FoodItem[]; blocked: boolean}) {
+  const [review, setReview] = useState<DayReview|null>(null)
+  const [error, setError] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const req = useRef(0)
+  const revision = JSON.stringify(items)
+  useEffect(() => {
+    const n = ++req.current
+    setReview(null); setError(false); setBusy(false)
+    if (blocked || !items.length) return
+    api<DayReview>('/api/food-day/review?day='+encodeURIComponent(date)).then(r => {
+      if(n===req.current) setReview(r)
+    }).catch(() => { if(n===req.current) setError(true) })
+    return () => { ++req.current }
+  }, [date,revision,blocked])
+  if (blocked || !items.length || (!review?.eligible && !error)) return null
+  async function toggle() {
+    if (!review || busy) return
+    const n=++req.current
+    setBusy(true); setError(false)
+    try {
+      const r=await api<DayReview>('/api/food-day/review',putJson({day:date,complete:!review.complete}))
+      if(n===req.current) setReview(r)
+    } catch { if(n===req.current) setError(true) }
+    finally { if(n===req.current) setBusy(false) }
+  }
+  return <div className="nutrition-extras">
+    <p className="sub">{review?.complete ? 'Дневник подтверждён тобой. Любое изменение отменит подтверждение.' : 'Необязательно: подтверди день, если вся еда и напитки уже записаны. Это помогает оценивать расход; норма сама не изменится.'}</p>
+    {review?.eligible && <button className="btn btn-ghost" aria-pressed={review.complete} disabled={busy} onClick={()=>void toggle()}>
+      {review.complete ? 'Отменить подтверждение' : 'Все приёмы записаны'}
+    </button>}
+    {error && <p role="status" className="sub">Не удалось проверить подтверждение. Попробуй при следующем обновлении дневника.</p>}
+  </div>
+}
 
 export default function Food({ day, date = today(), onDate, queued = 0, legacyQueued=false,pastIncomplete=false,rejected=[],onDismissRejected, targets, canEdit, healthConsent = false, profile = null, onAdd, onDelete, onGrams = async () => {}, onMove, onCopyToday, aiEnabled = false, onAiDone = async () => {}, intent = null, onCopy = async () => {}, onLogSet, onSaved, onLogBatch, onPlanLogged = async () => {}, academy }: {
   day: FoodDay
@@ -447,7 +488,6 @@ export default function Food({ day, date = today(), onDate, queued = 0, legacyQu
   const mealChosen = todayPlan?.meals.some(m => m.meal === suggestionMeal && !m.away) || day.items.some(i => i.meal_type === suggestionMeal)
   const firstSnack = groups.find(g => g.meal === 'snack')?.key
   const plannedSnack = isToday ? todayPlan?.meals.find(p => p.meal === 'snack') : undefined
-  const portion = isToday && todayPlan ? restOfDay(todayPlan.meals, t.kcal) : null // the day re-balanced after an off-plan meal
   // the plan's dish as one row of its meal: photo, name, kcal, a tick; rarer actions behind «⋯»
   const plannedBlock = (planned: TodayPlan['meals'][number], title: string) => todayPlan && (planned.away ? <div className="planned-meal planned-away">
     <span className="sub">Сегодня вне дома: {planned.name}</span>
@@ -456,11 +496,11 @@ export default function Food({ day, date = today(), onDate, queued = 0, legacyQu
     <button className="planned-recipe-link" aria-label={`Открыть ${title} — ${planned.name}`} onClick={() => setRecipe(planned)}>
       <DishPhoto id={planned.id} name={planned.name} />
       <span className="planned-meal-info"><strong>{planned.name}</strong><small>
-        {!planned.completed && portion ? <b className="plan-portion">≈ {Math.round(planned.nutrition.kcal * portion)} ккал · порция ×{r1(portion)}</b> : `${Math.round(planned.nutrition.kcal)} ккал`}
+        {`${Math.round(planned.nutrition.kcal)} ккал · по плану`}
         {planned.vote === 'like' ? ' · 👍' : planned.vote === 'dislike' ? ' · 👎' : ''}</small></span>
     </button>
     {editable && <button className="icon-btn meal-more" aria-haspopup="dialog" aria-label={`Ещё: ${planned.name}`} onClick={() => setPlanMenu(planned)}><Icon name="more" size={22} /></button>}
-    <button className={planned.completed ? 'planned-meal-check is-done' : 'planned-meal-check'} role="checkbox" aria-checked={planned.completed} aria-label={`${planned.completed ? 'Отменить' : 'Отметить'}: ${planned.name}`} disabled={planBusy !== null} onClick={() => togglePlanMeal(todayPlan.meals.indexOf(planned), !planned.completed, false, planned.completed ? 1 : portion ?? 1)}><Icon name="tick" size={25} /></button>
+    <button className={planned.completed ? 'planned-meal-check is-done' : 'planned-meal-check'} role="checkbox" aria-checked={planned.completed} aria-label={`${planned.completed ? 'Отменить' : 'Отметить'}: ${planned.name}`} disabled={planBusy !== null} onClick={() => togglePlanMeal(todayPlan.meals.indexOf(planned), !planned.completed, false, 1)}><Icon name="tick" size={25} /></button>
   </div>)
 
   const go = (n: number) => {
@@ -602,6 +642,7 @@ export default function Food({ day, date = today(), onDate, queued = 0, legacyQu
       </section>}
       {editable && <button className="link meal-snack" onClick={() => setAdding({ meal: 'snack', slot: isToday ? nowSlot() : null })}>+ Перекус</button>}
       </section>
+      {editable && <FoodDayReview date={date} items={day.items} blocked={!!(queued || legacyQueued || pastIncomplete || rejected.length || day.items.some(i=>i.id<0))}/> }
       {canEdit && isToday && <div className="nutrition-extras">
         <button className="link nutrition-extras-toggle" aria-expanded={extrasOpen} aria-controls="nutrition-extras" onClick={() => setExtrasOpen(v => !v)}>Дополнительно <Chevron dir={extrasOpen ? 'down' : 'right'} /></button>
         {extrasOpen && <div id="nutrition-extras"><Fasting protein={targets?.protein} refresh={day.items.length} /></div>}

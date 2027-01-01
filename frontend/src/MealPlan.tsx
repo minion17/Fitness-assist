@@ -15,6 +15,7 @@ import MealDay, { labels } from './MealDay'
 import DishPhoto from './DishPhoto'
 import { INGREDIENTS, pricesAge, RECIPES, shopCoverage, SHOPS, type Shop, APPLIANCES, type Appliance } from './mealCatalog'
 import { repeatSaved } from './planDay'
+import { mandatoryAllergies, renewRestrictions } from './mealRenewRestrictions'
 import { useBack } from './back'
 import { Chevron } from './ui'
 
@@ -45,7 +46,6 @@ function AnswerGroup({ title, entries }: { title: string; entries: string[][] })
     {entries.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
   </dl></section>
 }
-const ALLERGIES: Record<string, string> = { dairy: 'молочное', eggs: 'яйца', gluten: 'глютен', nuts: 'орехи', fish: 'рыба' }
 const FORBIDDEN: Record<Diet, string[]> = { omnivore: [], pescatarian: ['meat', 'animalCollagen', 'gelatin'], vegetarian: ['meat', 'fish', 'shellfish', 'animalCollagen', 'gelatin'], vegan: ['meat', 'fish', 'shellfish', 'dairy', 'egg', 'honey', 'animalCollagen', 'gelatin'] }
 /** Only dishes the chosen diet allows are offered to like: no goulash for a vegan. */
 const fitsDiet = (r: typeof RECIPES[number], diet: Diet) => !r.ingredients.some(i => INGREDIENTS[i.product].tags.some((t: string) => FORBIDDEN[diet].includes(t)))
@@ -66,7 +66,7 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
   const [dayIndex, setDayIndex] = useState<number | null>(null)
   const [days, setDays] = useState('7 дней')
   const [goal, setGoal] = useState(profile?.goal === 'weight_loss' || profile?.goal === 'fat_loss' ? GOALS.weight_loss : profile?.goal === 'muscle_gain' || profile?.goal === 'mass_gain' ? GOALS.mass_gain : GOALS.maintenance)
-  const [allergies, setAllergies] = useState(healthConsent ? (profile?.allergies ?? []).map(a => ALLERGIES[a] ?? a).join(', ') : '')
+  const [allergies, setAllergies] = useState(mandatoryAllergies('',profile,healthConsent))
   const [liked, setLiked] = useState('')
   const [disliked, setDisliked] = useState('')
   const [budget, setBudget] = useState('')
@@ -103,6 +103,7 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
   const [isSaved, setIsSaved] = useState(false) // the plan on screen is the saved one
   const [planMessage, setPlanMessage] = useState('')
   const [savingPlan, setSavingPlan] = useState(false)
+  const [renewing,setRenewing]=useState(false)
   const [calorieOverride, setCalorieOverride] = useState('')
   const [locks, setLocks] = useState<Set<string>>(new Set()) // "dayIndex:slot": dishes «Перемешать» keeps
   const [previous, setPrevious] = useState<{ plan: GeneratedPlan; input: PlanInput } | null>(null) // «Вернуть как было»
@@ -175,26 +176,31 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
     finally { setSavingPlan(false) }
   }
   /** The same answers, new dishes first: for when the current plan has run out. */
-  const nextPlan = (input: PlanInput, previous: GeneratedPlan) => {
+  const nextPlan = async (input: PlanInput, previous: GeneratedPlan) => {
+    if(renewing)return
+    setRenewing(true);setError('')
     try {
-      // the norm follows the weight (it's recalculated weekly in the profile): a plan made by it takes the new one
+      // New plan takes the current profile norm, not a hidden weight-triggered correction.
+      const latest=canEdit?await api<Preferences & {dietary_type?:Diet;liked_recipe_ids?:string[];disliked_recipe_ids?:string[]}>('/api/meal-preferences'):null
+      const restrictions=renewRestrictions(input,latest,profile,healthConsent)
       const savedGoal=input.targetGoal??goalForLabel(input.goalLabel,profile?.goal??'maintenance')
       const savedSex=input.targetSex??profile?.sex??null
       const guard=profile&&mealProfileGuard(profile,savedGoal)
       if(guard)throw new Error(guard)
       const norm=input.macros&&input.targetMode!=='manual'&&normFor(savedGoal,savedSex)
-      const revised:PlanInput={...input,foodQuality:'produce_v1',...(norm?{calories:norm.calories,macros:{protein_g:norm.protein,fat_g:norm.fat,carbs_g:norm.carbs},targetMode:'profile',targetGoal:savedGoal,...(savedSex?{targetSex:savedSex}:{})}:{})}
+      const revised:PlanInput={...input,...restrictions,foodQuality:'produce_v1',...(norm?{calories:norm.calories,macros:{protein_g:norm.protein,fat_g:norm.fat,carbs_g:norm.carbs},targetMode:'profile',targetGoal:savedGoal,...(savedSex?{targetSex:savedSex}:{})}:{})}
       const fresh:PlanInput={...revised,...scheduleFor(start||today,revised)}
       setPlan(createMealPlan(fresh, previous.days.flatMap(d => d.meals.map(m => m.id)))); setPlanInput(fresh); setCalorieOverride(fresh.targetMode==='profile'?'':String(fresh.calories))
       setIsSaved(false)
-      setPlanMessage(fresh.calories !== input.calories ? `Норма обновилась по твоему весу: ${input.calories} → ${fresh.calories} ккал в день. Сохрани новый рацион, чтобы он появился в дневнике.` : 'Новый рацион с теми же настройками. Сохрани, чтобы он появился в дневнике.')
+      setError('');setPlanMessage(fresh.calories !== input.calories ? `Ориентир профиля изменился: ${input.calories} → ${fresh.calories} ккал в день. Сохрани новый рацион, чтобы он появился в дневнике.` : 'Новый рацион с теми же настройками. Сохрани, чтобы он появился в дневнике.')
     } catch (e) { setError(e instanceof Error ? e.message : 'Не удалось подобрать блюда.') }
+    finally {setRenewing(false)}
   }
   const openSavedPlan = (saved: Saved, next = false) => {
     setPlan(saved.plan); setPlanInput(saved.input); setIsSaved(true); setQuick(Boolean(saved.input.quick)); setProteinSnacks(Boolean(saved.input.proteinSnacks))
     setDays(DAYS[saved.input.days] ?? `${saved.input.days} ${plural(saved.input.days, 'день', 'дня', 'дней')}`)
     setDiet(saved.input.dietary ?? 'omnivore')
-    setAllergies(healthConsent ? saved.input.allergies : '')
+    setAllergies(mandatoryAllergies(saved.input.allergies,profile,healthConsent))
     setNoAllergies(!saved.input.allergies.trim())
     setDisliked(saved.input.disliked); setLiked(saved.input.liked)
     setCookingMode(saved.input.cookingMode ?? 'daily'); setKitchen([...(saved.input.kitchen ?? ALL_KITCHEN)]); setBatchDays(saved.input.batchDays ?? 2); setShop(saved.input.shop ?? 'magnit')
@@ -215,7 +221,7 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
       const extra = data as Preferences & { persons?: number; children?: number; selected_meals?: Slot[]; shared_meals?: Slot[]; sex?: 'male' | 'female' | null; dietary_type?: Diet; shop?: Shop; cooking_mode?: 'daily' | 'batch' | 'varied'; batch_days?: 2 | 7; liked_recipe_ids?: string[]; disliked_recipe_ids?: string[]; quick?: boolean; protein_snacks?: boolean; snack_policy?: 'auto'|'selected_only'; kitchen?: Appliance[] }
       setSex(extra.sex ?? profile?.sex ?? null)
       if (showSaved || renew) return
-      setDays(DAYS[data.days]); setGoal(GOALS[data.goal]); setAllergies(healthConsent ? data.allergies : '')
+      setDays(DAYS[data.days]); setGoal(GOALS[data.goal]); setAllergies(mandatoryAllergies(data.allergies,profile,healthConsent))
       setPersons(extra.persons ?? 1); setChildren(extra.children ?? 0); setSelectedMeals(extra.selected_meals ?? (profile?.meals_per_day&&profile.meals_per_day>=4?['breakfast','lunch','snack','dinner']:MAIN_MEALS)); setSnackPolicy(extra.snack_policy??(profile?.meals_per_day?'selected_only':'auto')); setSharedMeals(extra.shared_meals ?? [])
       setCookingMode(extra.cooking_mode ?? 'daily'); setKitchen(extra.kitchen ?? ALL_KITCHEN); setBatchDays(extra.batch_days ?? 2); setQuick(Boolean(extra.quick)); setProteinSnacks(Boolean(extra.protein_snacks)); setShop(extra.shop ?? 'magnit'); setDiet(extra.dietary_type ?? 'omnivore'); setLikedRecipes(extra.liked_recipe_ids ?? []); setDislikedRecipes(extra.disliked_recipe_ids ?? [])
       setLiked(data.liked); setDisliked(data.disliked)
@@ -226,7 +232,7 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
     if (loadFailed) return
     const asNumber = (v: string) => v.trim() === '' ? null : Number(v)
     if (!selectedMeals.some(m=>m!=='snack')) {setError('Выбери хотя бы один основной приём пищи.');return}
-    const body = { days: Number.parseInt(days), goal: Object.entries(GOALS).find(([, label]) => label === goal)?.[0], allergies: healthConsent ? allergies : '', liked, disliked, budget: asNumber(budget), current_spend: asNumber(currentSpend), persons, children: persons > 1 ? children : 0, selected_meals: selectedMeals, shared_meals: persons > 1 ? sharedMeals : [], sex, dietary_type: diet, cooking_mode: cookingMode, batch_days: batchDays, quick, protein_snacks: proteinSnacks, snack_policy: snackPolicy, shop, kitchen, liked_recipe_ids: likedRecipes, disliked_recipe_ids: dislikedRecipes }
+    const body = { days: Number.parseInt(days), goal: Object.entries(GOALS).find(([, label]) => label === goal)?.[0], allergies: mandatoryAllergies(allergies,profile,healthConsent), liked, disliked, budget: asNumber(budget), current_spend: asNumber(currentSpend), persons, children: persons > 1 ? children : 0, selected_meals: selectedMeals, shared_meals: persons > 1 ? sharedMeals : [], sex, dietary_type: diet, cooking_mode: cookingMode, batch_days: batchDays, quick, protein_snacks: proteinSnacks, snack_policy: snackPolicy, shop, kitchen, liked_recipe_ids: likedRecipes, disliked_recipe_ids: dislikedRecipes }
     if ([body.budget, body.current_spend].some(n => n !== null && (!Number.isInteger(n) || n < 0 || n > 10000000))) { setError('Укажи бюджет целым числом от 0 до 10 000 000 ₽.'); return }
     setError(''); setSaved(false)
     try { const result = await api('/api/meal-preferences', putJson(body)); if (result === null) throw new Error(); setSaved(true) }
@@ -235,7 +241,7 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
   const selectedGoal:Goal=goalForLabel(goal,profile?.goal??'maintenance')
   const targets=normFor(selectedGoal,sex)
   const defaultCalories = targets?.calories ?? (goal === GOALS.weight_loss ? 1800 : goal === GOALS.mass_gain ? 2200 : 2000)
-  const inputFor = (override: number | null): PlanInput => { const input:PlanInput = ({ days: Number.parseInt(days), calories: override ?? defaultCalories, allergies, disliked, liked, goalLabel: goal, cookingMode, batchDays, ...(quick ? { quick } : {}), ...(proteinSnacks && diet !== 'vegan' ? { proteinSnacks } : {}), persons, ...(persons > 1 && children ? { children } : {}), selectedMeals, snackPolicy, foodQuality:'produce_v1', sharedMeals: persons > 1 ? sharedMeals : [], dietary: diet, likedRecipeIds: likedRecipes, dislikedRecipeIds: dislikedRecipes, budget: budget.trim() ? Number(budget) : null, ...(shop !== 'magnit' ? { shop } : {}), ...(kitchen.length < ALL_KITCHEN.length ? { kitchen } : {}), ...(targets && override === null ? { macros: { protein_g: targets.protein, fat_g: targets.fat, carbs_g: targets.carbs },targetMode:'profile',targetGoal:selectedGoal,...((sex??profile?.sex)?{targetSex:sex??profile?.sex}:{}) } : {targetMode:'manual',targetGoal:selectedGoal,...((sex??profile?.sex)?{targetSex:sex??profile?.sex}:{})}) }); return {...input,...scheduleFor(start||today,input)} }
+  const inputFor = (override: number | null): PlanInput => { const input:PlanInput = ({ days: Number.parseInt(days), calories: override ?? defaultCalories, allergies:mandatoryAllergies(allergies,profile,healthConsent), disliked, liked, goalLabel: goal, cookingMode, batchDays, ...(quick ? { quick } : {}), ...(proteinSnacks && diet !== 'vegan' ? { proteinSnacks } : {}), persons, ...(persons > 1 && children ? { children } : {}), selectedMeals, snackPolicy, foodQuality:'produce_v1', sharedMeals: persons > 1 ? sharedMeals : [], dietary: diet, likedRecipeIds: likedRecipes, dislikedRecipeIds: dislikedRecipes, budget: budget.trim() ? Number(budget) : null, ...(shop !== 'magnit' ? { shop } : {}), ...(kitchen.length < ALL_KITCHEN.length ? { kitchen } : {}), ...(targets && override === null ? { macros: { protein_g: targets.protein, fat_g: targets.fat, carbs_g: targets.carbs },targetMode:'profile',targetGoal:selectedGoal,...((sex??profile?.sex)?{targetSex:sex??profile?.sex}:{}) } : {targetMode:'manual',targetGoal:selectedGoal,...((sex??profile?.sex)?{targetSex:sex??profile?.sex}:{})}) }); return {...input,...scheduleFor(start||today,input)} }
   // what a week of these answers costs, for the budget step; the key leaves out the budget, so dragging doesn't recount
   const draftKey = view === 'form' && current === 'budget' ? JSON.stringify({ ...inputFor(calorieOverride.trim() ? Number(calorieOverride) : null), budget: null }) : ''
   const range = useMemo(() => { try { return draftKey ? budgetRange(JSON.parse(draftKey)) : null } catch { return null } }, [draftKey])
@@ -391,7 +397,7 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
       </>}
       {view === 'form' && current === 'limits' && <><h2>Аллергии и что не ешь</h2><p className="sub">Отметь всё, чего не должно быть в меню.</p>
         {healthConsent ? <>
-          <ChipField title="Аллергия" chips={ALLERGY_CHIPS} value={allergies} onChange={v => { setAllergies(v); setError('') }} other="Другая аллергия" />
+          <ChipField title="Аллергия" chips={ALLERGY_CHIPS} value={allergies} onChange={v => { setAllergies(mandatoryAllergies(v,profile,healthConsent)); setError('') }} other="Другая аллергия" />
           {!allergies.trim() && <label className="meal-plan-confirm"><input type="checkbox" checked={noAllergies} onChange={e => { setNoAllergies(e.target.checked); setError('') }} /> У меня нет пищевой аллергии</label>}
         </> : <p className="sub">Чтобы указать аллергии, включи обработку данных о здоровье в профиле.</p>}
         <ChipField title="Не ем" chips={DISLIKE_CHIPS} value={disliked} onChange={setDisliked} other="Что ещё не ешь" />
@@ -507,7 +513,7 @@ export default function MealPlan({ onClose, showSaved = false, renew = false, ca
       {startOptions.map(([day, label]) => <button key={day} className="chip" role="radio" aria-checked={(start || today) === day} onClick={() => pickStart(day)}>{label}</button>)}
     </div>}
     {view === 'result' && canEdit && !isSaved && <button className="btn meal-plan-next" disabled={savingPlan} onClick={() => withPro(() => void savePlan())}>{savingPlan ? 'Сохраняем…' : 'Сохранить и использовать рацион'}</button>}
-    {view === 'result' && canEdit && isSaved && plan && planInput && <button className="btn meal-plan-next" onClick={() => withPro(() => nextPlan(planInput, plan))}>Составить следующий рацион</button>}
+    {view === 'result' && canEdit && isSaved && plan && planInput && <button className="btn meal-plan-next" disabled={renewing} onClick={() => withPro(() => void nextPlan(planInput, plan))}>{renewing?'Проверяем ограничения…':'Составить следующий рацион'}</button>}
     {view === 'result' && canEdit && isSaved && savedPlan && !savedPlan.next_start && <button className="btn btn-ghost meal-plan-next" disabled={savingPlan} onClick={() => withPro(() => void repeat())}>Повторить эти блюда</button>}
     {view === 'result' && !canEdit && <p className="sub">В деморежиме рацион доступен до закрытия страницы. Чтобы сохранить, открой Nextly в своём аккаунте.</p>}
     {view === 'form' && preview && <Preview plan={preview} />}

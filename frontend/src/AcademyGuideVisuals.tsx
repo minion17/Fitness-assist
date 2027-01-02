@@ -11,13 +11,13 @@ const visuals:Record<CourseId,{image?:string;pose: MascotEmotion;eyebrow:string;
  recovery:{pose:'rest',eyebrow:'ВОССТАНОВЛЕНИЕ / БАЛАНС',lines:['Энергия, а не','выгорание']},
 }
 function NightArt(){return <svg className="academy-night-art" viewBox="0 0 350 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="nightSlope" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#20243c"/><stop offset="1" stopColor="#0e101b"/></linearGradient><radialGradient id="nightGlow"><stop stopColor="#cecaff" stopOpacity=".34"/><stop offset="1" stopColor="#a99bff" stopOpacity="0"/></radialGradient></defs><path fill="url(#nightSlope)" d="M0 0H350V300H0Z"/><circle cx="247" cy="75" r="112" fill="url(#nightGlow)"/><path d="M266 33a40 40 0 1 0 30 65 43 43 0 0 1-30-65Z" fill="#f0efff"/><g stroke="#c8c0e5" fill="none" opacity=".48"><path d="M0 166Q82 118 174 170T350 149M0 191Q85 146 177 191T350 170M0 216Q100 163 190 221T350 197"/><circle cx="119" cy="42" r="1.5"/><path d="M202 23v8m-4-4h8M326 76v10m-5-5h10M155 82v6m-3-3h6"/></g></svg>}
-function CompletedMark(){return <span className="guide-poster-completed" aria-label="Освоено"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l4.5 4.5L19 7"/></svg></span>}
-export function GuidePoster({id,subtitle,compact=false,title,completed=false,recommended=false}:{id:string;subtitle?:string;compact?:boolean;title?:string;completed?:boolean;recommended?:boolean}){
+function CompletedMark(){return <span className="guide-poster-completed" aria-label="Освоено"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l4.5 4.5L19 7"/></svg></span>}
+export function GuidePoster({id,subtitle,compact=false,title,completed=false}:{id:string;subtitle?:string;compact?:boolean;title?:string;completed?:boolean}){
  const v=visuals[id as CourseId]??{pose:'thinking' as MascotEmotion,eyebrow:'УРОК АКАДЕМИИ',lines:[title??'Новый урок',''] as [string,string],image:undefined}
  return <div className={'guide-poster guide-poster--'+id+(compact?' compact':'')}>
   {v.image?<img className="guide-poster-photo" src={v.image} alt="" />:<NightArt/>}
   <div className="guide-poster-shade" aria-hidden="true"/>
-  <div className="guide-poster-copy"><span className="guide-poster-kicker">{v.eyebrow}</span><h2><span>{v.lines[0]}{!v.lines[1]&&completed&&<CompletedMark/>}</span>{v.lines[1]&&<em>{v.lines[1]}{completed&&<CompletedMark/>}</em>}</h2>{recommended&&<span className="guide-recommended">РЕКОМЕНДУЕМ</span>}{subtitle&&!compact&&<p>{subtitle}</p>}</div>
+  <div className="guide-poster-copy"><span className="guide-poster-kicker">{v.eyebrow}</span><h2><span>{v.lines[0]}{!v.lines[1]&&completed&&<CompletedMark/>}</span>{v.lines[1]&&<em>{v.lines[1]}{completed&&<CompletedMark/>}</em>}</h2>{subtitle&&!compact&&<p>{subtitle}</p>}</div>
   <div className="guide-poster-portrait"><img className="guide-poster-nex" src={mascotImage(readMascotSkin(),v.pose)} alt=""/></div>
  </div>
 }

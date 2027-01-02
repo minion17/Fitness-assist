@@ -245,7 +245,7 @@ export default function Academy(props:Props){
     {[false,true].map(completed=>{const group=visibleCourses.filter(c=>c.badge_earned===completed);if(!group.length)return null
      return <section key={String(completed)} className="academy-status-group" aria-label={completed?'Завершённые уроки':'Незавершённые уроки'}>
       <h3>{completed?'Уже освоено':'Твой следующий шаг'} <small>{group.length}</small></h3>
-      {Array.from(new Set(group.map(c=>c.short))).map(cat=><section className="academy-lesson-group" key={cat} aria-label={cat}><h4>{cat}</h4><div className="guide-catalog-list">{group.filter(c=>c.short===cat).map(c=><button type="button" className="guide-catalog-card" onClick={()=>chooseGuide(c.id)} disabled={busy} key={c.id} aria-label={c.title}><GuidePoster id={c.id} title={c.title} compact completed={c.badge_earned} recommended={c.id===recommended}/></button>)}</div></section>)}
+      {Array.from(new Set(group.map(c=>c.short))).map(cat=><section className="academy-lesson-group" key={cat} aria-label={cat}><h4>{cat}</h4><div className="guide-catalog-list">{group.filter(c=>c.short===cat).map(c=><button type="button" className="guide-catalog-card" onClick={()=>chooseGuide(c.id)} disabled={busy} key={c.id} aria-label={c.title} aria-description={c.badge_earned?'Освоено':c.id===recommended?'Рекомендуемый следующий урок':undefined}><GuidePoster id={c.id} title={c.title} compact completed={c.badge_earned}/></button>)}</div></section>)}
      </section>})}
     <button className="academy-subtle" disabled={busy} onClick={continueGuide}>{state.all_badges?'Моя коллекция':'Продолжить обучение'} →</button>
    </>}

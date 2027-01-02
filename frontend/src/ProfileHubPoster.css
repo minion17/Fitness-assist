@@ -1,74 +1,84 @@
 .profile-poster-screen{display:grid;gap:14px;min-width:0;width:100%}
-.profile-poster-hero,.profile-poster-tile{position:relative;isolation:isolate;overflow:hidden;border:1px solid color-mix(in srgb,var(--accent) 32%,var(--line));background:radial-gradient(ellipse at 82% 52%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 58%),var(--panel-gradient),var(--card);border-radius:22px;color:var(--text);min-width:0}
-.profile-poster-hero{padding:15px 16px;display:grid;gap:13px}
-.profile-poster-hero::before,.profile-poster-hero::after{content:'';position:absolute;z-index:-1;right:-14%;top:3%;width:62%;height:34%;border:1px solid color-mix(in srgb,var(--accent) 24%,transparent);border-radius:50%;transform:rotate(-30deg);pointer-events:none}
+.profile-poster-hero,.profile-poster-tile{position:relative;isolation:isolate;overflow:hidden;border:1px solid color-mix(in srgb,var(--accent) 15%,var(--line));background:var(--panel-gradient),var(--card);border-radius:22px;color:var(--text);min-width:0}
+.profile-poster-hero{padding:16px;display:grid;gap:14px;background:radial-gradient(ellipse at 86% 12%,color-mix(in srgb,var(--accent) 15%,transparent),transparent 58%),var(--panel-gradient),var(--card)}
+.profile-poster-hero::before,.profile-poster-hero::after{content:'';position:absolute;z-index:-1;right:-14%;top:1%;width:62%;height:34%;border:1px solid color-mix(in srgb,var(--accent) 20%,transparent);border-radius:50%;transform:rotate(-30deg);pointer-events:none}
 .profile-poster-hero::after{transform:rotate(-36deg) scale(1.13);opacity:.5}
-.profile-poster-identity{display:grid;grid-template-columns:52px minmax(0,1fr) clamp(60px,19vw,84px);gap:10px;align-items:center;min-height:76px}
+.profile-poster-identity{display:grid;grid-template-columns:52px minmax(0,1fr) clamp(67px,20vw,88px);gap:10px;align-items:center;min-height:77px}
 .profile-poster-avatar{display:grid;place-items:center;min-width:0}
 .profile-poster-avatar .avatar{width:52px;height:52px;border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line))}
 .profile-poster-name{min-width:0;align-self:center}
-.profile-poster-kicker{display:block;color:var(--accent-text);font-size:9px;font-weight:800;letter-spacing:.11em}
-.profile-poster-name h1{min-width:0;margin:6px 0 0;font:850 clamp(20px,5.7vw,32px)/1.07 var(--font-display);letter-spacing:-.04em;overflow-wrap:anywhere}
-.profile-poster-username,.profile-poster-synced{font-size:11px;line-height:1.35;color:var(--muted);overflow-wrap:anywhere;margin:4px 0 0}
+.profile-poster-kicker{display:block;color:var(--accent-text);font-size:10px;font-weight:800;letter-spacing:.09em}
+.profile-poster-name h1{min-width:0;margin:5px 0 0;font:850 clamp(20px,5.7vw,32px)/1.07 var(--font-display);letter-spacing:-.04em;overflow-wrap:anywhere}
+.profile-poster-username,.profile-poster-synced{font-size:12px;line-height:1.35;color:var(--muted);overflow-wrap:anywhere;margin:4px 0 0}
 .profile-poster-synced{margin:-7px 0 0}
 .profile-poster-mascot{min-width:0;width:100%;position:relative}
 .profile-poster-mascot .profile-nex{width:100%;flex-basis:auto}
 .profile-poster-mascot .profile-nex::before,.profile-poster-mascot .profile-nex::after{display:none}
 .profile-poster-mascot .day-mascot{width:100%;height:auto;aspect-ratio:1}
 .profile-poster-mascot .mascot-art{width:126%;height:auto;aspect-ratio:1;top:50%}
-.profile-poster-economy{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 0;border-top:1px solid var(--line);min-width:0}
-.profile-poster-level{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;min-width:0}
-.profile-poster-level>span{font-size:12px;color:var(--muted);font-weight:650}
-.profile-poster-level>strong{font:850 italic clamp(35px,10vw,46px)/.95 var(--font-display);color:var(--accent-text);letter-spacing:-.055em}
-.profile-poster-level>small{font-size:12px;color:var(--muted);font-weight:650;white-space:nowrap;margin-left:4px}
-.profile-poster-diamond{display:flex;align-items:center;gap:4px;color:var(--text);background:none;border:none;padding:4px 0 4px 7px;min-height:44px}
-.profile-poster-diamond .diamond-gem{flex-shrink:0;object-fit:contain}
-.profile-poster-diamond strong{font:850 clamp(24px,6.6vw,36px)/1 var(--font-display);letter-spacing:-.035em;overflow-wrap:anywhere}
-.profile-poster-progress{display:grid;gap:7px;min-width:0}
-.profile-poster-progress>div:first-child{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:12px;color:var(--muted)}
+/* Keep all three wallet values on one baseline and at the same optical scale. */
+.profile-poster-economy{display:grid;grid-template-columns:.75fr 1.35fr 1fr;gap:0;align-items:center;min-width:0;padding:13px 0;border-block:1px solid var(--line)}
+.profile-poster-level{display:contents}
+.profile-poster-stat{min-width:0;display:grid;gap:5px;align-content:center;justify-items:start;padding:0 10px}
+.profile-poster-level .profile-poster-stat:first-child{padding-left:0}
+.profile-poster-level .profile-poster-stat:nth-child(2){border-inline:1px solid var(--line)}
+.profile-poster-stat-label{font:650 12px/1.2 var(--font-display);color:var(--text);opacity:.8}
+.profile-poster-stat strong{font:850 clamp(20px,5.3vw,26px)/1.15 var(--font-display);color:var(--text);letter-spacing:-.04em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.profile-poster-diamond{width:100%;align-self:stretch;background:none;border:0;text-align:left;color:var(--text);padding-right:0;min-height:44px}
+.profile-poster-balance{display:flex;align-items:center;gap:5px;min-width:0}
+.profile-poster-diamond .diamond-gem{flex-shrink:0;object-fit:contain;filter:drop-shadow(0 1px 5px #a5baff38)}
+.profile-poster-progress{display:grid;gap:8px;min-width:0}
+.profile-poster-progress>div:first-child{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:12px;color:var(--text)}
 .profile-poster-progress>div b{font-size:12px;white-space:nowrap;color:var(--text)}
 .profile-poster-track{height:6px;border-radius:20px;overflow:hidden;background:color-mix(in srgb,var(--accent) 12%,var(--card-2))}
-.profile-poster-track>i{height:100%;display:block;border-radius:20px;background:var(--accent);box-shadow:0 0 8px var(--glow)}
+.profile-poster-track>i{height:100%;display:block;border-radius:20px;background:var(--accent-mark,var(--accent));box-shadow:0 0 8px var(--glow)}
 .profile-poster-award-row{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;border:0;border-top:1px solid var(--line);padding:11px 0 0;background:none;color:var(--text);text-align:left;min-height:44px}
 .profile-poster-award-copy{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
 .profile-poster-award-copy .icon{color:var(--accent-text);flex-shrink:0}
 .profile-poster-award-copy strong{font:850 23px/1 var(--font-display);letter-spacing:-.03em;white-space:nowrap}
-.profile-poster-award-copy strong small{font-size:13px;color:var(--muted);font-weight:650}
-.profile-poster-award-copy>span{font-size:12px;line-height:1.3;color:var(--muted)}
+.profile-poster-award-copy strong small{font-size:13px;color:var(--text);font-weight:650}
+.profile-poster-award-copy>span{font-size:12px;line-height:1.3;color:var(--text)}
 .profile-poster-showcase{display:flex;gap:3px;flex-shrink:0;margin-left:auto}
 .profile-poster-medal{width:36px;height:36px;display:grid;place-items:center}
 .profile-poster-medal .achievement-art{width:100%;height:100%;object-fit:contain;font-size:20px}
 .profile-poster-award-arrow{color:var(--accent-text);font-size:17px}
 .profile-poster-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .profile-poster-grid:not(:has(.profile-poster-tile--academy)) .profile-poster-tile--rewards{grid-column:1/-1}
-.profile-poster-tile{display:grid;align-content:space-between;justify-items:start;text-align:left;min-height:119px;padding:12px 12px 13px;width:100%;gap:7px;border-radius:18px}
-.profile-poster-tile::before,.profile-poster-tile::after{position:absolute;content:'';z-index:-1;pointer-events:none;right:-18%;top:7%;width:74%;height:52%;border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);border-radius:50%;transform:rotate(-29deg)}
-.profile-poster-tile::after{transform:rotate(-36deg) scale(1.12);opacity:.55}
-.profile-poster-tile--rewards::before,.profile-poster-tile--rewards::after{border-radius:25%;transform:rotate(36deg);width:56%;height:72%;right:-4%}
+/* One family of mini posters: the same title, symbol and character zones, with a topic-specific orbit. */
+.profile-poster-tile{display:grid;align-content:end;justify-items:start;text-align:left;min-height:140px;padding:13px 12px 14px;width:100%;gap:7px;border-radius:18px;background:radial-gradient(ellipse at 86% 21%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%),var(--panel-gradient),var(--card)}
+.profile-poster-tile::before,.profile-poster-tile::after{position:absolute;content:'';z-index:-1;pointer-events:none;right:-20%;top:5%;width:82%;height:50%;border:1px solid color-mix(in srgb,var(--accent) 17%,transparent);border-radius:50%;transform:rotate(-29deg)}
+.profile-poster-tile::after{transform:rotate(-36deg) scale(1.12);opacity:.5}
+.profile-poster-tile--rewards::before,.profile-poster-tile--rewards::after{border-radius:25%;transform:rotate(36deg);width:56%;height:73%;right:5%;top:-12%}
 .profile-poster-tile--rewards::after{transform:rotate(36deg) translate(12px,10px)}
 .profile-poster-tile--data::before,.profile-poster-tile--data::after{width:68%;height:42%;transform:rotate(-16deg)}
 .profile-poster-tile--data::after{transform:rotate(-16deg) translateY(13px)}
 .profile-poster-tile--settings::before,.profile-poster-tile--settings::after{width:62%;aspect-ratio:1;height:auto;right:-18%;top:-19%;transform:none}
 .profile-poster-tile--settings::after{right:-2%;top:9%;transform:none}
-.profile-poster-tile-art{width:100%;height:47px;display:flex;align-items:center;justify-content:flex-end;color:var(--accent-text);padding-right:7px}
-.profile-poster-tile-art .icon{filter:drop-shadow(0 0 8px var(--glow))}
-.profile-poster-tile-art img{width:74px;height:63px;object-fit:contain;filter:drop-shadow(0 4px 9px #0003);pointer-events:none}
-.profile-poster-tile-title{font:850 clamp(19px,5.2vw,25px)/1.07 var(--font-display);letter-spacing:-.04em;display:block;max-width:100%;overflow-wrap:normal;padding-right:13px}
-.profile-poster-tile-title em{display:block;color:var(--accent-text);font-style:italic;text-shadow:0 0 14px var(--glow)}
-.profile-poster-arrow{position:absolute;right:9px;bottom:9px;color:var(--accent-text);font-size:16px;line-height:1}
+.profile-poster-tile-art{position:absolute;z-index:-1;right:4px;top:-3px;width:clamp(72px,21vw,94px);height:clamp(72px,21vw,94px);pointer-events:none}
+.profile-poster-tile-art img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 9px #0003);pointer-events:none}
+.profile-poster-tile-symbol{position:absolute;top:13px;left:12px;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;color:var(--accent-text);background:color-mix(in srgb,var(--accent) 10%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 20%,var(--line))}
+.profile-poster-tile-symbol .icon{filter:drop-shadow(0 0 6px var(--glow))}
+.profile-poster-tile-title{font:850 clamp(19px,5.2vw,24px)/1.06 var(--font-display);letter-spacing:-.04em;max-width:100%;overflow-wrap:normal;padding-right:13px;min-height:2.12em;display:flex;flex-direction:column;justify-content:end}
+.profile-poster-tile-title em{display:block;color:var(--accent-text);font-style:italic;text-shadow:0 0 12px var(--glow)}
+.profile-poster-arrow{position:absolute;right:9px;bottom:11px;color:var(--accent-text);font-size:16px;line-height:1}
 .profile-poster-screen button:focus-visible{outline:2px solid var(--accent-text);outline-offset:3px}
+[data-theme='light'] .profile-poster-tile-title em,[data-theme='light'] .profile-poster-tile-symbol .icon{text-shadow:none;filter:none}
 @media(max-width:350px){
  .profile-poster-hero{padding:12px;gap:11px}
  .profile-poster-identity{grid-template-columns:43px minmax(0,1fr) 59px;gap:7px;min-height:65px}
  .profile-poster-avatar .avatar{width:43px;height:43px}
  .profile-poster-name h1{font-size:20px}
- .profile-poster-level>small{margin-left:0}
- .profile-poster-progress>div:first-child,.profile-poster-progress>div b{font-size:10px}
+ .profile-poster-stat{padding-inline:6px}
+ .profile-poster-stat strong{font-size:19px}
+ .profile-poster-stat-label{font-size:11px}
+ .profile-poster-diamond .diamond-gem{width:22px;height:22px}
+ .profile-poster-progress>div:first-child,.profile-poster-progress>div b{font-size:11px}
  .profile-poster-medal{width:29px;height:29px}
- .profile-poster-award-copy{gap:4px}.profile-poster-award-copy>span{font-size:10px}
+ .profile-poster-award-copy{gap:4px}.profile-poster-award-copy>span{font-size:11px}
  .profile-poster-award-row{gap:5px}.profile-poster-showcase{gap:1px}
  .profile-poster-grid{gap:8px}
- .profile-poster-tile{padding:10px 9px 11px;min-height:112px}
+ .profile-poster-tile{padding:10px 9px 11px;min-height:120px}
+ .profile-poster-tile-symbol{width:30px;height:30px;top:10px;left:9px}
  .profile-poster-tile-title{font-size:18px;padding-right:8px}
- .profile-poster-arrow{right:7px;bottom:7px;font-size:14px}
+ .profile-poster-arrow{right:7px;bottom:9px;font-size:14px}
 }

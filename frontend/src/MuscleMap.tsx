@@ -5,13 +5,14 @@ import { FIGURE, type Side } from './muscleFigure'
 import { MUSCLES, type Muscle } from './muscles'
 import './MuscleMap.css'
 
-export default function MuscleMap({ primary = [], secondary = [], heat, heatLabel, onPick, compact = false, mini = false }: {
+export default function MuscleMap({ primary = [], secondary = [], heat, heatLabel, onPick, compact = false, mini = false, showSides = true }: {
   primary?: string[]
   secondary?: string[]
   heatLabel?: string // custom meaning for non-weekly heat maps
   heat?: Partial<Record<string, number>> // 0..1 per muscle: the week's load
   onPick?: (m: Muscle) => void
   compact?: boolean
+  showSides?: boolean
   mini?: boolean // the small card figure: accent colour
 }) {
   const id = useId()
@@ -42,7 +43,7 @@ export default function MuscleMap({ primary = [], secondary = [], heat, heatLabe
       <div className={mini ? 'muscle-map compact mini' : compact ? 'muscle-map compact' : 'muscle-map'} role={onPick ? 'group' : 'img'} aria-label={label} id={id}>
         {view('front')}{view('back')}
       </div>
-      <div className="muscle-sides"><span>спереди</span><span>сзади</span></div>
+      {showSides && <div className="muscle-sides"><span>спереди</span><span>сзади</span></div>}
       {heat && <div className="muscle-scale" aria-label={heatLabel ?? "Относительное количество подходов за неделю"}>
         <div className="muscle-scale-bar"><i /><i /><i /></div>
         <div className="muscle-scale-labels"><span>Меньше</span><span>Больше</span></div>

@@ -44,3 +44,13 @@ test('main muscles always get a bar, extra helpers go to a line of text',()=>{
  expect(screen.getByText('Ещё помогают (12%): бицепс.')).toBeTruthy()
  expect(screen.getByText(/Без учёта 1 упражнения/)).toBeTruthy()
 })
+test('compact overview keeps the muscle image without captions and uses short inline units',()=>{
+ const {container}=render(<WorkoutOverview day={day} primary={['chest','quadriceps']} />)
+ const overview=container.querySelector('.workout-overview')!
+ expect(within(overview as HTMLElement).getByRole('img',{name:/Мышцы: Грудь, Квадрицепс/})).toBeTruthy()
+ expect(within(overview as HTMLElement).queryByText('спереди')).toBeNull()
+ expect(within(overview as HTMLElement).queryByText('сзади')).toBeNull()
+ expect(within(overview as HTMLElement).queryByText('Грудь, Квадрицепс')).toBeNull()
+ const units=[...overview.querySelectorAll('.workout-numbers small')].map(el=>el.textContent)
+ expect(units).toEqual(['мин','под.'])
+})

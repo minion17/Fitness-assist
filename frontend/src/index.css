@@ -2324,7 +2324,6 @@ span.plan-recipe-cover.dish-ph > img { width: 96px; }
 .readiness-warn { margin: 0; padding: 10px 12px; border-radius: 12px; font-size: 14px; background: color-mix(in srgb, var(--accent) 12%, var(--card-2)); }
 .workout-import { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
 .set-effort { display: flex; gap: 6px; flex-wrap: wrap; flex-basis: 100%; }
-.session-warmup { font-size: 13px; }
 .program-picks { display: flex; flex-direction: column; gap: 8px; }
 .program-picks > h2 { margin: 0 4px 2px; }
 .program-pick { width: 100%; display: flex; flex-direction: row; align-items: center; gap: 12px; padding: 12px 14px; text-align: left; }

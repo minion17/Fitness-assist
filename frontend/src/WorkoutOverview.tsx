@@ -17,12 +17,11 @@ export default function WorkoutOverview({day,primary,secondary=[],shares=[],unkn
   const dayPrefix = day.day_name.match(/^День\s+\d+[:.·]?\s+/i)?.[0]
   const title = dayPrefix ? <><em>{dayPrefix.trim()}</em> {day.day_name.slice(dayPrefix.length)}</> : day.day_name
   const sets=day.exercises.reduce((total,e)=>total+e.sets,0)
-  const muscles=primary.map(name)
   if(info&&!onOpen)return <WorkoutPlanDetail day={day} primary={primary} secondary={secondary} shares={shares} unknown={unknown} onBack={()=>setInfo(false)} onRecord={onRecord?()=>{setInfo(false);onRecord()}:undefined}/>
   return <div className="workout-overview">
     <div className="workout-overview-heading"><div className="workout-overview-title"><p className="workout-overview-kicker">Следующая тренировка</p></div><h2>{title} <span className="workout-info" aria-hidden="true">i</span></h2></div>
-    <div className="workout-overview-body"><MuscleMap primary={primary} secondary={secondary} mini /></div>
-    <div className="workout-overview-facts"><div className="workout-numbers"><span><b>≈ {workoutMinutes(day)}</b> мин</span><span><b>{sets}</b> {plural(sets,'подход','подхода','подходов')}</span></div><span>{muscles.length?muscles.join(', '):'Мышцы не указаны в программе'}</span></div>
+    <div className="workout-overview-body"><MuscleMap primary={primary} secondary={secondary} mini showSides={false} /></div>
+    <div className="workout-overview-facts"><div className="workout-numbers"><span><b>≈ {workoutMinutes(day)}</b><small>мин</small></span><span><b>{sets}</b><small title={plural(sets,'подход','подхода','подходов')}>под.</small></span></div></div>
     <button type="button" className="workout-overview-trigger" aria-label={`О тренировке: ${day.day_name}`} onClick={onOpen??(()=>setInfo(true))}/>
   </div>
 }

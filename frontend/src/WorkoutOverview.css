@@ -25,7 +25,8 @@
   color: var(--accent-text); font: italic 600 13px/1 Georgia,serif;
 }
 .workout-numbers { display: flex; flex-wrap: wrap; gap: 6px clamp(12px, 4vw, 22px); }
-.workout-numbers span { display: grid; gap: 2px; }
+.workout-numbers span { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+.workout-numbers small { color: var(--text); font: 650 11px/1 var(--font-display); }
 .workout-numbers b { font: italic 800 clamp(20px, 5.5vw, 24px)/1.1 var(--font-display); color: var(--text); }
 .workout-feature-efficient .row-title { font: 700 15px/1.25 var(--font-display); letter-spacing: -.015em; }
 .workout-feature-efficient .row-sub { margin-top: 4px; font-size: 13px; font-variant-numeric: tabular-nums; }

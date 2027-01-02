@@ -36,7 +36,7 @@ import exerciseCatalog from '../../content/exercises/exercises.json'
 import KettlebellExercise, { getExerciseGuideImage, hasExerciseGuide } from './KettlebellExercise'
 import ProgramArchivePanel from './ProgramArchivePanel'
 import ProgramBuilder, { type ExerciseOption, type ProgramDraft, type VerifiedTrainingRequest } from './ProgramBuilder'
-import { advice, legacyWeightCarry, warmup } from './progression'
+import { advice, legacyWeightCarry } from './progression'
 import { trainingToday, type TrainingToday } from './trainingToday'
 import MuscleReadiness from './MuscleReadiness'
 import ProgramDays from './ProgramDays'
@@ -943,8 +943,6 @@ function Session({ program, day: incoming, onExit, onChanged, onRecord, onMinimi
             {weighted && !bandAssisted(e) && !explicitAddedLoad(e) && program.goal !== 'nextly_adaptive_v1' && last[e.exercise_id]?.sets.length > 0 && (diary?.short_sleep
               ? <div className="session-up">Ты спал меньше 6 часов — вес не подставляем автоматически. Оцени готовность.</div>
               : advice(last[e.exercise_id], e.reps, e.sets) && <div className="session-up">{advice(last[e.exercise_id], e.reps, e.sets)}</div>)}
-            {weighted && !bandAssisted(e) && !explicitAddedLoad(e) && !timed && !sets[ei].some((x) => x.saved) && warmup(Number(sets[ei][0]?.weight.replace(',', '.'))).length > 0 &&
-              <div className="sub session-warmup">Разминка перед рабочим весом: {warmup(Number(sets[ei][0].weight.replace(',', '.'))).map((w) => `${String(w.weight).replace('.', ',')} кг × ${w.reps}`).join(', ')}</div>}
           </div>
           {timed ? <>
             {nextSet >= 0 && timer?.phase !== 'work' &&

@@ -103,7 +103,7 @@ test('a team: goal, the weekly table, an invite to answer', async () => {
   await waitFor(() => expect(apiMock).toHaveBeenCalledWith('/api/teams', expect.objectContaining({ body: JSON.stringify({ name: 'Зал', goal_kind: 'workouts', goal: 10, friend_ids: [] }) })))
 })
 
-test('effort is asked only after the workout, with warm-up, sleep and protein kept', async () => {
+test('effort is asked only after the workout, keeping sleep and protein without a warm-up weight line', async () => {
   vi.mocked(trainingToday).mockResolvedValue({ short_sleep: true, protein: 40, protein_target: 130 })
   apiMock.mockImplementation(async (url: string) =>
     url.startsWith('/api/exercises/last') ? { 7: { date: '2026-11-20', sets: [{ reps: 8, weight_kg: 80, duration_seconds: null }, { reps: 8, weight_kg: 80, duration_seconds: null }], effort: 'ok', history: [] } }
@@ -118,7 +118,7 @@ test('effort is asked only after the workout, with warm-up, sleep and protein ke
   expect(await screen.findByText('Укажи фактический рабочий вес в кг, прежде чем сохранять подход')).toBeTruthy()
   expect(apiMock.mock.calls.some(([u])=>u.endsWith('/sets'))).toBe(false)
   fireEvent.change(weight,{target:{value:'80'}})
-  expect(screen.getByText('Разминка перед рабочим весом: 40 кг × 8, 55 кг × 5, 67,5 кг × 2')).toBeTruthy()
+  expect(screen.queryByText(/Разминка перед рабочим весом:/)).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: 'Сохранить подход 1' }))
   await screen.findByRole('group', { name: 'Управление отдыхом' })
   expect(screen.queryByRole('button', { name: 'Тяжело' })).toBeNull()
